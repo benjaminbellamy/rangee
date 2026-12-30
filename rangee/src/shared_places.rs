@@ -1,5 +1,5 @@
-//! Where albums shared by a link go: which accounts, and what a server is
-//! asked beside. How that is set up in the settings.
+//! Where albums shared by a link go: which accounts, and what a place
+//! lacks. How that is set up in the settings.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -10,16 +10,17 @@ use gettextrs::gettext as tr;
 use rangee_core::Error;
 use rangee_core::web_space::Refusal;
 
-use crate::account_window::{Then, address_typed, field};
+use crate::account_window::Then;
 use crate::accounts::{self, Account, Kind};
 use crate::message::{Message, post};
 use crate::online_backup::{self, button, column, note, say};
 use crate::setting_pages;
 use crate::settings::{Settings, SharedPlace};
+use crate::window::left_label;
 
 /// What a place lacks for albums to go there, or `None`.
 pub fn lacks(place: &SharedPlace) -> Option<String> {
-    let site = || tr("The address of its website is lacking");
+    let site = || tr("Its web address is lacking: type it in the account");
     (place.account.lacks()).or_else(|| (!place.is_named()).then(site))
 }
 
@@ -77,7 +78,7 @@ pub fn trouble(error: &Error, account: &Account) -> String {
                 "The files arrive, but nobody can open them. At OVH, let the user of these keys administer this container.",
             ),
             Refusal::NotShown(site) => tr(
-                "The files arrive on the server, but {} does not show them. Check the folder and the address of the website: that address must show that folder.",
+                "The files arrive on the server, but {} does not show them. In the account, check the web address and the two folders: both must be the same place.",
             )
             .replace("{}", site),
             Refusal::Other(why) => format!("{} {why}", tr("The server says:")),
@@ -102,11 +103,12 @@ pub struct Setup {
     pub title: gtk::Label,
     pub stands: gtk::Label,
     pub account: accounts::Shown,
-    /// Hold what is asked of a server, and what is told of S3.
+    /// Hold what is told of a server, and of S3.
     pub fields_of_web: gtk::Box,
     pub told_of_s3: gtk::Label,
-    pub folder: gtk::Entry,
-    pub site: gtk::Entry,
+    pub folder: gtk::Label,
+    /// What the links begin with.
+    pub links: gtk::Label,
     pub test: gtk::Button,
     pub said: gtk::Label,
     pub stop: gtk::Button,
@@ -122,32 +124,12 @@ impl Setup {
         list.add_css_class("boxed-list");
         let edited = Rc::new(Cell::new(None));
         let filling = Rc::new(Cell::new(false));
-        let folder = field(
-            "www/photos",
-            &tr("The folder of the server the shared albums go in"),
-        );
-        let site = field(
-            "https://photos.example.org",
-            &tr("The address that shows this folder in a browser: links begin with it"),
-        );
-        for entry in [&folder, &site] {
-            let (folder, site) = (folder.clone(), site.clone());
-            let (edited, filling, sender) = (edited.clone(), filling.clone(), sender.clone());
-            entry.connect_changed(move |_| {
-                let Some(id) = edited.get().filter(|_| !filling.get()) else {
-                    return;
-                };
-                post(
-                    &sender,
-                    Message::SharedPlaceTyped(SharedPlace {
-                        id,
-                        folder: folder.text().trim().to_string(),
-                        site: address_typed(&site.text()),
-                        ..SharedPlace::default()
-                    }),
-                );
-            });
-        }
+        let told = || {
+            let label = left_label("", None);
+            label.set_selectable(true);
+            label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+            label
+        };
 
         let test = button(
             &tr("Test"),
@@ -197,8 +179,8 @@ impl Setup {
             account: accounts::Shown::new(sender, None),
             fields_of_web: column(),
             told_of_s3: note(),
-            folder,
-            site,
+            folder: told(),
+            links: told(),
             test,
             said: note(),
             stop,
@@ -215,14 +197,10 @@ impl Setup {
 
     /// Fills the page with this place.
     pub fn edit(&self, id: u32, settings: &Settings) {
-        let Some(place) = settings.shared_place(id) else {
+        if settings.shared_place(id).is_none() {
             return;
-        };
+        }
         self.edited.set(Some(id));
-        self.filling.set(true);
-        self.folder.set_text(&place.folder);
-        self.site.set_text(&place.site);
-        self.filling.set(false);
         self.say("");
         self.show(settings);
     }
@@ -267,6 +245,15 @@ impl Setup {
         self.stands.set_text(&state_of(place, used_id));
         self.account.show(std::slice::from_ref(&place.account));
         self.fields_of_web.set_visible(place.way().is_some());
+        self.links.set_text(&match place.account.site.is_empty() {
+            true => tr("The account has no web address yet"),
+            false => place.account.links(),
+        });
+        let (server, folder) = (&place.account.address, &place.account.folder);
+        self.folder.set_text(&match folder.is_empty() {
+            true => server.clone(),
+            false => format!("{server}, {folder}"),
+        });
         let for_backup = !settings.uses_of(place.account.id).0.is_empty();
         let told = match (place.way(), for_backup) {
             (Some(_), _) => String::new(),
@@ -333,13 +320,13 @@ mod tests {
         };
         assert!(lacks(&place).unwrap().contains("password"));
         place.account.secret_saved = true;
-        assert!(lacks(&place).unwrap().contains("website"));
-        place.site = "https://photos.example.org".to_string();
+        assert!(lacks(&place).unwrap().contains("web address"));
+        place.account.site = "https://photos.example.org".to_string();
         assert_eq!(lacks(&place), None);
         // The links of a container are its own.
         place.account.kind = Kind::S3;
         place.account.bucket = "shared".to_string();
-        place.site.clear();
+        place.account.site.clear();
         assert_eq!(lacks(&place), None);
     }
 }

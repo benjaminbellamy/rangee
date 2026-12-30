@@ -444,6 +444,9 @@ rangée probeert het account voordat het wordt toegevoegd, en zegt waarom als
 het niet werkt. U kunt verbeteren wat u typte, of op **Toch bewaren**
 drukken om het later te verbeteren. Elk soort account kunt u zelf een naam
 geven.
+**Testen** probeert het account op elk moment, zoals het getypt is, en slaat
+niets op. Bij een server met een webadres verstuurt het ook een heel kleine
+pagina, bekijkt die zoals iedereen dat zou doen, en haalt ze weer weg.
 
 - **S3**: het endpoint, dat is het adres dat het bedrijf voor de opslag
   geeft; de naam van de container, die anderen een bucket noemen; en de twee
@@ -458,6 +461,15 @@ geven.
   “FTP-toegang”. **Met FTP kunnen anderen onderweg uw wachtwoord en uw
   bestanden lezen.** Kies liever SFTP of FTPS als de server een van beide
   aanbiedt.
+- **De poort**, voor SFTP, FTPS en FTP: laat leeg voor de gebruikelijke, 22
+  voor SFTP, 21 voor FTPS en FTP. Typ een andere als het bedrijf die geeft.
+  Een server die FTPS alleen op poort 990 aanneemt, werkt niet met rangée.
+- **Het webadres en de twee mappen**, voor SFTP, FTPS en FTP: een server
+  heeft vaak één adres om bestanden te sturen en een ander om ze in een
+  browser te zien. Typ ze allebei, elk met zijn map. De twee mappen zijn
+  dezelfde plek: vaak is de map `www/photos` van `ftp.example.org` te zien op
+  `https://www.example.org/photos`. Alleen albums die als webpagina worden
+  gedeeld hebben ze nodig: een back-up kan zonder.
 - **Immich**: zie [Instellen](#instellen).
 - **Pixelfed**: zie [Uw account verbinden](#uw-account-verbinden).
 
@@ -2079,9 +2091,9 @@ pagina ervan open.
   gebruiker van uw sleutels de container beheren: anders kan niemand de
   foto’s openen. De naam van de container staat in de links: kies er een die
   niets persoonlijks zegt.
-- **SFTP, FTPS en FTP**: de links beginnen met het adres van uw eigen
-  website. Typ de map van de server waar de albums in komen, en het adres
-  dat die map in een browser toont.
+- **SFTP, FTPS en FTP**: de links beginnen met het webadres van het account.
+  De pagina toont waar de albums naartoe gaan en waarmee hun links beginnen.
+  Bewerk het account om dat te wijzigen.
 
 Druk dan op **Testen**: rangée verstuurt een heel kleine pagina, bekijkt die
 zoals iedereen dat zou doen, en haalt ze weer weg. Veel SFTP-servers zeggen
@@ -2441,8 +2453,8 @@ tekenen.
 - **Accounts**: de plaatsen online die rangée kan bereiken: S3, SFTP, FTPS,
   FTP, Immich, Pixelfed en Wikimedia Commons, met hun adressen, sleutels en
   wachtwoorden, en waarvoor elk account wordt gebruikt.
-- **Delen**: uw naam, en een regel voor elke manier van delen, die zegt of
-  ze klaar is en haar pagina opent. Daar: de accounts die ze gebruikt, en de
+- **Delen**: uw naam, en een regel voor elke manier van delen, die zegt
+  wat voor haar foto’s is gekozen en haar pagina opent. Daar: de accounts die ze gebruikt, en de
   licentie, uw naam, de codes, de maximale grootte en de JPEG-kwaliteit van
   de gedeelde foto’s; voor de albums die u via een link deelt, het account
   waar ze heen gaan en de lijst ervan.

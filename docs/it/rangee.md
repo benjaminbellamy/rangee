@@ -438,6 +438,9 @@ serve. rangée prova l'account prima di aggiungerlo, e dice perché quando non
 funziona. Si può correggere ciò che si è scritto, o premere **Conserva
 comunque** per correggerlo più tardi. A ogni tipo di account si può dare un
 nome a scelta.
+**Prova** prova l'account in qualsiasi momento, così come è scritto, e non
+salva nulla. Per un server con un indirizzo web, invia anche una pagina
+minuscola, la guarda come farebbe chiunque, e la toglie.
 
 - **S3**: l'endpoint, cioè l'indirizzo che l'azienda dà per lo spazio; il
   nome del contenitore, che altri chiamano bucket; e le due chiavi. Per OVH,
@@ -451,6 +454,15 @@ nome a scelta.
   ospita il proprio sito web fornisce questi tre dati, spesso sotto «Accesso
   FTP». **Con FTP, altri lungo il percorso possono leggere la password e i
   file.** Preferire SFTP o FTPS quando il server offre uno dei due.
+- **La porta**, per SFTP, FTPS e FTP: lasciarla vuota per quella abituale, 22
+  per SFTP, 21 per FTPS e FTP. Scriverne un'altra se l'azienda la dà. Un
+  server che accetta FTPS solo sulla porta 990 non funziona con rangée.
+- **L'indirizzo web e le due cartelle**, per SFTP, FTPS e FTP: un server ha
+  spesso un indirizzo per inviare i file e un altro per vederli in un browser.
+  Scriverli entrambi, ciascuno con la sua cartella. Le due cartelle sono lo
+  stesso posto: spesso la cartella `www/photos` di `ftp.example.org` si vede
+  su `https://www.example.org/photos`. Servono solo agli album condivisi come
+  pagina web: un backup ne fa a meno.
 - **Immich**: vedere [Configurazione](#configurazione).
 - **Pixelfed**: vedere [Connettere il proprio
   account](#connettere-il-proprio-account).
@@ -2055,17 +2067,16 @@ allora la pagina dell'account scelto.
   contenitore: altrimenti nessuno può aprire le foto. Il nome del
   contenitore si vede nei link: sceglierne uno che non dica nulla di
   privato.
-- **SFTP, FTPS e FTP**: i link iniziano con l'indirizzo del proprio sito.
-  Scrivere la cartella del server in cui vanno gli album, e l'indirizzo che
-  mostra quella cartella in un browser.
+- **SFTP, FTPS e FTP**: i link iniziano con l'indirizzo web dell'account. La
+  pagina mostra dove vanno gli album e con che cosa iniziano i loro link. Per
+  cambiarlo, modificare l'account.
 
 Poi premere **Prova**: rangée invia una pagina minuscola, la guarda come
 farebbe chiunque, e la toglie. Molti server SFTP dicono anche quanto spazio
 resta; può essere quello di un intero disco condiviso con altri clienti.
 
-**Smetti di usare questo account** toglie l'account dalla pagina **Con un
-link**. Gli album condivisi lì restano online, e l'account resta sotto
-Account.
+**Smetti di usare questo account** toglie l'account dalla pagina **Pagina
+web**. Gli album condivisi lì restano online, e l'account resta sotto Account.
 
 ### Condividere un album o alcune foto
 
@@ -2416,7 +2427,7 @@ una mappa.
   FTP, Immich, Pixelfed e Wikimedia Commons, con i loro indirizzi, chiavi e
   password, e che cosa usa ognuno di essi.
 - **Condivisione**: il proprio nome, e una riga per ogni modo di
-  condividere, che dice se è pronto e apre la sua pagina. Lì: gli account
+  condividere, che dice che cosa è scelto per le sue foto e apre la sua pagina. Lì: gli account
   che usa, e la licenza, il proprio nome, i codici, la dimensione massima e
   la qualità del JPEG delle foto condivise; per gli album condivisi con un
   link, l'account in cui vanno e il loro elenco.

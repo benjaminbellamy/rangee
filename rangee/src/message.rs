@@ -1031,8 +1031,6 @@ pub enum Message {
     RemoveStorage(u32),
     /// The keyring holds nothing more of this storage.
     StorageForgotten(u32),
-    /// Where a server holds the shared albums, as typed.
-    SharedPlaceTyped(SharedPlace),
     /// Tries whether albums can be shared from it, then says so.
     TestSharedPlace(u32),
     SharedPlaceSaid(u32, String),

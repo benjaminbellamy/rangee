@@ -459,6 +459,9 @@ aus, was sie braucht. rangée probiert das Konto aus, bevor es hinzugefügt
 wird, und sagt, warum, wenn es nicht funktioniert. Sie können Ihre Eingaben
 korrigieren oder **Trotzdem behalten** drücken, um sie später zu
 korrigieren. Jeder Art können Sie einen Namen Ihrer Wahl geben.
+**Testen** probiert das Konto jederzeit so aus, wie es eingegeben ist, und
+speichert nichts. Bei einem Server mit Webadresse sendet es auch eine winzige
+Seite, sieht sie an wie jeder andere und nimmt sie wieder weg.
 
 - **S3**: der Endpoint, also die Adresse, die das Unternehmen für den
   Speicher angibt; der Name des Containers, den andere Bucket nennen; und
@@ -474,6 +477,16 @@ korrigieren. Jeder Art können Sie einen Namen Ihrer Wahl geben.
   „FTP-Zugang“. **Bei FTP können andere unterwegs Ihr Passwort und Ihre
   Dateien lesen.** Nehmen Sie lieber SFTP oder FTPS, wenn der Server eines
   davon anbietet.
+- **Der Port**, für SFTP, FTPS und FTP: Lassen Sie ihn leer für den üblichen,
+  22 für SFTP, 21 für FTPS und FTP. Geben Sie einen anderen ein, wenn der
+  Anbieter ihn nennt. Ein Server, der FTPS nur auf Port 990 annimmt,
+  funktioniert nicht mit rangée.
+- **Die Webadresse und die beiden Ordner**, für SFTP, FTPS und FTP: Ein
+  Server hat oft eine Adresse, um Dateien zu senden, und eine andere, um sie
+  im Browser zu sehen. Geben Sie beide ein, jede mit ihrem Ordner. Die beiden
+  Ordner sind derselbe Ort: Oft sieht man den Ordner `www/photos` von
+  `ftp.example.org` unter `https://www.example.org/photos`. Nur als
+  Webseite geteilte Alben brauchen sie: Eine Sicherung kommt ohne sie aus.
 - **Immich**: siehe [Einrichten](#einrichten).
 - **Pixelfed**: siehe [Ihr Konto verbinden](#ihr-konto-verbinden).
 
@@ -2138,12 +2151,11 @@ ausprobiert.
 
 ### Wählen, wohin geteilte Alben gehen
 
-Drücken Sie in den Einstellungen unter Teilen in der Zeile **Über einen
-Link** auf **Einrichten**. Wählen Sie das Konto, in das neue geteilte Alben
-gehen, oder drücken Sie **Konto hinzufügen**: S3-, SFTP-, FTPS- und
-FTP-Konten können geteilte Alben aufnehmen. Auch das Konto Ihrer Sicherung
-kann dafür dienen. Dann öffnet sich die Seite des
-gewählten Kontos.
+Drücken Sie in den Einstellungen unter Teilen in der Zeile **Webseite** auf
+**Einrichten**. Wählen Sie das Konto, in das neue geteilte Alben gehen, oder
+drücken Sie **Konto hinzufügen**: S3-, SFTP-, FTPS- und FTP-Konten können
+geteilte Alben aufnehmen. Auch das Konto Ihrer Sicherung kann dafür dienen.
+Dann öffnet sich die Seite des gewählten Kontos.
 
 - **S3**: Die Links beginnen mit der Adresse, die das Unternehmen gibt. Am
   besten ist ein Container nur für geteilte Alben, mit ausgeschaltetem
@@ -2154,9 +2166,9 @@ gewählten Kontos.
   Schlüssel den Container verwalten: Sonst kann niemand die Fotos öffnen.
   Der Name des Containers steht in den Links: Wählen Sie einen, der nichts
   Privates verrät.
-- **SFTP, FTPS und FTP**: Die Links beginnen mit der Adresse Ihrer eigenen
-  Website. Geben Sie den Ordner des Servers ein, in den die Alben kommen,
-  und die Adresse, die diesen Ordner in einem Browser zeigt.
+- **SFTP, FTPS und FTP**: Die Links beginnen mit der Webadresse des Kontos.
+  Die Seite zeigt, wohin die Alben gehen und womit ihre Links beginnen. Um
+  das zu ändern, bearbeiten Sie das Konto.
 
 Drücken Sie dann **Testen**: rangée sendet eine winzige Seite, sieht sie an
 wie jeder andere und nimmt sie wieder weg. Viele SFTP-Server sagen auch, wie

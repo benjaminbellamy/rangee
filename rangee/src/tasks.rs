@@ -2228,11 +2228,7 @@ pub fn try_account(typed: &Typed) -> Tested {
         };
         return tried.map_or_else(Tested::Fails, |()| Tested::Works);
     };
-    let place = SharedPlace {
-        account: account.clone(),
-        ..SharedPlace::default()
-    };
-    let signed_in = WebSpace::server_only(&web_access(&place, way, secret)).and_then(|server| {
+    let signed_in = WebSpace::server_only(&web_access(account, way, secret)).and_then(|server| {
         if account.server_key.is_none()
             && let Some(key) = server.server_key()?
         {
@@ -2256,6 +2252,49 @@ pub fn try_account(typed: &Typed) -> Tested {
             }
         }
     }
+}
+
+/// Tries an account as it is typed, as far as it can be, and tells what
+/// works. For a server with a website, a tiny page is sent, looked at and
+/// taken away.
+pub fn test_account(typed: &Typed, wikimedia: Site) -> Tested {
+    let account = &typed.account;
+    let connected = |name: &str| tr("It works: rangée is connected as {}.").replace("{}", name);
+    let told = match account.kind {
+        accounts::Kind::Commons => {
+            commons_account(wikimedia, account).map(|opened| connected(opened.name()))
+        }
+        accounts::Kind::Pixelfed => pixelfed_account(account)
+            .and_then(|opened| opened.check().map_err(|error| error.to_string()))
+            .map(|name| connected(&name)),
+        kind => match try_account(typed) {
+            Tested::Works => match kind.way() {
+                Some(way) if !account.site.is_empty() => test_website(typed, way),
+                Some(_) => Ok(tr(
+                    "It works: rangée can sign in. No web address is typed, so albums cannot be shared from there.",
+                )),
+                None if kind == accounts::Kind::S3 => {
+                    Ok(tr("It works: these keys open this container."))
+                }
+                None => Ok(tr("It works: the server accepts this key.")),
+            },
+            other => return other,
+        },
+    };
+    told.map_or_else(Tested::Fails, Tested::Tells)
+}
+
+fn test_website(typed: &Typed, way: Way) -> Result<String, String> {
+    let account = &typed.account;
+    let secret = secret_of(typed.secret.clone(), account)?;
+    let tried = try_web_space(&web_access(account, way, secret))
+        .map_err(|error| shared_places::trouble(&error, account))?;
+    let works = tr("It works: rangée can sign in, and what it sends is seen at {}.")
+        .replace("{}", &account.links());
+    Ok(match tried {
+        Tried::Works(Some(left)) => format!("{works} {}.", shared_places::space_said(left)),
+        _ => works,
+    })
 }
 
 /// How to reach a container, with its two keys, a line each.
@@ -2318,12 +2357,17 @@ fn backup_server(storage: &Storage) -> Result<Option<WebAccess>, String> {
         return Ok(None);
     };
     let password = secret_kept(&account.kept_under, account)?;
-    let place = SharedPlace {
-        account: account.clone(),
+    Ok(Some(access_of_backup(storage, way, password)))
+}
+
+/// The backup goes in a folder of its own, not in the one of the albums
+/// shared from the same account.
+fn access_of_backup(storage: &Storage, way: Way, password: String) -> WebAccess {
+    WebAccess {
         folder: storage.folder.clone(),
-        ..SharedPlace::default()
-    };
-    Ok(Some(web_access(&place, way, password)))
+        site: String::new(),
+        ..web_access(&storage.account, way, password)
+    }
 }
 
 /// How many bytes are left on the server of a backup, if there is one and it
@@ -2338,17 +2382,16 @@ pub fn room_left(storage: &Storage) -> Result<Option<u64>, String> {
 }
 
 /// How to reach a web space, with the password the keyring holds.
-fn web_access(place: &SharedPlace, way: Way, password: String) -> WebAccess {
+fn web_access(account: &Account, way: Way, password: String) -> WebAccess {
     WebAccess {
         way,
-        server: place.account.address.clone(),
-        user: place.account.user.clone(),
+        server: account.address.clone(),
+        user: account.user.clone(),
         password,
-        key_file: (!place.account.key_file.is_empty())
-            .then(|| PathBuf::from(&place.account.key_file)),
-        folder: place.folder.clone(),
-        site: place.site.clone(),
-        server_key: place.account.server_key.clone(),
+        key_file: (!account.key_file.is_empty()).then(|| PathBuf::from(&account.key_file)),
+        folder: account.folder.clone(),
+        site: account.links(),
+        server_key: account.server_key.clone(),
     }
 }
 
@@ -2360,7 +2403,7 @@ pub fn spawn_test_shared_place(sender: Sender<Message>, place: SharedPlace, for_
         let account = &place.account;
         let tried = secret_kept(&account.kept_under, account).and_then(|secret| {
             match place.way() {
-                Some(way) => try_web_space(&web_access(&place, way, secret)),
+                Some(way) => try_web_space(&web_access(account, way, secret)),
                 None => try_container(account, &secret),
             }
             .map_err(|error| shared_places::trouble(&error, account))
@@ -2403,7 +2446,7 @@ pub fn space_left(place: &SharedPlace) -> Result<Option<u64>, String> {
         return Ok(None);
     };
     let password = secret_kept(&place.account.kept_under, &place.account)?;
-    WebSpace::new(&web_access(place, way, password))
+    WebSpace::new(&web_access(&place.account, way, password))
         .and_then(|space| space.space_left())
         .map_err(|error| shared_places::trouble(&error, &place.account))
 }
@@ -2413,7 +2456,7 @@ pub fn space_left(place: &SharedPlace) -> Result<Option<u64>, String> {
 pub fn host_of(place: &SharedPlace, secret: String) -> rangee_core::Result<Box<dyn Host>> {
     Ok(match place.way() {
         None => Box::new(Bucket::new(&container_access(&place.account, &secret))),
-        Some(way) => Box::new(WebSpace::new(&web_access(place, way, secret))?),
+        Some(way) => Box::new(WebSpace::new(&web_access(&place.account, way, secret))?),
     })
 }
 
@@ -6292,6 +6335,31 @@ mod tests {
     use gtk::prelude::TextureExt;
 
     use super::*;
+
+    #[test]
+    fn a_backup_does_not_go_among_the_albums_shared_from_the_same_account() {
+        let account = Account {
+            kind: accounts::Kind::Sftp,
+            address: "ftp.example.org".to_string(),
+            folder: "www/photos".to_string(),
+            site: "https://www.example.org".to_string(),
+            site_folder: "photos".to_string(),
+            ..Account::default()
+        };
+        let shared = web_access(&account, Way::Sftp, String::new());
+        assert_eq!(shared.folder, "www/photos");
+        assert_eq!(shared.site, "https://www.example.org/photos");
+        let storage = Storage {
+            account,
+            folder: "backup".to_string(),
+            ..Storage::default()
+        };
+        let backup = access_of_backup(&storage, Way::Sftp, String::new());
+        assert_eq!(
+            (backup.server, backup.folder),
+            (shared.server, storage.folder)
+        );
+    }
 
     #[test]
     fn a_script_run_after_an_import_sees_the_photos_that_came_and_no_other() {

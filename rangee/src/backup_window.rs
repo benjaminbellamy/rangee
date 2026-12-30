@@ -29,7 +29,7 @@ const USUAL_FOLDER: &str = "rangee-backup";
 enum Goes {
     /// A folder on another disk, or on the network.
     Folder,
-    To(Account),
+    To(Box<Account>),
     ToNewAccount,
 }
 
@@ -39,7 +39,7 @@ fn offered(accounts: &[Account], used: &[u32]) -> Vec<Goes> {
     let accounts = accounts
         .iter()
         .filter(|account| account.kind.holds_files() && !used.contains(&account.id))
-        .map(|account| Goes::To(account.clone()));
+        .map(|account| Goes::To(Box::new(account.clone())));
     let mut all = vec![Goes::Folder];
     all.extend(accounts);
     all.push(Goes::ToNewAccount);

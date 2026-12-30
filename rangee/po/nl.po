@@ -65,11 +65,38 @@ msgstr "Een container is de plaats waar uw bestanden naartoe gaan. Anderen zegge
 msgid "The name of the server, as the company that hosts it gives it"
 msgstr "De naam van de server, zoals het bedrijf dat hem host die opgeeft"
 
+msgid "The port of the server. Leave it empty for the usual one, unless the company that hosts it gives another"
+msgstr "De poort van de server. Laat leeg voor de gebruikelijke, tenzij het bedrijf dat de server host een andere geeft"
+
 msgid "Your name on this server"
 msgstr "Uw naam op deze server"
 
-msgid "Server"
-msgstr "Server"
+msgid "The folder of the server the shared albums go in"
+msgstr "De map op de server waar de gedeelde albums in komen"
+
+msgid "The address people type in their browser to see your website"
+msgstr "Het adres dat men in de browser typt om uw website te zien"
+
+msgid "What follows the web address to see that same folder in a browser"
+msgstr "Wat na het webadres komt om diezelfde map in een browser te zien"
+
+msgid "Server, to send the files"
+msgstr "Server, om de bestanden te sturen"
+
+msgid "Port"
+msgstr "Poort"
+
+msgid "Folder on the server"
+msgstr "Map op de server"
+
+msgid "Web address, to see them in a browser"
+msgstr "Webadres, om ze in een browser te zien"
+
+msgid "Folder on the website"
+msgstr "Map op de website"
+
+msgid "The two folders are the same place: often, the folder “www/photos” of the server is seen at “https://www.example.org/photos”. Only albums shared as a web page need the web address and the folders: a backup does without."
+msgstr "De twee mappen zijn dezelfde plek: vaak is de map “www/photos” van de server te zien op “https://www.example.org/photos”. Alleen albums die als webpagina worden gedeeld hebben het webadres en de mappen nodig: een back-up kan zonder."
 
 msgid "User"
 msgstr "Gebruiker"
@@ -92,8 +119,8 @@ msgstr "Aanmelden met"
 msgid "The password of this user on the server"
 msgstr "Het wachtwoord van deze gebruiker op de server"
 
-msgid "The company that hosts your website gives these three, often under “FTP access”."
-msgstr "Het bedrijf dat uw website host, geeft u deze drie gegevens, vaak onder “FTP-toegang”."
+msgid "The company that hosts your website gives the server, the user and the password, often under “FTP access”."
+msgstr "Het bedrijf dat uw website host, geeft de server, de gebruiker en het wachtwoord, vaak onder “FTP-toegang”."
 
 msgid "The password is kept in the keyring of your computer, never on the drive."
 msgstr "Het wachtwoord wordt bewaard in de sleutelbos van uw computer, nooit op de schijf."
@@ -179,6 +206,12 @@ msgstr "Opnieuw verbinden"
 msgid "Open it in your browser once more, for example when it no longer lets rangée in"
 msgstr "Nog een keer in uw browser openen, bijvoorbeeld wanneer rangée er niet meer in mag"
 
+msgid "Test"
+msgstr "Testen"
+
+msgid "Try this account as it is typed here. Nothing is saved"
+msgstr "Dit account proberen zoals het hier staat. Er wordt niets opgeslagen"
+
 msgid "Keep it anyway"
 msgstr "Toch bewaren"
 
@@ -245,11 +278,17 @@ msgstr "Typ eerst beide sleutels."
 msgid "Type the server and the user first."
 msgstr "Typ eerst de server en de gebruiker."
 
+msgid "The port is a number, from 1 to 65535."
+msgstr "De poort is een getal, van 1 tot 65535."
+
 msgid "Choose the file of your key first."
 msgstr "Kies eerst het bestand van uw sleutel."
 
 msgid "Type the password first."
 msgstr "Typ eerst het wachtwoord."
+
+msgid "Type the web address first: the links of your albums begin with it."
+msgstr "Typ eerst het webadres: de links van uw albums beginnen ermee."
 
 msgid "Give the address of Immich first"
 msgstr "Geef eerst het adres van Immich op"
@@ -262,6 +301,9 @@ msgstr "Typ eerst het adres van uw server."
 
 msgid "You have an account on this server already: give this one another name."
 msgstr "U hebt al een account op deze server: geef dit account een andere naam."
+
+msgid "You changed the address: press Save first, to connect there."
+msgstr "U hebt het adres gewijzigd: druk eerst op Opslaan om daar verbinding te maken."
 
 msgid "To add another one, sign out of this one in your browser first, then connect again."
 msgstr "Om er nog een toe te voegen, meldt u zich eerst in uw browser af bij dit account en verbindt u daarna opnieuw."
@@ -766,9 +808,6 @@ msgstr "S3-opslag die u huurt, of een server via SFTP, FTPS of FTP"
 
 msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
 msgstr "Schrijf hem op papier en bewaar hem niet bij uw computer. Zonder die zin kan niemand de back-up openen, ook u niet: niets kan hem vervangen."
-
-msgid "Folder on the server"
-msgstr "Map op de server"
 
 msgid "Close this window. No backup is added"
 msgstr "Dit venster sluiten. Er wordt geen back-up toegevoegd"
@@ -3644,8 +3683,8 @@ msgstr "Lezen…"
 msgid "No album is shared from here."
 msgstr "Vanaf hier wordt geen album gedeeld."
 
-msgid "The address of its website is lacking"
-msgstr "Het adres van de website ontbreekt"
+msgid "Its web address is lacking: type it in the account"
+msgstr "Het webadres ontbreekt: typ het in het account"
 
 msgid "Ready. New shared albums go there"
 msgstr "Klaar. Nieuwe gedeelde albums komen daar"
@@ -3692,23 +3731,14 @@ msgstr "Er is geen ruimte meer op de server."
 msgid "The files arrive, but nobody can open them. At OVH, let the user of these keys administer this container."
 msgstr "De bestanden komen aan, maar niemand kan ze openen. Laat bij OVH de gebruiker van deze sleutels deze container beheren."
 
-msgid "The files arrive on the server, but {} does not show them. Check the folder and the address of the website: that address must show that folder."
-msgstr "De bestanden komen op de server aan, maar {} toont ze niet. Controleer de map en het adres van de website: dat adres moet die map tonen."
+msgid "The files arrive on the server, but {} does not show them. In the account, check the web address and the two folders: both must be the same place."
+msgstr "De bestanden komen op de server aan, maar {} toont ze niet. Controleer in het account het webadres en de twee mappen: ze moeten dezelfde plek zijn."
 
 msgid "The server says:"
 msgstr "De server zegt:"
 
 msgid "The server or the website does not answer. Check their names, and your Internet connection."
 msgstr "De server of de website antwoordt niet. Controleer de namen en uw internetverbinding."
-
-msgid "The folder of the server the shared albums go in"
-msgstr "De map op de server waar de gedeelde albums in komen"
-
-msgid "The address that shows this folder in a browser: links begin with it"
-msgstr "Het adres dat deze map in een browser toont: links beginnen ermee"
-
-msgid "Test"
-msgstr "Testen"
 
 msgid "Send a tiny page, look at it as anyone would, then take it away"
 msgstr "Een piepkleine pagina verzenden, die bekijken zoals iedereen, en ze dan weghalen"
@@ -3724,6 +3754,9 @@ msgstr "Het account voor de albums die u vanaf nu via een link deelt"
 
 msgid "Choose an account…"
 msgstr "Account kiezen…"
+
+msgid "The account has no web address yet"
+msgstr "Het account heeft nog geen webadres"
 
 msgid "Leave “Versioning” off for this container: what you stop sharing is then really deleted. The name of the container shows in the links."
 msgstr "Laat “Versioning” uit voor deze container: wat u niet meer deelt, wordt dan echt verwijderd. De naam van de container staat in de links."
@@ -4021,6 +4054,21 @@ msgstr "De werkschijf kiezen"
 
 msgid "Shared on Pixelfed"
 msgstr "Gedeeld op Pixelfed"
+
+msgid "It works: rangée is connected as {}."
+msgstr "Het werkt: rangée is verbonden als {}."
+
+msgid "It works: rangée can sign in. No web address is typed, so albums cannot be shared from there."
+msgstr "Het werkt: rangée kan zich aanmelden. Er is geen webadres getypt, dus albums kunnen van daaruit niet worden gedeeld."
+
+msgid "It works: these keys open this container."
+msgstr "Het werkt: deze sleutels openen deze container."
+
+msgid "It works: the server accepts this key."
+msgstr "Het werkt: de server aanvaardt deze sleutel."
+
+msgid "It works: rangée can sign in, and what it sends is seen at {}."
+msgstr "Het werkt: rangée kan zich aanmelden, en wat het verstuurt is te zien op {}."
 
 msgid "The passphrase is no longer in the keyring of your computer"
 msgstr "De wachtwoordzin staat niet meer in de sleutelbos van uw computer"
@@ -5405,11 +5453,11 @@ msgstr "Op de gedeelde foto’s"
 msgid "Albums shared now, from the drive in use"
 msgstr "Nu gedeelde albums, van de schijf in gebruik"
 
-msgid "Address of the website that shows this folder"
-msgstr "Adres van de website die deze map toont"
+msgid "The albums go to"
+msgstr "De albums gaan naar"
 
-msgid "Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
-msgstr "Voorbeeld: als de bestanden van www.example.org in de map “www” staan, typ dan de map “www/photos” en het adres “https://www.example.org/photos”."
+msgid "The links begin with"
+msgstr "De links beginnen met"
 
 msgid "Check that rangée can put an album there, and that others can see it"
 msgstr "Controleren of rangée er een album kan plaatsen, en of anderen het kunnen zien"

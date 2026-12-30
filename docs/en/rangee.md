@@ -415,6 +415,9 @@ Press **Add an account**, choose the kind, then fill in what it needs. rangée
 tries the account before it adds it, and says why when it does not work. You
 can correct what you typed, or press **Keep it anyway** to correct it later.
 Every kind can be given a name of your choice.
+**Test** tries the account at any time, as it is typed, and saves nothing.
+For a server with a web address, it also sends a tiny page, looks at it in
+the way anyone would, and takes it away.
 
 - **S3**: the endpoint, which is the address the company gives for the
   storage; the name of the container, which others call a bucket; and the two
@@ -427,6 +430,15 @@ Every kind can be given a name of your choice.
   that hosts your website gives these three, often under “FTP access”.
   **With FTP, others on the way can read your password and your files.**
   Prefer SFTP or FTPS when the server offers one of them.
+- **The port**, for SFTP, FTPS and FTP: leave it empty for the usual one, 22
+  for SFTP, 21 for FTPS and FTP. Type another one if the company gives it. A
+  server that only takes FTPS on port 990 does not work with rangée.
+- **The web address and the two folders**, for SFTP, FTPS and FTP: a server
+  often has one address to send files and another one to see them in a
+  browser. Type both, each with its folder. The two folders are the same
+  place: often, the folder `www/photos` of `ftp.example.org` is seen at
+  `https://www.example.org/photos`. Only albums shared as a web page need them: a
+  backup does without.
 - **Immich**: see [Setting it up](#setting-it-up).
 - **Pixelfed**: see [Connecting your account](#connecting-your-account).
 
@@ -1944,9 +1956,9 @@ backup can serve too. The page of the account you chose then opens.
   you go on paying for it. At OVH, let the user of your keys administer the
   container: without that, nobody can open the photos. The name of the
   container shows in the links: choose one that says nothing private.
-- **SFTP, FTPS and FTP**: the links begin with the address of your own
-  website. Type the folder of the server the albums go in, and the address
-  that shows this folder in a browser.
+- **SFTP, FTPS and FTP**: the links begin with the web address of the
+  account. The page shows where the albums go and what their links begin
+  with. To change them, edit the account.
 
 Then press **Test**: rangée sends a tiny page, looks at it as anyone would,
 and takes it away. Many SFTP servers also tell how much space is left; it can

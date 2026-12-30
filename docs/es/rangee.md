@@ -440,6 +440,9 @@ prueba la cuenta antes de añadirla, y dice por qué cuando no funciona.
 Puedes corregir lo que has escrito, o pulsar **Conservar de todos modos**
 para corregirlo más tarde. A las cuentas de todos los tipos se les puede dar
 el nombre que quieras.
+**Probar** prueba la cuenta en cualquier momento, tal como está escrita, y no
+guarda nada. Para un servidor con dirección web, también envía una página
+diminuta, la mira como lo haría cualquiera y la quita.
 
 - **S3**: el endpoint, es decir, la dirección que la empresa da para el
   almacenamiento; el nombre del contenedor, que otros llaman bucket; y las
@@ -454,6 +457,15 @@ el nombre que quieras.
   **Con FTP, otros, por el camino, pueden leer tu contraseña y tus
   archivos.** Es mejor usar SFTP o FTPS cuando el servidor ofrece uno de los
   dos.
+- **El puerto**, para SFTP, FTPS y FTP: déjalo vacío para usar el habitual, 22
+  para SFTP, 21 para FTPS y FTP. Escribe otro si la empresa lo da. Un servidor
+  que solo acepta FTPS en el puerto 990 no funciona con rangée.
+- **La dirección web y las dos carpetas**, para SFTP, FTPS y FTP: un servidor
+  tiene a menudo una dirección para enviar los archivos y otra para verlos en
+  un navegador. Escribe las dos, cada una con su carpeta. Las dos carpetas son
+  el mismo lugar: a menudo, la carpeta `www/photos` de `ftp.example.org` se ve
+  en `https://www.example.org/photos`. Solo los álbumes compartidos como
+  página web las necesitan: una copia de seguridad no.
 - **Immich**: mira [Prepararlo](#prepararlo).
 - **Pixelfed**: mira [Conectar tu cuenta](#conectar-tu-cuenta).
 
@@ -2050,11 +2062,11 @@ alojamiento reales.
 
 ### Elegir adónde van los álbumes compartidos
 
-En la configuración, en Compartir, pulsa **Configurar** en la línea **Con un
-enlace**. Elige la cuenta a la que van los álbumes compartidos nuevos, o
-pulsa **Añadir una cuenta**: las cuentas S3, SFTP, FTPS y FTP pueden
-contener álbumes compartidos. La cuenta de tu copia de seguridad también
-puede servir. Se abre entonces la página de la cuenta elegida.
+En la configuración, en Compartir, pulsa **Configurar** en la línea **Página
+web**. Elige la cuenta a la que van los álbumes compartidos nuevos, o pulsa
+**Añadir una cuenta**: las cuentas S3, SFTP, FTPS y FTP pueden contener
+álbumes compartidos. La cuenta de tu copia de seguridad también puede servir.
+Se abre entonces la página de la cuenta elegida.
 
 - **S3**: los enlaces empiezan por la dirección que da la empresa. Lo mejor
   es un contenedor solo para los álbumes compartidos, con Versioning
@@ -2064,9 +2076,9 @@ puede servir. Se abre entonces la página de la cuenta elegida.
   pagando. En OVH, deja que el usuario de tus claves administre el
   contenedor: sin eso, nadie puede abrir las fotos. El nombre del contenedor
   se ve en los enlaces: elige uno que no diga nada privado.
-- **SFTP, FTPS y FTP**: los enlaces empiezan por la dirección de tu propio
-  sitio web. Escribe la carpeta del servidor donde van los álbumes, y la
-  dirección que muestra esa carpeta en un navegador.
+- **SFTP, FTPS y FTP**: los enlaces empiezan por la dirección web de la
+  cuenta. La página muestra adónde van los álbumes y por qué empiezan sus
+  enlaces. Para cambiarlo, edita la cuenta.
 
 Luego pulsa **Probar**: rangée envía una página diminuta, la mira como lo
 haría cualquiera y la quita. Muchos servidores SFTP dicen también cuánto
@@ -2424,7 +2436,7 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
   FTPS, FTP, Immich, Pixelfed y Wikimedia Commons, con sus direcciones,
   claves y contraseñas, y qué usa cada uno.
 - **Compartir**: tu nombre, y una línea para cada forma de compartir, que
-  dice si está lista y abre su página. Allí: las cuentas que usa, y la
+  dice lo que está elegido para sus fotos y abre su página. Allí: las cuentas que usa, y la
   licencia, tu nombre, los códigos, el tamaño máximo y la calidad del JPEG
   de las fotos compartidas; para los álbumes compartidos con un enlace, la
   cuenta a la que van y su lista.

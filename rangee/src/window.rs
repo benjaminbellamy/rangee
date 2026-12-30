@@ -10175,19 +10175,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let details = SettingRows::new();
     setting_line(
         &details,
-        &left_label(&tr("Folder on the server"), None),
+        &left_label(&tr("The albums go to"), None),
         &shared.folder,
     );
     setting_line(
         &details,
-        &left_label(&tr("Address of the website that shows this folder"), None),
-        &shared.site,
-    );
-    setting_span(
-        &details,
-        &setting_note(&tr(
-            "Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”.",
-        )),
+        &left_label(&tr("The links begin with"), None),
+        &shared.links,
     );
     shared.fields_of_web.append(&details.column);
     setting_span(&table, &shared.fields_of_web);
@@ -13850,15 +13844,6 @@ impl Ui {
                 });
                 if self.storage_added(added.map(Some)).is_some() {
                     self.handle(Message::BackupPassphraseTyped(passphrase));
-                }
-            }
-            Message::SharedPlaceTyped(typed) => {
-                self.backup.shared.say("");
-                if let Some(place) = self.settings.shared_place(typed.id) {
-                    self.shared_places_kept(self.settings.keep_shared_place(&SharedPlace {
-                        account: place.account,
-                        ..typed
-                    }));
                 }
             }
             Message::TestSharedPlace(id) => {
@@ -17637,7 +17622,16 @@ impl Ui {
     /// number.
     fn open_account_window(&self, first: Account, kind: Option<AccountKind>, then: Then) {
         let known = self.settings.accounts();
-        let window = account_window::open(&self.window, &self.sender, known, first, kind, then);
+        let wikimedia = commons::site(self.settings.commons_live());
+        let window = account_window::open(
+            &self.window,
+            &self.sender,
+            known,
+            first,
+            kind,
+            then,
+            wikimedia,
+        );
         self.account_window.replace(Rc::downgrade(&window));
     }
 
@@ -22914,7 +22908,7 @@ impl Ui {
         let account = &place.account;
         let (heading, address) = match place.way() {
             None => (&account.bucket, &account.address),
-            Some(_) => (&place.site, &account.address),
+            Some(_) => (&account.links(), &account.address),
         };
         identity.append(&card_line(heading, Some("heading")));
         let address = card_line(address, Some("caption"));

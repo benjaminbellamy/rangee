@@ -270,7 +270,7 @@ mod tests {
         let server = settings.keep_account(&server).unwrap();
         settings.share_from(&server).unwrap();
         let link = by_a_link(&settings);
-        assert!(!link.ready && link.said.contains("website"));
+        assert!(!link.ready && link.said.contains("web address"));
         settings
             .keep_account(&Account {
                 kind: Kind::Commons,

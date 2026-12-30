@@ -59,10 +59,37 @@ msgstr ""
 msgid "The name of the server, as the company that hosts it gives it"
 msgstr ""
 
+msgid "The port of the server. Leave it empty for the usual one, unless the company that hosts it gives another"
+msgstr ""
+
 msgid "Your name on this server"
 msgstr ""
 
-msgid "Server"
+msgid "The folder of the server the shared albums go in"
+msgstr ""
+
+msgid "The address people type in their browser to see your website"
+msgstr ""
+
+msgid "What follows the web address to see that same folder in a browser"
+msgstr ""
+
+msgid "Server, to send the files"
+msgstr ""
+
+msgid "Port"
+msgstr ""
+
+msgid "Folder on the server"
+msgstr ""
+
+msgid "Web address, to see them in a browser"
+msgstr ""
+
+msgid "Folder on the website"
+msgstr ""
+
+msgid "The two folders are the same place: often, the folder “www/photos” of the server is seen at “https://www.example.org/photos”. Only albums shared as a web page need the web address and the folders: a backup does without."
 msgstr ""
 
 msgid "User"
@@ -86,7 +113,7 @@ msgstr ""
 msgid "The password of this user on the server"
 msgstr ""
 
-msgid "The company that hosts your website gives these three, often under “FTP access”."
+msgid "The company that hosts your website gives the server, the user and the password, often under “FTP access”."
 msgstr ""
 
 msgid "The password is kept in the keyring of your computer, never on the drive."
@@ -173,6 +200,12 @@ msgstr ""
 msgid "Open it in your browser once more, for example when it no longer lets rangée in"
 msgstr ""
 
+msgid "Test"
+msgstr ""
+
+msgid "Try this account as it is typed here. Nothing is saved"
+msgstr ""
+
 msgid "Keep it anyway"
 msgstr ""
 
@@ -239,10 +272,16 @@ msgstr ""
 msgid "Type the server and the user first."
 msgstr ""
 
+msgid "The port is a number, from 1 to 65535."
+msgstr ""
+
 msgid "Choose the file of your key first."
 msgstr ""
 
 msgid "Type the password first."
+msgstr ""
+
+msgid "Type the web address first: the links of your albums begin with it."
 msgstr ""
 
 msgid "Give the address of Immich first"
@@ -255,6 +294,9 @@ msgid "Type the address of your server first."
 msgstr ""
 
 msgid "You have an account on this server already: give this one another name."
+msgstr ""
+
+msgid "You changed the address: press Save first, to connect there."
 msgstr ""
 
 msgid "To add another one, sign out of this one in your browser first, then connect again."
@@ -759,9 +801,6 @@ msgid "S3 storage you rent, or a server by SFTP, FTPS or FTP"
 msgstr ""
 
 msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
-msgstr ""
-
-msgid "Folder on the server"
 msgstr ""
 
 msgid "Close this window. No backup is added"
@@ -3638,7 +3677,7 @@ msgstr ""
 msgid "No album is shared from here."
 msgstr ""
 
-msgid "The address of its website is lacking"
+msgid "Its web address is lacking: type it in the account"
 msgstr ""
 
 msgid "Ready. New shared albums go there"
@@ -3686,22 +3725,13 @@ msgstr ""
 msgid "The files arrive, but nobody can open them. At OVH, let the user of these keys administer this container."
 msgstr ""
 
-msgid "The files arrive on the server, but {} does not show them. Check the folder and the address of the website: that address must show that folder."
+msgid "The files arrive on the server, but {} does not show them. In the account, check the web address and the two folders: both must be the same place."
 msgstr ""
 
 msgid "The server says:"
 msgstr ""
 
 msgid "The server or the website does not answer. Check their names, and your Internet connection."
-msgstr ""
-
-msgid "The folder of the server the shared albums go in"
-msgstr ""
-
-msgid "The address that shows this folder in a browser: links begin with it"
-msgstr ""
-
-msgid "Test"
 msgstr ""
 
 msgid "Send a tiny page, look at it as anyone would, then take it away"
@@ -3717,6 +3747,9 @@ msgid "The account used for the albums you share by a link from now on"
 msgstr ""
 
 msgid "Choose an account…"
+msgstr ""
+
+msgid "The account has no web address yet"
 msgstr ""
 
 msgid "Leave “Versioning” off for this container: what you stop sharing is then really deleted. The name of the container shows in the links."
@@ -4014,6 +4047,21 @@ msgid "Select the working drive"
 msgstr ""
 
 msgid "Shared on Pixelfed"
+msgstr ""
+
+msgid "It works: rangée is connected as {}."
+msgstr ""
+
+msgid "It works: rangée can sign in. No web address is typed, so albums cannot be shared from there."
+msgstr ""
+
+msgid "It works: these keys open this container."
+msgstr ""
+
+msgid "It works: the server accepts this key."
+msgstr ""
+
+msgid "It works: rangée can sign in, and what it sends is seen at {}."
 msgstr ""
 
 msgid "The passphrase is no longer in the keyring of your computer"
@@ -5399,10 +5447,10 @@ msgstr ""
 msgid "Albums shared now, from the drive in use"
 msgstr ""
 
-msgid "Address of the website that shows this folder"
+msgid "The albums go to"
 msgstr ""
 
-msgid "Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
+msgid "The links begin with"
 msgstr ""
 
 msgid "Check that rangée can put an album there, and that others can see it"

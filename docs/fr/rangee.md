@@ -456,6 +456,9 @@ qu’elle demande. rangée essaie le compte avant de l’ajouter, et dit pourquo
 quand cela ne marche pas. Vous pouvez corriger ce que vous avez tapé, ou
 appuyer sur **Garder quand même** pour le corriger plus tard. Quelle que soit
 la sorte, vous pouvez donner au compte le nom de votre choix.
+**Tester** essaie le compte à tout moment, tel qu’il est saisi, et
+n’enregistre rien. Pour un serveur avec une adresse web, il envoie aussi une
+toute petite page, la regarde comme n’importe qui le ferait, puis l’enlève.
 
 - **S3** : l’endpoint, c’est-à-dire l’adresse que l’entreprise donne pour le
   stockage ; le nom du conteneur, que d’autres appellent bucket ; et les deux
@@ -470,6 +473,16 @@ la sorte, vous pouvez donner au compte le nom de votre choix.
   « Accès FTP ». **Avec FTP, d’autres, en chemin, peuvent lire votre mot de
   passe et vos fichiers.** Préférez SFTP ou FTPS quand le serveur propose
   l’un des deux.
+- **Le port**, pour SFTP, FTPS et FTP : laissez-le vide pour le port
+  habituel, 22 pour SFTP, 21 pour FTPS et FTP. Tapez-en un autre si
+  l’entreprise le donne. Un serveur qui n’accepte FTPS que sur le port 990 ne
+  fonctionne pas avec rangée.
+- **L’adresse web et les deux dossiers**, pour SFTP, FTPS et FTP : un
+  serveur a souvent une adresse pour envoyer les fichiers et une autre pour
+  les voir dans un navigateur. Tapez les deux, chacune avec son dossier. Les
+  deux dossiers sont le même endroit : souvent, le dossier `www/photos` de
+  `ftp.example.org` se voit à `https://www.example.org/photos`. Seuls les
+  albums partagés en page web en ont besoin : une sauvegarde s’en passe.
 - **Immich** : voir [La mise en place](#la-mise-en-place).
 - **Pixelfed** : voir [Connecter votre compte](#connecter-votre-compte).
 
@@ -2111,9 +2124,9 @@ servir aussi. La page du compte choisi s’ouvre alors.
   administrer le conteneur : sans cela, personne ne peut ouvrir les photos.
   Le nom du conteneur se voit dans les liens : choisissez-en un qui ne dit
   rien de privé.
-- **SFTP, FTPS et FTP** : les liens commencent par l’adresse de votre propre
-  site web. Tapez le dossier du serveur où vont les albums, et l’adresse qui
-  montre ce dossier dans un navigateur.
+- **SFTP, FTPS et FTP** : les liens commencent par l’adresse web du compte.
+  La page montre où vont les albums et par quoi commencent leurs liens. Pour
+  les changer, modifiez le compte.
 
 Appuyez ensuite sur **Tester** : rangée envoie une toute petite page, la
 regarde comme n’importe qui le ferait, puis l’enlève. Beaucoup de serveurs
@@ -2477,7 +2490,7 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
   FTPS, FTP, Immich, Pixelfed et Wikimedia Commons, avec leurs adresses,
   leurs clés et leurs mots de passe, et ce qui utilise chacun d’eux.
 - **Partage** : votre nom, et une ligne pour chaque façon de partager, qui
-  dit si elle est prête et ouvre sa page. On y trouve les comptes qu’elle
+  dit ce qui est choisi pour ses photos et ouvre sa page. On y trouve les comptes qu’elle
   utilise, et la licence, votre nom, les codes, la taille maximale et la
   qualité du JPEG des photos partagées ; pour les albums partagés par un
   lien, le compte où ils vont et leur liste.

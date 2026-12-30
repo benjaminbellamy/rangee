@@ -8,6 +8,8 @@ use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::gettext as tr;
 use gtk::{gio, glib};
+use rangee_core::commons::Site;
+use rangee_core::web_space::Way;
 
 use crate::accounts::{Account, Connected, Kind};
 use crate::button_face::dress_in_full;
@@ -61,6 +63,8 @@ pub struct Typed {
 /// What came of trying an account.
 pub enum Tested {
     Works,
+    /// It works too, and this tells how far: nothing is to be kept.
+    Tells(String),
     /// Its server shows this key, to be accepted first; with a warning when
     /// it takes the place of another.
     Shows {
@@ -94,6 +98,31 @@ fn named(of: &gtk::Box, name: &str, control: &impl IsA<gtk::Widget>) {
     label.add_css_class("dim-label");
     of.append(&label);
     of.append(control);
+}
+
+/// A field under its name, to stand beside others.
+fn beside(name: &str, entry: &gtk::Entry) -> gtk::Box {
+    let side = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    named(&side, name, entry);
+    side
+}
+
+/// The name of a server and its port, when the address gives one.
+fn server_and_port(address: &str) -> (&str, &str) {
+    let parted = address.rsplit_once(':');
+    parted
+        .filter(|(_, port)| port.parse::<u16>().is_ok())
+        .unwrap_or((address, ""))
+}
+
+/// The address of a server on this port, or on the usual one.
+fn server_at(server: &str, port: &str, usual: Option<u16>) -> String {
+    let (server, port) = (server.trim(), port.trim());
+    let is_usual = |port: &str| port.parse().ok() == usual;
+    match port.is_empty() || is_usual(port) {
+        true => server.to_string(),
+        false => format!("{}:{port}", server_and_port(server).0),
+    }
 }
 
 /// How to make a container at OVH, beside the fields it is for.
@@ -144,6 +173,11 @@ struct Fields {
     key_id: gtk::PasswordEntry,
     secret: gtk::PasswordEntry,
     server: gtk::Entry,
+    /// Empty for the usual one.
+    port: gtk::Entry,
+    folder: gtk::Entry,
+    site: gtk::Entry,
+    site_folder: gtk::Entry,
     user: gtk::Entry,
     /// Which of the two signs in on an SFTP server, and what each needs.
     by: gtk::Box,
@@ -189,6 +223,12 @@ pub struct AccountWindow {
     cancel: gtk::Button,
     back: gtk::Button,
     next: gtk::Button,
+    /// Tries the account as it is typed, and keeps nothing.
+    test: gtk::Button,
+    /// Whether what is waited for is only that.
+    only_tests: Cell<bool>,
+    /// The site of Wikimedia that photos are shared on.
+    wikimedia: Site,
     /// Says yes in the browser once more, for an account that is there.
     again: gtk::Button,
     anyway: gtk::Button,
@@ -205,6 +245,7 @@ pub fn open(
     first: Account,
     kind: Option<Kind>,
     then: Then,
+    wikimedia: Site,
 ) -> Rc<AccountWindow> {
     let pages = gtk::Stack::new();
     pages.set_vhomogeneous(false);
@@ -262,8 +303,48 @@ pub fn open(
         "ftp.example.org",
         &tr("The name of the server, as the company that hosts it gives it"),
     );
+    let port = field(
+        "",
+        &tr(
+            "The port of the server. Leave it empty for the usual one, unless the company that hosts it gives another",
+        ),
+    );
+    port.set_width_chars(6);
+    port.set_max_width_chars(6);
+    port.set_input_purpose(gtk::InputPurpose::Digits);
     let user = field("", &tr("Your name on this server"));
-    named(&column, &tr("Server"), &server);
+    let folder = field(
+        "www/photos",
+        &tr("The folder of the server the shared albums go in"),
+    );
+    let site = field(
+        "https://www.example.org",
+        &tr("The address people type in their browser to see your website"),
+    );
+    let site_folder = field(
+        "photos",
+        &tr("What follows the web address to see that same folder in a browser"),
+    );
+    let pair = |first: &gtk::Box, second: (String, &gtk::Entry)| {
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+        line.set_homogeneous(true);
+        line.append(first);
+        line.append(&beside(&second.0, second.1));
+        column.append(&line);
+    };
+    let of_server = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    let server_side = beside(&tr("Server, to send the files"), &server);
+    server_side.set_hexpand(true);
+    of_server.append(&server_side);
+    of_server.append(&beside(&tr("Port"), &port));
+    pair(&of_server, (tr("Folder on the server"), &folder));
+    pair(
+        &beside(&tr("Web address, to see them in a browser"), &site),
+        (tr("Folder on the website"), &site_folder),
+    );
+    column.append(&setting_note(&tr(
+        "The two folders are the same place: often, the folder “www/photos” of the server is seen at “https://www.example.org/photos”. Only albums shared as a web page need the web address and the folders: a backup does without.",
+    )));
     named(&column, &tr("User"), &user);
     let by_password = gtk::CheckButton::with_label(&tr("Password"));
     by_password.set_tooltip_text(Some(&tr("Sign in with the password of this user")));
@@ -287,7 +368,7 @@ pub fn open(
     );
     of_password.append(&setting_note(&format!(
         "{} {}",
-        tr("The company that hosts your website gives these three, often under “FTP access”."),
+        tr("The company that hosts your website gives the server, the user and the password, often under “FTP access”."),
         tr("The password is kept in the keyring of your computer, never on the drive."),
     )));
     column.append(&of_password);
@@ -395,6 +476,11 @@ pub fn open(
         &tr("Connect again"),
         &tr("Open it in your browser once more, for example when it no longer lets rangée in"),
     );
+    let test = pressed(
+        "network-transmit-receive-symbolic",
+        &tr("Test"),
+        &tr("Try this account as it is typed here. Nothing is saved"),
+    );
     let anyway = pressed(
         "object-select-symbolic",
         &tr("Keep it anyway"),
@@ -409,6 +495,7 @@ pub fn open(
     buttons.append(&anyway);
     buttons.append(&back);
     buttons.append(&again);
+    buttons.append(&test);
     buttons.append(&next);
 
     let content = gtk::Box::new(gtk::Orientation::Vertical, 12);
@@ -472,6 +559,10 @@ pub fn open(
             key_id,
             secret,
             server,
+            port,
+            folder,
+            site,
+            site_folder,
             user,
             by,
             by_key,
@@ -500,6 +591,9 @@ pub fn open(
         cancel,
         back,
         next,
+        test,
+        only_tests: Cell::new(false),
+        wikimedia,
         again,
         anyway,
         round: Cell::new(0),
@@ -559,7 +653,15 @@ impl AccountWindow {
             Kind::Pixelfed | Kind::Commons => &fields.pixelfed,
         };
         address.set_text(&first.address);
+        if first.kind.way().is_some() {
+            let (server, port) = server_and_port(&first.address);
+            fields.server.set_text(server);
+            fields.port.set_text(port);
+        }
         fields.bucket.set_text(&first.bucket);
+        fields.folder.set_text(&first.folder);
+        fields.site.set_text(&first.site);
+        fields.site_folder.set_text(&first.site_folder);
         fields.user.set_text(&first.user);
         fields.key_file.set_text(&first.key_file);
         fields.by_key.set_active(!first.key_file.is_empty());
@@ -586,6 +688,10 @@ impl AccountWindow {
             &fields.endpoint,
             &fields.bucket,
             &fields.server,
+            &fields.port,
+            &fields.folder,
+            &fields.site,
+            &fields.site_folder,
             &fields.user,
             &fields.key_file,
             &fields.immich,
@@ -612,7 +718,14 @@ impl AccountWindow {
         };
         when(&self.cancel, |this| this.window.close());
         when(&self.back, |this| this.ask_kind());
-        when(&self.next, AccountWindow::go_on);
+        when(&self.next, |this| {
+            this.only_tests.set(false);
+            this.go_on();
+        });
+        when(&self.test, |this| {
+            this.only_tests.set(true);
+            this.go_on();
+        });
         when(&self.fields.choose_key, AccountWindow::choose_key);
         let this = Rc::downgrade(self);
         self.fields.by_key.connect_toggled(move |_| {
@@ -632,13 +745,14 @@ impl AccountWindow {
         });
         when(&self.accept, |this| {
             let key = this.key_shown.borrow().clone();
-            let server = this.fields.server.text().trim().to_string();
+            let server = this.server();
             this.server_key.replace(Some((server, key)));
             this.go_on();
         });
         let this = Rc::downgrade(self);
         self.kinds.connect_row_activated(move |_, _| {
             if let Some(this) = this.upgrade() {
+                this.only_tests.set(false);
                 this.go_on();
             }
         });
@@ -729,6 +843,7 @@ impl AccountWindow {
         });
         self.naming.set_visible(false);
         self.again.set_visible(false);
+        self.test.set_visible(false);
         self.back.set_visible(false);
         self.pages.set_visible_child_name(KINDS);
         self.dress_next(
@@ -749,10 +864,13 @@ impl AccountWindow {
         self.quiet();
         self.title.set_text(kind.name());
         self.about.set_text(&kind.about());
+        let usual = kind.way().map(|way| way.port().to_string());
+        self.fields.port.set_placeholder_text(usual.as_deref());
         self.show_way_in();
         self.naming.set_visible(true);
         self.again
             .set_visible(self.connects() && self.first.id != 0);
+        self.test.set_visible(true);
         self.back.set_visible(self.asks_kind);
         self.pages.set_visible_child_name(match kind {
             Kind::Sftp | Kind::Ftps | Kind::Ftp => SERVER,
@@ -792,6 +910,9 @@ impl AccountWindow {
         self.round.set(self.round.get() + 1);
         self.waiting.set_visible(false);
         self.next.set_sensitive(true);
+        // There is no key to try before the user said yes in the browser.
+        self.test
+            .set_sensitive(!self.connects() || self.first.id != 0);
         self.accept.set_visible(false);
         self.anyway.set_visible(false);
         say(&self.trouble, "");
@@ -825,6 +946,12 @@ impl AccountWindow {
             Kind::Sftp | Kind::Ftps | Kind::Ftp if empty(&[&fields.server, &fields.user]) => {
                 Some(tr("Type the server and the user first."))
             }
+            Kind::Sftp | Kind::Ftps | Kind::Ftp
+                if !empty(&[&fields.port])
+                    && !(fields.port.text().trim().parse::<u16>()).is_ok_and(|port| port > 0) =>
+            {
+                Some(tr("The port is a number, from 1 to 65535."))
+            }
             kind if self.has_key(kind) && empty(&[&fields.key_file]) => {
                 Some(tr("Choose the file of your key first."))
             }
@@ -834,6 +961,13 @@ impl AccountWindow {
                     && !(self.first.secret_saved && self.first.key_file.is_empty()) =>
             {
                 Some(tr("Type the password first."))
+            }
+            Kind::Sftp | Kind::Ftps | Kind::Ftp
+                if self.then == Then::Share && empty(&[&fields.site]) =>
+            {
+                Some(tr(
+                    "Type the web address first: the links of your albums begin with it.",
+                ))
             }
             Kind::Immich if empty(&[&fields.immich]) => {
                 Some(tr("Give the address of Immich first"))
@@ -869,7 +1003,14 @@ impl AccountWindow {
             return;
         }
         let typed = self.typed(kind);
-        if !self.connects() {
+        let is_elsewhere = typed.account.address != self.first.address;
+        if self.connects() && self.only_tests.get() && is_elsewhere {
+            // The key of one server is not to be shown to another.
+            say(
+                &self.trouble,
+                &tr("You changed the address: press Save first, to connect there."),
+            );
+        } else if !self.connects() || self.only_tests.get() {
             self.test(typed);
         } else if self.first.id != 0 && typed.account.address == self.first.address {
             self.keep(typed);
@@ -927,6 +1068,13 @@ impl AccountWindow {
         });
     }
 
+    /// The server as it is typed, with its port when it is not the usual one.
+    fn server(&self) -> String {
+        let way = self.kind.get().and_then(Kind::way);
+        let (server, port) = (self.fields.server.text(), self.fields.port.text());
+        server_at(&server, &port, way.map(Way::port))
+    }
+
     fn name(&self) -> String {
         self.fields.name.text().trim().to_string()
     }
@@ -949,7 +1097,7 @@ impl AccountWindow {
             }
             // A password may begin or end with a space.
             Kind::Sftp | Kind::Ftps | Kind::Ftp => (
-                text(&fields.server),
+                self.server(),
                 String::new(),
                 text(&fields.user),
                 match self.has_key(kind) {
@@ -974,6 +1122,14 @@ impl AccountWindow {
                 fields.immich_key.text().trim().to_string(),
             ),
         };
+        let (folder, site, site_folder) = match kind.way() {
+            Some(_) => (
+                text(&fields.folder),
+                address_typed(&fields.site.text()),
+                text(&fields.site_folder),
+            ),
+            None => Default::default(),
+        };
         let key_file = match self.has_key(kind) {
             true => file_typed(&fields.key_file.text()),
             false => String::new(),
@@ -993,6 +1149,9 @@ impl AccountWindow {
                 address,
                 bucket,
                 user,
+                folder,
+                site,
+                site_folder,
                 key_file,
                 server_key,
                 ..self.first.clone()
@@ -1015,10 +1174,16 @@ impl AccountWindow {
         let round = self.round.get();
         self.waiting.set_visible(true);
         self.next.set_sensitive(false);
+        self.test.set_sensitive(false);
         let this = Rc::downgrade(self);
+        let (only_tests, wikimedia) = (self.only_tests.get(), self.wikimedia.clone());
         glib::spawn_future_local(async move {
             let tried = typed.clone();
-            let tested = gio::spawn_blocking(move || tasks::try_account(&tried)).await;
+            let tested = gio::spawn_blocking(move || match only_tests {
+                true => tasks::test_account(&tried, wikimedia),
+                false => tasks::try_account(&tried),
+            })
+            .await;
             let this = this.upgrade().filter(|this| this.round.get() == round);
             if let (Some(this), Ok(tested)) = (this, tested) {
                 this.tell(tested, typed);
@@ -1030,6 +1195,7 @@ impl AccountWindow {
         self.quiet();
         match tested {
             Tested::Works => self.keep(typed),
+            Tested::Tells(what) => say(&self.said, &what),
             Tested::Shows { key, warning } => {
                 let compare = tr(
                     "This server shows the key below. If the company that hosts it gives the key of its server, compare them: they must be the same. No password is sent before you accept.",
@@ -1041,7 +1207,7 @@ impl AccountWindow {
             }
             Tested::Fails(why) => {
                 say(&self.trouble, &why);
-                self.anyway.set_visible(true);
+                self.anyway.set_visible(!self.only_tests.get());
             }
         }
     }
@@ -1063,6 +1229,24 @@ mod tests {
         assert_eq!(address_typed("https://s3.example"), "https://s3.example");
         assert_eq!(address_typed("http://127.0.0.1:9"), "http://127.0.0.1:9");
         assert_eq!(address_typed(" "), "");
+    }
+
+    #[test]
+    fn a_port_is_kept_with_its_server_only_when_it_is_not_the_usual_one() {
+        assert_eq!(server_at(" ftp.example ", "", Some(21)), "ftp.example");
+        assert_eq!(server_at("ftp.example", "21", Some(21)), "ftp.example");
+        assert_eq!(
+            server_at("ftp.example", " 2121 ", Some(21)),
+            "ftp.example:2121"
+        );
+        // It may also be typed with the server.
+        assert_eq!(server_at("ftp.example:22", "", Some(21)), "ftp.example:22");
+        assert_eq!(
+            server_at("ftp.example:22", "2222", Some(21)),
+            "ftp.example:2222"
+        );
+        assert_eq!(server_and_port("ftp.example:2121"), ("ftp.example", "2121"));
+        assert_eq!(server_and_port("ftp.example"), ("ftp.example", ""));
     }
 
     #[test]

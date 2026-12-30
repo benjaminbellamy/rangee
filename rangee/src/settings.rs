@@ -135,6 +135,9 @@ const ACCOUNT_NAME: &str = "name";
 const ACCOUNT_ADDRESS: &str = "address";
 const ACCOUNT_BUCKET: &str = "bucket";
 const ACCOUNT_USER: &str = "user";
+const ACCOUNT_FOLDER: &str = "folder";
+const ACCOUNT_SITE: &str = "site";
+const ACCOUNT_SITE_FOLDER: &str = "site-folder";
 const ACCOUNT_KEY_FILE: &str = "key-file";
 const ACCOUNT_SERVER_KEY: &str = "server-key";
 const ACCOUNT_SECRET_SAVED: &str = "secret-saved";
@@ -243,10 +246,6 @@ pub struct SharedPlace {
     pub id: u32,
     /// The account the albums go to. It is changed on its own, not here.
     pub account: Account,
-    /// Of a server: the folder of the albums, and the address that shows that
-    /// folder.
-    pub folder: String,
-    pub site: String,
 }
 
 impl SharedPlace {
@@ -256,8 +255,25 @@ impl SharedPlace {
     }
 
     pub fn is_named(&self) -> bool {
-        self.account.is_named() && (self.way().is_none() || !self.site.is_empty())
+        self.account.is_named() && (self.way().is_none() || !self.account.site.is_empty())
     }
+}
+
+/// The website and the folder in an address of both, unless the links made of
+/// the two would be others than before.
+fn site_and_folder(address: &str) -> (String, String) {
+    let parted = || {
+        let start = address.find("://")? + 3;
+        let at = start + address[start..].find('/')?;
+        let folder = glib::Uri::unescape_string(&address[at + 1..], None::<&str>)?;
+        let account = Account {
+            site: address[..at].to_string(),
+            site_folder: folder.to_string(),
+            ..Account::default()
+        };
+        (account.links() == address).then_some((account.site, account.site_folder))
+    };
+    parted().unwrap_or_else(|| (address.to_string(), String::new()))
 }
 
 /// What rangée tells with a sound, for who is not looking at it.
@@ -1482,6 +1498,9 @@ impl Settings {
                 address: kept(ACCOUNT_ADDRESS),
                 bucket: kept(ACCOUNT_BUCKET),
                 user: kept(ACCOUNT_USER),
+                folder: kept(ACCOUNT_FOLDER),
+                site: kept(ACCOUNT_SITE),
+                site_folder: kept(ACCOUNT_SITE_FOLDER),
                 key_file: kept(ACCOUNT_KEY_FILE),
                 server_key: Some(kept(ACCOUNT_SERVER_KEY)).filter(|key| !key.is_empty()),
                 secret_saved: self
@@ -1548,6 +1567,9 @@ impl Settings {
             (ACCOUNT_ADDRESS, &account.address),
             (ACCOUNT_BUCKET, &account.bucket),
             (ACCOUNT_USER, &account.user),
+            (ACCOUNT_FOLDER, &account.folder),
+            (ACCOUNT_SITE, &account.site),
+            (ACCOUNT_SITE_FOLDER, &account.site_folder),
             (ACCOUNT_KEY_FILE, &account.key_file),
             (
                 ACCOUNT_SERVER_KEY,
@@ -1653,6 +1675,25 @@ impl Settings {
             self.file
                 .set_integer(&group, ACCOUNT, account.id.cast_signed());
         }
+        // The website of a server was first typed for its shared albums.
+        let mut has_moved = false;
+        for id in self.numbers(SHARED_PLACE_GROUP) {
+            let group = shared_place_group(id);
+            if !self.file.has_key(&group, SHARED_SITE)? {
+                continue;
+            }
+            let of = self.file.integer(&group, ACCOUNT)?;
+            if let Some(account) = self.account(of.cast_unsigned()) {
+                let (site, site_folder) = site_and_folder(&taken(&group, SHARED_SITE));
+                self.write_account(Account {
+                    folder: taken(&group, SHARED_FOLDER),
+                    site,
+                    site_folder,
+                    ..account
+                });
+                has_moved = true;
+            }
+        }
         let immich = Account {
             kind: Kind::Immich,
             address: taken(GROUP, IMMICH_ADDRESS),
@@ -1683,7 +1724,7 @@ impl Settings {
                 });
             }
         }
-        if self.numbers(ACCOUNT_GROUP).len() == before {
+        if self.numbers(ACCOUNT_GROUP).len() == before && !has_moved {
             return Ok(());
         }
         self.save()
@@ -1694,17 +1735,8 @@ impl Settings {
         let accounts = self.accounts();
         let ids = self.numbers(SHARED_PLACE_GROUP).into_iter();
         ids.map(|id| {
-            let group = shared_place_group(id);
-            let kept = |key| {
-                let kept = self.file.string(&group, key).ok();
-                kept.map(String::from).unwrap_or_default()
-            };
-            SharedPlace {
-                id,
-                account: self.account_in(&group, &accounts),
-                folder: kept(SHARED_FOLDER),
-                site: kept(SHARED_SITE),
-            }
+            let account = self.account_in(&shared_place_group(id), &accounts);
+            SharedPlace { id, account }
         })
         .collect()
     }
@@ -1733,7 +1765,6 @@ impl Settings {
         self.keep_shared_place(&SharedPlace {
             id,
             account: account.clone(),
-            ..SharedPlace::default()
         })?;
         Ok(id)
     }
@@ -1742,8 +1773,6 @@ impl Settings {
         let group = shared_place_group(place.id);
         self.file
             .set_integer(&group, ACCOUNT, place.account.id.cast_signed());
-        self.file.set_string(&group, SHARED_FOLDER, &place.folder);
-        self.file.set_string(&group, SHARED_SITE, &place.site);
         self.save()
     }
 
@@ -2668,8 +2697,6 @@ pub mod tests {
         let place = SharedPlace {
             id,
             account: account.clone(),
-            folder: "www/photos".to_string(),
-            site: "https://photos.example.org".to_string(),
         };
         settings.keep_shared_place(&place).unwrap();
         // An account has one place only.
@@ -2792,12 +2819,56 @@ pub mod tests {
         assert!(settings.storage(1).unwrap().passphrase_saved);
         let place = settings.shared_place(2).unwrap();
         assert_eq!(place.account.server_key.as_deref(), Some("SHA256:one"));
-        assert_eq!((place.folder.as_str(), place.is_named()), ("www", true));
+        assert_eq!(place.account.folder, "www");
+        assert_eq!(place.account.links(), "https://photos.example.org");
+        assert!(place.is_named());
         assert_eq!(settings.accounts_of(Kind::Commons)[0].user, "Ada");
         // Once only: an account removed later does not come back.
         settings.remove_account(gathered[3].id).unwrap();
         settings.gather_accounts().unwrap();
         assert_eq!(settings.accounts().len(), 5);
+    }
+
+    #[test]
+    fn the_website_of_shared_albums_goes_to_their_account_with_the_same_links() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with(
+            "[account-1]\nkind=ftps\naddress=ftp.example.org\nuser=me\nsecret-saved=true\n\
+             [shared-place-1]\naccount=1\nfolder=www/photos\n\
+             site=https://www.example.org/photos\n",
+            dir.path(),
+        );
+        settings.gather_accounts().unwrap();
+        let place = settings.shared_place(1).unwrap();
+        assert_eq!(place.account.folder, "www/photos");
+        assert_eq!(place.account.site, "https://www.example.org");
+        assert_eq!(place.account.site_folder, "photos");
+        assert_eq!(place.account.links(), "https://www.example.org/photos");
+        // Once only: what is typed since stays.
+        let typed = Account {
+            folder: "web".to_string(),
+            ..place.account
+        };
+        settings.keep_account(&typed).unwrap();
+        settings.gather_accounts().unwrap();
+        assert_eq!(settings.account(1), Some(typed));
+    }
+
+    #[test]
+    fn an_address_is_parted_only_when_its_links_stay_the_same() {
+        let parted = |address| {
+            let (site, folder) = site_and_folder(address);
+            assert!(folder.is_empty() || !site.ends_with('/'));
+            (site, folder)
+        };
+        let both = |site: &str, folder: &str| (site.to_string(), folder.to_string());
+        assert_eq!(
+            parted("https://example.org/my%20photos/a"),
+            both("https://example.org", "my photos/a")
+        );
+        for whole in ["https://example.org", "https://example.org/a+b", ""] {
+            assert_eq!(parted(whole), both(whole, ""));
+        }
     }
 
     #[test]

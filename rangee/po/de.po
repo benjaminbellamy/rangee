@@ -65,11 +65,38 @@ msgstr "Ein Container ist der Ort, an den Ihre Dateien gehen. Andere sagen Bucke
 msgid "The name of the server, as the company that hosts it gives it"
 msgstr "Der Name des Servers, wie ihn die Firma angibt, die ihn betreibt"
 
+msgid "The port of the server. Leave it empty for the usual one, unless the company that hosts it gives another"
+msgstr "Der Port des Servers. Lassen Sie ihn leer für den üblichen, außer Ihr Anbieter nennt einen anderen"
+
 msgid "Your name on this server"
 msgstr "Ihr Name auf diesem Server"
 
-msgid "Server"
-msgstr "Server"
+msgid "The folder of the server the shared albums go in"
+msgstr "Der Ordner des Servers, in den die geteilten Alben kommen"
+
+msgid "The address people type in their browser to see your website"
+msgstr "Die Adresse, die man im Browser eingibt, um Ihre Website zu sehen"
+
+msgid "What follows the web address to see that same folder in a browser"
+msgstr "Was auf die Webadresse folgt, um denselben Ordner im Browser zu sehen"
+
+msgid "Server, to send the files"
+msgstr "Server, um die Dateien zu senden"
+
+msgid "Port"
+msgstr "Port"
+
+msgid "Folder on the server"
+msgstr "Ordner auf dem Server"
+
+msgid "Web address, to see them in a browser"
+msgstr "Webadresse, um sie im Browser zu sehen"
+
+msgid "Folder on the website"
+msgstr "Ordner auf der Website"
+
+msgid "The two folders are the same place: often, the folder “www/photos” of the server is seen at “https://www.example.org/photos”. Only albums shared as a web page need the web address and the folders: a backup does without."
+msgstr "Die beiden Ordner sind derselbe Ort: Oft sieht man den Ordner „www/photos“ des Servers unter „https://www.example.org/photos“. Nur als Webseite geteilte Alben brauchen die Webadresse und die Ordner: Eine Sicherung kommt ohne sie aus."
 
 msgid "User"
 msgstr "Benutzer"
@@ -92,8 +119,8 @@ msgstr "Anmelden mit"
 msgid "The password of this user on the server"
 msgstr "Das Passwort dieses Benutzers auf dem Server"
 
-msgid "The company that hosts your website gives these three, often under “FTP access”."
-msgstr "Die Firma, bei der Ihre Website liegt, gibt Ihnen diese drei Angaben, oft unter „FTP-Zugang“."
+msgid "The company that hosts your website gives the server, the user and the password, often under “FTP access”."
+msgstr "Der Anbieter Ihrer Website gibt Ihnen den Server, den Benutzer und das Passwort, oft unter „FTP-Zugang“."
 
 msgid "The password is kept in the keyring of your computer, never on the drive."
 msgstr "Das Passwort wird im Schlüsselbund Ihres Rechners aufbewahrt, nie auf dem Laufwerk."
@@ -179,6 +206,12 @@ msgstr "Erneut verbinden"
 msgid "Open it in your browser once more, for example when it no longer lets rangée in"
 msgstr "Noch einmal im Browser öffnen, zum Beispiel wenn rangée nicht mehr hineingelassen wird"
 
+msgid "Test"
+msgstr "Testen"
+
+msgid "Try this account as it is typed here. Nothing is saved"
+msgstr "Dieses Konto so ausprobieren, wie es hier steht. Nichts wird gespeichert"
+
 msgid "Keep it anyway"
 msgstr "Trotzdem behalten"
 
@@ -245,11 +278,17 @@ msgstr "Geben Sie zuerst beide Schlüssel ein."
 msgid "Type the server and the user first."
 msgstr "Geben Sie zuerst den Server und den Benutzer ein."
 
+msgid "The port is a number, from 1 to 65535."
+msgstr "Der Port ist eine Zahl von 1 bis 65535."
+
 msgid "Choose the file of your key first."
 msgstr "Wählen Sie zuerst die Datei Ihres Schlüssels aus."
 
 msgid "Type the password first."
 msgstr "Geben Sie zuerst das Passwort ein."
+
+msgid "Type the web address first: the links of your albums begin with it."
+msgstr "Geben Sie zuerst die Webadresse ein: Die Links Ihrer Alben beginnen damit."
 
 msgid "Give the address of Immich first"
 msgstr "Geben Sie zuerst die Adresse von Immich an"
@@ -262,6 +301,9 @@ msgstr "Geben Sie zuerst die Adresse Ihres Servers ein."
 
 msgid "You have an account on this server already: give this one another name."
 msgstr "Sie haben schon ein Konto auf diesem Server: Geben Sie diesem einen anderen Namen."
+
+msgid "You changed the address: press Save first, to connect there."
+msgstr "Sie haben die Adresse geändert: Drücken Sie zuerst Speichern, um sich dort zu verbinden."
 
 msgid "To add another one, sign out of this one in your browser first, then connect again."
 msgstr "Um ein weiteres hinzuzufügen, melden Sie sich zuerst in Ihrem Browser von diesem ab und verbinden Sie es dann erneut."
@@ -766,9 +808,6 @@ msgstr "S3-Speicher, den Sie mieten, oder ein Server über SFTP, FTPS oder FTP"
 
 msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
 msgstr "Schreiben Sie sie auf Papier und bewahren Sie sie getrennt von Ihrem Rechner auf. Ohne sie kann niemand die Sicherung öffnen, auch Sie nicht: Nichts kann sie ersetzen."
-
-msgid "Folder on the server"
-msgstr "Ordner auf dem Server"
 
 msgid "Close this window. No backup is added"
 msgstr "Dieses Fenster schließen. Keine Sicherung wird hinzugefügt"
@@ -3644,8 +3683,8 @@ msgstr "Wird gelesen…"
 msgid "No album is shared from here."
 msgstr "Von hier wird kein Album geteilt."
 
-msgid "The address of its website is lacking"
-msgstr "Die Adresse seiner Website fehlt"
+msgid "Its web address is lacking: type it in the account"
+msgstr "Die Webadresse fehlt: Geben Sie sie im Konto ein"
 
 msgid "Ready. New shared albums go there"
 msgstr "Bereit. Neue geteilte Alben kommen dorthin"
@@ -3692,23 +3731,14 @@ msgstr "Auf dem Server ist kein Platz mehr."
 msgid "The files arrive, but nobody can open them. At OVH, let the user of these keys administer this container."
 msgstr "Die Dateien kommen an, aber niemand kann sie öffnen. Lassen Sie bei OVH den Benutzer dieser Schlüssel diesen Container verwalten."
 
-msgid "The files arrive on the server, but {} does not show them. Check the folder and the address of the website: that address must show that folder."
-msgstr "Die Dateien kommen auf dem Server an, aber {} zeigt sie nicht. Prüfen Sie den Ordner und die Adresse der Website: Diese Adresse muss diesen Ordner zeigen."
+msgid "The files arrive on the server, but {} does not show them. In the account, check the web address and the two folders: both must be the same place."
+msgstr "Die Dateien kommen auf dem Server an, aber {} zeigt sie nicht. Prüfen Sie im Konto die Webadresse und die beiden Ordner: Sie müssen derselbe Ort sein."
 
 msgid "The server says:"
 msgstr "Der Server sagt:"
 
 msgid "The server or the website does not answer. Check their names, and your Internet connection."
 msgstr "Der Server oder die Website antwortet nicht. Prüfen Sie die Namen und Ihre Internetverbindung."
-
-msgid "The folder of the server the shared albums go in"
-msgstr "Der Ordner des Servers, in den die geteilten Alben kommen"
-
-msgid "The address that shows this folder in a browser: links begin with it"
-msgstr "Die Adresse, die diesen Ordner im Browser zeigt: Die Links beginnen damit"
-
-msgid "Test"
-msgstr "Testen"
 
 msgid "Send a tiny page, look at it as anyone would, then take it away"
 msgstr "Eine winzige Seite senden, sie wie jeder andere ansehen und dann wieder entfernen"
@@ -3724,6 +3754,9 @@ msgstr "Das Konto für die Alben, die Sie von nun an über einen Link teilen"
 
 msgid "Choose an account…"
 msgstr "Konto wählen…"
+
+msgid "The account has no web address yet"
+msgstr "Das Konto hat noch keine Webadresse"
 
 msgid "Leave “Versioning” off for this container: what you stop sharing is then really deleted. The name of the container shows in the links."
 msgstr "Lassen Sie „Versioning“ für diesen Container aus: Was Sie nicht mehr teilen, wird dann wirklich gelöscht. Der Name des Containers steht in den Links."
@@ -4021,6 +4054,21 @@ msgstr "Arbeitslaufwerk wählen"
 
 msgid "Shared on Pixelfed"
 msgstr "Auf Pixelfed geteilt"
+
+msgid "It works: rangée is connected as {}."
+msgstr "Es funktioniert: rangée ist als {} verbunden."
+
+msgid "It works: rangée can sign in. No web address is typed, so albums cannot be shared from there."
+msgstr "Es funktioniert: rangée kann sich anmelden. Es ist keine Webadresse eingegeben: Alben können von dort also nicht geteilt werden."
+
+msgid "It works: these keys open this container."
+msgstr "Es funktioniert: Diese Schlüssel öffnen diesen Container."
+
+msgid "It works: the server accepts this key."
+msgstr "Es funktioniert: Der Server akzeptiert diesen Schlüssel."
+
+msgid "It works: rangée can sign in, and what it sends is seen at {}."
+msgstr "Es funktioniert: rangée kann sich anmelden, und was es sendet, ist unter {} zu sehen."
 
 msgid "The passphrase is no longer in the keyring of your computer"
 msgstr "Die Passphrase ist nicht mehr im Schlüsselbund Ihres Rechners"
@@ -5405,11 +5453,11 @@ msgstr "Auf den geteilten Fotos"
 msgid "Albums shared now, from the drive in use"
 msgstr "Jetzt geteilte Alben, vom verwendeten Laufwerk"
 
-msgid "Address of the website that shows this folder"
-msgstr "Adresse der Website, die diesen Ordner zeigt"
+msgid "The albums go to"
+msgstr "Die Alben gehen nach"
 
-msgid "Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
-msgstr "Beispiel: Wenn die Dateien von www.example.org im Ordner „www“ liegen, geben Sie den Ordner „www/photos“ und die Adresse „https://www.example.org/photos“ ein."
+msgid "The links begin with"
+msgstr "Die Links beginnen mit"
 
 msgid "Check that rangée can put an album there, and that others can see it"
 msgstr "Prüfen, ob rangée ein Album dorthin bringen kann und ob andere es sehen"

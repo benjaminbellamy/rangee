@@ -120,6 +120,12 @@ pub struct Account {
     pub bucket: String,
     /// The user on a server, or the name of the account on a service.
     pub user: String,
+    /// The folder of a server that shared albums go in.
+    pub folder: String,
+    /// The address of the website that shows them, seldom that of the server
+    /// itself; and the folder that is there for the first one.
+    pub site: String,
+    pub site_folder: String,
     /// Where the private SSH key is that signs in on a server in place of a
     /// password; empty for a password. rangée keeps no copy of it.
     pub key_file: String,
@@ -142,6 +148,16 @@ impl Account {
             }
             Kind::Immich => !self.address.is_empty(),
             Kind::Pixelfed | Kind::Commons => !self.user.is_empty(),
+        }
+    }
+
+    /// What the links of the albums shared from a server begin with.
+    pub fn links(&self) -> String {
+        let folder = self.site_folder.trim_matches('/');
+        let folder = gtk::glib::Uri::escape_string(folder, Some("/"), false);
+        match folder.as_str() {
+            "" => self.site.clone(),
+            folder => format!("{}/{folder}", self.site.trim_end_matches('/')),
         }
     }
 

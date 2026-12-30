@@ -63,7 +63,8 @@ impl Way {
         Way::ALL.into_iter().find(|way| way.code() == code)
     }
 
-    fn port(self) -> u16 {
+    /// The port servers usually answer on.
+    pub fn port(self) -> u16 {
         match self {
             Way::Sftp => 22,
             Way::Ftps | Way::Ftp => 21,

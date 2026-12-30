@@ -2273,7 +2273,7 @@ online back-up nog openen.
 - 0 tot en met 5: sterren. F1 tot en met F5: kleurlabel.
 - Delete of Backspace: markeren voor de prullenbak, of de markering
   opheffen.
-- P: foto’s of niet. V: video’s of niet. L: gelijkende foto’s samen of
+- P: foto’s of niet. V: video’s of niet. G: gelijkende foto’s samen of
   apart. Q: kwaliteit als web, als balken of niet. F: het filter. Shift+F:
   het wissen.
 - C: vergelijken. A: analyseren. E: volgende versie van een bewerkte foto.

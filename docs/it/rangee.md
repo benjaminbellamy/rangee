@@ -2255,7 +2255,7 @@ riaprire il backup online.
   foto in movimento, mosaico. Esc: ritorno alla pagina.
 - Da 0 a 5: stelle. Da F1 a F5: etichetta colore.
 - Canc o Backspace: contrassegna per il cestino, o toglie il contrassegno.
-- P: foto o no. V: video o no. L: foto simili insieme o separate. Q: qualità
+- P: foto o no. V: video o no. G: foto simili insieme o separate. Q: qualità
   a ragnatela, a barre o no. F: il filtro. Maiusc+F: toglierlo.
 - C: confronta. A: analizza. E: versione successiva di una foto modificata.
 - Ctrl+D: sviluppa il file raw della foto selezionata.

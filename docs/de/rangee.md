@@ -2351,7 +2351,7 @@ kann niemand die Online-Sicherung wieder öffnen.
 - 0 bis 5: Sterne. F1 bis F5: Farbmarkierung.
 - Entf oder Rücktaste: für den Papierkorb markieren oder die Markierung
   aufheben.
-- P: Fotos oder nicht. V: Videos oder nicht. L: ähnliche Fotos zusammen oder
+- P: Fotos oder nicht. V: Videos oder nicht. G: ähnliche Fotos zusammen oder
   getrennt. Q: Qualität als Netz, als Balken oder nicht. F: der Filter.
   Umschalt+F: ihn löschen.
 - C: vergleichen. A: analysieren. E: nächste Version eines bearbeiteten

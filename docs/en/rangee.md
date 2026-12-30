@@ -2129,7 +2129,7 @@ passphrases first: without them, nobody can open the online backup again.
   Escape: back to the page.
 - 0 to 5: stars. F1 to F5: colour label.
 - Delete or Backspace: mark for the trash, or unmark.
-- P: photos or not. V: videos or not. L: look-alikes together or apart. Q:
+- P: photos or not. V: videos or not. G: look-alikes together or apart. Q:
   quality as a web, as bars, or not. F: the filter. Shift+F: clear it.
 - C: compare. A: analyse. E: next version of an edited photo.
 - Ctrl+D: develop the raw file of the selected photo.

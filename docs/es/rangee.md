@@ -2259,7 +2259,7 @@ ellas, nadie podrá volver a abrir la copia de seguridad en línea.
   fotos en movimiento, mosaico. Escape: volver a la página.
 - 0 a 5: estrellas. F1 a F5: etiqueta de color.
 - Supr o Retroceso: marcar para la papelera, o quitar la marca.
-- P: fotos o no. V: vídeos o no. L: fotos parecidas juntas o separadas. Q:
+- P: fotos o no. V: vídeos o no. G: fotos parecidas juntas o separadas. Q:
   calidad en telaraña, en barras o no. F: el filtro. Mayús+F: quitarlo.
 - C: comparar. A: analizar. E: versión siguiente de una foto editada.
 - Ctrl+D: revelar el archivo RAW de la foto seleccionada.

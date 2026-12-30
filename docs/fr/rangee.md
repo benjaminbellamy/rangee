@@ -2312,7 +2312,7 @@ ne pourra rouvrir la sauvegarde en ligne.
   photos en mouvement, mosaïque. Échap : retour à la page.
 - 0 à 5 : étoiles. F1 à F5 : étiquette de couleur.
 - Suppr ou Retour arrière : marquer pour la corbeille, ou retirer la marque.
-- P : photos ou non. V : vidéos ou non. L : photos semblables ensemble ou
+- P : photos ou non. V : vidéos ou non. G : photos semblables ensemble ou
   séparées. Q : qualité en toile, en barres, ou non. F : le filtre. Maj+F :
   l’effacer.
 - C : comparer. A : analyser. E : version suivante d’une photo retouchée.

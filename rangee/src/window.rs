@@ -8619,7 +8619,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let alike_check = bar_check(
         &tr("Group"),
         &tr("Show the photos that look alike side by side in a frame, or each at its own time"),
-        "l",
+        "g",
         settings.group_alike(),
     );
     let chosen = sender.clone();
@@ -8627,7 +8627,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         post(&chosen, Message::GroupAlikeChosen(check.is_active()));
     });
     seeing.append(&alike_check);
-    pressed_by.push(ticked_by(gdk::Key::l, alike_check));
+    pressed_by.push(ticked_by(gdk::Key::g, alike_check));
     // Its box is empty, or holds a small web or small bars.
     let shown = settings.shown_quality();
     let quality_check = bar_check(

@@ -189,10 +189,10 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   without its metadata.
 - Shares chosen photos on an Immich server, or in a post on Pixelfed, at the
   size and the JPEG quality you choose.
-- Shares an album by a link, which opens in any browser without an account,
+- Shares an album as a web page, which opens in any browser without an account,
   until you stop it. The photos go to an S3 storage, or to the server of your
   own website by SFTP, FTPS or FTP.
-- Changes an album already shared by a link, its title, its address or its
+- Changes an album already shared as a web page, its title, its address or its
   photos, even while the drive that holds them is away.
 - Writes a licence, your name and a code on the shared copies, if you ask for
   it. The code can be hidden in the photo, where no one sees it.
@@ -225,8 +225,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Tests how fast a drive or a memory card is, and tells when it has become much
   slower.
 - Tells you, behind a bell, what went wrong, which copies and backups are
-  late, which drives are nearly full, which albums have long been shared by a
-  link, and which long tasks are done.
+  late, which drives are nearly full, which albums have long been shared as
+  a web page, and which long tasks are done.
 - Shows there too the messages of its website: a new version, something
   important. They are read once a day, nothing is sent about you, and a
   switch turns this off. The photo challenge of Wikimedia Commons is told
@@ -374,7 +374,7 @@ For some features only:
 - An [Immich](https://immich.app) server or a
   [Pixelfed](https://pixelfed.org) account, to share photos.
 - An S3-compatible storage, or a server by SFTP, FTPS or FTP, to back up online
-  and to share albums by a link.
+  and to share albums as a web page.
 - The network, for the map (OpenStreetMap tiles) and the names of places
   (Nominatim). The documentation lists all that goes over the network.
 

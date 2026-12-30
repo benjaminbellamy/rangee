@@ -33,7 +33,7 @@ uccello che raccoglie oggetti blu e li dispone con cura.
 - [Far entrare un assistente IA](#far-entrare-un-assistente-ia)
 - [Condividere su Immich](#condividere-su-immich)
 - [Condividere su Pixelfed](#condividere-su-pixelfed)
-- [Condividere un album con un link](#condividere-un-album-con-un-link)
+- [Condividere un album come pagina web](#condividere-un-album-come-pagina-web)
 - [Licenza, nome e codici sulle foto condivise](#licenza-nome-e-codici-sulle-foto-condivise)
 - [La verifica, e la salute delle unità](#la-verifica-e-la-salute-delle-unità)
 - [Come sono archiviate le foto sull'unità](#come-sono-archiviate-le-foto-sullunità)
@@ -53,7 +53,7 @@ computer, senza account e senza abbonamento.
 
 Il backup cifrato va su uno spazio compatibile S3 che affitti o gestisci tu,
 o su un server via SFTP, FTPS o FTP, come quello del tuo sito. Un album si
-può condividere con un link tramite gli stessi posti. Con l'unità di lavoro,
+può condividere come pagina web tramite gli stessi posti. Con l'unità di lavoro,
 un secondo disco o un NAS, e quel backup altrove, le tue foto seguono la
 [regola 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tre
 copie, su due tipi di supporto, una delle quali fuori casa.
@@ -159,8 +159,8 @@ il diritto di:
    chiave. Dare un nome alle persone.
 7. Sviluppare i file raw in darktable o in un altro programma; rangée
    mostra la copia modificata.
-8. Condividere le foto scelte sul proprio server Immich, su Pixelfed o con
-   un link.
+8. Condividere le foto scelte sul proprio server Immich, su Pixelfed o come
+   pagina web.
 9. Di tanto in tanto, verificare l'unità: ogni file viene riletto e
    confrontato con la sua somma di controllo.
 
@@ -233,7 +233,7 @@ Premine uno per saperne di più.
   **Altro**. Un clic sulla scheda mostra tutte le foto nel cestino.
 - Un clic sull'unità di lavoro attiva apre l'ultimo album guardato.
 - Una scheda **Album condivisi** rappresenta ogni account da cui si
-  condividono album con un link. Mostra quattro delle loro foto e dice
+  condividono album come pagina web. Mostra quattro delle loro foto e dice
   quanti album e quante foto ci sono. Premendola si vede l'elenco.
 - Un posto che non contiene nulla lo dice. Un punto interrogativo significa
   che rangée non conosce le sue foto, e la scheda dice perché.
@@ -417,7 +417,7 @@ Che cosa va in un account si sceglie altrove: sotto **Backup** per il backup
 online, sotto **Condivisione** per le foto da condividere.
 
 - **S3**: uno spazio in affitto, da OVH o altrove. Per il backup e per gli
-  album condivisi con un link.
+  album condivisi come pagina web.
 - **SFTP**: file su un server, cifrati lungo il percorso, tramite SSH. Anche
   questo per entrambi.
 - **FTPS**: file su un server, tramite FTP con cifratura. Anche questo per
@@ -809,7 +809,7 @@ tipo:
   andare in una delle copie o in uno dei backup online.
 - **Unità quasi piene**: resta meno del 5 % libero sull'unità di lavoro o su
   una copia collegata.
-- **Album ancora condivisi**: un album è stato condiviso con un link, o
+- **Album ancora condivisi**: un album è stato condiviso come pagina web, o
   aggiornato, più di 6 mesi fa, e chi ha il link lo vede ancora. Un clic
   apre l'elenco in cui si può smettere di condividerlo.
 - **Attività terminate**: un'attività avviata a mano è durata più di un
@@ -842,7 +842,7 @@ c'è nulla da fare.
 
 Un promemoria sparisce da solo una volta fatto il backup o la
 sincronizzazione, o quando l'unità ha di nuovo spazio. Se viene rimosso
-prima, torna dopo un mese. Il promemoria di un album condiviso con un link
+prima, torna dopo un mese. Il promemoria di un album condiviso come pagina web
 sparisce quando l'album viene aggiornato o non è più condiviso. Rimosso
 prima, torna dopo 6 mesi.
 
@@ -2033,7 +2033,7 @@ nello stesso, li mostra tutti nel pannello destro, il più recente per primo.
 Limiti: i video non vengono inviati; rangée non modifica né elimina un post.
 Finora è stato provato su un solo vero server Pixelfed.
 
-## Condividere un album con un link
+## Condividere un album come pagina web
 
 rangée può fare una pagina web di un album, o di alcune foto scelte, e dare
 un link da inviare. Chi lo apre vede le foto in un browser, senza account e
@@ -2053,7 +2053,7 @@ di hosting reali.
 ### Scegliere dove vanno gli album condivisi
 
 Nelle impostazioni, sotto Condivisione, premere **Configura** nella riga
-**Con un link**. Scegliere l'account in cui vanno i nuovi album condivisi, o
+**Pagina web**. Scegliere l'account in cui vanno i nuovi album condivisi, o
 premere **Aggiungi un account**: gli account S3, SFTP, FTPS e FTP possono
 contenere album condivisi. Può servire anche l'account del backup. Si apre
 allora la pagina dell'account scelto.
@@ -2080,8 +2080,8 @@ web**. Gli album condivisi lì restano online, e l'account resta sotto Account.
 
 ### Condividere un album o alcune foto
 
-Scegliere **Condividi con un link…** nel menù di un album. Oppure
-selezionare delle foto, poi **Condividi**, **Con un link…**: se nessuna foto
+Scegliere **Condividi come pagina web…** nel menù di un album. Oppure
+selezionare delle foto, poi **Condividi**, **Come pagina web…**: se nessuna foto
 è selezionata, vengono prese tutte le foto mostrate. Una finestra chiede:
 
 - Il titolo della pagina, e una riga di testo se si vuole.
@@ -2121,7 +2121,7 @@ Gli album condivisi si trovano in tre posti:
   gli album condivisi lì, qualunque sia l'unità che ha le loro foto.
 - Il pannello destro di un album dice dove è condiviso, anche quando la sua
   unità non è collegata.
-- Le impostazioni, sotto Condivisione, nella pagina **Con un link**,
+- Le impostazioni, sotto Condivisione, nella pagina **Pagina web**,
   elencano gli album condivisi dall'unità in uso.
 
 Un altro computer conosce questi album dopo aver letto un'unità su cui sono
@@ -2143,11 +2143,11 @@ foto direttamente lì, sul sito dell'azienda.
 
 ## Licenza, nome e codici sulle foto condivise
 
-Le foto condivise su Immich, su Pixelfed o con un link possono dire chi le
+Le foto condivise su Immich, su Pixelfed o come pagina web possono dire chi le
 ha scattate, che cosa gli altri possono farne e dove ogni copia è stata
 condivisa. Le impostazioni, in Condivisione, hanno queste scelte per ogni
 posto. All'inizio la licenza, il nome e i codici sono disattivati. Le foto
-mantengono la loro dimensione, tranne negli album condivisi con un link:
+mantengono la loro dimensione, tranne negli album condivisi come pagina web:
 2048 pixel. La finestra di condivisione parte da queste, permette di
 cambiarle per quella volta e mostra la foto come sarà condivisa. Le foto
 dell'unità non vengono mai segnate.
@@ -2168,15 +2168,15 @@ dell'unità non vengono mai segnate.
   sceglie dall'elenco, oppure **Altro** per scrivere il proprio. Una foto
   più piccola non viene mai ingrandita.
 - **Qualità del JPEG**, in percentuale: una più bassa pesa meno e mostra più
-  difetti. All'inizio è 95 su Immich, 90 su Pixelfed e 88 con un link. Su
+  difetti. All'inizio è 95 su Immich, 90 su Pixelfed e 88 per una pagina web. Su
   Immich conta solo quando vengono inviate copie al posto dei file. Dopo un
   cambiamento, il prossimo aggiornamento di un album condiviso invia di
   nuovo tutte le sue foto.
 
 Con un nome, un codice o una dimensione ridotta, Immich riceve copie JPEG al
 posto dei file, senza i file raw. Con un codice, una foto condivisa di nuovo
-viene inviata di nuovo, come una nuova copia. In un album condiviso con un
-link, ogni foto conserva il suo codice.
+viene inviata di nuovo, come una nuova copia. In un album condiviso come
+pagina web, ogni foto conserva il suo codice.
 
 ### Da dove viene questa copia?
 
@@ -2429,8 +2429,8 @@ una mappa.
 - **Condivisione**: il proprio nome, e una riga per ogni modo di
   condividere, che dice che cosa è scelto per le sue foto e apre la sua pagina. Lì: gli account
   che usa, e la licenza, il proprio nome, i codici, la dimensione massima e
-  la qualità del JPEG delle foto condivise; per gli album condivisi con un
-  link, l'account in cui vanno e il loro elenco.
+  la qualità del JPEG delle foto condivise; per gli album condivisi come
+  pagina web, l'account in cui vanno e il loro elenco.
 - **Backup**: come gli album seguono la regola 3-2-1, e un blocco per ogni
   backup: le copie su altri dischi o su un NAS, e i backup online. Ognuno ha
   una pagina. Per una copia: se tutti gli album ci vanno per impostazione

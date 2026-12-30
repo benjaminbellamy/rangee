@@ -3659,16 +3659,19 @@ msgstr ""
 msgid "Not set up"
 msgstr ""
 
-msgid "Ready. New shared albums go to {}"
+msgid "{} pixels at most"
 msgstr ""
 
-msgid "Ready:"
+msgid "Nothing on the photo"
+msgstr ""
+
+msgid "New shared albums go to {}"
 msgstr ""
 
 msgid "Your photos go to the test site"
 msgstr ""
 
-msgid "By a link"
+msgid "Web page"
 msgstr ""
 
 msgid "An album on a web page: whoever has the link sees it, without an account"
@@ -3755,7 +3758,7 @@ msgstr ""
 msgid "This place is no longer in the settings."
 msgstr ""
 
-msgid "The albums you share from here by a link, whatever drive holds their photos."
+msgid "The albums you share from here as a web page, whatever drive holds their photos."
 msgstr ""
 
 msgid "Open the settings of this place"
@@ -3833,7 +3836,7 @@ msgstr ""
 msgid "New albums no longer go there. The albums shared there stay online"
 msgstr ""
 
-msgid "The account used for the albums you share by a link from now on"
+msgid "The account used for the albums you share as a web page from now on"
 msgstr ""
 
 msgid "Choose an account…"
@@ -4565,7 +4568,7 @@ msgstr ""
 msgid "Open folder"
 msgstr ""
 
-msgid "Share by a link…"
+msgid "Share as a web page…"
 msgstr ""
 
 msgid "Analyse"
@@ -4649,7 +4652,7 @@ msgstr ""
 msgid "On Pixelfed…"
 msgstr ""
 
-msgid "By a link…"
+msgid "As a web page…"
 msgstr ""
 
 msgid "Image to clipboard"
@@ -5183,7 +5186,7 @@ msgstr ""
 msgid "Quality and look-alikes, people, descriptions: of the selected photos, or of all those shown when none is selected (A)"
 msgstr ""
 
-msgid "Send photos to a server, for others to see them: those selected or, on Immich and by a link, all those shown when none is selected"
+msgid "Send photos to a server, for others to see them: those selected or, on Immich and as a web page, all those shown when none is selected"
 msgstr ""
 
 msgid "Put the image, or the files, of the selected photos on the clipboard"
@@ -5381,7 +5384,7 @@ msgstr ""
 msgid "Less than 5 % of the working drive or of a copy is free"
 msgstr ""
 
-msgid "Remind of albums still shared by a link"
+msgid "Remind of albums still shared as a web page"
 msgstr ""
 
 msgid "Shared or updated more than 6 months ago"
@@ -5469,6 +5472,9 @@ msgid "Accounts"
 msgstr ""
 
 msgid "An account is a place online that rangée can reach. What goes there is chosen under Sharing and under Backup."
+msgstr ""
+
+msgid "How your photos are shared: their size, their licence, and what is written on them. You can change it each time you share."
 msgstr ""
 
 msgid "Ways to share"
@@ -6422,7 +6428,7 @@ msgstr ""
 msgid "Only {} left for your photos."
 msgstr ""
 
-msgid "Shared by a link since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
+msgid "Shared as a web page since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
 msgstr ""
 
 msgid "The messages could not be kept on your computer"
@@ -6599,7 +6605,7 @@ msgstr ""
 msgid "Open the settings"
 msgstr ""
 
-msgid "Sharing by a link"
+msgid "Sharing as a web page"
 msgstr ""
 
 msgid "Stop sharing “{}”?"
@@ -7421,8 +7427,8 @@ msgid_plural "Update the shared album: {} photos"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Share {} photo by a link"
-msgid_plural "Share {} photos by a link"
+msgid "Share {} photo as a web page"
+msgid_plural "Share {} photos as a web page"
 msgstr[0] ""
 msgstr[1] ""
 

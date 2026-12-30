@@ -35,7 +35,7 @@ objets bleus et les dispose avec soin.
 - [Laisser entrer un assistant IA](#laisser-entrer-un-assistant-ia)
 - [Partager sur Immich](#partager-sur-immich)
 - [Partager sur Pixelfed](#partager-sur-pixelfed)
-- [Partager un album par un lien](#partager-un-album-par-un-lien)
+- [Partager un album en page web](#partager-un-album-en-page-web)
 - [Licence, nom et codes sur les photos partagées](#licence-nom-et-codes-sur-les-photos-partagées)
 - [Vérifier, et la santé des disques](#vérifier-et-la-santé-des-disques)
 - [Comment les photos sont rangées sur le
@@ -56,7 +56,7 @@ qui tourne sur votre propre ordinateur, sans compte ni abonnement.
 
 La sauvegarde chiffrée va sur un stockage compatible S3 que vous louez ou
 hébergez vous-même, ou sur un serveur par SFTP, FTPS ou FTP, comme celui de
-votre site web. Un album peut être partagé par un lien aux mêmes endroits.
+votre site web. Un album peut être partagé en page web aux mêmes endroits.
 Avec le disque de travail, un second disque ou un NAS, et cette sauvegarde
 ailleurs, vos photos suivent la [règle
 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule) : trois
@@ -167,7 +167,7 @@ Vous avez le droit de :
 7. Développez les fichiers bruts dans darktable ou un autre programme ; rangée
    affiche la copie retouchée.
 8. Partagez les photos choisies sur votre serveur Immich, sur Pixelfed, ou
-   par un lien.
+   en page web.
 9. De temps en temps, vérifiez le disque : chaque fichier est relu et comparé
    à sa somme de contrôle.
 
@@ -243,7 +243,7 @@ Appuyez sur l’une d’elles pour en savoir plus.
 - Un clic sur le disque de travail actif ouvre le dernier album que vous
   avez regardé.
 - Une carte **Albums partagés** représente chaque compte d’où vous partagez
-  des albums par un lien. Elle montre quatre de leurs photos, et dit combien
+  des albums en page web. Elle montre quatre de leurs photos, et dit combien
   d’albums et de photos s’y trouvent. Un clic dessus en donne la liste.
 - Un endroit qui ne contient rien le dit. Un point d’interrogation signifie
   que rangée ne connaît pas ses photos, et la carte dit pourquoi.
@@ -434,7 +434,7 @@ Ce qui va vers un compte se choisit ailleurs : sous **Sauvegarde** pour la
 sauvegarde en ligne, sous **Partage** pour les photos que vous partagez.
 
 - **S3** : du stockage que vous louez, chez OVH ou ailleurs. Pour la
-  sauvegarde, et pour les albums partagés par un lien.
+  sauvegarde, et pour les albums partagés en page web.
 - **SFTP** : des fichiers sur un serveur, chiffrés en chemin, par SSH. Pour
   les deux aussi.
 - **FTPS** : des fichiers sur un serveur, par FTP avec chiffrement. Pour les
@@ -832,7 +832,7 @@ clic dessus, ou Ctrl+M, ouvre la liste, groupée par nature :
   d’un mois de partir vers l’une de vos copies ou de vos sauvegardes en ligne.
 - **Disques presque pleins** : il reste moins de 5 % de libre sur le disque
   de travail ou sur une copie branchée.
-- **Albums toujours partagés** : un album a été partagé par un lien, ou mis
+- **Albums toujours partagés** : un album a été partagé en page web, ou mis
   à jour, il y a plus de 6 mois, et toute personne qui a le lien le voit
   encore. Un clic ouvre la liste où vous pouvez cesser de le partager.
 - **Tâches terminées** : une tâche que vous avez lancée a pris plus d’une
@@ -866,7 +866,7 @@ rien à faire de votre côté.
 
 Un rappel disparaît de lui-même une fois la sauvegarde ou la synchronisation
 faite, ou quand le disque a de nouveau de la place. Si vous le retirez
-avant, il revient après un mois. Le rappel d’un album partagé par un lien
+avant, il revient après un mois. Le rappel d’un album partagé en page web
 disparaît quand vous mettez l’album à jour ou cessez de le partager. Retiré
 avant, il revient après 6 mois.
 
@@ -2089,7 +2089,7 @@ Limites : les vidéos ne sont pas envoyées ; rangée ne modifie ni ne supprim
 une publication. Cela n’a été essayé pour l’instant que sur un seul vrai
 serveur Pixelfed.
 
-## Partager un album par un lien
+## Partager un album en page web
 
 rangée peut faire une page web d’un album, ou de photos que vous choisissez,
 et vous donner un lien à envoyer. Toute personne qui l’ouvre voit les photos
@@ -2110,7 +2110,7 @@ Cela n’a pas encore été essayé avec un vrai stockage ni un vrai hébergeur.
 ### Choisir où vont les albums partagés
 
 Dans les paramètres, sous Partage, appuyez sur **Configurer** à la ligne
-**Par un lien**. Choisissez le compte où vont les nouveaux albums partagés,
+**Page web**. Choisissez le compte où vont les nouveaux albums partagés,
 ou appuyez sur **Ajouter un compte** : les comptes S3, SFTP, FTPS et FTP
 peuvent contenir des albums partagés. Le compte de votre sauvegarde peut
 servir aussi. La page du compte choisi s’ouvre alors.
@@ -2133,14 +2133,14 @@ regarde comme n’importe qui le ferait, puis l’enlève. Beaucoup de serveurs
 SFTP disent aussi combien de place il reste ; c’est parfois celle d’un disque
 entier que vous partagez avec d’autres clients.
 
-**Ne plus utiliser ce compte** enlève le compte de la page **Par un lien**.
+**Ne plus utiliser ce compte** enlève le compte de la page **Page web**.
 Les albums qui y sont partagés restent en ligne, et le compte reste sous
 Comptes.
 
 ### Partager un album ou des photos
 
-Choisissez **Partager par un lien…** dans le menu d’un album. Ou
-sélectionnez des photos, puis **Partager**, **Par un lien…** : si aucune
+Choisissez **Partager en page web…** dans le menu d’un album. Ou
+sélectionnez des photos, puis **Partager**, **En page web…** : si aucune
 photo n’est sélectionnée, toutes les photos affichées sont prises. Une
 fenêtre demande :
 
@@ -2184,7 +2184,7 @@ Vous retrouvez vos albums partagés à trois endroits :
   photos.
 - Le panneau de droite d’un album dit où il est partagé, même quand son
   disque est absent.
-- Les paramètres, sous Partage, à la page **Par un lien**, donnent la liste
+- Les paramètres, sous Partage, à la page **Page web**, donnent la liste
   des albums partagés depuis le disque utilisé.
 
 Un autre ordinateur connaît ces albums une fois qu’il a lu un disque où ils
@@ -2207,12 +2207,12 @@ là-bas, sur le site de l’entreprise.
 
 ## Licence, nom et codes sur les photos partagées
 
-Les photos que vous partagez sur Immich, sur Pixelfed ou par un lien peuvent
+Les photos que vous partagez sur Immich, sur Pixelfed ou en page web peuvent
 dire qui les a prises, ce que les autres ont le droit d’en faire, et où
 chaque copie a été partagée. Les paramètres, sous Partage, ont ces choix
 pour chaque endroit. La licence, le nom et les codes sont désactivés au
-départ. Les photos gardent leur taille, sauf dans les albums partagés par un
-lien : 2048 pixels. La fenêtre de partage les reprend, vous laisse les
+départ. Les photos gardent leur taille, sauf dans les albums partagés en
+page web : 2048 pixels. La fenêtre de partage les reprend, vous laisse les
 changer pour cette fois, et montre la photo telle qu’elle sera partagée. Les
 photos de votre disque ne sont jamais marquées.
 
@@ -2233,14 +2233,14 @@ photos de votre disque ne sont jamais marquées.
   petite n’est jamais agrandie.
 - **Qualité du JPEG**, en pour cent : une qualité plus basse pèse moins et
   montre plus de défauts. Au départ, elle est de 95 sur Immich, de 90 sur
-  Pixelfed et de 88 par un lien. Sur Immich, elle ne compte que quand des
+  Pixelfed et de 88 pour une page web. Sur Immich, elle ne compte que quand des
   copies sont envoyées à la place de vos fichiers. Après un changement, la
   prochaine mise à jour d’un album partagé renvoie toutes ses photos.
 
 Avec un nom, un code ou une taille réduite, Immich reçoit des copies JPEG à
 la place de vos fichiers, sans les fichiers bruts. Avec un code, une photo
 partagée à nouveau est envoyée à nouveau, comme une nouvelle copie. Dans un
-album partagé par un lien, chaque photo garde son code.
+album partagé en page web, chaque photo garde son code.
 
 ### D’où vient cette copie ?
 
@@ -2492,8 +2492,8 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 - **Partage** : votre nom, et une ligne pour chaque façon de partager, qui
   dit ce qui est choisi pour ses photos et ouvre sa page. On y trouve les comptes qu’elle
   utilise, et la licence, votre nom, les codes, la taille maximale et la
-  qualité du JPEG des photos partagées ; pour les albums partagés par un
-  lien, le compte où ils vont et leur liste.
+  qualité du JPEG des photos partagées ; pour les albums partagés en
+  page web, le compte où ils vont et leur liste.
 - **Sauvegarde** : si vos albums suivent la règle 3-2-1, et un bloc pour
   chaque sauvegarde : vos copies sur d’autres disques ou un NAS, et vos
   sauvegardes en ligne. Chacune a sa page. Pour une copie : si tous les

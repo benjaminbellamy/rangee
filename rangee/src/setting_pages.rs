@@ -5,10 +5,11 @@ use async_channel::Sender;
 use gettextrs::gettext as tr;
 use gtk::prelude::*;
 
-use crate::accounts::{Account, Kind};
+use crate::accounts::Kind;
 use crate::button_face::dress_in_full;
 use crate::message::{Message, post};
 use crate::online_backup::button;
+use crate::rights;
 use crate::settings::Settings;
 use crate::shared_places;
 
@@ -76,6 +77,30 @@ impl Stands {
     }
 }
 
+fn in_one_line(choices: impl Iterator<Item = String>) -> String {
+    choices.collect::<Vec<_>>().join(" · ")
+}
+
+/// What was chosen for the photos shared on a service.
+fn choices(settings: &Settings, service: &str) -> String {
+    let largest = settings.largest_on(service).map_or_else(
+        || tr("Full size"),
+        |side| tr("{} pixels at most").replace("{}", &side.to_string()),
+    );
+    let licence = settings
+        .licence_on(service)
+        .map_or_else(|| tr("No licence"), rights::name_of);
+    let marks = settings.marks_on(service);
+    let mut told = vec![largest, licence];
+    told.extend(marks.name.then(|| tr("Your name on the photo")));
+    told.extend(marks.code.then(|| tr("A code on the photo")));
+    told.extend(marks.hidden.then(|| tr("A hidden code in the photo")));
+    if told.len() == 2 {
+        told.push(tr("Nothing on the photo"));
+    }
+    in_one_line(told.into_iter())
+}
+
 fn by_a_link(settings: &Settings) -> Stands {
     let Some(place) = settings.shared_albums_go_to() else {
         return Stands::not_set_up();
@@ -87,7 +112,11 @@ fn by_a_link(settings: &Settings) -> Stands {
         },
         None => Stands {
             ready: true,
-            said: tr("Ready. New shared albums go to {}").replace("{}", &place.account.called()),
+            said: format!(
+                "{}\n{}",
+                choices(settings, rangee_core::link::NAME),
+                tr("New shared albums go to {}").replace("{}", &place.account.called())
+            ),
         },
     }
 }
@@ -96,24 +125,30 @@ fn by_a_link(settings: &Settings) -> Stands {
 fn service(settings: &Settings, kind: Kind) -> Stands {
     let accounts = settings.accounts_of(kind);
     let ready = accounts.iter().filter(|account| account.lacks().is_none());
-    let names: Vec<String> = ready.map(Account::called).collect();
-    match (names.is_empty(), accounts.first()) {
-        (false, _) => Stands {
+    match (ready.count(), accounts.first()) {
+        (1.., _) => Stands {
             ready: true,
-            said: format!("{} {}", tr("Ready:"), names.join(", ")),
+            said: choices(settings, kind.code()),
         },
-        (true, Some(account)) => Stands {
+        (0, Some(account)) => Stands {
             ready: false,
             said: account.lacks().unwrap_or_default(),
         },
-        (true, None) => Stands::not_set_up(),
+        (0, None) => Stands::not_set_up(),
     }
 }
 
 fn commons(settings: &Settings) -> Stands {
     let mut stands = service(settings, Kind::Commons);
-    if stands.ready && !settings.commons_live() {
-        stands.said = format!("{}. {}", stands.said, tr("Your photos go to the test site"));
+    if stands.ready {
+        let hidden = settings
+            .hidden_on_commons()
+            .then(|| tr("A hidden code in the photo"));
+        let licence = settings.commons_licence().name().to_string();
+        stands.said = in_one_line([tr("Full size"), licence].into_iter().chain(hidden));
+        if !settings.commons_live() {
+            stands.said = format!("{}\n{}", stands.said, tr("Your photos go to the test site"));
+        }
     }
     stands
 }
@@ -128,7 +163,7 @@ const WAYS: [Way; 4] = [
     (COMMONS, commons),
 ];
 
-/// The list of the ways to share: whether each is ready, and its page.
+/// The list of the ways to share: what is chosen for each, and its page.
 pub struct Ways {
     pub list: gtk::ListBox,
     lines: Vec<(gtk::Label, gtk::Button)>,
@@ -141,7 +176,7 @@ impl Ways {
         list.add_css_class("boxed-list");
         let names = [
             (
-                tr("By a link"),
+                tr("Web page"),
                 tr("An album on a web page: whoever has the link sees it, without an account"),
             ),
             (
@@ -211,7 +246,10 @@ impl Ways {
 
 #[cfg(test)]
 mod tests {
+    use rangee_core::rights::Licence;
+
     use super::*;
+    use crate::accounts::Account;
     use crate::settings::tests::settings_with;
 
     #[test]
@@ -252,14 +290,32 @@ mod tests {
             ..account.clone()
         };
         let second = settings.keep_account(&second).unwrap();
-        assert_eq!(immich().said, "Ready: photos.example");
+        assert!(immich().ready);
         settings
             .keep_account(&Account {
                 secret_saved: true,
                 ..second
             })
             .unwrap();
-        assert_eq!(immich().said, "Ready: photos.example, Family");
+        assert_eq!(
+            immich().said,
+            "Full size · No licence · Nothing on the photo"
+        );
+        settings
+            .set_licence_on(Kind::Immich.code(), Some(Licence::By))
+            .unwrap();
+        settings
+            .set_largest_on(Kind::Immich.code(), Some(2048))
+            .unwrap();
+        let marks = rights::Asked {
+            name: true,
+            ..rights::Asked::default()
+        };
+        settings.set_marks_on(Kind::Immich.code(), marks).unwrap();
+        assert_eq!(
+            immich().said,
+            "2048 pixels at most · CC BY 4.0 · Your name on the photo"
+        );
         let server = Account {
             kind: Kind::Ftps,
             address: "ftp.example.org".to_string(),

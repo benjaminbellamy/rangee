@@ -3665,17 +3665,20 @@ msgstr "Revenir à « {} »"
 msgid "Not set up"
 msgstr "Pas encore configuré"
 
-msgid "Ready. New shared albums go to {}"
-msgstr "Prêt. Les nouveaux albums partagés vont sur {}"
+msgid "{} pixels at most"
+msgstr "{} pixels au plus"
 
-msgid "Ready:"
-msgstr "Prêt :"
+msgid "Nothing on the photo"
+msgstr "Rien sur la photo"
+
+msgid "New shared albums go to {}"
+msgstr "Les nouveaux albums partagés vont sur {}"
 
 msgid "Your photos go to the test site"
 msgstr "Vos photos vont sur le site d’essai"
 
-msgid "By a link"
-msgstr "Par un lien"
+msgid "Web page"
+msgstr "Page web"
 
 msgid "An album on a web page: whoever has the link sees it, without an account"
 msgstr "Un album sur une page web : qui a le lien le voit, sans compte"
@@ -3761,8 +3764,8 @@ msgstr "Supprimer la page et les copies en ligne : le lien ne montre alors plus
 msgid "This place is no longer in the settings."
 msgstr "Cet endroit n’est plus dans les paramètres."
 
-msgid "The albums you share from here by a link, whatever drive holds their photos."
-msgstr "Les albums que vous partagez d’ici par un lien, quel que soit le disque qui contient leurs photos."
+msgid "The albums you share from here as a web page, whatever drive holds their photos."
+msgstr "Les albums que vous partagez d’ici en page web, quel que soit le disque qui contient leurs photos."
 
 msgid "Open the settings of this place"
 msgstr "Ouvrir les paramètres de cet endroit"
@@ -3839,8 +3842,8 @@ msgstr "Ne plus utiliser ce compte"
 msgid "New albums no longer go there. The albums shared there stay online"
 msgstr "Les nouveaux albums n’y vont plus. Les albums partagés là restent en ligne"
 
-msgid "The account used for the albums you share by a link from now on"
-msgstr "Le compte utilisé pour les albums que vous partagez par un lien à partir de maintenant"
+msgid "The account used for the albums you share as a web page from now on"
+msgstr "Le compte utilisé pour les albums que vous partagez en page web à partir de maintenant"
 
 msgid "Choose an account…"
 msgstr "Choisir un compte…"
@@ -4571,8 +4574,8 @@ msgstr "Nouvel album…"
 msgid "Open folder"
 msgstr "Ouvrir le dossier"
 
-msgid "Share by a link…"
-msgstr "Partager par un lien…"
+msgid "Share as a web page…"
+msgstr "Partager en page web…"
 
 msgid "Analyse"
 msgstr "Analyser"
@@ -4655,8 +4658,8 @@ msgstr "Sur Wikimedia Commons…"
 msgid "On Pixelfed…"
 msgstr "Sur Pixelfed…"
 
-msgid "By a link…"
-msgstr "Par un lien…"
+msgid "As a web page…"
+msgstr "En page web…"
 
 msgid "Image to clipboard"
 msgstr "Image dans le presse-papiers"
@@ -5189,8 +5192,8 @@ msgstr "Montrer les photos sélectionnées, de 2 à 16, côte à côte (C)"
 msgid "Quality and look-alikes, people, descriptions: of the selected photos, or of all those shown when none is selected (A)"
 msgstr "Qualité et photos semblables, personnes, descriptions : des photos sélectionnées, ou de toutes celles affichées si aucune ne l’est (A)"
 
-msgid "Send photos to a server, for others to see them: those selected or, on Immich and by a link, all those shown when none is selected"
-msgstr "Envoyer des photos à un serveur, pour que d’autres les voient : les photos sélectionnées ou, sur Immich et par un lien, toutes celles affichées quand aucune n’est sélectionnée"
+msgid "Send photos to a server, for others to see them: those selected or, on Immich and as a web page, all those shown when none is selected"
+msgstr "Envoyer des photos à un serveur, pour que d’autres les voient : les photos sélectionnées ou, sur Immich et en page web, toutes celles affichées quand aucune n’est sélectionnée"
 
 msgid "Put the image, or the files, of the selected photos on the clipboard"
 msgstr "Mettre l’image, ou les fichiers, des photos sélectionnées dans le presse-papiers"
@@ -5387,8 +5390,8 @@ msgstr "Prévenir quand un disque est presque plein"
 msgid "Less than 5 % of the working drive or of a copy is free"
 msgstr "Il reste moins de 5 % de place sur le disque de travail ou sur une copie"
 
-msgid "Remind of albums still shared by a link"
-msgstr "Rappeler les albums toujours partagés par un lien"
+msgid "Remind of albums still shared as a web page"
+msgstr "Rappeler les albums toujours partagés en page web"
 
 msgid "Shared or updated more than 6 months ago"
 msgstr "Partagés ou mis à jour il y a plus de 6 mois"
@@ -5476,6 +5479,9 @@ msgstr "Comptes"
 
 msgid "An account is a place online that rangée can reach. What goes there is chosen under Sharing and under Backup."
 msgstr "Un compte est un endroit en ligne que rangée peut atteindre. Ce qui y va se choisit sous Partage et sous Sauvegarde."
+
+msgid "How your photos are shared: their size, their licence, and what is written on them. You can change it each time you share."
+msgstr "Comment vos photos sont partagées : leur taille, leur licence, et ce qui est écrit dessus. Vous pouvez le changer à chaque partage."
 
 msgid "Ways to share"
 msgstr "Façons de partager"
@@ -6428,8 +6434,8 @@ msgstr "Les thèmes du mois sur Wikimedia Commons. Tout le monde peut participer
 msgid "Only {} left for your photos."
 msgstr "Il ne reste que {} pour vos photos."
 
-msgid "Shared by a link since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
-msgstr "Partagé par un lien depuis le {}. Toute personne qui a le lien le voit encore. Si plus personne n’en a besoin, cessez de le partager."
+msgid "Shared as a web page since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
+msgstr "Partagé en page web depuis le {}. Toute personne qui a le lien le voit encore. Si plus personne n’en a besoin, cessez de le partager."
 
 msgid "The messages could not be kept on your computer"
 msgstr "Les messages n’ont pas pu être gardés sur votre ordinateur"
@@ -6605,8 +6611,8 @@ msgstr "Un album partagé est une page web : il va sur l’un de vos comptes, S
 msgid "Open the settings"
 msgstr "Ouvrir les paramètres"
 
-msgid "Sharing by a link"
-msgstr "Partage par un lien"
+msgid "Sharing as a web page"
+msgstr "Partage en page web"
 
 msgid "Stop sharing “{}”?"
 msgstr "Cesser de partager « {} » ?"
@@ -7427,10 +7433,10 @@ msgid_plural "Update the shared album: {} photos"
 msgstr[0] "Mettre à jour l’album partagé : {} photo"
 msgstr[1] "Mettre à jour l’album partagé : {} photos"
 
-msgid "Share {} photo by a link"
-msgid_plural "Share {} photos by a link"
-msgstr[0] "Partager {} photo par un lien"
-msgstr[1] "Partager {} photos par un lien"
+msgid "Share {} photo as a web page"
+msgid_plural "Share {} photos as a web page"
+msgstr[0] "Partager {} photo en page web"
+msgstr[1] "Partager {} photos en page web"
 
 msgid "{} video is left out."
 msgid_plural "{} videos are left out."

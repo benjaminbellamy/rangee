@@ -155,7 +155,7 @@ impl Setup {
         let choice = gtk::DropDown::from_strings(&[]);
         choice.set_valign(gtk::Align::Center);
         choice.set_tooltip_text(Some(&tr(
-            "The account used for the albums you share by a link from now on",
+            "The account used for the albums you share as a web page from now on",
         )));
         let offered: Rc<RefCell<Vec<Option<u32>>>> = Rc::default();
         let (asked, being_filled, of) = (sender.clone(), filling.clone(), offered.clone());

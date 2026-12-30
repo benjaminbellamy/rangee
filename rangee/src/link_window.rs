@@ -123,8 +123,8 @@ pub fn ask(
             count as u32,
         ),
         false => ngettext(
-            "Share {} photo by a link",
-            "Share {} photos by a link",
+            "Share {} photo as a web page",
+            "Share {} photos as a web page",
             count as u32,
         ),
     };

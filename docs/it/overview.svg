@@ -66,7 +66,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="180.0" y="406" text-anchor="middle" fill="#1f2328" font-weight="bold">Immich, Pixelfed</text>
   <text x="180.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">le foto scelte</text>
   <rect x="30" y="455" width="300" height="60" rx="10" fill="#c88800" fill-opacity="0.12" stroke="#c88800" stroke-width="1.5"/>
-  <text x="180.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Album con un link</text>
+  <text x="180.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Album come pagina web</text>
   <text x="180.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">il tuo spazio S3 o FTP</text>
   <rect x="30" y="530" width="300" height="60" rx="10" fill="#c88800" fill-opacity="0.04" stroke="#c88800" stroke-width="1.5" stroke-dasharray="6 4"/>
   <text x="180.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">Wikimedia Commons</text>

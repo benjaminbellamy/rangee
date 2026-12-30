@@ -33,7 +33,7 @@ vogel die blauwe dingen verzamelt en ze zorgvuldig schikt.
 - [Een AI-assistent binnenlaten](#een-ai-assistent-binnenlaten)
 - [Delen op Immich](#delen-op-immich)
 - [Delen op Pixelfed](#delen-op-pixelfed)
-- [Een album delen via een link](#een-album-delen-via-een-link)
+- [Een album delen als webpagina](#een-album-delen-als-webpagina)
 - [Licentie, naam en codes op gedeelde foto’s](#licentie-naam-en-codes-op-gedeelde-fotos)
 - [Verifiëren, en de gezondheid van schijven](#verifiëren-en-de-gezondheid-van-schijven)
 - [Hoe foto’s op de schijf worden opgeborgen](#hoe-fotos-op-de-schijf-worden-opgeborgen)
@@ -160,7 +160,7 @@ recht om:
    Geef de personen een naam.
 7. Ontwikkel de raw-bestanden in darktable of een ander programma; rangée
    toont de bewerkte kopie.
-8. Deel de gekozen foto’s op uw Immich-server, op Pixelfed, of via een link.
+8. Deel de gekozen foto’s op uw Immich-server, op Pixelfed, of als webpagina.
 9. Verifieer de schijf af en toe: elk bestand wordt opnieuw gelezen en
    met zijn controlesom vergeleken.
 
@@ -235,8 +235,8 @@ Druk op een tegel om meer te zien.
   opheffen** en **Alles terugzetten** staan onder **Meer**. Een klik op de
   kaart toont alle foto’s in de prullenbak.
 - Een klik op de actieve werkschijf opent het album dat u het laatst bekeek.
-- Een kaart **Gedeelde albums** staat voor elk account waarmee u albums via
-  een link deelt. Ze toont vier van de foto’s en zegt hoeveel albums en
+- Een kaart **Gedeelde albums** staat voor elk account waarmee u albums als
+  webpagina deelt. Ze toont vier van de foto’s en zegt hoeveel albums en
   foto’s er staan. Een klik erop toont de lijst.
 - Een plaats die niets bevat, zegt dat. Een vraagteken betekent dat rangée
   de foto’s ervan niet kent, en de kaart zegt waarom.
@@ -423,7 +423,7 @@ Wat naar een account gaat, kiest u elders: onder **Back-up** voor de online
 back-up, onder **Delen** voor de foto’s die u deelt.
 
 - **S3**: opslag die u huurt, bij OVH of elders. Voor de back-up, en voor
-  albums die u via een link deelt.
+  albums die u als webpagina deelt.
 - **SFTP**: bestanden op een server, onderweg versleuteld, via SSH. Ook voor
   allebei.
 - **FTPS**: bestanden op een server, via FTP met versleuteling. Ook voor
@@ -822,8 +822,8 @@ erop, of Ctrl+M, opent de lijst, gegroepeerd naar soort:
   een van uw kopieën of een van uw online back-ups te gaan.
 - **Bijna volle schijven**: er is minder dan 5 % vrij op de werkschijf of op
   een aangesloten kopie.
-- **Nog gedeelde albums**: een album is meer dan 6 maanden geleden via een
-  link gedeeld of voor het laatst bijgewerkt, en wie de link heeft, ziet het
+- **Nog gedeelde albums**: een album is meer dan 6 maanden geleden als
+  webpagina gedeeld of voor het laatst bijgewerkt, en wie de link heeft, ziet het
   nog. Een klik opent de lijst waar u het delen kunt stoppen.
 - **Voltooide taken**: een taak die u hebt gestart duurde langer dan een
   minuut, en is klaar.
@@ -855,7 +855,7 @@ herinnering: daar hoeft u niets te doen.
 
 Een herinnering verdwijnt vanzelf zodra de back-up of de synchronisatie is
 gedaan, of zodra de schijf weer ruimte heeft. Verwijdert u ze eerder, dan
-komt ze na een maand terug. De herinnering aan een album dat via een link is
+komt ze na een maand terug. De herinnering aan een album dat als webpagina is
 gedeeld, verdwijnt zodra u het album bijwerkt of niet meer deelt. Eerder
 verwijderd, komt ze na 6 maanden terug.
 
@@ -2059,7 +2059,7 @@ rechterpaneel, de nieuwste eerst.
 Grenzen: video’s worden niet verstuurd; rangée verandert of verwijdert geen
 bericht. Dit is tot nu toe op één echte Pixelfed-server geprobeerd.
 
-## Een album delen via een link
+## Een album delen als webpagina
 
 rangée kan van een album, of van foto’s die u kiest, een webpagina maken en
 u een link geven om te versturen. Wie de link opent, ziet de foto’s in een
@@ -2077,9 +2077,9 @@ Dit is nog niet geprobeerd met een echte opslag of een echt hostingbedrijf.
 
 ### Kiezen waar gedeelde albums heen gaan
 
-Druk in de instellingen, onder Delen, op **Instellen** op de regel **Via een
-link**. Kies het account waar nieuwe gedeelde albums heen gaan, of druk op
-**Account toevoegen**: accounts van S3, SFTP, FTPS en FTP kunnen gedeelde
+Druk in de instellingen, onder Delen, op **Instellen** op de regel
+**Webpagina**. Kies het account waar nieuwe gedeelde albums heen gaan, of druk
+op **Account toevoegen**: accounts van S3, SFTP, FTPS en FTP kunnen gedeelde
 albums bevatten. Het account van uw back-up kan ook dienen. Daarna gaat de
 pagina ervan open.
 
@@ -2100,14 +2100,14 @@ zoals iedereen dat zou doen, en haalt ze weer weg. Veel SFTP-servers zeggen
 ook hoeveel ruimte er vrij is; dat kan die van een hele schijf zijn die u
 met andere klanten deelt.
 
-**Dit account niet meer gebruiken** haalt het account van de pagina **Via
-een link**. De albums die daar zijn gedeeld, blijven online, en het account
+**Dit account niet meer gebruiken** haalt het account van de pagina
+**Webpagina**. De albums die daar zijn gedeeld, blijven online, en het account
 blijft onder Accounts staan.
 
 ### Een album of enkele foto’s delen
 
-Kies **Delen via een link…** in het menu van een album. Of selecteer foto’s,
-en dan **Delen**, **Via een link…**: is er geen foto geselecteerd, dan
+Kies **Delen als webpagina…** in het menu van een album. Of selecteer foto’s,
+en dan **Delen**, **Als webpagina…**: is er geen foto geselecteerd, dan
 worden alle getoonde foto’s genomen. Een venster vraagt:
 
 - De titel van de pagina, en een regel tekst als u wilt.
@@ -2149,7 +2149,7 @@ U vindt uw gedeelde albums op drie plaatsen:
   welke schijf hun foto’s ook bevat.
 - Het rechterpaneel van een album zegt waar het is gedeeld, ook als de
   schijf niet verbonden is.
-- De instellingen, onder Delen, op de pagina **Via een link**, tonen de
+- De instellingen, onder Delen, op de pagina **Webpagina**, tonen de
   albums die vanaf de gebruikte schijf zijn gedeeld.
 
 Een andere computer kent deze albums zodra die een schijf heeft gelezen
@@ -2171,11 +2171,11 @@ zelf, op de website van het bedrijf.
 
 ## Licentie, naam en codes op gedeelde foto’s
 
-De foto’s die u op Immich, op Pixelfed of via een link deelt, kunnen zeggen
+De foto’s die u op Immich, op Pixelfed of als webpagina deelt, kunnen zeggen
 wie ze heeft gemaakt, wat anderen ermee mogen doen en waar elke kopie is
 gedeeld. De instellingen, onder Delen, hebben deze keuzes voor elke plaats.
 In het begin staan de licentie, de naam en de codes uit. Foto’s houden hun
-volle grootte, behalve in albums die via een link worden gedeeld: 2048
+volle grootte, behalve in albums die als webpagina worden gedeeld: 2048
 pixels. Het venster om te delen begint ermee, laat u ze voor die keer
 veranderen en toont de foto zoals ze gedeeld wordt. De foto’s van uw schijf
 worden nooit gemerkt.
@@ -2196,15 +2196,15 @@ worden nooit gemerkt.
   Kies uit de lijst, of **Overig** om uw eigen aantal te typen. Een kleinere
   foto wordt nooit vergroot.
 - **JPEG-kwaliteit**, in procent: een lagere weegt minder en toont meer
-  fouten. In het begin is ze 95 op Immich, 90 op Pixelfed en 88 via een
-  link. Op Immich telt ze alleen als er kopieën worden verstuurd in plaats
-  van uw bestanden. Na een wijziging verstuurt de volgende bijwerking van
-  een gedeeld album al zijn foto’s opnieuw.
+  fouten. In het begin is ze 95 op Immich, 90 op Pixelfed en 88 voor een
+  webpagina. Op Immich telt ze alleen als er kopieën worden verstuurd in
+  plaats van uw bestanden. Na een wijziging verstuurt de volgende bijwerking
+  van een gedeeld album al zijn foto’s opnieuw.
 
 Met een naam, een code of een kleinere grootte krijgt Immich JPEG-kopieën in
 plaats van uw bestanden, zonder de raw-bestanden. Met een code wordt een
 foto die u opnieuw deelt opnieuw verstuurd, als nieuwe kopie. In een album
-dat via een link is gedeeld, houdt elke foto haar code.
+dat als webpagina is gedeeld, houdt elke foto haar code.
 
 ### Waar komt deze kopie vandaan?
 
@@ -2456,7 +2456,7 @@ tekenen.
 - **Delen**: uw naam, en een regel voor elke manier van delen, die zegt
   wat voor haar foto’s is gekozen en haar pagina opent. Daar: de accounts die ze gebruikt, en de
   licentie, uw naam, de codes, de maximale grootte en de JPEG-kwaliteit van
-  de gedeelde foto’s; voor de albums die u via een link deelt, het account
+  de gedeelde foto’s; voor de albums die u als webpagina deelt, het account
   waar ze heen gaan en de lijst ervan.
 - **Back-up**: hoe uw albums de 3-2-1-regel volgen, en een blok voor elke
   back-up: uw kopieën op andere schijven of een NAS, en uw online back-ups.

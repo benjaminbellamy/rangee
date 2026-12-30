@@ -2459,7 +2459,7 @@ impl PlaceList {
         for_album.append(Some(&tr("New album…")), Some("album.new"));
         for_album.append(Some(&tr("Rename…")), Some("album.rename"));
         for_album.append(Some(&tr("Share…")), Some("album.publish"));
-        for_album.append(Some(&tr("Share by a link…")), Some("album.link"));
+        for_album.append(Some(&tr("Share as a web page…")), Some("album.link"));
         for_album.append_submenu(Some(&tr("Analyse")), &analysis_menu("album"));
         let local = gio::Menu::new();
         for_album.append_submenu(Some(&tr("Local copies")), &local);
@@ -2949,7 +2949,7 @@ fn share_menu() -> gio::Menu {
     menu.append(Some(&tr("On Immich…")), Some("photo.publish"));
     menu.append(Some(&tr("On Wikimedia Commons…")), Some("photo.commons"));
     menu.append(Some(&tr("On Pixelfed…")), Some("photo.post"));
-    menu.append(Some(&tr("By a link…")), Some("photo.link"));
+    menu.append(Some(&tr("As a web page…")), Some("photo.link"));
     menu
 }
 
@@ -6963,7 +6963,7 @@ fn service_called(service: &str) -> String {
     let mut service = match service {
         rangee_core::commons::NAME => "Wikimedia Commons".to_string(),
         rangee_core::commons::TEST_NAME => tr("Test site of Wikimedia Commons"),
-        rangee_core::link::NAME => tr("By a link"),
+        rangee_core::link::NAME => tr("Web page"),
         other => other.to_string(),
     };
     if let Some(first) = service.get_mut(0..1) {
@@ -8804,7 +8804,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "send-to-symbolic",
             tr("Share"),
             tr(
-                "Send photos to a server, for others to see them: those selected or, on Immich and by a link, all those shown when none is selected",
+                "Send photos to a server, for others to see them: those selected or, on Immich and as a web page, all those shown when none is selected",
             ),
             share_menu(),
         ),
@@ -9705,7 +9705,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ),
         (
             bell::Kind::Shared,
-            tr("Remind of albums still shared by a link"),
+            tr("Remind of albums still shared as a web page"),
             tr("Shared or updated more than 6 months ago"),
         ),
         (
@@ -9892,6 +9892,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let [(_, immich), (_, pixelfed), (_, commons)] = &services;
     let (table, sharing_pages) = tab_of_pages(setting_pages::SHARING, tr("Sharing"));
     let back_to_sharing = || (tr("Sharing"), setting_pages::SHARING);
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "How your photos are shared: their size, their licence, and what is written on them. You can change it each time you share.",
+        )),
+    );
     table.heading(&tr("Ways to share"));
     let ways_to_share = setting_pages::Ways::new(&sender, &settings);
     setting_span(&table, &ways_to_share.list);
@@ -10111,7 +10117,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_licence(&table, &sender, &settings, rangee_core::pixelfed::NAME);
     let backup = online_backup::Setup::new(&sender, &settings, underway.clone());
     let shared = &backup.shared;
-    let title = setting_pages::title(&tr("By a link"));
+    let title = setting_pages::title(&tr("Web page"));
     let table = page(
         &sharing_pages,
         setting_pages::LINK,
@@ -10159,7 +10165,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         .build();
     setting_span(&table, &what);
     setting_span(&table, &shared_list);
-    let back_to_link = (tr("By a link"), setting_pages::LINK);
+    let back_to_link = (tr("Web page"), setting_pages::LINK);
     let table = page(
         &sharing_pages,
         setting_pages::PLACE,
@@ -16590,7 +16596,7 @@ impl Ui {
                         bell::Kind::Shared,
                         &what,
                         album.title.clone(),
-                        tr("Shared by a link since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it.")
+                        tr("Shared as a web page since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it.")
                             .replace("{}", &bell::day_said(made)),
                     ),
                 };
@@ -18394,7 +18400,7 @@ impl Ui {
         let mut listed: HashSet<String> = HashSet::new();
         let by_link = |album: &SharedAlbum, listed: &mut HashSet<String>| {
             if !album.stopped && listed.insert(album.uid.clone()) {
-                let heading = format!("{} — {}", tr("By a link"), album.title);
+                let heading = format!("{} — {}", tr("Web page"), album.title);
                 let around = self.around_shared(album, heading);
                 list.append(&shared_albums::lines(album, &around, &self.sender));
             }
@@ -18586,7 +18592,7 @@ impl Ui {
         let Some(place) = place.filter(|_| self.starts_sharing()) else {
             return;
         };
-        let title = format!("{} — {}", tr("Sharing by a link"), to_share.title);
+        let title = format!("{} — {}", tr("Sharing as a web page"), to_share.title);
         let (task, cancel) = self.add_task(&title, None, false);
         let language = crate::keywords::language().to_string();
         tasks::spawn_share_by_link(self.sender.clone(), task, place, to_share, language, cancel);

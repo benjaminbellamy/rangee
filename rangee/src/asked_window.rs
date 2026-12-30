@@ -120,7 +120,7 @@ pub fn features() -> Vec<Feature> {
         }),
         setting(
             tr("Sharing"),
-            "set up Immich, Wikimedia Commons, Pixelfed, and web hosting for albums shared by a link",
+            "set up Immich, Wikimedia Commons, Pixelfed, and web hosting for albums shared as a web page",
             || Message::ShowSettings(crate::setting_pages::SHARING),
         ),
         setting(tr("Places"), "names of the places of the photos", || {

@@ -259,7 +259,7 @@ pub fn code_note() -> String {
     )
 }
 
-fn name_of(licence: Licence) -> String {
+pub fn name_of(licence: Licence) -> String {
     licence
         .name()
         .map_or_else(|| tr("All rights reserved"), |(name, _)| name.to_string())

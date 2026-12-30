@@ -33,7 +33,7 @@ der blaue Dinge sammelt und sorgfältig anordnet.
 - [Einen KI-Assistenten hereinlassen](#einen-ki-assistenten-hereinlassen)
 - [Auf Immich teilen](#auf-immich-teilen)
 - [Auf Pixelfed teilen](#auf-pixelfed-teilen)
-- [Ein Album über einen Link teilen](#ein-album-über-einen-link-teilen)
+- [Ein Album als Webseite teilen](#ein-album-als-webseite-teilen)
 - [Lizenz, Name und Codes auf geteilten Fotos](#lizenz-name-und-codes-auf-geteilten-fotos)
 - [Überprüfen, und der Zustand der Laufwerke](#überprüfen-und-der-zustand-der-laufwerke)
 - [Wie Fotos auf dem Laufwerk abgelegt werden](#wie-fotos-auf-dem-laufwerk-abgelegt-werden)
@@ -170,7 +170,7 @@ haben das Recht:
 7. Entwickeln Sie die Rohdateien in darktable oder einem anderen Programm;
    rangée zeigt die bearbeitete Kopie.
 8. Teilen Sie die gewählten Fotos auf Ihrem Immich-Server, auf Pixelfed oder
-   über einen Link.
+   als Webseite.
 9. Überprüfen Sie das Laufwerk von Zeit zu Zeit: Jede Datei wird erneut
    gelesen und mit ihrer Prüfsumme verglichen.
 
@@ -250,7 +250,7 @@ Drücken Sie auf eine, um mehr zu erfahren.
 - Ein Klick auf das aktive Arbeitslaufwerk öffnet das Album, das Sie zuletzt
   angesehen haben.
 - Eine Karte **Geteilte Alben** steht für jedes Konto, von dem Sie Alben
-  über einen Link teilen. Sie zeigt vier ihrer Fotos und sagt, wie viele
+  als Webseite teilen. Sie zeigt vier ihrer Fotos und sagt, wie viele
   Alben und Fotos dort sind. Ein Klick darauf listet sie auf.
 - Ein Ort, der nichts enthält, sagt es. Ein Fragezeichen bedeutet, dass
   rangée seine Fotos nicht kennt, und die Karte sagt, warum.
@@ -437,7 +437,7 @@ Was an ein Konto geht, wählen Sie anderswo: unter **Sicherung** für die
 Online-Sicherung, unter **Teilen** für die Fotos, die Sie teilen.
 
 - **S3**: Speicher, den Sie mieten, bei OVH oder anderswo. Für die Sicherung
-  und für Alben, die über einen Link geteilt werden.
+  und für Alben, die als Webseite geteilt werden.
 - **SFTP**: Dateien auf einem Server, unterwegs verschlüsselt, über SSH.
   Ebenfalls für beides.
 - **FTPS**: Dateien auf einem Server, über FTP mit Verschlüsselung.
@@ -851,8 +851,8 @@ geordnet:
   kommen.
 - **Fast volle Laufwerke**: Auf dem Arbeitslaufwerk oder auf einer
   angeschlossenen Kopie sind weniger als 5 % frei.
-- **Noch geteilte Alben**: Ein Album wurde vor mehr als 6 Monaten über einen
-  Link geteilt oder zuletzt aktualisiert, und wer den Link hat, sieht es
+- **Noch geteilte Alben**: Ein Album wurde vor mehr als 6 Monaten als
+  Webseite geteilt oder zuletzt aktualisiert, und wer den Link hat, sieht es
   noch. Ein Klick öffnet die Liste, in der Sie das Teilen beenden können.
 - **Erledigte Aufgaben**: Eine Aufgabe, die Sie gestartet haben, hat mehr
   als eine Minute gedauert und ist fertig.
@@ -886,7 +886,7 @@ Erinnerung: Für Sie gibt es dort nichts zu tun.
 Eine Erinnerung verschwindet von selbst, sobald die Sicherung oder die
 Synchronisierung erledigt ist oder das Laufwerk wieder Platz hat. Entfernen
 Sie sie vorher, kommt sie nach einem Monat wieder. Die Erinnerung an ein
-über einen Link geteiltes Album verschwindet, sobald Sie das Album
+als Webseite geteiltes Album verschwindet, sobald Sie das Album
 aktualisieren oder nicht mehr teilen. Vorher entfernt, kommt sie nach 6
 Monaten wieder.
 
@@ -2131,7 +2131,7 @@ Grenzen: Videos werden nicht gesendet; rangée ändert oder löscht keinen
 Beitrag. Dies wurde bisher auf einem einzigen echten Pixelfed-Server
 ausprobiert.
 
-## Ein Album über einen Link teilen
+## Ein Album als Webseite teilen
 
 rangée kann aus einem Album, oder aus Fotos Ihrer Wahl, eine Webseite machen
 und gibt Ihnen einen Link zum Verschicken. Wer ihn öffnet, sieht die Fotos
@@ -2175,14 +2175,14 @@ wie jeder andere und nimmt sie wieder weg. Viele SFTP-Server sagen auch, wie
 viel Platz frei ist; das kann der einer ganzen Festplatte sein, die Sie mit
 anderen Kunden teilen.
 
-**Dieses Konto nicht mehr verwenden** nimmt das Konto von der Seite **Über
-einen Link**. Die dort geteilten Alben bleiben online, und das Konto bleibt
+**Dieses Konto nicht mehr verwenden** nimmt das Konto von der Seite
+**Webseite**. Die dort geteilten Alben bleiben online, und das Konto bleibt
 unter Konten.
 
 ### Ein Album oder einige Fotos teilen
 
-Wählen Sie **Über einen Link teilen…** im Menü eines Albums. Oder wählen Sie
-Fotos aus, dann **Teilen**, **Über einen Link…**: Ist kein Foto ausgewählt,
+Wählen Sie **Als Webseite teilen…** im Menü eines Albums. Oder wählen Sie
+Fotos aus, dann **Teilen**, **Als Webseite…**: Ist kein Foto ausgewählt,
 werden alle angezeigten Fotos genommen. Ein Fenster fragt nach:
 
 - Dem Titel der Seite und einer Zeile Text, wenn Sie möchten.
@@ -2225,7 +2225,7 @@ Ihre geteilten Alben finden Sie an drei Stellen:
   auf, egal welches Laufwerk ihre Fotos enthält.
 - Die rechte Seitenleiste eines Albums sagt, wo es geteilt ist, auch wenn
   sein Laufwerk nicht verbunden ist.
-- Die Einstellungen führen unter Teilen, auf der Seite **Über einen Link**,
+- Die Einstellungen führen unter Teilen, auf der Seite **Webseite**,
   die Alben auf, die vom benutzten Laufwerk geteilt sind.
 
 Ein anderer Rechner kennt diese Alben, sobald er ein Laufwerk gelesen hat,
@@ -2248,12 +2248,12 @@ selbst, auf der Website der Firma.
 
 ## Lizenz, Name und Codes auf geteilten Fotos
 
-Die Fotos, die Sie auf Immich, auf Pixelfed oder über einen Link teilen,
+Die Fotos, die Sie auf Immich, auf Pixelfed oder als Webseite teilen,
 können sagen, wer sie aufgenommen hat, was andere damit tun dürfen und wo
 jede Kopie geteilt wurde. In den Einstellungen, unter Teilen, gibt es diese
 Möglichkeiten für jeden Ort. Die Lizenz, der Name und die Codes sind anfangs
-ausgeschaltet. Die Fotos behalten ihre volle Größe, außer in den über einen
-Link geteilten Alben: 2048 Pixel. Das Fenster zum Teilen beginnt damit,
+ausgeschaltet. Die Fotos behalten ihre volle Größe, außer in den als
+Webseite geteilten Alben: 2048 Pixel. Das Fenster zum Teilen beginnt damit,
 lässt Sie sie für dieses Mal ändern und zeigt das Foto, wie es geteilt wird.
 Die Fotos Ihres Laufwerks werden nie gekennzeichnet.
 
@@ -2274,14 +2274,14 @@ Die Fotos Ihres Laufwerks werden nie gekennzeichnet.
   Foto wird nie vergrößert.
 - **JPEG-Qualität**, in Prozent: Eine niedrigere braucht weniger Platz und
   zeigt mehr Fehler. Anfangs ist sie 95 auf Immich, 90 auf Pixelfed und 88
-  über einen Link. Auf Immich zählt sie nur, wenn Kopien an Stelle Ihrer
+  für eine Webseite. Auf Immich zählt sie nur, wenn Kopien an Stelle Ihrer
   Dateien gesendet werden. Nach einer Änderung sendet die nächste
   Aktualisierung eines geteilten Albums alle seine Fotos noch einmal.
 
 Mit einem Namen, einem Code oder einer kleineren Größe erhält Immich
 JPEG-Kopien statt Ihrer Dateien, ohne die Raw-Dateien. Mit einem Code wird
-ein erneut geteiltes Foto erneut gesendet, als neue Kopie. In einem über
-einen Link geteilten Album behält jedes Foto seinen Code.
+ein erneut geteiltes Foto erneut gesendet, als neue Kopie. In einem als
+Webseite geteilten Album behält jedes Foto seinen Code.
 
 ### Woher kommt diese Kopie?
 
@@ -2532,10 +2532,10 @@ oder eine Karte zu zeichnen.
 - **Konten**: die Orte online, die rangée erreichen kann: S3, SFTP, FTPS,
   FTP, Immich, Pixelfed und Wikimedia Commons, mit ihren Adressen,
   Schlüsseln und Passwörtern, und wofür jedes verwendet wird.
-- **Teilen**: Ihr Name und eine Zeile für jede Art zu teilen, die sagt, ob
-  sie bereit ist, und ihre Seite öffnet. Dort: die Konten, die sie
+- **Teilen**: Ihr Name und eine Zeile für jede Art zu teilen, die sagt,
+  was für ihre Fotos gewählt ist, und ihre Seite öffnet. Dort: die Konten, die sie
   verwendet, und die Lizenz, Ihr Name, die Codes, die maximale Größe und die
-  JPEG-Qualität der geteilten Fotos; für die über einen Link geteilten Alben
+  JPEG-Qualität der geteilten Fotos; für die als Webseite geteilten Alben
   das Konto, in das sie gehen, und ihre Liste.
 - **Sicherung**: wie Ihre Alben der 3-2-1-Regel folgen, und ein Block für
   jede Sicherung: Ihre Kopien auf anderen Laufwerken oder einem NAS und Ihre

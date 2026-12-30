@@ -33,7 +33,7 @@ recoge cosas azules y las coloca con cuidado.
 - [Dejar entrar a un asistente de IA](#dejar-entrar-a-un-asistente-de-ia)
 - [Compartir en Immich](#compartir-en-immich)
 - [Compartir en Pixelfed](#compartir-en-pixelfed)
-- [Compartir un álbum con un enlace](#compartir-un-álbum-con-un-enlace)
+- [Compartir un álbum como página web](#compartir-un-álbum-como-página-web)
 - [Licencia, nombre y códigos en las fotos compartidas](#licencia-nombre-y-códigos-en-las-fotos-compartidas)
 - [Verificar, y la salud de las unidades](#verificar-y-la-salud-de-las-unidades)
 - [Cómo se guardan las fotos en la unidad](#cómo-se-guardan-las-fotos-en-la-unidad)
@@ -53,7 +53,7 @@ tu propio ordenador, sin cuenta ni suscripción.
 
 La copia de seguridad cifrada va a un almacenamiento compatible con S3 que
 alquilas o gestionas tú, o a un servidor por SFTP, FTPS o FTP, como el de tu
-sitio web. Un álbum se puede compartir con un enlace desde esos mismos
+sitio web. Un álbum se puede compartir como página web desde esos mismos
 lugares. Con la unidad de trabajo, un segundo disco o un NAS, y esa copia de
 seguridad en otro lugar, tus fotos siguen la [regla
 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tres copias,
@@ -158,8 +158,8 @@ derecho a:
    clave. Nombra a las personas.
 7. Revela los archivos RAW en darktable o en otro programa; rangée muestra
    la copia editada.
-8. Comparte las fotos elegidas en tu servidor Immich, en Pixelfed o con un
-   enlace.
+8. Comparte las fotos elegidas en tu servidor Immich, en Pixelfed o como
+   página web.
 9. De vez en cuando, verifica la unidad: cada archivo se lee de nuevo y se
    compara con su suma de verificación.
 
@@ -232,7 +232,7 @@ Pulsa una para saber más.
   la papelera.
 - Un clic en la unidad de trabajo activa abre el último álbum que miraste.
 - Una tarjeta **Álbumes compartidos** representa cada cuenta desde la que
-  compartes álbumes con un enlace. Muestra cuatro de sus fotos y dice
+  compartes álbumes como página web. Muestra cuatro de sus fotos y dice
   cuántos álbumes y fotos hay allí. Al pulsarla, se ve la lista.
 - Un lugar que no contiene nada lo dice. Un signo de interrogación significa
   que rangée no conoce sus fotos, y la tarjeta dice por qué.
@@ -419,7 +419,7 @@ para la copia de seguridad en línea, en **Compartir** para las fotos que
 compartes.
 
 - **S3**: almacenamiento que alquilas, en OVH o en otra empresa. Para la
-  copia de seguridad y para los álbumes compartidos con un enlace.
+  copia de seguridad y para los álbumes compartidos como página web.
 - **SFTP**: archivos en un servidor, cifrados por el camino, por SSH.
   También para las dos cosas.
 - **FTPS**: archivos en un servidor, por FTP con cifrado. También para las
@@ -818,7 +818,7 @@ sin leer. Un clic en ella, o Ctrl+M, abre la lista, agrupada por tipo:
   copias de seguridad en línea.
 - **Unidades casi llenas**: queda menos del 5 % libre en la unidad de
   trabajo o en una copia conectada.
-- **Álbumes aún compartidos**: un álbum se compartió con un enlace, o se
+- **Álbumes aún compartidos**: un álbum se compartió como página web, o se
   actualizó, hace más de 6 meses, y quien tiene el enlace todavía lo ve. Un
   clic abre la lista donde puedes dejar de compartirlo.
 - **Tareas terminadas**: una tarea que has iniciado ha durado más de un
@@ -851,8 +851,8 @@ allí.
 
 Un recordatorio desaparece solo cuando se ha hecho la copia de seguridad o
 la sincronización, o cuando la unidad vuelve a tener espacio. Si lo quitas
-antes, vuelve pasado un mes. El recordatorio de un álbum compartido con un
-enlace desaparece cuando actualizas el álbum o dejas de compartirlo. Si lo
+antes, vuelve pasado un mes. El recordatorio de un álbum compartido como
+página web desaparece cuando actualizas el álbum o dejas de compartirlo. Si lo
 quitas antes, vuelve pasados 6 meses.
 
 ### En el escritorio
@@ -2043,7 +2043,7 @@ el más reciente primero.
 Límites: los vídeos no se envían; rangée no cambia ni borra una publicación.
 Por ahora solo se ha probado en un servidor Pixelfed real.
 
-## Compartir un álbum con un enlace
+## Compartir un álbum como página web
 
 rangée puede hacer una página web de un álbum, o de las fotos que elijas, y
 darte un enlace para enviar. Quien lo abre ve las fotos en un navegador, sin
@@ -2085,14 +2085,13 @@ haría cualquiera y la quita. Muchos servidores SFTP dicen también cuánto
 espacio queda; puede ser el de un disco entero que compartes con otros
 clientes.
 
-**Dejar de usar esta cuenta** quita la cuenta de la página **Con un
-enlace**. Los álbumes compartidos allí siguen en línea, y la cuenta sigue en
-Cuentas.
+**Dejar de usar esta cuenta** quita la cuenta de la página **Página web**. Los
+álbumes compartidos allí siguen en línea, y la cuenta sigue en Cuentas.
 
 ### Compartir un álbum o algunas fotos
 
-Elige **Compartir con un enlace…** en el menú de un álbum. O selecciona
-fotos, y luego **Compartir**, **Con un enlace…**: si no hay ninguna foto
+Elige **Compartir como página web…** en el menú de un álbum. O selecciona
+fotos, y luego **Compartir**, **Como página web…**: si no hay ninguna foto
 seleccionada, se toman todas las fotos mostradas. Una ventana pregunta:
 
 - El título de la página, y una línea de texto si quieres.
@@ -2133,7 +2132,7 @@ Encuentras tus álbumes compartidos en tres sitios:
   los álbumes compartidos allí, sea cual sea la unidad que tiene sus fotos.
 - El panel derecho de un álbum dice dónde está compartido, incluso cuando su
   unidad no está conectada.
-- La configuración, en Compartir, en la página **Con un enlace**, muestra la
+- La configuración, en Compartir, en la página **Página web**, muestra la
   lista de los álbumes compartidos desde la unidad en uso.
 
 Otro equipo conoce estos álbumes cuando ha leído una unidad en la que están
@@ -2156,12 +2155,12 @@ en el sitio web de la empresa.
 
 ## Licencia, nombre y códigos en las fotos compartidas
 
-Las fotos que compartes en Immich, en Pixelfed o con un enlace pueden decir
+Las fotos que compartes en Immich, en Pixelfed o como página web pueden decir
 quién las hizo, qué pueden hacer los demás con ellas y dónde se compartió
 cada copia. La configuración, en Compartir, tiene estas opciones para cada
 sitio. La licencia, el nombre y los códigos están desactivados al principio.
-Las fotos conservan su tamaño, salvo en los álbumes compartidos con un
-enlace: 2048 píxeles. La ventana para compartir empieza con ellas, te deja
+Las fotos conservan su tamaño, salvo en los álbumes compartidos como
+página web: 2048 píxeles. La ventana para compartir empieza con ellas, te deja
 cambiarlas para esa vez y muestra la foto tal como se compartirá. Las fotos
 de tu unidad nunca se marcan.
 
@@ -2181,15 +2180,15 @@ de tu unidad nunca se marcan.
   la lista, u **Otro** para escribir el tuyo. Una foto más pequeña nunca se
   agranda.
 - **Calidad del JPEG**, en porcentaje: una más baja ocupa menos y muestra
-  más defectos. Al principio es 95 en Immich, 90 en Pixelfed y 88 con un
-  enlace. En Immich solo cuenta cuando se envían copias en lugar de tus
+  más defectos. Al principio es 95 en Immich, 90 en Pixelfed y 88 para
+  una página web. En Immich solo cuenta cuando se envían copias en lugar de tus
   archivos. Tras un cambio, la siguiente actualización de un álbum
   compartido envía de nuevo todas sus fotos.
 
 Con un nombre, un código o un tamaño menor, Immich recibe copias JPEG en
 lugar de tus archivos, sin los archivos raw. Con un código, una foto que se
 comparte otra vez se envía otra vez, como una copia nueva. En un álbum
-compartido con un enlace, cada foto conserva su código.
+compartido como página web, cada foto conserva su código.
 
 ### ¿De dónde viene esta copia?
 
@@ -2438,7 +2437,7 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 - **Compartir**: tu nombre, y una línea para cada forma de compartir, que
   dice lo que está elegido para sus fotos y abre su página. Allí: las cuentas que usa, y la
   licencia, tu nombre, los códigos, el tamaño máximo y la calidad del JPEG
-  de las fotos compartidas; para los álbumes compartidos con un enlace, la
+  de las fotos compartidas; para los álbumes compartidos como página web, la
   cuenta a la que van y su lista.
 - **Copia de seguridad**: si tus álbumes siguen la regla 3-2-1, y un bloque
   para cada copia de seguridad: tus copias en otros discos o en un NAS, y

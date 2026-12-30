@@ -36,7 +36,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="285" y="96" text-anchor="start" fill="#57606a" font-size="12">importar</text>
   <rect x="630" y="30" width="200" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="730.0" y="57.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Immich, Pixelfed,</text>
-  <text x="730.0" y="75.0" text-anchor="middle" fill="#1f2328" font-size="12">o un álbum con un enlace</text>
+  <text x="730.0" y="75.0" text-anchor="middle" fill="#1f2328" font-size="12">o un álbum como página web</text>
   <text x="730.0" y="93.0" text-anchor="middle" fill="#1f2328" font-size="12">las fotos que elegiste</text>
   <line x1="540" y1="140" x2="627" y2="85" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
   <text x="575" y="96" text-anchor="end" fill="#57606a" font-size="12">compartir</text>

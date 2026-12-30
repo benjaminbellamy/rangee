@@ -33,7 +33,7 @@ and arranges them with care.
 - [Letting an AI assistant in](#letting-an-ai-assistant-in)
 - [Sharing on Immich](#sharing-on-immich)
 - [Sharing on Pixelfed](#sharing-on-pixelfed)
-- [Sharing an album by a link](#sharing-an-album-by-a-link)
+- [Sharing an album as a web page](#sharing-an-album-as-a-web-page)
 - [Licence, name and codes on shared photos](#licence-name-and-codes-on-shared-photos)
 - [Verifying, and the health of drives](#verifying-and-the-health-of-drives)
 - [How photos are filed on the drive](#how-photos-are-filed-on-the-drive)
@@ -53,7 +53,7 @@ computer, with no account and no subscription.
 
 The encrypted backup goes to S3-compatible storage that you rent or run
 yourself, or to a server by SFTP, FTPS or FTP, such as the one of your
-website. An album can be shared by a link through the same places. With the
+website. An album can be shared as a web page through the same places. With the
 working drive, a second drive or a NAS, and that backup elsewhere, your
 photos follow the [3-2-1
 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): three copies,
@@ -156,7 +156,7 @@ right to:
    people.
 7. Develop the raw files in darktable or another program; rangée shows the
    edited copy.
-8. Share the chosen photos on your Immich server, on Pixelfed, or by a link.
+8. Share the chosen photos on your Immich server, on Pixelfed, or as a web page.
 9. Now and then, verify the drive: every file is read again and compared
    with its checksum.
 
@@ -223,8 +223,8 @@ one to see more.
   all** and **Restore all** are under **More**. A press on the card shows
   all the photos in the trash.
 - A press on the active working drive opens the album you last looked at.
-- A card **Shared albums** stands for each account you share albums from by a
-  link. It shows four of their photos, and tells how many albums and photos
+- A card **Shared albums** stands for each account you share albums from as
+  a web page. It shows four of their photos, and tells how many albums and photos
   are there. A press on it lists them.
 - A place that holds nothing says so. A question mark means that rangée does
   not know its photos, and the card tells why.
@@ -396,7 +396,7 @@ What goes to an account is chosen elsewhere: under **Backup** for the online
 backup, under **Sharing** for the photos you share.
 
 - **S3**: storage you rent, at OVH or elsewhere. For the backup, and for
-  albums shared by a link.
+  albums shared as a web page.
 - **SFTP**: files on a server, encrypted on the way, through SSH. For both
   too.
 - **FTPS**: files on a server, by FTP with encryption. For both too.
@@ -764,7 +764,7 @@ A click on it, or Ctrl+M, opens the list, grouped by nature:
   month to go to one of your copies or of your online backups.
 - **Drives nearly full**: less than 5 % is free on the working drive or on a
   connected copy.
-- **Albums still shared**: an album was shared by a link, or last updated,
+- **Albums still shared**: an album was shared as a web page, or last updated,
   more than 6 months ago, and whoever has the link still sees it. A click
   opens the list where you can stop sharing it.
 - **Finished tasks**: a task you started took more than a minute, and is
@@ -796,7 +796,7 @@ no reminder: there is nothing for you to do.
 
 A reminder goes by itself once the backup or the sync is done, or once the
 drive has room again. If you remove it before that, it comes back after a
-month. The reminder of an album shared by a link goes once you update the
+month. The reminder of an album shared as a web page goes once you update the
 album or stop sharing it. Removed before that, it comes back after 6 months.
 
 ### On the desktop
@@ -1926,7 +1926,7 @@ one, shows them all in the right panel, the latest first.
 Limits: videos are not sent; rangée does not change or delete a post. This
 has been tried on one real Pixelfed server so far.
 
-## Sharing an album by a link
+## Sharing an album as a web page
 
 rangée can make a web page of an album, or of photos you choose, and give
 you a link to send. Whoever opens it sees the photos in a browser, with no
@@ -1944,7 +1944,7 @@ This has not been tried yet with a real storage or hosting company.
 
 ### Choosing where shared albums go
 
-In the settings, under Sharing, press **Set up** on the line **By a link**.
+In the settings, under Sharing, press **Set up** on the line **Web page**.
 Choose the account that new shared albums go to, or press **Add an account**:
 S3, SFTP, FTPS and FTP accounts can hold shared albums. The account of your
 backup can serve too. The page of the account you chose then opens.
@@ -1964,13 +1964,13 @@ Then press **Test**: rangée sends a tiny page, looks at it as anyone would,
 and takes it away. Many SFTP servers also tell how much space is left; it can
 be that of a whole disk you share with other customers.
 
-**Stop using this account** takes the account off the page **By a link**. The
+**Stop using this account** takes the account off the page **Web page**. The
 albums shared there stay online, and the account stays under Accounts.
 
 ### Sharing an album or some photos
 
-Choose **Share by a link…** in the menu of an album. Or select photos, then
-**Share**, **By a link…**: with no photo selected, all the photos shown are
+Choose **Share as a web page…** in the menu of an album. Or select photos, then
+**Share**, **As a web page…**: with no photo selected, all the photos shown are
 taken. A window asks:
 
 - The title of the page, and a line of text if you like.
@@ -2010,7 +2010,7 @@ You find your shared albums at three places:
   drive holds their photos.
 - The right panel of an album lists where it is shared, even while its drive
   is away.
-- The settings, under Sharing, on the page **By a link**, list the albums
+- The settings, under Sharing, on the page **Web page**, list the albums
   shared from the drive in use.
 
 Another computer knows of these albums once it has read a drive they are
@@ -2032,11 +2032,11 @@ of the company.
 
 ## Licence, name and codes on shared photos
 
-The photos you share on Immich, on Pixelfed or by a link can say who took
+The photos you share on Immich, on Pixelfed or as a web page can say who took
 them, what others may do with them, and where each copy was shared. The
 settings, under Sharing, have these choices for each place. The licence, the
 name and the codes are off at first. Photos keep their full size, but in
-albums shared by a link: 2048 pixels. The Share window starts with them,
+albums shared as a web page: 2048 pixels. The Share window starts with them,
 lets you change them for that time, and shows the photo as it will be
 shared. The photos of your drive are never marked.
 
@@ -2054,13 +2054,13 @@ shared. The photos of your drive are never marked.
 - **Largest size**: the most pixels of the longer side. Choose one of the
   list, or **Other** to type yours. A smaller photo is never made larger.
 - **JPEG quality**, in percent: a lower one weighs less and shows more
-  flaws. At first it is 95 on Immich, 90 on Pixelfed and 88 by a link. On
+  flaws. At first it is 95 on Immich, 90 on Pixelfed and 88 for a web page. On
   Immich it only counts when copies are sent in place of your files. After a
   change, the next update of a shared album sends all its photos again.
 
 With a name, a code or a smaller size, Immich gets JPEG copies in place of
 your files, without the raw files. With a code, a photo shared again is sent
-again, as a new copy. In an album shared by a link, each photo keeps its
+again, as a new copy. In an album shared as a web page, each photo keeps its
 code.
 
 ### Where does this copy come from?
@@ -2299,9 +2299,9 @@ place or draw a map.
   Immich, Pixelfed and Wikimedia Commons, with their addresses, keys and
   passwords, and what uses each of them.
 - **Sharing**: your name, and a line for each way to share, which tells
-  whether it is ready and opens its page. There: the accounts it uses, and
+  what is chosen for its photos and opens its page. There: the accounts it uses, and
   the licence, your name, the codes, the largest size and the JPEG quality of
-  the shared photos; for the albums shared by a link, the account they go to
+  the shared photos; for the albums shared as a web page, the account they go to
   and their list.
 - **Backup**: how your albums follow the 3-2-1 rule, and a block for each
   backup: your copies on other disks or a NAS, and your online backups. Each

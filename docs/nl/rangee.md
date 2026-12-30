@@ -1967,7 +1967,7 @@ veel tegelijk onthoudt, en Ollama geeft het vaak te weinig ruimte:
 
 ```
 FROM qwen3.5:9b
-PARAMETER num_ctx 64000
+PARAMETER num_ctx 32000
 ```
 
 Het tweede bestand heet **opencode.json**. Vervang het pad van rangée door
@@ -1986,10 +1986,14 @@ te wijzigen:
       "name": "Ollama",
       "options": { "baseURL": "http://localhost:11434/v1" },
       "models": {
-        "photos": { "limit": { "context": 64000, "output": 8000 } }
+        "photos": {
+          "limit": { "context": 32000, "output": 8000 },
+          "options": { "reasoningEffort": "none" }
+        }
       }
     }
   },
+  "agent": { "title": { "disable": true } },
   "permission": { "bash": "deny", "edit": "deny", "webfetch": "deny" },
   "mcp": {
     "rangee": {
@@ -1999,6 +2003,9 @@ te wijzigen:
   }
 }
 ```
+
+De regel met "reasoningEffort" en die met "agent" beletten dat het model
+minutenlang nadenkt voordat het antwoordt.
 
 Open een terminal in die map en typ dit één keer. Het downloadt het model,
 enkele gigabytes, en maakt het uwe, met de naam photos:
@@ -2019,9 +2026,10 @@ De eerste regel moet zeggen dat rangee verbonden is (“connected”). De tweede
 opent OpenCode: stel daar uw vraag. rangée zelf hoeft alleen open te zijn
 voor de wijzigingen die u de assistent laat voorstellen.
 
-- **Het is erg traag.** Met zoveel ruimte heeft het model meer geheugen
-  nodig. Probeer op een kleine grafische kaart 32000 in plaats van 64000, in
-  beide bestanden, en typ de regel met "create" opnieuw.
+- **Het is erg traag.** Misschien is het model te groot voor uw grafische
+  kaart. Schrijf in het eerste bestand qwen3.5:4b in plaats van qwen3.5:9b,
+  en typ de regel met "create" opnieuw. Dit kleinere model is sneller, maar
+  maakt meer fouten: controleer zijn antwoorden.
 - **Hij antwoordt zonder naar uw foto’s te kijken.** Noem rangée in uw
   vraag: “Welke albums heb ik in rangée van vorig jaar?”
 

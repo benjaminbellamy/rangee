@@ -1952,7 +1952,7 @@ recuerde mucho a la vez, y Ollama a menudo le da muy poco espacio:
 
 ```
 FROM qwen3.5:9b
-PARAMETER num_ctx 64000
+PARAMETER num_ctx 32000
 ```
 
 El segundo archivo se llama **opencode.json**. Sustituye la ruta de rangée
@@ -1970,10 +1970,14 @@ por la que muestra en **Configuración**, **IA**. La línea que empieza por
       "name": "Ollama",
       "options": { "baseURL": "http://localhost:11434/v1" },
       "models": {
-        "photos": { "limit": { "context": 64000, "output": 8000 } }
+        "photos": {
+          "limit": { "context": 32000, "output": 8000 },
+          "options": { "reasoningEffort": "none" }
+        }
       }
     }
   },
+  "agent": { "title": { "disable": true } },
   "permission": { "bash": "deny", "edit": "deny", "webfetch": "deny" },
   "mcp": {
     "rangee": {
@@ -1983,6 +1987,9 @@ por la que muestra en **Configuración**, **IA**. La línea que empieza por
   }
 }
 ```
+
+La línea con "reasoningEffort" y la que empieza por "agent" evitan que el
+modelo piense durante minutos antes de responder.
 
 Abre un terminal en esa carpeta y escribe esto una sola vez. Descarga el
 modelo, varios gigabytes, y crea el tuyo, llamado photos:
@@ -2003,9 +2010,10 @@ La primera línea tiene que decir que rangee está conectado («connected»). La
 segunda abre OpenCode: haz allí tu pregunta. rangée solo tiene que estar
 abierto para los cambios que dejes proponer al asistente.
 
-- **Es muy lento.** Con tanto espacio, el modelo necesita más memoria. Con
-  una tarjeta gráfica pequeña, prueba 32000 en lugar de 64000, en los dos
-  archivos, y vuelve a escribir la línea con "create".
+- **Es muy lento.** Quizá el modelo sea demasiado grande para tu tarjeta
+  gráfica. En el primer archivo, escribe qwen3.5:4b en lugar de qwen3.5:9b y
+  vuelve a escribir la línea con "create". Este modelo más pequeño es más
+  rápido, pero se equivoca más: comprueba sus respuestas.
 - **Responde sin mirar tus fotos.** Nombra rangée en tu pregunta: «Con
   rangée, ¿qué álbumes tengo del año pasado?»
 

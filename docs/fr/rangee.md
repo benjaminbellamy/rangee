@@ -1992,7 +1992,7 @@ place :
 
 ```
 FROM qwen3.5:9b
-PARAMETER num_ctx 64000
+PARAMETER num_ctx 32000
 ```
 
 Le second fichier s’appelle **opencode.json**. Remplacez le chemin de rangée
@@ -2011,10 +2011,14 @@ des fichiers :
       "name": "Ollama",
       "options": { "baseURL": "http://localhost:11434/v1" },
       "models": {
-        "photos": { "limit": { "context": 64000, "output": 8000 } }
+        "photos": {
+          "limit": { "context": 32000, "output": 8000 },
+          "options": { "reasoningEffort": "none" }
+        }
       }
     }
   },
+  "agent": { "title": { "disable": true } },
   "permission": { "bash": "deny", "edit": "deny", "webfetch": "deny" },
   "mcp": {
     "rangee": {
@@ -2024,6 +2028,9 @@ des fichiers :
   }
 }
 ```
+
+La ligne avec "reasoningEffort" et celle qui commence par "agent" évitent
+que le modèle réfléchisse plusieurs minutes avant de répondre.
 
 Ouvrez un terminal dans ce dossier, et tapez ceci une seule fois. Cela
 télécharge le modèle, plusieurs gigaoctets, et crée le vôtre, nommé photos :
@@ -2045,9 +2052,11 @@ seconde ouvre OpenCode : posez-y votre question. rangée lui-même n’a besoin
 d’être ouvert que pour les changements que vous laissez l’assistant
 proposer.
 
-- **C’est très lent.** Avec autant de place, le modèle a besoin de plus de
-  mémoire. Sur une petite carte graphique, essayez 32000 au lieu de 64000,
-  dans les deux fichiers, puis tapez à nouveau la ligne avec "create".
+- **C’est très lent.** Le modèle est peut-être trop gros pour votre carte
+  graphique. Dans le premier fichier, écrivez qwen3.5:4b au lieu de
+  qwen3.5:9b, puis tapez à nouveau la ligne avec "create". Ce modèle plus
+  petit est plus rapide, mais il se trompe plus souvent : vérifiez ses
+  réponses.
 - **Il répond sans regarder vos photos.** Nommez rangée dans votre question
   : « Avec rangée, quels albums ai-je de l’année dernière ? »
 

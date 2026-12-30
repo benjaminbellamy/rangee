@@ -2032,7 +2032,7 @@ viel auf einmal merkt, und Ollama gibt ihm oft zu wenig Platz:
 
 ```
 FROM qwen3.5:9b
-PARAMETER num_ctx 64000
+PARAMETER num_ctx 32000
 ```
 
 Die zweite Datei heißt **opencode.json**. Ersetzen Sie den Pfad von rangée
@@ -2051,10 +2051,14 @@ Dateien zu ändern:
       "name": "Ollama",
       "options": { "baseURL": "http://localhost:11434/v1" },
       "models": {
-        "photos": { "limit": { "context": 64000, "output": 8000 } }
+        "photos": {
+          "limit": { "context": 32000, "output": 8000 },
+          "options": { "reasoningEffort": "none" }
+        }
       }
     }
   },
+  "agent": { "title": { "disable": true } },
   "permission": { "bash": "deny", "edit": "deny", "webfetch": "deny" },
   "mcp": {
     "rangee": {
@@ -2064,6 +2068,9 @@ Dateien zu ändern:
   }
 }
 ```
+
+Die Zeile mit "reasoningEffort" und die, die mit "agent" beginnt,
+verhindern, dass das Modell minutenlang nachdenkt, bevor es antwortet.
 
 Öffnen Sie ein Terminal in diesem Ordner und geben Sie dies einmal ein. Es
 lädt das Modell herunter, mehrere Gigabyte, und erstellt Ihres mit dem Namen
@@ -2086,10 +2093,11 @@ zweite öffnet OpenCode: Stellen Sie dort Ihre Frage. rangée selbst muss nur
 für die Änderungen geöffnet sein, die Sie den Assistenten vorschlagen
 lassen.
 
-- **Es ist sehr langsam.** Mit so viel Platz braucht das Modell mehr
-  Speicher. Versuchen Sie es bei einer kleinen Grafikkarte mit 32000 statt
-  64000, in beiden Dateien, und geben Sie die Zeile mit "create" noch einmal
-  ein.
+- **Es ist sehr langsam.** Das Modell ist vielleicht zu groß für Ihre
+  Grafikkarte. Schreiben Sie in der ersten Datei qwen3.5:4b statt
+  qwen3.5:9b, und geben Sie die Zeile mit "create" noch einmal ein. Dieses
+  kleinere Modell ist schneller, macht aber mehr Fehler: Prüfen Sie seine
+  Antworten.
 - **Er antwortet, ohne Ihre Fotos anzusehen.** Nennen Sie rangée in Ihrer
   Frage: „Welche Alben habe ich in rangée vom letzten Jahr?“
 

@@ -1942,7 +1942,7 @@ ricordi molto in una volta, e Ollama spesso gli dà troppo poco spazio:
 
 ```
 FROM qwen3.5:9b
-PARAMETER num_ctx 64000
+PARAMETER num_ctx 32000
 ```
 
 Il secondo file si chiama **opencode.json**. Sostituire il percorso di
@@ -1961,10 +1961,14 @@ file:
       "name": "Ollama",
       "options": { "baseURL": "http://localhost:11434/v1" },
       "models": {
-        "photos": { "limit": { "context": 64000, "output": 8000 } }
+        "photos": {
+          "limit": { "context": 32000, "output": 8000 },
+          "options": { "reasoningEffort": "none" }
+        }
       }
     }
   },
+  "agent": { "title": { "disable": true } },
   "permission": { "bash": "deny", "edit": "deny", "webfetch": "deny" },
   "mcp": {
     "rangee": {
@@ -1974,6 +1978,9 @@ file:
   }
 }
 ```
+
+La riga con "reasoningEffort" e quella che inizia con "agent" evitano che il
+modello pensi per minuti prima di rispondere.
 
 Aprire un terminale in quella cartella e scrivere questo una sola volta.
 Scarica il modello, diversi gigabyte, e crea il proprio, chiamato photos:
@@ -1994,9 +2001,10 @@ La prima riga deve dire che rangee è connesso («connected»). La seconda apre
 OpenCode: fare lì la domanda. rangée stesso deve essere aperto solo per le
 modifiche che si lasciano proporre all'assistente.
 
-- **È molto lento.** Con così tanto spazio il modello ha bisogno di più
-  memoria. Con una scheda grafica piccola, provare 32000 al posto di 64000,
-  in entrambi i file, poi scrivere di nuovo la riga con "create".
+- **È molto lento.** Forse il modello è troppo grande per la scheda grafica.
+  Nel primo file, scrivere qwen3.5:4b al posto di qwen3.5:9b, poi scrivere
+  di nuovo la riga con "create". Questo modello più piccolo è più veloce, ma
+  sbaglia di più: controllare le sue risposte.
 - **Risponde senza guardare le foto.** Nominare rangée nella domanda: «Con
   rangée, quali album ho dell'anno scorso?»
 

@@ -1838,7 +1838,7 @@ much at once, and Ollama often gives it too little room:
 
 ```
 FROM qwen3.5:9b
-PARAMETER num_ctx 64000
+PARAMETER num_ctx 32000
 ```
 
 The second file is named **opencode.json**. Replace the path of rangée with
@@ -1856,10 +1856,14 @@ the one it shows in **Settings**, **AI**. The line that begins with
       "name": "Ollama",
       "options": { "baseURL": "http://localhost:11434/v1" },
       "models": {
-        "photos": { "limit": { "context": 64000, "output": 8000 } }
+        "photos": {
+          "limit": { "context": 32000, "output": 8000 },
+          "options": { "reasoningEffort": "none" }
+        }
       }
     }
   },
+  "agent": { "title": { "disable": true } },
   "permission": { "bash": "deny", "edit": "deny", "webfetch": "deny" },
   "mcp": {
     "rangee": {
@@ -1869,6 +1873,9 @@ the one it shows in **Settings**, **AI**. The line that begins with
   }
 }
 ```
+
+The line with "reasoningEffort" and the one that begins with "agent" keep
+the model from thinking for minutes before it answers.
 
 Open a terminal in that folder, and type this once. It downloads the model,
 several gigabytes, and makes yours, named photos:
@@ -1889,9 +1896,10 @@ The first line must say that rangee is connected. The second opens OpenCode:
 ask your question there. rangée itself needs to be open only for the changes
 you let the assistant propose.
 
-- **It is very slow.** The model needs more memory with that much room. On a
-  small graphics card, try 32000 in place of 64000, in both files, then type
-  the line with "create" again.
+- **It is very slow.** The model may be too big for your graphics card. In
+  the first file, write qwen3.5:4b in place of qwen3.5:9b, then type the
+  line with "create" again. This smaller model is faster, but it makes more
+  mistakes: check its answers.
 - **It answers without looking at your photos.** Name rangée in your
   question: “With rangée, which albums do I have from last year?”
 

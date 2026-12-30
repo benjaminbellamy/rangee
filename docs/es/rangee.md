@@ -1936,6 +1936,79 @@ Habla como siempre. Por ejemplo:
 - «Pon un título a cada foto de este álbum». Tiene que poder proponer
   cambios, y lo hace mejor si ve las fotos mismas.
 
+### Cómo hacerlo con OpenCode y Ollama
+
+[OpenCode](https://opencode.ai) es un asistente gratuito que funciona en un
+terminal y conoce MCP. Con un modelo de [Ollama](https://ollama.com) en tu
+equipo, nada sobre tus fotos sale de él. Ollama solo no basta: no conoce
+MCP.
+
+Primero activa MCP en rangée, como se explica arriba, e instala Ollama y
+OpenCode. Después crea una carpeta vacía, por ejemplo **photo-chat**, con
+dos archivos dentro.
+
+El primer archivo se llama **Modelfile**. OpenCode necesita un modelo que
+recuerde mucho a la vez, y Ollama a menudo le da muy poco espacio:
+
+```
+FROM qwen3.5:9b
+PARAMETER num_ctx 64000
+```
+
+El segundo archivo se llama **opencode.json**. Sustituye la ruta de rangée
+por la que muestra en **Configuración**, **IA**. La línea que empieza por
+"permission" impide que OpenCode inicie programas y cambie archivos:
+
+```
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "ollama/photos",
+  "enabled_providers": ["ollama"],
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama",
+      "options": { "baseURL": "http://localhost:11434/v1" },
+      "models": {
+        "photos": { "limit": { "context": 64000, "output": 8000 } }
+      }
+    }
+  },
+  "permission": { "bash": "deny", "edit": "deny", "webfetch": "deny" },
+  "mcp": {
+    "rangee": {
+      "type": "local",
+      "command": ["/usr/bin/rangee", "--mcp"]
+    }
+  }
+}
+```
+
+Abre un terminal en esa carpeta y escribe esto una sola vez. Descarga el
+modelo, varios gigabytes, y crea el tuyo, llamado photos:
+
+```
+ollama pull qwen3.5:9b
+ollama create photos -f Modelfile
+```
+
+Después, cada vez, con tu unidad de trabajo conectada:
+
+```
+opencode mcp list
+opencode
+```
+
+La primera línea tiene que decir que rangee está conectado («connected»). La
+segunda abre OpenCode: haz allí tu pregunta. rangée solo tiene que estar
+abierto para los cambios que dejes proponer al asistente.
+
+- **Es muy lento.** Con tanto espacio, el modelo necesita más memoria. Con
+  una tarjeta gráfica pequeña, prueba 32000 en lugar de 64000, en los dos
+  archivos, y vuelve a escribir la línea con "create".
+- **Responde sin mirar tus fotos.** Nombra rangée en tu pregunta: «Con
+  rangée, ¿qué álbumes tengo del año pasado?»
+
 ### Si no funciona
 
 - **No conoce rangée.** Revisa las líneas y reinicia el asistente.

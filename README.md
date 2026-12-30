@@ -308,6 +308,10 @@ the computers of a company, so allow only what you agree to send. More
 questions to ask, and what to do when it does not work, are in the
 [documentation](docs/en/rangee.md#letting-an-ai-assistant-in).
 
+To keep all of it on your computer, use a model of Ollama through
+[OpenCode](https://opencode.ai), a free assistant that runs in a terminal:
+[how to do it, step by step](docs/en/rangee.md#how-to-do-it-with-opencode-and-ollama).
+
 ## 🗺️ Roadmap
 
 What is planned and not built yet, roughly in this order:

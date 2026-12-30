@@ -1975,6 +1975,82 @@ Parlez comme d’habitude. Par exemple :
 - « Donne un titre à chaque photo de cet album. » Il doit pouvoir proposer
   des changements, et le fait mieux s’il voit les photos elles-mêmes.
 
+### Comment faire avec OpenCode et Ollama
+
+[OpenCode](https://opencode.ai) est un assistant gratuit qui tourne dans un
+terminal et connaît MCP. Avec un modèle d’[Ollama](https://ollama.com) sur
+votre ordinateur, rien de ce qui concerne vos photos n’en sort. Ollama seul
+ne suffit pas : il ne connaît pas MCP.
+
+Activez d’abord MCP dans rangée, comme indiqué plus haut, et installez
+Ollama et OpenCode. Créez ensuite un dossier vide, par exemple
+**photo-chat**, avec deux fichiers dedans.
+
+Le premier fichier s’appelle **Modelfile**. OpenCode a besoin d’un modèle
+qui retient beaucoup à la fois, et Ollama lui donne souvent trop peu de
+place :
+
+```
+FROM qwen3.5:9b
+PARAMETER num_ctx 64000
+```
+
+Le second fichier s’appelle **opencode.json**. Remplacez le chemin de rangée
+par celui qu’il montre dans **Paramètres**, **IA**. La ligne qui commence
+par "permission" empêche OpenCode de lancer des programmes et de modifier
+des fichiers :
+
+```
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "ollama/photos",
+  "enabled_providers": ["ollama"],
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama",
+      "options": { "baseURL": "http://localhost:11434/v1" },
+      "models": {
+        "photos": { "limit": { "context": 64000, "output": 8000 } }
+      }
+    }
+  },
+  "permission": { "bash": "deny", "edit": "deny", "webfetch": "deny" },
+  "mcp": {
+    "rangee": {
+      "type": "local",
+      "command": ["/usr/bin/rangee", "--mcp"]
+    }
+  }
+}
+```
+
+Ouvrez un terminal dans ce dossier, et tapez ceci une seule fois. Cela
+télécharge le modèle, plusieurs gigaoctets, et crée le vôtre, nommé photos :
+
+```
+ollama pull qwen3.5:9b
+ollama create photos -f Modelfile
+```
+
+Puis, à chaque fois, avec votre disque de travail branché :
+
+```
+opencode mcp list
+opencode
+```
+
+La première ligne doit dire que rangee est connecté (« connected »). La
+seconde ouvre OpenCode : posez-y votre question. rangée lui-même n’a besoin
+d’être ouvert que pour les changements que vous laissez l’assistant
+proposer.
+
+- **C’est très lent.** Avec autant de place, le modèle a besoin de plus de
+  mémoire. Sur une petite carte graphique, essayez 32000 au lieu de 64000,
+  dans les deux fichiers, puis tapez à nouveau la ligne avec "create".
+- **Il répond sans regarder vos photos.** Nommez rangée dans votre question
+  : « Avec rangée, quels albums ai-je de l’année dernière ? »
+
 ### Si cela ne marche pas
 
 - **Il ne connaît pas rangée.** Vérifiez les lignes, et redémarrez

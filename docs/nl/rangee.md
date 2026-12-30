@@ -1951,6 +1951,80 @@ Praat zoals u gewend bent. Bijvoorbeeld:
 - “Geef elke foto van dit album een titel.” Hij moet wijzigingen mogen
   voorstellen, en doet het beter als hij de foto’s zelf ziet.
 
+### Hoe het gaat met OpenCode en Ollama
+
+[OpenCode](https://opencode.ai) is een gratis assistent die in een terminal
+draait en MCP kent. Met een model van [Ollama](https://ollama.com) op uw
+computer gaat er niets over uw foto’s naar buiten. Ollama alleen is niet
+genoeg: het kent MCP niet.
+
+Zet eerst MCP aan in rangée, zoals hierboven staat, en installeer Ollama en
+OpenCode. Maak dan een lege map, bijvoorbeeld **photo-chat**, met twee
+bestanden erin.
+
+Het eerste bestand heet **Modelfile**. OpenCode heeft een model nodig dat
+veel tegelijk onthoudt, en Ollama geeft het vaak te weinig ruimte:
+
+```
+FROM qwen3.5:9b
+PARAMETER num_ctx 64000
+```
+
+Het tweede bestand heet **opencode.json**. Vervang het pad van rangée door
+het pad dat het toont in **Instellingen**, **AI**. De regel die met
+"permission" begint, belet OpenCode om programma’s te starten en bestanden
+te wijzigen:
+
+```
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "ollama/photos",
+  "enabled_providers": ["ollama"],
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama",
+      "options": { "baseURL": "http://localhost:11434/v1" },
+      "models": {
+        "photos": { "limit": { "context": 64000, "output": 8000 } }
+      }
+    }
+  },
+  "permission": { "bash": "deny", "edit": "deny", "webfetch": "deny" },
+  "mcp": {
+    "rangee": {
+      "type": "local",
+      "command": ["/usr/bin/rangee", "--mcp"]
+    }
+  }
+}
+```
+
+Open een terminal in die map en typ dit één keer. Het downloadt het model,
+enkele gigabytes, en maakt het uwe, met de naam photos:
+
+```
+ollama pull qwen3.5:9b
+ollama create photos -f Modelfile
+```
+
+Daarna, elke keer, met uw werkschijf aangesloten:
+
+```
+opencode mcp list
+opencode
+```
+
+De eerste regel moet zeggen dat rangee verbonden is (“connected”). De tweede
+opent OpenCode: stel daar uw vraag. rangée zelf hoeft alleen open te zijn
+voor de wijzigingen die u de assistent laat voorstellen.
+
+- **Het is erg traag.** Met zoveel ruimte heeft het model meer geheugen
+  nodig. Probeer op een kleine grafische kaart 32000 in plaats van 64000, in
+  beide bestanden, en typ de regel met "create" opnieuw.
+- **Hij antwoordt zonder naar uw foto’s te kijken.** Noem rangée in uw
+  vraag: “Welke albums heb ik in rangée van vorig jaar?”
+
 ### Als het niet werkt
 
 - **Hij kent rangée niet.** Kijk de regels na en start de assistent opnieuw.

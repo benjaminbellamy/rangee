@@ -1823,6 +1823,78 @@ Speak as you usually do. For example:
 - “Give a title to each photo of this album.” It must be allowed to propose
   changes, and does it better if it sees the photos themselves.
 
+### How to do it with OpenCode and Ollama
+
+[OpenCode](https://opencode.ai) is a free assistant that runs in a terminal
+and knows MCP. With a model of [Ollama](https://ollama.com) on your
+computer, nothing about your photos leaves it. Ollama alone is not enough:
+it does not know MCP.
+
+First enable MCP in rangée, as told above, and install Ollama and OpenCode.
+Then make an empty folder, for example **photo-chat**, with two files in it.
+
+The first file is named **Modelfile**. OpenCode needs a model that remembers
+much at once, and Ollama often gives it too little room:
+
+```
+FROM qwen3.5:9b
+PARAMETER num_ctx 64000
+```
+
+The second file is named **opencode.json**. Replace the path of rangée with
+the one it shows in **Settings**, **AI**. The line that begins with
+"permission" keeps OpenCode from running programs and changing files:
+
+```
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "ollama/photos",
+  "enabled_providers": ["ollama"],
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama",
+      "options": { "baseURL": "http://localhost:11434/v1" },
+      "models": {
+        "photos": { "limit": { "context": 64000, "output": 8000 } }
+      }
+    }
+  },
+  "permission": { "bash": "deny", "edit": "deny", "webfetch": "deny" },
+  "mcp": {
+    "rangee": {
+      "type": "local",
+      "command": ["/usr/bin/rangee", "--mcp"]
+    }
+  }
+}
+```
+
+Open a terminal in that folder, and type this once. It downloads the model,
+several gigabytes, and makes yours, named photos:
+
+```
+ollama pull qwen3.5:9b
+ollama create photos -f Modelfile
+```
+
+Then, each time, with your working drive connected:
+
+```
+opencode mcp list
+opencode
+```
+
+The first line must say that rangee is connected. The second opens OpenCode:
+ask your question there. rangée itself needs to be open only for the changes
+you let the assistant propose.
+
+- **It is very slow.** The model needs more memory with that much room. On a
+  small graphics card, try 32000 in place of 64000, in both files, then type
+  the line with "create" again.
+- **It answers without looking at your photos.** Name rangée in your
+  question: “With rangée, which albums do I have from last year?”
+
 ### If it does not work
 
 - **It does not know rangée.** Look at the lines again, and start the

@@ -926,6 +926,40 @@ mod tests {
     }
 
     #[test]
+    fn the_cheat_sheet_tells_all_that_a_photo_gives_and_its_scripts_run() {
+        let sheet = include_str!("../../docs/en/lua-cheatsheet.md");
+        for name in names_of_an_image() {
+            let name = name.trim_end_matches(" =");
+            let label = name
+                .strip_prefix("image.")
+                .map(|label| format!("`{label}`"));
+            let told = sheet.contains(name) || label.is_some_and(|label| sheet.contains(&label));
+            assert!(told, "{name}");
+        }
+        let scripts = sheet.split("```lua\n").skip(1);
+        let scripts: Vec<&str> = scripts
+            .filter_map(|text| text.split("```").next())
+            .collect();
+        assert!(scripts.len() > 5);
+        for script in scripts {
+            printed(script);
+        }
+        let (_, results) = sheet.split_once("## Texts and numbers").unwrap();
+        let (results, _) = results.split_once("##").unwrap();
+        let rows = results.lines().filter(|line| line.starts_with("| `"));
+        let rows: Vec<Vec<&str>> = rows.map(|row| row.split('`').collect()).collect();
+        assert!(rows.len() > 5);
+        for row in rows {
+            assert_eq!(
+                printed(&format!("print({})", row[1])),
+                [row[3]],
+                "{}",
+                row[1]
+            );
+        }
+    }
+
+    #[test]
     fn a_model_is_told_all_that_a_photo_gives() {
         let told = in_words();
         for name in names_of_an_image() {

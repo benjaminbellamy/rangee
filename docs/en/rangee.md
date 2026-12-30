@@ -1552,6 +1552,9 @@ end
 The names are those of darktable wherever darktable has the same thing. A
 script made for darktable does not run here as it is.
 
+The [cheat sheet](https://github.com/benjaminbellamy/rangee/raw/main/docs/en/lua-cheatsheet.pdf)
+holds all of it on two pages, to print.
+
 - To read and write: `image.rating`, `image.title`, `image.description` (the
   caption), and the labels `image.red`, `image.yellow`, `image.green`,
   `image.blue`, `image.purple`.

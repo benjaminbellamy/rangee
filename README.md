@@ -238,6 +238,10 @@ anything is written.
 
 ![What a script can do in rangée, and how](docs/en/scripts.svg)
 
+All of it on two pages: the
+[cheat sheet](docs/en/lua-cheatsheet.md), also
+[as a PDF to print](https://github.com/benjaminbellamy/rangee/raw/main/docs/en/lua-cheatsheet.pdf).
+
 ## 🗺️ Roadmap
 
 What is planned and not built yet, roughly in this order:

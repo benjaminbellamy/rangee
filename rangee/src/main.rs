@@ -69,6 +69,7 @@ mod shared_albums;
 mod shared_page;
 mod shared_places;
 mod slideshow;
+mod takeaway;
 mod tasks;
 mod translations;
 mod trash_window;

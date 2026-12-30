@@ -3,12 +3,10 @@
 
 use std::cell::Cell;
 use std::rc::Rc;
-use std::time::Duration;
 
 use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
-use gtk::glib;
 use rangee_core::Error;
 use rangee_core::backup::{Albums, StorageClass, random_passphrase};
 
@@ -19,6 +17,7 @@ use crate::place::Place;
 use crate::setting_pages;
 use crate::settings::{Settings, Storage};
 use crate::shared_places;
+use crate::takeaway::{Source, Takeaway};
 
 /// How OVH explains what the steps below say shortly.
 pub const GUIDE: &str = "https://docs.ovhcloud.com/en/guides/storage-and-backup/object-storage/s3-getting-started-with-object-storage";
@@ -27,9 +26,6 @@ const SHORTEST_PASSPHRASE: usize = 12;
 /// Shown in place of what the keyring keeps.
 pub const DOTS: &str = "••••••••";
 pub const FIELD_WIDTH: i32 = 34;
-const COPY_ICON: &str = "edit-copy-symbolic";
-/// How long the button that copies says that it did.
-const COPIED_SHOWN: Duration = Duration::from_secs(2);
 
 /// How a storage is called: by the name of its container and by its endpoint,
 /// as two containers often have the same name.
@@ -300,10 +296,29 @@ pub struct PassphraseFields {
     second: gtk::PasswordEntry,
     drawn: gtk::Label,
     buttons: gtk::Box,
+    takeaway: Rc<Takeaway>,
+    /// The storage whose passphrase is in the keyring: it shows as dots.
+    kept: Rc<Cell<Option<u32>>>,
+}
+
+/// The passphrase there is to take away: the one typed, else the one drawn,
+/// else the one kept.
+fn to_take_away(first: &str, second: &str, drawn: &str, kept: Option<u32>) -> Option<Source> {
+    if !first.is_empty() || !second.is_empty() {
+        let right = wrong_with(first, second).is_none();
+        return right.then(|| Source::Shown(first.to_string()));
+    }
+    match drawn.is_empty() {
+        true => kept.map(Source::Kept),
+        false => Some(Source::Shown(drawn.to_string())),
+    }
 }
 
 impl PassphraseFields {
     pub fn new() -> PassphraseFields {
+        let takeaway = Takeaway::new();
+        let kept = Rc::new(Cell::new(None));
+        let drawn = note();
         let root = column();
         let first = secret_field(
             &root,
@@ -321,14 +336,16 @@ impl PassphraseFields {
             field.set_property("activates-default", true);
             let (first, second) = (first.clone(), second.clone());
             let hint = hint.clone();
+            let (takeaway, drawn, kept) = (takeaway.clone(), drawn.clone(), kept.clone());
             field.connect_changed(move |_| {
                 let wrong = wrong_with(&first.text(), &second.text());
                 let empty = first.text().is_empty() && second.text().is_empty();
                 say(&hint, &wrong.filter(|_| !empty).unwrap_or_default());
+                let typed = (first.text(), second.text());
+                takeaway.offer(to_take_away(&typed.0, &typed.1, &drawn.text(), kept.get()));
             });
         }
         // Drawn words are shown: they are to be written on paper.
-        let drawn = note();
         drawn.add_css_class("heading");
         drawn.set_selectable(true);
         drawn.set_max_width_chars(FIELD_WIDTH);
@@ -350,33 +367,8 @@ impl PassphraseFields {
                 Err(error) => say(hint, &error.to_string()),
             }
         });
-        let copy = gtk::Button::from_icon_name(COPY_ICON);
-        copy.add_css_class("flat");
-        copy.set_valign(gtk::Align::Center);
-        copy.set_tooltip_text(Some(&tr("Copy these words")));
-        // Set again by each press: only the last one brings the icon back.
-        let presses = Rc::new(Cell::new(0u32));
-        let words = drawn.clone();
-        copy.connect_clicked(move |copy| {
-            copy.clipboard().set_text(&words.text());
-            copy.set_icon_name("object-select-symbolic");
-            let press = presses.get() + 1;
-            presses.set(press);
-            let (copy, presses) = (copy.clone(), presses.clone());
-            glib::timeout_add_local_once(COPIED_SHOWN, move || {
-                if presses.get() == press {
-                    copy.set_icon_name(COPY_ICON);
-                }
-            });
-        });
-        drawn
-            .bind_property("visible", &copy, "visible")
-            .sync_create()
-            .build();
-        let words = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-        words.append(&drawn);
-        words.append(&copy);
-        root.append(&words);
+        root.append(&drawn);
+        root.append(&takeaway.root);
         root.append(&hint);
         let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         buttons.append(&generate);
@@ -387,6 +379,8 @@ impl PassphraseFields {
             second,
             drawn,
             buttons,
+            takeaway,
+            kept,
         }
     }
 
@@ -395,10 +389,27 @@ impl PassphraseFields {
         wrong_with(&self.first.text(), &self.second.text())
     }
 
+    /// Says which storage the passphrase is for, and whether the keyring has
+    /// the one of the storage of number `kept`.
+    pub fn is_for(&self, storage: &str, kept: Option<u32>) {
+        self.takeaway.is_for(storage);
+        if self.kept.replace(kept) != kept {
+            self.offer();
+        }
+    }
+
+    fn offer(&self) {
+        let (first, second) = (self.first.text(), self.second.text());
+        let drawn = self.drawn.text();
+        let source = to_take_away(&first, &second, &drawn, self.kept.get());
+        self.takeaway.offer(source);
+    }
+
     fn clear(&self) {
         self.first.set_text("");
         self.second.set_text("");
         say(&self.drawn, "");
+        self.offer();
     }
 }
 
@@ -810,6 +821,8 @@ impl Setup {
             [&self.passphrase.first, &self.passphrase.second],
             passphrase,
         );
+        self.passphrase
+            .is_for(&called(storage), passphrase.then_some(storage.id));
         self.test.set_sensitive(keys);
         self.chosen.set_text(&sends_told(&storage.sends));
         self.check.set_sensitive(storage.is_ready());
@@ -847,6 +860,21 @@ impl Setup {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_passphrase_to_take_away_is_the_one_seen() {
+        let shown = |source: Option<Source>| match source {
+            Some(Source::Shown(words)) => words,
+            Some(Source::Kept(id)) => format!("kept {id}"),
+            None => "none".to_string(),
+        };
+        let (long, drawn) = ("long enough words", "drawn words");
+        assert_eq!(shown(to_take_away(long, long, drawn, Some(1))), long);
+        assert_eq!(shown(to_take_away(long, "other", drawn, Some(1))), "none");
+        assert_eq!(shown(to_take_away("", "", drawn, Some(1))), drawn);
+        assert_eq!(shown(to_take_away("", "", "", Some(1))), "kept 1");
+        assert_eq!(shown(to_take_away("", "", "", None)), "none");
+    }
 
     #[test]
     fn a_passphrase_is_long_enough_and_typed_twice_the_same() {

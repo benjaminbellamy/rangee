@@ -2179,6 +2179,14 @@ fn kept_under(secret: &str, storage: u32) -> String {
     }
 }
 
+/// The passphrase of a storage, or why there is none.
+pub fn passphrase_kept(storage: u32) -> Result<String, String> {
+    backup_secret(
+        &kept_under(BACKUP_PASSPHRASE, storage),
+        &tr("The passphrase is no longer in the keyring of this computer"),
+    )
+}
+
 /// A secret of the backup, or why there is none.
 fn backup_secret(service: &str, lacking: &str) -> Result<String, String> {
     match crate::keyring::key_of(service) {

@@ -1838,9 +1838,6 @@ msgstr "Genereren"
 msgid "Draw six English words at random, and show them so that you can write them on paper"
 msgstr "Zes Engelse woorden willekeurig trekken en tonen, zodat u ze op papier kunt schrijven"
 
-msgid "Copy these words"
-msgstr "Deze woorden kopiëren"
-
 msgid "Add an online storage"
 msgstr "Een online opslag toevoegen"
 
@@ -2524,6 +2521,9 @@ msgstr "Deze server aanvaarden"
 
 msgid "Send the password to this server from now on, and to no other"
 msgstr "Het wachtwoord voortaan naar deze server verzenden, en naar geen andere"
+
+msgid "The passphrase"
+msgstr "De wachtwoordzin"
 
 msgid "Close this guide. Nothing you typed is kept"
 msgstr "Deze gids sluiten. Niets van wat u typte, wordt bewaard"
@@ -3212,6 +3212,33 @@ msgstr "De foto’s van deze pagina op het hele scherm afspelen; zijn er meerder
 msgid "Other ways to play the photos"
 msgstr "Andere manieren om de foto’s af te spelen"
 
+msgid "The keyring does not answer"
+msgstr "De sleutelbos antwoordt niet"
+
+msgid "Passphrase of the online backup of rangée"
+msgstr "Wachtwoordzin van de online back-up van rangée"
+
+msgid "Whoever has these words and the keys of the storage can open the backup. Without these words nobody can. Keep them away from the computer."
+msgstr "Wie deze woorden en de sleutels van de opslag heeft, kan de back-up openen. Zonder deze woorden kan niemand dat. Bewaar ze ver van de computer."
+
+msgid "Copy the passphrase, to paste it in a password manager for example"
+msgstr "De wachtwoordzin kopiëren, om hem bijvoorbeeld in een wachtwoordbeheerder te plakken"
+
+msgid "Save as text…"
+msgstr "Opslaan als tekst…"
+
+msgid "Save the passphrase in a text file, to print it or to keep it on a USB stick. Anybody can read this file: do not leave it on this computer"
+msgstr "De wachtwoordzin opslaan in een tekstbestand, om hem af te drukken of op een USB-stick te bewaren. Iedereen kan dit bestand lezen: laat het niet op deze computer staan"
+
+msgid "Save the passphrase"
+msgstr "De wachtwoordzin opslaan"
+
+msgid "rangée passphrase"
+msgstr "wachtwoordzin rangée"
+
+msgid "Saved in {}. Do not leave it on this computer."
+msgstr "Opgeslagen in {}. Laat dit niet op deze computer staan."
+
 msgid "The file of a speed test cut short could not be deleted"
 msgstr "Het bestand van een onderbroken snelheidstest kon niet worden verwijderd"
 
@@ -3398,9 +3425,6 @@ msgstr "Uw account is niet verbonden. Ga terug naar rangée om het opnieuw te pr
 msgid "The key could not be saved"
 msgstr "De sleutel kon niet worden opgeslagen"
 
-msgid "The keyring does not answer"
-msgstr "De sleutelbos antwoordt niet"
-
 msgid "The key of your Wikimedia account is gone: disconnect it in the settings, under Sharing, then connect it again"
 msgstr "De sleutel van uw Wikimedia-account is weg: verbreek de verbinding in de instellingen, onder Delen, en maak hem daarna opnieuw"
 
@@ -3442,6 +3466,9 @@ msgstr "De sleutel is vergeten"
 
 msgid "The key is saved in the keyring of this computer"
 msgstr "De sleutel is opgeslagen in de sleutelbos van deze computer"
+
+msgid "The passphrase is no longer in the keyring of this computer"
+msgstr "De wachtwoordzin staat niet meer in de sleutelbos van deze computer"
 
 msgid "No key of the storage is saved: give both in the settings, under Backup"
 msgstr "Er is geen sleutel van de opslag bewaard: geef beide op in de instellingen, onder Back-up"
@@ -3499,9 +3526,6 @@ msgstr "“{}” is online gewijzigd"
 
 msgid "“{}” could not be changed"
 msgstr "“{}” kon niet worden gewijzigd"
-
-msgid "The passphrase is no longer in the keyring of this computer"
-msgstr "De wachtwoordzin staat niet meer in de sleutelbos van deze computer"
 
 msgid "The passphrase could not be saved"
 msgstr "De wachtwoordzin kon niet worden opgeslagen"
@@ -4933,9 +4957,6 @@ msgstr "“Niet kopiëren” verwijdert het album bij de volgende synchronisatie
 
 msgid "The storage"
 msgstr "De opslag"
-
-msgid "The passphrase"
-msgstr "De wachtwoordzin"
 
 msgid "You choose it and type it twice, or have it generated. It locks the backup"
 msgstr "U kiest hem en typt hem twee keer, of laat hem genereren. Hij doet de back-up op slot"

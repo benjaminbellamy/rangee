@@ -1832,9 +1832,6 @@ msgstr ""
 msgid "Draw six English words at random, and show them so that you can write them on paper"
 msgstr ""
 
-msgid "Copy these words"
-msgstr ""
-
 msgid "Add an online storage"
 msgstr ""
 
@@ -2517,6 +2514,9 @@ msgid "Accept this server"
 msgstr ""
 
 msgid "Send the password to this server from now on, and to no other"
+msgstr ""
+
+msgid "The passphrase"
 msgstr ""
 
 msgid "Close this guide. Nothing you typed is kept"
@@ -3206,6 +3206,33 @@ msgstr ""
 msgid "Other ways to play the photos"
 msgstr ""
 
+msgid "The keyring does not answer"
+msgstr ""
+
+msgid "Passphrase of the online backup of rangée"
+msgstr ""
+
+msgid "Whoever has these words and the keys of the storage can open the backup. Without these words nobody can. Keep them away from the computer."
+msgstr ""
+
+msgid "Copy the passphrase, to paste it in a password manager for example"
+msgstr ""
+
+msgid "Save as text…"
+msgstr ""
+
+msgid "Save the passphrase in a text file, to print it or to keep it on a USB stick. Anybody can read this file: do not leave it on this computer"
+msgstr ""
+
+msgid "Save the passphrase"
+msgstr ""
+
+msgid "rangée passphrase"
+msgstr ""
+
+msgid "Saved in {}. Do not leave it on this computer."
+msgstr ""
+
 msgid "The file of a speed test cut short could not be deleted"
 msgstr ""
 
@@ -3392,9 +3419,6 @@ msgstr ""
 msgid "The key could not be saved"
 msgstr ""
 
-msgid "The keyring does not answer"
-msgstr ""
-
 msgid "The key of your Wikimedia account is gone: disconnect it in the settings, under Sharing, then connect it again"
 msgstr ""
 
@@ -3435,6 +3459,9 @@ msgid "The key is forgotten"
 msgstr ""
 
 msgid "The key is saved in the keyring of this computer"
+msgstr ""
+
+msgid "The passphrase is no longer in the keyring of this computer"
 msgstr ""
 
 msgid "No key of the storage is saved: give both in the settings, under Backup"
@@ -3492,9 +3519,6 @@ msgid "“{}” is changed online"
 msgstr ""
 
 msgid "“{}” could not be changed"
-msgstr ""
-
-msgid "The passphrase is no longer in the keyring of this computer"
 msgstr ""
 
 msgid "The passphrase could not be saved"
@@ -4926,9 +4950,6 @@ msgid "“Do not copy” deletes the album from this copy at the next sync, once
 msgstr ""
 
 msgid "The storage"
-msgstr ""
-
-msgid "The passphrase"
 msgstr ""
 
 msgid "You choose it and type it twice, or have it generated. It locks the backup"

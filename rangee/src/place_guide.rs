@@ -15,9 +15,10 @@ use rangee_core::web_space::Way;
 
 use crate::button_face::dress_in_full;
 use crate::message::{Message, post};
-use crate::online_backup::{GUIDE, PassphraseFields, column, note, say, secret_field};
+use crate::online_backup::{GUIDE, PassphraseFields, called, column, note, say, secret_field};
 use crate::settings::{SharedPlace, Storage};
 use crate::shared_places::{WAYS, field, way_name};
+use crate::takeaway::{Source, Takeaway};
 use crate::tasks;
 use crate::window::{block_spinner, left_label, setting_note};
 
@@ -277,6 +278,8 @@ struct Guide {
     site: gtk::Entry,
     /// The key of the server the user accepted, for this server.
     server_key: RefCell<Option<(String, String)>>,
+    /// The passphrase once more, when the backup opens with it.
+    takeaway: Rc<Takeaway>,
     waiting: gtk::Box,
     said: gtk::Label,
     accept: gtk::Button,
@@ -534,6 +537,16 @@ pub fn open(
     tries.append(&waiting);
     tries.append(&said);
     tries.append(&accept);
+    let takeaway = Takeaway::new();
+    let about = left_label(&tr("The passphrase"), Some("heading"));
+    about.set_margin_top(12);
+    takeaway
+        .root
+        .bind_property("visible", &about, "visible")
+        .sync_create()
+        .build();
+    tries.append(&about);
+    tries.append(&takeaway.root);
 
     let pressed = |icon: &str, words: &str, tooltip: &str| {
         let button = gtk::Button::new();
@@ -625,6 +638,7 @@ pub fn open(
         folder,
         site,
         server_key: RefCell::default(),
+        takeaway,
         waiting,
         said,
         accept,
@@ -721,6 +735,10 @@ impl Guide {
         self.round.set(self.round.get() + 1);
         for side in &self.at_ovh {
             side.set_visible(self.company() == Company::Ovh);
+        }
+        if let NewPlace::Backup { storage, .. } = self.typed() {
+            self.passphrase.is_for(&called(&storage), None);
+            self.takeaway.is_for(&called(&storage));
         }
         self.pages.set_visible_child_name(step.name());
         self.count();
@@ -902,6 +920,9 @@ impl Guide {
         match tested {
             Tested::Works(told) => {
                 self.add(true);
+                if let NewPlace::Backup { passphrase, .. } = self.typed() {
+                    self.takeaway.offer(Some(Source::Shown(passphrase)));
+                }
                 self.done.set(true);
                 say(&self.said, &format!("{told}\n\n{}", self.what_now()));
                 self.cancel.set_visible(false);

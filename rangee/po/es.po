@@ -1838,9 +1838,6 @@ msgstr "Generar"
 msgid "Draw six English words at random, and show them so that you can write them on paper"
 msgstr "Sacar al azar seis palabras inglesas y mostrarlas para que puedas escribirlas en papel"
 
-msgid "Copy these words"
-msgstr "Copiar estas palabras"
-
 msgid "Add an online storage"
 msgstr "Añadir un almacenamiento en línea"
 
@@ -2524,6 +2521,9 @@ msgstr "Aceptar este servidor"
 
 msgid "Send the password to this server from now on, and to no other"
 msgstr "Enviar desde ahora la contraseña a este servidor, y a ningún otro"
+
+msgid "The passphrase"
+msgstr "La frase de contraseña"
 
 msgid "Close this guide. Nothing you typed is kept"
 msgstr "Cerrar esta guía. No se guarda nada de lo que has escrito"
@@ -3212,6 +3212,33 @@ msgstr "Reproducir las fotos de esta página en toda la pantalla; si hay varias 
 msgid "Other ways to play the photos"
 msgstr "Otras formas de reproducir las fotos"
 
+msgid "The keyring does not answer"
+msgstr "El depósito de claves no responde"
+
+msgid "Passphrase of the online backup of rangée"
+msgstr "Frase de contraseña de la copia de seguridad en línea de rangée"
+
+msgid "Whoever has these words and the keys of the storage can open the backup. Without these words nobody can. Keep them away from the computer."
+msgstr "Quien tenga estas palabras y las claves del almacenamiento puede abrir la copia de seguridad. Sin estas palabras nadie puede. Guárdalas lejos del equipo."
+
+msgid "Copy the passphrase, to paste it in a password manager for example"
+msgstr "Copiar la frase de contraseña, para pegarla en un gestor de contraseñas por ejemplo"
+
+msgid "Save as text…"
+msgstr "Guardar como texto…"
+
+msgid "Save the passphrase in a text file, to print it or to keep it on a USB stick. Anybody can read this file: do not leave it on this computer"
+msgstr "Guardar la frase de contraseña en un archivo de texto, para imprimirla o guardarla en una memoria USB. Cualquiera puede leer este archivo: no lo dejes en este equipo"
+
+msgid "Save the passphrase"
+msgstr "Guardar la frase de contraseña"
+
+msgid "rangée passphrase"
+msgstr "frase de contraseña rangée"
+
+msgid "Saved in {}. Do not leave it on this computer."
+msgstr "Guardada en {}. No la dejes en este equipo."
+
 msgid "The file of a speed test cut short could not be deleted"
 msgstr "No se ha podido eliminar el archivo de una prueba de velocidad interrumpida"
 
@@ -3398,9 +3425,6 @@ msgstr "Tu cuenta no está conectada. Vuelve a rangée para intentarlo de nuevo.
 msgid "The key could not be saved"
 msgstr "No se pudo guardar la clave"
 
-msgid "The keyring does not answer"
-msgstr "El depósito de claves no responde"
-
 msgid "The key of your Wikimedia account is gone: disconnect it in the settings, under Sharing, then connect it again"
 msgstr "La clave de tu cuenta de Wikimedia ya no está: desconéctala en la configuración, en Compartir, y vuelve a conectarla"
 
@@ -3442,6 +3466,9 @@ msgstr "La clave se ha olvidado"
 
 msgid "The key is saved in the keyring of this computer"
 msgstr "La clave está guardada en el depósito de claves de este equipo"
+
+msgid "The passphrase is no longer in the keyring of this computer"
+msgstr "La frase de contraseña ya no está en el depósito de claves de este equipo"
 
 msgid "No key of the storage is saved: give both in the settings, under Backup"
 msgstr "No hay ninguna clave del almacenamiento guardada: da las dos en la configuración, en Copia de seguridad"
@@ -3499,9 +3526,6 @@ msgstr "«{}» se ha cambiado en línea"
 
 msgid "“{}” could not be changed"
 msgstr "«{}» no se pudo cambiar"
-
-msgid "The passphrase is no longer in the keyring of this computer"
-msgstr "La frase de contraseña ya no está en el depósito de claves de este equipo"
 
 msgid "The passphrase could not be saved"
 msgstr "No se pudo guardar la frase de contraseña"
@@ -4933,9 +4957,6 @@ msgstr "«No copiar» borra el álbum de esta copia en la próxima sincronizaci�
 
 msgid "The storage"
 msgstr "El almacenamiento"
-
-msgid "The passphrase"
-msgstr "La frase de contraseña"
 
 msgid "You choose it and type it twice, or have it generated. It locks the backup"
 msgstr "La eliges tú y la escribes dos veces, o la genera rangée. Cierra la copia de seguridad con llave"

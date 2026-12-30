@@ -1838,9 +1838,6 @@ msgstr "Générer"
 msgid "Draw six English words at random, and show them so that you can write them on paper"
 msgstr "Tirer au hasard six mots anglais, et les montrer pour que vous puissiez les écrire sur papier"
 
-msgid "Copy these words"
-msgstr "Copier ces mots"
-
 msgid "Add an online storage"
 msgstr "Ajouter un stockage en ligne"
 
@@ -2524,6 +2521,9 @@ msgstr "Accepter ce serveur"
 
 msgid "Send the password to this server from now on, and to no other"
 msgstr "Envoyer désormais le mot de passe à ce serveur, et à aucun autre"
+
+msgid "The passphrase"
+msgstr "La phrase secrète"
 
 msgid "Close this guide. Nothing you typed is kept"
 msgstr "Fermer ce guide. Rien de ce que vous avez tapé n’est gardé"
@@ -3212,6 +3212,33 @@ msgstr "Faire défiler les photos de cette page sur tout l’écran ; si plusie
 msgid "Other ways to play the photos"
 msgstr "Autres façons de faire défiler les photos"
 
+msgid "The keyring does not answer"
+msgstr "Le trousseau ne répond pas"
+
+msgid "Passphrase of the online backup of rangée"
+msgstr "Phrase secrète de la sauvegarde en ligne de rangée"
+
+msgid "Whoever has these words and the keys of the storage can open the backup. Without these words nobody can. Keep them away from the computer."
+msgstr "Toute personne qui a ces mots et les clés du stockage peut ouvrir la sauvegarde. Sans ces mots, personne ne le peut. Gardez-les loin de l’ordinateur."
+
+msgid "Copy the passphrase, to paste it in a password manager for example"
+msgstr "Copier la phrase secrète, pour la coller dans un gestionnaire de mots de passe par exemple"
+
+msgid "Save as text…"
+msgstr "Enregistrer en texte…"
+
+msgid "Save the passphrase in a text file, to print it or to keep it on a USB stick. Anybody can read this file: do not leave it on this computer"
+msgstr "Enregistrer la phrase secrète dans un fichier texte, pour l’imprimer ou la garder sur une clé USB. N’importe qui peut lire ce fichier : ne le laissez pas sur cet ordinateur"
+
+msgid "Save the passphrase"
+msgstr "Enregistrer la phrase secrète"
+
+msgid "rangée passphrase"
+msgstr "phrase secrète rangée"
+
+msgid "Saved in {}. Do not leave it on this computer."
+msgstr "Enregistrée dans {}. Ne la laissez pas sur cet ordinateur."
+
 msgid "The file of a speed test cut short could not be deleted"
 msgstr "Le fichier d’un test de vitesse interrompu n’a pas pu être supprimé"
 
@@ -3398,9 +3425,6 @@ msgstr "Votre compte n’est pas connecté. Revenez à rangée pour réessayer."
 msgid "The key could not be saved"
 msgstr "La clé n’a pas pu être enregistrée"
 
-msgid "The keyring does not answer"
-msgstr "Le trousseau ne répond pas"
-
 msgid "The key of your Wikimedia account is gone: disconnect it in the settings, under Sharing, then connect it again"
 msgstr "La clé de votre compte Wikimedia n’est plus là : déconnectez-le dans les paramètres, sous Partage, puis connectez-le à nouveau"
 
@@ -3442,6 +3466,9 @@ msgstr "La clé est oubliée"
 
 msgid "The key is saved in the keyring of this computer"
 msgstr "La clé est enregistrée dans le trousseau de cet ordinateur"
+
+msgid "The passphrase is no longer in the keyring of this computer"
+msgstr "La phrase secrète n’est plus dans le trousseau de cet ordinateur"
 
 msgid "No key of the storage is saved: give both in the settings, under Backup"
 msgstr "Aucune clé du stockage n’est enregistrée : donnez les deux dans les paramètres, sous Sauvegarde"
@@ -3499,9 +3526,6 @@ msgstr "« {} » est modifié en ligne"
 
 msgid "“{}” could not be changed"
 msgstr "« {} » n’a pas pu être modifié"
-
-msgid "The passphrase is no longer in the keyring of this computer"
-msgstr "La phrase secrète n’est plus dans le trousseau de cet ordinateur"
 
 msgid "The passphrase could not be saved"
 msgstr "La phrase secrète n’a pas pu être enregistrée"
@@ -4933,9 +4957,6 @@ msgstr "« Ne pas copier » supprime l’album de cette copie à la prochaine 
 
 msgid "The storage"
 msgstr "Le stockage"
-
-msgid "The passphrase"
-msgstr "La phrase secrète"
 
 msgid "You choose it and type it twice, or have it generated. It locks the backup"
 msgstr "Vous la choisissez et la tapez deux fois, ou rangée la génère. Elle verrouille la sauvegarde"

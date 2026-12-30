@@ -1838,9 +1838,6 @@ msgstr "Genera"
 msgid "Draw six English words at random, and show them so that you can write them on paper"
 msgstr "Estrarre a caso sei parole inglesi e mostrarle per poterle scrivere su carta"
 
-msgid "Copy these words"
-msgstr "Copia queste parole"
-
 msgid "Add an online storage"
 msgstr "Aggiungi uno spazio online"
 
@@ -2524,6 +2521,9 @@ msgstr "Accetta questo server"
 
 msgid "Send the password to this server from now on, and to no other"
 msgstr "Da ora in poi invia la password a questo server, e a nessun altro"
+
+msgid "The passphrase"
+msgstr "La passphrase"
 
 msgid "Close this guide. Nothing you typed is kept"
 msgstr "Chiudi questa guida. Nulla di ciò che hai scritto viene conservato"
@@ -3212,6 +3212,33 @@ msgstr "Mostra in sequenza le foto di questa pagina a tutto schermo; se ne sono 
 msgid "Other ways to play the photos"
 msgstr "Altri modi di mostrare le foto in sequenza"
 
+msgid "The keyring does not answer"
+msgstr "Il portachiavi non risponde"
+
+msgid "Passphrase of the online backup of rangée"
+msgstr "Passphrase del backup online di rangée"
+
+msgid "Whoever has these words and the keys of the storage can open the backup. Without these words nobody can. Keep them away from the computer."
+msgstr "Chi ha queste parole e le chiavi dello spazio online può aprire il backup. Senza queste parole nessuno può farlo. Tienile lontano dal computer."
+
+msgid "Copy the passphrase, to paste it in a password manager for example"
+msgstr "Copia la passphrase, per incollarla in un gestore di password per esempio"
+
+msgid "Save as text…"
+msgstr "Salva come testo…"
+
+msgid "Save the passphrase in a text file, to print it or to keep it on a USB stick. Anybody can read this file: do not leave it on this computer"
+msgstr "Salva la passphrase in un file di testo, per stamparla o tenerla su una chiavetta USB. Chiunque può leggere questo file: non lasciarlo su questo computer"
+
+msgid "Save the passphrase"
+msgstr "Salva la passphrase"
+
+msgid "rangée passphrase"
+msgstr "passphrase rangée"
+
+msgid "Saved in {}. Do not leave it on this computer."
+msgstr "Salvata in {}. Non lasciarla su questo computer."
+
 msgid "The file of a speed test cut short could not be deleted"
 msgstr "Non è stato possibile eliminare il file di un test di velocità interrotto"
 
@@ -3398,9 +3425,6 @@ msgstr "Il tuo account non è connesso. Torna a rangée per riprovare."
 msgid "The key could not be saved"
 msgstr "Non è stato possibile salvare la chiave"
 
-msgid "The keyring does not answer"
-msgstr "Il portachiavi non risponde"
-
 msgid "The key of your Wikimedia account is gone: disconnect it in the settings, under Sharing, then connect it again"
 msgstr "La chiave del tuo account Wikimedia non c'è più: disconnettilo nelle impostazioni, in Condivisione, poi connettilo di nuovo"
 
@@ -3442,6 +3466,9 @@ msgstr "La chiave è stata dimenticata"
 
 msgid "The key is saved in the keyring of this computer"
 msgstr "La chiave è salvata nel portachiavi di questo computer"
+
+msgid "The passphrase is no longer in the keyring of this computer"
+msgstr "La passphrase non è più nel portachiavi di questo computer"
 
 msgid "No key of the storage is saved: give both in the settings, under Backup"
 msgstr "Nessuna chiave dello spazio online è salvata: indicale entrambe nelle impostazioni, sotto Backup"
@@ -3499,9 +3526,6 @@ msgstr "«{}» è stato cambiato online"
 
 msgid "“{}” could not be changed"
 msgstr "«{}» non è stato cambiato"
-
-msgid "The passphrase is no longer in the keyring of this computer"
-msgstr "La passphrase non è più nel portachiavi di questo computer"
 
 msgid "The passphrase could not be saved"
 msgstr "Non è stato possibile salvare la passphrase"
@@ -4933,9 +4957,6 @@ msgstr "«Non copiare» elimina l'album da questa copia alla prossima sincronizz
 
 msgid "The storage"
 msgstr "Lo spazio online"
-
-msgid "The passphrase"
-msgstr "La passphrase"
 
 msgid "You choose it and type it twice, or have it generated. It locks the backup"
 msgstr "La scegli tu e la scrivi due volte, o la genera rangée. Chiude a chiave il backup"

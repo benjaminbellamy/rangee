@@ -1732,7 +1732,7 @@ fn drive_to_open(
 pub fn no_report_text(reason: &crate::health::NoReport) -> String {
     use crate::health::NoReport;
     match reason {
-        NoReport::NoDisk => tr("this folder is not on a disk of this computer"),
+        NoReport::NoDisk => tr("this folder is not on a disk of your computer"),
         NoReport::NoSmartctl => {
             tr("smartmontools is not installed. To install it: sudo apt install smartmontools")
         }
@@ -4248,7 +4248,7 @@ fn assistant_settings(
         )),
     );
     let warning = setting_note(&tr(
-        "Be careful: rangée keeps everything on this computer, but your assistant may not. If it is an online one, all it sees leaves this computer. Once you let it look, it sees the names of your albums, the dates, cameras, ratings, titles, captions and keywords. The rest is for you to choose below.",
+        "Be careful: rangée keeps everything on your computer, but your assistant may not. If it is an online one, all it sees leaves your computer. Once you let it look, it sees the names of your albums, the dates, cameras, ratings, titles, captions and keywords. The rest is for you to choose below.",
     ));
     warning.remove_css_class("dim-label");
     setting_span(table, &warning);
@@ -9733,7 +9733,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     )));
     setting_line(
         &table,
-        &left_label(&tr("Erase all that rangée keeps on this computer"), None),
+        &left_label(&tr("Erase all that rangée keeps on your computer"), None),
         &reset,
     );
     setting_span(
@@ -9922,7 +9922,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring.",
+            "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of your computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring.",
         )),
     );
     let title = setting_pages::title(&tr("Wikimedia Commons"));
@@ -9942,7 +9942,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of this computer, never on the drive of the photos.",
+            "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of your computer, never on the drive of the photos.",
         )),
     );
     setting_line(
@@ -10061,7 +10061,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of this computer, never on the drive of the photos.",
+            "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of your computer, never on the drive of the photos.",
         )),
     );
     let languages = text_language_names();
@@ -10167,7 +10167,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_line(
         &details,
         &left_label(
-            &tr("The two keys. They are kept in the keyring of this computer, never on the drive"),
+            &tr("The two keys. They are kept in the keyring of your computer, never on the drive"),
             None,
         ),
         &shared.keys,
@@ -10186,7 +10186,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_line(
         &details,
         &left_label(
-            &tr("The password. It is kept in the keyring of this computer, never on the drive"),
+            &tr("The password. It is kept in the keyring of your computer, never on the drive"),
             None,
         ),
         &shared.password,
@@ -10261,7 +10261,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent, at OVH or at another company that offers S3. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names.",
+            "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent, at OVH or at another company that offers S3. Everything is locked on your computer before it leaves: the company that keeps it sees neither your photos nor their names.",
         )),
     );
     setting_span(
@@ -10336,7 +10336,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_line(
         &table,
         &left_label(
-            &tr("The two keys. They are kept in the keyring of this computer, never on the drive"),
+            &tr("The two keys. They are kept in the keyring of your computer, never on the drive"),
             None,
         ),
         &backup.keys,
@@ -10354,7 +10354,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(&table, &backup.said_of_passphrase);
     let warning = left_label(
         &tr(
-            "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it.",
+            "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it.",
         ),
         Some("warning"),
     );
@@ -10779,7 +10779,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     }
     let local = left_label(
         &tr(
-            "In all four cases, the AI runs on this computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama.",
+            "In all four cases, the AI runs on your computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama.",
         ),
         None,
     );
@@ -10845,7 +10845,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let describe_address = gtk::Entry::new();
     describe_address.set_text(&settings.describe_address());
     describe_address.set_tooltip_text(Some(&tr(
-        "The address of the service on this computer that writes descriptions",
+        "The address of the service on your computer that writes descriptions",
     )));
     describe_address.set_width_chars(44);
     let changed = sender.clone();
@@ -11826,7 +11826,7 @@ fn build_import_page(
     let choose = text_button(sender, tr("Choose a folder…"), || Message::ChooseSource);
     let take_in = later_button(&tr("Take in a drive that already holds photos"));
     choose.set_tooltip_text(Some(&tr(
-        "Import from a folder of this computer or of another drive",
+        "Import from a folder of your computer or of another drive",
     )));
     choose.set_halign(gtk::Align::Start);
     choices.attach(&choose, 2, 0, 1, 1);
@@ -13801,8 +13801,8 @@ impl Ui {
                     place.secret_saved = true;
                     self.shared_places_kept(self.settings.keep_shared_place(&place));
                     let saved = match place.way {
-                        None => tr("The keys are saved in the keyring of this computer."),
-                        Some(_) => tr("The password is saved in the keyring of this computer."),
+                        None => tr("The keys are saved in the keyring of your computer."),
+                        Some(_) => tr("The password is saved in the keyring of your computer."),
                     };
                     self.handle(Message::SharedPlaceSaid(id, saved));
                 }
@@ -16558,7 +16558,7 @@ impl Ui {
         if let Err(error) = kept {
             self.say(&format!(
                 "{}: {error}",
-                tr("The messages could not be kept on this computer")
+                tr("The messages could not be kept on your computer")
             ));
         }
     }

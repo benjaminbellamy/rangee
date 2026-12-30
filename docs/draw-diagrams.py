@@ -162,7 +162,7 @@ link(700, 230, 757, 230, GREEN)
 # Sharing is its own area: a place photos are shared on keeps no library.
 group(30, 380, 300, YELLOW, "Where photos are shared", [(["Immich, Pixelfed", "the photos you chose"], False), (["Album by a link", "your S3 storage or web hosting"], False), (["Wikimedia Commons", "planned"], True)])
 link(315, 260, 315, 344, YELLOW)
-group(350, 380, 300, PURPLE, "Services it asks", [(["OpenStreetMap", "map and names of places"], False), (["Ollama", "on this computer: captions"], False)])
+group(350, 380, 300, PURPLE, "Services it asks", [(["OpenStreetMap", "map and names of places"], False), (["Ollama", "on your computer: captions"], False)])
 link(500, 260, 500, 344, PURPLE)
 group(670, 380, 300, TEAL, "Software it works with", [(["darktable, GIMP", "develop and edit"], False), (["Any XMP software", "reads your stars and keywords"], False), (["sha256sum, sqlite3, exiftool", "read a folder without rangée"], False)])
 link(685, 260, 685, 344, TEAL)
@@ -195,7 +195,7 @@ SHADES = [("#ffdde3", "#4a0614"), ("#ff9aab", "#4a0614"), ("#d9173f", "#fffefd")
 KINDS = [
     (GREEN, "Without AI", "calculated by rangée", [("Sharpness, light, automatic rating", 0), ("Look-alikes", 0)]),
     (BLUE, "AI inside rangée", "small models, nothing to install", [("Find faces, group people", 1), ("See smiles and open eyes", 1), ("Read the text on photos", 1)]),
-    (PURPLE, "LLM in Ollama", "a program you install, on this computer", [("Find the keywords of a photo", 2), ("Sort your keywords", 2), ("Understand the address bar", 2), ("Write captions and titles", 3), ("Write and translate posts", 3), ("Fill in the fields of Wikimedia Commons", 3), ("Write the lines of the memories", 3)]),
+    (PURPLE, "LLM in Ollama", "a program you install, on your computer", [("Find the keywords of a photo", 2), ("Sort your keywords", 2), ("Understand the address bar", 2), ("Write captions and titles", 3), ("Write and translate posts", 3), ("Fill in the fields of Wikimedia Commons", 3), ("Write the lines of the memories", 3)]),
     (LINE, "Your AI assistant", "a program of yours, off at first", [("Search your photos for it", 1), ("Propose changes, if you agree", 1)]),
 ]
 ROW, LEFT, WIDE = 34, 540, 112

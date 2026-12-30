@@ -242,7 +242,7 @@ pub fn run(asked: &Run, settings: &Settings) -> Result<bool, String> {
     keywords::show_in(window::interface_language());
     let Some(_alone) = alone()? else {
         return Err(tr(
-            "rangée is open on this computer. Close it first, or run the script from its window.",
+            "rangée is open on your computer. Close it first, or run the script from its window.",
         ));
     };
     tasks::delete_copies_left().map_err(|error| error.to_string())?;

@@ -92,7 +92,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <rect x="20" y="438" width="968" height="250" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
   <text x="36" y="544.0" text-anchor="start" fill="#7764d8" font-size="15" font-weight="bold">LLM in Ollama</text>
   <text x="36" y="562.0" text-anchor="start" fill="#1f2328" font-size="12">een programma dat u</text>
-  <text x="36" y="578.0" text-anchor="start" fill="#1f2328" font-size="12">installeert, op deze</text>
+  <text x="36" y="578.0" text-anchor="start" fill="#1f2328" font-size="12">installeert, op uw</text>
   <text x="36" y="594.0" text-anchor="start" fill="#1f2328" font-size="12">computer</text>
   <text x="240" y="466.0" text-anchor="start" fill="#1f2328" font-size="14">Trefwoorden van een foto vinden</text>
   <line x1="590.0" y1="461.0" x2="602.0" y2="461.0" stroke="#57606a" stroke-width="1.5"/>

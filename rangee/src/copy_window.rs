@@ -129,7 +129,7 @@ impl CopyWindow {
         clues.append(&title);
         clues.append(&text(
             &tr(
-                "Save the photo you found on this computer, or a screenshot of it, then choose it here. rangée compares it with the photos you shared, and looks for a hidden code in it.",
+                "Save the photo you found on your computer, or a screenshot of it, then choose it here. rangée compares it with the photos you shared, and looks for a hidden code in it.",
             ),
             "dim-label",
         ));

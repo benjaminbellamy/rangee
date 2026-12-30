@@ -494,8 +494,8 @@ msgstr "Mehrere Skripte heißen „{}“. Geben Sie den Namen der Datei an:"
 msgid "“{}” is marked as in use by another computer: {name}"
 msgstr "„{}“ ist als von einem anderen Rechner benutzt markiert: {name}"
 
-msgid "rangée is open on this computer. Close it first, or run the script from its window."
-msgstr "rangée ist auf diesem Rechner geöffnet. Schließen Sie es zuerst, oder starten Sie das Skript in seinem Fenster."
+msgid "rangée is open on your computer. Close it first, or run the script from its window."
+msgstr "rangée ist auf Ihrem Rechner geöffnet. Schließen Sie es zuerst, oder starten Sie das Skript in seinem Fenster."
 
 msgid "There is no working drive: name one with --library"
 msgstr "Es gibt kein Arbeitslaufwerk: Geben Sie eines mit --library an"
@@ -977,8 +977,8 @@ msgstr "Das Foto suchen, das mit diesem Code geteilt wurde (Eingabe)"
 msgid "No code is written on it"
 msgstr "Es steht kein Code darauf"
 
-msgid "Save the photo you found on this computer, or a screenshot of it, then choose it here. rangée compares it with the photos you shared, and looks for a hidden code in it."
-msgstr "Speichern Sie das gefundene Foto oder ein Bildschirmfoto davon auf diesem Rechner und wählen Sie es hier aus. rangée vergleicht es mit den Fotos, die Sie geteilt haben, und sucht darin einen versteckten Code."
+msgid "Save the photo you found on your computer, or a screenshot of it, then choose it here. rangée compares it with the photos you shared, and looks for a hidden code in it."
+msgstr "Speichern Sie das gefundene Foto oder ein Bildschirmfoto davon auf Ihrem Rechner und wählen Sie es hier aus. rangée vergleicht es mit den Fotos, die Sie geteilt haben, und sucht darin einen versteckten Code."
 
 msgid "Choose the photo…"
 msgstr "Foto auswählen…"
@@ -1814,8 +1814,8 @@ msgstr "Diese Schlüssel dürfen diesen Container nicht benutzen. Erlauben Sie i
 msgid "This region does not offer the kind of storage you chose. Choose another one in the settings, under Backup."
 msgstr "Diese Region bietet die gewählte Art von Speicher nicht an. Wählen Sie eine andere in den Einstellungen unter Sicherung."
 
-msgid "The clock of this computer is wrong. Set it right, then try again."
-msgstr "Die Uhr dieses Rechners geht falsch. Stellen Sie sie richtig und versuchen Sie es noch einmal."
+msgid "The clock of your computer is wrong. Set it right, then try again."
+msgstr "Die Uhr Ihres Rechners geht falsch. Stellen Sie sie richtig und versuchen Sie es noch einmal."
 
 msgid "This container is in another region. Copy its endpoint again."
 msgstr "Dieser Container ist in einer anderen Region. Kopieren Sie seinen Endpoint noch einmal."
@@ -1919,8 +1919,8 @@ msgstr "Diesen Speicher aus der Liste entfernen. Was er enthält, bleibt online"
 msgid "All your storages together:"
 msgstr "Alle Ihre Speicher zusammen:"
 
-msgid "Forget the keys and the passphrase of “{}” on this computer. The backup stays online, but rangée cannot use it until you type them again"
-msgstr "Schlüssel und Passphrase von „{}“ auf diesem Rechner vergessen. Die Sicherung bleibt online, aber rangée kann sie erst wieder nutzen, wenn Sie beides neu eingeben"
+msgid "Forget the keys and the passphrase of “{}” on your computer. The backup stays online, but rangée cannot use it until you type them again"
+msgstr "Schlüssel und Passphrase von „{}“ auf Ihrem Rechner vergessen. Die Sicherung bleibt online, aber rangée kann sie erst wieder nutzen, wenn Sie beides neu eingeben"
 
 msgid "Change the passphrase"
 msgstr "Passphrase ändern"
@@ -2420,8 +2420,8 @@ msgstr "Endpoint"
 msgid "Which keys open it?"
 msgstr "Welche Schlüssel öffnen ihn?"
 
-msgid "They are kept in the keyring of this computer, never on the drive."
-msgstr "Sie werden im Schlüsselbund dieses Rechners aufbewahrt, nie auf dem Laufwerk."
+msgid "They are kept in the keyring of your computer, never on the drive."
+msgstr "Sie werden im Schlüsselbund Ihres Rechners aufbewahrt, nie auf dem Laufwerk."
 
 msgid "The first of the two keys the company gives for this container"
 msgstr "Der erste der beiden Schlüssel, die das Unternehmen für diesen Container gibt"
@@ -2438,8 +2438,8 @@ msgstr "Welche Passphrase schließt die Sicherung ab?"
 msgid "Choose one and type it twice, or have it generated. If this container holds a backup already, type the passphrase of that backup."
 msgstr "Wählen Sie eine und geben Sie sie zweimal ein, oder lassen Sie eine erzeugen. Enthält dieser Container schon eine Sicherung, geben Sie deren Passphrase ein."
 
-msgid "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it."
-msgstr "Schreiben Sie sie auf Papier und bewahren Sie sie getrennt von diesem Rechner auf. Ohne sie kann niemand die Sicherung öffnen, auch Sie nicht: Nichts kann sie ersetzen."
+msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
+msgstr "Schreiben Sie sie auf Papier und bewahren Sie sie getrennt von Ihrem Rechner auf. Ohne sie kann niemand die Sicherung öffnen, auch Sie nicht: Nichts kann sie ersetzen."
 
 msgid "Which albums are backed up?"
 msgstr "Welche Alben werden gesichert?"
@@ -2483,8 +2483,8 @@ msgstr "Benutzer"
 msgid "Which password?"
 msgstr "Welches Passwort?"
 
-msgid "It is kept in the keyring of this computer, never on the drive. It is only sent to the server you gave."
-msgstr "Es wird im Schlüsselbund dieses Rechners aufbewahrt, nie auf dem Laufwerk. Es wird nur an den angegebenen Server gesendet."
+msgid "It is kept in the keyring of your computer, never on the drive. It is only sent to the server you gave."
+msgstr "Es wird im Schlüsselbund Ihres Rechners aufbewahrt, nie auf dem Laufwerk. Es wird nur an den angegebenen Server gesendet."
 
 msgid "Password"
 msgstr "Passwort"
@@ -2618,8 +2618,8 @@ msgstr "Noch nicht analysiert. Klicken Sie, um Qualität, ähnliche Fotos, Perso
 msgid "The automatic rating, among the photos of the album"
 msgstr "Die automatische Bewertung, unter den Fotos des Albums"
 
-msgid "Erased from this computer:"
-msgstr "Von diesem Rechner gelöscht:"
+msgid "Erased from your computer:"
+msgstr "Von Ihrem Rechner gelöscht:"
 
 msgid "• all your settings"
 msgstr "• alle Ihre Einstellungen"
@@ -2927,8 +2927,8 @@ msgstr "Wendet es auf die ausgewählten Fotos an"
 msgid "Let it run other programs"
 msgstr "Andere Programme starten lassen"
 
-msgid "Each program gets a copy of the photo, never the photo itself. rangée cannot prevent, nor undo, what a program does elsewhere on this computer."
-msgstr "Jedes Programm bekommt eine Kopie des Fotos, nie das Foto selbst. rangée kann weder verhindern noch rückgängig machen, was ein Programm anderswo auf diesem Rechner tut."
+msgid "Each program gets a copy of the photo, never the photo itself. rangée cannot prevent, nor undo, what a program does elsewhere on your computer."
+msgstr "Jedes Programm bekommt eine Kopie des Fotos, nie das Foto selbst. rangée kann weder verhindern noch rückgängig machen, was ein Programm anderswo auf Ihrem Rechner tut."
 
 msgid "Program run"
 msgstr "Gestartetes Programm"
@@ -3227,8 +3227,8 @@ msgstr "Die Passphrase kopieren, um sie zum Beispiel in einen Passwortmanager ei
 msgid "Save as text…"
 msgstr "Als Text speichern…"
 
-msgid "Save the passphrase in a text file, to print it or to keep it on a USB stick. Anybody can read this file: do not leave it on this computer"
-msgstr "Die Passphrase in einer Textdatei speichern, um sie zu drucken oder auf einem USB-Stick aufzubewahren. Jeder kann diese Datei lesen: Lassen Sie sie nicht auf diesem Rechner"
+msgid "Save the passphrase in a text file, to print it or to keep it on a USB stick. Anybody can read this file: do not leave it on your computer"
+msgstr "Die Passphrase in einer Textdatei speichern, um sie zu drucken oder auf einem USB-Stick aufzubewahren. Jeder kann diese Datei lesen: Lassen Sie sie nicht auf Ihrem Rechner"
 
 msgid "Save the passphrase"
 msgstr "Passphrase speichern"
@@ -3236,8 +3236,8 @@ msgstr "Passphrase speichern"
 msgid "rangée passphrase"
 msgstr "rangée Passphrase"
 
-msgid "Saved in {}. Do not leave it on this computer."
-msgstr "Gespeichert in {}. Lassen Sie sie nicht auf diesem Rechner."
+msgid "Saved in {}. Do not leave it on your computer."
+msgstr "Gespeichert in {}. Lassen Sie sie nicht auf Ihrem Rechner."
 
 msgid "The file of a speed test cut short could not be deleted"
 msgstr "Die Datei eines abgebrochenen Geschwindigkeitstests konnte nicht gelöscht werden"
@@ -3464,11 +3464,11 @@ msgstr "Auf Pixelfed geteilt"
 msgid "The key is forgotten"
 msgstr "Der Schlüssel ist vergessen"
 
-msgid "The key is saved in the keyring of this computer"
-msgstr "Der Schlüssel ist im Schlüsselbund dieses Rechners gespeichert"
+msgid "The key is saved in the keyring of your computer"
+msgstr "Der Schlüssel ist im Schlüsselbund Ihres Rechners gespeichert"
 
-msgid "The passphrase is no longer in the keyring of this computer"
-msgstr "Die Passphrase ist nicht mehr im Schlüsselbund dieses Rechners"
+msgid "The passphrase is no longer in the keyring of your computer"
+msgstr "Die Passphrase ist nicht mehr im Schlüsselbund Ihres Rechners"
 
 msgid "No key of the storage is saved: give both in the settings, under Backup"
 msgstr "Es ist kein Schlüssel des Speichers gespeichert: Geben Sie beide in den Einstellungen unter Sicherung an"
@@ -3482,8 +3482,8 @@ msgstr "Er bewahrt aber keine Versionen auf: Schalten Sie Versioning für diesen
 msgid "The keys could not be saved"
 msgstr "Die Schlüssel konnten nicht gespeichert werden"
 
-msgid "The keys are saved in the keyring of this computer."
-msgstr "Die Schlüssel sind im Schlüsselbund dieses Rechners gespeichert."
+msgid "The keys are saved in the keyring of your computer."
+msgstr "Die Schlüssel sind im Schlüsselbund Ihres Rechners gespeichert."
 
 msgid "It works: albums can be shared from there."
 msgstr "Es funktioniert: Alben können von dort geteilt werden."
@@ -3551,8 +3551,8 @@ msgstr "Es ist keine Passphrase gespeichert: Geben Sie sie in den Einstellungen 
 msgid "No working drive is active"
 msgstr "Kein Arbeitslaufwerk ist aktiv"
 
-msgid "It is no longer in the keyring of this computer"
-msgstr "Es ist nicht mehr im Schlüsselbund dieses Rechners"
+msgid "It is no longer in the keyring of your computer"
+msgstr "Es ist nicht mehr im Schlüsselbund Ihres Rechners"
 
 msgid "Looking for what is new…"
 msgstr "Neues wird gesucht…"
@@ -3842,8 +3842,8 @@ msgstr "Seine Fotos auf das aktive Laufwerk holen"
 msgid "Empty this drive for the next trip"
 msgstr "Dieses Laufwerk für die nächste Reise leeren"
 
-msgid "this folder is not on a disk of this computer"
-msgstr "dieser Ordner liegt nicht auf einem Datenträger dieses Rechners"
+msgid "this folder is not on a disk of your computer"
+msgstr "dieser Ordner liegt nicht auf einem Datenträger Ihres Rechners"
 
 msgid "smartmontools is not installed. To install it: sudo apt install smartmontools"
 msgstr "smartmontools ist nicht installiert. Zum Installieren: sudo apt install smartmontools"
@@ -4010,8 +4010,8 @@ msgstr "Ziehen, um die Fenstergröße zu ändern"
 msgid "An assistant is an AI program of your own, that you talk to. rangée can answer it, so that you can ask it for “my best photos of last summer”. It speaks MCP, starts rangée by itself, and nothing listens on the network. It can look. If you also let it propose changes, rangée shows you the list each time, and you agree or not. It never deletes a photo."
 msgstr "Ein Assistent ist ein eigenes KI-Programm, mit dem Sie sprechen. rangée kann ihm antworten, sodass Sie ihn nach „meine besten Fotos vom letzten Sommer“ fragen können. Er spricht MCP, startet rangée von selbst, und nichts lauscht im Netzwerk. Er kann schauen. Lassen Sie ihn auch Änderungen vorschlagen, zeigt rangée Ihnen jedes Mal die Liste, und Sie stimmen zu oder nicht. Er löscht nie ein Foto."
 
-msgid "Be careful: rangée keeps everything on this computer, but your assistant may not. If it is an online one, all it sees leaves this computer. Once you let it look, it sees the names of your albums, the dates, cameras, ratings, titles, captions and keywords. The rest is for you to choose below."
-msgstr "Vorsicht: rangée behält alles auf diesem Rechner, Ihr Assistent vielleicht nicht. Läuft er online, verlässt alles, was er sieht, diesen Rechner. Sobald er schauen darf, sieht er die Namen Ihrer Alben, die Daten, Kameras, Bewertungen, Titel, Bildunterschriften und Stichwörter. Den Rest wählen Sie unten."
+msgid "Be careful: rangée keeps everything on your computer, but your assistant may not. If it is an online one, all it sees leaves your computer. Once you let it look, it sees the names of your albums, the dates, cameras, ratings, titles, captions and keywords. The rest is for you to choose below."
+msgstr "Vorsicht: rangée behält alles auf Ihrem Rechner, Ihr Assistent vielleicht nicht. Läuft er online, verlässt alles, was er sieht, Ihren Rechner. Sobald er schauen darf, sieht er die Namen Ihrer Alben, die Daten, Kameras, Bewertungen, Titel, Bildunterschriften und Stichwörter. Den Rest wählen Sie unten."
 
 msgid "Without it, an assistant sees nothing of your photos"
 msgstr "Ohne dies sieht ein Assistent nichts von Ihren Fotos"
@@ -4757,8 +4757,8 @@ msgstr "rangée zurücksetzen…"
 msgid "Say what would be erased, and ask twice before erasing it"
 msgstr "Sagt, was gelöscht würde, und fragt vor dem Löschen zweimal nach"
 
-msgid "Erase all that rangée keeps on this computer"
-msgstr "Alles löschen, was rangée auf diesem Rechner aufbewahrt"
+msgid "Erase all that rangée keeps on your computer"
+msgstr "Alles löschen, was rangée auf Ihrem Rechner aufbewahrt"
 
 msgid "rangée closes, and opens again as on the first day. Your photos, your drives and your online backup are not touched."
 msgstr "rangée schließt sich und öffnet sich danach wieder wie am ersten Tag. Ihre Fotos, Ihre Laufwerke und Ihre Online-Sicherung bleiben unberührt."
@@ -4826,14 +4826,14 @@ msgstr "Schlüssel von Immich"
 msgid "Whether this box starts ticked when you share on Immich"
 msgstr "Ob dieses Feld von Anfang an angehakt ist, wenn Sie auf Immich teilen"
 
-msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
-msgstr "Die Schaltfläche Teilen über den Fotos sendet die ausgewählten Fotos an Ihren Immich-Server, mit ihrer Bildunterschrift, ihren Sternen, ihren Stichwörtern und den Namen der Personen darauf; ein Foto, das der Server bereits hat, wird nicht erneut gesendet. Erstellen Sie den Schlüssel in Immich, in Ihren Kontoeinstellungen, mit diesen Berechtigungen und keinen anderen: asset.upload, album.read, album.create, albumAsset.create, stack.create. Speichern legt den Schlüssel im Schlüsselbund dieses Rechners ab, nie auf dem Laufwerk der Fotos; das Feld zeigt dann Punkte und nie den Schlüssel. Testen fragt den Server, ob er den gespeicherten Schlüssel annimmt. Vergessen entfernt ihn aus dem Schlüsselbund."
+msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of your computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
+msgstr "Die Schaltfläche Teilen über den Fotos sendet die ausgewählten Fotos an Ihren Immich-Server, mit ihrer Bildunterschrift, ihren Sternen, ihren Stichwörtern und den Namen der Personen darauf; ein Foto, das der Server bereits hat, wird nicht erneut gesendet. Erstellen Sie den Schlüssel in Immich, in Ihren Kontoeinstellungen, mit diesen Berechtigungen und keinen anderen: asset.upload, album.read, album.create, albumAsset.create, stack.create. Speichern legt den Schlüssel im Schlüsselbund Ihres Rechners ab, nie auf dem Laufwerk der Fotos; das Feld zeigt dann Punkte und nie den Schlüssel. Testen fragt den Server, ob er den gespeicherten Schlüssel annimmt. Vergessen entfernt ihn aus dem Schlüsselbund."
 
 msgid "Your Wikimedia account"
 msgstr "Ihr Wikimedia-Konto"
 
-msgid "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of this computer, never on the drive of the photos."
-msgstr "Wählen Sie ein Foto aus, dann Teilen, Auf Wikimedia Commons: Sie schreiben seine Seite, und alle können das Foto sehen und weiterverwenden. Verbinden öffnet Wikimedia im Browser: Stimmen Sie dort zu, und rangée ist verbunden. rangée sieht nie Ihr Passwort. Der Schlüssel, den Wikimedia dann gibt, liegt im Schlüsselbund dieses Rechners, nie auf dem Laufwerk der Fotos."
+msgid "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of your computer, never on the drive of the photos."
+msgstr "Wählen Sie ein Foto aus, dann Teilen, Auf Wikimedia Commons: Sie schreiben seine Seite, und alle können das Foto sehen und weiterverwenden. Verbinden öffnet Wikimedia im Browser: Stimmen Sie dort zu, und rangée ist verbunden. rangée sieht nie Ihr Passwort. Der Schlüssel, den Wikimedia dann gibt, liegt im Schlüsselbund Ihres Rechners, nie auf dem Laufwerk der Fotos."
 
 msgid "Where your photos go"
 msgstr "Wohin Ihre Fotos gehen"
@@ -4865,7 +4865,7 @@ msgstr "WikiPortraits ist eine Gruppe von Freiwilligen, die für die Wikipedia M
 msgid "Address of your Pixelfed server"
 msgstr "Adresse Ihres Pixelfed-Servers"
 
-msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of this computer, never on the drive of the photos."
+msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of your computer, never on the drive of the photos."
 msgstr "Wählen Sie einige Fotos, dann Teilen, Auf Pixelfed: Sie kommen in einen Beitrag, mit einem Text. Verbinden öffnet Ihren Server im Browser: Stimmen Sie dort zu, und rangée ist verbunden. rangée sieht nie Ihr Passwort. Der Schlüssel, den der Server dann gibt, bleibt im Schlüsselbund dieses Computers, nie auf dem Laufwerk der Fotos."
 
 msgid "The language of the text, the descriptions and the hashtags of your posts"
@@ -4895,14 +4895,14 @@ msgstr "Auf den geteilten Fotos"
 msgid "Albums shared now, from the drive in use"
 msgstr "Jetzt geteilte Alben, vom verwendeten Laufwerk"
 
-msgid "The two keys. They are kept in the keyring of this computer, never on the drive"
-msgstr "Die beiden Schlüssel. Sie bleiben im Schlüsselbund dieses Rechners, nie auf dem Laufwerk"
+msgid "The two keys. They are kept in the keyring of your computer, never on the drive"
+msgstr "Die beiden Schlüssel. Sie bleiben im Schlüsselbund Ihres Rechners, nie auf dem Laufwerk"
 
 msgid "Leave “Versioning” off for this container: what you stop sharing is then really deleted. The name of the container shows in the links: choose one that says nothing private."
 msgstr "Lassen Sie „Versioning“ für diesen Container aus: Was Sie nicht mehr teilen, wird dann wirklich gelöscht. Der Name des Containers steht in den Links: Wählen Sie einen, der nichts Privates verrät."
 
-msgid "The password. It is kept in the keyring of this computer, never on the drive"
-msgstr "Das Passwort. Es wird im Schlüsselbund dieses Rechners aufbewahrt, nie auf dem Laufwerk"
+msgid "The password. It is kept in the keyring of your computer, never on the drive"
+msgstr "Das Passwort. Es wird im Schlüsselbund Ihres Rechners aufbewahrt, nie auf dem Laufwerk"
 
 msgid "Your hosting company gives the server, the user and the password, often under “FTP access”. Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
 msgstr "Ihr Hosting-Anbieter gibt den Server, den Benutzer und das Passwort an, oft unter „FTP-Zugang“. Beispiel: Wenn die Dateien von www.example.org im Ordner „www“ liegen, geben Sie den Ordner „www/photos“ und die Adresse „https://www.example.org/photos“ ein."
@@ -4928,8 +4928,8 @@ msgstr "Alle Alben auf dem aktiven Arbeitslaufwerk behalten"
 msgid "Online, encrypted"
 msgstr "Online, verschlüsselt"
 
-msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent, at OVH or at another company that offers S3. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names."
-msgstr "rangée sendet eine Kopie der gewählten Alben und dessen, was Sie über Ihre Fotos sagen, an einen Speicher, den Sie mieten, bei OVH oder einem anderen Unternehmen, das S3 anbietet. Alles wird auf diesem Rechner verschlüsselt, bevor es ihn verlässt: Das Unternehmen, das es aufbewahrt, sieht weder Ihre Fotos noch deren Namen."
+msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent, at OVH or at another company that offers S3. Everything is locked on your computer before it leaves: the company that keeps it sees neither your photos nor their names."
+msgstr "rangée sendet eine Kopie der gewählten Alben und dessen, was Sie über Ihre Fotos sagen, an einen Speicher, den Sie mieten, bei OVH oder einem anderen Unternehmen, das S3 anbietet. Alles wird auf Ihrem Rechner verschlüsselt, bevor es ihn verlässt: Das Unternehmen, das es aufbewahrt, sieht weder Ihre Fotos noch deren Namen."
 
 msgid "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums."
 msgstr "Die Sicherungen gehen an jeden angekreuzten Speicher. Jeder hat eigene Schlüssel, eine eigene Passphrase und eigene Alben."
@@ -5153,8 +5153,8 @@ msgstr "Verstehen: Sie sieht ein Foto an und findet seine Stichwörter, ordnet d
 msgid "Writing texts: it writes captions, titles and the text of your posts, translates them, and can write a line about your memories. An AI that understands and writes is called an LLM. It runs in Ollama, a separate program that you install."
 msgstr "Texte schreiben: Sie schreibt Bildunterschriften, Titel und den Text Ihrer Beiträge, übersetzt sie, und kann eine Zeile zu Ihren Rückblicken schreiben. Eine KI, die versteht und schreibt, heißt LLM. Sie läuft in Ollama, einem eigenen Programm, das Sie installieren."
 
-msgid "In all four cases, the AI runs on this computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama."
-msgstr "In allen vier Fällen läuft die KI nur auf diesem Rechner. Kein Foto und kein Text wird an eine KI im Internet gesendet. Nur Sie können das ändern, indem Sie unter Ollama die Adresse eines anderen Rechners eingeben."
+msgid "In all four cases, the AI runs on your computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama."
+msgstr "In allen vier Fällen läuft die KI nur auf Ihrem Rechner. Kein Foto und kein Text wird an eine KI im Internet gesendet. Nur Sie können das ändern, indem Sie unter Ollama die Adresse eines anderen Rechners eingeben."
 
 msgid "Disable all AI"
 msgstr "Alle KI ausschalten"
@@ -5186,8 +5186,8 @@ msgstr "Schärfe, Licht, die automatische Bewertung und ähnliche Fotos funktion
 msgid "Ollama"
 msgstr "Ollama"
 
-msgid "The address of the service on this computer that writes descriptions"
-msgstr "Die Adresse des Dienstes auf diesem Rechner, der Beschreibungen schreibt"
+msgid "The address of the service on your computer that writes descriptions"
+msgstr "Die Adresse des Dienstes auf Ihrem Rechner, der Beschreibungen schreibt"
 
 msgid "Ask Ollama again which models it holds"
 msgstr "Ollama erneut fragen, welche Modelle es bereithält"
@@ -5309,8 +5309,8 @@ msgstr "Ordner wählen…"
 msgid "Take in a drive that already holds photos"
 msgstr "Ein Laufwerk übernehmen, das schon Fotos enthält"
 
-msgid "Import from a folder of this computer or of another drive"
-msgstr "Aus einem Ordner dieses Rechners oder eines anderen Laufwerks importieren"
+msgid "Import from a folder of your computer or of another drive"
+msgstr "Aus einem Ordner Ihres Rechners oder eines anderen Laufwerks importieren"
 
 msgid "What to import"
 msgstr "Was importiert wird"
@@ -5591,8 +5591,8 @@ msgstr "Der Server wird gefragt…"
 msgid "Not connected: the server was told no."
 msgstr "Nicht verbunden: Auf dem Server wurde abgelehnt."
 
-msgid "The password is saved in the keyring of this computer."
-msgstr "Das Passwort ist im Schlüsselbund dieses Rechners gesichert."
+msgid "The password is saved in the keyring of your computer."
+msgstr "Das Passwort ist im Schlüsselbund Ihres Rechners gesichert."
 
 msgid "Select the working drive first."
 msgstr "Wählen Sie zuerst das Arbeitslaufwerk aus."
@@ -5795,8 +5795,8 @@ msgstr "Nur noch {} frei für Ihre Fotos."
 msgid "Shared by a link since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
 msgstr "Über einen Link geteilt seit: {}. Wer den Link hat, sieht das Album noch. Wenn es niemand mehr braucht, teilen Sie es nicht mehr."
 
-msgid "The messages could not be kept on this computer"
-msgstr "Die Mitteilungen konnten nicht auf diesem Rechner aufbewahrt werden"
+msgid "The messages could not be kept on your computer"
+msgstr "Die Mitteilungen konnten nicht auf Ihrem Rechner aufbewahrt werden"
 
 msgid "Select this working drive first to open what the message is about:"
 msgstr "Um zu öffnen, worum es in der Mitteilung geht, wählen Sie zuerst dieses Arbeitslaufwerk:"

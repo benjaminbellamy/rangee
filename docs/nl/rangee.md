@@ -73,8 +73,8 @@ Het berust op een paar keuzes:
 - **Originelen worden nooit gewijzigd.** Wat u over een foto zegt, komt in
   een klein standaardbestand ernaast.
 - **Niets verlaat de computer tenzij u erom vraagt.** Gezichten, kwaliteit
-  en beschrijvingen worden op deze computer berekend. De uitzonderingen
-  staan onder [Privacy en het netwerk](#privacy-en-het-netwerk).
+  en beschrijvingen worden op uw computer berekend. De uitzonderingen staan
+  onder [Privacy en het netwerk](#privacy-en-het-netwerk).
 - **Niets wordt achter uw rug verwijderd.** Foto’s gaan naar een prullenbak
   waaruit u ze kunt terughalen; die legen is de enige manier waarop rangée
   een foto verwijdert.
@@ -119,7 +119,7 @@ recht om:
 ## Gebruikte woorden
 
 - **Werkschijf**: de map die uw foto’s bevat. Dat kan een externe schijf
-  zijn, een map van deze computer of een netwerkmap.
+  zijn, een map van uw computer of een netwerkmap.
 - **Bron**: waar foto’s vandaan komen: een geheugenkaart, een telefoon of
   een camera die via USB is aangesloten, of een willekeurige map.
 - **Album**: een groep foto’s met een naam, die een map op de schijf is.
@@ -235,8 +235,8 @@ Druk op een tegel om meer te zien.
   de foto’s ervan niet kent, en de kaart zegt waarom.
 
 Voor schijven die niet verbonden zijn, gelden de cijfers van de laatste keer
-dat ze dat waren. rangée bewaart ze op deze computer, en verwijdert ze
-wanneer u de schijf uit de lijst haalt.
+dat ze dat waren. rangée bewaart ze op uw computer, en verwijdert ze wanneer
+u de schijf uit de lijst haalt.
 
 ## Kopieën van de werkschijf
 
@@ -526,7 +526,7 @@ De startpagina heeft voor elke opslag een kaart **Online back-up**. Die
 vertelt hoeveel foto’s nog te versturen zijn, wanneer de laatste back-up is
 gemaakt en wat de opslag per maand kost. rangée maakt nooit vanzelf een
 back-up: druk op de knop na elke import. De kaart toont vier van de foto’s
-die de opslag bevat, uit de kleine afbeeldingen die op deze computer worden
+die de opslag bevat, uit de kleine afbeeldingen die op uw computer worden
 bewaard.
 
 Een back-up maken kan vanaf elke schijf, ook vanaf een die maar een deel van
@@ -753,7 +753,7 @@ knop ernaast markeert het weer als ongelezen. De twee knoppen naast een
 bericht markeren het als gelezen en verwijderen het; **Alles als gelezen
 markeren** en **Alles verwijderen** doen dat voor de hele lijst. Een melding
 op het bureaublad heeft dezelfde twee knoppen. Berichten blijven tot u ze
-verwijdert, ook als rangée intussen gesloten was. Ze worden op deze computer
+verwijdert, ook als rangée intussen gesloten was. Ze worden op uw computer
 bewaard, niet op uw schijven. Een taak die u zelf stopt, geeft geen bericht.
 
 ### Herinneringen
@@ -833,7 +833,7 @@ enkele terugblik terug, maar blijven in hun albums. De instellingen tonen
 onder **Terugblikken** wat u hebt verborgen; **Weer tonen** haalt het terug.
 Daar kiest u ook welke soorten u wilt, of zet u alle terugblikken uit.
 
-Wat getoond is en wat u hebt verborgen, wordt op deze computer bewaard, niet
+Wat getoond is en wat u hebt verborgen, wordt op uw computer bewaard, niet
 op uw schijven.
 
 ### De kleine regel onder de titel
@@ -1376,7 +1376,7 @@ zag. Zie [Zoeken](#zoeken).
 Een model dat afbeeldingen kan zien, schrijft voor elke foto een titel
 (enkele woorden), een bijschrift (één feitelijke zin) en hooguit twaalf
 trefwoorden. rangée heeft zelf niet zo’n model: het vraagt het aan
-[Ollama](https://ollama.com), een apart programma dat modellen op deze
+[Ollama](https://ollama.com), een apart programma dat modellen op uw
 computer uitvoert. De instellingen tonen de modellen van Ollama die een
 afbeelding kunnen bekijken.
 
@@ -1435,7 +1435,7 @@ Wat de uitgeschakelde AI nodig heeft, gaat ook uit. Een kleine tekst eronder
 zegt waarom, met een link naar deze keuze. Schakelt u de AI weer in, dan is
 alles weer zoals u het had ingesteld, en gaan de wachtende albums verder.
 
-In alle vier de gevallen draait de AI alleen op deze computer. Geen foto en
+In alle vier de gevallen draait de AI alleen op uw computer. Geen foto en
 geen tekst wordt naar een AI op internet gestuurd. Alleen u kunt dat
 veranderen, door onder Ollama het adres van een andere computer te typen. De
 enige andere uitzondering is [een eigen
@@ -1594,7 +1594,7 @@ deze documentatie, met een knop die de juiste pagina van rangée opent en een
 andere die de documentatie daar opent. Het model maakt fouten: lees bij
 twijfel de documentatie.
 
-Het model voor berichten leest de zin. Het draait op deze computer, net als
+Het model voor berichten leest de zin. Het draait op uw computer, net als
 alle AI van rangée.
 
 ## Andere software
@@ -2298,7 +2298,7 @@ tekenen.
 ### Helemaal opnieuw beginnen
 
 **rangée opnieuw instellen…**, onderaan bij **Algemeen**, wist alles wat
-rangée op deze computer bewaart: uw instellingen, uw berichten, de lijst van
+rangée op uw computer bewaart: uw instellingen, uw berichten, de lijst van
 uw schijven, uw online opslagplaatsen en uw plaatsen voor gedeelde albums
 met hun sleutels, wachtwoorden en wachtwoordzinnen, en uw accounts bij
 Immich en Pixelfed. Het wordt twee keer gevraagd, en de tweede keer typt u

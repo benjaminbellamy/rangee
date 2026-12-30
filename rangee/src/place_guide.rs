@@ -387,7 +387,7 @@ pub fn open(
     let (keys, sides) = page(
         Step::Keys,
         &tr("Which keys open it?"),
-        &tr("They are kept in the keyring of this computer, never on the drive."),
+        &tr("They are kept in the keyring of your computer, never on the drive."),
     );
     let key_id = secret_field(
         &keys,
@@ -418,7 +418,7 @@ pub fn open(
     locks.append(&passphrase.root);
     locks.append(&left_label(
         &tr(
-            "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it.",
+            "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it.",
         ),
         Some("warning"),
     ));
@@ -491,7 +491,7 @@ pub fn open(
         Step::Password,
         &tr("Which password?"),
         &tr(
-            "It is kept in the keyring of this computer, never on the drive. It is only sent to the server you gave.",
+            "It is kept in the keyring of your computer, never on the drive. It is only sent to the server you gave.",
         ),
     );
     let password = secret_field(

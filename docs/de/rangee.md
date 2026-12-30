@@ -77,9 +77,9 @@ Es beruht auf einigen Grundsätzen:
 - **Originale werden nie verändert.** Was Sie über ein Foto sagen, kommt in
   eine kleine Standarddatei daneben.
 - **Nichts verlässt den Rechner, wenn Sie es nicht verlangen.** Gesichter,
-  Qualität und Beschreibungen werden auf diesem Rechner berechnet. Die
-  Ausnahmen stehen unter
-  [Privatsphäre und das Netzwerk](#privatsphäre-und-das-netzwerk).
+  Qualität und Beschreibungen werden auf Ihrem Rechner berechnet. Die
+  Ausnahmen stehen unter [Privatsphäre und das
+  Netzwerk](#privatsphäre-und-das-netzwerk).
 - **Nichts wird hinter Ihrem Rücken gelöscht.** Fotos kommen in einen
   Papierkorb, aus dem Sie sie zurückholen können; ihn zu leeren ist der
   einzige Weg, auf dem rangée ein Foto löscht.
@@ -128,7 +128,7 @@ haben das Recht:
 ## Hier verwendete Begriffe
 
 - **Arbeitslaufwerk**: der Ordner, der Ihre Fotos enthält. Das kann eine
-  externe Festplatte, ein Ordner dieses Rechners oder ein Netzwerkordner
+  externe Festplatte, ein Ordner Ihres Rechners oder ein Netzwerkordner
   sein.
 - **Quelle**: woher die Fotos kommen: eine Speicherkarte, ein per USB
   angeschlossenes Telefon oder eine Kamera, oder ein beliebiger Ordner.
@@ -250,7 +250,7 @@ Drücken Sie auf eine, um mehr zu erfahren.
   rangée seine Fotos nicht kennt, und die Karte sagt, warum.
 
 Für Laufwerke, die nicht verbunden sind, gelten die Zahlen vom letzten Mal,
-als sie es waren. rangée bewahrt sie auf diesem Rechner auf und löscht sie,
+als sie es waren. rangée bewahrt sie auf Ihrem Rechner auf und löscht sie,
 wenn Sie das Laufwerk aus der Liste entfernen.
 
 ## Kopien des Arbeitslaufwerks
@@ -544,7 +544,7 @@ Die Startseite hat für jeden Speicher eine Karte **Online-Sicherung**. Sie
 sagt, wie viele Fotos noch zu senden sind, wann zuletzt gesichert wurde und
 was der Speicher im Monat kostet. rangée sichert nie von selbst: Drücken Sie
 die Schaltfläche nach jedem Import. Die Karte zeigt vier der Fotos, die der
-Speicher enthält, aus den kleinen Bildern, die auf diesem Rechner aufbewahrt
+Speicher enthält, aus den kleinen Bildern, die auf Ihrem Rechner aufbewahrt
 werden.
 
 Die Sicherung geht von jedem Laufwerk aus, auch von einem, das nur einen
@@ -779,7 +779,7 @@ neben einer Mitteilung markieren sie als gelesen und löschen sie; **Alle als
 gelesen markieren** und **Alle löschen** tun das für die ganze Liste. Eine
 Benachrichtigung auf dem Desktop hat dieselben beiden Knöpfe. Mitteilungen
 bleiben, bis Sie sie löschen, auch wenn rangée inzwischen geschlossen war.
-Sie liegen auf diesem Rechner, nicht auf Ihren Laufwerken. Eine Aufgabe, die
+Sie liegen auf Ihrem Rechner, nicht auf Ihren Laufwerken. Eine Aufgabe, die
 Sie selbst anhalten, ergibt keine Mitteilung.
 
 ### Erinnerungen
@@ -863,7 +863,7 @@ Einstellungen führen unter **Rückblicke** auf, was Sie ausgeblendet haben;
 **Wieder zeigen** holt es zurück. Dort wählen Sie auch, welche Arten Sie
 wollen, oder schalten alle Rückblicke aus.
 
-Was gezeigt wurde und was Sie ausgeblendet haben, liegt auf diesem Rechner,
+Was gezeigt wurde und was Sie ausgeblendet haben, liegt auf Ihrem Rechner,
 nicht auf Ihren Laufwerken.
 
 ### Die kleine Zeile unter dem Titel
@@ -1418,7 +1418,7 @@ darauf gesehen haben. Siehe [Suchen](#suchen).
 Ein Modell, das Bilder sieht, schreibt für jedes Foto einen Titel (wenige
 Wörter), eine Bildunterschrift (einen sachlichen Satz) und bis zu zwölf
 Stichwörter. rangée enthält kein solches Modell: Es fragt
-[Ollama](https://ollama.com), ein eigenes Programm, das Modelle auf diesem
+[Ollama](https://ollama.com), ein eigenes Programm, das Modelle auf Ihrem
 Rechner ausführt. Die Einstellungen führen die Modelle auf, die Ollama
 bereithält und die ein Bild ansehen können.
 
@@ -1481,7 +1481,7 @@ Text darunter sagt, warum, mit einem Link zu dieser Wahl. Schalten Sie die
 KI wieder ein, ist alles wieder so, wie Sie es eingestellt hatten, und die
 wartenden Alben gehen weiter.
 
-In allen vier Fällen läuft die KI nur auf diesem Rechner. Kein Foto und kein
+In allen vier Fällen läuft die KI nur auf Ihrem Rechner. Kein Foto und kein
 Text wird an eine KI im Internet gesendet. Nur Sie können das ändern, indem
 Sie unter Ollama die Adresse eines anderen Rechners eingeben. Die einzige
 andere Ausnahme ist [ein eigener
@@ -1645,8 +1645,8 @@ Dokumentation geschrieben, mit einem Knopf, der die richtige Seite von
 rangée öffnet, und einem zweiten, der die Dokumentation dort öffnet. Das
 Modell macht Fehler: Lesen Sie im Zweifel die Dokumentation.
 
-Den Satz liest das Modell für Beiträge. Es läuft auf diesem Rechner, wie
-alle KI von rangée.
+Den Satz liest das Modell für Beiträge. Es läuft auf Ihrem Rechner, wie alle
+KI von rangée.
 
 ## Andere Software
 
@@ -2374,7 +2374,7 @@ oder eine Karte zu zeichnen.
 ### Ganz von vorn anfangen
 
 **rangée zurücksetzen…**, unten in **Allgemein**, löscht alles, was rangée
-auf diesem Rechner aufbewahrt: Ihre Einstellungen, Ihre Mitteilungen, die
+auf Ihrem Rechner aufbewahrt: Ihre Einstellungen, Ihre Mitteilungen, die
 Liste Ihrer Laufwerke, Ihre Online-Speicher und Ihre Orte für geteilte Alben
 mit ihren Schlüsseln, Passwörtern und Passphrasen und Ihre Konten bei Immich
 und Pixelfed. Es wird zweimal gefragt, und beim zweiten Mal tippen Sie

@@ -74,7 +74,7 @@ Si basa su poche scelte:
 - **Gli originali non vengono mai modificati.** Ciò che si dice di una foto
   va in un piccolo file standard accanto a essa.
 - **Nulla esce dal computer se non su richiesta.** Volti, qualità e
-  descrizioni vengono calcolati su questo computer. Le eccezioni sono
+  descrizioni vengono calcolati sul proprio computer. Le eccezioni sono
   indicate in [La riservatezza e la rete](#la-riservatezza-e-la-rete).
 - **Nulla viene eliminato di nascosto.** Le foto vanno in un cestino da cui
   si possono riprendere; svuotarlo è l'unico modo in cui rangée elimina una
@@ -119,8 +119,8 @@ il diritto di:
 
 ## Le parole usate qui
 
-- **Unità di lavoro**: la cartella che contiene le foto. Può essere un
-  disco esterno, una cartella di questo computer o una cartella di rete.
+- **Unità di lavoro**: la cartella che contiene le foto. Può essere un disco
+  esterno, una cartella del proprio computer o una cartella di rete.
 - **Sorgente**: il posto da cui provengono le foto: una scheda di memoria,
   un telefono o una fotocamera collegati via USB, o una cartella qualsiasi.
 - **Album**: un gruppo di foto con un nome, che è una cartella sull'unità.
@@ -233,7 +233,7 @@ Premine uno per saperne di più.
   che rangée non conosce le sue foto, e la scheda dice perché.
 
 Per le unità non connesse, i numeri sono quelli dell'ultima volta che lo
-erano. rangée li conserva su questo computer, e li elimina quando rimuovi
+erano. rangée li conserva sul proprio computer, e li elimina quando rimuovi
 l'unità dall'elenco.
 
 ## Copie dell'unità di lavoro
@@ -515,7 +515,7 @@ La pagina iniziale ha una scheda **Backup online** per ogni spazio online.
 Dice quante foto restano da inviare, quando è stato fatto l'ultimo backup e
 quanto costa lo spazio al mese. rangée non fa mai il backup da solo: premere
 il pulsante dopo ogni importazione. La scheda mostra quattro delle foto che
-lo spazio contiene, dalle piccole immagini conservate su questo computer.
+lo spazio contiene, dalle piccole immagini conservate sul proprio computer.
 
 Il backup si fa da qualsiasi unità, anche da una che ha solo una parte degli
 album: gli altri restano online come sono stati inviati l'ultima volta.
@@ -741,7 +741,7 @@ pulsante lo segna di nuovo come da leggere. I due pulsanti accanto a un
 messaggio lo segnano come letto e lo eliminano; **Segna tutti come letti** e
 **Elimina tutti** lo fanno per tutto l'elenco. Una notifica della scrivania
 ha gli stessi due pulsanti. I messaggi restano finché non vengono eliminati,
-anche se nel frattempo rangée è stato chiuso. Sono conservati su questo
+anche se nel frattempo rangée è stato chiuso. Sono conservati sul proprio
 computer, non sulle unità. Un'attività interrotta a mano non dà messaggi.
 
 ### I promemoria
@@ -823,8 +823,8 @@ impostazioni, in **Ricordi**, elencano ciò che è stato nascosto; **Mostra di
 nuovo** lo ripristina. Lì si scelgono anche i tipi di ricordi, o si
 disattivano tutti.
 
-Ciò che è stato mostrato e ciò che è stato nascosto sono conservati su
-questo computer, non sulle unità.
+Ciò che è stato mostrato e ciò che è stato nascosto sono conservati sul
+proprio computer, non sulle unità.
 
 ### La piccola riga sotto il titolo
 
@@ -1357,8 +1357,8 @@ biglietti. Poi si ritrova una foto con una parola vista su di essa. Vedere
 Un modello in grado di vedere le immagini scrive un titolo (poche parole),
 una didascalia (una frase fattuale) e fino a dodici parole chiave per ogni
 foto. rangée non contiene un tale modello: interroga
-[Ollama](https://ollama.com), un programma separato che esegue modelli su
-questo computer. Le impostazioni elencano i modelli di Ollama in grado di
+[Ollama](https://ollama.com), un programma separato che esegue modelli sul
+proprio computer. Le impostazioni elencano i modelli di Ollama in grado di
 guardare un'immagine.
 
 - Vengono riempiti solo un titolo vuoto, una didascalia vuota e parole
@@ -1415,7 +1415,7 @@ Ciò che ha bisogno dell'IA disattivata si spegne anch'esso. Un piccolo testo
 sotto dice perché, con un link a questa scelta. Quando l'IA viene
 riattivata, tutto torna com'era impostato, e gli album in attesa proseguono.
 
-In tutti e quattro i casi, l'IA funziona solo su questo computer. Nessuna
+In tutti e quattro i casi, l'IA funziona solo sul proprio computer. Nessuna
 foto e nessun testo viene inviato a un'IA online. Solo tu puoi cambiarlo,
 scrivendo sotto Ollama l'indirizzo di un altro computer. L'unica altra
 eccezione è [un proprio assistente IA](#far-entrare-un-assistente-ia), se
@@ -1572,7 +1572,7 @@ documentazione, con un pulsante che apre la pagina giusta di rangée e un
 altro che apre la documentazione in quel punto. Il modello fa errori: nel
 dubbio, leggere la documentazione.
 
-La frase la legge il modello dei post. Funziona su questo computer, come
+La frase la legge il modello dei post. Funziona sul proprio computer, come
 tutta l'IA di rangée.
 
 ## Altri programmi
@@ -2276,7 +2276,7 @@ una mappa.
 ### Ricominciare da zero
 
 **Reimposta rangée…**, in fondo a **Generale**, cancella tutto ciò che
-rangée conserva su questo computer: le impostazioni, i messaggi, l'elenco
+rangée conserva sul proprio computer: le impostazioni, i messaggi, l'elenco
 delle unità, gli spazi online e i posti per gli album condivisi con le loro
 chiavi, password e passphrase, e gli account Immich e Pixelfed. La domanda
 viene posta due volte, e la seconda volta bisogna scrivere `RESET`. Poi

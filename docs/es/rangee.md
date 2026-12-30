@@ -73,8 +73,8 @@ Se apoya en unas pocas decisiones:
 - **Los originales no se modifican nunca.** Lo que dices de una foto va en
   un pequeño archivo estándar junto a ella.
 - **Nada sale del equipo si no lo pides.** Las caras, la calidad y las
-  descripciones se calculan en este equipo. Las excepciones se indican en
-  [La privacidad y la red](#la-privacidad-y-la-red).
+  descripciones se calculan en tu equipo. Las excepciones se indican en [La
+  privacidad y la red](#la-privacidad-y-la-red).
 - **Nada se elimina a tus espaldas.** Las fotos van a una papelera de la
   que puedes recuperarlas; vaciarla es la única manera en que rangée
   elimina una foto.
@@ -119,7 +119,7 @@ derecho a:
 ## Palabras que se usan aquí
 
 - **Unidad de trabajo**: la carpeta que contiene tus fotos. Puede ser un
-  disco externo, una carpeta de este equipo o una carpeta de red.
+  disco externo, una carpeta de tu equipo o una carpeta de red.
 - **Origen**: de dónde vienen las fotos: una tarjeta de memoria, un
   teléfono o una cámara conectados por USB, o cualquier carpeta.
 - **Álbum**: un grupo de fotos con nombre, que es una carpeta de la unidad.
@@ -232,8 +232,8 @@ Pulsa una para saber más.
   que rangée no conoce sus fotos, y la tarjeta dice por qué.
 
 Para las unidades que no están conectadas, los números son los de la última
-vez que lo estuvieron. rangée los guarda en este equipo, y los elimina
-cuando quitas la unidad de la lista.
+vez que lo estuvieron. rangée los guarda en tu equipo, y los elimina cuando
+quitas la unidad de la lista.
 
 ## Copias de la unidad de trabajo
 
@@ -520,7 +520,7 @@ cada almacenamiento. Dice cuántas fotos quedan por enviar, cuándo se hizo la
 última copia y lo que cuesta el almacenamiento al mes. rangée nunca hace la
 copia por sí solo: pulsa el botón después de cada importación. La ficha
 muestra cuatro de las fotos que contiene el almacenamiento, a partir de las
-imágenes pequeñas guardadas en este ordenador.
+imágenes pequeñas guardadas en tu equipo.
 
 La copia de seguridad se hace desde cualquier unidad, también desde una que
 solo tiene una parte de los álbumes: los demás siguen en línea tal como se
@@ -746,8 +746,8 @@ de nuevo como no leído. Los dos botones junto a un mensaje lo marcan como
 leído y lo eliminan; **Marcar todos como leídos** y **Eliminar todos** lo
 hacen con toda la lista. Una notificación del escritorio tiene los mismos
 dos botones. Los mensajes se quedan hasta que los eliminas, aunque rangée se
-haya cerrado entretanto. Se guardan en este ordenador, no en tus unidades.
-Una tarea que detienes tú no da ningún mensaje.
+haya cerrado entretanto. Se guardan en tu equipo, no en tus unidades. Una
+tarea que detienes tú no da ningún mensaje.
 
 ### Los recordatorios
 
@@ -829,8 +829,8 @@ en **Recuerdos**, muestra lo que has ocultado; **Volver a mostrar** lo
 recupera. Allí eliges también qué tipos quieres, o desactivas todos los
 recuerdos.
 
-Lo que se ha mostrado y lo que has ocultado se guardan en este ordenador, no
-en tus unidades.
+Lo que se ha mostrado y lo que has ocultado se guardan en tu equipo, no en
+tus unidades.
 
 ### La línea pequeña bajo el título
 
@@ -1363,7 +1363,7 @@ Consulta [Buscar](#buscar).
 Un modelo que ve imágenes escribe un título (unas pocas palabras), un pie de
 foto (una frase objetiva) y hasta doce palabras clave para cada foto. rangée
 no contiene ningún modelo de este tipo: se lo pide a
-[Ollama](https://ollama.com), un programa aparte que ejecuta modelos en este
+[Ollama](https://ollama.com), un programa aparte que ejecuta modelos en tu
 equipo. La configuración muestra los modelos que tiene Ollama y que pueden
 mirar una imagen.
 
@@ -1423,7 +1423,7 @@ Lo que necesita la IA que has desactivado se apaga también. Un texto pequeño
 debajo dice por qué, con un enlace a esta opción. Cuando vuelves a activar
 la IA, todo queda como lo tenías, y los álbumes que esperaban continúan.
 
-En los cuatro casos, la IA funciona solo en este equipo. Ninguna foto ni
+En los cuatro casos, la IA funciona solo en tu equipo. Ninguna foto ni
 ningún texto se envía a una IA en línea. Solo tú puedes cambiarlo,
 escribiendo la dirección de otro equipo en Ollama. La única otra excepción
 es [un asistente de IA tuyo](#dejar-entrar-a-un-asistente-de-ia), si le
@@ -1581,8 +1581,8 @@ partir de esta documentación, con un botón que abre la página adecuada de
 rangée y otro que abre la documentación en ese punto. El modelo comete
 errores: en caso de duda, lee la documentación.
 
-La frase la lee el modelo de las publicaciones. Funciona en este equipo,
-como toda la IA de rangée.
+La frase la lee el modelo de las publicaciones. Funciona en tu equipo, como
+toda la IA de rangée.
 
 ## Otros programas
 
@@ -2283,12 +2283,11 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 ### Empezar de cero
 
 **Restablecer rangée…**, al final de **General**, borra todo lo que rangée
-guarda en este ordenador: tus ajustes, tus mensajes, la lista de tus
-unidades, tus almacenamientos en línea y tus lugares para los álbumes
-compartidos con sus claves, sus contraseñas y sus frases de contraseña, y
-tus cuentas de Immich y Pixelfed. Pregunta dos veces, y la segunda vez hay
-que escribir `RESET`. rangée se cierra después, y vuelve a abrirse como el
-primer día.
+guarda en tu equipo: tus ajustes, tus mensajes, la lista de tus unidades,
+tus almacenamientos en línea y tus lugares para los álbumes compartidos con
+sus claves, sus contraseñas y sus frases de contraseña, y tus cuentas de
+Immich y Pixelfed. Pregunta dos veces, y la segunda vez hay que escribir
+`RESET`. rangée se cierra después, y vuelve a abrirse como el primer día.
 
 No se toca ninguna unidad: tus fotos, álbumes, corazones, palabras clave y
 nombres se quedan. Tu copia de seguridad en línea y lo que has compartido

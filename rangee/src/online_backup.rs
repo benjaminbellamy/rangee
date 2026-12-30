@@ -194,7 +194,7 @@ pub fn trouble(error: &Error) -> String {
             "This region does not offer the kind of storage you chose. Choose another one in the settings, under Backup.",
         ),
         "RequestTimeTooSkewed" => {
-            tr("The clock of this computer is wrong. Set it right, then try again.")
+            tr("The clock of your computer is wrong. Set it right, then try again.")
         }
         "PermanentRedirect" | "AuthorizationHeaderMalformed" | "301" | "307" => {
             tr("This container is in another region. Copy its endpoint again.")
@@ -806,7 +806,7 @@ impl Setup {
         self.stands.set_text(&stands(storage));
         self.about_forget.set_text(
             &tr(
-                "Forget the keys and the passphrase of “{}” on this computer. The backup stays online, but rangée cannot use it until you type them again",
+                "Forget the keys and the passphrase of “{}” on your computer. The backup stays online, but rangée cannot use it until you type them again",
             )
             .replace("{}", &called(storage)),
         );

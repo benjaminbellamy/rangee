@@ -363,7 +363,7 @@ impl Panel {
                 (
                     tr("Let it run other programs"),
                     tr(
-                        "Each program gets a copy of the photo, never the photo itself. rangée cannot prevent, nor undo, what a program does elsewhere on this computer.",
+                        "Each program gets a copy of the photo, never the photo itself. rangée cannot prevent, nor undo, what a program does elsewhere on your computer.",
                     ),
                     programs.upcast(),
                 ),

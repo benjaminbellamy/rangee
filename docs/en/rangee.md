@@ -73,7 +73,7 @@ It rests on a few choices:
 - **Originals are never changed.** What you say of a photo goes in a small
   standard file beside it.
 - **Nothing leaves the computer unless you ask.** Faces, quality and
-  descriptions are worked out on this computer. The exceptions are named
+  descriptions are worked out on your computer. The exceptions are named
   under [Privacy and the network](#privacy-and-the-network).
 - **Nothing is deleted behind your back.** Photos go to a trash you can
   take them back from; emptying it is the only way rangée deletes a photo.
@@ -117,7 +117,7 @@ right to:
 ## Words used here
 
 - **Working drive**: the folder that holds your photos. It can be an
-  external disk, a folder of this computer or a network folder.
+  external disk, a folder of your computer or a network folder.
 - **Source**: where photos come from: a memory card, a phone or a camera
   plugged by USB, or any folder.
 - **Album**: a named group of photos, which is a folder on the drive.
@@ -223,7 +223,7 @@ one to see more.
   not know its photos, and the card tells why.
 
 For the drives that are not connected, the numbers are those of the last
-time they were. rangée keeps them on this computer, and removes them when
+time they were. rangée keeps them on your computer, and removes them when
 you remove the drive from the list.
 
 ## Copies of the working drive
@@ -488,7 +488,7 @@ The home page has a card **Online backup** for each storage. It tells how
 many photos are left to send, when the last backup was done and what the
 storage costs in a month. rangée never backs up by itself: press the button
 after each import. The card shows four of the photos the storage holds, from
-the small pictures kept on this computer.
+the small pictures kept on your computer.
 
 You can back up from any drive, also from one that holds only some of the
 albums: the others stay online as they were last sent.
@@ -699,7 +699,7 @@ again. The two buttons beside a message mark it as read and delete it;
 **Mark all as read** and **Delete all** do so for the whole list. A
 notification on the desktop has the same two buttons. Messages stay until
 you delete them, even when rangée was closed in between. They are kept on
-this computer, not on your drives. A task you stop yourself gives no
+your computer, not on your drives. A task you stop yourself gives no
 message.
 
 ### Reminders
@@ -775,7 +775,7 @@ but they stay in their albums. The settings, under **Memories**, list what
 you hid; **Show again** brings it back. There you also choose which kinds
 you want, or turn all memories off.
 
-What was shown and what you hid are kept on this computer, not on your
+What was shown and what you hid are kept on your computer, not on your
 drives.
 
 ### The small line under the title
@@ -1275,7 +1275,7 @@ You then find a photo by a word you saw on it. See [Searching](#searching).
 A model that sees pictures writes a title (a few words), a caption (one
 factual sentence) and up to twelve keywords for each photo. rangée holds no
 such model: it asks [Ollama](https://ollama.com), a separate program that
-runs models on this computer. The settings list the models Ollama holds that
+runs models on your computer. The settings list the models Ollama holds that
 can look at a picture.
 
 - Only an empty title, an empty caption and empty keywords are filled: what
@@ -1332,7 +1332,7 @@ says why, with a link to this choice. When you turn the AI on again,
 everything is back as you had set it, and the albums that were waiting go
 on.
 
-In all four cases, the AI runs on this computer only. No photo and no text
+In all four cases, the AI runs on your computer only. No photo and no text
 is sent to an AI online. Only you can change that, by typing the address of
 another computer under Ollama. The only other exception is [an AI assistant
 of your own](#letting-an-ai-assistant-in), if you let one look at your
@@ -1480,7 +1480,7 @@ documentation, with a button that opens the right page of rangée and another
 that opens the documentation there. The model makes mistakes: when in doubt,
 read the documentation.
 
-The model for posts reads the sentence. It runs on this computer, like all
+The model for posts reads the sentence. It runs on your computer, like all
 the AI of rangée.
 
 ## Other software
@@ -2149,7 +2149,7 @@ place or draw a map.
 ### Starting again from nothing
 
 **Reset rangée…**, at the bottom of **General**, erases all that rangée
-keeps on this computer: your settings, your messages, the list of your
+keeps on your computer: your settings, your messages, the list of your
 drives, your online storages and your places for shared albums with their
 keys, passwords and passphrases, and your Immich and Pixelfed accounts. It
 asks twice, and the second time you type `RESET`. rangée then closes, and

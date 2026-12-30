@@ -41,7 +41,7 @@ and share them.
   with its link; Wikimedia Commons is planned. Such a place holds copies to
   show, never your library: it is neither a working drive nor a backup.
 - **Local AI.** Rating, look-alikes, faces and captions are worked out on
-  this computer. No photo is sent to an AI service, unless you let an AI
+  your computer. No photo is sent to an AI service, unless you let an AI
   assistant of your own look at them.
 
 ## 🏠 Why it matters that all is local
@@ -149,10 +149,10 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Marks videos, plays them, and finds or hides them.
 - Lets you rate photos with one click, from one to five hearts, and give
   them colour labels, titles, captions and keywords.
-- Analyses photos, all on this computer: gives its own rating, in
-  sparkles beside yours, groups those that look alike, finds faces,
-  reads the text on photos, and writes titles, captions and keywords with
-  the help of Ollama. All of the AI, or only Ollama, can be turned off.
+- Analyses photos, all on your computer: gives its own rating, in sparkles
+  beside yours, groups those that look alike, finds faces, reads the text on
+  photos, and writes titles, captions and keywords with the help of Ollama.
+  All of the AI, or only Ollama, can be turned off.
 - Shows on the photo the eyes and the smiles it measured, in red, yellow or
   green.
 - Finds a photo by what is written on it: a sign, a menu, a poster. No LLM

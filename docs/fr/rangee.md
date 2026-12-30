@@ -77,9 +77,10 @@ Il repose sur quelques choix :
   tout y est.
 - **Les originaux ne sont jamais modifiés.** Ce que vous dites d’une photo va
   dans un petit fichier standard à côté d’elle.
-- **Rien ne quitte l’ordinateur sans que vous le demandiez.** Les visages, la
-  qualité et les descriptions sont calculés sur cet ordinateur. Les exceptions
-  sont nommées dans [La vie privée et le réseau](#la-vie-privée-et-le-réseau).
+- **Rien ne quitte l’ordinateur sans que vous le demandiez.** Les visages,
+  la qualité et les descriptions sont calculés sur votre ordinateur. Les
+  exceptions sont nommées dans [La vie privée et le
+  réseau](#la-vie-privée-et-le-réseau).
 - **Rien n’est supprimé dans votre dos.** Les photos vont dans une corbeille
   d’où vous pouvez les reprendre ; la vider est la seule façon dont rangée
   supprime une photo.
@@ -125,8 +126,8 @@ Vous avez le droit de :
 
 ## Les mots employés ici
 
-- **Disque de travail** : le dossier qui contient vos photos. Ce peut être un
-  disque externe, un dossier de cet ordinateur ou un dossier réseau.
+- **Disque de travail** : le dossier qui contient vos photos. Ce peut être
+  un disque externe, un dossier de votre ordinateur ou un dossier réseau.
 - **Source** : d’où viennent les photos : une carte mémoire, un téléphone ou
   un appareil photo branché en USB, ou n’importe quel dossier.
 - **Album** : un groupe de photos qui porte un nom, et qui est un dossier sur
@@ -242,8 +243,8 @@ Appuyez sur l’une d’elles pour en savoir plus.
   que rangée ne connaît pas ses photos, et la carte dit pourquoi.
 
 Pour les disques qui ne sont pas connectés, les chiffres sont ceux de la
-dernière fois qu’ils l’étaient. rangée les garde sur cet ordinateur, et les
-supprime quand vous retirez le disque de la liste.
+dernière fois qu’ils l’étaient. rangée les garde sur votre ordinateur, et
+les supprime quand vous retirez le disque de la liste.
 
 ## Copies du disque de travail
 
@@ -539,7 +540,7 @@ Elle dit combien de photos restent à envoyer, quand la dernière sauvegarde a
 été faite et ce que le stockage coûte par mois. rangée ne sauvegarde jamais
 de lui-même : appuyez sur le bouton après chaque import. La carte montre
 quatre des photos que contient le stockage, à partir des petites images
-gardées sur cet ordinateur.
+gardées sur votre ordinateur.
 
 La sauvegarde se fait depuis n’importe quel disque, même s’il ne contient
 qu’une partie des albums : les autres restent en ligne tels qu’ils ont été
@@ -764,8 +765,8 @@ d’un message le marquent comme lu et le suppriment ; **Tout marquer comme
 lu** et **Tout supprimer** le font pour toute la liste. Une notification du
 bureau a les deux mêmes boutons. Les messages restent jusqu’à ce que vous
 les supprimiez, même si rangée a été fermé entre-temps. Ils sont gardés sur
-cet ordinateur, pas sur vos disques. Une tâche que vous arrêtez vous-même ne
-donne pas de message.
+votre ordinateur, pas sur vos disques. Une tâche que vous arrêtez vous-même
+ne donne pas de message.
 
 ### Les rappels
 
@@ -848,7 +849,7 @@ aucun souvenir, mais elles restent dans leurs albums. Les paramètres, sous
 fait revenir. Vous y choisissez aussi quelles sortes de souvenirs vous
 voulez, ou vous les désactivez tous.
 
-Ce qui a été montré et ce que vous avez caché sont gardés sur cet
+Ce qui a été montré et ce que vous avez caché sont gardés sur votre
 ordinateur, pas sur vos disques.
 
 ### La petite ligne sous le titre
@@ -1393,7 +1394,7 @@ Voir [Rechercher](#rechercher).
 Un modèle qui voit les images écrit un titre (quelques mots), une légende
 (une phrase factuelle) et jusqu’à douze mots-clés pour chaque photo. rangée
 ne contient pas de tel modèle : il s’adresse à [Ollama](https://ollama.com),
-un programme distinct qui fait tourner des modèles sur cet ordinateur. Les
+un programme distinct qui fait tourner des modèles sur votre ordinateur. Les
 paramètres listent les modèles que détient Ollama et qui peuvent regarder
 une image.
 
@@ -1455,11 +1456,11 @@ texte en dessous dit pourquoi, avec un lien vers ce choix. Quand vous
 réactivez l’IA, tout revient comme vous l’aviez réglé, et les albums qui
 attendaient continuent.
 
-Dans les quatre cas, l’IA tourne sur cet ordinateur seulement. Aucune photo
-et aucun texte n’est envoyé à une IA en ligne. Cela ne change que si vous
-tapez l’adresse d’un autre ordinateur sous Ollama. La seule autre exception
-est [un assistant IA à vous](#laisser-entrer-un-assistant-ia), si vous le
-laissez regarder vos photos.
+Dans les quatre cas, l’IA tourne sur votre ordinateur seulement. Aucune
+photo et aucun texte n’est envoyé à une IA en ligne. Cela ne change que si
+vous tapez l’adresse d’un autre ordinateur sous Ollama. La seule autre
+exception est [un assistant IA à vous](#laisser-entrer-un-assistant-ia), si
+vous le laissez regarder vos photos.
 
 Deux modèles d’Ollama peuvent être choisis : l’un regarde les photos,
 l’autre écrit les textes. Au départ, c’est `qwen3.5:4b` pour les deux. Quand
@@ -1612,7 +1613,7 @@ cette documentation, avec un bouton qui ouvre la bonne page de rangée et un
 autre qui ouvre la documentation au bon endroit. Le modèle fait des
 erreurs : dans le doute, lisez la documentation.
 
-C’est le modèle des publications qui lit la phrase. Il tourne sur cet
+C’est le modèle des publications qui lit la phrase. Il tourne sur votre
 ordinateur, comme toute l’IA de rangée.
 
 ## Autres logiciels
@@ -2334,7 +2335,7 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 ### Repartir de zéro
 
 **Réinitialiser rangée…**, en bas de **Général**, efface tout ce que rangée
-garde sur cet ordinateur : vos réglages, vos messages, la liste de vos
+garde sur votre ordinateur : vos réglages, vos messages, la liste de vos
 disques, vos stockages en ligne et vos endroits pour les albums partagés
 avec leurs clés, leurs mots de passe et leurs phrases secrètes, et vos
 comptes Immich et Pixelfed. La question est posée deux fois, et la seconde

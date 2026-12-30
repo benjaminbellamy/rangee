@@ -43,7 +43,7 @@ pub fn erase(folders: &[PathBuf]) -> Vec<String> {
 /// Asks twice: says what is erased and what stays, then has a word typed.
 pub fn ask(window: &adw::ApplicationWindow, sender: &async_channel::Sender<Message>) {
     let body = [
-        tr("Erased from this computer:"),
+        tr("Erased from your computer:"),
         tr("• all your settings"),
         tr("• the list of your drives"),
         tr("• your online storages and places for shared albums, with their keys, passwords and passphrases"),

@@ -2160,7 +2160,7 @@ pub fn spawn_keep_immich_key(sender: Sender<Message>, key: String) {
         }
         let said = match kept {
             Ok(()) if key.is_empty() => tr("The key is forgotten"),
-            Ok(()) => tr("The key is saved in the keyring of this computer"),
+            Ok(()) => tr("The key is saved in the keyring of your computer"),
             Err(error) => format!("{}: {error}", tr("The key could not be saved")),
         };
         post(&sender, Message::ImmichSaid(said));
@@ -2183,7 +2183,7 @@ fn kept_under(secret: &str, storage: u32) -> String {
 pub fn passphrase_kept(storage: u32) -> Result<String, String> {
     backup_secret(
         &kept_under(BACKUP_PASSPHRASE, storage),
-        &tr("The passphrase is no longer in the keyring of this computer"),
+        &tr("The passphrase is no longer in the keyring of your computer"),
     )
 }
 
@@ -2249,7 +2249,7 @@ pub fn spawn_keep_backup_keys(
             return post(&sender, Message::BackupKeysSaid(storage.id, said));
         }
         post(&sender, Message::BackupKeysSaved(storage.id, true));
-        let saved = tr("The keys are saved in the keyring of this computer.");
+        let saved = tr("The keys are saved in the keyring of your computer.");
         let said = if storage.is_named() {
             let access = Access {
                 address: storage.address,
@@ -2770,7 +2770,7 @@ pub fn spawn_keep_passphrase(sender: Sender<Message>, storage: Storage, passphra
     thread::spawn(move || {
         let done = backup_access(&storage).and_then(|access| {
             let changed = if storage.passphrase_saved {
-                let lacking = tr("The passphrase is no longer in the keyring of this computer");
+                let lacking = tr("The passphrase is no longer in the keyring of your computer");
                 let old = backup_secret(&kept_under(BACKUP_PASSPHRASE, storage.id), &lacking)?;
                 Backup::change_passphrase(&access, &old, &passphrase)
             } else {
@@ -3278,7 +3278,7 @@ pub fn spawn_check_storage(
 pub fn spawn_duplicate_secrets(sender: Sender<Message>, from: Storage, to: u32) {
     thread::spawn(move || {
         let copy = |secret| {
-            let lacking = tr("It is no longer in the keyring of this computer");
+            let lacking = tr("It is no longer in the keyring of your computer");
             let kept = backup_secret(&kept_under(secret, from.id), &lacking)?;
             crate::keyring::keep_key(&kept_under(secret, to), &kept)
                 .map_err(|error| error.to_string())

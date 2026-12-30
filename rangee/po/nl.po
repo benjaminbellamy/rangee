@@ -494,8 +494,8 @@ msgstr "Meerdere scripts heten “{}”. Geef de naam van het bestand:"
 msgid "“{}” is marked as in use by another computer: {name}"
 msgstr "“{}” is gemarkeerd als in gebruik door een andere computer: {name}"
 
-msgid "rangée is open on this computer. Close it first, or run the script from its window."
-msgstr "rangée is open op deze computer. Sluit het eerst, of voer het script uit vanuit het venster."
+msgid "rangée is open on your computer. Close it first, or run the script from its window."
+msgstr "rangée is open op uw computer. Sluit het eerst, of voer het script uit vanuit het venster."
 
 msgid "There is no working drive: name one with --library"
 msgstr "Er is geen werkschijf: geef er een op met --library"
@@ -977,8 +977,8 @@ msgstr "De foto zoeken die met deze code gedeeld is (Enter)"
 msgid "No code is written on it"
 msgstr "Er staat geen code op"
 
-msgid "Save the photo you found on this computer, or a screenshot of it, then choose it here. rangée compares it with the photos you shared, and looks for a hidden code in it."
-msgstr "Bewaar de gevonden foto, of een schermafdruk ervan, op deze computer en kies die hier. rangée vergelijkt die met de foto’s die u gedeeld hebt en zoekt er een verborgen code in."
+msgid "Save the photo you found on your computer, or a screenshot of it, then choose it here. rangée compares it with the photos you shared, and looks for a hidden code in it."
+msgstr "Bewaar de gevonden foto, of een schermafdruk ervan, op uw computer en kies die hier. rangée vergelijkt die met de foto’s die u gedeeld hebt en zoekt er een verborgen code in."
 
 msgid "Choose the photo…"
 msgstr "De foto kiezen…"
@@ -1814,8 +1814,8 @@ msgstr "Deze sleutels mogen deze container niet gebruiken. Laat hun gebruiker er
 msgid "This region does not offer the kind of storage you chose. Choose another one in the settings, under Backup."
 msgstr "Deze regio biedt de gekozen soort opslag niet. Kies een andere in de instellingen, onder Back-up."
 
-msgid "The clock of this computer is wrong. Set it right, then try again."
-msgstr "De klok van deze computer loopt verkeerd. Zet hem goed en probeer het opnieuw."
+msgid "The clock of your computer is wrong. Set it right, then try again."
+msgstr "De klok van uw computer loopt verkeerd. Zet hem goed en probeer het opnieuw."
 
 msgid "This container is in another region. Copy its endpoint again."
 msgstr "Deze container staat in een andere regio. Kopieer het endpoint opnieuw."
@@ -1919,8 +1919,8 @@ msgstr "Deze opslag uit de lijst halen. Wat erin staat, blijft online"
 msgid "All your storages together:"
 msgstr "Al uw opslagplaatsen samen:"
 
-msgid "Forget the keys and the passphrase of “{}” on this computer. The backup stays online, but rangée cannot use it until you type them again"
-msgstr "De sleutels en de wachtwoordzin van ‘{}’ op deze computer vergeten. De back-up blijft online, maar rangée kan hem pas weer gebruiken als u ze opnieuw typt"
+msgid "Forget the keys and the passphrase of “{}” on your computer. The backup stays online, but rangée cannot use it until you type them again"
+msgstr "De sleutels en de wachtwoordzin van ‘{}’ op uw computer vergeten. De back-up blijft online, maar rangée kan hem pas weer gebruiken als u ze opnieuw typt"
 
 msgid "Change the passphrase"
 msgstr "Wachtwoordzin wijzigen"
@@ -2420,8 +2420,8 @@ msgstr "Endpoint"
 msgid "Which keys open it?"
 msgstr "Welke sleutels openen hem?"
 
-msgid "They are kept in the keyring of this computer, never on the drive."
-msgstr "Ze worden bewaard in de sleutelbos van deze computer, nooit op de schijf."
+msgid "They are kept in the keyring of your computer, never on the drive."
+msgstr "Ze worden bewaard in de sleutelbos van uw computer, nooit op de schijf."
 
 msgid "The first of the two keys the company gives for this container"
 msgstr "De eerste van de twee sleutels die het bedrijf voor deze container geeft"
@@ -2438,8 +2438,8 @@ msgstr "Welke wachtwoordzin vergrendelt de back-up?"
 msgid "Choose one and type it twice, or have it generated. If this container holds a backup already, type the passphrase of that backup."
 msgstr "Kies er een en typ die twee keer, of laat er een maken. Staat er al een back-up in deze container, typ dan de wachtwoordzin van die back-up."
 
-msgid "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it."
-msgstr "Schrijf hem op papier en bewaar hem niet bij deze computer. Zonder die zin kan niemand de back-up openen, ook u niet: niets kan hem vervangen."
+msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
+msgstr "Schrijf hem op papier en bewaar hem niet bij uw computer. Zonder die zin kan niemand de back-up openen, ook u niet: niets kan hem vervangen."
 
 msgid "Which albums are backed up?"
 msgstr "Van welke albums wordt een back-up gemaakt?"
@@ -2483,8 +2483,8 @@ msgstr "Gebruiker"
 msgid "Which password?"
 msgstr "Welk wachtwoord?"
 
-msgid "It is kept in the keyring of this computer, never on the drive. It is only sent to the server you gave."
-msgstr "Het wordt bewaard in de sleutelbos van deze computer, nooit op de schijf. Het wordt alleen naar de opgegeven server gestuurd."
+msgid "It is kept in the keyring of your computer, never on the drive. It is only sent to the server you gave."
+msgstr "Het wordt bewaard in de sleutelbos van uw computer, nooit op de schijf. Het wordt alleen naar de opgegeven server gestuurd."
 
 msgid "Password"
 msgstr "Wachtwoord"
@@ -2618,8 +2618,8 @@ msgstr "Nog niet geanalyseerd. Klik om de kwaliteit, gelijkende foto’s, person
 msgid "The automatic rating, among the photos of the album"
 msgstr "De automatische waardering, tussen de foto’s van het album"
 
-msgid "Erased from this computer:"
-msgstr "Van deze computer gewist:"
+msgid "Erased from your computer:"
+msgstr "Van uw computer gewist:"
 
 msgid "• all your settings"
 msgstr "• al uw instellingen"
@@ -2927,8 +2927,8 @@ msgstr "Voert het uit op de geselecteerde foto’s"
 msgid "Let it run other programs"
 msgstr "Andere programma’s laten starten"
 
-msgid "Each program gets a copy of the photo, never the photo itself. rangée cannot prevent, nor undo, what a program does elsewhere on this computer."
-msgstr "Elk programma krijgt een kopie van de foto, nooit de foto zelf. rangée kan niet voorkomen of ongedaan maken wat een programma elders op deze computer doet."
+msgid "Each program gets a copy of the photo, never the photo itself. rangée cannot prevent, nor undo, what a program does elsewhere on your computer."
+msgstr "Elk programma krijgt een kopie van de foto, nooit de foto zelf. rangée kan niet voorkomen of ongedaan maken wat een programma elders op uw computer doet."
 
 msgid "Program run"
 msgstr "Gestart programma"
@@ -3227,8 +3227,8 @@ msgstr "De wachtwoordzin kopiëren, om hem bijvoorbeeld in een wachtwoordbeheerd
 msgid "Save as text…"
 msgstr "Opslaan als tekst…"
 
-msgid "Save the passphrase in a text file, to print it or to keep it on a USB stick. Anybody can read this file: do not leave it on this computer"
-msgstr "De wachtwoordzin opslaan in een tekstbestand, om hem af te drukken of op een USB-stick te bewaren. Iedereen kan dit bestand lezen: laat het niet op deze computer staan"
+msgid "Save the passphrase in a text file, to print it or to keep it on a USB stick. Anybody can read this file: do not leave it on your computer"
+msgstr "De wachtwoordzin opslaan in een tekstbestand, om hem af te drukken of op een USB-stick te bewaren. Iedereen kan dit bestand lezen: laat het niet op uw computer staan"
 
 msgid "Save the passphrase"
 msgstr "De wachtwoordzin opslaan"
@@ -3236,8 +3236,8 @@ msgstr "De wachtwoordzin opslaan"
 msgid "rangée passphrase"
 msgstr "wachtwoordzin rangée"
 
-msgid "Saved in {}. Do not leave it on this computer."
-msgstr "Opgeslagen in {}. Laat dit niet op deze computer staan."
+msgid "Saved in {}. Do not leave it on your computer."
+msgstr "Opgeslagen in {}. Laat dit niet op uw computer staan."
 
 msgid "The file of a speed test cut short could not be deleted"
 msgstr "Het bestand van een onderbroken snelheidstest kon niet worden verwijderd"
@@ -3464,11 +3464,11 @@ msgstr "Gedeeld op Pixelfed"
 msgid "The key is forgotten"
 msgstr "De sleutel is vergeten"
 
-msgid "The key is saved in the keyring of this computer"
-msgstr "De sleutel is opgeslagen in de sleutelbos van deze computer"
+msgid "The key is saved in the keyring of your computer"
+msgstr "De sleutel is opgeslagen in de sleutelbos van uw computer"
 
-msgid "The passphrase is no longer in the keyring of this computer"
-msgstr "De wachtwoordzin staat niet meer in de sleutelbos van deze computer"
+msgid "The passphrase is no longer in the keyring of your computer"
+msgstr "De wachtwoordzin staat niet meer in de sleutelbos van uw computer"
 
 msgid "No key of the storage is saved: give both in the settings, under Backup"
 msgstr "Er is geen sleutel van de opslag bewaard: geef beide op in de instellingen, onder Back-up"
@@ -3482,8 +3482,8 @@ msgstr "Maar hij bewaart geen versies: zet Versioning aan voor deze container, z
 msgid "The keys could not be saved"
 msgstr "De sleutels konden niet worden opgeslagen"
 
-msgid "The keys are saved in the keyring of this computer."
-msgstr "De sleutels zijn opgeslagen in de sleutelbos van deze computer."
+msgid "The keys are saved in the keyring of your computer."
+msgstr "De sleutels zijn opgeslagen in de sleutelbos van uw computer."
 
 msgid "It works: albums can be shared from there."
 msgstr "Het werkt: albums kunnen van daar worden gedeeld."
@@ -3551,8 +3551,8 @@ msgstr "Er is geen wachtwoordzin bewaard: geef die op in de instellingen, onder 
 msgid "No working drive is active"
 msgstr "Er is geen werkschijf actief"
 
-msgid "It is no longer in the keyring of this computer"
-msgstr "Het staat niet meer in de sleutelbos van deze computer"
+msgid "It is no longer in the keyring of your computer"
+msgstr "Het staat niet meer in de sleutelbos van uw computer"
 
 msgid "Looking for what is new…"
 msgstr "Zoeken naar wat nieuw is…"
@@ -3842,8 +3842,8 @@ msgstr "Zijn foto’s naar de actieve schijf brengen"
 msgid "Empty this drive for the next trip"
 msgstr "Deze schijf leegmaken voor de volgende reis"
 
-msgid "this folder is not on a disk of this computer"
-msgstr "deze map staat niet op een schijf van deze computer"
+msgid "this folder is not on a disk of your computer"
+msgstr "deze map staat niet op een schijf van uw computer"
 
 msgid "smartmontools is not installed. To install it: sudo apt install smartmontools"
 msgstr "smartmontools is niet geïnstalleerd. Om het te installeren: sudo apt install smartmontools"
@@ -4010,8 +4010,8 @@ msgstr "Sleep om de venstergrootte te wijzigen"
 msgid "An assistant is an AI program of your own, that you talk to. rangée can answer it, so that you can ask it for “my best photos of last summer”. It speaks MCP, starts rangée by itself, and nothing listens on the network. It can look. If you also let it propose changes, rangée shows you the list each time, and you agree or not. It never deletes a photo."
 msgstr "Een assistent is een eigen AI-programma waarmee u praat. rangée kan het antwoorden, zodat u kunt vragen naar “mijn beste foto’s van afgelopen zomer”. Het spreekt MCP, start rangée vanzelf, en niets luistert op het netwerk. Het kan kijken. Laat u het ook wijzigingen voorstellen, dan toont rangée u telkens de lijst, en gaat u akkoord of niet. Het verwijdert nooit een foto."
 
-msgid "Be careful: rangée keeps everything on this computer, but your assistant may not. If it is an online one, all it sees leaves this computer. Once you let it look, it sees the names of your albums, the dates, cameras, ratings, titles, captions and keywords. The rest is for you to choose below."
-msgstr "Let op: rangée houdt alles op deze computer, maar uw assistent misschien niet. Is het een online assistent, dan verlaat alles wat die ziet deze computer. Zodra die mag kijken, ziet die de namen van uw albums, de datums, camera’s, waarderingen, titels, bijschriften en trefwoorden. De rest kiest u hieronder."
+msgid "Be careful: rangée keeps everything on your computer, but your assistant may not. If it is an online one, all it sees leaves your computer. Once you let it look, it sees the names of your albums, the dates, cameras, ratings, titles, captions and keywords. The rest is for you to choose below."
+msgstr "Let op: rangée houdt alles op uw computer, maar uw assistent misschien niet. Is het een online assistent, dan verlaat alles wat die ziet uw computer. Zodra die mag kijken, ziet die de namen van uw albums, de datums, camera’s, waarderingen, titels, bijschriften en trefwoorden. De rest kiest u hieronder."
 
 msgid "Without it, an assistant sees nothing of your photos"
 msgstr "Zonder dit ziet een assistent niets van uw foto’s"
@@ -4757,8 +4757,8 @@ msgstr "rangée opnieuw instellen…"
 msgid "Say what would be erased, and ask twice before erasing it"
 msgstr "Zegt wat er gewist zou worden, en vraagt het twee keer voordat het wist"
 
-msgid "Erase all that rangée keeps on this computer"
-msgstr "Alles wissen wat rangée op deze computer bewaart"
+msgid "Erase all that rangée keeps on your computer"
+msgstr "Alles wissen wat rangée op uw computer bewaart"
 
 msgid "rangée closes, and opens again as on the first day. Your photos, your drives and your online backup are not touched."
 msgstr "rangée sluit, en opent daarna weer zoals op de eerste dag. Uw foto’s, uw schijven en uw online back-up blijven onaangeroerd."
@@ -4826,14 +4826,14 @@ msgstr "Sleutel van Immich"
 msgid "Whether this box starts ticked when you share on Immich"
 msgstr "Of dit vakje bij het begin is aangevinkt als u op Immich deelt"
 
-msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
-msgstr "De knop Delen boven de foto’s stuurt de geselecteerde foto’s naar uw Immich-server, met hun bijschrift, sterren, trefwoorden en de namen van de personen die erop staan; een foto die de server al heeft wordt niet opnieuw verzonden. Maak de sleutel in Immich, in de instellingen van uw account, met deze rechten en geen andere: asset.upload, album.read, album.create, albumAsset.create, stack.create. Opslaan zet de sleutel in de sleutelbos van deze computer, nooit op de schijf met de foto’s; het veld toont daarna stippen, en nooit de sleutel. Testen vraagt de server of die de opgeslagen sleutel aanneemt. Vergeten haalt de sleutel uit de sleutelbos."
+msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of your computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
+msgstr "De knop Delen boven de foto’s stuurt de geselecteerde foto’s naar uw Immich-server, met hun bijschrift, sterren, trefwoorden en de namen van de personen die erop staan; een foto die de server al heeft wordt niet opnieuw verzonden. Maak de sleutel in Immich, in de instellingen van uw account, met deze rechten en geen andere: asset.upload, album.read, album.create, albumAsset.create, stack.create. Opslaan zet de sleutel in de sleutelbos van uw computer, nooit op de schijf met de foto’s; het veld toont daarna stippen, en nooit de sleutel. Testen vraagt de server of die de opgeslagen sleutel aanneemt. Vergeten haalt de sleutel uit de sleutelbos."
 
 msgid "Your Wikimedia account"
 msgstr "Uw Wikimedia-account"
 
-msgid "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of this computer, never on the drive of the photos."
-msgstr "Selecteer een foto, dan Delen, Op Wikimedia Commons: u schrijft de pagina ervan, en iedereen kan de foto zien en hergebruiken. Verbinden opent Wikimedia in de browser: zeg daar ja, en rangée is verbonden. rangée ziet nooit uw wachtwoord. De sleutel die Wikimedia dan geeft, wordt bewaard in de sleutelbos van deze computer, nooit op de schijf met de foto’s."
+msgid "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo. Connect opens Wikimedia in the browser: say yes there, and rangée is connected. rangée never sees your password. The key Wikimedia then gives is kept in the keyring of your computer, never on the drive of the photos."
+msgstr "Selecteer een foto, dan Delen, Op Wikimedia Commons: u schrijft de pagina ervan, en iedereen kan de foto zien en hergebruiken. Verbinden opent Wikimedia in de browser: zeg daar ja, en rangée is verbonden. rangée ziet nooit uw wachtwoord. De sleutel die Wikimedia dan geeft, wordt bewaard in de sleutelbos van uw computer, nooit op de schijf met de foto’s."
 
 msgid "Where your photos go"
 msgstr "Waar uw foto’s heen gaan"
@@ -4865,8 +4865,8 @@ msgstr "WikiPortraits is een groep vrijwilligers die voor Wikipedia mensen op ev
 msgid "Address of your Pixelfed server"
 msgstr "Adres van uw Pixelfed-server"
 
-msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of this computer, never on the drive of the photos."
-msgstr "Selecteer enkele foto’s, dan Delen, Op Pixelfed: ze komen in één bericht, met een tekst. Verbinden opent uw server in de browser: geef daar toestemming, en rangée is verbonden. rangée ziet uw wachtwoord nooit. De sleutel die de server dan geeft, blijft in de sleutelbos van deze computer, nooit op de schijf van de foto’s."
+msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text. Connect opens your server in the browser: say yes there, and rangée is connected. rangée never sees your password. The key the server then gives is kept in the keyring of your computer, never on the drive of the photos."
+msgstr "Selecteer enkele foto’s, dan Delen, Op Pixelfed: ze komen in één bericht, met een tekst. Verbinden opent uw server in de browser: geef daar toestemming, en rangée is verbonden. rangée ziet uw wachtwoord nooit. De sleutel die de server dan geeft, blijft in de sleutelbos van uw computer, nooit op de schijf van de foto’s."
 
 msgid "The language of the text, the descriptions and the hashtags of your posts"
 msgstr "De taal van de tekst, de beschrijvingen en de hashtags van uw berichten"
@@ -4895,14 +4895,14 @@ msgstr "Op de gedeelde foto’s"
 msgid "Albums shared now, from the drive in use"
 msgstr "Nu gedeelde albums, van de schijf in gebruik"
 
-msgid "The two keys. They are kept in the keyring of this computer, never on the drive"
-msgstr "De twee sleutels. Ze blijven in de sleutelbos van deze computer, nooit op de schijf"
+msgid "The two keys. They are kept in the keyring of your computer, never on the drive"
+msgstr "De twee sleutels. Ze blijven in de sleutelbos van uw computer, nooit op de schijf"
 
 msgid "Leave “Versioning” off for this container: what you stop sharing is then really deleted. The name of the container shows in the links: choose one that says nothing private."
 msgstr "Laat “Versioning” uit voor deze container: wat u niet meer deelt, wordt dan echt verwijderd. De naam van de container staat in de links: kies er een die niets persoonlijks zegt."
 
-msgid "The password. It is kept in the keyring of this computer, never on the drive"
-msgstr "Het wachtwoord. Het wordt in de sleutelbos van deze computer bewaard, nooit op de schijf"
+msgid "The password. It is kept in the keyring of your computer, never on the drive"
+msgstr "Het wachtwoord. Het wordt in de sleutelbos van uw computer bewaard, nooit op de schijf"
 
 msgid "Your hosting company gives the server, the user and the password, often under “FTP access”. Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
 msgstr "Uw hostingbedrijf geeft de server, de gebruiker en het wachtwoord, vaak onder “FTP-toegang”. Voorbeeld: als de bestanden van www.example.org in de map “www” staan, typ dan de map “www/photos” en het adres “https://www.example.org/photos”."
@@ -4928,8 +4928,8 @@ msgstr "Alle albums op de actieve werkschijf bewaren"
 msgid "Online, encrypted"
 msgstr "Online, versleuteld"
 
-msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent, at OVH or at another company that offers S3. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names."
-msgstr "rangée stuurt een kopie van de albums die u kiest, en van wat u over uw foto’s zegt, naar opslag die u huurt, bij OVH of een ander bedrijf dat S3 aanbiedt. Alles wordt op deze computer versleuteld voordat het vertrekt: het bedrijf dat het bewaart, ziet noch uw foto’s noch hun namen."
+msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent, at OVH or at another company that offers S3. Everything is locked on your computer before it leaves: the company that keeps it sees neither your photos nor their names."
+msgstr "rangée stuurt een kopie van de albums die u kiest, en van wat u over uw foto’s zegt, naar opslag die u huurt, bij OVH of een ander bedrijf dat S3 aanbiedt. Alles wordt op uw computer versleuteld voordat het vertrekt: het bedrijf dat het bewaart, ziet noch uw foto’s noch hun namen."
 
 msgid "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums."
 msgstr "De back-ups gaan naar elke aangevinkte opslag. Elke opslag heeft eigen sleutels, een eigen wachtwoordzin en eigen albums."
@@ -5153,8 +5153,8 @@ msgstr "Begrijpen: ze bekijkt een foto en vindt de trefwoorden, sorteert de tref
 msgid "Writing texts: it writes captions, titles and the text of your posts, translates them, and can write a line about your memories. An AI that understands and writes is called an LLM. It runs in Ollama, a separate program that you install."
 msgstr "Teksten schrijven: ze schrijft bijschriften, titels en de tekst van uw berichten, vertaalt ze, en kan een regel over uw terugblikken schrijven. Een AI die begrijpt en schrijft heet een LLM. Ze draait in Ollama, een apart programma dat u installeert."
 
-msgid "In all four cases, the AI runs on this computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama."
-msgstr "In alle vier de gevallen draait de AI alleen op deze computer. Geen foto en geen tekst wordt naar een AI op internet gestuurd. Alleen u kunt dat veranderen, door onder Ollama het adres van een andere computer te typen."
+msgid "In all four cases, the AI runs on your computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama."
+msgstr "In alle vier de gevallen draait de AI alleen op uw computer. Geen foto en geen tekst wordt naar een AI op internet gestuurd. Alleen u kunt dat veranderen, door onder Ollama het adres van een andere computer te typen."
 
 msgid "Disable all AI"
 msgstr "Alle AI uitschakelen"
@@ -5186,8 +5186,8 @@ msgstr "Scherpte, licht, de automatische waardering en gelijkende foto’s werke
 msgid "Ollama"
 msgstr "Ollama"
 
-msgid "The address of the service on this computer that writes descriptions"
-msgstr "Het adres van de dienst op deze computer die beschrijvingen schrijft"
+msgid "The address of the service on your computer that writes descriptions"
+msgstr "Het adres van de dienst op uw computer die beschrijvingen schrijft"
 
 msgid "Ask Ollama again which models it holds"
 msgstr "Ollama opnieuw vragen welke modellen het heeft"
@@ -5309,8 +5309,8 @@ msgstr "Map kiezen…"
 msgid "Take in a drive that already holds photos"
 msgstr "Een schijf overnemen die al foto’s bevat"
 
-msgid "Import from a folder of this computer or of another drive"
-msgstr "Importeren uit een map van deze computer of van een andere schijf"
+msgid "Import from a folder of your computer or of another drive"
+msgstr "Importeren uit een map van uw computer of van een andere schijf"
 
 msgid "What to import"
 msgstr "Wat importeren"
@@ -5591,8 +5591,8 @@ msgstr "De server wordt gevraagd…"
 msgid "Not connected: the server was told no."
 msgstr "Niet verbonden: op de server is geweigerd."
 
-msgid "The password is saved in the keyring of this computer."
-msgstr "Het wachtwoord is bewaard in de sleutelbos van deze computer."
+msgid "The password is saved in the keyring of your computer."
+msgstr "Het wachtwoord is bewaard in de sleutelbos van uw computer."
 
 msgid "Select the working drive first."
 msgstr "Kies eerst de werkschijf."
@@ -5795,8 +5795,8 @@ msgstr "Nog maar {} over voor uw foto’s."
 msgid "Shared by a link since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
 msgstr "Via een link gedeeld sinds {}. Wie de link heeft, ziet het nog. Heeft niemand het meer nodig, deel het dan niet meer."
 
-msgid "The messages could not be kept on this computer"
-msgstr "De berichten konden niet op deze computer worden bewaard"
+msgid "The messages could not be kept on your computer"
+msgstr "De berichten konden niet op uw computer worden bewaard"
 
 msgid "Select this working drive first to open what the message is about:"
 msgstr "Kies eerst deze werkschijf om te openen waar het bericht over gaat:"

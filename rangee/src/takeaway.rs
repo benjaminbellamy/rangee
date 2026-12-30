@@ -69,7 +69,7 @@ impl Takeaway {
         let save = gtk::Button::new();
         dress_in_full(&save, "document-save-symbolic", &tr("Save as text…"));
         save.set_tooltip_text(Some(&tr(
-            "Save the passphrase in a text file, to print it or to keep it on a USB stick. Anybody can read this file: do not leave it on this computer",
+            "Save the passphrase in a text file, to print it or to keep it on a USB stick. Anybody can read this file: do not leave it on your computer",
         )));
         let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         buttons.append(&copy);
@@ -162,7 +162,7 @@ impl Takeaway {
         say(
             &self.said,
             &match saved {
-                Ok(_) => tr("Saved in {}. Do not leave it on this computer.").replace("{}", &name),
+                Ok(_) => tr("Saved in {}. Do not leave it on your computer.").replace("{}", &name),
                 Err((_, error)) => format!("{name}: {error}"),
             },
         );

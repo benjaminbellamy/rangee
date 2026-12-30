@@ -2174,6 +2174,9 @@ msgstr ""
 msgid "Borrowed position refused"
 msgstr ""
 
+msgid "Shared albums"
+msgstr ""
+
 msgid "Search"
 msgstr ""
 
@@ -2754,6 +2757,21 @@ msgid "Stop sharing…"
 msgstr ""
 
 msgid "Delete the page and the copies online: the link then shows nothing"
+msgstr ""
+
+msgid "This connection is no longer in the settings."
+msgstr ""
+
+msgid "The albums you share from here by a link, whatever drive holds their photos."
+msgstr ""
+
+msgid "Open the settings of this connection"
+msgstr ""
+
+msgid "Reading…"
+msgstr ""
+
+msgid "No album is shared from here."
 msgstr ""
 
 msgid "FTP with encryption"
@@ -5978,9 +5996,6 @@ msgstr ""
 msgid "It could not be read"
 msgstr ""
 
-msgid "Reading…"
-msgstr ""
-
 msgid "Its photos are not known yet"
 msgstr ""
 
@@ -6042,6 +6057,12 @@ msgid "Open the settings of the backup, where what is lacking is typed"
 msgstr ""
 
 msgid "Send online what the backup does not hold yet, encrypted"
+msgstr ""
+
+msgid "No album shared yet"
+msgstr ""
+
+msgid "See the albums shared from here, change them or stop sharing them"
 msgstr ""
 
 msgid "Sharing place"

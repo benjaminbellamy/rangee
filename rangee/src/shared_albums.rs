@@ -229,12 +229,12 @@ pub fn fill_list(
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use rangee_core::s3::{Access, Bucket};
 
     use super::*;
 
-    fn album() -> SharedAlbum {
+    pub fn album() -> SharedAlbum {
         let bucket = Bucket::new(&Access {
             address: "https://s3.example".to_string(),
             bucket: "shared".to_string(),

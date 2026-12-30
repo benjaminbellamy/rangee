@@ -2608,6 +2608,27 @@ pub fn spawn_read_shared_albums(sender: Sender<Message>, root: Option<PathBuf>) 
     });
 }
 
+/// Fetches the pictures that stand for a connection, from the pages of its
+/// albums.
+pub fn spawn_shared_covers(
+    sender: Sender<Message>,
+    place: u32,
+    photos: Vec<(SharedAlbum, link::OnPage)>,
+) {
+    thread::spawn(move || {
+        let covers = photos.iter().map(|(album, photo)| {
+            Ok(rangee_core::metadata::Thumbnail {
+                jpeg: link_change::small_picture(album, photo)?,
+                orientation: 1,
+                photo_size: None,
+            })
+        });
+        let covers: rangee_core::Result<Vec<_>> = covers.collect();
+        let covers = covers.map_err(|error| error.to_string());
+        post(&sender, Message::SharedCovers(place, covers));
+    });
+}
+
 /// Changes an album shared by a link where it is, as a task.
 pub fn spawn_change_shared_album(sender: Sender<Message>, task: u64, edited: Edited) {
     thread::spawn(move || {

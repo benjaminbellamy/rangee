@@ -1081,6 +1081,10 @@ pub enum Message {
     AlbumsByDefault(bool),
     /// The settings of a storage are to be shown.
     ShowStorage(u32),
+    /// Opens the settings of a connection for shared albums.
+    ShowSharedPlace(u32),
+    /// Pictures of the albums shared from this connection.
+    SharedCovers(u32, Result<Vec<Thumbnail>, String>),
     /// The albums of the active drive at `root`, for their page.
     AlbumsSummed {
         root: PathBuf,

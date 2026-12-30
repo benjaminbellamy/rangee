@@ -56,6 +56,9 @@ pub enum Place {
         copy: String,
         album: String,
     },
+    /// The albums shared by a link from a connection, by its number in the
+    /// settings.
+    Shared(u32),
     /// The keywords of the drive, in a cloud.
     Keywords,
     /// The photos that have a keyword.
@@ -277,6 +280,7 @@ impl Place {
             Place::Timeline => vec![drive.to_string(), tr("Timeline")],
             Place::Albums => vec![drive.to_string(), tr("Albums")],
             Place::Away { album, .. } => vec![tr("Albums"), album.clone()],
+            Place::Shared(_) => vec![tr("Shared albums")],
             Place::Keywords => vec![drive.to_string(), tr("Keywords")],
             Place::Keyword(word) => vec![
                 drive.to_string(),
@@ -338,6 +342,7 @@ impl Place {
             Place::Timeline => "timeline".to_string(),
             Place::Albums => "albums".to_string(),
             Place::Away { copy, album } => format!("away\t{copy}\t{album}"),
+            Place::Shared(id) => format!("shared {id}"),
             Place::Keywords => "keywords".to_string(),
             // A keyword may hold spaces: a tab sets it apart.
             Place::Keyword(word) => format!("keyword\t{word}"),
@@ -423,6 +428,7 @@ impl Place {
             "albums" => Place::Albums,
             "no-album" => Place::NoAlbum,
             "memories" => Place::Memories,
+            "shared" => Place::Shared(number()? as u32),
             "keywords" => Place::Keywords,
             "people" => Place::People,
             "facegroup" => Place::Faces(FaceSet::Group(number()? as usize)),
@@ -623,6 +629,7 @@ mod tests {
                 copy: "0a1b".to_string(),
                 album: "A week in Rome".to_string(),
             },
+            Place::Shared(3),
             Place::Memories,
             Place::Keywords,
             Place::Import,

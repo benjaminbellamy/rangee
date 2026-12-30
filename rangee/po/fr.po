@@ -2180,6 +2180,9 @@ msgstr "Position empruntable"
 msgid "Borrowed position refused"
 msgstr "Position empruntée refusée"
 
+msgid "Shared albums"
+msgstr "Albums partagés"
+
 msgid "Search"
 msgstr "Recherche"
 
@@ -2761,6 +2764,21 @@ msgstr "Cesser de partager…"
 
 msgid "Delete the page and the copies online: the link then shows nothing"
 msgstr "Supprimer la page et les copies en ligne : le lien ne montre alors plus rien"
+
+msgid "This connection is no longer in the settings."
+msgstr "Cette connexion n’est plus dans les paramètres."
+
+msgid "The albums you share from here by a link, whatever drive holds their photos."
+msgstr "Les albums que vous partagez d’ici par un lien, quel que soit le disque qui contient leurs photos."
+
+msgid "Open the settings of this connection"
+msgstr "Ouvrir les paramètres de cette connexion"
+
+msgid "Reading…"
+msgstr "Lecture…"
+
+msgid "No album is shared from here."
+msgstr "Aucun album n’est partagé d’ici."
 
 msgid "FTP with encryption"
 msgstr "FTP avec chiffrement"
@@ -5984,9 +6002,6 @@ msgstr "Aucune image à montrer"
 msgid "It could not be read"
 msgstr "Lecture impossible"
 
-msgid "Reading…"
-msgstr "Lecture…"
-
 msgid "Its photos are not known yet"
 msgstr "Ses photos ne sont pas encore connues"
 
@@ -6049,6 +6064,12 @@ msgstr "Ouvrir les paramètres de la sauvegarde, où se tape ce qui manque"
 
 msgid "Send online what the backup does not hold yet, encrypted"
 msgstr "Envoyer en ligne, chiffré, ce que la sauvegarde n’a pas encore"
+
+msgid "No album shared yet"
+msgstr "Aucun album partagé"
+
+msgid "See the albums shared from here, change them or stop sharing them"
+msgstr "Voir les albums partagés d’ici, les modifier ou cesser de les partager"
 
 msgid "Sharing place"
 msgstr "Lieu de partage"

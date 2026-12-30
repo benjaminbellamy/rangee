@@ -109,6 +109,7 @@ use crate::settings::{
     in_english, language_code,
 };
 use crate::shared_albums;
+use crate::shared_page::{self, SharedPage};
 use crate::shared_places;
 use crate::slideshow::{self, Slideshow};
 use crate::tasks::{self, SaidToCopy};
@@ -3557,6 +3558,13 @@ pub struct Ui {
     away: RefCell<Vec<Arc<AlbumAway>>>,
     away_asked: RefCell<Option<AwayAsked>>,
     away_page: AwayPage,
+    shared_page: SharedPage,
+    /// What the pictures of each connection for shared albums were last
+    /// fetched for, and whether they came or not.
+    shared_covers: RefCell<HashMap<u32, (Vec<String>, bool)>>,
+    /// Whether the shared albums were asked for, and read.
+    shares_asked: Cell<bool>,
+    shares_read: Cell<bool>,
     /// How far the albums of the active drive follow the 3-2-1 rule, and
     /// whether that is to be looked at again.
     safeties: Safeties,
@@ -9292,6 +9300,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     stack.add_named(&albums_page.root, Some("albums"));
     let away_page = AwayPage::new(&sender);
     stack.add_named(&away_page.root, Some("away"));
+    let shared_page = SharedPage::new(&sender);
+    stack.add_named(&shared_page.root, Some("shared"));
     let memories_page = MemoriesPage::new(&sender);
     stack.add_named(&memories_page.root, Some("memories"));
     let keyword_cloud = KeywordCloud::new(&sender);
@@ -11362,6 +11372,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         away: RefCell::default(),
         away_asked: RefCell::default(),
         away_page,
+        shared_page,
+        shared_covers: RefCell::default(),
+        shares_asked: Cell::new(false),
+        shares_read: Cell::new(false),
         safeties,
         safety_wanted: Cell::new(false),
         open_next: RefCell::default(),
@@ -13390,14 +13404,21 @@ impl Ui {
                     Vec::new()
                 });
                 self.shared_from.replace(root);
-                let same =
-                    *self.shared_albums.borrow() == albums && *self.shared_away.borrow() == others;
+                let same = self.shares_read.replace(true)
+                    && *self.shared_albums.borrow() == albums
+                    && *self.shared_away.borrow() == others;
                 if !same {
                     self.shared_albums.replace(albums);
                     self.shared_away.replace(others);
                     self.fill_shared_albums();
                     self.fill_info();
                     self.fill_away_page();
+                    let shown = self.state.borrow().history.current().clone();
+                    match shown {
+                        Place::Home => self.fill_home(),
+                        Place::Shared(id) => self.fill_shared_page(id),
+                        _ => {}
+                    }
                 }
                 self.remind();
             }
@@ -14029,6 +14050,25 @@ impl Ui {
             Message::ShowStorage(id) => {
                 self.handle(Message::ShowBackupSettings);
                 self.backup.edit(id, &self.settings);
+            }
+            Message::ShowSharedPlace(id) => {
+                self.handle(Message::ShowBackupSettings);
+                self.backup.edit_shared(id, &self.settings);
+            }
+            Message::SharedCovers(id, covers) => {
+                if let Some((_, come)) = self.shared_covers.borrow_mut().get_mut(&id) {
+                    *come = true;
+                }
+                match (covers, self.settings.shared_place(id)) {
+                    (Ok(covers), Some(place)) => {
+                        self.keep_covers(&shared_places::called(&place), &covers);
+                    }
+                    (Err(error), _) => self.log_line(&error),
+                    (Ok(_), None) => {}
+                }
+                if *self.state.borrow().history.current() == Place::Home {
+                    self.fill_home();
+                }
             }
             Message::ShowSettings(tab) => {
                 self.handle(Message::Go(Place::Settings));
@@ -20844,7 +20884,7 @@ impl Ui {
         self.look_for_albums_away(false);
         let needs_drive = !matches!(
             place,
-            Place::Home | Place::Settings | Place::Import | Place::Away { .. }
+            Place::Home | Place::Settings | Place::Import | Place::Away { .. } | Place::Shared(_)
         );
         let page = if needs_drive && self.library_root().is_none() {
             self.fill_home();
@@ -20917,6 +20957,10 @@ impl Ui {
                 Place::Away { .. } => {
                     self.fill_away_page();
                     "away"
+                }
+                Place::Shared(id) => {
+                    self.fill_shared_page(*id);
+                    "shared"
                 }
                 // Filled with the left panel, that shows the same keywords.
                 Place::Keywords => "keywords",
@@ -21937,6 +21981,16 @@ impl Ui {
             fall(card.upcast_ref(), Path::new(&immich));
             wall.insert(&card, -1);
         }
+        if !self.shares_asked.replace(true) {
+            tasks::spawn_read_shared_albums(self.sender.clone(), open.clone());
+        }
+        let shared_places = self.settings.shared_places();
+        for place in shared_places.iter().filter(|place| place.is_named()) {
+            let card = self.shared_card(place);
+            let name = format!("shared-albums-{}", place.id);
+            fall(card.upcast_ref(), Path::new(&name));
+            wall.insert(&card, -1);
+        }
         // No place is left empty at the end of the row: the cards share it.
         let count = wall.observe_children().n_items();
         if let [tiles] = &pictures[..]
@@ -22387,6 +22441,138 @@ impl Ui {
             CardOffer {
                 menu,
                 buttons,
+                elsewhere: None,
+                planned: Vec::new(),
+            },
+        );
+        card
+    }
+
+    /// The albums of all drives shared from this connection, the latest
+    /// first.
+    fn shared_from_place(&self, place: &SharedPlace) -> Vec<SharedAlbum> {
+        let places = [place.clone()];
+        let here = self.shared_albums.borrow();
+        let others = self.shared_away.borrow();
+        let all = here.iter().chain(others.iter().map(|(_, album)| album));
+        let mut albums: Vec<SharedAlbum> = all
+            .filter(|album| !album.stopped && tasks::place_of(album, &places).is_some())
+            .cloned()
+            .collect();
+        albums.sort_by(|a, b| b.made.cmp(&a.made));
+        albums
+    }
+
+    fn fill_shared_page(&self, id: u32) {
+        let place = self.settings.shared_place(id);
+        let albums = place.as_ref().map(|place| self.shared_from_place(place));
+        let albums = albums.unwrap_or_default();
+        let lines = self.shares_read.get().then(|| {
+            let lines = albums.iter().map(|album| {
+                let around = self.around_shared(album, album.title.clone());
+                shared_albums::lines(album, &around, &self.sender)
+            });
+            lines.collect()
+        });
+        self.shared_page.show(place.as_ref(), &albums, lines);
+    }
+
+    /// The card of a connection for shared albums. Pressing it opens their
+    /// list.
+    fn shared_card(&self, place: &SharedPlace) -> gtk::Overlay {
+        let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        words.set_margin_top(CARD_PADDING);
+        words.set_margin_start(CARD_PADDING);
+        words.set_margin_end(CARD_PADDING);
+        words.append(&card_line(&tr("Shared albums"), Some("heading")));
+        let lacking = shared_places::lacks(place, false);
+        let state = card_line(&lacking.unwrap_or_else(|| tr("Ready")), None);
+        state.set_margin_bottom(6);
+        words.append(&state);
+        let albums = self.shared_from_place(place);
+        let named = shared_places::called(place);
+        let read = self.shares_read.get();
+        let photos = shared_page::to_picture(&albums);
+        let wanted = photos
+            .iter()
+            .map(|(album, photo)| format!("{}{}", album.link, photo.small));
+        let wanted: Vec<String> = wanted.collect();
+        let asked = self.shared_covers.borrow().get(&place.id).cloned();
+        let come = match asked {
+            Some((of, come)) if of == wanted => come,
+            _ if !read || photos.is_empty() => true,
+            _ => {
+                let asked = (wanted, false);
+                self.shared_covers.borrow_mut().insert(place.id, asked);
+                tasks::spawn_shared_covers(self.sender.clone(), place.id, photos);
+                false
+            }
+        };
+        let covers = match read && albums.is_empty() {
+            true => Vec::new(),
+            false => self.kept_covers(&named),
+        };
+        let icon = "rangee-network-drive-symbolic";
+        let nothing = match (read, albums.is_empty()) {
+            (true, true) => Ok(tr("No album shared yet")),
+            (true, false) if come => Err(tr("No picture to show")),
+            _ => Err(tr("Reading…")),
+        };
+        words.append(&self.cover_tiles(&covers, &named, Inside { icon, nothing }));
+        let name = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        name.set_margin_top(6);
+        name.set_margin_bottom(8);
+        let picture = gtk::Image::from_icon_name(icon);
+        picture.set_pixel_size(DRIVE_ICON_SIZE);
+        name.append(&picture);
+        let identity = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        identity.set_valign(gtk::Align::Center);
+        let (heading, address) = match place.way {
+            None => (&place.bucket, &place.address),
+            Some(_) => (&place.site, &place.server),
+        };
+        identity.append(&card_line(heading, Some("heading")));
+        let address = card_line(address, Some("caption"));
+        address.add_css_class("dim-label");
+        identity.append(&address);
+        identity.append(&card_line(&shared_places::way_name(place.way), None));
+        name.append(&identity);
+        words.append(&name);
+        if read && !albums.is_empty() {
+            for count in shared_page::counts(&albums) {
+                words.append(&card_line(&count, None));
+            }
+        }
+        let press = gtk::Button::new();
+        press.set_child(Some(&words));
+        press.add_css_class("card-press");
+        press.set_tooltip_text(Some(&tr(
+            "See the albums shared from here, change them or stop sharing them",
+        )));
+        let (sender, id) = (self.sender.clone(), place.id);
+        press.connect_clicked(move |_| post(&sender, Message::Go(Place::Shared(id))));
+        let whole = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        whole.add_css_class("card");
+        whole.add_css_class("publishing");
+        whole.append(&press);
+        let card = gtk::Overlay::new();
+        card.set_child(Some(&whole));
+        let see: ItemAction = (tr("See the albums"), |id| {
+            Message::Go(Place::Shared(storage_in(&id)))
+        });
+        let settings: ItemAction = (tr("Settings"), |id| {
+            Message::ShowSharedPlace(storage_in(&id))
+        });
+        self.offer(
+            &card,
+            &whole,
+            Path::new(&place.id.to_string()),
+            CardOffer {
+                menu: vec![see, settings],
+                buttons: vec![(
+                    "view-list-symbolic",
+                    tr("See the albums shared from here, change them or stop sharing them"),
+                )],
                 elsewhere: None,
                 planned: Vec::new(),
             },

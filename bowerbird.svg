@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="440" height="336" viewBox="0 17 110 84">
+  <title>Satinée, the rangée mascot</title>
+  <style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"] { fill: #e8eaed; stroke: #e8eaed; opacity: 1; }
+}
+  </style>
+  <defs>
+    <g id="photo">
+      <rect width="14" height="12" rx="1.8" fill="#fff" stroke="#111" stroke-width="2.2"/>
+      <path d="m2.4 9.6 3.2-4.8 2.4 2 1.6-1.7 2.2 4.5z" fill="#006699" stroke="#006699" stroke-width=".6" stroke-linejoin="round"/>
+      <circle cx="10.4" cy="3.5" r="1.2" fill="#006699"/>
+    </g>
+  </defs>
+
+  <!-- a light edge, seen on dark pages only -->
+  <g fill="#1f2328" stroke="#1f2328" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0">
+    <path d="M43 80V96h6M54 80V96h6" fill="none" stroke-width="6"/>
+    <path d="M26 58 9 60q-6 3-2 9l24 6z" stroke-width="6"/>
+    <ellipse cx="44" cy="67" rx="25" ry="20.5" transform="rotate(-10 44 67)"/>
+    <circle cx="56" cy="56" r="13"/>
+    <circle cx="62" cy="40" r="19"/>
+    <rect width="14" height="12" rx="1.8" transform="translate(84 41) rotate(14) scale(1.4)" stroke-width="4.4"/>
+    <path d="M79 37 91 43.5 80 47.5z" stroke-width="5.5"/>
+  </g>
+
+  <!-- legs -->
+  <path d="M43 80V96h6M54 80V96h6" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- tail, body, neck, head -->
+  <path d="M26 58 9 60q-6 3-2 9l24 6z" fill="#111" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="44" cy="67" rx="25" ry="20.5" transform="rotate(-10 44 67)" fill="#111"/>
+  <circle cx="56" cy="56" r="13" fill="#111"/>
+  <circle cx="62" cy="40" r="19" fill="#111"/>
+
+  <!-- wing -->
+  <path d="M31 63q13-11 28-2q-8 17-30 15q-4-7 2-13z" fill="#b7c4c8"/>
+
+  <!-- photo held in the beak -->
+  <use xlink:href="#photo" href="#photo" transform="translate(84 41) rotate(14) scale(1.4)"/>
+
+  <!-- beak -->
+  <path d="M79 37 91 43.5 80 47.5z" fill="#b7c4c8" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- cheek -->
+  <ellipse cx="66.5" cy="51.5" rx="3.6" ry="2.2" fill="#c83771" opacity=".85"/>
+
+  <!-- eye: big and glossy, with a soft hint of a lens (barrel ring, coated glass, wide aperture) -->
+  <circle cx="68" cy="37" r="8.8" fill="#b7c4c8"/>
+  <circle cx="68" cy="37" r="7.6" fill="#fff"/>
+  <circle cx="68.4" cy="37.2" r="6.4" fill="#c83771"/>
+  <circle cx="68.6" cy="37.3" r="4.9" fill="#111"/>
+  <circle cx="70.6" cy="35" r="2" fill="#fff"/>
+  <circle cx="66.6" cy="39.6" r=".95" fill="#fff"/>
+</svg>

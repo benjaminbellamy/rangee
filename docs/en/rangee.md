@@ -15,6 +15,7 @@ and arranges them with care.
 - [Choosing the working drive](#choosing-the-working-drive)
 - [Copies of the working drive](#copies-of-the-working-drive)
 - [Bringing home the photos of a trip](#bringing-home-the-photos-of-a-trip)
+- [Accounts](#accounts)
 - [Backing up online](#backing-up-online)
 - [Importing](#importing)
 - [Tasks, and quitting while they run](#tasks-and-quitting-while-they-run)
@@ -51,9 +52,10 @@ program that imports, sorts, shares and backs up, and that runs on your own
 computer, with no account and no subscription.
 
 The encrypted backup goes to S3-compatible storage that you rent or run
-yourself. An album can be shared by a link, through an S3 storage too or the
-web hosting of your own site. With the working drive, a second drive or a
-NAS, and that storage elsewhere, your photos follow the [3-2-1
+yourself, or to a server by SFTP, FTPS or FTP, such as the one of your
+website. An album can be shared by a link through the same places. With the
+working drive, a second drive or a NAS, and that backup elsewhere, your
+photos follow the [3-2-1
 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): three copies,
 on two kinds of storage, one of them away from home.
 
@@ -221,7 +223,7 @@ one to see more.
   all** and **Restore all** are under **More**. A press on the card shows
   all the photos in the trash.
 - A press on the active working drive opens the album you last looked at.
-- A card **Shared albums** stands for each place you share albums from by a
+- A card **Shared albums** stands for each account you share albums from by a
   link. It shows four of their photos, and tells how many albums and photos
   are there. A press on it lists them.
 - A place that holds nothing says so. A question mark means that rangée does
@@ -240,14 +242,15 @@ first. Nothing moves between the two by itself: you ask for each sync.
 - **Make a synced copy…**, on the home page, asks for an empty folder.
   **Copy everything** copies all the albums at once, and at each sync those
   you make later. **Choose the albums** copies nothing yet: you say first
-  which ones. **Add a copy**, in the settings, under Backup, does the same.
+  which ones. **Add a backup**, in the settings, under Backup, does the same:
+  choose **A disk or a network folder**.
 - The card of a copy says **Synced copy**. It tells what a sync would do:
   files to bring, files to move to the trash, things said of photos to
   carry; or that it is the same as the active working drive.
 - **Sync**, on that card, starts a sync. It runs as a task, shows its
-  progress and can be stopped; what is left is done the next time. **Sync
-  now**, in the settings, syncs every ticked copy that is connected, one
-  after the other.
+  progress and can be stopped; what is left is done the next time. **Back up
+  everything now**, in the settings, under Backup, syncs every ticked copy
+  that is connected, one after the other, then sends the online backups.
 - **Check**, under **More** on that card, reads every photo of the copy
   again and compares it with its checksum. Damaged and missing files are
   listed in the Log. It can take hours, and can be stopped; the next check
@@ -284,11 +287,11 @@ copied whole or not at all**, never only some of its photos.
 
 No drive is above the others: each keeps all the albums, or only some. If
 you want one that has everything, work on it and turn on **Keep all the
-albums on the active working drive**, in the settings, under Backup. It is
+albums on the active working drive**, in the settings, under General. It is
 on at first. Turned off, the drive keeps the albums it holds, and gets only
 those you choose.
 
-Each album has a status for each copy, as it has for each online storage:
+Each album has a status for each copy, as it has for each online backup:
 
 - **Default**: it does as the copy says. **Copy all the albums by default**,
   on the page of the copy, is yes or no, and holds for the albums you make
@@ -317,12 +320,14 @@ different: there, an album you no longer back up stays online.
   keeps all the albums, and stays on the copy.
 - An album that is to leave both drives stays on one of them.
 
-The settings, under Backup, list your copies. A ticked one is synced by
-**Sync now** and shown with the albums. **Edit** opens the page of a copy,
-with its folder, its room and what the next sync does; a sync does not start
-when there is not enough room. **Remove** takes a copy off the list, and
-what it holds stays on its disk. While a copy is away, the albums show what
-was last seen on it, with the date, and nothing can be chosen for it.
+The settings, under Backup, have a block for each copy, beside those of the
+online backups. A ticked one is synced by **Back up everything now** and
+shown with the albums. **Settings**, in the block, opens the page of the
+copy, with its folder, its room and what the next sync does; a sync does not
+start when there is not enough room. **Remove**, under **More**, takes a
+copy off the list, and what it holds stays on its disk. While a copy is
+away, the albums show what was last seen on it, with the date, and nothing
+can be chosen for it.
 
 Not carried yet: what is in the trash, the files other software writes
 beside the photos, and edited copies.
@@ -381,66 +386,125 @@ active: the photos are checked there first.
 The card of the laptop's drive tells how many of its photos are not on the
 active drive.
 
+## Accounts
+
+An account is a place online that rangée can reach. You add your accounts in
+the settings, under **Accounts**. The list is empty at first: rangée needs
+none to import, sort and annotate your photos.
+
+What goes to an account is chosen elsewhere: under **Backup** for the online
+backup, under **Sharing** for the photos you share.
+
+- **S3**: storage you rent, at OVH or elsewhere. For the backup, and for
+  albums shared by a link.
+- **SFTP**: files on a server, encrypted on the way, through SSH. For both
+  too.
+- **FTPS**: files on a server, by FTP with encryption. For both too.
+- **FTP**: files on a server, without encryption. For both too.
+- **Immich**: your own photo server. For sharing.
+- **Pixelfed**: a social network for photos. For sharing.
+- **Wikimedia Commons**: free photos, for Wikipedia. For sharing, not
+  finished yet.
+
+You can have several accounts of each kind, and one account can serve for
+both the backup and the shared albums.
+
+### Adding an account
+
+Press **Add an account**, choose the kind, then fill in what it needs. rangée
+tries the account before it adds it, and says why when it does not work. You
+can correct what you typed, or press **Keep it anyway** to correct it later.
+Every kind can be given a name of your choice.
+
+- **S3**: the endpoint, which is the address the company gives for the
+  storage; the name of the container, which others call a bucket; and the two
+  keys. For OVH, the window says what to do there, step by step.
+- **SFTP**: the server, the user, and a password or an SSH key. For a key,
+  choose the file of the private one, whose name does not end with `.pub`.
+  rangée remembers where the file is and never copies it. The server first
+  shows its own key, and no password is sent before you accept it.
+- **FTPS** and **FTP**: the server, the user and the password. The company
+  that hosts your website gives these three, often under “FTP access”.
+  **With FTP, others on the way can read your password and your files.**
+  Prefer SFTP or FTPS when the server offers one of them.
+- **Immich**: see [Setting it up](#setting-it-up).
+- **Pixelfed**: see [Connecting your account](#connecting-your-account).
+
+Passwords and keys are kept in the keyring of the computer, never on the
+drive.
+
+### Changing or removing an account
+
+The list says of each account what uses it, with a link to go there.
+**Edit** changes its address, its keys or its password. **Remove** first
+tells you what uses the account, and asks. What it holds online stays there.
+
 ## Backing up online
 
 rangée can send a copy of the albums you choose, and of what you say of
-their photos, to storage you rent. Everything is encrypted on your computer
-before it leaves. The company that keeps it sees neither your photos nor
-their names; it sees how many files there are, their size and when they
-arrive.
+their photos, to an S3 storage you rent, or to a server by SFTP, FTPS or
+FTP. Everything is encrypted on your computer before it leaves. The company
+that keeps it sees neither your photos nor their names; it sees how many
+files there are, their size and when they arrive.
 
-Backing up and restoring were both tried at OVH, with a single album of 20
-photos, but not yet with a large library. Until then, do not make it your
-only copy.
+Backing up and restoring were both tried at OVH, on an S3 storage, with a
+single album of 20 photos, but not yet with a large library. The backup by
+SFTP, FTPS and FTP was not tried yet with a real hosting company. Until
+then, do not make it your only copy.
 
 ### Setting up the backup
 
-Open the settings, under Backup, and press **Add an online storage**. A
-guide asks one question at a time:
+Open the settings, under Backup, and press **Add a backup**. A window asks:
 
-1. The company: OVH, or another one that offers S3. For OVH, the guide says
-   what to do there, beside the fields.
-2. The name of the container, which others call a bucket, and its endpoint,
-   which is the address the company gives for the storage. One container
-   holds the backup of one library, and nothing else. rangée refuses one
-   that it uses for shared albums: others can see what is in it.
-3. The two keys the company gives.
-4. The passphrase, of 12 characters or more, typed twice. Or press
-   **Generate**: rangée draws six English words at random and shows them.
-5. The albums: all of them, those to come included, or only those you tick.
-6. The test. rangée tries the storage, begins the backup there and adds the
-   storage to your list. It sends no photo yet: press **Back up now** for
-   that.
+1. Where the backup goes. It lists **A disk or a network folder**, which
+   makes a [copy of the working drive](#copies-of-the-working-drive), then
+   your accounts that have no backup yet, then **A new account**, which opens
+   the window that [adds one](#adding-an-account).
+2. For a server, the folder the backup goes in. Best is a folder that no
+   website shows. rangée makes it if it is not there.
+3. The passphrase, of 12 characters or more, typed twice. Or press
+   **Generate**: rangée draws six English words at random and shows them. If
+   the account already holds a backup of these photos, type the passphrase of
+   that one.
 
-When the test fails, rangée says why. Go back and correct what you typed,
-try again, or press **Add it anyway** to correct it later. If you leave the
-guide before that, nothing you typed is kept.
+Press **Add this backup**. The page of the backup opens: choose there [which
+albums](#choosing-the-albums) go to it. No photo is sent yet: press **Back up
+now** for that.
+
+One container, or one folder of a server, holds the backup of one library.
 
 Write the passphrase on paper and keep it away from the computer. Nobody can
 open the backup without it, not even you, and nothing can replace it.
 
 **Copy** and **Save as text…** take the passphrase elsewhere: to a password
-manager, to a printer, to a USB stick. They are beside it in the guide and
-on the page of the storage, as long as the keyring keeps it. Anybody can
+manager, to a printer, to a USB stick. They are beside it in the window and
+on the page of the backup, as long as the keyring keeps it. Anybody can
 read the text file: do not leave it on the computer.
 
-The keys and the passphrase are kept in the keyring of the computer, never
-on the drive. **Forget** takes them out. The backup stays online, but rangée
-cannot use it until you type them again.
+The passphrase is kept in the keyring of the computer, never on the drive.
+**Forget** takes it out. The backup stays online, but rangée cannot use it
+until you type the passphrase again.
 
-### Several storages
+A server does not check what it receives. So rangée reads each file back
+after sending it by SFTP, FTPS or FTP: this is slower than an S3 storage.
 
-The settings list your storages. The backups go to every one that is ticked,
-one after the other. A storage that costs little can hold everything, and a
-faster one only a few albums: each has its own keys, its own passphrase and
-its own albums. **Add an online storage** adds one.
+### Several backups
 
-**Edit** opens the page of a storage. It says first whether the backups go
-there; you can change there all that the guide asked.
+The settings, under Backup, first tell how your albums follow the 3-2-1
+rule. Below, each backup has its block: your copies on disks and network
+folders, then your online backups. A block tells the kind of backup, which
+albums it holds and how it stands.
 
-**Remove** takes a storage off the list, with its keys and its passphrase.
-What it holds stays online. In the 3-2-1 rule, the photos sent to each
-storage of the list count.
+**Back up everything now** runs every one that is ticked: the copies first,
+then the online backups, one after the other. A storage that costs little can
+hold everything, and a faster one only a few albums: each has its own
+passphrase and its own albums.
+
+**Settings**, in a block, opens the page of the backup, where all of it can
+be changed. **Remove**, under **More**, takes a backup off the list, with its
+passphrase. What it holds stays online, and its account stays under
+Accounts. In the 3-2-1 rule, the photos sent to each online backup of the
+list count.
 
 ### Choosing the albums
 
@@ -452,8 +516,8 @@ Each album has a status for each storage that is ticked. One that is not
 ticked is not shown with the albums.
 
 - **Default**: it does as the storage says. **Back up all the albums by
-  default**, on the page of the storage, is yes or no, and holds for the
-  albums you make later too. The guide sets it.
+  default**, on the page of the backup, is yes or no, and holds for the
+  albums you make later too. It is no at first.
 - **Back up**: it goes there, whatever the default is.
 - **Do not back up**: it does not go there, whatever the default is.
 
@@ -474,7 +538,8 @@ middle of an album, the next one sends what is left of it.
 
 ### The kind of storage
 
-The page of a storage offers three kinds, for the photos sent from then on.
+The page of a backup on S3 offers three kinds, for the photos sent from then
+on.
 **Standard** has no conditions. **Infrequent Access** and **Active Archive**
 are meant for what is seldom read: OVH charges for getting photos back, and
 for at least 30 or 90 days. Not every region has them. Compare the prices
@@ -508,7 +573,8 @@ up but still online. The pointer over it says which.
 
 ### Restoring the photos
 
-Press **Restore…** beside the storage, on the home page or in the settings.
+Press **Restore…** in the block of the backup, in the settings, or on its
+card, on the home page.
 A window asks three things:
 
 - **Which backup**: the last one, or an earlier one by its date.
@@ -543,8 +609,9 @@ that does not go to a storage, the page says what it would cost there.
 
 The estimate counts everything that is to be there once the backup is
 complete. For OVH, rangée uses its public prices of December 2026, without
-tax. For another company, type the price of 1 GiB for a month in the details
-of the storage; what you type there also replaces the price of OVH.
+tax. For another company, type the price of 1 GiB for a month on the page of
+the backup; what you type there also replaces the price of OVH. Nothing is
+estimated for a server by SFTP, FTPS or FTP.
 
 Getting photos back, the older versions a container keeps, and the days OVH
 charges at least are not counted. The bill of the company is the one that is
@@ -553,10 +620,11 @@ right.
 ### A container OVH copies to another region
 
 OVH can copy a container to another region by itself, which it calls
-replication. You turn it on at OVH. In the application settings, press
-**Duplicate** beside the storage, then type the endpoint and the name of the
-other container. Everything else is copied; the keys must be able to read
-the other container.
+replication. You turn it on at OVH. In the settings, under Backup, press
+**Duplicate**, under **More** in the block of this backup, then type the
+endpoint and the name of the other container. It becomes one more account.
+Everything else is copied; the keys must be able to read the other
+container.
 
 The duplicate is a storage like the others, but it is not ticked: OVH fills
 it, not rangée. After each backup, rangée looks at which photos arrived
@@ -681,7 +749,7 @@ A click on it, or Ctrl+M, opens the list, grouped by nature:
   your photos; the website sees your internet address, as for any page. A
   switch in **Settings**, **General**, turns it off.
 - **Late copies and backups**: photos have been waiting for more than a
-  month to go to one of your copies or of your S3 storages.
+  month to go to one of your copies or of your online backups.
 - **Drives nearly full**: less than 5 % is free on the working drive or on a
   connected copy.
 - **Albums still shared**: an album was shared by a link, or last updated,
@@ -1304,8 +1372,8 @@ AI does four things in rangée. You choose which ones it may do.
 - **Reading**: it reads what is written on your photos, such as a sign or a
   menu, so that you find them by it. This too is part of rangée.
 - **Understanding**: it looks at a photo and finds its keywords, sorts the
-  keywords you typed, and understands the sentences you type in the address
-  bar.
+  keywords you typed, understands the sentences you type in the address bar,
+  and helps you write scripts.
 - **Writing texts**: it writes captions, titles and the text of your posts,
   translates them, and can write a line about your memories. An AI that
   understands and writes is called an LLM. It runs in Ollama, a separate
@@ -1319,9 +1387,9 @@ The settings, under AI, offer four choices:
   writes nothing. You write captions, keywords and posts yourself. Ollama is
   not used.
 - **Enable LLM, but not to write texts**: AI recognises faces and reads the
-  text on photos. The LLM finds and sorts keywords, and understands what you
-  type in the address bar. You write captions, titles and posts yourself.
-  Ollama must be installed.
+  text on photos. The LLM finds and sorts keywords, understands what you type
+  in the address bar, and helps with scripts. You write captions, titles and
+  posts yourself. Ollama must be installed.
 - **Enable LLM for everything**: The same, and the LLM also writes texts:
   captions, titles, posts and the lines of memories. Ollama must be
   installed.
@@ -1343,13 +1411,14 @@ another computer under Ollama. The only other exception is [an AI assistant
 of your own](#letting-an-ai-assistant-in), if you let one look at your
 photos.
 
-Two models of Ollama can be chosen: one that looks at photos and one that
-writes texts. Both are `qwen3.5:4b` at first. When one is not installed, the
-settings show the command to type.
+Three models of Ollama can be chosen: one that looks at photos, one that
+writes texts and one for scripts. The first two are `qwen3.5:4b` at first,
+and scripts use the one that writes texts until you choose another. When one
+is not installed, the settings show the command to type.
 
 Captions can be in 15 languages: English, French, German, Spanish, Italian,
 Dutch, Catalan, Chinese, Indonesian, Japanese, Portuguese, Russian, Swedish,
-Thai and Vietnamese. The two models were tried in 36 languages, and these
+Thai and Vietnamese. Two models were tried in 36 languages, and these
 are the ones they write well enough. They still make mistakes: read what
 they write. Posts can be in the same languages. Hashtags are translated in
 the first six only, and are in English in the others.
@@ -1529,7 +1598,8 @@ photo and never changes the file of a photo.
 ### Using a script
 
 **Settings**, **Scripts** lists your scripts. Three examples are there to
-begin with. **New script** makes one that tells what can be written in it.
+begin with. **New script** makes one, and **Edit** opens it: see [The script
+editor](#the-script-editor).
 
 - Switch a script on, then select photos, right-click, and choose it under
   **Scripts**.
@@ -1571,6 +1641,33 @@ holds all of it on two pages, to print.
   `image:has_tag("…")`, `image:get_tags()`.
 - Album and trash: `image:move_to("…")`, `image:mark()`, `image:unmark()`.
 - `print("…")` writes a line in the Log.
+
+### The script editor
+
+**New script** and **Edit** open the script in a window of its own.
+
+- On one side, everything a script can use is listed as a tree: the photo,
+  its keywords, its album, and the Lua language. A click on a word explains
+  it, with an example. A double click writes it in the script.
+- **Try** lists what the script would change on the photos selected in
+  rangée. Nothing is written, and no other program is run. A mistake is
+  shown with its line.
+- **Save** keeps the script. It changes no photo.
+- **Undo**, **Redo** and a search are there too. **Open in another editor**
+  opens the script in the text editor of your computer.
+
+An LLM can help, if you have [enabled it](#choosing-what-ai-does):
+
+- **Ask**: say in your own words what the script should do, or what to change
+  in it.
+- **Correct**: it puts the mistake of the last try right.
+- **Explain**: it says in plain words what the script does.
+
+You see what it would change in the script, then press **Accept** or
+**Refuse**. It never runs a script nor saves one, and it never sees your
+photos. It makes mistakes: once you accepted, try the script. A larger model
+often writes better scripts: choose it under **Settings**, **AI**, **Model for
+scripts**.
 
 ### Running other programs
 
@@ -1697,8 +1794,8 @@ reads your library back from it.
 
 ### Setting it up
 
-In the settings, under Sharing, press **Set up** on the line of Immich. Give
-the address of the server and a key made in Immich, in your account
+In the settings, under Accounts, press **Add an account** and choose Immich.
+Give the address of the server and a key made in Immich, in your account
 settings. Give the key these permissions and no other:
 
 - `asset.upload`: asks the server which files it holds already, and sends
@@ -1710,15 +1807,20 @@ settings. Give the key these permissions and no other:
 - `asset.read`, `asset.view`, `asset.statistics`: optional, for the home
   page to show the latest photos of the server and count them.
 
-**Save** puts the key in the keyring of the computer, never on the drive of
-the photos. **Test** asks the server whether it takes the key. **Forget**
-takes the key out of the keyring.
+rangée asks the server whether it takes the key, then puts the key in the
+keyring of the computer, never on the drive of the photos.
+
+You can add several accounts, on several servers or on the same one. Two
+accounts on the same server need different names, and rangée cannot tell
+which of them received a photo. The home page has a card for each account.
+What is proposed when you share is set under Sharing, on the page of Immich.
 
 ### Sharing photos
 
 Select photos and press Share, or choose "Share…" in the menu of an album.
-With no photo selected, Share on Immich takes all the photos shown. A window
-lists the albums of Immich, the last made first: choose one, type the name
+With no photo selected, Share on Immich takes all the photos shown. If you
+have several accounts, choose one first: the last one used is proposed. The
+window lists the albums of Immich, the last made first: choose one, type the name
 of a new one, or "No album" for the timeline only. It also asks whether to
 send the raw files too: the settings, under Sharing, say whether that box
 starts ticked. With each file goes what you said of the photo: the caption,
@@ -1747,17 +1849,22 @@ name of the town goes when the window opens, to look for it on your server.
 
 ### Connecting your account
 
-In the settings, under Sharing, press **Set up** on the line of Pixelfed.
+In the settings, under Accounts, press **Add an account** and choose Pixelfed.
 Type the address of your Pixelfed server, such as `https://pixelfed.social`,
 and press **Connect**. Your browser opens on that server. Say yes there:
 rangée is then connected by itself. rangée never sees your password. The key
-the server gives is kept in the keyring of the computer. **Disconnect**
-takes it out.
+the server gives is kept in the keyring of the computer. **Remove**, under
+Accounts, takes it out.
+
+You can add several accounts. For a second one on the same server, first sign
+out of the first one in your browser: otherwise the server gives the same
+account again, and rangée says so.
 
 ### Sharing photos in a post
 
 Select photos, then **Share**, **On Pixelfed…**. A window asks:
 
+- The account, if you have several. The last one used is proposed.
 - The text. A model writes a short one from the captions of the photos and
   the name of their album. Without a model, it is their titles and captions.
   Your keywords follow as hashtags: untick those you do not want.
@@ -1825,29 +1932,28 @@ This has not been tried yet with a real storage or hosting company.
 
 ### Choosing where shared albums go
 
-Shared albums need a place online of their own, apart from the backup. In
-the settings, under Sharing, press **Set up** on the line **By a link**,
-then **Add a place for shared albums**. A guide asks one question at a time.
-Choose first what you have:
+In the settings, under Sharing, press **Set up** on the line **By a link**.
+Choose the account that new shared albums go to, or press **Add an account**:
+S3, SFTP, FTPS and FTP accounts can hold shared albums. The account of your
+backup can serve too. The page of the account you chose then opens.
 
-- An S3 container, kept only for this. For OVH, the guide says what to do
-  there. Leave Versioning off: what you stop sharing is then really deleted.
-  At OVH, let the user of your keys administer the container: without that,
-  nobody can open the photos. The name of the container shows in the links:
-  choose one that says nothing private.
-- Your web hosting, by SFTP, or by FTP with encryption. Type the server, the
-  user and the password your hosting company gave you, the folder the albums
-  go in, and the address that shows this folder in a browser. Links then
-  begin with the address of your own website. With SFTP, the server first
-  shows its key, and no password is sent before you accept it. rangée does
-  not use FTP without encryption, which would show your password to others.
+- **S3**: the links begin with the address the company gives. Best is a
+  container only for shared albums, with Versioning off: what you stop
+  sharing is then really deleted. A backup needs Versioning on: in the same
+  container, what you stop sharing can no longer be seen, but it is kept and
+  you go on paying for it. At OVH, let the user of your keys administer the
+  container: without that, nobody can open the photos. The name of the
+  container shows in the links: choose one that says nothing private.
+- **SFTP, FTPS and FTP**: the links begin with the address of your own
+  website. Type the folder of the server the albums go in, and the address
+  that shows this folder in a browser.
 
-The keys and the password are kept in the keyring of the computer, never on
-the drive. The guide ends with a test: rangée sends a tiny page, looks at it
-as anyone would, then takes it away. **Test**, on the page of the place,
-does it again. Many SFTP servers also tell how much space is left; it can be
-that of a whole disk you share with other customers. If you have several
-places, the page **By a link** says which one new albums go to.
+Then press **Test**: rangée sends a tiny page, looks at it as anyone would,
+and takes it away. Many SFTP servers also tell how much space is left; it can
+be that of a whole disk you share with other customers.
+
+**Stop using this account** takes the account off the page **By a link**. The
+albums shared there stay online, and the account stays under Accounts.
 
 ### Sharing an album or some photos
 
@@ -1887,8 +1993,8 @@ in it, are never shared.
 
 You find your shared albums at three places:
 
-- On the home page, each place for shared albums has a card, with four of
-  its photos. A press on it lists all the albums shared there, whatever
+- On the home page, each account that holds shared albums has a card, with
+  four of its photos. A press on it lists all the albums shared there, whatever
   drive holds their photos.
 - The right panel of an album lists where it is shared, even while its drive
   is away.
@@ -1908,7 +2014,7 @@ written on. There are three buttons:
 - **Stop sharing…** deletes the page and the copies online. The link then
   shows nothing.
 
-For all three, rangée must reach the place where the album is. If you lost
+For all three, rangée must reach the account where the album is. If you lost
 your keys or your password, delete the photos there yourself, on the website
 of the company.
 
@@ -2171,21 +2277,26 @@ place or draw a map.
   German, Spanish, Italian, Dutch), applied at the next start; what to do
   with what other software wrote; what a double click does and which
   programs open photos; how a copied image is made; how long each photo of a
-  slideshow stays; which messages the bell gives, those of the website of
-  rangée and the photo challenge included, and whether the desktop shows
-  them too; and a button that rebuilds the index of the working drive.
+  slideshow stays; whether the active working drive keeps all the albums;
+  which messages the bell gives, those of the website of rangée and the
+  photo challenge included, and whether the desktop shows them too; and a
+  button that rebuilds the index of the working drive.
 - **Import**: whether an import starts by keeping or deleting the files of
   the source; sounds when an import is done or a task meets a problem.
-- **Sharing**: a line for each way to share, which tells whether it is ready
-  and opens its page. There: the address of Immich and its key; your
-  Pixelfed account; your places for shared albums, and the list of these
-  albums; for each, the licence, your name, the codes, the largest size and
-  the JPEG quality of the shared photos.
-- **Backup**: how your albums follow the 3-2-1 rule, and what to do for it;
-  your copies on other disks or a NAS; your online storages. Each has a
-  page. For a copy: whether all the albums go there by default, its room and
-  what the next sync does. For a storage: its keys, its passphrase, whether
-  all the albums go there by default, the kind of storage and its price.
+- **Accounts**: the places online rangée can reach: S3, SFTP, FTPS, FTP,
+  Immich, Pixelfed and Wikimedia Commons, with their addresses, keys and
+  passwords, and what uses each of them.
+- **Sharing**: your name, and a line for each way to share, which tells
+  whether it is ready and opens its page. There: the accounts it uses, and
+  the licence, your name, the codes, the largest size and the JPEG quality of
+  the shared photos; for the albums shared by a link, the account they go to
+  and their list.
+- **Backup**: how your albums follow the 3-2-1 rule, and a block for each
+  backup: your copies on other disks or a NAS, and your online backups. Each
+  has a page. For a copy: whether all the albums go there by default, its
+  room and what the next sync does. For an online backup: its account, its
+  passphrase, whether all the albums go there by default and, on S3, the kind
+  of storage and its price.
 - **Places**: the place-name service, with a button that puts back the
   usual one; whether photos without a position borrow one, and within how
   many minutes.
@@ -2194,9 +2305,9 @@ place or draw a map.
 - **Memories**: whether old photos come back, which kinds, how a memory
   opens, and whether the bell tells of them; whether a model writes their
   small line; what you hid.
-- **Scripts**: your scripts; for each, whether it runs after each import,
-  its key, and whether it may run other programs.
-- **AI**: what AI may do; the address of Ollama, its two models, the
+- **Scripts**: your scripts, and their editor; for each, whether it runs
+  after each import, its key, and whether it may run other programs.
+- **AI**: what AI may do; the address of Ollama, its three models, the
   language of the captions, the temperature, and what an AI assistant may
   see and propose.
 
@@ -2204,10 +2315,9 @@ place or draw a map.
 
 **Reset rangée…**, at the bottom of **General**, erases all that rangée
 keeps on your computer: your settings, your messages, the list of your
-drives, your online storages and your places for shared albums with their
-keys, passwords and passphrases, and your Immich and Pixelfed accounts. It
-asks twice, and the second time you type `RESET`. rangée then closes, and
-opens again as on the first day.
+drives, your backups with their passphrases, and your accounts with their
+keys and passwords. It asks twice, and the second time you type `RESET`.
+rangée then closes, and opens again as on the first day.
 
 No drive is touched: your photos, albums, hearts, keywords and names stay.
 Your online backup and what you shared stay too. Write down your keys and

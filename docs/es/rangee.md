@@ -15,6 +15,7 @@ recoge cosas azules y las coloca con cuidado.
 - [Elegir la unidad de trabajo](#elegir-la-unidad-de-trabajo)
 - [Copias de la unidad de trabajo](#copias-de-la-unidad-de-trabajo)
 - [Traer a casa las fotos de un viaje](#traer-a-casa-las-fotos-de-un-viaje)
+- [Cuentas](#cuentas)
 - [Hacer la copia de seguridad en línea](#hacer-la-copia-de-seguridad-en-línea)
 - [Importar](#importar)
 - [Las tareas, y salir mientras están en curso](#las-tareas-y-salir-mientras-están-en-curso)
@@ -51,10 +52,10 @@ solo programa que importa, clasifica, comparte y respalda, y que funciona en
 tu propio ordenador, sin cuenta ni suscripción.
 
 La copia de seguridad cifrada va a un almacenamiento compatible con S3 que
-alquilas o gestionas tú. Un álbum se puede compartir con un enlace, también
-con un almacenamiento S3 o con el alojamiento de tu propio sitio web. Con la
-unidad de trabajo, un segundo disco o un NAS, y ese almacenamiento en otro
-lugar, tus fotos siguen la [regla
+alquilas o gestionas tú, o a un servidor por SFTP, FTPS o FTP, como el de tu
+sitio web. Un álbum se puede compartir con un enlace desde esos mismos
+lugares. Con la unidad de trabajo, un segundo disco o un NAS, y esa copia de
+seguridad en otro lugar, tus fotos siguen la [regla
 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tres copias,
 en dos tipos de soporte, una de ellas fuera de casa.
 
@@ -230,7 +231,7 @@ Pulsa una para saber más.
   todas** están en **Más**. Un clic en la ficha muestra todas las fotos de
   la papelera.
 - Un clic en la unidad de trabajo activa abre el último álbum que miraste.
-- Una tarjeta **Álbumes compartidos** representa cada lugar desde el que
+- Una tarjeta **Álbumes compartidos** representa cada cuenta desde la que
   compartes álbumes con un enlace. Muestra cuatro de sus fotos y dice
   cuántos álbumes y fotos hay allí. Al pulsarla, se ve la lista.
 - Un lugar que no contiene nada lo dice. Un signo de interrogación significa
@@ -250,16 +251,18 @@ sincronización.
 - **Hacer una copia sincronizada…**, en la página de inicio, pide una
   carpeta vacía. **Copiar todo** copia enseguida todos los álbumes y, en
   cada sincronización, los que hagas después. **Elegir los álbumes** no
-  copia nada todavía: primero dices cuáles. **Añadir una copia**, en la
-  configuración, en Copia de seguridad, hace lo mismo.
+  copia nada todavía: primero dices cuáles. **Añadir una copia de
+  seguridad**, en la configuración, en Copia de seguridad, hace lo mismo:
+  elige **Un disco o una carpeta de red**.
 - La tarjeta de una copia lleva la mención **Copia sincronizada**. Dice lo
   que haría una sincronización: archivos por traer, archivos por mover a la
   papelera, cosas dichas de las fotos por llevar; o que es igual que la
   unidad de trabajo activa.
 - **Sincronización**, en esa ficha, inicia una sincronización. Funciona como
   una tarea, muestra su avance y se puede detener; lo que queda se hace la
-  próxima vez. **Sincronizar ahora**, en la configuración, sincroniza una
-  tras otra todas las copias marcadas que están conectadas.
+  próxima vez. **Hacer ahora todas las copias**, en la configuración, en
+  Copia de seguridad, sincroniza una tras otra todas las copias marcadas que
+  están conectadas, y luego envía las copias de seguridad en línea.
 - **Comprobar**, en **Más** de esa tarjeta, vuelve a leer cada foto de la
   copia y la compara con su suma de comprobación. Los archivos dañados o que
   faltan aparecen en el Registro. Puede tardar horas y se puede detener; la
@@ -299,12 +302,11 @@ sus fotos.
 Ninguna unidad está por encima de las demás: cada una guarda todos los
 álbumes, o solo algunos. Si quieres una que lo tenga todo, trabaja en ella y
 activa **Guardar todos los álbumes en la unidad de trabajo activa**, en la
-configuración, en Copia de seguridad. Al principio está activado. Si lo
-desactivas, la unidad conserva los álbumes que contiene y solo recibe los
-que elijas.
+configuración, en General. Al principio está activado. Si lo desactivas, la
+unidad conserva los álbumes que contiene y solo recibe los que elijas.
 
-Cada álbum tiene un estado para cada copia, como para cada almacenamiento en
-línea:
+Cada álbum tiene un estado para cada copia, como para cada copia de
+seguridad en línea:
 
 - **Predeterminado**: hace lo que dice la copia. **Copiar todos los álbumes
   de forma predeterminada**, en la página de la copia, es sí o no, y vale
@@ -336,14 +338,15 @@ es distinta: allí, un álbum que ya no copias sigue en línea.
   todos los álbumes, y se queda en la copia.
 - Un álbum que debe salir de las dos unidades se queda en una de ellas.
 
-La configuración, en Copia de seguridad, muestra la lista de tus copias. Una
-copia marcada se sincroniza con **Sincronizar ahora** y se muestra con los
-álbumes. **Editar** abre la página de una copia, con su carpeta, su espacio
-y lo que hará la próxima sincronización; esta no empieza si no hay espacio
-suficiente. **Quitar** saca una copia de la lista, y lo que contiene se
-queda en su disco. Cuando una copia no está conectada, los álbumes muestran
-lo último que se vio en ella, con la fecha, y no se puede elegir nada para
-ella.
+La configuración, en Copia de seguridad, tiene un bloque para cada copia,
+junto a los de las copias de seguridad en línea. Una copia marcada se
+sincroniza con **Hacer ahora todas las copias** y se muestra con los
+álbumes. **Configuración**, en el bloque, abre la página de la copia, con su
+carpeta, su espacio y lo que hará la próxima sincronización; esta no empieza
+si no hay espacio suficiente. **Quitar**, en **Más**, saca una copia de la
+lista, y lo que contiene se queda en su disco. Cuando una copia no está
+conectada, los álbumes muestran lo último que se vio en ella, con la fecha,
+y no se puede elegir nada para ella.
 
 Aún no se lleva: el contenido de la papelera, los archivos que otros
 programas escriben junto a las fotos, y las copias editadas.
@@ -404,42 +407,102 @@ conectada y activa: allí se comprueban primero las fotos.
 La tarjeta de la unidad del portátil dice cuántas de sus fotos no están en
 la unidad activa.
 
+## Cuentas
+
+Una cuenta es un lugar en línea al que rangée puede llegar. Las cuentas se
+añaden en la configuración, en **Cuentas**. Al principio la lista está
+vacía: rangée no necesita ninguna para importar, clasificar y anotar tus
+fotos.
+
+Lo que va a una cuenta se elige en otra parte: en **Copia de seguridad**
+para la copia de seguridad en línea, en **Compartir** para las fotos que
+compartes.
+
+- **S3**: almacenamiento que alquilas, en OVH o en otra empresa. Para la
+  copia de seguridad y para los álbumes compartidos con un enlace.
+- **SFTP**: archivos en un servidor, cifrados por el camino, por SSH.
+  También para las dos cosas.
+- **FTPS**: archivos en un servidor, por FTP con cifrado. También para las
+  dos cosas.
+- **FTP**: archivos en un servidor, sin cifrado. También para las dos cosas.
+- **Immich**: tu propio servidor de fotos. Para compartir.
+- **Pixelfed**: una red social de fotos. Para compartir.
+- **Wikimedia Commons**: fotos libres, para Wikipedia. Para compartir, aún
+  sin terminar.
+
+Puedes tener varias cuentas de cada tipo, y una misma cuenta puede servir
+para la copia de seguridad y para los álbumes compartidos.
+
+### Añadir una cuenta
+
+Pulsa **Añadir una cuenta**, elige el tipo y rellena lo que necesita. rangée
+prueba la cuenta antes de añadirla, y dice por qué cuando no funciona.
+Puedes corregir lo que has escrito, o pulsar **Conservar de todos modos**
+para corregirlo más tarde. A las cuentas de todos los tipos se les puede dar
+el nombre que quieras.
+
+- **S3**: el endpoint, es decir, la dirección que la empresa da para el
+  almacenamiento; el nombre del contenedor, que otros llaman bucket; y las
+  dos claves. Para OVH, la ventana dice qué hacer allí, paso a paso.
+- **SFTP**: el servidor, el usuario, y una contraseña o una clave SSH. Para
+  una clave, elige el archivo de la privada, cuyo nombre no termina en
+  `.pub`. rangée recuerda dónde está el archivo y nunca lo copia. El
+  servidor muestra primero su propia clave, y no se envía ninguna contraseña
+  antes de que la aceptes.
+- **FTPS** y **FTP**: el servidor, el usuario y la contraseña. La empresa
+  que aloja tu sitio web te da estos tres datos, a menudo en «Acceso FTP».
+  **Con FTP, otros, por el camino, pueden leer tu contraseña y tus
+  archivos.** Es mejor usar SFTP o FTPS cuando el servidor ofrece uno de los
+  dos.
+- **Immich**: mira [Prepararlo](#prepararlo).
+- **Pixelfed**: mira [Conectar tu cuenta](#conectar-tu-cuenta).
+
+Las contraseñas y las claves se guardan en el depósito de claves del
+ordenador, nunca en la unidad.
+
+### Cambiar o quitar una cuenta
+
+La lista dice de cada cuenta qué la usa, con un enlace para ir allí.
+**Editar** cambia su dirección, sus claves o su contraseña. **Quitar** te
+dice primero qué usa la cuenta, y pregunta. Lo que contiene en línea se
+queda allí.
+
 ## Hacer la copia de seguridad en línea
 
 rangée puede enviar una copia de los álbumes que elijas, y de lo que dices
-de sus fotos, a un almacenamiento que alquilas. Todo se cifra en tu
-ordenador antes de salir. La empresa que lo guarda no ve ni tus fotos ni sus
-nombres; ve cuántos archivos hay, su tamaño y cuándo llegan.
+de sus fotos, a un almacenamiento S3 que alquilas, o a un servidor por SFTP,
+FTPS o FTP. Todo se cifra en tu ordenador antes de salir. La empresa que lo
+guarda no ve ni tus fotos ni sus nombres; ve cuántos archivos hay, su tamaño
+y cuándo llegan.
 
-Copiar y restaurar se han probado en OVH, con un solo álbum de 20 fotos,
-pero todavía no con una biblioteca grande. Hasta entonces, no la tengas como
-única copia.
+Copiar y restaurar se han probado en OVH, en un almacenamiento S3, con un
+solo álbum de 20 fotos, pero todavía no con una biblioteca grande. La copia
+de seguridad por SFTP, FTPS y FTP aún no se ha probado con una empresa de
+alojamiento real. Hasta entonces, no la tengas como única copia.
 
 ### Configurar la copia de seguridad
 
-Abre la configuración, en Copia de seguridad, y pulsa **Añadir un
-almacenamiento en línea**. Una guía hace una pregunta cada vez:
+Abre la configuración, en Copia de seguridad, y pulsa **Añadir una copia de
+seguridad**. Una ventana pregunta:
 
-1. La empresa: OVH, u otra que ofrezca S3. Para OVH, la guía dice qué hacer
-   allí, junto a los campos.
-2. El nombre del contenedor, que otros llaman bucket, y su endpoint, es
-   decir, la dirección que la empresa da para el almacenamiento. Un
-   contenedor tiene la copia de seguridad de una sola fototeca, y nada más.
-   rangée rechaza uno que use para los álbumes compartidos: otros pueden ver
-   lo que contiene.
-3. Las dos claves que da la empresa.
-4. La frase de contraseña, de 12 caracteres o más, escrita dos veces. O
+1. Adónde va la copia de seguridad. La lista muestra **Un disco o una
+   carpeta de red**, que hace una [copia de la unidad de
+   trabajo](#copias-de-la-unidad-de-trabajo), luego tus cuentas que aún no
+   tienen copia de seguridad, y luego **Una cuenta nueva**, que abre la
+   ventana para [añadir una](#añadir-una-cuenta).
+2. Para un servidor, la carpeta donde va la copia de seguridad. Lo mejor es
+   una que ningún sitio web muestre. rangée la crea si no existe.
+3. La frase de contraseña, de 12 caracteres o más, escrita dos veces. O
    pulsa **Generar**: rangée saca al azar seis palabras inglesas y las
-   muestra.
-5. Los álbumes: todos, incluidos los que vendrán, o solo los que marques.
-6. La prueba. rangée prueba el almacenamiento, empieza allí la copia de
-   seguridad y añade el almacenamiento a tu lista. Todavía no envía ninguna
-   foto: para eso, pulsa **Hacer copia**.
+   muestra. Si la cuenta ya contiene una copia de seguridad de estas fotos,
+   escribe la frase de contraseña de esa.
 
-Si la prueba falla, rangée dice por qué. Vuelve atrás para corregir lo que
-has escrito, inténtalo de nuevo, o pulsa **Añadir de todos modos** para
-corregirlo más tarde. Si sales de la guía antes, no se guarda nada de lo que
-has escrito.
+Pulsa **Añadir esta copia de seguridad**. Se abre la página de la copia de
+seguridad: elige en ella [qué álbumes](#elegir-los-álbumes) van allí.
+Todavía no se envía ninguna foto: para eso, pulsa **Hacer copia**.
+
+Un contenedor, o una carpeta de un servidor, tiene la copia de seguridad de
+una sola fototeca.
 
 Escribe la frase de contraseña en papel y guárdala lejos del ordenador.
 Nadie puede abrir la copia de seguridad sin ella, ni siquiera tú, y nada
@@ -447,29 +510,38 @@ puede sustituirla.
 
 **Copiar** y **Guardar como texto…** llevan la frase de contraseña a otro
 sitio: a un gestor de contraseñas, a la impresora, a una memoria USB. Están
-junto a ella en la guía y en la página del almacenamiento, mientras el
-depósito de claves la guarde. Cualquiera puede leer el archivo de texto: no
-lo dejes en el equipo.
+junto a ella en la ventana y en la página de la copia de seguridad, mientras
+el depósito de claves la guarde. Cualquiera puede leer el archivo de texto:
+no lo dejes en el equipo.
 
-Las claves y la frase de contraseña se guardan en el depósito de claves del
-ordenador, nunca en la unidad. **Olvidar** las quita de ahí. La copia de
-seguridad sigue en línea, pero rangée no puede usarla hasta que las escribas
-de nuevo.
+La frase de contraseña se guarda en el depósito de claves del ordenador,
+nunca en la unidad. **Olvidar** la quita de ahí. La copia de seguridad sigue
+en línea, pero rangée no puede usarla hasta que escribas de nuevo la frase
+de contraseña.
 
-### Varios almacenamientos
+Un servidor no comprueba lo que recibe. Por eso rangée vuelve a leer cada
+archivo después de enviarlo por SFTP, FTPS o FTP: es más lento que un
+almacenamiento S3.
 
-La configuración muestra la lista de tus almacenamientos. Las copias de
-seguridad van a cada uno de los marcados, uno tras otro. Un almacenamiento
-barato puede contenerlo todo, y uno más rápido solo algunos álbumes: cada
-uno tiene sus propias claves, su propia frase de contraseña y sus propios
-álbumes. **Añadir un almacenamiento en línea** añade uno.
+### Varias copias de seguridad
 
-**Editar** abre la página de un almacenamiento. Dice primero si las copias
-van allí; en ella puedes cambiar todo lo que preguntó la guía.
+La configuración, en Copia de seguridad, dice primero si tus álbumes siguen
+la regla 3-2-1. Debajo, cada copia de seguridad tiene su bloque: tus copias
+en discos y carpetas de red, y luego tus copias de seguridad en línea. Un
+bloque dice de qué tipo es la copia de seguridad, qué álbumes contiene y
+cómo está.
 
-**Quitar** saca un almacenamiento de la lista, con sus claves y su frase de
-contraseña. Lo que contiene sigue en línea. En la regla 3-2-1 cuentan las
-fotos enviadas a cada almacenamiento de la lista.
+**Hacer ahora todas las copias** hace todas las que están marcadas: primero
+las copias en discos y carpetas de red, luego las copias de seguridad en
+línea, una tras otra. Un almacenamiento barato puede contenerlo todo, y uno
+más rápido solo algunos álbumes: cada uno tiene su propia frase de
+contraseña y sus propios álbumes.
+
+**Configuración**, en un bloque, abre la página de la copia de seguridad,
+donde se puede cambiar todo. **Quitar**, en **Más**, saca una copia de
+seguridad de la lista, con su frase de contraseña. Lo que contiene sigue en
+línea, y su cuenta sigue en Cuentas. En la regla 3-2-1 cuentan las fotos
+enviadas a cada copia de seguridad en línea de la lista.
 
 ### Elegir los álbumes
 
@@ -481,9 +553,9 @@ Cada álbum tiene un estado para cada almacenamiento marcado. Uno sin marcar
 no se muestra con los álbumes.
 
 - **Predeterminado**: hace lo que diga el almacenamiento. **Copiar todos los
-  álbumes de forma predeterminada**, en la página del almacenamiento, es sí
-  o no, y vale también para los álbumes que crees después. La guía lo
-  ajusta.
+  álbumes de forma predeterminada**, en la página de la copia de seguridad,
+  es sí o no, y vale también para los álbumes que crees después. Al
+  principio es no.
 - **Copiar**: va allí, sea cual sea el valor predeterminado.
 - **No copiar**: no va allí, sea cual sea el valor predeterminado.
 
@@ -505,12 +577,12 @@ línea, y se restaura con lo demás. Si una copia se detiene en mitad de un
 
 ### El tipo de almacenamiento
 
-La página de un almacenamiento ofrece tres, para las fotos enviadas a partir
-de entonces. **Standard** no tiene condiciones. **Infrequent Access** y
-**Active Archive** son para lo que se lee pocas veces: OVH cobra por
-recuperar las fotos, y al menos 30 o 90 días. No todas las regiones los
-tienen. Compara antes los precios. El tipo más lento, Cold Archive, no se
-ofrece: hay que pedir sus fotos y luego esperarlas.
+La página de una copia de seguridad en S3 ofrece tres, para las fotos
+enviadas a partir de entonces. **Standard** no tiene condiciones.
+**Infrequent Access** y **Active Archive** son para lo que se lee pocas
+veces: OVH cobra por recuperar las fotos, y al menos 30 o 90 días. No todas
+las regiones los tienen. Compara antes los precios. El tipo más lento, Cold
+Archive, no se ofrece: hay que pedir sus fotos y luego esperarlas.
 
 ### Enviar las fotos
 
@@ -542,8 +614,9 @@ copia pero sigue en línea. El puntero encima dice cuál.
 
 ### Restaurar las fotos
 
-Pulsa **Restaurar…** junto al almacenamiento, en la página de inicio o en
-los ajustes. Una ventana pregunta tres cosas:
+Pulsa **Restaurar…** en el bloque de la copia de seguridad, en la
+configuración, o en su ficha, en la página de inicio. Una ventana pregunta
+tres cosas:
 
 - **Qué copia de seguridad**: la última, o una anterior por su fecha.
 - **Qué álbumes**: todos, o los que marques. Cada uno muestra su número de
@@ -579,8 +652,9 @@ costaría allí.
 La estimación cuenta todo lo que debe estar allí cuando la copia de
 seguridad esté completa. Para OVH, rangée usa sus precios públicos de
 diciembre de 2026, sin impuestos. Para otra empresa, escribe el precio de 1
-GiB durante un mes en los detalles del almacenamiento; lo que escribas ahí
-también sustituye el precio de OVH.
+GiB durante un mes en la página de la copia de seguridad; lo que escribas
+ahí también sustituye el precio de OVH. No se estima nada para un servidor
+por SFTP, FTPS o FTP.
 
 No se cuentan la recuperación de fotos, las versiones antiguas que guarda un
 contenedor ni los días que OVH cobra como mínimo. La factura de la empresa
@@ -589,9 +663,10 @@ es la que vale.
 ### Un contenedor que OVH copia a otra región
 
 OVH puede copiar un contenedor a otra región por sí solo, lo que llama
-replicación. Se activa en OVH. En la configuración de la aplicación, pulsa
-**Duplicar** junto al almacenamiento y escribe el endpoint y el nombre del
-otro contenedor. Todo lo demás se copia; las claves deben poder leer el otro
+replicación. Se activa en OVH. En la configuración, en Copia de seguridad,
+pulsa **Duplicar**, en **Más** en el bloque de esta copia de seguridad, y
+escribe el endpoint y el nombre del otro contenedor. Se convierte en una
+cuenta más. Todo lo demás se copia; las claves deben poder leer el otro
 contenedor.
 
 El duplicado es un almacenamiento como los demás, pero no está marcado: lo
@@ -727,8 +802,8 @@ sin leer. Un clic en ella, o Ctrl+M, abre la lista, agrupada por tipo:
   sobre tus fotos; el sitio ve tu dirección de internet, como con cualquier
   página. Un interruptor en **Configuración**, **General**, lo desactiva.
 - **Copias y copias de seguridad atrasadas**: hay fotos que esperan desde
-  hace más de un mes para ir a una de tus copias o a uno de tus
-  almacenamientos S3.
+  hace más de un mes para ir a una de tus copias o a una de tus
+  copias de seguridad en línea.
 - **Unidades casi llenas**: queda menos del 5 % libre en la unidad de
   trabajo o en una copia conectada.
 - **Álbumes aún compartidos**: un álbum se compartió con un enlace, o se
@@ -1394,8 +1469,8 @@ La IA hace cuatro cosas en rangée. Tú eliges cuáles.
 - **Leer**: lee lo que está escrito en tus fotos, como un letrero o un menú,
   para que las encuentres por ese texto. También forma parte de rangée.
 - **Comprender**: mira una foto y encuentra sus palabras clave, ordena las
-  palabras clave que has escrito tú, y comprende las frases que escribes en
-  la barra de direcciones.
+  palabras clave que has escrito tú, comprende las frases que escribes en la
+  barra de direcciones, y te ayuda a escribir scripts.
 - **Escribir textos**: escribe pies de foto, títulos y el texto de tus
   publicaciones, los traduce, y puede escribir una línea sobre tus
   recuerdos. Una IA que comprende y escribe se llama LLM. Funciona en
@@ -1411,9 +1486,9 @@ La configuración, en IA, ofrece cuatro opciones:
   clave y las publicaciones. No se usa Ollama.
 - **Activar los LLM, pero no para escribir textos**: La IA reconoce las
   caras y lee el texto de las fotos. El LLM encuentra y ordena las palabras
-  clave, y comprende lo que escribes en la barra de direcciones. Escribes tú
-  los pies de foto, los títulos y las publicaciones. Ollama tiene que estar
-  instalado.
+  clave, comprende lo que escribes en la barra de direcciones y ayuda con
+  los scripts. Escribes tú los pies de foto, los títulos y las
+  publicaciones. Ollama tiene que estar instalado.
 - **Activar los LLM para todo**: Lo mismo, y el LLM también escribe textos:
   pies de foto, títulos, publicaciones y las líneas de los recuerdos. Ollama
   tiene que estar instalado.
@@ -1434,13 +1509,15 @@ escribiendo la dirección de otro equipo en Ollama. La única otra excepción
 es [un asistente de IA tuyo](#dejar-entrar-a-un-asistente-de-ia), si le
 permites mirar tus fotos.
 
-Se pueden elegir dos modelos de Ollama: uno mira las fotos y otro escribe
-los textos. Al principio, los dos son `qwen3.5:4b`. Cuando uno no está
-instalado, la configuración muestra el comando que hay que escribir.
+Se pueden elegir tres modelos de Ollama: uno mira las fotos, otro escribe
+los textos y otro es para los scripts. Al principio, los dos primeros son
+`qwen3.5:4b`, y los scripts usan el que escribe los textos hasta que elijas
+otro. Cuando uno no está instalado, la configuración muestra el comando que
+hay que escribir.
 
 Los pies de foto pueden estar en 15 idiomas: inglés, francés, alemán,
 español, italiano, neerlandés, catalán, chino, indonesio, japonés,
-portugués, ruso, sueco, tailandés y vietnamita. Los dos modelos se probaron
+portugués, ruso, sueco, tailandés y vietnamita. Dos modelos se probaron
 en 36 idiomas, y estos son los que escriben bastante bien. Aun así cometen
 errores: lee lo que escriben. Las publicaciones pueden estar en los mismos
 idiomas. Los hashtags solo se traducen a los seis primeros, y en los demás
@@ -1632,7 +1709,8 @@ la papelera. Nunca elimina una foto ni cambia el archivo de una foto.
 ### Usar un script
 
 **Configuración**, **Scripts** muestra tus scripts. Hay tres ejemplos para
-empezar. **Nuevo script** crea uno que dice lo que se puede escribir en él.
+empezar. **Nuevo script** crea uno, y **Editar** lo abre: mira [El editor de
+scripts](#el-editor-de-scripts).
 
 - Activa un script, selecciona fotos, haz clic derecho y elígelo en
   **Scripts**.
@@ -1672,6 +1750,33 @@ script hecho para darktable no funciona aquí tal cual.
   `image:has_tag("…")`, `image:get_tags()`.
 - Álbum y papelera: `image:move_to("…")`, `image:mark()`, `image:unmark()`.
 - `print("…")` escribe una línea en el Registro.
+
+### El editor de scripts
+
+**Nuevo script** y **Editar** abren el script en una ventana propia.
+
+- A un lado, todo lo que un script puede usar aparece en un árbol: la foto,
+  sus palabras clave, su álbum y el lenguaje Lua. Un clic en una palabra la
+  explica, con un ejemplo. Un doble clic la escribe en el script.
+- **Probar** muestra la lista de lo que el script cambiaría en las fotos
+  seleccionadas en rangée. No se escribe nada ni se ejecuta ningún otro
+  programa. Un error se muestra con su línea.
+- **Guardar** conserva el script. No cambia ninguna foto.
+- **Deshacer**, **Rehacer** y una búsqueda también están ahí. **Abrir en
+  otro editor** abre el script en el editor de texto de tu equipo.
+
+Un LLM puede ayudar, si lo has [activado](#elegir-qué-hace-la-ia):
+
+- **Preguntar**: di con tus palabras qué debe hacer el script, o qué hay que
+  cambiar en él.
+- **Corregir**: corrige el error de la última prueba.
+- **Explicar**: dice con palabras sencillas qué hace el script.
+
+Ves lo que cambiaría en el script, y luego pulsas **Aceptar** o
+**Rechazar**. Nunca ejecuta ni guarda un script, y nunca ve tus fotos.
+Comete errores: una vez aceptado el cambio, prueba el script. Un modelo más
+grande suele escribir mejores scripts: elígelo en **Configuración**, **IA**,
+**Modelo para los scripts**.
 
 ### Ejecutar otros programas
 
@@ -1797,8 +1902,8 @@ y rangée nunca recupera tus fotos desde allí.
 
 ### Prepararlo
 
-En la configuración, en Compartir, pulsa **Configurar** en la línea de
-Immich. Indica la dirección del servidor y una clave creada en Immich, en la
+En la configuración, en Cuentas, pulsa **Añadir una cuenta** y elige Immich.
+Indica la dirección del servidor y una clave creada en Immich, en la
 configuración de tu cuenta. Da a la clave estos permisos y ningún otro:
 
 - `asset.upload`: pregunta al servidor qué archivos tiene ya, y envía los
@@ -1810,15 +1915,21 @@ configuración de tu cuenta. Da a la clave estos permisos y ningún otro:
 - `asset.read`, `asset.view`, `asset.statistics`: opcionales, para que la
   página de inicio muestre las últimas fotos del servidor y las cuente.
 
-**Guardar** pone la clave en el depósito de claves del equipo, nunca en la
-unidad de las fotos. **Probar** pregunta al servidor si acepta la clave.
-**Olvidar** quita la clave del depósito de claves.
+rangée pregunta al servidor si acepta la clave, y luego la pone en el
+depósito de claves del equipo, nunca en la unidad de las fotos.
+
+Puedes añadir varias cuentas, en varios servidores o en el mismo. Dos
+cuentas en el mismo servidor necesitan nombres distintos, y rangée no puede
+saber cuál de ellas recibió una foto. La página de inicio tiene una tarjeta
+para cada cuenta. Lo que se propone al compartir se ajusta en Compartir, en
+la página de Immich.
 
 ### Compartir fotos
 
 Selecciona unas fotos y pulsa Compartir, o elige «Compartir…» en el menú de
 un álbum. Sin ninguna foto seleccionada, compartir en Immich toma todas las
-fotos mostradas. Una ventana lista los álbumes de Immich, el último creado
+fotos mostradas. Si tienes varias cuentas, elige primero una: se propone la
+última usada. La ventana lista los álbumes de Immich, el último creado
 primero: elige uno, escribe el nombre de uno nuevo, o «Ningún álbum» para
 que vayan solo a la cronología. También pregunta si hay que enviar los
 archivos RAW: la configuración, en Compartir, dice si esa casilla aparece
@@ -1850,18 +1961,23 @@ buscarla en tu servidor.
 
 ### Conectar tu cuenta
 
-En la configuración, en Compartir, pulsa **Configurar** en la línea de
+En la configuración, en Cuentas, pulsa **Añadir una cuenta** y elige
 Pixelfed. Escribe la dirección de tu servidor Pixelfed, como
 `https://pixelfed.social`, y pulsa **Conectar**. Tu navegador se abre en ese
 servidor. Acepta allí: rangée se conecta entonces solo. rangée nunca ve tu
 contraseña. La clave que da el servidor se guarda en el depósito de claves
-del ordenador. **Desconectar** la quita de él.
+del ordenador. **Quitar**, en Cuentas, la quita de él.
+
+Puedes añadir varias cuentas. Para una segunda en el mismo servidor, cierra
+antes la sesión de la primera en tu navegador: si no, el servidor da otra
+vez la misma cuenta, y rangée lo dice.
 
 ### Compartir fotos en una publicación
 
 Selecciona fotos y luego **Compartir**, **En Pixelfed…**. Una ventana
 pregunta:
 
+- La cuenta, si tienes varias. Se propone la última usada.
 - El texto. Un modelo escribe uno corto a partir de las descripciones de las
   fotos y el nombre de su álbum. Sin modelo, son sus títulos y
   descripciones. Tus palabras clave siguen como hashtags: desmarca las que
@@ -1934,32 +2050,32 @@ alojamiento reales.
 
 ### Elegir adónde van los álbumes compartidos
 
-Los álbumes compartidos necesitan un lugar en línea propio, aparte de la
-copia de seguridad. En la configuración, en Compartir, pulsa **Configurar**
-en la línea **Con un enlace**, y luego **Añadir un lugar para los álbumes
-compartidos**. Una guía hace una pregunta cada vez. Elige primero lo que
-tienes:
+En la configuración, en Compartir, pulsa **Configurar** en la línea **Con un
+enlace**. Elige la cuenta a la que van los álbumes compartidos nuevos, o
+pulsa **Añadir una cuenta**: las cuentas S3, SFTP, FTPS y FTP pueden
+contener álbumes compartidos. La cuenta de tu copia de seguridad también
+puede servir. Se abre entonces la página de la cuenta elegida.
 
-- Un contenedor S3, solo para esto. Para OVH, la guía dice qué hacer allí.
-  Deja Versioning desactivado: lo que dejas de compartir se elimina entonces
-  de verdad. En OVH, deja que el usuario de tus claves administre el
+- **S3**: los enlaces empiezan por la dirección que da la empresa. Lo mejor
+  es un contenedor solo para los álbumes compartidos, con Versioning
+  desactivado: lo que dejas de compartir se elimina entonces de verdad. Una
+  copia de seguridad necesita Versioning activado: en el mismo contenedor,
+  lo que dejas de compartir ya no se ve, pero se conserva y lo sigues
+  pagando. En OVH, deja que el usuario de tus claves administre el
   contenedor: sin eso, nadie puede abrir las fotos. El nombre del contenedor
   se ve en los enlaces: elige uno que no diga nada privado.
-- Tu alojamiento web, por SFTP o por FTP con cifrado. Escribe el servidor,
-  el usuario y la contraseña que te dio tu empresa de alojamiento, la
-  carpeta donde van los álbumes, y la dirección que muestra esa carpeta en
-  un navegador. Los enlaces empiezan entonces con la dirección de tu propio
-  sitio web. Con SFTP, el servidor muestra primero su clave, y no se envía
-  ninguna contraseña antes de que la aceptes. rangée no usa FTP sin cifrado,
-  que mostraría tu contraseña a otros.
+- **SFTP, FTPS y FTP**: los enlaces empiezan por la dirección de tu propio
+  sitio web. Escribe la carpeta del servidor donde van los álbumes, y la
+  dirección que muestra esa carpeta en un navegador.
 
-Las claves y la contraseña se guardan en el depósito de claves del
-ordenador, nunca en la unidad. La guía termina con una prueba: rangée envía
-una página diminuta, la mira como lo haría cualquiera y luego la quita.
-**Probar**, en la página del lugar, la repite. Muchos servidores SFTP dicen
-también cuánto espacio queda; puede ser el de un disco entero que compartes
-con otros clientes. Si tienes varios lugares, la página **Con un enlace**
-dice a cuál van los álbumes nuevos.
+Luego pulsa **Probar**: rangée envía una página diminuta, la mira como lo
+haría cualquiera y la quita. Muchos servidores SFTP dicen también cuánto
+espacio queda; puede ser el de un disco entero que compartes con otros
+clientes.
+
+**Dejar de usar esta cuenta** quita la cuenta de la página **Con un
+enlace**. Los álbumes compartidos allí siguen en línea, y la cuenta sigue en
+Cuentas.
 
 ### Compartir un álbum o algunas fotos
 
@@ -2000,9 +2116,9 @@ la papelera, o que están en ella, nunca se comparten.
 
 Encuentras tus álbumes compartidos en tres sitios:
 
-- En la página de inicio, cada lugar para los álbumes compartidos tiene una
-  tarjeta, con cuatro de sus fotos. Al pulsarla, se ve la lista de todos los
-  álbumes compartidos allí, sea cual sea la unidad que tiene sus fotos.
+- En la página de inicio, cada cuenta que contiene álbumes compartidos tiene
+  una tarjeta, con cuatro de sus fotos. Al pulsarla, se ve la lista de todos
+  los álbumes compartidos allí, sea cual sea la unidad que tiene sus fotos.
 - El panel derecho de un álbum dice dónde está compartido, incluso cuando su
   unidad no está conectada.
 - La configuración, en Compartir, en la página **Con un enlace**, muestra la
@@ -2022,7 +2138,7 @@ anotados. Hay tres botones:
 - **Dejar de compartir…** elimina la página y las copias en línea. El enlace
   ya no muestra nada.
 
-Para las tres cosas, rangée tiene que poder llegar al lugar donde está el
+Para las tres cosas, rangée tiene que poder llegar a la cuenta donde está el
 álbum. Si has perdido tus claves o tu contraseña, elimina tú las fotos allí,
 en el sitio web de la empresa.
 
@@ -2297,24 +2413,28 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
   aplica en el próximo inicio; qué hacer con lo que han escrito otros
   programas; qué hace un doble clic y qué programas abren las fotos; cómo se
   hace una imagen copiada; cuánto permanece cada foto de un pase de
-  diapositivas; qué mensajes da la campana, incluidos los del sitio web de
-  rangée y el desafío fotográfico, y si el escritorio los muestra también; y
-  un botón que reconstruye el índice de la unidad de trabajo.
+  diapositivas; si la unidad de trabajo activa guarda todos los álbumes; qué
+  mensajes da la campana, incluidos los del sitio web de rangée y el desafío
+  fotográfico, y si el escritorio los muestra también; y un botón que
+  reconstruye el índice de la unidad de trabajo.
 - **Importar**: si una importación empieza conservando o eliminando los
   archivos del origen; sonidos cuando termina una importación o una tarea
   encuentra un problema.
-- **Compartir**: una línea para cada forma de compartir, que dice si está
-  lista y abre su página. Allí: la dirección de Immich y su clave; tu cuenta
-  de Pixelfed; tus lugares para los álbumes compartidos, y la lista de esos
-  álbumes; para cada forma, la licencia, tu nombre, los códigos, el tamaño
-  máximo y la calidad del JPEG de las fotos compartidas.
-- **Copia de seguridad**: si tus álbumes siguen la regla 3-2-1, y qué hacer
-  para ello; tus copias en otros discos o en un NAS; tus almacenamientos en
-  línea. Cada uno tiene una página. De una copia: si todos los álbumes van
-  allí de forma predeterminada, su espacio y lo que hará la próxima
-  sincronización. De un almacenamiento: sus claves, su frase de contraseña,
-  si todos los álbumes van allí de forma predeterminada, el tipo de
-  almacenamiento y su precio.
+- **Cuentas**: los lugares en línea a los que rangée puede llegar: S3, SFTP,
+  FTPS, FTP, Immich, Pixelfed y Wikimedia Commons, con sus direcciones,
+  claves y contraseñas, y qué usa cada uno.
+- **Compartir**: tu nombre, y una línea para cada forma de compartir, que
+  dice si está lista y abre su página. Allí: las cuentas que usa, y la
+  licencia, tu nombre, los códigos, el tamaño máximo y la calidad del JPEG
+  de las fotos compartidas; para los álbumes compartidos con un enlace, la
+  cuenta a la que van y su lista.
+- **Copia de seguridad**: si tus álbumes siguen la regla 3-2-1, y un bloque
+  para cada copia de seguridad: tus copias en otros discos o en un NAS, y
+  tus copias de seguridad en línea. Cada una tiene una página. De una copia:
+  si todos los álbumes van allí de forma predeterminada, su espacio y lo que
+  hará la próxima sincronización. De una copia de seguridad en línea: su
+  cuenta, su frase de contraseña, si todos los álbumes van allí de forma
+  predeterminada y, en S3, el tipo de almacenamiento y su precio.
 - **Lugares**: el servicio de nombres de lugares, con un botón que vuelve
   a poner el habitual; si las fotos sin posición toman una prestada, y
   dentro de cuántos minutos.
@@ -2324,9 +2444,9 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 - **Recuerdos**: si vuelven las fotos antiguas, de qué tipos, cómo se abre
   un recuerdo, y si la campana avisa de ellos; si un modelo escribe su línea
   pequeña; lo que has ocultado.
-- **Scripts**: tus scripts; para cada uno, si se ejecuta después de cada
-  importación, su tecla y si puede ejecutar otros programas.
-- **IA**: qué puede hacer la IA; la dirección de Ollama, sus dos modelos, el
+- **Scripts**: tus scripts, y su editor; para cada uno, si se ejecuta
+  después de cada importación, su tecla y si puede ejecutar otros programas.
+- **IA**: qué puede hacer la IA; la dirección de Ollama, sus tres modelos, el
   idioma de los pies de foto, la temperatura, y lo que un asistente de IA
   puede ver y proponer.
 
@@ -2334,9 +2454,8 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 
 **Restablecer rangée…**, al final de **General**, borra todo lo que rangée
 guarda en tu equipo: tus ajustes, tus mensajes, la lista de tus unidades,
-tus almacenamientos en línea y tus lugares para los álbumes compartidos con
-sus claves, sus contraseñas y sus frases de contraseña, y tus cuentas de
-Immich y Pixelfed. Pregunta dos veces, y la segunda vez hay que escribir
+tus copias de seguridad con sus frases de contraseña, y tus cuentas con sus
+claves y contraseñas. Pregunta dos veces, y la segunda vez hay que escribir
 `RESET`. rangée se cierra después, y vuelve a abrirse como el primer día.
 
 No se toca ninguna unidad: tus fotos, álbumes, corazones, palabras clave y

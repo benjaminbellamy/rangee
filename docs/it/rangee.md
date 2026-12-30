@@ -15,6 +15,7 @@ uccello che raccoglie oggetti blu e li dispone con cura.
 - [Scegliere l'unità di lavoro](#scegliere-lunità-di-lavoro)
 - [Copie dell'unità di lavoro](#copie-dellunità-di-lavoro)
 - [Portare a casa le foto di un viaggio](#portare-a-casa-le-foto-di-un-viaggio)
+- [Account](#account)
 - [Fare il backup online](#fare-il-backup-online)
 - [Importare](#importare)
 - [Le attività, e uscire mentre sono in corso](#le-attività-e-uscire-mentre-sono-in-corso)
@@ -50,12 +51,12 @@ rangée è pensato per sostituire i servizi di foto online con qualcosa di tuo: 
 programma che importa, ordina, condivide e salva, e che funziona sul tuo
 computer, senza account e senza abbonamento.
 
-Il backup cifrato va su uno spazio compatibile S3 che affitti o gestisci tu.
-Un album si può condividere con un link, anche in questo caso con uno spazio
-S3 o con l'hosting del tuo sito. Con l'unità di lavoro, un secondo disco o
-un NAS, e quello spazio altrove, le tue foto seguono la [regola
-3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tre copie,
-su due tipi di supporto, una delle quali fuori casa.
+Il backup cifrato va su uno spazio compatibile S3 che affitti o gestisci tu,
+o su un server via SFTP, FTPS o FTP, come quello del tuo sito. Un album si
+può condividere con un link tramite gli stessi posti. Con l'unità di lavoro,
+un secondo disco o un NAS, e quel backup altrove, le tue foto seguono la
+[regola 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tre
+copie, su due tipi di supporto, una delle quali fuori casa.
 
 rangée prende le foto da una scheda di memoria, da un telefono o da una
 fotocamera tramite
@@ -231,7 +232,7 @@ Premine uno per saperne di più.
   chiede. **Rimuovi tutti i contrassegni** e **Ripristina tutte** sono in
   **Altro**. Un clic sulla scheda mostra tutte le foto nel cestino.
 - Un clic sull'unità di lavoro attiva apre l'ultimo album guardato.
-- Una scheda **Album condivisi** rappresenta ogni posto da cui si
+- Una scheda **Album condivisi** rappresenta ogni account da cui si
   condividono album con un link. Mostra quattro delle loro foto e dice
   quanti album e quante foto ci sono. Premendola si vede l'elenco.
 - Un posto che non contiene nulla lo dice. Un punto interrogativo significa
@@ -251,16 +252,18 @@ chiedere ogni sincronizzazione.
 - **Fai una copia sincronizzata…**, nella pagina iniziale, chiede una
   cartella vuota. **Copia tutto** copia subito tutti gli album e, a ogni
   sincronizzazione, quelli che farai dopo. **Scegli gli album** non copia
-  ancora nulla: prima dici quali. **Aggiungi una copia**, nelle
-  impostazioni, sotto Backup, fa la stessa cosa.
+  ancora nulla: prima dici quali. **Aggiungi un backup**, nelle
+  impostazioni, sotto Backup, fa la stessa cosa: scegli **Un disco o una
+  cartella di rete**.
 - La scheda di una copia porta la dicitura **Copia sincronizzata**. Dice che
   cosa farebbe una sincronizzazione: file da portare, file da spostare nel
   cestino, cose dette delle foto da riportare; oppure che è uguale all'unità
   di lavoro attiva.
 - **Sincronizzazione**, su quella scheda, avvia una sincronizzazione. Gira
   come un'attività, mostra l'avanzamento e si può fermare; il resto viene
-  fatto la volta dopo. **Sincronizza ora**, nelle impostazioni, sincronizza
-  una dopo l'altra tutte le copie spuntate che sono collegate.
+  fatto la volta dopo. **Fai tutti i backup adesso**, nelle impostazioni,
+  sotto Backup, sincronizza una dopo l'altra tutte le copie spuntate che
+  sono collegate, poi invia i backup online.
 - **Controlla**, sotto **Altro** su quella scheda, rilegge ogni foto della
   copia e la confronta con la sua somma di controllo. I file danneggiati o
   mancanti sono elencati nel Registro. Può richiedere ore e si può fermare;
@@ -301,10 +304,10 @@ sue foto.
 Nessuna unità è al di sopra delle altre: ognuna conserva tutti gli album, o
 solo alcuni. Se ne vuoi una che abbia tutto, lavora su quella e attiva
 **Tieni tutti gli album sull'unità di lavoro attiva**, nelle impostazioni,
-sotto Backup. All'inizio è attivo. Se lo disattivi, l'unità conserva gli
+sotto Generale. All'inizio è attivo. Se lo disattivi, l'unità conserva gli
 album che contiene e riceve solo quelli che scegli.
 
-Ogni album ha uno stato per ogni copia, come per ogni spazio online:
+Ogni album ha uno stato per ogni copia, come per ogni backup online:
 
 - **Predefinito**: fa quello che dice la copia. **Copia tutti gli album in
   modo predefinito**, nella pagina della copia, è sì o no, e vale anche per
@@ -335,14 +338,15 @@ lì un album di cui non fai più il backup resta online.
   conserva tutti gli album, e resta sulla copia.
 - Un album che deve lasciare entrambe le unità resta su una di esse.
 
-Le impostazioni, sotto Backup, elencano le tue copie. Una copia spuntata
-viene sincronizzata da **Sincronizza ora** e mostrata con gli album.
-**Modifica** apre la pagina di una copia, con la sua cartella, il suo spazio
-e che cosa farà la prossima sincronizzazione; questa non parte se lo spazio
-non basta. **Rimuovi** toglie una copia dall'elenco, e ciò che contiene
-resta sul suo disco. Quando una copia non è collegata, gli album mostrano
-che cosa vi è stato visto l'ultima volta, con la data, e per quella copia
-non si può scegliere nulla.
+Le impostazioni, sotto Backup, hanno un blocco per ogni copia, accanto a
+quelli dei backup online. Una copia spuntata viene sincronizzata da **Fai
+tutti i backup adesso** e mostrata con gli album. **Impostazioni**, nel
+blocco, apre la pagina della copia, con la sua cartella, il suo spazio e che
+cosa farà la prossima sincronizzazione; questa non parte se lo spazio non
+basta. **Rimuovi**, sotto **Altro**, toglie una copia dall'elenco, e ciò che
+contiene resta sul suo disco. Quando una copia non è collegata, gli album
+mostrano che cosa vi è stato visto l'ultima volta, con la data, e per quella
+copia non si può scegliere nulla.
 
 Non ancora riportato: il contenuto del cestino, i file che altri programmi
 scrivono accanto alle foto, e le copie modificate.
@@ -403,41 +407,99 @@ collegata e attiva: lì le foto vengono prima controllate.
 La scheda dell'unità del portatile dice quante delle sue foto non sono
 sull'unità attiva.
 
+## Account
+
+Un account è un posto online che rangée può raggiungere. Gli account si
+aggiungono nelle impostazioni, sotto **Account**. All'inizio l'elenco è
+vuoto: rangée non ne ha bisogno per importare, ordinare e annotare le foto.
+
+Che cosa va in un account si sceglie altrove: sotto **Backup** per il backup
+online, sotto **Condivisione** per le foto da condividere.
+
+- **S3**: uno spazio in affitto, da OVH o altrove. Per il backup e per gli
+  album condivisi con un link.
+- **SFTP**: file su un server, cifrati lungo il percorso, tramite SSH. Anche
+  questo per entrambi.
+- **FTPS**: file su un server, tramite FTP con cifratura. Anche questo per
+  entrambi.
+- **FTP**: file su un server, senza cifratura. Anche questo per entrambi.
+- **Immich**: il proprio server di foto. Per condividere.
+- **Pixelfed**: un social network per le foto. Per condividere.
+- **Wikimedia Commons**: foto libere, per Wikipedia. Per condividere, non
+  ancora finito.
+
+Si possono avere più account di ogni tipo, e uno stesso account può servire
+sia per il backup sia per gli album condivisi.
+
+### Aggiungere un account
+
+Premere **Aggiungi un account**, scegliere il tipo, poi compilare ciò che
+serve. rangée prova l'account prima di aggiungerlo, e dice perché quando non
+funziona. Si può correggere ciò che si è scritto, o premere **Conserva
+comunque** per correggerlo più tardi. A ogni tipo di account si può dare un
+nome a scelta.
+
+- **S3**: l'endpoint, cioè l'indirizzo che l'azienda dà per lo spazio; il
+  nome del contenitore, che altri chiamano bucket; e le due chiavi. Per OVH,
+  la finestra dice che cosa fare lì, passo dopo passo.
+- **SFTP**: il server, l'utente, e una password o una chiave SSH. Per una
+  chiave, scegliere il file di quella privata, il cui nome non finisce con
+  `.pub`. rangée ricorda dove si trova il file e non lo copia mai. Il server
+  mostra prima la propria chiave, e nessuna password viene inviata prima che
+  sia accettata.
+- **FTPS** e **FTP**: il server, l'utente e la password. L'azienda che
+  ospita il proprio sito web fornisce questi tre dati, spesso sotto «Accesso
+  FTP». **Con FTP, altri lungo il percorso possono leggere la password e i
+  file.** Preferire SFTP o FTPS quando il server offre uno dei due.
+- **Immich**: vedere [Configurazione](#configurazione).
+- **Pixelfed**: vedere [Connettere il proprio
+  account](#connettere-il-proprio-account).
+
+Le password e le chiavi sono conservate nel portachiavi del computer, mai
+sull'unità.
+
+### Modificare o rimuovere un account
+
+L'elenco dice di ogni account che cosa lo usa, con un link per andarci.
+**Modifica** ne cambia l'indirizzo, le chiavi o la password. **Rimuovi**
+dice prima che cosa usa l'account, e chiede conferma. Ciò che contiene
+online resta lì.
+
 ## Fare il backup online
 
 rangée può inviare una copia degli album scelti, e di ciò che si dice delle
-loro foto, a uno spazio online in affitto. Tutto viene cifrato sul computer
-prima di partire. L'azienda che lo conserva non vede né le foto né i loro
-nomi; vede quanti file ci sono, la loro dimensione e quando arrivano.
+loro foto, a uno spazio S3 in affitto, o a un server via SFTP, FTPS o FTP.
+Tutto viene cifrato sul computer prima di partire. L'azienda che lo conserva
+non vede né le foto né i loro nomi; vede quanti file ci sono, la loro
+dimensione e quando arrivano.
 
-Il backup e il ripristino sono stati provati entrambi da OVH, con un solo
-album di 20 foto, ma non ancora con una grande libreria. Fino ad allora, non
-considerarlo l'unica copia.
+Il backup e il ripristino sono stati provati entrambi da OVH, su uno spazio
+S3, con un solo album di 20 foto, ma non ancora con una grande libreria. Il
+backup via SFTP, FTPS e FTP non è ancora stato provato con un vero fornitore
+di hosting. Fino ad allora, non considerarlo l'unica copia.
 
 ### Configurare il backup
 
-Aprire le impostazioni, sotto Backup, e premere **Aggiungi uno spazio
-online**. Una guida fa una domanda alla volta:
+Aprire le impostazioni, sotto Backup, e premere **Aggiungi un backup**. Una
+finestra chiede:
 
-1. L'azienda: OVH, o un'altra che offre S3. Per OVH, la guida dice che cosa
-   fare lì, accanto ai campi.
-2. Il nome del contenitore, che altri chiamano bucket, e il suo endpoint,
-   cioè l'indirizzo che l'azienda dà per lo spazio. Un contenitore ha il
-   backup di una sola raccolta di foto, e nient'altro. rangée rifiuta un
-   contenitore che usa per gli album condivisi: altri possono vedere che
-   cosa contiene.
-3. Le due chiavi che dà l'azienda.
-4. La passphrase, di 12 caratteri o più, scritta due volte. Oppure premere
-   **Genera**: rangée estrae a caso sei parole inglesi e le mostra.
-5. Gli album: tutti, compresi quelli futuri, o solo quelli spuntati.
-6. La prova. rangée prova lo spazio, vi comincia il backup e aggiunge lo
-   spazio all'elenco. Non invia ancora nessuna foto: per questo, premere
-   **Fai backup**.
+1. Dove va il backup. Elenca **Un disco o una cartella di rete**, che crea
+   una [copia dell'unità di lavoro](#copie-dellunità-di-lavoro), poi gli
+   account che non hanno ancora un backup, poi **Un nuovo account**, che
+   apre la finestra per [aggiungerne uno](#aggiungere-un-account).
+2. Per un server, la cartella in cui va il backup. È meglio una cartella che
+   nessun sito web mostra. Se non c'è, rangée la crea.
+3. La passphrase, di 12 caratteri o più, scritta due volte. Oppure premere
+   **Genera**: rangée estrae a caso sei parole inglesi e le mostra. Se
+   l'account contiene già un backup di queste foto, scrivere la passphrase
+   di quello.
 
-Se la prova fallisce, rangée dice perché. Tornare indietro per correggere
-ciò che si è scritto, riprovare, o premere **Aggiungi comunque** per
-correggerlo più tardi. Se si lascia la guida prima, nulla di ciò che si è
-scritto viene conservato.
+Premere **Aggiungi questo backup**. Si apre la pagina del backup: scegliere
+lì [quali album](#scegliere-gli-album) vi vanno. Non viene ancora inviata
+nessuna foto: per questo, premere **Fai backup**.
+
+Un contenitore, o una cartella di un server, contiene il backup di una sola
+raccolta di foto.
 
 Scrivere la passphrase su carta e conservarla lontano dal computer. Nessuno
 può aprire il backup senza di essa, nemmeno chi l'ha scelta, e niente può
@@ -445,26 +507,33 @@ sostituirla.
 
 **Copia** e **Salva come testo…** portano la passphrase altrove: in un
 gestore di password, alla stampante, su una chiavetta USB. Sono accanto a
-essa nella guida e nella pagina dello spazio, finché il portachiavi la
+essa nella finestra e nella pagina del backup, finché il portachiavi la
 conserva. Chiunque può leggere il file di testo: non lasciarlo sul computer.
 
-Le chiavi e la passphrase sono conservate nel portachiavi del computer, mai
-sull'unità. **Dimentica** le toglie da lì. Il backup resta online, ma rangée
-non può usarlo finché non vengono scritte di nuovo.
+La passphrase è conservata nel portachiavi del computer, mai sull'unità.
+**Dimentica** la toglie da lì. Il backup resta online, ma rangée non può
+usarlo finché la passphrase non viene scritta di nuovo.
 
-### Più spazi online
+Un server non verifica ciò che riceve. Perciò rangée rilegge ogni file dopo
+averlo inviato via SFTP, FTPS o FTP: è più lento di uno spazio S3.
 
-Le impostazioni elencano gli spazi online. I backup vanno in ognuno di
-quelli spuntati, uno dopo l'altro. Uno spazio che costa poco può contenere
-tutto, e uno più veloce solo alcuni album: ognuno ha le sue chiavi, la sua
-passphrase e i suoi album. **Aggiungi uno spazio online** ne aggiunge uno.
+### Più backup
 
-**Modifica** apre la pagina di uno spazio. Dice per prima cosa se i backup
-vanno lì; vi si può cambiare tutto ciò che la guida ha chiesto.
+Le impostazioni, sotto Backup, dicono prima come gli album seguono la regola
+3-2-1. Sotto, ogni backup ha il suo blocco: le copie su dischi e cartelle di
+rete, poi i backup online. Un blocco dice il tipo di backup, quali album
+contiene e a che punto è.
 
-**Rimuovi** toglie uno spazio dall'elenco, con le sue chiavi e la sua
-passphrase. Ciò che contiene resta online. Nella regola 3-2-1 contano le
-foto inviate a ogni spazio dell'elenco.
+**Fai tutti i backup adesso** esegue tutti quelli spuntati: prima le copie,
+poi i backup online, uno dopo l'altro. Uno spazio che costa poco può
+contenere tutto, e uno più veloce solo alcuni album: ognuno ha la sua
+passphrase e i suoi album.
+
+**Impostazioni**, in un blocco, apre la pagina del backup, dove si può
+cambiare tutto. **Rimuovi**, sotto **Altro**, toglie un backup dall'elenco,
+con la sua passphrase. Ciò che contiene resta online, e il suo account resta
+sotto Account. Nella regola 3-2-1 contano le foto inviate a ogni backup
+online dell'elenco.
 
 ### Scegliere gli album
 
@@ -477,8 +546,8 @@ Ogni album ha uno stato per ogni spazio spuntato. Uno non spuntato non è
 mostrato con gli album.
 
 - **Predefinito**: fa come dice lo spazio. **Fai il backup di tutti gli
-  album per impostazione predefinita**, nella pagina dello spazio, è sì o
-  no, e vale anche per gli album creati in seguito. Lo imposta la guida.
+  album per impostazione predefinita**, nella pagina del backup, è sì o no,
+  e vale anche per gli album creati in seguito. All'inizio è no.
 - **Fai il backup**: va lì, qualunque sia il valore predefinito.
 - **Non fare il backup**: non va lì, qualunque sia il valore predefinito.
 
@@ -500,12 +569,12 @@ interrotto a metà di un album, il successivo invia ciò che ne manca.
 
 ### Il tipo di spazio
 
-La pagina di uno spazio ne offre tre, per le foto inviate da quel momento.
-**Standard** non ha condizioni. **Infrequent Access** e **Active Archive**
-sono pensati per ciò che si legge di rado: OVH fa pagare il recupero delle
-foto, e almeno 30 o 90 giorni. Non tutte le regioni li hanno. Confrontare
-prima i prezzi. Il tipo più lento, Cold Archive, non è offerto: le sue foto
-vanno richieste, e poi attese.
+La pagina di un backup su S3 ne offre tre, per le foto inviate da quel
+momento. **Standard** non ha condizioni. **Infrequent Access** e **Active
+Archive** sono pensati per ciò che si legge di rado: OVH fa pagare il
+recupero delle foto, e almeno 30 o 90 giorni. Non tutte le regioni li hanno.
+Confrontare prima i prezzi. Il tipo più lento, Cold Archive, non è offerto:
+le sue foto vanno richieste, e poi attese.
 
 ### Inviare le foto
 
@@ -536,8 +605,8 @@ nel backup ma ancora online. Il puntatore sopra lo dice.
 
 ### Ripristinare le foto
 
-Premere **Ripristina…** accanto allo spazio online, nella pagina iniziale o
-nelle impostazioni. Una finestra chiede tre cose:
+Premere **Ripristina…** nel blocco del backup, nelle impostazioni, o sulla
+sua scheda, nella pagina iniziale. Una finestra chiede tre cose:
 
 - **Quale backup**: l'ultimo, o uno precedente secondo la data.
 - **Quali album**: tutti, o quelli spuntati. Ognuno mostra il numero di foto
@@ -572,8 +641,9 @@ costerebbe lì.
 
 La stima conta tutto ciò che deve trovarsi lì a backup completo. Per OVH,
 rangée usa i suoi prezzi pubblici di dicembre 2026, tasse escluse. Per
-un'altra azienda, scrivere il prezzo di 1 GiB per un mese nei dettagli dello
-spazio; ciò che si scrive lì sostituisce anche il prezzo di OVH.
+un'altra azienda, scrivere il prezzo di 1 GiB per un mese nella pagina del
+backup; ciò che si scrive lì sostituisce anche il prezzo di OVH. Per un
+server via SFTP, FTPS o FTP non viene stimato nulla.
 
 Il recupero delle foto, le vecchie versioni che un contenitore conserva e i
 giorni minimi addebitati da OVH non sono contati. Fa fede la fattura
@@ -582,10 +652,11 @@ dell'azienda.
 ### Un contenitore che OVH copia in un'altra regione
 
 OVH può copiare da solo un contenitore in un'altra regione, cosa che chiama
-replica. Si attiva su OVH. Nelle impostazioni dell'applicazione, premere
-**Duplica** accanto allo spazio, poi scrivere l'endpoint e il nome
-dell'altro contenitore. Tutto il resto viene copiato; le chiavi devono poter
-leggere l'altro contenitore.
+replica. Si attiva su OVH. Nelle impostazioni, sotto Backup, premere
+**Duplica**, sotto **Altro** nel blocco di questo backup, poi scrivere
+l'endpoint e il nome dell'altro contenitore. Diventa un account in più.
+Tutto il resto viene copiato; le chiavi devono poter leggere l'altro
+contenitore.
 
 Il duplicato è uno spazio come gli altri, ma non è spuntato: lo riempie OVH,
 non rangée. Dopo ogni backup, rangée guarda quali foto sono arrivate lì, e
@@ -723,7 +794,7 @@ tipo:
   ogni pagina. Un interruttore in **Impostazioni**, **Generale**, li
   disattiva.
 - **Copie e backup in ritardo**: alcune foto aspettano da più di un mese di
-  andare in una delle copie o in uno degli spazi online S3.
+  andare in una delle copie o in uno dei backup online.
 - **Unità quasi piene**: resta meno del 5 % libero sull'unità di lavoro o su
   una copia collegata.
 - **Album ancora condivisi**: un album è stato condiviso con un link, o
@@ -1388,8 +1459,8 @@ L'IA fa quattro cose in rangée. Scegli tu quali.
 - **Leggere**: legge ciò che è scritto sulle foto, come un'insegna o un
   menù, per ritrovarle con quel testo. Anche questo fa parte di rangée.
 - **Capire**: guarda una foto e ne trova le parole chiave, ordina le parole
-  chiave digitate a mano, e capisce le frasi scritte nella barra degli
-  indirizzi.
+  chiave digitate a mano, capisce le frasi scritte nella barra degli
+  indirizzi, e aiuta a scrivere gli script.
 - **Scrivere testi**: scrive didascalie, titoli e il testo dei post, li
   traduce, e può scrivere una riga sui ricordi. Un'IA che capisce e scrive
   si chiama LLM. Funziona in Ollama, un programma separato da installare.
@@ -1403,9 +1474,10 @@ Le impostazioni, in IA, offrono quattro scelte:
   ma non scrive nulla. Didascalie, parole chiave e post si scrivono a mano.
   Ollama non viene usato.
 - **Attiva gli LLM, ma non per scrivere testi**: L'IA riconosce i volti e
-  legge il testo sulle foto. L'LLM trova e ordina le parole chiave, e
-  capisce ciò che si scrive nella barra degli indirizzi. Didascalie, titoli
-  e post si scrivono a mano. Ollama deve essere installato.
+  legge il testo sulle foto. L'LLM trova e ordina le parole chiave, capisce
+  ciò che si scrive nella barra degli indirizzi, e aiuta con gli script.
+  Didascalie, titoli e post si scrivono a mano. Ollama deve essere
+  installato.
 - **Attiva gli LLM per tutto**: Lo stesso, e l'LLM scrive anche testi:
   didascalie, titoli, post e le righe dei ricordi. Ollama deve essere
   installato.
@@ -1426,17 +1498,19 @@ scrivendo sotto Ollama l'indirizzo di un altro computer. L'unica altra
 eccezione è [un proprio assistente IA](#far-entrare-un-assistente-ia), se
 gli si consente di guardare le foto.
 
-Si possono scegliere due modelli di Ollama: uno guarda le foto, uno scrive i
-testi. All'inizio è `qwen3.5:4b` per entrambi. Quando uno non è installato,
-le impostazioni mostrano il comando da scrivere.
+Si possono scegliere tre modelli di Ollama: uno guarda le foto, uno scrive i
+testi e uno serve per gli script. All'inizio i primi due sono `qwen3.5:4b`,
+e gli script usano quello che scrive i testi finché non se ne sceglie un
+altro. Quando uno non è installato, le impostazioni mostrano il comando da
+scrivere.
 
 Le didascalie possono essere in 15 lingue: inglese, francese, tedesco,
 spagnolo, italiano, olandese, catalano, cinese, indonesiano, giapponese,
-portoghese, russo, svedese, thailandese e vietnamita. I due modelli sono
-stati provati in 36 lingue, e queste sono quelle che scrivono abbastanza
-bene. Fanno comunque errori: rileggere ciò che scrivono. I post possono
-essere nelle stesse lingue. Gli hashtag sono tradotti solo nelle prime sei,
-e sono in inglese nelle altre.
+portoghese, russo, svedese, thailandese e vietnamita. Due modelli sono stati
+provati in 36 lingue, e queste sono quelle che scrivono abbastanza bene.
+Fanno comunque errori: rileggere ciò che scrivono. I post possono essere
+nelle stesse lingue. Gli hashtag sono tradotti solo nelle prime sei, e sono
+in inglese nelle altre.
 
 La **temperatura** dice con quanta libertà il modello sceglie le parole
 quando si chiede un altro testo. Più bassa: testi prudenti e semplici, che
@@ -1624,7 +1698,8 @@ cestino. Non elimina mai una foto e non modifica mai il file di una foto.
 ### Usare uno script
 
 **Impostazioni**, **Script** elenca gli script. Per cominciare ci sono tre
-esempi. **Nuovo script** ne crea uno che dice che cosa ci si può scrivere.
+esempi. **Nuovo script** ne crea uno, e **Modifica** lo apre: vedere
+[L'editor di script](#leditor-di-script).
 
 - Attivare uno script, poi selezionare delle foto, fare clic destro e
   sceglierlo sotto **Script**.
@@ -1663,6 +1738,34 @@ script fatto per darktable non funziona qui così com'è.
   `image:has_tag("…")`, `image:get_tags()`.
 - Album e cestino: `image:move_to("…")`, `image:mark()`, `image:unmark()`.
 - `print("…")` scrive una riga nel Registro.
+
+### L'editor di script
+
+**Nuovo script** e **Modifica** aprono lo script in una finestra a sé.
+
+- Da un lato, tutto ciò che uno script può usare è elencato in un albero: la
+  foto, le sue parole chiave, il suo album e il linguaggio Lua. Un clic su
+  una parola la spiega, con un esempio. Un doppio clic la scrive nello
+  script.
+- **Prova** elenca ciò che lo script cambierebbe nelle foto selezionate in
+  rangée. Nulla viene scritto, e nessun altro programma viene eseguito. Un
+  errore è mostrato con la sua riga.
+- **Salva** conserva lo script. Nessuna foto cambia.
+- Ci sono anche **Annulla l’azione**, **Ripeti** e una ricerca. **Apri in un
+  altro editor** apre lo script nell'editor di testo del proprio computer.
+
+Un LLM può aiutare, se è stato [attivato](#scegliere-che-cosa-fa-lia):
+
+- **Chiedi**: dire con parole proprie che cosa deve fare lo script, o che
+  cosa cambiarvi.
+- **Correggi**: corregge l'errore dell'ultima prova.
+- **Spiega**: dice con parole semplici che cosa fa lo script.
+
+Si vede ciò che cambierebbe nello script, poi si preme **Accetta** o
+**Rifiuta**. L'LLM non esegue né salva mai uno script, e non vede mai le
+foto. Fa errori: una volta accettato, provare lo script. Un modello più
+grande scrive spesso script migliori: sceglierlo sotto **Impostazioni**,
+**IA**, **Modello per gli script**.
 
 ### Eseguire altri programmi
 
@@ -1790,10 +1893,10 @@ un backup, e rangée non riprende mai le foto da lì.
 
 ### Configurazione
 
-Nelle impostazioni, sotto Condivisione, premere **Configura** nella riga di
-Immich. Indicare l'indirizzo del server e una chiave creata in Immich, nelle
-impostazioni del proprio account. Dare alla chiave questi permessi e nessun
-altro:
+Nelle impostazioni, sotto Account, premere **Aggiungi un account** e
+scegliere Immich. Indicare l'indirizzo del server e una chiave creata in
+Immich, nelle impostazioni del proprio account. Dare alla chiave questi
+permessi e nessun altro:
 
 - `asset.upload`: chiede al server quali file possiede già, e invia gli
   altri.
@@ -1804,15 +1907,21 @@ altro:
 - `asset.read`, `asset.view`, `asset.statistics`: facoltativi, perché la
   pagina iniziale mostri le ultime foto del server e le conti.
 
-**Salva** mette la chiave nel portachiavi del computer, mai sull'unità
-delle foto. **Prova** chiede al server se accetta la chiave. **Dimentica**
-toglie la chiave dal portachiavi.
+rangée chiede al server se accetta la chiave, poi la mette nel portachiavi
+del computer, mai sull'unità delle foto.
+
+Si possono aggiungere più account, su più server o sullo stesso. Due account
+sullo stesso server devono avere nomi diversi, e rangée non può sapere quale
+dei due ha ricevuto una foto. La pagina iniziale ha una scheda per ogni
+account. Ciò che viene proposto quando si condivide si imposta sotto
+Condivisione, nella pagina di Immich.
 
 ### Condividere le foto
 
 Selezionare delle foto e premere Condividi, o scegliere «Condividi…» nel
 menù di un album. Senza foto selezionate, la condivisione su Immich prende
-tutte le foto mostrate. Una finestra elenca gli album di Immich, l'ultimo
+tutte le foto mostrate. Se ci sono più account, sceglierne prima uno: viene
+proposto l'ultimo usato. La finestra elenca gli album di Immich, l'ultimo
 creato per primo: sceglierne uno, scrivere il nome di uno nuovo, o «Nessun
 album» per la sola cronologia. Chiede anche se inviare i file raw: le
 impostazioni, in Condivisione, dicono se quella casella è inizialmente
@@ -1844,18 +1953,23 @@ cercarla sul server.
 
 ### Connettere il proprio account
 
-Nelle impostazioni, in Condivisione, premere **Configura** nella riga di
-Pixelfed. Scrivere l'indirizzo del proprio server Pixelfed, come
+Nelle impostazioni, sotto Account, premere **Aggiungi un account** e
+scegliere Pixelfed. Scrivere l'indirizzo del proprio server Pixelfed, come
 `https://pixelfed.social`, e premere **Connetti**. Il browser si apre su
 quel server. Accettare: rangée si connette allora da solo. rangée non vede
 mai la password. La chiave data dal server è tenuta nel portachiavi del
-computer. **Disconnetti** la toglie.
+computer. **Rimuovi**, sotto Account, la toglie.
+
+Si possono aggiungere più account. Per un secondo account sullo stesso
+server, uscire prima dal primo nel browser: altrimenti il server dà di nuovo
+lo stesso account, e rangée lo dice.
 
 ### Condividere foto in un post
 
 Selezionare delle foto, poi **Condividi**, **Su Pixelfed…**. Una finestra
 chiede:
 
+- L'account, se ce n'è più di uno. Viene proposto l'ultimo usato.
 - Il testo. Un modello ne scrive uno breve a partire dalle didascalie delle
   foto e dal nome del loro album. Senza modello, sono i loro titoli e le
   loro didascalie. Le parole chiave seguono come hashtag: togliere la spunta
@@ -1926,33 +2040,32 @@ di hosting reali.
 
 ### Scegliere dove vanno gli album condivisi
 
-Gli album condivisi hanno bisogno di un posto online tutto loro, separato
-dal backup. Nelle impostazioni, sotto Condivisione, premere **Configura**
-nella riga **Con un link**, poi **Aggiungi un posto per gli album
-condivisi**. Una guida fa una domanda alla volta. Scegliere prima che cosa
-si ha:
+Nelle impostazioni, sotto Condivisione, premere **Configura** nella riga
+**Con un link**. Scegliere l'account in cui vanno i nuovi album condivisi, o
+premere **Aggiungi un account**: gli account S3, SFTP, FTPS e FTP possono
+contenere album condivisi. Può servire anche l'account del backup. Si apre
+allora la pagina dell'account scelto.
 
-- Un contenitore S3, usato solo per questo. Per OVH, la guida dice che cosa
-  fare lì. Lasciare Versioning disattivato: ciò che si smette di condividere
-  viene allora eliminato davvero. Su OVH, lasciare che l'utente delle chiavi
-  amministri il contenitore: altrimenti nessuno può aprire le foto. Il nome
-  del contenitore si vede nei link: sceglierne uno che non dica nulla di
+- **S3**: i link iniziano con l'indirizzo che dà l'azienda. È meglio un
+  contenitore solo per gli album condivisi, con Versioning disattivato: ciò
+  che si smette di condividere viene allora eliminato davvero. Un backup ha
+  bisogno di Versioning attivato: nello stesso contenitore, ciò che si
+  smette di condividere non si vede più, ma viene conservato e si continua a
+  pagarlo. Su OVH, lasciare che l'utente delle chiavi amministri il
+  contenitore: altrimenti nessuno può aprire le foto. Il nome del
+  contenitore si vede nei link: sceglierne uno che non dica nulla di
   privato.
-- Il proprio hosting web, con SFTP o con FTP cifrato. Scrivere il server,
-  l'utente e la password dati dal fornitore di hosting, la cartella in cui
-  vanno gli album, e l'indirizzo che mostra quella cartella in un browser. I
-  link iniziano allora con l'indirizzo del proprio sito. Con SFTP, il server
-  mostra prima la sua chiave, e nessuna password viene inviata prima che sia
-  accettata. rangée non usa FTP senza cifratura, che mostrerebbe la password
-  ad altri.
+- **SFTP, FTPS e FTP**: i link iniziano con l'indirizzo del proprio sito.
+  Scrivere la cartella del server in cui vanno gli album, e l'indirizzo che
+  mostra quella cartella in un browser.
 
-Le chiavi e la password sono conservate nel portachiavi del computer, mai
-sull'unità. La guida finisce con una prova: rangée invia una pagina
-minuscola, la guarda come farebbe chiunque, poi la toglie. **Prova**, nella
-pagina del posto, la ripete. Molti server SFTP dicono anche quanto spazio
-resta; può essere quello di un intero disco condiviso con altri clienti. Se
-ci sono più posti, la pagina **Con un link** dice in quale vanno i nuovi
-album.
+Poi premere **Prova**: rangée invia una pagina minuscola, la guarda come
+farebbe chiunque, e la toglie. Molti server SFTP dicono anche quanto spazio
+resta; può essere quello di un intero disco condiviso con altri clienti.
+
+**Smetti di usare questo account** toglie l'account dalla pagina **Con un
+link**. Gli album condivisi lì restano online, e l'account resta sotto
+Account.
 
 ### Condividere un album o alcune foto
 
@@ -1992,9 +2105,9 @@ il cestino, o che vi si trovano, non vengono mai condivise.
 
 Gli album condivisi si trovano in tre posti:
 
-- Nella pagina iniziale, ogni posto per gli album condivisi ha una scheda,
-  con quattro delle sue foto. Premendola si vede l'elenco di tutti gli album
-  condivisi lì, qualunque sia l'unità che ha le loro foto.
+- Nella pagina iniziale, ogni account che contiene album condivisi ha una
+  scheda, con quattro delle sue foto. Premendola si vede l'elenco di tutti
+  gli album condivisi lì, qualunque sia l'unità che ha le loro foto.
 - Il pannello destro di un album dice dove è condiviso, anche quando la sua
   unità non è collegata.
 - Le impostazioni, sotto Condivisione, nella pagina **Con un link**,
@@ -2013,7 +2126,7 @@ annotati. Ci sono tre pulsanti:
 - **Smetti di condividere…** elimina la pagina e le copie online. Il link
   non mostra più nulla.
 
-Per tutte e tre le cose, rangée deve poter raggiungere il posto in cui si
+Per tutte e tre le cose, rangée deve poter raggiungere l'account in cui si
 trova l'album. Se le chiavi o la password sono andate perse, eliminare le
 foto direttamente lì, sul sito dell'azienda.
 
@@ -2292,23 +2405,28 @@ una mappa.
   olandese), applicata al prossimo avvio; che cosa fare di ciò che hanno
   scritto altri programmi; che cosa fa un doppio clic e quali programmi
   aprono le foto; come viene fatta un'immagine copiata; quanto resta ogni
-  foto di una presentazione; quali messaggi dà la campana, compresi quelli
-  del sito di rangée e la sfida fotografica, e se anche la scrivania li
-  mostra; e un pulsante che ricostruisce l'indice dell'unità di lavoro.
+  foto di una presentazione; se l'unità di lavoro attiva tiene tutti gli
+  album; quali messaggi dà la campana, compresi quelli del sito di rangée e
+  la sfida fotografica, e se anche la scrivania li mostra; e un pulsante che
+  ricostruisce l'indice dell'unità di lavoro.
 - **Importa**: se un'importazione inizia conservando o eliminando i file
   della sorgente; i suoni quando un'importazione è terminata o quando
   un'attività incontra un problema.
-- **Condivisione**: una riga per ogni modo di condividere, che dice se è
-  pronto e apre la sua pagina. Lì: l'indirizzo di Immich e la sua chiave;
-  l'account Pixelfed; i posti per gli album condivisi, e l'elenco di questi
-  album; per ogni modo, la licenza, il proprio nome, i codici, la dimensione
-  massima e la qualità del JPEG delle foto condivise.
-- **Backup**: se gli album seguono la regola 3-2-1, e che cosa fare per
-  questo; le copie su altri dischi o su un NAS; gli spazi online. Ognuno ha
+- **Account**: i posti online che rangée può raggiungere: S3, SFTP, FTPS,
+  FTP, Immich, Pixelfed e Wikimedia Commons, con i loro indirizzi, chiavi e
+  password, e che cosa usa ognuno di essi.
+- **Condivisione**: il proprio nome, e una riga per ogni modo di
+  condividere, che dice se è pronto e apre la sua pagina. Lì: gli account
+  che usa, e la licenza, il proprio nome, i codici, la dimensione massima e
+  la qualità del JPEG delle foto condivise; per gli album condivisi con un
+  link, l'account in cui vanno e il loro elenco.
+- **Backup**: come gli album seguono la regola 3-2-1, e un blocco per ogni
+  backup: le copie su altri dischi o su un NAS, e i backup online. Ognuno ha
   una pagina. Per una copia: se tutti gli album ci vanno per impostazione
   predefinita, il suo spazio e che cosa farà la prossima sincronizzazione.
-  Per uno spazio online: le chiavi, la passphrase, se tutti gli album ci
-  vanno per impostazione predefinita, il tipo di spazio e il suo prezzo.
+  Per un backup online: il suo account, la sua passphrase, se tutti gli
+  album ci vanno per impostazione predefinita e, su S3, il tipo di spazio e
+  il suo prezzo.
 - **Luoghi**: il servizio di nomi dei luoghi, con un pulsante che
   ripristina quello abituale; se le foto senza posizione ne prendono una
   in prestito, ed entro quanti minuti.
@@ -2318,9 +2436,9 @@ una mappa.
 - **Ricordi**: se le vecchie foto ritornano, di quali tipi, come si apre un
   ricordo, e se la campana le segnala; se un modello scrive la loro piccola
   riga; ciò che è stato nascosto.
-- **Script**: gli script; per ciascuno, se viene eseguito dopo ogni
-  importazione, il suo tasto e se può eseguire altri programmi.
-- **IA**: che cosa può fare l'IA; l'indirizzo di Ollama, i suoi due modelli,
+- **Script**: gli script e il loro editor; per ciascuno, se viene eseguito
+  dopo ogni importazione, il suo tasto e se può eseguire altri programmi.
+- **IA**: che cosa può fare l'IA; l'indirizzo di Ollama, i suoi tre modelli,
   la lingua delle didascalie, la temperatura, e che cosa un assistente IA
   può vedere e proporre.
 
@@ -2328,10 +2446,10 @@ una mappa.
 
 **Reimposta rangée…**, in fondo a **Generale**, cancella tutto ciò che
 rangée conserva sul proprio computer: le impostazioni, i messaggi, l'elenco
-delle unità, gli spazi online e i posti per gli album condivisi con le loro
-chiavi, password e passphrase, e gli account Immich e Pixelfed. La domanda
-viene posta due volte, e la seconda volta bisogna scrivere `RESET`. Poi
-rangée si chiude, e si riapre come il primo giorno.
+delle unità, i backup con le loro passphrase, e gli account con le loro
+chiavi e password. La domanda viene posta due volte, e la seconda volta
+bisogna scrivere `RESET`. Poi rangée si chiude, e si riapre come il primo
+giorno.
 
 Nessuna unità viene toccata: le foto, gli album, i cuori, le parole chiave e
 i nomi restano. Restano anche il backup online e ciò che è stato condiviso.

@@ -53,7 +53,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="865.0" y="151" text-anchor="middle" fill="#1f2328" font-weight="bold">Second disk or NAS</text>
   <text x="865.0" y="169" text-anchor="middle" fill="#1f2328" font-size="12">readable copy</text>
   <rect x="760" y="200" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
-  <text x="865.0" y="226" text-anchor="middle" fill="#1f2328" font-weight="bold">Your S3 storage</text>
+  <text x="865.0" y="226" text-anchor="middle" fill="#1f2328" font-weight="bold">Your S3 or FTP storage</text>
   <text x="865.0" y="244" text-anchor="middle" fill="#1f2328" font-size="12">encrypted backup</text>
   <defs><marker id="tip4b8501" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b8501"/></marker></defs>
   <line x1="700" y1="80" x2="757" y2="80" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)"/>
@@ -67,7 +67,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="180.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">the photos you chose</text>
   <rect x="30" y="455" width="300" height="60" rx="10" fill="#c88800" fill-opacity="0.12" stroke="#c88800" stroke-width="1.5"/>
   <text x="180.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Album by a link</text>
-  <text x="180.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">your S3 storage or web hosting</text>
+  <text x="180.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">your S3 or FTP storage</text>
   <rect x="30" y="530" width="300" height="60" rx="10" fill="#c88800" fill-opacity="0.04" stroke="#c88800" stroke-width="1.5" stroke-dasharray="6 4"/>
   <text x="180.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">Wikimedia Commons</text>
   <text x="180.0" y="574" text-anchor="middle" fill="#1f2328" font-size="12">planned</text>

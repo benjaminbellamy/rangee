@@ -15,6 +15,7 @@ objets bleus et les dispose avec soin.
 - [Choisir le disque de travail](#choisir-le-disque-de-travail)
 - [Copies du disque de travail](#copies-du-disque-de-travail)
 - [Rapporter chez soi les photos d’un voyage](#rapporter-chez-soi-les-photos-dun-voyage)
+- [Comptes](#comptes)
 - [Sauvegarder en ligne](#sauvegarder-en-ligne)
 - [Importer](#importer)
 - [Les tâches, et quitter pendant qu’elles
@@ -54,10 +55,10 @@ appartient : un seul programme qui importe, trie, partage et sauvegarde, et
 qui tourne sur votre propre ordinateur, sans compte ni abonnement.
 
 La sauvegarde chiffrée va sur un stockage compatible S3 que vous louez ou
-hébergez vous-même. Un album peut être partagé par un lien, là aussi avec un
-stockage S3 ou l’hébergement de votre propre site. Avec le disque de
-travail, un second disque ou un NAS, et ce stockage ailleurs, vos photos
-suivent la [règle
+hébergez vous-même, ou sur un serveur par SFTP, FTPS ou FTP, comme celui de
+votre site web. Un album peut être partagé par un lien aux mêmes endroits.
+Avec le disque de travail, un second disque ou un NAS, et cette sauvegarde
+ailleurs, vos photos suivent la [règle
 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule) : trois
 copies, sur deux sortes de supports, dont une hors de chez vous.
 
@@ -241,7 +242,7 @@ Appuyez sur l’une d’elles pour en savoir plus.
   photos de la corbeille.
 - Un clic sur le disque de travail actif ouvre le dernier album que vous
   avez regardé.
-- Une carte **Albums partagés** représente chaque endroit d’où vous partagez
+- Une carte **Albums partagés** représente chaque compte d’où vous partagez
   des albums par un lien. Elle montre quatre de leurs photos, et dit combien
   d’albums et de photos s’y trouvent. Un clic dessus en donne la liste.
 - Un endroit qui ne contient rien le dit. Un point d’interrogation signifie
@@ -261,17 +262,18 @@ vous demandez chaque synchronisation.
 - **Faire une copie synchronisée…**, sur la page d’accueil, demande un
   dossier vide. **Tout copier** copie aussitôt tous les albums et, à chaque
   synchronisation, ceux que vous ferez plus tard. **Choisir les albums** ne
-  copie encore rien : vous dites d’abord lesquels. **Ajouter une copie**,
-  dans les paramètres, sous Sauvegarde, fait la même chose.
+  copie encore rien : vous dites d’abord lesquels. **Ajouter une
+  sauvegarde**, dans les paramètres, sous Sauvegarde, fait la même chose :
+  choisissez **Un disque ou un dossier réseau**.
 - La carte d’une copie porte la mention **Copie synchronisée**. Elle dit ce
   qu’une synchronisation ferait : fichiers à apporter, fichiers à mettre à
   la corbeille, choses dites des photos à reporter ; ou qu’elle est
   identique au disque de travail actif.
 - **Synchronisation**, sur cette carte, lance une synchronisation. Elle
-  tourne comme une tâche, montre son avancement et peut être arrêtée ; le
-  reste est fait la fois suivante. **Synchroniser maintenant**, dans les
-  paramètres, synchronise l’une après l’autre toutes les copies cochées qui
-  sont connectées.
+  tourne comme une tâche, montre son avancement et peut être arrêtée ; le
+  reste est fait la fois suivante. **Tout sauvegarder maintenant**, dans les
+  paramètres, sous Sauvegarde, synchronise l’une après l’autre toutes les
+  copies cochées qui sont connectées, puis envoie les sauvegardes en ligne.
 - **Vérifier**, sous **Plus** sur cette carte, relit chaque photo de la
   copie et la compare à sa somme de contrôle. Les fichiers abîmés ou
   manquants sont listés dans le Journal. Cela peut prendre des heures et
@@ -312,12 +314,12 @@ quelques-unes de ses photos.
 Aucun disque n’est au-dessus des autres : chacun garde tous les albums, ou
 seulement certains. Si vous en voulez un qui a tout, travaillez dessus et
 activez **Garder tous les albums sur le disque de travail actif**, dans les
-paramètres, sous Sauvegarde. C’est activé au départ. Une fois désactivé, le
+paramètres, sous Général. C’est activé au départ. Une fois désactivé, le
 disque garde les albums qu’il contient, et ne reçoit que ceux que vous
 choisissez.
 
-Chaque album a un état pour chaque copie, comme pour chaque stockage en
-ligne :
+Chaque album a un état pour chaque copie, comme pour chaque sauvegarde en
+ligne :
 
 - **Par défaut** : il fait ce que dit la copie. **Copier tous les albums par
   défaut**, sur la page de la copie, est oui ou non, et vaut aussi pour les
@@ -349,14 +351,15 @@ est différente : un album que vous ne sauvegardez plus y reste.
   garde tous les albums, et reste sur la copie.
 - Un album qui doit quitter les deux disques reste sur l’un d’eux.
 
-Les paramètres, sous Sauvegarde, donnent la liste de vos copies. Une copie
-cochée est synchronisée par **Synchroniser maintenant** et montrée avec les
-albums. **Modifier** ouvre la page d’une copie, avec son dossier, sa place
-et ce que fera la prochaine synchronisation ; celle-ci ne commence pas s’il
-n’y a pas assez de place. **Retirer** ôte une copie de la liste, et ce
-qu’elle contient reste sur son disque. Quand une copie est absente, les
-albums montrent ce qui y a été vu en dernier, avec la date, et rien ne peut
-être choisi pour elle.
+Les paramètres, sous Sauvegarde, ont un bloc pour chaque copie, à côté de
+ceux des sauvegardes en ligne. Une copie cochée est synchronisée par **Tout
+sauvegarder maintenant** et montrée avec les albums. **Paramètres**, dans le
+bloc, ouvre la page de la copie, avec son dossier, sa place et ce que fera la
+prochaine synchronisation ; celle-ci ne commence pas s’il n’y a pas assez de
+place. **Retirer**, sous **Plus**, ôte une copie de la liste, et ce qu’elle
+contient reste sur son disque. Quand une copie est absente, les albums
+montrent ce qui y a été vu en dernier, avec la date, et rien ne peut être
+choisi pour elle.
 
 Pas encore reporté : le contenu de la corbeille, les fichiers que d’autres
 logiciels écrivent à côté des photos, et les copies retouchées.
@@ -421,73 +424,138 @@ portable, le portable peut être vidé d’un coup. Le disque de la maison doit
 La carte du disque du portable dit combien de ses photos ne sont pas sur le
 disque actif.
 
+## Comptes
+
+Un compte est un endroit en ligne que rangée peut atteindre. Vous ajoutez vos
+comptes dans les paramètres, sous **Comptes**. La liste est vide au départ :
+rangée n’en a pas besoin pour importer, trier et annoter vos photos.
+
+Ce qui va vers un compte se choisit ailleurs : sous **Sauvegarde** pour la
+sauvegarde en ligne, sous **Partage** pour les photos que vous partagez.
+
+- **S3** : du stockage que vous louez, chez OVH ou ailleurs. Pour la
+  sauvegarde, et pour les albums partagés par un lien.
+- **SFTP** : des fichiers sur un serveur, chiffrés en chemin, par SSH. Pour
+  les deux aussi.
+- **FTPS** : des fichiers sur un serveur, par FTP avec chiffrement. Pour les
+  deux aussi.
+- **FTP** : des fichiers sur un serveur, sans chiffrement. Pour les deux
+  aussi.
+- **Immich** : votre propre serveur de photos. Pour le partage.
+- **Pixelfed** : un réseau social de photos. Pour le partage.
+- **Wikimedia Commons** : des photos libres, pour Wikipédia. Pour le partage,
+  pas encore terminé.
+
+Vous pouvez avoir plusieurs comptes de chaque sorte, et un même compte peut
+servir à la fois pour la sauvegarde et pour les albums partagés.
+
+### Ajouter un compte
+
+Appuyez sur **Ajouter un compte**, choisissez la sorte, puis remplissez ce
+qu’elle demande. rangée essaie le compte avant de l’ajouter, et dit pourquoi
+quand cela ne marche pas. Vous pouvez corriger ce que vous avez tapé, ou
+appuyer sur **Garder quand même** pour le corriger plus tard. Quelle que soit
+la sorte, vous pouvez donner au compte le nom de votre choix.
+
+- **S3** : l’endpoint, c’est-à-dire l’adresse que l’entreprise donne pour le
+  stockage ; le nom du conteneur, que d’autres appellent bucket ; et les deux
+  clés. Pour OVH, la fenêtre dit quoi y faire, étape par étape.
+- **SFTP** : le serveur, l’utilisateur, et un mot de passe ou une clé SSH.
+  Pour une clé, choisissez le fichier de la clé privée, celui dont le nom ne
+  finit pas par `.pub`. rangée retient où est ce fichier et ne le copie
+  jamais. Le serveur montre d’abord sa propre clé, et aucun mot de passe
+  n’est envoyé avant que vous l’acceptiez.
+- **FTPS** et **FTP** : le serveur, l’utilisateur et le mot de passe.
+  L’entreprise qui héberge votre site web donne les trois, souvent sous
+  « Accès FTP ». **Avec FTP, d’autres, en chemin, peuvent lire votre mot de
+  passe et vos fichiers.** Préférez SFTP ou FTPS quand le serveur propose
+  l’un des deux.
+- **Immich** : voir [La mise en place](#la-mise-en-place).
+- **Pixelfed** : voir [Connecter votre compte](#connecter-votre-compte).
+
+Les mots de passe et les clés sont gardés dans le trousseau de l’ordinateur,
+jamais sur le disque.
+
+### Modifier ou retirer un compte
+
+La liste dit de chaque compte ce qui l’utilise, avec un lien pour y aller.
+**Modifier** change son adresse, ses clés ou son mot de passe. **Retirer**
+vous dit d’abord ce qui utilise le compte, et demande confirmation. Ce qu’il
+contient en ligne y reste.
+
 ## Sauvegarder en ligne
 
 rangée peut envoyer une copie des albums que vous choisissez, et de ce que
-vous dites de leurs photos, sur un stockage que vous louez. Tout est chiffré
-sur votre ordinateur avant de partir. L’entreprise qui le garde ne voit ni
-vos photos ni leurs noms ; elle voit combien il y a de fichiers, leur taille
-et quand ils arrivent.
+vous dites de leurs photos, sur un stockage S3 que vous louez, ou sur un
+serveur par SFTP, FTPS ou FTP. Tout est chiffré sur votre ordinateur avant de
+partir. L’entreprise qui le garde ne voit ni vos photos ni leurs noms ; elle
+voit combien il y a de fichiers, leur taille et quand ils arrivent.
 
-La sauvegarde et la restauration ont toutes deux été essayées chez OVH, avec
-un seul album de 20 photos, mais pas encore avec une grande photothèque.
-D’ici là, n’en faites pas votre seule copie.
+La sauvegarde et la restauration ont toutes deux été essayées chez OVH, sur
+un stockage S3, avec un seul album de 20 photos, mais pas encore avec une
+grande photothèque. La sauvegarde par SFTP, FTPS et FTP n’a pas encore été
+essayée avec un vrai hébergeur. D’ici là, n’en faites pas votre seule copie.
 
 ### Configurer la sauvegarde
 
-Ouvrez les paramètres, sous Sauvegarde, et appuyez sur **Ajouter un stockage
-en ligne**. Un guide pose une question à la fois :
+Ouvrez les paramètres, sous Sauvegarde, et appuyez sur **Ajouter une
+sauvegarde**. Une fenêtre demande :
 
-1. L’entreprise : OVH, ou une autre qui propose S3. Pour OVH, le guide dit
-   quoi y faire, à côté des champs.
-2. Le nom du conteneur, que d’autres appellent bucket, et son endpoint,
-   c’est-à-dire l’adresse que l’entreprise donne pour le stockage. Un
-   conteneur contient la sauvegarde d’une seule photothèque, et rien
-   d’autre. rangée refuse un conteneur qui lui sert pour les albums
-   partagés : d’autres peuvent voir ce qu’il contient.
-3. Les deux clés que donne l’entreprise.
-4. La phrase secrète, de 12 caractères ou plus, tapée deux fois. Ou appuyez
-   sur **Générer** : rangée tire six mots anglais au hasard et les montre.
-5. Les albums : tous, y compris ceux à venir, ou seulement ceux que vous
-   cochez.
-6. L’essai. rangée essaie le stockage, y commence la sauvegarde et ajoute le
-   stockage à votre liste. Aucune photo n’est encore envoyée : pour cela,
-   appuyez sur **Sauvegarder**.
+1. Où va la sauvegarde. Elle propose **Un disque ou un dossier réseau**, qui
+   fait une [copie du disque de travail](#copies-du-disque-de-travail), puis
+   ceux de vos comptes qui n’ont pas encore de sauvegarde, puis **Un nouveau
+   compte**, qui ouvre la fenêtre pour [en ajouter un](#ajouter-un-compte).
+2. Pour un serveur, le dossier où va la sauvegarde. Le mieux est un dossier
+   qu’aucun site web ne montre. rangée le crée s’il n’existe pas.
+3. La phrase secrète, de 12 caractères ou plus, tapée deux fois. Ou appuyez
+   sur **Générer** : rangée tire six mots anglais au hasard et les montre. Si
+   le compte contient déjà une sauvegarde de ces photos, tapez la phrase
+   secrète de celle-là.
 
-Quand l’essai échoue, rangée dit pourquoi. Revenez en arrière pour corriger
-ce que vous avez tapé, réessayez, ou appuyez sur **Ajouter quand même** pour
-corriger plus tard. Si vous quittez le guide avant cela, rien de ce que vous
-avez tapé n’est gardé.
+Appuyez sur **Ajouter cette sauvegarde**. La page de la sauvegarde s’ouvre :
+choisissez-y [quels albums](#choisir-les-albums) y vont. Aucune photo n’est
+encore envoyée : pour cela, appuyez sur **Sauvegarder**.
+
+Un conteneur, ou un dossier d’un serveur, contient la sauvegarde d’une seule
+photothèque.
 
 Écrivez la phrase secrète sur papier et gardez-la loin de l’ordinateur.
 Personne ne peut ouvrir la sauvegarde sans elle, pas même vous, et rien ne
 peut la remplacer.
 
 **Copier** et **Enregistrer en texte…** emportent la phrase secrète
-ailleurs : dans un gestionnaire de mots de passe, à l’imprimante, sur une
-clé USB. Ils sont à côté d’elle dans le guide et sur la page du stockage,
-tant que le trousseau la garde. N’importe qui peut lire le fichier texte :
-ne le laissez pas sur l’ordinateur.
+ailleurs : dans un gestionnaire de mots de passe, à l’imprimante, sur une clé
+USB. Ils sont à côté d’elle dans la fenêtre et sur la page de la sauvegarde,
+tant que le trousseau la garde. N’importe qui peut lire le fichier texte : ne
+le laissez pas sur l’ordinateur.
 
-Les clés et la phrase secrète sont gardées dans le trousseau de
-l’ordinateur, jamais sur le disque. **Oublier** les en retire. La sauvegarde
-reste en ligne, mais rangée ne peut plus s’en servir tant que vous ne les
-avez pas tapées à nouveau.
+La phrase secrète est gardée dans le trousseau de l’ordinateur, jamais sur le
+disque. **Oublier** l’en retire. La sauvegarde reste en ligne, mais rangée ne
+peut plus s’en servir tant que vous n’avez pas tapé la phrase secrète à
+nouveau.
 
-### Plusieurs stockages
+Un serveur ne vérifie pas ce qu’il reçoit. rangée relit donc chaque fichier
+après l’avoir envoyé par SFTP, FTPS ou FTP : c’est plus lent qu’un stockage
+S3.
 
-Les paramètres donnent la liste de vos stockages. Les sauvegardes vont vers
-chacun de ceux qui sont cochés, l’un après l’autre. Un stockage qui coûte
-peu peut tout contenir, et un plus rapide quelques albums seulement : chacun
-a ses propres clés, sa propre phrase secrète et ses propres albums.
-**Ajouter un stockage en ligne** en ajoute un.
+### Plusieurs sauvegardes
 
-**Modifier** ouvre la page d’un stockage. Elle dit d’abord si les
-sauvegardes y vont ; vous pouvez y changer tout ce que le guide a demandé.
+Les paramètres, sous Sauvegarde, disent d’abord si vos albums suivent la
+règle 3-2-1. En dessous, chaque sauvegarde a son bloc : vos copies sur des
+disques et des dossiers réseau, puis vos sauvegardes en ligne. Un bloc dit de
+quelle sorte de sauvegarde il s’agit, quels albums elle contient et où elle
+en est.
 
-**Retirer** enlève un stockage de la liste, avec ses clés et sa phrase
-secrète. Ce qu’il contient reste en ligne. Dans la règle 3-2-1, les photos
-envoyées à chaque stockage de la liste comptent.
+**Tout sauvegarder maintenant** lance toutes celles qui sont cochées :
+d’abord les copies, puis les sauvegardes en ligne, l’une après l’autre. Un
+stockage qui coûte peu peut tout contenir, et un plus rapide quelques albums
+seulement : chacun a sa propre phrase secrète et ses propres albums.
+
+**Paramètres**, dans un bloc, ouvre la page de la sauvegarde, où tout peut
+être changé. **Retirer**, sous **Plus**, ôte une sauvegarde de la liste, avec
+sa phrase secrète. Ce qu’elle contient reste en ligne, et son compte reste
+sous Comptes. Dans la règle 3-2-1, les photos envoyées à chaque sauvegarde en
+ligne de la liste comptent.
 
 ### Choisir les albums
 
@@ -500,8 +568,8 @@ Chaque album a un statut pour chaque stockage coché. Un stockage qui n’est
 pas coché n’est pas montré avec les albums.
 
 - **Par défaut** : il fait comme le stockage le dit. **Sauvegarder tous les
-  albums par défaut**, sur la page du stockage, est oui ou non, et vaut
-  aussi pour les albums que vous créerez plus tard. Le guide le règle.
+  albums par défaut**, sur la page de la sauvegarde, est oui ou non, et vaut
+  aussi pour les albums que vous créerez plus tard. C’est non au départ.
 - **Sauvegarder** : il y va, quel que soit le choix par défaut.
 - **Ne pas sauvegarder** : il n’y va pas, quel que soit le choix par défaut.
 
@@ -524,12 +592,12 @@ est arrêtée au milieu d’un album, la suivante envoie ce qu’il en reste.
 
 ### La sorte de stockage
 
-La page d’un stockage en offre trois, pour les photos envoyées à partir de
-là. **Standard** n’a pas de condition. **Infrequent Access** et **Active
-Archive** sont faits pour ce qu’on lit rarement : OVH fait payer la
+La page d’une sauvegarde sur S3 en offre trois, pour les photos envoyées à
+partir de là. **Standard** n’a pas de condition. **Infrequent Access** et
+**Active Archive** sont faits pour ce qu’on lit rarement : OVH fait payer la
 récupération des photos, et au moins 30 ou 90 jours. Toutes les régions ne
-les ont pas. Comparez d’abord les prix. La sorte la plus lente, Cold
-Archive, n’est pas offerte : il faut demander ses photos, puis les attendre.
+les ont pas. Comparez d’abord les prix. La sorte la plus lente, Cold Archive,
+n’est pas offerte : il faut demander ses photos, puis les attendre.
 
 ### Envoyer les photos
 
@@ -562,8 +630,9 @@ ou plus sauvegardé mais encore en ligne. Le pointeur posé dessus le dit.
 
 ### Restaurer les photos
 
-Appuyez sur **Restaurer…** à côté du stockage, sur la page d’accueil ou dans
-les paramètres. Une fenêtre demande trois choses :
+Appuyez sur **Restaurer…** dans le bloc de la sauvegarde, dans les
+paramètres, ou sur sa carte, sur la page d’accueil. Une fenêtre demande trois
+choses :
 
 - **Quelle sauvegarde** : la dernière, ou une plus ancienne, par sa date.
 - **Quels albums** : tous, ou ceux que vous cochez. Chacun montre son nombre
@@ -598,9 +667,9 @@ y coûterait.
 
 L’estimation compte tout ce qui doit s’y trouver une fois la sauvegarde
 complète. Pour OVH, rangée utilise ses prix publics de décembre 2026, hors
-taxes. Pour une autre entreprise, tapez le prix de 1 Gio pendant un mois
-dans les détails du stockage ; ce que vous y tapez remplace aussi le prix
-d’OVH.
+taxes. Pour une autre entreprise, tapez le prix de 1 Gio pendant un mois sur
+la page de la sauvegarde ; ce que vous y tapez remplace aussi le prix d’OVH.
+Rien n’est estimé pour un serveur par SFTP, FTPS ou FTP.
 
 Récupérer des photos, les anciennes versions qu’un conteneur garde et la
 durée minimale facturée par OVH ne sont pas comptés. C’est la facture de
@@ -609,10 +678,11 @@ l’entreprise qui fait foi.
 ### Un conteneur qu’OVH copie dans une autre région
 
 OVH peut copier un conteneur dans une autre région tout seul, ce qu’il
-appelle réplication. Vous l’activez chez OVH. Dans les paramètres de
-l’application, appuyez sur **Dupliquer** à côté du stockage, puis tapez
-l’endpoint et le nom de l’autre conteneur. Tout le reste est copié ; les
-clés doivent pouvoir lire l’autre conteneur.
+appelle réplication. Vous l’activez chez OVH. Dans les paramètres, sous
+Sauvegarde, appuyez sur **Dupliquer**, sous **Plus** dans le bloc de cette
+sauvegarde, puis tapez l’endpoint et le nom de l’autre conteneur. Il devient
+un compte de plus. Tout le reste est copié ; les clés doivent pouvoir lire
+l’autre conteneur.
 
 Le double est un stockage comme les autres, mais il n’est pas coché : c’est
 OVH qui le remplit, pas rangée. Après chaque sauvegarde, rangée regarde
@@ -746,7 +816,7 @@ clic dessus, ou Ctrl+M, ouvre la liste, groupée par nature :
   comme pour toute page. Un interrupteur dans **Paramètres**, **Général**,
   arrête cela.
 - **Copies et sauvegardes en retard** : des photos attendent depuis plus
-  d’un mois de partir vers l’une de vos copies ou l’un de vos stockages S3.
+  d’un mois de partir vers l’une de vos copies ou de vos sauvegardes en ligne.
 - **Disques presque pleins** : il reste moins de 5 % de libre sur le disque
   de travail ou sur une copie branchée.
 - **Albums toujours partagés** : un album a été partagé par un lien, ou mis
@@ -1427,8 +1497,8 @@ L’IA fait quatre choses dans rangée. Vous choisissez lesquelles.
   un menu, pour que vous les retrouviez par ce texte. Cela aussi fait partie
   de rangée.
 - **Comprendre** : elle regarde une photo et trouve ses mots-clés, range les
-  mots-clés que vous avez tapés, et comprend les phrases que vous tapez dans
-  la barre d’adresse.
+  mots-clés que vous avez tapés, comprend les phrases que vous tapez dans la
+  barre d’adresse, et vous aide à écrire des scripts.
 - **Écrire des textes** : elle écrit des légendes, des titres et le texte de
   vos publications, les traduit, et peut écrire une ligne sur vos souvenirs.
   Une IA qui comprend et écrit s’appelle un LLM. Elle tourne dans Ollama, un
@@ -1444,8 +1514,9 @@ Les paramètres, sous IA, offrent quatre choix :
   publications. Ollama ne sert pas.
 - **Activer les LLM, mais pas pour écrire des textes** : L’IA reconnaît les
   visages et lit le texte des photos. Le LLM trouve et range les mots-clés,
-  et comprend ce que vous tapez dans la barre d’adresse. Vous écrivez
-  vous-même légendes, titres et publications. Ollama doit être installé.
+  comprend ce que vous tapez dans la barre d’adresse, et aide pour les
+  scripts. Vous écrivez vous-même légendes, titres et publications. Ollama
+  doit être installé.
 - **Activer les LLM pour tout** : La même chose, et le LLM écrit aussi des
   textes : légendes, titres, publications et lignes des souvenirs. Ollama
   doit être installé.
@@ -1467,17 +1538,19 @@ vous tapez l’adresse d’un autre ordinateur sous Ollama. La seule autre
 exception est [un assistant IA à vous](#laisser-entrer-un-assistant-ia), si
 vous le laissez regarder vos photos.
 
-Deux modèles d’Ollama peuvent être choisis : l’un regarde les photos,
-l’autre écrit les textes. Au départ, c’est `qwen3.5:4b` pour les deux. Quand
-l’un n’est pas installé, les paramètres montrent la commande à taper.
+Trois modèles d’Ollama peuvent être choisis : l’un regarde les photos, un
+autre écrit les textes, et le dernier sert aux scripts. Au départ, c’est
+`qwen3.5:4b` pour les deux premiers, et les scripts utilisent celui qui écrit
+les textes tant que vous n’en choisissez pas un autre. Quand l’un n’est pas
+installé, les paramètres montrent la commande à taper.
 
 Les légendes peuvent être en 15 langues : anglais, français, allemand,
 espagnol, italien, néerlandais, catalan, chinois, indonésien, japonais,
-portugais, russe, suédois, thaï et vietnamien. Les deux modèles ont été
-essayés dans 36 langues, et voici celles qu’ils écrivent assez bien. Ils
-font encore des fautes : relisez ce qu’ils écrivent. Les publications
-peuvent être dans les mêmes langues. Les hashtags ne sont traduits que dans
-les six premières, et sont en anglais dans les autres.
+portugais, russe, suédois, thaï et vietnamien. Deux modèles ont été essayés
+dans 36 langues, et voici celles qu’ils écrivent assez bien. Ils font encore
+des fautes : relisez ce qu’ils écrivent. Les publications peuvent être dans
+les mêmes langues. Les hashtags ne sont traduits que dans les six premières,
+et sont en anglais dans les autres.
 
 La **température** dit avec quelle liberté le modèle choisit ses mots quand
 vous demandez un autre texte. Plus basse : des textes sages et simples, qui
@@ -1666,8 +1739,8 @@ jamais le fichier d’une photo.
 ### Utiliser un script
 
 **Paramètres**, **Scripts** donne la liste de vos scripts. Trois exemples y
-sont pour commencer. **Nouveau script** en crée un qui dit ce qu’on peut y
-écrire.
+sont pour commencer. **Nouveau script** en crée un, et **Modifier** l’ouvre :
+voir [L’éditeur de scripts](#léditeur-de-scripts).
 
 - Activez un script, puis sélectionnez des photos, faites un clic droit, et
   choisissez-le sous **Scripts**.
@@ -1710,6 +1783,34 @@ script fait pour darktable ne marche pas ici tel quel.
 - Album et corbeille : `image:move_to("…")`, `image:mark()`,
   `image:unmark()`.
 - `print("…")` écrit une ligne dans le Journal.
+
+### L’éditeur de scripts
+
+**Nouveau script** et **Modifier** ouvrent le script dans une fenêtre à part.
+
+- D’un côté, tout ce qu’un script peut utiliser est présenté en arbre : la
+  photo, ses mots-clés, son album, et le langage Lua. Un clic sur un mot
+  l’explique, avec un exemple. Un double clic l’écrit dans le script.
+- **Essayer** donne la liste de ce que le script changerait aux photos
+  sélectionnées dans rangée. Rien n’est écrit, et aucun autre programme n’est
+  lancé. Une erreur est montrée avec sa ligne.
+- **Enregistrer** garde le script. Aucune photo ne change.
+- **Annuler l’action**, **Rétablir** et une recherche sont là aussi. **Ouvrir
+  dans un autre éditeur** ouvre le script dans l’éditeur de texte de votre
+  ordinateur.
+
+Un LLM peut aider, si vous l’avez [activé](#choisir-ce-que-fait-lia) :
+
+- **Demander** : dites avec vos mots ce que le script doit faire, ou ce qu’il
+  faut y changer.
+- **Corriger** : il corrige l’erreur du dernier essai.
+- **Expliquer** : il dit en mots simples ce que fait le script.
+
+Vous voyez ce qu’il changerait dans le script, puis vous appuyez sur
+**Accepter** ou **Refuser**. Il ne lance et n’enregistre jamais de script, et
+il ne voit jamais vos photos. Il fait des erreurs : après avoir accepté,
+essayez le script. Un modèle plus grand écrit souvent de meilleurs scripts :
+choisissez-le sous **Paramètres**, **IA**, **Modèle pour les scripts**.
 
 ### Lancer d’autres programmes
 
@@ -1841,10 +1942,10 @@ rangée n’y reprend jamais vos photos.
 
 ### La mise en place
 
-Dans les paramètres, sous Partage, appuyez sur **Configurer** à la ligne
-d’Immich. Donnez l’adresse du serveur et une clé créée dans Immich, dans les
-paramètres de votre compte. Donnez à la clé ces permissions et aucune
-autre :
+Dans les paramètres, sous Comptes, appuyez sur **Ajouter un compte** et
+choisissez Immich. Donnez l’adresse du serveur et une clé créée dans Immich,
+dans les paramètres de votre compte. Donnez à la clé ces permissions et
+aucune autre :
 
 - `asset.upload` : demande au serveur quels fichiers il détient déjà, et
   envoie les autres.
@@ -1855,20 +1956,27 @@ autre :
 - `asset.read`, `asset.view`, `asset.statistics` : facultatives, pour que la
   page d’accueil montre les dernières photos du serveur et les compte.
 
-**Enregistrer** met la clé dans le trousseau de l’ordinateur, jamais sur le
-disque des photos. **Tester** demande au serveur s’il accepte la clé.
-**Oublier** retire la clé du trousseau.
+rangée demande au serveur s’il accepte la clé, puis la met dans le trousseau
+de l’ordinateur, jamais sur le disque des photos.
+
+Vous pouvez ajouter plusieurs comptes, sur plusieurs serveurs ou sur le même.
+Deux comptes du même serveur doivent avoir des noms différents, et rangée ne
+peut pas savoir lequel des deux a reçu une photo. La page d’accueil a une
+carte pour chaque compte. Ce qui est proposé quand vous partagez se règle
+sous Partage, à la page d’Immich.
 
 ### Partager des photos
 
 Sélectionnez des photos et appuyez sur Partager, ou choisissez « Partager… »
-dans le menu d’un album. Sans photo sélectionnée, le partage sur Immich
-prend toutes les photos affichées. Une fenêtre liste les albums d’Immich, le
-dernier créé en premier : choisissez-en un, tapez le nom d’un nouveau, ou
-« Aucun album » pour la chronologie seule. Elle demande aussi s’il faut
-envoyer les fichiers bruts : les paramètres, sous Partage, disent si cette
-case est cochée au départ. Avec chaque fichier part ce que vous avez dit de
-la photo : la légende, les étoiles, les mots-clés et les noms des personnes.
+dans le menu d’un album. Sans photo sélectionnée, le partage sur Immich prend
+toutes les photos affichées. Si vous avez plusieurs comptes, choisissez-en
+d’abord un : le dernier utilisé est proposé. La fenêtre liste les albums
+d’Immich, le dernier créé en premier : choisissez-en un, tapez le nom d’un
+nouveau, ou « Aucun album » pour la chronologie seule. Elle demande aussi
+s’il faut envoyer les fichiers bruts : les paramètres, sous Partage, disent
+si cette case est cochée au départ. Avec chaque fichier part ce que vous avez
+dit de la photo : la légende, les étoiles, les mots-clés et les noms des
+personnes.
 
 Les photos marquées pour la corbeille, ou qui y sont, ne sont jamais
 partagées.
@@ -1897,18 +2005,23 @@ chercher sur votre serveur.
 
 ### Connecter votre compte
 
-Dans les paramètres, sous Partage, appuyez sur **Configurer** à la ligne de
-Pixelfed. Tapez l’adresse de votre serveur Pixelfed, comme
+Dans les paramètres, sous Comptes, appuyez sur **Ajouter un compte** et
+choisissez Pixelfed. Tapez l’adresse de votre serveur Pixelfed, comme
 `https://pixelfed.social`, et appuyez sur **Connecter**. Votre navigateur
-s’ouvre sur ce serveur. Acceptez : rangée se connecte alors tout seul.
-rangée ne voit jamais votre mot de passe. La clé que donne le serveur est
-gardée dans le trousseau de l’ordinateur. **Déconnecter** l’en retire.
+s’ouvre sur ce serveur. Acceptez : rangée se connecte alors tout seul. rangée
+ne voit jamais votre mot de passe. La clé que donne le serveur est gardée
+dans le trousseau de l’ordinateur. **Retirer**, sous Comptes, l’en retire.
+
+Vous pouvez ajouter plusieurs comptes. Pour un second sur le même serveur,
+déconnectez-vous d’abord du premier dans votre navigateur : sinon, le serveur
+redonne le même compte, et rangée le dit.
 
 ### Partager des photos dans une publication
 
 Sélectionnez des photos, puis **Partager**, **Sur Pixelfed…**. Une fenêtre
 demande :
 
+- Le compte, si vous en avez plusieurs. Le dernier utilisé est proposé.
 - Le texte. Un modèle en écrit un court à partir des légendes des photos et
   du nom de leur album. Sans modèle, ce sont leurs titres et leurs légendes.
   Vos mots-clés suivent en hashtags : décochez ceux dont vous ne voulez pas.
@@ -1983,33 +2096,33 @@ Cela n’a pas encore été essayé avec un vrai stockage ni un vrai hébergeur.
 
 ### Choisir où vont les albums partagés
 
-Les albums partagés ont besoin d’un endroit en ligne à eux, à part de la
-sauvegarde. Dans les paramètres, sous Partage, appuyez sur **Configurer** à
-la ligne **Par un lien**, puis sur **Ajouter un endroit pour les albums
-partagés**. Un guide pose une question à la fois. Choisissez d’abord ce que
-vous avez :
+Dans les paramètres, sous Partage, appuyez sur **Configurer** à la ligne
+**Par un lien**. Choisissez le compte où vont les nouveaux albums partagés,
+ou appuyez sur **Ajouter un compte** : les comptes S3, SFTP, FTPS et FTP
+peuvent contenir des albums partagés. Le compte de votre sauvegarde peut
+servir aussi. La page du compte choisi s’ouvre alors.
 
-- Un conteneur S3, gardé seulement pour cela. Pour OVH, le guide dit quoi y
-  faire. Laissez Versioning désactivé : ce que vous cessez de partager est
-  alors vraiment supprimé. Chez OVH, laissez l’utilisateur de vos clés
+- **S3** : les liens commencent par l’adresse que donne l’entreprise. Le
+  mieux est un conteneur réservé aux albums partagés, avec Versioning
+  désactivé : ce que vous cessez de partager est alors vraiment supprimé. Une
+  sauvegarde a besoin de Versioning activé : dans le même conteneur, ce que
+  vous cessez de partager ne peut plus être vu, mais il est gardé et vous
+  continuez de le payer. Chez OVH, laissez l’utilisateur de vos clés
   administrer le conteneur : sans cela, personne ne peut ouvrir les photos.
   Le nom du conteneur se voit dans les liens : choisissez-en un qui ne dit
   rien de privé.
-- Votre hébergement web, par SFTP, ou par FTP avec chiffrement. Tapez le
-  serveur, l’utilisateur et le mot de passe que votre hébergeur vous a
-  donnés, le dossier où vont les albums, et l’adresse qui montre ce dossier
-  dans un navigateur. Les liens commencent alors par l’adresse de votre
-  propre site. Avec SFTP, le serveur montre d’abord sa clé, et aucun mot de
-  passe n’est envoyé avant que vous l’acceptiez. rangée n’utilise pas le FTP
-  sans chiffrement, qui montrerait votre mot de passe à d’autres.
+- **SFTP, FTPS et FTP** : les liens commencent par l’adresse de votre propre
+  site web. Tapez le dossier du serveur où vont les albums, et l’adresse qui
+  montre ce dossier dans un navigateur.
 
-Les clés et le mot de passe sont gardés dans le trousseau de l’ordinateur,
-jamais sur le disque. Le guide finit par un essai : rangée envoie une toute
-petite page, la regarde comme n’importe qui le ferait, puis l’enlève.
-**Tester**, sur la page de l’endroit, le refait. Beaucoup de serveurs SFTP
-disent aussi combien de place il reste ; c’est parfois celle d’un disque
-entier que vous partagez avec d’autres clients. Si vous avez plusieurs
-endroits, la page **Par un lien** dit vers lequel vont les nouveaux albums.
+Appuyez ensuite sur **Tester** : rangée envoie une toute petite page, la
+regarde comme n’importe qui le ferait, puis l’enlève. Beaucoup de serveurs
+SFTP disent aussi combien de place il reste ; c’est parfois celle d’un disque
+entier que vous partagez avec d’autres clients.
+
+**Ne plus utiliser ce compte** enlève le compte de la page **Par un lien**.
+Les albums qui y sont partagés restent en ligne, et le compte reste sous
+Comptes.
 
 ### Partager un album ou des photos
 
@@ -2052,9 +2165,9 @@ marquées pour la corbeille, ou dedans, ne sont jamais partagées.
 
 Vous retrouvez vos albums partagés à trois endroits :
 
-- Sur la page d’accueil, chaque endroit pour les albums partagés a une
-  carte, avec quatre de ses photos. Un clic dessus donne la liste de tous
-  les albums qui y sont partagés, quel que soit le disque qui contient leurs
+- Sur la page d’accueil, chaque compte qui contient des albums partagés a une
+  carte, avec quatre de ses photos. Un clic dessus donne la liste de tous les
+  albums qui y sont partagés, quel que soit le disque qui contient leurs
   photos.
 - Le panneau de droite d’un album dit où il est partagé, même quand son
   disque est absent.
@@ -2075,9 +2188,9 @@ sont notés. Il y a trois boutons :
 - **Cesser de partager…** supprime la page et les copies en ligne. Le lien
   ne montre alors plus rien.
 
-Pour les trois, rangée doit pouvoir joindre l’endroit où est l’album. Si
-vous avez perdu vos clés ou votre mot de passe, supprimez vous-même les
-photos là-bas, sur le site de l’entreprise.
+Pour les trois, rangée doit pouvoir joindre le compte où est l’album. Si vous
+avez perdu vos clés ou votre mot de passe, supprimez vous-même les photos
+là-bas, sur le site de l’entreprise.
 
 ## Licence, nom et codes sur les photos partagées
 
@@ -2346,31 +2459,35 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 
 ## Paramètres
 
-- **Général** : thème clair ou sombre ; si les boutons montrent une icône,
-  du texte ou les deux (ceux de la barre du haut sont toujours des icônes,
-  ceux de la barre du bas et les liens de la page d’accueil montrent
-  toujours les deux) ; la langue (anglais, français, allemand, espagnol,
-  italien, néerlandais), appliquée au prochain démarrage ; que faire de ce
-  que d’autres logiciels ont écrit ; ce que fait un double clic et quels
+- **Général** : thème clair ou sombre ; si les boutons montrent une icône, du
+  texte ou les deux (ceux de la barre du haut sont toujours des icônes, ceux
+  de la barre du bas et les liens de la page d’accueil montrent toujours les
+  deux) ; la langue (anglais, français, allemand, espagnol, italien,
+  néerlandais), appliquée au prochain démarrage ; que faire de ce que
+  d’autres logiciels ont écrit ; ce que fait un double clic et quels
   programmes ouvrent les photos ; comment une image copiée est faite ;
-  combien de temps reste chaque photo d’un diaporama ; quels messages donne
-  la cloche, ceux du site de rangée et le défi photo compris, et si le
-  bureau les montre aussi ; et un bouton qui reconstruit l’index du disque
-  de travail.
+  combien de temps reste chaque photo d’un diaporama ; si le disque de
+  travail actif garde tous les albums ; quels messages donne la cloche, ceux
+  du site de rangée et le défi photo compris, et si le bureau les montre
+  aussi ; et un bouton qui reconstruit l’index du disque de travail.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.
-- **Partage** : une ligne pour chaque façon de partager, qui dit si elle est
-  prête et ouvre sa page. On y trouve l’adresse d’Immich et sa clé ; votre
-  compte Pixelfed ; vos endroits pour les albums partagés, et la liste de
-  ces albums ; pour chaque façon, la licence, votre nom, les codes, la
-  taille maximale et la qualité du JPEG des photos partagées.
-- **Sauvegarde** : si vos albums suivent la règle 3-2-1, et quoi faire pour
-  cela ; vos copies sur d’autres disques ou un NAS ; vos stockages en ligne.
-  Chacun a sa page. Pour une copie : si tous les albums y vont par défaut,
-  sa place et ce que fera la prochaine synchronisation. Pour un stockage :
-  ses clés, sa phrase secrète, si tous les albums y vont par défaut, le type
-  de stockage et son prix.
+- **Comptes** : les endroits en ligne que rangée peut atteindre : S3, SFTP,
+  FTPS, FTP, Immich, Pixelfed et Wikimedia Commons, avec leurs adresses,
+  leurs clés et leurs mots de passe, et ce qui utilise chacun d’eux.
+- **Partage** : votre nom, et une ligne pour chaque façon de partager, qui
+  dit si elle est prête et ouvre sa page. On y trouve les comptes qu’elle
+  utilise, et la licence, votre nom, les codes, la taille maximale et la
+  qualité du JPEG des photos partagées ; pour les albums partagés par un
+  lien, le compte où ils vont et leur liste.
+- **Sauvegarde** : si vos albums suivent la règle 3-2-1, et un bloc pour
+  chaque sauvegarde : vos copies sur d’autres disques ou un NAS, et vos
+  sauvegardes en ligne. Chacune a sa page. Pour une copie : si tous les
+  albums y vont par défaut, sa place et ce que fera la prochaine
+  synchronisation. Pour une sauvegarde en ligne : son compte, sa phrase
+  secrète, si tous les albums y vont par défaut et, sur S3, la sorte de
+  stockage et son prix.
 - **Lieux** : le service de noms de lieux, avec un bouton qui remet le service
   habituel ; si les photos sans position en empruntent une, et dans quelle
   limite de minutes.
@@ -2380,21 +2497,20 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 - **Souvenirs** : si d’anciennes photos reviennent, de quelles sortes,
   comment un souvenir s’ouvre, et si la cloche les annonce ; si un modèle
   écrit leur petite ligne ; ce que vous avez caché.
-- **Scripts** : vos scripts ; pour chacun, s’il est lancé après chaque
-  import, sa touche, et s’il peut lancer d’autres programmes.
-- **IA** : ce que l’IA peut faire ; l’adresse d’Ollama, ses deux modèles, la
+- **Scripts** : vos scripts, et leur éditeur ; pour chacun, s’il est lancé
+  après chaque import, sa touche, et s’il peut lancer d’autres programmes.
+- **IA** : ce que l’IA peut faire ; l’adresse d’Ollama, ses trois modèles, la
   langue des légendes, la température, et ce qu’un assistant IA peut voir et
   proposer.
 
 ### Repartir de zéro
 
 **Réinitialiser rangée…**, en bas de **Général**, efface tout ce que rangée
-garde sur votre ordinateur : vos réglages, vos messages, la liste de vos
-disques, vos stockages en ligne et vos endroits pour les albums partagés
-avec leurs clés, leurs mots de passe et leurs phrases secrètes, et vos
-comptes Immich et Pixelfed. La question est posée deux fois, et la seconde
-fois il faut taper `RESET`. rangée se ferme ensuite, puis s’ouvre à nouveau
-comme au premier jour.
+garde sur votre ordinateur : vos réglages, vos messages, la liste de vos
+disques, vos sauvegardes avec leurs phrases secrètes, et vos comptes avec
+leurs clés et leurs mots de passe. La question est posée deux fois, et la
+seconde fois il faut taper `RESET`. rangée se ferme ensuite, puis s’ouvre à
+nouveau comme au premier jour.
 
 Aucun disque n’est touché : vos photos, albums, cœurs, mots-clés et noms
 restent. Votre sauvegarde en ligne et ce que vous avez partagé restent

@@ -155,12 +155,12 @@ for y in (80, 155, 230):
 d.b.append(f'  <rect x="300" y="50" width="400" height="210" rx="14" fill="{RED}"/>')
 d.b.append(f'  <text x="500" y="118" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="22">{html.escape(tr("rangée"))}</text>')
 d.text(500, 150, ["GTK 4 and libadwaita", "SQLite", "libheif, libgphoto2, GStreamer", "small AI models, inside the program"], small=True, color="#ffffff")
-group(760, 50, 210, GREEN, "Where photos are kept", [(["Working drive", "external disk or internal SSD"], False), (["Second disk or NAS", "readable copy"], False), (["Your S3 storage", "encrypted backup"], False)])
+group(760, 50, 210, GREEN, "Where photos are kept", [(["Working drive", "external disk or internal SSD"], False), (["Second disk or NAS", "readable copy"], False), (["Your S3 or FTP storage", "encrypted backup"], False)])
 link(700, 80, 757, 80, GREEN)
 link(700, 155, 757, 155, GREEN)
 link(700, 230, 757, 230, GREEN)
 # Sharing is its own area: a place photos are shared on keeps no library.
-group(30, 380, 300, YELLOW, "Where photos are shared", [(["Immich, Pixelfed", "the photos you chose"], False), (["Album by a link", "your S3 storage or web hosting"], False), (["Wikimedia Commons", "planned"], True)])
+group(30, 380, 300, YELLOW, "Where photos are shared", [(["Immich, Pixelfed", "the photos you chose"], False), (["Album by a link", "your S3 or FTP storage"], False), (["Wikimedia Commons", "planned"], True)])
 link(315, 260, 315, 344, YELLOW)
 group(350, 380, 300, PURPLE, "Services it asks", [(["OpenStreetMap", "map and names of places"], False), (["Ollama", "on your computer: captions"], False)])
 link(500, 260, 500, 344, PURPLE)
@@ -227,12 +227,12 @@ SHADES = [("#ffdde3", "#4a0614"), ("#ff9aab", "#4a0614"), ("#d9173f", "#fffefd")
 KINDS = [
     (GREEN, "Without AI", "calculated by rangée", [("Sharpness, light, automatic rating", 0), ("Look-alikes", 0)]),
     (BLUE, "AI inside rangée", "small models, nothing to install", [("Find faces, group people", 1), ("See smiles and open eyes", 1), ("Read the text on photos", 1)]),
-    (PURPLE, "LLM in Ollama", "a program you install, on your computer", [("Find the keywords of a photo", 2), ("Sort your keywords", 2), ("Understand the address bar", 2), ("Write captions and titles", 3), ("Write and translate posts", 3), ("Fill in the fields of Wikimedia Commons", 3), ("Write the lines of the memories", 3)]),
+    (PURPLE, "LLM in Ollama", "a program you install, on your computer", [("Find the keywords of a photo", 2), ("Sort your keywords", 2), ("Understand the address bar", 2), ("Write, correct and explain scripts", 2), ("Write captions and titles", 3), ("Write and translate posts", 3), ("Fill in the fields of Wikimedia Commons", 3), ("Write the lines of the memories", 3)]),
     (LINE, "Your AI assistant", "a program of yours, off at first", [("Search your photos for it", 1), ("Propose changes, if you agree", 1)]),
 ]
 ROW, LEFT, WIDE = 34, 540, 112
 TITLE = "What AI does in rangée, depending on your choice"
-d = D(1000, 840, TITLE)
+d = D(1000, 874, TITLE)
 lines_at(500, 32, [tr(TITLE)], bold=True, size=20)
 RIGHT = LEFT + 4 * WIDE
 # What each side of the table is: without that, nobody can read it.

@@ -15,6 +15,7 @@ vogel die blauwe dingen verzamelt en ze zorgvuldig schikt.
 - [De werkschijf kiezen](#de-werkschijf-kiezen)
 - [Kopieën van de werkschijf](#kopieën-van-de-werkschijf)
 - [De foto’s van een reis naar huis brengen](#de-fotos-van-een-reis-naar-huis-brengen)
+- [Accounts](#accounts)
 - [Online een back-up maken](#online-een-back-up-maken)
 - [Importeren](#importeren)
 - [Taken, en afsluiten terwijl ze lopen](#taken-en-afsluiten-terwijl-ze-lopen)
@@ -51,9 +52,10 @@ programma dat importeert, sorteert, deelt en back-upt, en dat op uw eigen
 computer draait, zonder account en zonder abonnement.
 
 De versleutelde back-up gaat naar S3-compatibele opslag die u huurt of zelf
-beheert. Een album kan via een link worden gedeeld, ook met S3-opslag of met
-de webhosting van uw eigen website. Met de werkschijf, een tweede schijf of
-een NAS, en die opslag elders, volgen uw foto’s de
+beheert, of naar een server via SFTP, FTPS of FTP, zoals die van uw website.
+Een album kan via dezelfde plaatsen met een link worden gedeeld. Met de
+werkschijf, een tweede schijf of een NAS, en die back-up elders, volgen uw
+foto’s de
 [3-2-1-regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drie
 kopieën, op twee soorten opslag, waarvan één buitenshuis.
 
@@ -233,7 +235,7 @@ Druk op een tegel om meer te zien.
   opheffen** en **Alles terugzetten** staan onder **Meer**. Een klik op de
   kaart toont alle foto’s in de prullenbak.
 - Een klik op de actieve werkschijf opent het album dat u het laatst bekeek.
-- Een kaart **Gedeelde albums** staat voor elke plaats vanwaar u albums via
+- Een kaart **Gedeelde albums** staat voor elk account waarmee u albums via
   een link deelt. Ze toont vier van de foto’s en zegt hoeveel albums en
   foto’s er staan. Een klik erop toont de lijst.
 - Een plaats die niets bevat, zegt dat. Een vraagteken betekent dat rangée
@@ -253,16 +255,17 @@ elke synchronisatie.
 - **Gesynchroniseerde kopie maken…**, op de startpagina, vraagt om een lege
   map. **Alles kopiëren** kopieert meteen alle albums, en bij elke
   synchronisatie de albums die u later maakt. **De albums kiezen** kopieert
-  nog niets: u zegt eerst welke. **Kopie toevoegen**, in de instellingen,
-  onder Back-up, doet hetzelfde.
+  nog niets: u zegt eerst welke. **Back-up toevoegen**, in de instellingen,
+  onder Back-up, doet hetzelfde: kies **Een schijf of een netwerkmap**.
 - Op de kaart van een kopie staat **Gesynchroniseerde kopie**. Ze zegt wat
   een synchronisatie zou doen: bestanden over te brengen, bestanden naar de
   prullenbak te verplaatsen, dingen over foto’s gezegd om over te nemen; of
   dat ze gelijk is aan de actieve werkschijf.
 - **Synchronisatie**, op die kaart, start een synchronisatie. Ze loopt als
   een taak, toont haar voortgang en kan worden gestopt; de rest gebeurt de
-  volgende keer. **Nu synchroniseren**, in de instellingen, synchroniseert
-  een voor een alle aangevinkte kopieën die verbonden zijn.
+  volgende keer. **Nu alles back-uppen**, in de instellingen, onder Back-up,
+  synchroniseert een voor een alle aangevinkte kopieën die verbonden zijn,
+  en verstuurt daarna de online back-ups.
 - **Controleren**, onder **Meer** op die kaart, leest elke foto van de kopie
   opnieuw en vergelijkt haar met haar controlesom. Beschadigde en
   ontbrekende bestanden staan in het Logboek. Dat kan uren duren en kan
@@ -303,10 +306,11 @@ slechts enkele van zijn foto’s.
 Geen enkele schijf staat boven de andere: elke schijf bewaart alle albums,
 of maar enkele. Wilt u er een die alles heeft, werk er dan op en zet **Alle
 albums op de actieve werkschijf bewaren** aan, in de instellingen, onder
-Back-up. In het begin staat het aan. Zet u het uit, dan houdt de schijf de
+Algemeen. In het begin staat het aan. Zet u het uit, dan houdt de schijf de
 albums die erop staan, en krijgt ze alleen de albums die u kiest.
 
-Elk album heeft een status voor elke kopie, net als voor elke online opslag:
+Elk album heeft een status voor elke kopie, net als voor elke online
+back-up:
 
 - **Standaard**: het doet wat de kopie zegt. **Standaard alle albums
   kopiëren**, op de pagina van de kopie, is ja of nee, en geldt ook voor de
@@ -338,13 +342,15 @@ staan.
   die alle albums bewaart, en blijft op de kopie.
 - Een album dat van beide schijven weg moet, blijft op een ervan.
 
-De instellingen tonen uw kopieën, onder Back-up. Een aangevinkte kopie wordt
-door **Nu synchroniseren** gesynchroniseerd en bij de albums getoond.
-**Bewerken** opent de pagina van een kopie, met haar map, haar ruimte en wat
-de volgende synchronisatie doet; die begint niet als er te weinig ruimte is.
-**Verwijderen** haalt een kopie uit de lijst, en wat ze bevat blijft op haar
-schijf. Is een kopie niet verbonden, dan tonen de albums wat er het laatst
-op is gezien, met de datum, en kan er niets voor worden gekozen.
+De instellingen hebben onder Back-up een blok voor elke kopie, naast die van
+de online back-ups. Een aangevinkte kopie wordt door **Nu alles back-uppen**
+gesynchroniseerd en bij de albums getoond. **Instellingen**, in het blok,
+opent de pagina van de kopie, met haar map, haar ruimte en wat de volgende
+synchronisatie doet; die begint niet als er te weinig ruimte is.
+**Verwijderen**, onder **Meer**, haalt een kopie uit de lijst, en wat ze
+bevat blijft op haar schijf. Is een kopie niet verbonden, dan tonen de
+albums wat er het laatst op is gezien, met de datum, en kan er niets voor
+worden gekozen.
 
 Nog niet overgenomen: de inhoud van de prullenbak, de bestanden die andere
 software naast de foto’s schrijft, en bewerkte kopieën.
@@ -406,43 +412,100 @@ aangesloten en actief zijn: daar worden de foto’s eerst gecontroleerd.
 De kaart van de schijf van de laptop zegt hoeveel van zijn foto’s niet op de
 actieve schijf staan.
 
+## Accounts
+
+Een account is een plaats online die rangée kan bereiken. U voegt uw
+accounts toe in de instellingen, onder **Accounts**. De lijst is eerst leeg:
+rangée heeft er geen nodig om uw foto’s te importeren, te sorteren en te
+beschrijven.
+
+Wat naar een account gaat, kiest u elders: onder **Back-up** voor de online
+back-up, onder **Delen** voor de foto’s die u deelt.
+
+- **S3**: opslag die u huurt, bij OVH of elders. Voor de back-up, en voor
+  albums die u via een link deelt.
+- **SFTP**: bestanden op een server, onderweg versleuteld, via SSH. Ook voor
+  allebei.
+- **FTPS**: bestanden op een server, via FTP met versleuteling. Ook voor
+  allebei.
+- **FTP**: bestanden op een server, zonder versleuteling. Ook voor allebei.
+- **Immich**: uw eigen fotoserver. Om te delen.
+- **Pixelfed**: een sociaal netwerk voor foto’s. Om te delen.
+- **Wikimedia Commons**: vrije foto’s, voor Wikipedia. Om te delen, nog niet
+  af.
+
+U kunt van elk soort meerdere accounts hebben, en één account kan zowel voor
+de back-up als voor de gedeelde albums dienen.
+
+### Een account toevoegen
+
+Druk op **Account toevoegen**, kies het soort en vul in wat het nodig heeft.
+rangée probeert het account voordat het wordt toegevoegd, en zegt waarom als
+het niet werkt. U kunt verbeteren wat u typte, of op **Toch bewaren**
+drukken om het later te verbeteren. Elk soort account kunt u zelf een naam
+geven.
+
+- **S3**: het endpoint, dat is het adres dat het bedrijf voor de opslag
+  geeft; de naam van de container, die anderen een bucket noemen; en de twee
+  sleutels. Voor OVH zegt het venster stap voor stap wat u daar moet doen.
+- **SFTP**: de server, de gebruiker, en een wachtwoord of een SSH-sleutel.
+  Kies voor een sleutel het bestand van de privésleutel, waarvan de naam
+  niet op `.pub` eindigt. rangée onthoudt waar het bestand staat en kopieert
+  het nooit. De server toont eerst zijn eigen sleutel, en er wordt geen
+  wachtwoord verstuurd voordat u die aanvaardt.
+- **FTPS** en **FTP**: de server, de gebruiker en het wachtwoord. Het
+  bedrijf dat uw website host, geeft u deze drie gegevens, vaak onder
+  “FTP-toegang”. **Met FTP kunnen anderen onderweg uw wachtwoord en uw
+  bestanden lezen.** Kies liever SFTP of FTPS als de server een van beide
+  aanbiedt.
+- **Immich**: zie [Instellen](#instellen).
+- **Pixelfed**: zie [Uw account verbinden](#uw-account-verbinden).
+
+Wachtwoorden en sleutels staan in de sleutelbos van de computer, nooit op de
+schijf.
+
+### Een account wijzigen of verwijderen
+
+De lijst zegt van elk account wat het gebruikt, met een link erheen.
+**Bewerken** wijzigt het adres, de sleutels of het wachtwoord.
+**Verwijderen** zegt u eerst waarvoor het account wordt gebruikt, en vraagt
+het dan. Wat er online staat, blijft daar.
+
 ## Online een back-up maken
 
 rangée kan een kopie van de albums die u kiest, en van wat u over de foto’s
-ervan zegt, naar opslag sturen die u huurt. Alles wordt op uw computer
-versleuteld voordat het vertrekt. Het bedrijf dat het bewaart, ziet uw
-foto’s niet en hun namen ook niet; het ziet hoeveel bestanden er zijn, hoe
-groot ze zijn en wanneer ze aankomen.
+ervan zegt, naar S3-opslag sturen die u huurt, of naar een server via SFTP,
+FTPS of FTP. Alles wordt op uw computer versleuteld voordat het vertrekt.
+Het bedrijf dat het bewaart, ziet uw foto’s niet en hun namen ook niet; het
+ziet hoeveel bestanden er zijn, hoe groot ze zijn en wanneer ze aankomen.
 
-Back-uppen en terugzetten zijn allebei bij OVH geprobeerd, met één album van
-20 foto’s, maar nog niet met een grote bibliotheek. Reken er tot dan niet op
-als uw enige kopie.
+Back-uppen en terugzetten zijn allebei bij OVH geprobeerd, op S3-opslag, met
+één album van 20 foto’s, maar nog niet met een grote bibliotheek. De back-up
+via SFTP, FTPS en FTP is nog niet met een echt hostingbedrijf geprobeerd.
+Reken er tot dan niet op als uw enige kopie.
 
 ### De back-up instellen
 
-Open de instellingen, onder Back-up, en druk op **Een online opslag
-toevoegen**. Een gids stelt één vraag tegelijk:
+Open de instellingen, onder Back-up, en druk op **Back-up toevoegen**. Een
+venster vraagt:
 
-1. Het bedrijf: OVH, of een ander dat S3 aanbiedt. Voor OVH zegt de gids
-   naast de velden wat u daar moet doen.
-2. De naam van de container, die anderen een bucket noemen, en het endpoint:
-   het adres dat het bedrijf voor de opslag geeft. Eén container bevat de
-   back-up van één fotoverzameling, en niets anders. rangée weigert een
-   container die het voor gedeelde albums gebruikt: anderen kunnen zien wat
-   erin staat.
-3. De twee sleutels die het bedrijf geeft.
-4. De wachtwoordzin, van 12 tekens of meer, twee keer getypt. Of druk op
+1. Waar de back-up heen gaat. Het toont **Een schijf of een netwerkmap**,
+   die een [kopie van de werkschijf](#kopieën-van-de-werkschijf) maakt, dan
+   uw accounts die nog geen back-up hebben, en dan **Een nieuw account**,
+   dat het venster opent waarin u er [een toevoegt](#een-account-toevoegen).
+2. Voor een server, de map waarin de back-up komt. Het best is dat een map
+   die geen website toont. rangée maakt hem als hij er niet is.
+3. De wachtwoordzin, van 12 tekens of meer, twee keer getypt. Of druk op
    **Genereren**: rangée trekt willekeurig zes Engelse woorden en toont ze.
-5. De albums: allemaal, ook die nog komen, of alleen de albums die u
-   aanvinkt.
-6. De test. rangée probeert de opslag uit, begint daar de back-up en voegt
-   de opslag toe aan uw lijst. Er wordt nog geen foto verstuurd: druk
-   daarvoor op **Nu een back-up maken**.
+   Staat er in het account al een back-up van deze foto’s, typ dan de
+   wachtwoordzin daarvan.
 
-Mislukt de test, dan zegt rangée waarom. Ga terug om te verbeteren wat u
-typte, probeer het opnieuw, of druk op **Toch toevoegen** om het later te
-verbeteren. Verlaat u de gids eerder, dan wordt niets bewaard van wat u
-typte.
+Druk op **Deze back-up toevoegen**. De pagina van de back-up gaat open: kies
+daar [welke albums](#de-albums-kiezen) erheen gaan. Er wordt nog geen foto
+verstuurd: druk daarvoor op **Nu een back-up maken**.
+
+Eén container, of één map van een server, bevat de back-up van één
+fotoverzameling.
 
 Schrijf de wachtwoordzin op papier en bewaar hem niet bij de computer.
 Niemand kan de back-up zonder die zin openen, ook u niet, en niets kan hem
@@ -450,28 +513,35 @@ vervangen.
 
 **Kopiëren** en **Opslaan als tekst…** brengen de wachtwoordzin ergens
 anders heen: naar een wachtwoordbeheerder, naar de printer, naar een
-USB-stick. Ze staan erbij in de gids en op de pagina van de opslag, zolang
-de sleutelbos hem bewaart. Iedereen kan het tekstbestand lezen: laat het
-niet op de computer staan.
+USB-stick. Ze staan erbij in het venster en op de pagina van de back-up,
+zolang de sleutelbos hem bewaart. Iedereen kan het tekstbestand lezen: laat
+het niet op de computer staan.
 
-De sleutels en de wachtwoordzin staan in de sleutelbos van de computer,
-nooit op de schijf. **Vergeten** haalt ze eruit. De back-up blijft online,
-maar rangée kan hem pas weer gebruiken als u ze opnieuw typt.
+De wachtwoordzin staat in de sleutelbos van de computer, nooit op de schijf.
+**Vergeten** haalt hem eruit. De back-up blijft online, maar rangée kan hem
+pas weer gebruiken als u de wachtwoordzin opnieuw typt.
 
-### Meerdere opslagplaatsen
+Een server controleert niet wat hij ontvangt. Daarom leest rangée elk
+bestand terug nadat het via SFTP, FTPS of FTP is verstuurd: dat is trager
+dan S3-opslag.
 
-De instellingen tonen de lijst van uw opslagplaatsen. De back-ups gaan naar
-elke aangevinkte, de ene na de andere. Een goedkope opslag kan alles
-bevatten, en een snellere maar enkele albums: elke opslag heeft eigen
-sleutels, een eigen wachtwoordzin en eigen albums. **Een online opslag
-toevoegen** voegt er een toe.
+### Meerdere back-ups
 
-**Bewerken** opent de pagina van een opslag. Bovenaan staat of de back-ups
-daarheen gaan; u kunt er alles wijzigen wat de gids vroeg.
+De instellingen zeggen onder Back-up eerst hoe uw albums de 3-2-1-regel
+volgen. Daaronder heeft elke back-up een eigen blok: eerst uw kopieën op
+schijven en netwerkmappen, dan uw online back-ups. Een blok zegt wat voor
+back-up het is, welke albums erin staan en hoe het ermee staat.
 
-**Verwijderen** haalt een opslag uit de lijst, met de sleutels en de
-wachtwoordzin. Wat erin staat, blijft online. In de 3-2-1-regel tellen de
-foto’s mee die naar elke opslag in de lijst zijn verstuurd.
+**Nu alles back-uppen** start alle aangevinkte back-ups: eerst de kopieën,
+dan de online back-ups, de ene na de andere. Een goedkope opslag kan alles
+bevatten, en een snellere maar enkele albums: elke opslag heeft een eigen
+wachtwoordzin en eigen albums.
+
+**Instellingen**, in een blok, opent de pagina van de back-up, waar u alles
+kunt wijzigen. **Verwijderen**, onder **Meer**, haalt een back-up uit de
+lijst, met de wachtwoordzin. Wat erin staat, blijft online, en het account
+blijft onder Accounts staan. In de 3-2-1-regel tellen de foto’s mee die naar
+elke online back-up in de lijst zijn verstuurd.
 
 ### De albums kiezen
 
@@ -484,8 +554,8 @@ Elk album heeft een status voor elke aangevinkte opslag. Een
 niet-aangevinkte wordt niet bij de albums getoond.
 
 - **Standaard**: het doet wat de opslag zegt. **Standaard van alle albums
-  een back-up maken**, op de pagina van de opslag, is ja of nee, en geldt
-  ook voor de albums die u later maakt. De gids stelt het in.
+  een back-up maken**, op de pagina van de back-up, is ja of nee, en geldt
+  ook voor de albums die u later maakt. In het begin is het nee.
 - **Wel back-uppen**: het gaat daarheen, wat de standaard ook is.
 - **Niet back-uppen**: het gaat daar niet heen, wat de standaard ook is.
 
@@ -510,13 +580,13 @@ ontbreekt.
 
 ### Het soort opslag
 
-De pagina van een opslag biedt er drie aan, voor de foto’s die vanaf dan
-worden verstuurd. **Standard** heeft geen voorwaarden. **Infrequent Access**
-en **Active Archive** zijn bedoeld voor wat zelden wordt gelezen: OVH rekent
-kosten voor het terughalen van foto’s, en minstens 30 of 90 dagen. Niet elke
-regio heeft ze. Vergelijk eerst de prijzen. Het traagste soort, Cold
-Archive, wordt niet aangeboden: die foto’s moet u opvragen, en er dan op
-wachten.
+De pagina van een back-up op S3 biedt er drie aan, voor de foto’s die vanaf
+dan worden verstuurd. **Standard** heeft geen voorwaarden. **Infrequent
+Access** en **Active Archive** zijn bedoeld voor wat zelden wordt gelezen:
+OVH rekent kosten voor het terughalen van foto’s, en minstens 30 of 90
+dagen. Niet elke regio heeft ze. Vergelijk eerst de prijzen. Het traagste
+soort, Cold Archive, wordt niet aangeboden: die foto’s moet u opvragen, en
+er dan op wachten.
 
 ### De foto’s versturen
 
@@ -549,8 +619,8 @@ geen back-up meer maar nog wel online. De aanwijzer erop zegt welke.
 
 ### De foto’s terugzetten
 
-Druk op **Terugzetten…** naast de opslag, op de startpagina of in de
-instellingen. Een venster vraagt drie dingen:
+Druk op **Terugzetten…** in het blok van de back-up, in de instellingen, of
+op de kaart ervan, op de startpagina. Een venster vraagt drie dingen:
 
 - **Welke back-up**: de laatste, of een eerdere op datum.
 - **Welke albums**: allemaal, of de albums die u aanvinkt. Bij elk staan het
@@ -585,8 +655,9 @@ naar een opslag gaat, zegt de pagina wat het daar zou kosten.
 
 De schatting telt alles wat er moet staan als de back-up volledig is. Voor
 OVH gebruikt rangée de openbare prijzen van december 2026, zonder belasting.
-Typ voor een ander bedrijf de prijs van 1 GiB per maand in de details van de
-opslag; wat u daar typt, vervangt ook de prijs van OVH.
+Typ voor een ander bedrijf de prijs van 1 GiB per maand op de pagina van de
+back-up; wat u daar typt, vervangt ook de prijs van OVH. Voor een server via
+SFTP, FTPS of FTP wordt niets geschat.
 
 Foto’s terughalen, de oudere versies die een container bewaart en de dagen
 die OVH minstens rekent, zijn niet meegeteld. De rekening van het bedrijf is
@@ -595,10 +666,11 @@ de juiste.
 ### Een container die OVH naar een andere regio kopieert
 
 OVH kan een container vanzelf naar een andere regio kopiëren, wat daar
-replicatie heet. U zet dat aan bij OVH. Druk in de instellingen van de
-toepassing naast de opslag op **Dupliceren** en typ het endpoint en de naam
-van de andere container. Al het andere wordt overgenomen; de sleutels moeten
-de andere container kunnen lezen.
+replicatie heet. U zet dat aan bij OVH. Druk in de instellingen, onder
+Back-up, op **Dupliceren**, onder **Meer** in het blok van deze back-up, en
+typ het endpoint en de naam van de andere container. Die wordt een extra
+account. Al het andere wordt overgenomen; de sleutels moeten de andere
+container kunnen lezen.
 
 Het duplicaat is een opslag als de andere, maar niet aangevinkt: OVH vult
 het, niet rangée. Na elke back-up kijkt rangée welke foto’s daar zijn
@@ -735,7 +807,7 @@ erop, of Ctrl+M, opent de lijst, gegroepeerd naar soort:
   elke pagina. Een schakelaar in **Instellingen**, **Algemeen**, zet dit
   uit.
 - **Late kopieën en back-ups**: foto’s wachten al meer dan een maand om naar
-  een van uw kopieën of een van uw S3-opslagplaatsen te gaan.
+  een van uw kopieën of een van uw online back-ups te gaan.
 - **Bijna volle schijven**: er is minder dan 5 % vrij op de werkschijf of op
   een aangesloten kopie.
 - **Nog gedeelde albums**: een album is meer dan 6 maanden geleden via een
@@ -1407,8 +1479,8 @@ AI doet vier dingen in rangée. U kiest welke.
 - **Lezen**: ze leest wat er op uw foto’s geschreven staat, zoals een bord
   of een menukaart, zodat u ze daarmee terugvindt. Ook dit hoort bij rangée.
 - **Begrijpen**: ze bekijkt een foto en vindt de trefwoorden, sorteert de
-  trefwoorden die u hebt getypt, en begrijpt de zinnen die u in de adresbalk
-  typt.
+  trefwoorden die u hebt getypt, begrijpt de zinnen die u in de adresbalk
+  typt, en helpt u scripts te schrijven.
 - **Teksten schrijven**: ze schrijft bijschriften, titels en de tekst van uw
   berichten, vertaalt ze, en kan een regel over uw terugblikken schrijven.
   Een AI die begrijpt en schrijft heet een LLM. Ze draait in Ollama, een
@@ -1424,8 +1496,9 @@ De instellingen bieden onder AI vier keuzes:
   zelf. Ollama wordt niet gebruikt.
 - **LLM inschakelen, maar niet om teksten te schrijven**: AI herkent
   gezichten en leest de tekst op foto’s. Het LLM vindt en sorteert
-  trefwoorden, en begrijpt wat u in de adresbalk typt. U schrijft
-  bijschriften, titels en berichten zelf. Ollama moet geïnstalleerd zijn.
+  trefwoorden, begrijpt wat u in de adresbalk typt, en helpt met scripts. U
+  schrijft bijschriften, titels en berichten zelf. Ollama moet geïnstalleerd
+  zijn.
 - **LLM voor alles inschakelen**: Hetzelfde, en het LLM schrijft ook
   teksten: bijschriften, titels, berichten en de regels van de terugblikken.
   Ollama moet geïnstalleerd zijn.
@@ -1447,13 +1520,15 @@ enige andere uitzondering is [een eigen
 AI-assistent](#een-ai-assistent-binnenlaten), als u die naar uw foto’s laat
 kijken.
 
-Er kunnen twee modellen van Ollama worden gekozen: een dat foto’s bekijkt en
-een dat teksten schrijft. Eerst is dat voor beide `qwen3.5:4b`. Is er een
-niet geïnstalleerd, dan tonen de instellingen de opdracht daarvoor.
+Er kunnen drie modellen van Ollama worden gekozen: een dat foto’s bekijkt,
+een dat teksten schrijft en een voor scripts. De eerste twee zijn in het
+begin `qwen3.5:4b`, en scripts gebruiken het model dat teksten schrijft tot
+u een ander kiest. Is er een niet geïnstalleerd, dan tonen de instellingen
+de opdracht daarvoor.
 
 Bijschriften kunnen in 15 talen zijn: Engels, Frans, Duits, Spaans,
 Italiaans, Nederlands, Catalaans, Chinees, Indonesisch, Japans, Portugees,
-Russisch, Zweeds, Thais en Vietnamees. De twee modellen zijn in 36 talen
+Russisch, Zweeds, Thais en Vietnamees. Er zijn twee modellen in 36 talen
 geprobeerd, en deze schrijven ze goed genoeg. Ze maken nog steeds fouten:
 lees wat ze schrijven. Berichten kunnen in dezelfde talen zijn. Hashtags
 worden alleen in de eerste zes vertaald, en zijn in de andere in het Engels.
@@ -1647,8 +1722,8 @@ een foto.
 ### Een script gebruiken
 
 **Instellingen**, **Scripts** toont uw scripts. Er staan drie voorbeelden om
-mee te beginnen. **Nieuw script** maakt er een dat zegt wat erin geschreven
-kan worden.
+mee te beginnen. **Nieuw script** maakt er een, en **Bewerken** opent het:
+zie [De scripteditor](#de-scripteditor).
 
 - Zet een script aan, selecteer foto’s, klik met de rechtermuisknop en kies
   het onder **Scripts**.
@@ -1688,6 +1763,34 @@ script voor darktable werkt hier niet zonder aanpassing.
 - Album en prullenbak: `image:move_to("…")`, `image:mark()`,
   `image:unmark()`.
 - `print("…")` schrijft een regel in het Logboek.
+
+### De scripteditor
+
+**Nieuw script** en **Bewerken** openen het script in een eigen venster.
+
+- Aan één kant staat alles wat een script kan gebruiken, als een boom: de
+  foto, haar trefwoorden, haar album, en de taal Lua. Een klik op een woord
+  legt het uit, met een voorbeeld. Een dubbelklik schrijft het in het
+  script.
+- **Proberen** toont wat het script zou veranderen aan de foto’s die in
+  rangée zijn geselecteerd. Er wordt niets geschreven en geen ander
+  programma gestart. Een fout wordt met haar regel getoond.
+- **Opslaan** bewaart het script. Er verandert geen foto.
+- **Ongedaan maken**, **Opnieuw** en een zoekveld zijn er ook. **In een
+  andere editor openen** opent het script in de teksteditor van uw computer.
+
+Een LLM kan helpen, als u het [hebt ingeschakeld](#kiezen-wat-ai-doet):
+
+- **Vragen**: zeg in uw eigen woorden wat het script moet doen, of wat eraan
+  moet veranderen.
+- **Verbeteren**: het verbetert de fout van de laatste poging.
+- **Uitleggen**: het zegt in eenvoudige woorden wat het script doet.
+
+U ziet wat het in het script zou veranderen, en drukt dan op **Accepteren**
+of **Weigeren**. Het start nooit een script en slaat er nooit een op, en het
+ziet uw foto’s nooit. Het maakt fouten: probeer het script zodra u het hebt
+geaccepteerd. Een groter model schrijft vaak betere scripts: kies het onder
+**Instellingen**, **AI**, **Model voor scripts**.
 
 ### Andere programma’s starten
 
@@ -1815,7 +1918,7 @@ uw foto’s er nooit van terug.
 
 ### Instellen
 
-Druk in de instellingen, onder Delen, op **Instellen** op de regel van
+Druk in de instellingen, onder Accounts, op **Account toevoegen** en kies
 Immich. Geef het adres van de server op en een sleutel die in Immich is
 gemaakt, in de instellingen van uw account. Geef de sleutel deze rechten en
 geen andere:
@@ -1829,20 +1932,26 @@ geen andere:
 - `asset.read`, `asset.view`, `asset.statistics`: optioneel, zodat de
   startpagina de nieuwste foto’s van de server kan tonen en tellen.
 
-**Opslaan** zet de sleutel in de sleutelbos van de computer, nooit op de
-schijf met de foto’s. **Testen** vraagt de server of die de sleutel
-aanneemt. **Vergeten** haalt de sleutel uit de sleutelbos.
+rangée vraagt de server of die de sleutel aanneemt, en zet de sleutel dan in
+de sleutelbos van de computer, nooit op de schijf met de foto’s.
+
+U kunt meerdere accounts toevoegen, op verschillende servers of op dezelfde.
+Twee accounts op dezelfde server hebben verschillende namen nodig, en rangée
+kan niet zien welk van de twee een foto heeft ontvangen. De startpagina
+heeft een kaart voor elk account. Wat bij het delen wordt voorgesteld, stelt
+u in onder Delen, op de pagina van Immich.
 
 ### Foto’s delen
 
 Selecteer foto’s en druk op Delen, of kies "Delen…" in het menu van een
 album. Zonder geselecteerde foto neemt delen op Immich alle getoonde foto’s.
-Een venster toont de albums van Immich, het laatst gemaakte eerst: kies er
-een, typ de naam van een nieuw album, of "Geen album" voor alleen de
-tijdlijn. Het vraagt ook of de raw-bestanden moeten worden verzonden: de
-instellingen zeggen onder Delen of dat vakje bij het begin is aangevinkt.
-Met elk bestand gaat mee wat u over de foto hebt gezegd: het bijschrift, de
-sterren, de trefwoorden en de namen van de personen.
+Hebt u meerdere accounts, kies er dan eerst een: het laatst gebruikte wordt
+voorgesteld. Het venster toont de albums van Immich, het laatst gemaakte
+eerst: kies er een, typ de naam van een nieuw album, of "Geen album" voor
+alleen de tijdlijn. Het vraagt ook of de raw-bestanden moeten worden
+verzonden: de instellingen zeggen onder Delen of dat vakje bij het begin is
+aangevinkt. Met elk bestand gaat mee wat u over de foto hebt gezegd: het
+bijschrift, de sterren, de trefwoorden en de namen van de personen.
 
 Foto’s die voor de prullenbak zijn gemarkeerd, of erin liggen, worden nooit
 gedeeld.
@@ -1870,17 +1979,23 @@ die op uw server te zoeken.
 
 ### Uw account verbinden
 
-Druk in de instellingen, onder Delen, op **Instellen** op de regel van
+Druk in de instellingen, onder Accounts, op **Account toevoegen** en kies
 Pixelfed. Typ het adres van uw Pixelfed-server, zoals
 `https://pixelfed.social`, en druk op **Verbinden**. Uw browser opent die
 server. Geef daar toestemming: rangée verbindt dan vanzelf. rangée ziet uw
 wachtwoord nooit. De sleutel die de server geeft, blijft in de sleutelbos
-van de computer. **Verbinding verbreken** haalt hem eruit.
+van de computer. **Verwijderen**, onder Accounts, haalt hem eruit.
+
+U kunt meerdere accounts toevoegen. Meld u voor een tweede op dezelfde
+server eerst in uw browser af bij het eerste: anders geeft de server opnieuw
+hetzelfde account, en dat zegt rangée dan.
 
 ### Foto’s delen in een bericht
 
 Selecteer foto’s, dan **Delen**, **Op Pixelfed…**. Een venster vraagt:
 
+- Het account, als u er meerdere hebt. Het laatst gebruikte wordt
+  voorgesteld.
 - De tekst. Een model schrijft een korte uit de bijschriften van de foto’s
   en de naam van hun album. Zonder model zijn het hun titels en
   bijschriften. Uw trefwoorden volgen als hashtags: haal het vinkje weg bij
@@ -1950,31 +2065,32 @@ Dit is nog niet geprobeerd met een echte opslag of een echt hostingbedrijf.
 
 ### Kiezen waar gedeelde albums heen gaan
 
-Gedeelde albums hebben een eigen plaats online nodig, los van de back-up.
 Druk in de instellingen, onder Delen, op **Instellen** op de regel **Via een
-link**, en dan op **Een plaats voor gedeelde albums toevoegen**. Een gids
-stelt één vraag tegelijk. Kies eerst wat u hebt:
+link**. Kies het account waar nieuwe gedeelde albums heen gaan, of druk op
+**Account toevoegen**: accounts van S3, SFTP, FTPS en FTP kunnen gedeelde
+albums bevatten. Het account van uw back-up kan ook dienen. Daarna gaat de
+pagina ervan open.
 
-- Een S3-container, alleen hiervoor. Voor OVH zegt de gids wat u daar moet
-  doen. Laat Versioning uit: wat u niet meer deelt, wordt dan echt
-  verwijderd. Laat bij OVH de gebruiker van uw sleutels de container
-  beheren: anders kan niemand de foto’s openen. De naam van de container
-  staat in de links: kies er een die niets persoonlijks zegt.
-- Uw webhosting, via SFTP of via FTP met versleuteling. Typ de server, de
-  gebruiker en het wachtwoord die uw hostingbedrijf u heeft gegeven, de map
-  waar de albums in komen, en het adres dat die map in een browser toont.
-  Links beginnen dan met het adres van uw eigen website. Bij SFTP toont de
-  server eerst zijn sleutel, en er wordt geen wachtwoord verstuurd voordat u
-  die aanvaardt. rangée gebruikt geen FTP zonder versleuteling, dat uw
-  wachtwoord aan anderen zou tonen.
+- **S3**: de links beginnen met het adres dat het bedrijf geeft. Het best is
+  een container alleen voor gedeelde albums, met Versioning uit: wat u niet
+  meer deelt, wordt dan echt verwijderd. Een back-up heeft Versioning juist
+  nodig: in dezelfde container is wat u niet meer deelt niet meer te zien,
+  maar het wordt bewaard en u blijft ervoor betalen. Laat bij OVH de
+  gebruiker van uw sleutels de container beheren: anders kan niemand de
+  foto’s openen. De naam van de container staat in de links: kies er een die
+  niets persoonlijks zegt.
+- **SFTP, FTPS en FTP**: de links beginnen met het adres van uw eigen
+  website. Typ de map van de server waar de albums in komen, en het adres
+  dat die map in een browser toont.
 
-De sleutels en het wachtwoord staan in de sleutelbos van de computer, nooit
-op de schijf. De gids eindigt met een test: rangée verstuurt een heel kleine
-pagina, bekijkt die zoals iedereen dat zou doen, en haalt ze weer weg.
-**Testen**, op de pagina van de plaats, doet dat opnieuw. Veel SFTP-servers
-zeggen ook hoeveel ruimte er vrij is; dat kan die van een hele schijf zijn
-die u met andere klanten deelt. Hebt u meerdere plaatsen, dan zegt de pagina
-**Via een link** naar welke nieuwe albums gaan.
+Druk dan op **Testen**: rangée verstuurt een heel kleine pagina, bekijkt die
+zoals iedereen dat zou doen, en haalt ze weer weg. Veel SFTP-servers zeggen
+ook hoeveel ruimte er vrij is; dat kan die van een hele schijf zijn die u
+met andere klanten deelt.
+
+**Dit account niet meer gebruiken** haalt het account van de pagina **Via
+een link**. De albums die daar zijn gedeeld, blijven online, en het account
+blijft onder Accounts staan.
 
 ### Een album of enkele foto’s delen
 
@@ -2016,7 +2132,7 @@ prullenbak zijn gemarkeerd, of erin zitten, worden nooit gedeeld.
 
 U vindt uw gedeelde albums op drie plaatsen:
 
-- Op de startpagina heeft elke plaats voor gedeelde albums een kaart, met
+- Op de startpagina heeft elk account met gedeelde albums een kaart, met
   vier van de foto’s. Een klik erop toont alle albums die daar zijn gedeeld,
   welke schijf hun foto’s ook bevat.
 - Het rechterpaneel van een album zegt waar het is gedeeld, ook als de
@@ -2037,7 +2153,7 @@ waarop ze staan genoteerd. Er zijn drie knoppen:
 - **Niet meer delen…** verwijdert de pagina en de kopieën online. De link
   toont dan niets meer.
 
-Voor alle drie moet rangée de plaats kunnen bereiken waar het album staat.
+Voor alle drie moet rangée het account kunnen bereiken waar het album staat.
 Bent u uw sleutels of uw wachtwoord kwijt, verwijder de foto’s daar dan
 zelf, op de website van het bedrijf.
 
@@ -2315,23 +2431,27 @@ tekenen.
   volgende start; wat er gebeurt met wat andere software heeft geschreven;
   wat een dubbelklik doet en welke programma’s foto’s openen; hoe een
   gekopieerde afbeelding wordt gemaakt; hoelang elke foto van een
-  diavoorstelling blijft; welke berichten de bel geeft, ook die van de
-  website van rangée en de foto-uitdaging, en of het bureaublad ze ook
-  toont; en een knop die de index van de werkschijf opnieuw opbouwt.
+  diavoorstelling blijft; of de actieve werkschijf alle albums bewaart;
+  welke berichten de bel geeft, ook die van de website van rangée en de
+  foto-uitdaging, en of het bureaublad ze ook toont; en een knop die de
+  index van de werkschijf opnieuw opbouwt.
 - **Importeren**: of een import begint met het bewaren of het verwijderen
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.
-- **Delen**: een regel voor elke manier van delen, die zegt of ze klaar is
-  en haar pagina opent. Daar: het adres van Immich en de sleutel ervan; uw
-  Pixelfed-account; uw plaatsen voor gedeelde albums, en de lijst van die
-  albums; voor elke manier de licentie, uw naam, de codes, de maximale
-  grootte en de JPEG-kwaliteit van de gedeelde foto’s.
-- **Back-up**: of uw albums de 3-2-1-regel volgen, en wat u daarvoor moet
-  doen; uw kopieën op andere schijven of een NAS; uw online opslagplaatsen.
+- **Accounts**: de plaatsen online die rangée kan bereiken: S3, SFTP, FTPS,
+  FTP, Immich, Pixelfed en Wikimedia Commons, met hun adressen, sleutels en
+  wachtwoorden, en waarvoor elk account wordt gebruikt.
+- **Delen**: uw naam, en een regel voor elke manier van delen, die zegt of
+  ze klaar is en haar pagina opent. Daar: de accounts die ze gebruikt, en de
+  licentie, uw naam, de codes, de maximale grootte en de JPEG-kwaliteit van
+  de gedeelde foto’s; voor de albums die u via een link deelt, het account
+  waar ze heen gaan en de lijst ervan.
+- **Back-up**: hoe uw albums de 3-2-1-regel volgen, en een blok voor elke
+  back-up: uw kopieën op andere schijven of een NAS, en uw online back-ups.
   Elk heeft een pagina. Voor een kopie: of alle albums er standaard heen
-  gaan, de ruimte en wat de volgende synchronisatie doet. Voor een opslag:
-  de sleutels, de wachtwoordzin, of alle albums er standaard heen gaan, het
-  soort opslag en de prijs ervan.
+  gaan, de ruimte en wat de volgende synchronisatie doet. Voor een online
+  back-up: het account, de wachtwoordzin, of alle albums er standaard heen
+  gaan en, bij S3, het soort opslag en de prijs ervan.
 - **Plaatsen**: de plaatsnamendienst, met een knop die de gebruikelijke
   terugzet; of foto’s zonder positie er een lenen, en binnen hoeveel
   minuten.
@@ -2341,9 +2461,9 @@ tekenen.
 - **Terugblikken**: of oude foto’s terugkomen, welke soorten, hoe een
   terugblik opent, en of de bel ze meldt; of een model de kleine regel
   schrijft; wat u hebt verborgen.
-- **Scripts**: uw scripts; voor elk of het na elke import wordt gestart,
-  zijn toets, en of het andere programma’s mag starten.
-- **AI**: wat AI mag doen; het adres van Ollama, de twee modellen, de taal
+- **Scripts**: uw scripts, en hun editor; voor elk of het na elke import
+  wordt gestart, zijn toets, en of het andere programma’s mag starten.
+- **AI**: wat AI mag doen; het adres van Ollama, de drie modellen, de taal
   van de bijschriften, de temperatuur, en wat een AI-assistent mag zien en
   voorstellen.
 
@@ -2351,10 +2471,10 @@ tekenen.
 
 **rangée opnieuw instellen…**, onderaan bij **Algemeen**, wist alles wat
 rangée op uw computer bewaart: uw instellingen, uw berichten, de lijst van
-uw schijven, uw online opslagplaatsen en uw plaatsen voor gedeelde albums
-met hun sleutels, wachtwoorden en wachtwoordzinnen, en uw accounts bij
-Immich en Pixelfed. Het wordt twee keer gevraagd, en de tweede keer typt u
-`RESET`. Daarna sluit rangée, en opent het weer zoals op de eerste dag.
+uw schijven, uw back-ups met hun wachtwoordzinnen, en uw accounts met hun
+sleutels en wachtwoorden. Het wordt twee keer gevraagd, en de tweede keer
+typt u `RESET`. Daarna sluit rangée, en opent het weer zoals op de eerste
+dag.
 
 Geen enkele schijf wordt aangeraakt: uw foto’s, albums, hartjes, trefwoorden
 en namen blijven. Uw online back-up en wat u hebt gedeeld, blijven ook.

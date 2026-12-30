@@ -15,6 +15,7 @@ der blaue Dinge sammelt und sorgfältig anordnet.
 - [Das Arbeitslaufwerk wählen](#das-arbeitslaufwerk-wählen)
 - [Kopien des Arbeitslaufwerks](#kopien-des-arbeitslaufwerks)
 - [Die Fotos einer Reise nach Hause holen](#die-fotos-einer-reise-nach-hause-holen)
+- [Konten](#konten)
 - [Online sichern](#online-sichern)
 - [Importieren](#importieren)
 - [Aufgaben, und Beenden, während sie laufen](#aufgaben-und-beenden-während-sie-laufen)
@@ -51,10 +52,10 @@ einziges Programm, das importiert, sortiert, teilt und sichert und auf Ihrem
 eigenen Rechner läuft, ohne Konto und ohne Abonnement.
 
 Die verschlüsselte Sicherung geht an S3-kompatiblen Speicher, den Sie mieten
-oder selbst betreiben. Ein Album lässt sich über einen Link teilen,
-ebenfalls über einen S3-Speicher oder über den Webspace Ihrer eigenen
-Website. Mit dem Arbeitslaufwerk, einer zweiten Platte oder einem NAS und
-diesem Speicher anderswo folgen Ihre Fotos der
+oder selbst betreiben, oder über SFTP, FTPS oder FTP an einen Server, etwa
+den Ihrer Website. Ein Album lässt sich über dieselben Orte per Link teilen.
+Mit dem Arbeitslaufwerk, einer zweiten Platte oder einem NAS und dieser
+Sicherung anderswo folgen Ihre Fotos der
 [3-2-1-Regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drei
 Kopien, auf zwei Arten von Speicher, eine davon außer Haus.
 
@@ -248,9 +249,9 @@ Drücken Sie auf eine, um mehr zu erfahren.
   **Mehr**. Ein Klick auf die Karte zeigt alle Fotos im Papierkorb.
 - Ein Klick auf das aktive Arbeitslaufwerk öffnet das Album, das Sie zuletzt
   angesehen haben.
-- Eine Karte **Geteilte Alben** steht für jeden Ort, von dem Sie Alben über
-  einen Link teilen. Sie zeigt vier ihrer Fotos und sagt, wie viele Alben
-  und Fotos dort sind. Ein Klick darauf listet sie auf.
+- Eine Karte **Geteilte Alben** steht für jedes Konto, von dem Sie Alben
+  über einen Link teilen. Sie zeigt vier ihrer Fotos und sagt, wie viele
+  Alben und Fotos dort sind. Ein Klick darauf listet sie auf.
 - Ein Ort, der nichts enthält, sagt es. Ein Fragezeichen bedeutet, dass
   rangée seine Fotos nicht kennt, und die Karte sagt, warum.
 
@@ -268,17 +269,18 @@ stoßen jede Synchronisierung an.
 - **Synchronisierte Kopie anlegen…** auf der Startseite fragt nach einem
   leeren Ordner. **Alles kopieren** kopiert sofort alle Alben und bei jeder
   Synchronisierung die, die Sie später anlegen. **Alben auswählen** kopiert
-  noch nichts: Sie sagen zuerst, welche. **Kopie hinzufügen** in den
-  Einstellungen unter Sicherung tut dasselbe.
+  noch nichts: Sie sagen zuerst, welche. **Sicherung hinzufügen** in den
+  Einstellungen unter Sicherung tut dasselbe: Wählen Sie dort **Eine
+  Festplatte oder ein Netzwerkordner**.
 - Auf der Karte einer Kopie steht **Synchronisierte Kopie**. Sie sagt, was
   eine Synchronisierung täte: Dateien zu übertragen, Dateien in den
   Papierkorb zu verschieben, Angaben zu Fotos zu übernehmen; oder dass sie
   dem aktiven Arbeitslaufwerk gleicht.
 - **Synchronisierung** auf dieser Karte startet eine Synchronisierung. Sie
   läuft als Aufgabe, zeigt ihren Fortschritt und lässt sich anhalten; der
-  Rest folgt beim nächsten Mal. **Jetzt synchronisieren** in den
-  Einstellungen synchronisiert nacheinander alle angekreuzten Kopien, die
-  verbunden sind.
+  Rest folgt beim nächsten Mal. **Jetzt alles sichern** in den Einstellungen
+  unter Sicherung synchronisiert nacheinander alle angekreuzten Kopien, die
+  verbunden sind, und sendet dann die Online-Sicherungen.
 - **Prüfen**, unter **Mehr** auf dieser Karte, liest jedes Foto der Kopie
   erneut und vergleicht es mit seiner Prüfsumme. Beschädigte und fehlende
   Dateien stehen im Protokoll. Das kann Stunden dauern und lässt sich
@@ -319,11 +321,11 @@ seiner Fotos.
 Kein Laufwerk steht über den anderen: Jedes behält alle Alben oder nur
 einige. Möchten Sie eines, das alles hat, arbeiten Sie darauf und schalten
 Sie **Alle Alben auf dem aktiven Arbeitslaufwerk behalten** ein, in den
-Einstellungen unter Sicherung. Am Anfang ist es eingeschaltet. Ausgeschaltet
+Einstellungen unter Allgemein. Am Anfang ist es eingeschaltet. Ausgeschaltet
 behält das Laufwerk die Alben, die es enthält, und bekommt nur die, die Sie
 auswählen.
 
-Jedes Album hat für jede Kopie einen Status, wie für jeden Online-Speicher:
+Jedes Album hat für jede Kopie einen Status, wie für jede Online-Sicherung:
 
 - **Standard**: Es richtet sich nach der Kopie. **Standardmäßig alle Alben
   kopieren**, auf der Seite der Kopie, ist ja oder nein und gilt auch für
@@ -354,14 +356,15 @@ ist anders: Dort bleibt ein Album online, das Sie nicht mehr sichern.
   wenn dieses alle Alben behält, und bleibt auf der Kopie.
 - Ein Album, das beide Laufwerke verlassen soll, bleibt auf einem von ihnen.
 
-Die Einstellungen führen unter Sicherung Ihre Kopien auf. Eine angekreuzte
-wird von **Jetzt synchronisieren** synchronisiert und bei den Alben gezeigt.
-**Bearbeiten** öffnet die Seite einer Kopie, mit ihrem Ordner, ihrem Platz
-und dem, was die nächste Synchronisierung tut; diese beginnt nicht, wenn der
-Platz nicht reicht. **Entfernen** nimmt eine Kopie aus der Liste, und was
-sie enthält, bleibt auf ihrem Laufwerk. Ist eine Kopie nicht verbunden,
-zeigen die Alben, was zuletzt auf ihr gesehen wurde, mit dem Datum, und für
-sie lässt sich nichts auswählen.
+Die Einstellungen haben unter Sicherung einen Block für jede Kopie, neben
+denen der Online-Sicherungen. Eine angekreuzte wird von **Jetzt alles
+sichern** synchronisiert und bei den Alben gezeigt. **Einstellungen** in
+ihrem Block öffnet die Seite der Kopie, mit ihrem Ordner, ihrem Platz und
+dem, was die nächste Synchronisierung tut; diese beginnt nicht, wenn der
+Platz nicht reicht. **Entfernen**, unter **Mehr**, nimmt eine Kopie aus der
+Liste, und was sie enthält, bleibt auf ihrem Laufwerk. Ist eine Kopie nicht
+verbunden, zeigen die Alben, was zuletzt auf ihr gesehen wurde, mit dem
+Datum, und für sie lässt sich nichts auswählen.
 
 Noch nicht übernommen: der Inhalt des Papierkorbs, die Dateien, die andere
 Software neben die Fotos schreibt, und bearbeitete Kopien.
@@ -423,44 +426,106 @@ angeschlossen und aktiv sein: Dort werden die Fotos zuerst geprüft.
 Die Karte des Laptop-Laufwerks sagt, wie viele seiner Fotos nicht auf dem
 aktiven Laufwerk sind.
 
+## Konten
+
+Ein Konto ist ein Ort online, den rangée erreichen kann. Sie fügen Ihre
+Konten in den Einstellungen unter **Konten** hinzu. Am Anfang ist die Liste
+leer: Um Ihre Fotos zu importieren, zu sortieren und zu beschreiben, braucht
+rangée keines.
+
+Was an ein Konto geht, wählen Sie anderswo: unter **Sicherung** für die
+Online-Sicherung, unter **Teilen** für die Fotos, die Sie teilen.
+
+- **S3**: Speicher, den Sie mieten, bei OVH oder anderswo. Für die Sicherung
+  und für Alben, die über einen Link geteilt werden.
+- **SFTP**: Dateien auf einem Server, unterwegs verschlüsselt, über SSH.
+  Ebenfalls für beides.
+- **FTPS**: Dateien auf einem Server, über FTP mit Verschlüsselung.
+  Ebenfalls für beides.
+- **FTP**: Dateien auf einem Server, ohne Verschlüsselung. Ebenfalls für
+  beides.
+- **Immich**: Ihr eigener Fotoserver. Zum Teilen.
+- **Pixelfed**: ein soziales Netzwerk für Fotos. Zum Teilen.
+- **Wikimedia Commons**: freie Fotos, für Wikipedia. Zum Teilen, noch nicht
+  fertig.
+
+Sie können von jeder Art mehrere Konten haben, und ein Konto kann sowohl für
+die Sicherung als auch für die geteilten Alben dienen.
+
+### Ein Konto hinzufügen
+
+Drücken Sie **Konto hinzufügen**, wählen Sie die Art, und füllen Sie dann
+aus, was sie braucht. rangée probiert das Konto aus, bevor es hinzugefügt
+wird, und sagt, warum, wenn es nicht funktioniert. Sie können Ihre Eingaben
+korrigieren oder **Trotzdem behalten** drücken, um sie später zu
+korrigieren. Jeder Art können Sie einen Namen Ihrer Wahl geben.
+
+- **S3**: der Endpoint, also die Adresse, die das Unternehmen für den
+  Speicher angibt; der Name des Containers, den andere Bucket nennen; und
+  die beiden Schlüssel. Für OVH sagt das Fenster Schritt für Schritt, was
+  dort zu tun ist.
+- **SFTP**: der Server, der Benutzer und ein Passwort oder ein
+  SSH-Schlüssel. Wählen Sie für einen Schlüssel die Datei des privaten,
+  deren Name nicht auf `.pub` endet. rangée merkt sich, wo die Datei liegt,
+  und kopiert sie nie. Der Server zeigt zuerst seinen eigenen Schlüssel, und
+  kein Passwort wird gesendet, bevor Sie ihn akzeptieren.
+- **FTPS** und **FTP**: der Server, der Benutzer und das Passwort. Der
+  Anbieter, bei dem Ihre Website liegt, gibt Ihnen diese drei, oft unter
+  „FTP-Zugang“. **Bei FTP können andere unterwegs Ihr Passwort und Ihre
+  Dateien lesen.** Nehmen Sie lieber SFTP oder FTPS, wenn der Server eines
+  davon anbietet.
+- **Immich**: siehe [Einrichten](#einrichten).
+- **Pixelfed**: siehe [Ihr Konto verbinden](#ihr-konto-verbinden).
+
+Passwörter und Schlüssel liegen im Schlüsselbund des Rechners, nie auf dem
+Laufwerk.
+
+### Ein Konto ändern oder entfernen
+
+Die Liste sagt zu jedem Konto, wofür es verwendet wird, mit einem Link
+dorthin. **Bearbeiten** ändert seine Adresse, seine Schlüssel oder sein
+Passwort. **Entfernen** sagt Ihnen zuerst, wofür das Konto verwendet wird,
+und fragt nach. Was es online enthält, bleibt dort.
+
 ## Online sichern
 
 rangée kann eine Kopie der Alben, die Sie wählen, und dessen, was Sie über
-ihre Fotos sagen, an einen Speicher senden, den Sie mieten. Alles wird auf
-Ihrem Rechner verschlüsselt, bevor es ihn verlässt. Die Firma, die es
-aufbewahrt, sieht weder Ihre Fotos noch deren Namen; sie sieht, wie viele
-Dateien es sind, wie groß sie sind und wann sie ankommen.
+ihre Fotos sagen, an einen S3-Speicher senden, den Sie mieten, oder über
+SFTP, FTPS oder FTP an einen Server. Alles wird auf Ihrem Rechner
+verschlüsselt, bevor es ihn verlässt. Die Firma, die es aufbewahrt, sieht
+weder Ihre Fotos noch deren Namen; sie sieht, wie viele Dateien es sind, wie
+groß sie sind und wann sie ankommen.
 
-Sichern und Wiederherstellen wurden beide bei OVH erprobt, mit einem
-einzigen Album von 20 Fotos, aber noch nicht mit einer großen Bibliothek.
-Verlassen Sie sich bis dahin nicht auf sie als einzige Kopie.
+Sichern und Wiederherstellen wurden beide bei OVH erprobt, auf einem
+S3-Speicher, mit einem einzigen Album von 20 Fotos, aber noch nicht mit
+einer großen Bibliothek. Die Sicherung über SFTP, FTPS und FTP wurde noch
+nicht mit einem echten Hosting-Anbieter erprobt. Verlassen Sie sich bis
+dahin nicht auf sie als einzige Kopie.
 
 ### Die Sicherung einrichten
 
-Öffnen Sie die Einstellungen, unter Sicherung, und drücken Sie **Einen
-Online-Speicher hinzufügen**. Eine Anleitung stellt eine Frage nach der
-anderen:
+Öffnen Sie die Einstellungen, unter Sicherung, und drücken Sie **Sicherung
+hinzufügen**. Ein Fenster fragt:
 
-1. Das Unternehmen: OVH oder ein anderes, das S3 anbietet. Für OVH sagt die
-   Anleitung neben den Feldern, was dort zu tun ist.
-2. Der Name des Containers, den andere Bucket nennen, und sein Endpoint: die
-   Adresse, die das Unternehmen für den Speicher angibt. Ein Container
-   enthält die Sicherung einer einzigen Fotosammlung und sonst nichts.
-   rangée lehnt einen ab, den es für geteilte Alben verwendet: Andere können
-   sehen, was darin ist.
-3. Die beiden Schlüssel, die das Unternehmen gibt.
-4. Die Passphrase mit 12 Zeichen oder mehr, zweimal eingegeben. Oder drücken
+1. Wohin die Sicherung geht. Es führt **Eine Festplatte oder ein
+   Netzwerkordner** auf, was eine [Kopie des
+   Arbeitslaufwerks](#kopien-des-arbeitslaufwerks) anlegt, dann Ihre Konten,
+   die noch keine Sicherung haben, dann **Ein neues Konto**, was das Fenster
+   öffnet, das [eines hinzufügt](#ein-konto-hinzufügen).
+2. Bei einem Server: in welchen Ordner die Sicherung kommt. Am besten in
+   einen, den keine Website zeigt. rangée legt ihn an, wenn es ihn nicht
+   gibt.
+3. Die Passphrase mit 12 Zeichen oder mehr, zweimal eingegeben. Oder drücken
    Sie **Erzeugen**: rangée zieht sechs englische Wörter zufällig und zeigt
-   sie.
-5. Die Alben: alle, auch die künftigen, oder nur die, die Sie ankreuzen.
-6. Der Test. rangée probiert den Speicher aus, beginnt dort die Sicherung
-   und nimmt den Speicher in Ihre Liste auf. Noch wird kein Foto gesendet:
-   Drücken Sie dafür **Jetzt sichern**.
+   sie. Enthält das Konto schon eine Sicherung dieser Fotos, geben Sie deren
+   Passphrase ein.
 
-Schlägt der Test fehl, sagt rangée, warum. Gehen Sie zurück und korrigieren
-Sie Ihre Eingaben, versuchen Sie es noch einmal, oder drücken Sie **Trotzdem
-hinzufügen**, um es später zu korrigieren. Verlassen Sie die Anleitung
-vorher, wird nichts von Ihren Eingaben behalten.
+Drücken Sie **Diese Sicherung hinzufügen**. Die Seite der Sicherung öffnet
+sich: Wählen Sie dort, [welche Alben](#die-alben-auswählen) dorthin gehen.
+Noch wird kein Foto gesendet: Drücken Sie dafür **Jetzt sichern**.
+
+Ein Container oder ein Ordner eines Servers enthält die Sicherung einer
+einzigen Fotosammlung.
 
 Schreiben Sie die Passphrase auf Papier und bewahren Sie sie getrennt vom
 Rechner auf. Niemand kann die Sicherung ohne sie öffnen, auch Sie nicht, und
@@ -468,30 +533,36 @@ nichts kann sie ersetzen.
 
 **Kopieren** und **Als Text speichern…** bringen die Passphrase anderswohin:
 in einen Passwortmanager, zum Drucker, auf einen USB-Stick. Sie stehen bei
-ihr in der Anleitung und auf der Seite des Speichers, solange der
-Schlüsselbund sie aufbewahrt. Jeder kann die Textdatei lesen: Lassen Sie sie
-nicht auf dem Rechner.
+ihr im Fenster und auf der Seite der Sicherung, solange der Schlüsselbund
+sie aufbewahrt. Jeder kann die Textdatei lesen: Lassen Sie sie nicht auf dem
+Rechner.
 
-Die Schlüssel und die Passphrase liegen im Schlüsselbund des Rechners, nie
-auf dem Laufwerk. **Vergessen** nimmt sie heraus. Die Sicherung bleibt
-online, aber rangée kann sie erst wieder nutzen, wenn Sie beides neu
-eingeben.
+Die Passphrase liegt im Schlüsselbund des Rechners, nie auf dem Laufwerk.
+**Vergessen** nimmt sie heraus. Die Sicherung bleibt online, aber rangée
+kann sie erst wieder nutzen, wenn Sie die Passphrase neu eingeben.
 
-### Mehrere Speicher
+Ein Server prüft nicht, was er empfängt. Deshalb liest rangée jede Datei
+zurück, nachdem es sie über SFTP, FTPS oder FTP gesendet hat: Das dauert
+länger als bei einem S3-Speicher.
 
-Die Einstellungen führen Ihre Speicher auf. Die Sicherungen gehen an jeden
-angekreuzten, einen nach dem anderen. Ein günstiger Speicher kann alles
-enthalten und ein schnellerer nur einige Alben: Jeder hat eigene Schlüssel,
-eine eigene Passphrase und eigene Alben. **Einen Online-Speicher
-hinzufügen** nimmt einen weiteren auf.
+### Mehrere Sicherungen
 
-**Bearbeiten** öffnet die Seite eines Speichers. Sie sagt zuerst, ob die
-Sicherungen dorthin gehen; Sie können dort alles ändern, was die Anleitung
-gefragt hat.
+Die Einstellungen sagen unter Sicherung zuerst, wie Ihre Alben der
+3-2-1-Regel folgen. Darunter hat jede Sicherung ihren Block: Ihre Kopien auf
+Festplatten und in Netzwerkordnern, dann Ihre Online-Sicherungen. Ein Block
+nennt die Art der Sicherung, welche Alben sie enthält und wie es um sie
+steht.
 
-**Entfernen** nimmt einen Speicher aus der Liste, mit seinen Schlüsseln und
-seiner Passphrase. Was er enthält, bleibt online. In der 3-2-1-Regel zählen
-die Fotos, die an jeden Speicher der Liste gesendet wurden.
+**Jetzt alles sichern** führt alle angekreuzten aus: zuerst die Kopien, dann
+die Online-Sicherungen, eine nach der anderen. Ein günstiger Speicher kann
+alles enthalten und ein schnellerer nur einige Alben: Jeder hat eine eigene
+Passphrase und eigene Alben.
+
+**Einstellungen** in einem Block öffnet die Seite der Sicherung, auf der
+sich alles ändern lässt. **Entfernen**, unter **Mehr**, nimmt eine Sicherung
+aus der Liste, mit ihrer Passphrase. Was sie enthält, bleibt online, und ihr
+Konto bleibt unter Konten. In der 3-2-1-Regel zählen die Fotos, die an jede
+Online-Sicherung der Liste gesendet wurden.
 
 ### Die Alben auswählen
 
@@ -504,8 +575,8 @@ Jedes Album hat für jeden angekreuzten Speicher einen Status. Ein nicht
 angekreuzter wird bei den Alben nicht gezeigt.
 
 - **Standard**: Es richtet sich nach dem Speicher. **Standardmäßig alle
-  Alben sichern**, auf der Seite des Speichers, ist ja oder nein und gilt
-  auch für die Alben, die Sie später anlegen. Die Anleitung stellt es ein.
+  Alben sichern**, auf der Seite der Sicherung, ist ja oder nein und gilt
+  auch für die Alben, die Sie später anlegen. Am Anfang ist es nein.
 - **Sichern**: Es geht dorthin, was auch immer der Standard ist.
 - **Nicht sichern**: Es geht nicht dorthin, was auch immer der Standard ist.
 
@@ -529,12 +600,13 @@ davon fehlt.
 
 ### Die Speicherart
 
-Die Seite eines Speichers bietet drei an, für die ab dann gesendeten Fotos.
-**Standard** hat keine Bedingungen. **Infrequent Access** und **Active
-Archive** sind für das gedacht, was selten gelesen wird: OVH berechnet das
-Zurückholen der Fotos und mindestens 30 oder 90 Tage. Nicht jede Region hat
-sie. Vergleichen Sie zuerst die Preise. Die langsamste Art, Cold Archive,
-wird nicht angeboten: Ihre Fotos muss man anfordern und dann abwarten.
+Die Seite einer Sicherung auf S3 bietet drei an, für die ab dann gesendeten
+Fotos. **Standard** hat keine Bedingungen. **Infrequent Access** und
+**Active Archive** sind für das gedacht, was selten gelesen wird: OVH
+berechnet das Zurückholen der Fotos und mindestens 30 oder 90 Tage. Nicht
+jede Region hat sie. Vergleichen Sie zuerst die Preise. Die langsamste Art,
+Cold Archive, wird nicht angeboten: Ihre Fotos muss man anfordern und dann
+abwarten.
 
 ### Die Fotos senden
 
@@ -568,8 +640,9 @@ darüber sagt, was davon.
 
 ### Die Fotos wiederherstellen
 
-Drücken Sie **Wiederherstellen…** neben dem Speicher, auf der Startseite
-oder in den Einstellungen. Ein Fenster fragt drei Dinge:
+Drücken Sie **Wiederherstellen…** im Block der Sicherung, in den
+Einstellungen, oder auf ihrer Karte, auf der Startseite. Ein Fenster fragt
+drei Dinge:
 
 - **Welche Sicherung**: die letzte oder eine frühere, nach Datum.
 - **Welche Alben**: alle oder die, die Sie ankreuzen. Bei jedem stehen die
@@ -605,9 +678,10 @@ was es dort kosten würde.
 
 Die Schätzung zählt alles, was nach der vollständigen Sicherung dort sein
 soll. Für OVH nimmt rangée dessen öffentliche Preise vom Dezember 2026, ohne
-Steuern. Für ein anderes Unternehmen geben Sie in den Details des Speichers
+Steuern. Für ein anderes Unternehmen geben Sie auf der Seite der Sicherung
 den Preis für 1 GiB im Monat ein; was Sie dort eingeben, ersetzt auch den
-Preis von OVH.
+Preis von OVH. Für einen Server über SFTP, FTPS oder FTP wird nichts
+geschätzt.
 
 Das Zurückholen von Fotos, die älteren Versionen, die ein Container behält,
 und die Mindestdauer, die OVH berechnet, sind nicht mitgezählt. Es gilt die
@@ -617,9 +691,10 @@ Rechnung des Unternehmens.
 
 OVH kann einen Container von selbst in eine andere Region kopieren, was dort
 Replikation heißt. Sie schalten sie bei OVH ein. Drücken Sie in den
-Einstellungen der Anwendung neben dem Speicher **Duplizieren** und geben Sie
-Endpoint und Name des anderen Containers ein. Alles andere wird übernommen;
-die Schlüssel müssen den anderen Container lesen können.
+Einstellungen unter Sicherung **Duplizieren**, unter **Mehr** im Block
+dieser Sicherung, und geben Sie Endpoint und Name des anderen Containers
+ein. Er wird zu einem weiteren Konto. Alles andere wird übernommen; die
+Schlüssel müssen den anderen Container lesen können.
 
 Das Duplikat ist ein Speicher wie die anderen, aber nicht angekreuzt: OVH
 füllt es, nicht rangée. Nach jeder Sicherung sieht rangée nach, welche Fotos
@@ -759,7 +834,7 @@ geordnet:
   Internetadresse, wie bei jeder Seite. Ein Schalter unter
   **Einstellungen**, **Allgemein**, stellt das ab.
 - **Überfällige Kopien und Sicherungen**: Fotos warten seit mehr als einem
-  Monat darauf, auf eine Ihrer Kopien oder in einen Ihrer S3-Speicher zu
+  Monat darauf, auf eine Ihrer Kopien oder in eine Ihrer Online-Sicherungen zu
   kommen.
 - **Fast volle Laufwerke**: Auf dem Arbeitslaufwerk oder auf einer
   angeschlossenen Kopie sind weniger als 5 % frei.
@@ -1451,8 +1526,8 @@ KI tut in rangée vier Dinge. Sie wählen, welche sie tun darf.
   einem Schild oder einer Speisekarte, damit Sie die Fotos darüber
   wiederfinden. Auch das ist Teil von rangée.
 - **Verstehen**: Sie sieht ein Foto an und findet seine Stichwörter, ordnet
-  die Stichwörter, die Sie eingegeben haben, und versteht die Sätze, die Sie
-  in die Adressleiste eingeben.
+  die Stichwörter, die Sie eingegeben haben, versteht die Sätze, die Sie in
+  die Adressleiste eingeben, und hilft Ihnen, Skripte zu schreiben.
 - **Texte schreiben**: Sie schreibt Bildunterschriften, Titel und den Text
   Ihrer Beiträge, übersetzt sie, und kann eine Zeile zu Ihren Rückblicken
   schreiben. Eine KI, die versteht und schreibt, heißt LLM. Sie läuft in
@@ -1468,9 +1543,9 @@ Die Einstellungen bieten unter KI vier Möglichkeiten:
   Beiträge selbst. Ollama wird nicht verwendet.
 - **LLM einschalten, aber nicht zum Schreiben von Texten**: KI erkennt
   Gesichter und liest den Text auf Fotos. Das LLM findet und ordnet
-  Stichwörter und versteht, was Sie in die Adressleiste eingeben. Sie
-  schreiben Bildunterschriften, Titel und Beiträge selbst. Ollama muss
-  installiert sein.
+  Stichwörter, versteht, was Sie in die Adressleiste eingeben, und hilft bei
+  Skripten. Sie schreiben Bildunterschriften, Titel und Beiträge selbst.
+  Ollama muss installiert sein.
 - **LLM für alles einschalten**: Dasselbe, und das LLM schreibt auch Texte:
   Bildunterschriften, Titel, Beiträge und die Zeilen der Rückblicke. Ollama
   muss installiert sein.
@@ -1493,14 +1568,16 @@ andere Ausnahme ist [ein eigener
 KI-Assistent](#einen-ki-assistenten-hereinlassen), wenn Sie ihn Ihre Fotos
 ansehen lassen.
 
-Zwei Modelle von Ollama lassen sich wählen: eines sieht die Fotos an, eines
-schreibt die Texte. Anfangs ist es für beides `qwen3.5:4b`. Ist eines nicht
-installiert, zeigen die Einstellungen den Befehl dafür.
+Drei Modelle von Ollama lassen sich wählen: eines sieht die Fotos an, eines
+schreibt die Texte, und eines ist für Skripte da. Für die ersten beiden ist
+es anfangs `qwen3.5:4b`, und Skripte verwenden das, das die Texte schreibt,
+bis Sie ein anderes wählen. Ist eines nicht installiert, zeigen die
+Einstellungen den Befehl dafür.
 
 Bildunterschriften gibt es in 15 Sprachen: Englisch, Französisch, Deutsch,
 Spanisch, Italienisch, Niederländisch, Katalanisch, Chinesisch, Indonesisch,
 Japanisch, Portugiesisch, Russisch, Schwedisch, Thailändisch und
-Vietnamesisch. Die beiden Modelle wurden in 36 Sprachen ausprobiert, und
+Vietnamesisch. Zwei Modelle wurden in 36 Sprachen ausprobiert, und
 diese schreiben sie gut genug. Sie machen trotzdem Fehler: Lesen Sie, was
 sie schreiben. Beiträge können in denselben Sprachen sein. Hashtags werden
 nur in die ersten sechs übersetzt und sind in den anderen auf Englisch.
@@ -1700,8 +1777,8 @@ die Datei eines Fotos.
 ### Ein Skript benutzen
 
 **Einstellungen**, **Skripte** führt Ihre Skripte auf. Drei Beispiele sind
-für den Anfang da. **Neues Skript** legt eines an, das sagt, was man darin
-schreiben kann.
+für den Anfang da. **Neues Skript** legt eines an, und **Bearbeiten** öffnet
+es: siehe [Der Skripteditor](#der-skripteditor).
 
 - Schalten Sie ein Skript ein, wählen Sie dann Fotos aus, klicken Sie mit
   der rechten Maustaste und wählen Sie es unter **Skripte**.
@@ -1744,6 +1821,35 @@ darktable geschriebenes Skript läuft hier nicht unverändert.
 - Album und Papierkorb: `image:move_to("…")`, `image:mark()`,
   `image:unmark()`.
 - `print("…")` schreibt eine Zeile ins Protokoll.
+
+### Der Skripteditor
+
+**Neues Skript** und **Bearbeiten** öffnen das Skript in einem eigenen
+Fenster.
+
+- Auf einer Seite steht als Baum alles, was ein Skript verwenden kann: das
+  Foto, seine Stichwörter, sein Album und die Sprache Lua. Ein Klick auf ein
+  Wort erklärt es, mit einem Beispiel. Ein Doppelklick schreibt es in das
+  Skript.
+- **Ausprobieren** listet auf, was das Skript an den in rangée ausgewählten
+  Fotos ändern würde. Nichts wird geschrieben, und kein anderes Programm
+  wird gestartet. Ein Fehler wird mit seiner Zeile gezeigt.
+- **Speichern** bewahrt das Skript auf. Es ändert kein Foto.
+- **Rückgängig**, **Wiederholen** und eine Suche gibt es auch. **In einem
+  anderen Editor öffnen** öffnet das Skript im Texteditor Ihres Rechners.
+
+Ein LLM kann helfen, wenn Sie [es eingeschaltet haben](#wählen-was-ki-tut):
+
+- **Fragen**: Sagen Sie mit eigenen Worten, was das Skript tun soll oder was
+  daran zu ändern ist.
+- **Korrigieren**: Es behebt den Fehler des letzten Versuchs.
+- **Erklären**: Es sagt in einfachen Worten, was das Skript tut.
+
+Sie sehen, was es am Skript ändern würde, und drücken dann **Annehmen** oder
+**Ablehnen**. Es startet und speichert nie ein Skript, und es sieht nie Ihre
+Fotos. Es macht Fehler: Probieren Sie das Skript aus, nachdem Sie angenommen
+haben. Ein größeres Modell schreibt oft bessere Skripte: Wählen Sie es unter
+**Einstellungen**, **KI**, **Modell für Skripte**.
 
 ### Andere Programme starten
 
@@ -1876,8 +1982,8 @@ rangée holt Ihre Fotos nie von dort zurück.
 
 ### Einrichten
 
-Drücken Sie in den Einstellungen unter Teilen in der Zeile von Immich auf
-**Einrichten**. Geben Sie die Adresse des Servers und einen Schlüssel an,
+Drücken Sie in den Einstellungen unter Konten auf **Konto hinzufügen** und
+wählen Sie Immich. Geben Sie die Adresse des Servers und einen Schlüssel an,
 den Sie in Immich in Ihren Kontoeinstellungen erstellt haben. Geben Sie dem
 Schlüssel diese Berechtigungen und keine anderen:
 
@@ -1890,21 +1996,27 @@ Schlüssel diese Berechtigungen und keine anderen:
 - `asset.read`, `asset.view`, `asset.statistics`: freiwillig, damit die
   Startseite die neuesten Fotos des Servers zeigen und sie zählen kann.
 
-**Speichern** legt den Schlüssel im Schlüsselbund des Rechners ab, nie auf
-dem Laufwerk der Fotos. **Testen** fragt den Server, ob er den Schlüssel
-annimmt. **Vergessen** nimmt den Schlüssel aus dem Schlüsselbund.
+rangée fragt den Server, ob er den Schlüssel annimmt, und legt ihn dann im
+Schlüsselbund des Rechners ab, nie auf dem Laufwerk der Fotos.
+
+Sie können mehrere Konten hinzufügen, auf mehreren Servern oder auf
+demselben. Zwei Konten auf demselben Server brauchen verschiedene Namen, und
+rangée kann nicht unterscheiden, welches von beiden ein Foto bekommen hat.
+Die Startseite hat für jedes Konto eine Karte. Was beim Teilen vorgeschlagen
+wird, stellen Sie unter Teilen ein, auf der Seite von Immich.
 
 ### Fotos teilen
 
 Wählen Sie Fotos aus und klicken Sie auf Teilen, oder wählen Sie „Teilen…“
 im Menü eines Albums. Ist kein Foto ausgewählt, nimmt das Teilen auf Immich
-alle angezeigten Fotos. Ein Fenster listet die Alben von Immich auf, das
-zuletzt angelegte zuerst: Wählen Sie eines, geben Sie den Namen eines neuen
-ein, oder „Kein Album“ nur für die Zeitleiste. Es fragt auch, ob die
-Rohdateien mitgesendet werden sollen: Die Einstellungen sagen unter Teilen,
-ob dieses Feld von Anfang an angehakt ist. Mit jeder Datei geht mit, was Sie
-über das Foto gesagt haben: die Bildunterschrift, die Sterne, die
-Stichwörter und die Namen der Personen.
+alle angezeigten Fotos. Haben Sie mehrere Konten, wählen Sie zuerst eines:
+Vorgeschlagen wird das zuletzt verwendete. Das Fenster listet die Alben von
+Immich auf, das zuletzt angelegte zuerst: Wählen Sie eines, geben Sie den
+Namen eines neuen ein, oder „Kein Album“ nur für die Zeitleiste. Es fragt
+auch, ob die Rohdateien mitgesendet werden sollen: Die Einstellungen sagen
+unter Teilen, ob dieses Feld von Anfang an angehakt ist. Mit jeder Datei
+geht mit, was Sie über das Foto gesagt haben: die Bildunterschrift, die
+Sterne, die Stichwörter und die Namen der Personen.
 
 Fotos, die für den Papierkorb markiert sind oder darin liegen, werden nie
 geteilt.
@@ -1933,19 +2045,25 @@ und bestätigen. Nur der Name des Ortes geht hinaus, wenn das Fenster sich
 
 ### Ihr Konto verbinden
 
-Drücken Sie in den Einstellungen unter Teilen in der Zeile von Pixelfed auf
-**Einrichten**. Geben Sie die Adresse Ihres Pixelfed-Servers ein, zum
+Drücken Sie in den Einstellungen unter Konten auf **Konto hinzufügen** und
+wählen Sie Pixelfed. Geben Sie die Adresse Ihres Pixelfed-Servers ein, zum
 Beispiel `https://pixelfed.social`, und drücken Sie **Verbinden**. Ihr
 Browser öffnet diesen Server. Stimmen Sie dort zu: rangée verbindet sich
 dann von selbst. rangée sieht nie Ihr Passwort. Der Schlüssel, den der
-Server gibt, bleibt im Schlüsselbund des Computers. **Trennen** entfernt ihn
-daraus.
+Server gibt, bleibt im Schlüsselbund des Computers. **Entfernen**, unter
+Konten, nimmt ihn heraus.
+
+Sie können mehrere Konten hinzufügen. Melden Sie sich für ein zweites auf
+demselben Server zuerst in Ihrem Browser vom ersten ab: Sonst gibt der
+Server wieder dasselbe Konto, und rangée sagt es.
 
 ### Fotos in einem Beitrag teilen
 
 Wählen Sie Fotos, dann **Teilen**, **Auf Pixelfed…**. Ein Fenster fragt
 nach:
 
+- Dem Konto, wenn Sie mehrere haben. Vorgeschlagen wird das zuletzt
+  verwendete.
 - Dem Text. Ein Modell schreibt einen kurzen aus den Beschreibungen der
   Fotos und dem Namen ihres Albums. Ohne Modell sind es ihre Titel und
   Beschreibungen. Ihre Schlagwörter folgen als Hashtags: Entfernen Sie das
@@ -2020,33 +2138,34 @@ ausprobiert.
 
 ### Wählen, wohin geteilte Alben gehen
 
-Geteilte Alben brauchen einen eigenen Ort online, getrennt von der
-Sicherung. Drücken Sie in den Einstellungen unter Teilen in der Zeile **Über
-einen Link** auf **Einrichten**, dann auf **Einen Ort für geteilte Alben
-hinzufügen**. Eine Anleitung stellt eine Frage nach der anderen. Wählen Sie
-zuerst, was Sie haben:
+Drücken Sie in den Einstellungen unter Teilen in der Zeile **Über einen
+Link** auf **Einrichten**. Wählen Sie das Konto, in das neue geteilte Alben
+gehen, oder drücken Sie **Konto hinzufügen**: S3-, SFTP-, FTPS- und
+FTP-Konten können geteilte Alben aufnehmen. Auch das Konto Ihrer Sicherung
+kann dafür dienen. Dann öffnet sich die Seite des
+gewählten Kontos.
 
-- Einen S3-Container, nur dafür. Für OVH sagt die Anleitung, was dort zu tun
-  ist. Lassen Sie Versioning ausgeschaltet: Was Sie nicht mehr teilen, wird
-  dann wirklich gelöscht. Lassen Sie bei OVH den Benutzer Ihrer Schlüssel
-  den Container verwalten: Sonst kann niemand die Fotos öffnen. Der Name des
-  Containers steht in den Links: Wählen Sie einen, der nichts Privates
-  verrät.
-- Ihren Webspace, über SFTP oder über FTP mit Verschlüsselung. Geben Sie den
-  Server, den Benutzer und das Passwort ein, die Ihr Hosting-Anbieter Ihnen
-  gegeben hat, den Ordner für die Alben und die Adresse, die diesen Ordner
-  in einem Browser zeigt. Links beginnen dann mit der Adresse Ihrer eigenen
-  Website. Bei SFTP zeigt der Server zuerst seinen Schlüssel, und kein
-  Passwort wird gesendet, bevor Sie ihn akzeptieren. rangée nutzt kein FTP
-  ohne Verschlüsselung, das Ihr Passwort anderen zeigen würde.
+- **S3**: Die Links beginnen mit der Adresse, die das Unternehmen gibt. Am
+  besten ist ein Container nur für geteilte Alben, mit ausgeschaltetem
+  Versioning: Was Sie nicht mehr teilen, wird dann wirklich gelöscht. Eine
+  Sicherung braucht eingeschaltetes Versioning: Im selben Container ist
+  nicht mehr zu sehen, was Sie nicht mehr teilen, aber es wird aufbewahrt,
+  und Sie bezahlen weiter dafür. Lassen Sie bei OVH den Benutzer Ihrer
+  Schlüssel den Container verwalten: Sonst kann niemand die Fotos öffnen.
+  Der Name des Containers steht in den Links: Wählen Sie einen, der nichts
+  Privates verrät.
+- **SFTP, FTPS und FTP**: Die Links beginnen mit der Adresse Ihrer eigenen
+  Website. Geben Sie den Ordner des Servers ein, in den die Alben kommen,
+  und die Adresse, die diesen Ordner in einem Browser zeigt.
 
-Die Schlüssel und das Passwort liegen im Schlüsselbund des Rechners, nie auf
-dem Laufwerk. Die Anleitung endet mit einem Test: rangée sendet eine winzige
-Seite, sieht sie an wie jeder andere und nimmt sie wieder weg. **Testen**
-auf der Seite des Ortes wiederholt das. Viele SFTP-Server sagen auch, wie
+Drücken Sie dann **Testen**: rangée sendet eine winzige Seite, sieht sie an
+wie jeder andere und nimmt sie wieder weg. Viele SFTP-Server sagen auch, wie
 viel Platz frei ist; das kann der einer ganzen Festplatte sein, die Sie mit
-anderen Kunden teilen. Haben Sie mehrere Orte, sagt die Seite **Über einen
-Link**, an welchen neue Alben gehen.
+anderen Kunden teilen.
+
+**Dieses Konto nicht mehr verwenden** nimmt das Konto von der Seite **Über
+einen Link**. Die dort geteilten Alben bleiben online, und das Konto bleibt
+unter Konten.
 
 ### Ein Album oder einige Fotos teilen
 
@@ -2089,9 +2208,9 @@ Papierkorb markiert oder darin sind, werden nie geteilt.
 
 Ihre geteilten Alben finden Sie an drei Stellen:
 
-- Auf der Startseite hat jeder Ort für geteilte Alben eine Karte mit vier
-  seiner Fotos. Ein Klick darauf listet alle dort geteilten Alben auf, egal
-  welches Laufwerk ihre Fotos enthält.
+- Auf der Startseite hat jedes Konto, das geteilte Alben enthält, eine Karte
+  mit vier seiner Fotos. Ein Klick darauf listet alle dort geteilten Alben
+  auf, egal welches Laufwerk ihre Fotos enthält.
 - Die rechte Seitenleiste eines Albums sagt, wo es geteilt ist, auch wenn
   sein Laufwerk nicht verbunden ist.
 - Die Einstellungen führen unter Teilen, auf der Seite **Über einen Link**,
@@ -2111,7 +2230,7 @@ auf dem sie vermerkt sind. Es gibt drei Schaltflächen:
 - **Nicht mehr teilen…** löscht die Seite und die Kopien online. Der Link
   zeigt dann nichts mehr.
 
-Für alle drei muss rangée den Ort erreichen, an dem das Album liegt. Haben
+Für alle drei muss rangée das Konto erreichen, in dem das Album liegt. Haben
 Sie Ihre Schlüssel oder Ihr Passwort verloren, löschen Sie die Fotos dort
 selbst, auf der Website der Firma.
 
@@ -2391,24 +2510,28 @@ oder eine Karte zu zeichnen.
   die ab dem nächsten Start gilt; was mit dem geschieht, was andere Software
   geschrieben hat; was ein Doppelklick tut und welche Programme Fotos
   öffnen; wie lange jedes Foto einer Diaschau bleibt; wie ein kopiertes Bild
-  gemacht wird; welche Mitteilungen die Glocke gibt, auch die der Website
-  von rangée und den Foto-Wettbewerb, und ob der Desktop sie auch zeigt; und
-  eine Schaltfläche, die den Index des Arbeitslaufwerks neu aufbaut.
+  gemacht wird; ob das aktive Arbeitslaufwerk alle Alben behält; welche
+  Mitteilungen die Glocke gibt, auch die der Website von rangée und den
+  Foto-Wettbewerb, und ob der Desktop sie auch zeigt; und eine Schaltfläche,
+  die den Index des Arbeitslaufwerks neu aufbaut.
 - **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.
-- **Teilen**: eine Zeile für jede Art zu teilen, die sagt, ob sie bereit
-  ist, und ihre Seite öffnet. Dort: die Adresse von Immich und sein
-  Schlüssel; Ihr Pixelfed-Konto; Ihre Orte für geteilte Alben und die Liste
-  dieser Alben; für jede Art die Lizenz, Ihr Name, die Codes, die maximale
-  Größe und die JPEG-Qualität der geteilten Fotos.
-- **Sicherung**: ob Ihre Alben der 3-2-1-Regel folgen, und was dafür zu tun
-  ist; Ihre Kopien auf anderen Laufwerken oder einem NAS; Ihre
-  Online-Speicher. Jeder und jede hat eine Seite. Für eine Kopie: ob
-  standardmäßig alle Alben dorthin gehen, ihr Platz und was die nächste
-  Synchronisierung tut. Für einen Speicher: seine Schlüssel, seine
-  Passphrase, ob standardmäßig alle Alben dorthin gehen, die Art des
-  Speichers und sein Preis.
+- **Konten**: die Orte online, die rangée erreichen kann: S3, SFTP, FTPS,
+  FTP, Immich, Pixelfed und Wikimedia Commons, mit ihren Adressen,
+  Schlüsseln und Passwörtern, und wofür jedes verwendet wird.
+- **Teilen**: Ihr Name und eine Zeile für jede Art zu teilen, die sagt, ob
+  sie bereit ist, und ihre Seite öffnet. Dort: die Konten, die sie
+  verwendet, und die Lizenz, Ihr Name, die Codes, die maximale Größe und die
+  JPEG-Qualität der geteilten Fotos; für die über einen Link geteilten Alben
+  das Konto, in das sie gehen, und ihre Liste.
+- **Sicherung**: wie Ihre Alben der 3-2-1-Regel folgen, und ein Block für
+  jede Sicherung: Ihre Kopien auf anderen Laufwerken oder einem NAS und Ihre
+  Online-Sicherungen. Jede hat eine Seite. Für eine Kopie: ob standardmäßig
+  alle Alben dorthin gehen, ihr Platz und was die nächste Synchronisierung
+  tut. Für eine Online-Sicherung: ihr Konto, ihre Passphrase, ob
+  standardmäßig alle Alben dorthin gehen und, bei S3, die Art des Speichers
+  und sein Preis.
 - **Orte**: der Ortsnamendienst, mit einer Schaltfläche, die den üblichen
   wieder einträgt; ob Fotos ohne Position eine übernehmen, und innerhalb
   von wie vielen Minuten.
@@ -2418,9 +2541,9 @@ oder eine Karte zu zeichnen.
 - **Rückblicke**: ob alte Fotos zurückkommen, welche Arten, wie sich ein
   Rückblick öffnet, und ob die Glocke sie meldet; ob ein Modell ihre kleine
   Zeile schreibt; was Sie ausgeblendet haben.
-- **Skripte**: Ihre Skripte; für jedes, ob es nach jedem Import läuft, seine
-  Taste und ob es andere Programme starten darf.
-- **KI**: was KI darf; die Adresse von Ollama, seine zwei Modelle, die
+- **Skripte**: Ihre Skripte und ihr Editor; für jedes, ob es nach jedem
+  Import läuft, seine Taste und ob es andere Programme starten darf.
+- **KI**: was KI darf; die Adresse von Ollama, seine drei Modelle, die
   Sprache der Bildunterschriften, die Temperatur, und was ein KI-Assistent
   sehen und vorschlagen darf.
 
@@ -2428,11 +2551,10 @@ oder eine Karte zu zeichnen.
 
 **rangée zurücksetzen…**, unten in **Allgemein**, löscht alles, was rangée
 auf Ihrem Rechner aufbewahrt: Ihre Einstellungen, Ihre Mitteilungen, die
-Liste Ihrer Laufwerke, Ihre Online-Speicher und Ihre Orte für geteilte Alben
-mit ihren Schlüsseln, Passwörtern und Passphrasen und Ihre Konten bei Immich
-und Pixelfed. Es wird zweimal gefragt, und beim zweiten Mal tippen Sie
-`RESET`. rangée schließt sich danach und öffnet sich wieder wie am ersten
-Tag.
+Liste Ihrer Laufwerke, Ihre Sicherungen mit ihren Passphrasen und Ihre
+Konten mit ihren Schlüsseln und Passwörtern. Es wird zweimal gefragt, und
+beim zweiten Mal tippen Sie `RESET`. rangée schließt sich danach und öffnet
+sich wieder wie am ersten Tag.
 
 Kein Laufwerk wird angerührt: Ihre Fotos, Alben, Herzen, Stichwörter und
 Namen bleiben. Ihre Online-Sicherung und was Sie geteilt haben, bleiben

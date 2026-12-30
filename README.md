@@ -38,8 +38,9 @@ rangée was developed with the help of generative AI.
   annotate them.
 - **Three copies, two kinds of storage, one elsewhere.** The [3-2-1 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule):
   the working drive, a second drive or a NAS holding a readable copy, and an
-  encrypted backup on S3-compatible storage that you rent or run yourself.
-  You say of each album whether it goes to each copy and each storage; an
+  encrypted backup on S3-compatible storage that you rent or run yourself, or
+  on a server by SFTP, FTPS or FTP, such as the one of your website.
+  You say of each album whether it goes to each copy and each backup; an
   album goes whole or not at all. The copies and the backups are brought up
   to date when you ask. A backup is restored to an empty folder, all of it
   or some albums, each file checked.
@@ -179,6 +180,9 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   files.
 - Runs your own scripts, in Lua, on the photos you select, after an import or
   from a terminal. The changes are always listed first.
+- Has an editor for these scripts, with a tree of all they can use. A script is
+  tried on your photos without changing them, and an LLM can write, correct or
+  explain it.
 - Lets your AI assistant look at your photos over MCP, and propose changes
   you agree to or not. Off at first: you choose what it sees.
 - Copies photos to the clipboard, as files or as a smaller JPEG, with or
@@ -186,8 +190,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Shares chosen photos on an Immich server, or in a post on Pixelfed, at the
   size and the JPEG quality you choose.
 - Shares an album by a link, which opens in any browser without an account,
-  until you stop it. The photos go to an S3 container kept for that, or to the
-  web hosting of your own site (SFTP, or FTP with encryption).
+  until you stop it. The photos go to an S3 storage, or to the server of your
+  own website by SFTP, FTPS or FTP.
 - Changes an album already shared by a link, its title, its address or its
   photos, even while the drive that holds them is away.
 - Writes a licence, your name and a code on the shared copies, if you ask for
@@ -203,11 +207,12 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Copies an album to another drive, and deletes one from a single drive, once
   its photos were checked on another, or from everywhere.
 - Backs up the albums you choose, encrypted, to one or more S3-compatible
-  storages. Each album has its own choice for each storage, and an icon
-  shows how its backup stands.
-- Sets up a backup, or a place for shared albums, with a guide: one question
-  at a time, then a test.
-- Estimates what each storage, and each album on it, costs in a month.
+  storages or servers (SFTP, FTPS, FTP). Each album has its own choice for
+  each backup, and an icon shows how its backup stands.
+- Keeps all your accounts online on one page, several of the same kind if you
+  want: S3, SFTP, FTPS, FTP, Immich, Pixelfed. Each is tried before it is
+  added, and one storage can serve both to back up and to share.
+- Estimates what each S3 storage, and each album on it, costs in a month.
 - Sorts the albums of the left panel by date, by name, by number of photos
   or by the average of your hearts, up or down.
 - Shows all the albums in one table, with their dates, their size, their
@@ -242,6 +247,10 @@ A script does the same thing to many photos. It is a few lines in
 [Lua](https://www.lua.org), a small language, and rangée comes with three
 examples. Whatever it asks for, you see the list of the changes before
 anything is written.
+
+You write it in rangée, in an editor that explains every word a script can
+use. If you enabled the LLM, say in your own words what the script should do:
+it writes the script, and you accept it or not.
 
 ![What a script can do in rangée, and how](docs/en/scripts.svg)
 
@@ -295,14 +304,10 @@ What is planned and not built yet, roughly in this order:
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.
-- **A Lua editor in rangée**, with a tree of all that a script can use, and
-  the LLM to help write scripts.
 - **What the online backup really cost**, month by month, as invoiced: only the
   storages rangée uses, asked first of OVH. Each provider has its own way to
   tell it, so each gets its own module.
 - **Browsing the backup** without restoring it.
-- **Backup by SFTP or FTP**, to the web hosting you may already have, encrypted
-  as on S3.
 - **A new drive when the old one is full**, that still knows what was
   already imported.
 - **Drives that already hold photos**: taking them in as they are.
@@ -357,7 +362,7 @@ To run, besides the libraries above:
 For some features only:
 
 - [Ollama](https://ollama.com), with a model that looks at pictures, to
-  describe photos, and one that writes, for posts and keywords
+  describe photos, and one that writes, for posts, keywords and scripts
   (`qwen3.5:4b` for both to start with).
   [Which models to choose](docs/models.md) compares three of them on a
   graphics card with 8 GB: speed, quality, memory and power.
@@ -367,8 +372,9 @@ For some features only:
 - A keyring service, such as GNOME Keyring, to keep the keys of the places
   you share on.
 - An [Immich](https://immich.app) server or a
-  [Pixelfed](https://pixelfed.org) account, an S3-compatible storage or the web
-  hosting of your site, to share photos.
+  [Pixelfed](https://pixelfed.org) account, to share photos.
+- An S3-compatible storage, or a server by SFTP, FTPS or FTP, to back up online
+  and to share albums by a link.
 - The network, for the map (OpenStreetMap tiles) and the names of places
   (Nominatim). The documentation lists all that goes over the network.
 

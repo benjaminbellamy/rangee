@@ -51,6 +51,7 @@ use rangee_core::tally::Tally;
 use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS, SaidLens};
 
+use crate::accent;
 use crate::account_window::{self, AccountWindow, Secret, Then, Typed};
 use crate::accounts::{self, Account, Kind as AccountKind};
 use crate::album_order::{self, AlbumOrder, By};
@@ -110,9 +111,9 @@ use crate::script_editor::{Editor, Trial};
 use crate::scripts;
 use crate::setting_pages;
 use crate::settings::{
-    self, Ai, Assistant, IN_ENGLISH, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings,
-    SharedPlace, ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, WhyUnfinished,
-    in_english, language_code,
+    self, ACCENTS, Ai, Assistant, IN_ENGLISH, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith,
+    Settings, SharedPlace, ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS,
+    WhyUnfinished, in_english, language_code,
 };
 use crate::shared_albums;
 use crate::shared_page::{self, SharedPage};
@@ -9464,6 +9465,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             Message::LanguageChosen,
         ),
     ];
+    let to_accent = sender.clone();
     for (title, tooltip, names, keys, current, chosen) in choices {
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
         let list = setting_list(&lists, &names);
@@ -9473,6 +9475,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         let sender = sender.clone();
         list.connect_selected_notify(move |list| post(&sender, chosen(list.selected())));
         setting_line(&table, &left_label(&title, None), &list);
+        if *keys == THEMES {
+            let colours = accent::choices(settings.accent(), &to_accent);
+            setting_line(&table, &left_label(&tr("Accent colour"), None), &colours);
+        }
     }
 
     setting_span(
@@ -11300,7 +11306,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let style = gtk::CssProvider::new();
     style.load_from_string(&format!(
-        "{STYLE}{}{}{}{}{}{}",
+        "{STYLE}{}{}{}{}{}{}{}",
+        accent::STYLE,
         bell::STYLE,
         dashboard::STYLE,
         memories::STYLE,
@@ -11329,6 +11336,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
     );
     apply_theme(settings.theme());
+    accent::choose(
+        settings.accent(),
+        &gtk::prelude::WidgetExt::display(&window),
+    );
     // The logo is drawn in the theme's main colour: it is drawn again when
     // that colour changes.
     let manager = adw::StyleManager::default();
@@ -15294,7 +15305,16 @@ impl Ui {
                 }
                 self.window.close();
             }
+            Message::AccentChosen(index) => {
+                let accent = ACCENTS[index as usize];
+                accent::choose(accent, &WidgetExt::display(&self.window));
+                post(&self.sender, Message::ColoursChanged);
+                if let Err(error) = self.settings.set_accent(accent) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+            }
             Message::ColoursChanged => {
+                accent::follow_the_theme();
                 // The animated logo keeps the colour it started with.
                 self.state.borrow().logo_playing.replace(None);
                 if *self.state.borrow().history.current() == Place::Home {

@@ -37,6 +37,7 @@ const COMPUTER: &str = "computer";
 const MAX_RECENT_DRIVES: usize = 8;
 const VERIFY_STARTED: &str = "verify-started";
 const THEME: &str = "theme";
+const ACCENT: &str = "accent";
 const LANGUAGE: &str = "language";
 const MANUAL_LANGUAGE: &str = "manual-language";
 const DEFAULT_ACTION: &str = "default-action";
@@ -321,6 +322,9 @@ pub const MAX_BORROW_MINUTES: u32 = 24 * 60;
 
 /// The first of each list is the default: follow the system.
 pub const THEMES: [&str; 3] = ["auto", "dark", "light"];
+pub const ACCENTS: [&str; 10] = [
+    "auto", "blue", "teal", "green", "yellow", "orange", "red", "pink", "purple", "slate",
+];
 pub const LANGUAGES: [&str; 7] = ["auto", "en", "fr", "de", "es", "it", "nl"];
 /// The languages captions and posts may be in; "auto" is that of the captions,
 /// for a post. The usual models were tried in 36 languages: in the others
@@ -854,6 +858,16 @@ impl Settings {
 
     pub fn set_theme(&self, theme: &str) -> Result<(), glib::Error> {
         self.file.set_string(GROUP, THEME, theme);
+        self.save()
+    }
+
+    /// One of [`ACCENTS`].
+    pub fn accent(&self) -> &'static str {
+        known(self.file.string(GROUP, ACCENT).ok().as_deref(), &ACCENTS)
+    }
+
+    pub fn set_accent(&self, accent: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, ACCENT, accent);
         self.save()
     }
 

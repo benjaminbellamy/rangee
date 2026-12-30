@@ -14,6 +14,7 @@ use gettextrs::{gettext as tr, ngettext};
 use gtk::glib;
 use rangee_core::tally::{Counts, Followed, Room, Tally};
 
+use crate::accent;
 use crate::costs_window::Month;
 use crate::message::{Message, post};
 use crate::place::{Place, Section};
@@ -258,7 +259,7 @@ fn draw_bar(
     context.paint()?;
     let mut from = 0.0;
     for &(share, colour) in shares {
-        let accent = adw::StyleManager::default().accent_color_rgba();
+        let accent = accent::rgba();
         let colour = match colour {
             BarColour::Accent => accent,
             BarColour::LightAccent => accent.with_alpha(0.45),

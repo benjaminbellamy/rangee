@@ -2564,17 +2564,17 @@ tekenen.
 
 ## Instellingen
 
-- **Algemeen**: licht of donker thema; of knoppen een pictogram, tekst of
-  beide tonen (die van de bovenste balk zijn altijd pictogrammen, die van de
-  onderste en de links van de startpagina tonen altijd beide); de taal
-  (Engels, Frans, Duits, Spaans, Italiaans, Nederlands), toegepast bij de
-  volgende start; wat er gebeurt met wat andere software heeft geschreven;
-  wat een dubbelklik doet en welke programma’s foto’s openen; hoe een
-  gekopieerde afbeelding wordt gemaakt; hoelang elke foto van een
-  diavoorstelling blijft; of de actieve werkschijf alle albums bewaart;
-  welke berichten de bel geeft, ook die van de website van rangée en de
-  foto-uitdaging, en of het bureaublad ze ook toont; en een knop die de
-  index van de werkschijf opnieuw opbouwt.
+- **Algemeen**: licht of donker thema; de accentkleur, die van het systeem
+  of een van negen; of knoppen een pictogram, tekst of beide tonen (die van
+  de bovenste balk zijn altijd pictogrammen, die van de onderste en de links
+  van de startpagina tonen altijd beide); de taal (Engels, Frans, Duits,
+  Spaans, Italiaans, Nederlands), toegepast bij de volgende start; wat er
+  gebeurt met wat andere software heeft geschreven; wat een dubbelklik doet
+  en welke programma’s foto’s openen; hoe een gekopieerde afbeelding wordt
+  gemaakt; hoelang elke foto van een diavoorstelling blijft; of de actieve
+  werkschijf alle albums bewaart; welke berichten de bel geeft, ook die van
+  de website van rangée en de foto-uitdaging, en of het bureaublad ze ook
+  toont; en een knop die de index van de werkschijf opnieuw opbouwt.
 - **Importeren**: of een import begint met het bewaren of het verwijderen
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.

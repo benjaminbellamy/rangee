@@ -15,6 +15,8 @@ use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, pango};
 
+use crate::accent;
+
 const WIDTH: i32 = 160;
 const HOUR: f64 = 3600.0;
 const DAY: f64 = 24.0 * HOUR;
@@ -534,7 +536,7 @@ fn draw(
             &color,
         );
     }
-    let accent = adw::StyleManager::default().accent_color_rgba();
+    let accent = accent::rgba();
     let line = graphene::Rect::new(
         (width - 12.0) as f32,
         (scale.mark() - 1.5) as f32,

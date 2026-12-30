@@ -2537,16 +2537,17 @@ una mappa.
 
 ## Impostazioni
 
-- **Generale**: tema chiaro o scuro; se i pulsanti mostrano un'icona, il
-  testo o entrambi (quelli della barra in alto sono sempre icone, quelli
-  della barra in basso e i link della pagina iniziale mostrano sempre
-  entrambi); la lingua (inglese, francese, tedesco, spagnolo, italiano,
-  olandese), applicata al prossimo avvio; che cosa fare di ciò che hanno
-  scritto altri programmi; che cosa fa un doppio clic e quali programmi
-  aprono le foto; come viene fatta un'immagine copiata; quanto resta ogni
-  foto di una presentazione; se l'unità di lavoro attiva tiene tutti gli
-  album; quali messaggi dà la campana, compresi quelli del sito di rangée e
-  la sfida fotografica, e se anche la scrivania li mostra; e un pulsante che
+- **Generale**: tema chiaro o scuro; il colore di accento, quello del
+  sistema o uno dei nove; se i pulsanti mostrano un'icona, il testo o
+  entrambi (quelli della barra in alto sono sempre icone, quelli della barra
+  in basso e i link della pagina iniziale mostrano sempre entrambi); la
+  lingua (inglese, francese, tedesco, spagnolo, italiano, olandese),
+  applicata al prossimo avvio; che cosa fare di ciò che hanno scritto altri
+  programmi; che cosa fa un doppio clic e quali programmi aprono le foto;
+  come viene fatta un'immagine copiata; quanto resta ogni foto di una
+  presentazione; se l'unità di lavoro attiva tiene tutti gli album; quali
+  messaggi dà la campana, compresi quelli del sito di rangée e la sfida
+  fotografica, e se anche la scrivania li mostra; e un pulsante che
   ricostruisce l'indice dell'unità di lavoro.
 - **Importa**: se un'importazione inizia conservando o eliminando i file
   della sorgente; i suoni quando un'importazione è terminata o quando

@@ -8,6 +8,39 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+msgid "Automatic"
+msgstr "Automatique"
+
+msgid "The colour chosen in the settings of the system"
+msgstr "La couleur choisie dans les paramètres du système"
+
+msgid "Blue"
+msgstr "Bleu"
+
+msgid "Teal"
+msgstr "Bleu canard"
+
+msgid "Green"
+msgstr "Vert"
+
+msgid "Yellow"
+msgstr "Jaune"
+
+msgid "Orange"
+msgstr "Orange"
+
+msgid "Red"
+msgstr "Rouge"
+
+msgid "Pink"
+msgstr "Rose"
+
+msgid "Purple"
+msgstr "Violet"
+
+msgid "Slate"
+msgstr "Ardoise"
+
 msgid "The keys of a storage cannot read what it costs: OVH asks for another key. It can only read your projects and their use. It cannot order, change or delete anything."
 msgstr "Les clés d'un stockage ne permettent pas de lire ce qu'il coûte : OVH demande une autre clé. Elle peut seulement lire vos projets et leur utilisation. Elle ne peut rien commander, modifier ni supprimer."
 
@@ -1885,21 +1918,6 @@ msgstr "Note automatique"
 
 msgid "Colour label"
 msgstr "Étiquette de couleur"
-
-msgid "Red"
-msgstr "Rouge"
-
-msgid "Yellow"
-msgstr "Jaune"
-
-msgid "Green"
-msgstr "Vert"
-
-msgid "Blue"
-msgstr "Bleu"
-
-msgid "Purple"
-msgstr "Violet"
 
 msgid "No label"
 msgstr "Sans étiquette"
@@ -5261,9 +5279,6 @@ msgstr "Agrandir et déplacer ensemble"
 msgid "Appearance"
 msgstr "Apparence"
 
-msgid "Automatic"
-msgstr "Automatique"
-
 msgid "Dark"
 msgstr "Sombre"
 
@@ -5290,6 +5305,9 @@ msgstr "Ce que montrent les boutons. Ceux de la barre du haut sont toujours des 
 
 msgid "The language rangée speaks, from its next start"
 msgstr "La langue que parle rangée, à partir de son prochain démarrage"
+
+msgid "Accent colour"
+msgstr "Couleur d’accentuation"
 
 msgid "The language applies the next time rangée starts."
 msgstr "La langue s’applique au prochain démarrage de rangée."

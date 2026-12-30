@@ -2649,17 +2649,18 @@ oder eine Karte zu zeichnen.
 
 ## Einstellungen
 
-- **Allgemein**: heller oder dunkler Stil; ob Schaltflächen ein Symbol, Text
-  oder beides zeigen (die der oberen Leiste sind immer Symbole, die der
-  unteren und die Links der Startseite zeigen immer beides); die Sprache
-  (Englisch, Französisch, Deutsch, Spanisch, Italienisch, Niederländisch),
-  die ab dem nächsten Start gilt; was mit dem geschieht, was andere Software
-  geschrieben hat; was ein Doppelklick tut und welche Programme Fotos
-  öffnen; wie lange jedes Foto einer Diaschau bleibt; wie ein kopiertes Bild
-  gemacht wird; ob das aktive Arbeitslaufwerk alle Alben behält; welche
-  Mitteilungen die Glocke gibt, auch die der Website von rangée und den
-  Foto-Wettbewerb, und ob der Desktop sie auch zeigt; und eine Schaltfläche,
-  die den Index des Arbeitslaufwerks neu aufbaut.
+- **Allgemein**: heller oder dunkler Stil; die Akzentfarbe, die des Systems
+  oder eine von neun; ob Schaltflächen ein Symbol, Text oder beides zeigen
+  (die der oberen Leiste sind immer Symbole, die der unteren und die Links
+  der Startseite zeigen immer beides); die Sprache (Englisch, Französisch,
+  Deutsch, Spanisch, Italienisch, Niederländisch), die ab dem nächsten Start
+  gilt; was mit dem geschieht, was andere Software geschrieben hat; was ein
+  Doppelklick tut und welche Programme Fotos öffnen; wie lange jedes Foto
+  einer Diaschau bleibt; wie ein kopiertes Bild gemacht wird; ob das aktive
+  Arbeitslaufwerk alle Alben behält; welche Mitteilungen die Glocke gibt,
+  auch die der Website von rangée und den Foto-Wettbewerb, und ob der
+  Desktop sie auch zeigt; und eine Schaltfläche, die den Index des
+  Arbeitslaufwerks neu aufbaut.
 - **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.

@@ -8,6 +8,39 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "The colour chosen in the settings of the system"
+msgstr "Die Farbe aus den Einstellungen des Systems"
+
+msgid "Blue"
+msgstr "Blau"
+
+msgid "Teal"
+msgstr "Blaugrün"
+
+msgid "Green"
+msgstr "Grün"
+
+msgid "Yellow"
+msgstr "Gelb"
+
+msgid "Orange"
+msgstr "Orange"
+
+msgid "Red"
+msgstr "Rot"
+
+msgid "Pink"
+msgstr "Rosa"
+
+msgid "Purple"
+msgstr "Violett"
+
+msgid "Slate"
+msgstr "Schiefergrau"
+
 msgid "The keys of a storage cannot read what it costs: OVH asks for another key. It can only read your projects and their use. It cannot order, change or delete anything."
 msgstr "Die Schlüssel eines Speichers können nicht lesen, was er kostet: OVH verlangt einen anderen Schlüssel. Er kann nur Ihre Projekte und deren Nutzung lesen. Er kann nichts bestellen, ändern oder löschen."
 
@@ -1885,21 +1918,6 @@ msgstr "Automatische Bewertung"
 
 msgid "Colour label"
 msgstr "Farbmarkierung"
-
-msgid "Red"
-msgstr "Rot"
-
-msgid "Yellow"
-msgstr "Gelb"
-
-msgid "Green"
-msgstr "Grün"
-
-msgid "Blue"
-msgstr "Blau"
-
-msgid "Purple"
-msgstr "Violett"
 
 msgid "No label"
 msgstr "Ohne Markierung"
@@ -5261,9 +5279,6 @@ msgstr "Gemeinsam vergrößern und verschieben"
 msgid "Appearance"
 msgstr "Erscheinungsbild"
 
-msgid "Automatic"
-msgstr "Automatisch"
-
 msgid "Dark"
 msgstr "Dunkel"
 
@@ -5290,6 +5305,9 @@ msgstr "Was Schaltflächen zeigen. Die der oberen Leiste sind immer Symbole, die
 
 msgid "The language rangée speaks, from its next start"
 msgstr "Die Sprache, die rangée ab dem nächsten Start spricht"
+
+msgid "Accent colour"
+msgstr "Akzentfarbe"
 
 msgid "The language applies the next time rangée starts."
 msgstr "Die Sprache gilt ab dem nächsten Start von rangée."

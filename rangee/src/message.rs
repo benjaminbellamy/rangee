@@ -587,6 +587,7 @@ pub enum Message {
     /// Empties the log.
     ClearLog,
     ThemeChosen(u32),
+    AccentChosen(u32),
     ButtonFaceChosen(u32),
     /// The desktop changed its main colour, or went dark or light.
     ColoursChanged,

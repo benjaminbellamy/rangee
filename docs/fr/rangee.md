@@ -2605,17 +2605,18 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 
 ## Paramètres
 
-- **Général** : thème clair ou sombre ; si les boutons montrent une icône, du
-  texte ou les deux (ceux de la barre du haut sont toujours des icônes, ceux
-  de la barre du bas et les liens de la page d’accueil montrent toujours les
-  deux) ; la langue (anglais, français, allemand, espagnol, italien,
-  néerlandais), appliquée au prochain démarrage ; que faire de ce que
-  d’autres logiciels ont écrit ; ce que fait un double clic et quels
-  programmes ouvrent les photos ; comment une image copiée est faite ;
-  combien de temps reste chaque photo d’un diaporama ; si le disque de
-  travail actif garde tous les albums ; quels messages donne la cloche, ceux
+- **Général** : thème clair ou sombre ; la couleur d’accentuation, celle du
+  système ou l’une des neuf proposées ; si les boutons montrent une icône,
+  du texte ou les deux (ceux de la barre du haut sont toujours des icônes,
+  ceux de la barre du bas et les liens de la page d’accueil montrent
+  toujours les deux) ; la langue (anglais, français, allemand, espagnol,
+  italien, néerlandais), appliquée au prochain démarrage ; que faire de ce
+  que d’autres logiciels ont écrit ; ce que fait un double clic et quels
+  programmes ouvrent les photos ; comment une image copiée est faite ;
+  combien de temps reste chaque photo d’un diaporama ; si le disque de
+  travail actif garde tous les albums ; quels messages donne la cloche, ceux
   du site de rangée et le défi photo compris, et si le bureau les montre
-  aussi ; et un bouton qui reconstruit l’index du disque de travail.
+  aussi ; et un bouton qui reconstruit l’index du disque de travail.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.

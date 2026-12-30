@@ -8,6 +8,39 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "The colour chosen in the settings of the system"
+msgstr "De kleur die in de instellingen van het systeem is gekozen"
+
+msgid "Blue"
+msgstr "Blauw"
+
+msgid "Teal"
+msgstr "Blauwgroen"
+
+msgid "Green"
+msgstr "Groen"
+
+msgid "Yellow"
+msgstr "Geel"
+
+msgid "Orange"
+msgstr "Oranje"
+
+msgid "Red"
+msgstr "Rood"
+
+msgid "Pink"
+msgstr "Roze"
+
+msgid "Purple"
+msgstr "Paars"
+
+msgid "Slate"
+msgstr "Leigrijs"
+
 msgid "The keys of a storage cannot read what it costs: OVH asks for another key. It can only read your projects and their use. It cannot order, change or delete anything."
 msgstr "De sleutels van een opslag kunnen niet lezen wat die kost: OVH vraagt om een andere sleutel. Die kan alleen uw projecten en hun gebruik lezen. Die kan niets bestellen, wijzigen of verwijderen."
 
@@ -1885,21 +1918,6 @@ msgstr "Automatische waardering"
 
 msgid "Colour label"
 msgstr "Kleurlabel"
-
-msgid "Red"
-msgstr "Rood"
-
-msgid "Yellow"
-msgstr "Geel"
-
-msgid "Green"
-msgstr "Groen"
-
-msgid "Blue"
-msgstr "Blauw"
-
-msgid "Purple"
-msgstr "Paars"
 
 msgid "No label"
 msgstr "Geen label"
@@ -5261,9 +5279,6 @@ msgstr "Samen vergroten en verplaatsen"
 msgid "Appearance"
 msgstr "Uiterlijk"
 
-msgid "Automatic"
-msgstr "Automatisch"
-
 msgid "Dark"
 msgstr "Donker"
 
@@ -5290,6 +5305,9 @@ msgstr "Wat knoppen tonen. Die van de bovenste balk zijn altijd pictogrammen, di
 
 msgid "The language rangée speaks, from its next start"
 msgstr "De taal die rangée spreekt, vanaf de volgende start"
+
+msgid "Accent colour"
+msgstr "Accentkleur"
 
 msgid "The language applies the next time rangée starts."
 msgstr "De taal wordt toegepast wanneer rangée opnieuw wordt gestart."

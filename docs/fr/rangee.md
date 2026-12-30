@@ -228,6 +228,10 @@ Appuyez sur l’une d’elles pour en savoir plus.
   compte une seule fois, quel que soit son nombre de copies.
 - **Libres** est la place qui reste sur tous vos disques, avec ce que
   prennent vos photos et les autres fichiers.
+- **stockage en ligne** est ce que coûtent vraiment vos stockages chez OVH,
+  ce mois-ci jusqu’à présent et le mois précédent. La tuile n’est là qu’une
+  fois que rangée a pu le lire : voir [Ce que cela coûte
+  vraiment](#ce-que-cela-coûte-vraiment).
 - Les albums, appareils, objectifs, pays, visages et mots-clés sont ceux du
   disque de travail actif.
 - Appuyer sur la tuile 3-2-1 dit à combien de photos il manque une copie, et
@@ -447,6 +451,9 @@ sauvegarde en ligne, sous **Partage** pour les photos que vous partagez.
 - **Pixelfed** : un réseau social de photos. Pour le partage.
 - **Wikimedia Commons** : des photos libres, pour Wikipédia. Pour le partage,
   pas encore terminé.
+- **OVH API** : la clé qui lit ce que coûtent vraiment vos stockages chez
+  OVH. Ni pour la sauvegarde, ni pour le partage. Voir [Ce que cela coûte
+  vraiment](#ce-que-cela-coûte-vraiment).
 
 Vous pouvez avoir plusieurs comptes de chaque sorte, et un même compte peut
 servir à la fois pour la sauvegarde et pour les albums partagés.
@@ -689,6 +696,42 @@ Rien n’est estimé pour un serveur par SFTP, FTPS ou FTP.
 Récupérer des photos, les anciennes versions qu’un conteneur garde et la
 durée minimale facturée par OVH ne sont pas comptés. C’est la facture de
 l’entreprise qui fait foi.
+
+### Ce que cela coûte vraiment
+
+L’estimation n’est qu’un calcul. Si vos stockages sont chez OVH, rangée peut
+aussi lire ce qu’OVH compte vraiment pour eux. Il ne connaît pas encore
+d’autre entreprise.
+
+Les clés d’un stockage ne peuvent pas lire ce qu’il coûte : OVH demande une
+autre clé. Quand vous ajoutez un stockage S3 chez OVH, rangée propose
+d’ajouter aussi cette clé. Vous pouvez aussi le faire plus tard :
+
+1. Dans **Paramètres**, **Comptes**, appuyez sur **Ajouter un compte** et
+   choisissez **OVH API**.
+2. Appuyez sur **Ouvrir la page d’OVH**, et connectez-vous avec le compte
+   qui contient vos conteneurs.
+3. Donnez un nom à la clé, et choisissez sa durée de validité. Laissez
+   telles quelles les deux lignes qui commencent par GET : avec elles, la
+   clé ne peut que lire vos projets et leur utilisation. Elle ne peut rien
+   commander, ni modifier, ni supprimer.
+4. Si l’adresse Internet de votre domicile ne change jamais, vous pouvez
+   n’autoriser que cette adresse. La clé ne sert alors à personne ailleurs,
+   mais rangée ne peut pas non plus lire les coûts en voyage.
+5. Appuyez sur **Create keys** chez OVH, et copiez les trois codes dans
+   rangée. OVH ne les montre qu’une fois. Ils sont gardés dans le trousseau
+   de votre ordinateur.
+
+Une tuile de la page d’accueil montre ensuite le total de ce mois-ci jusqu’à
+présent, et celui du mois précédent. Appuyez dessus pour voir chaque
+conteneur, mois par mois. Seuls les conteneurs que rangée utilise sont
+comptés, pas les autres que vous pouvez avoir là-bas.
+
+rangée interroge OVH une fois par jour. **Lire les coûts**, dans cette
+fenêtre, l’interroge à nouveau tout de suite.
+
+Les montants sont ceux qu’OVH compte. Ils peuvent différer de votre facture,
+par exemple à cause des taxes.
 
 ### Un conteneur qu’OVH copie dans une autre région
 
@@ -2462,6 +2505,9 @@ rangée fonctionne sans réseau, à ces exceptions près :
 - **Le partage**, quand vous le demandez.
 - **La sauvegarde**, quand vous la demandez : tout est chiffré avant d’être
   envoyé.
+- **Les coûts chez OVH**, seulement si vous avez ajouté un compte pour cela
+  : une fois par jour, rangée demande à OVH ce que coûtent vos stockages.
+  Rien n’est envoyé sur vos photos.
 - **La description**, seulement si vous réglez l’adresse d’Ollama sur un autre
   ordinateur : les photos y sont alors envoyées, réduites.
 - **Un assistant IA**, seulement si vous en laissez entrer un : ce qu’il

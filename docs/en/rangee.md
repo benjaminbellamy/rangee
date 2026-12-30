@@ -212,6 +212,9 @@ one to see more.
   many copies it has.
 - **Free** is the room left on all your drives, with what your photos take
   and what other files do.
+- **online storage** is what your storages at OVH really cost, this month so
+  far and the month before. The tile is there only once rangée could read
+  it: see [What it really costs](#what-it-really-costs).
 - Albums, cameras, lenses, countries, faces and keywords are those of the
   active working drive.
 - A press on the 3-2-1 tile tells how many photos lack a copy, and one on
@@ -407,6 +410,9 @@ backup, under **Sharing** for the photos you share.
 - **Pixelfed**: a social network for photos. For sharing.
 - **Wikimedia Commons**: free photos, for Wikipedia. For sharing, not
   finished yet.
+- **OVH API**: the key that reads what your storages at OVH really cost.
+  Neither for the backup nor for sharing. See [What it really
+  costs](#what-it-really-costs).
 
 You can have several accounts of each kind, and one account can serve for
 both the backup and the shared albums.
@@ -630,6 +636,38 @@ estimated for a server by SFTP, FTPS or FTP.
 Getting photos back, the older versions a container keeps, and the days OVH
 charges at least are not counted. The bill of the company is the one that is
 right.
+
+### What it really costs
+
+The estimate is only a calculation. If your storages are at OVH, rangée can
+also read what OVH really counts for them. It knows no other company yet.
+
+The keys of a storage cannot read what it costs: OVH asks for another key.
+When you add an S3 storage at OVH, rangée offers to add that key too. You
+can also do it later:
+
+1. In **Settings**, **Accounts**, press **Add an account** and choose **OVH
+   API**.
+2. Press **Open the page of OVH**, and sign in there with the account that
+   holds your containers.
+3. Give the key a name, and choose how long it is valid. Leave the two lines
+   that begin with GET as they are: with them, the key can only read your
+   projects and their use. It cannot order, change or delete anything.
+4. If the internet address of your home never changes, you can allow this
+   address only. The key is then useless to anybody elsewhere, but rangée
+   cannot read the costs on a trip either.
+5. Press **Create keys** at OVH, and copy the three codes into rangée. OVH
+   shows them only once. They are kept in the keyring of your computer.
+
+A tile of the home page then shows the total of this month so far, and that
+of the month before. Press it to see each container, month by month. Only
+the containers rangée uses are counted, not the others you may have there.
+
+rangée asks OVH once a day. **Read the costs**, in that window, asks again
+at once.
+
+The amounts are those OVH counts. They may differ from your invoice, for
+example by the tax.
 
 ### A container OVH copies to another region
 
@@ -2273,6 +2311,9 @@ rangée works without a network, with these exceptions:
 - **Sharing**, when you ask for it.
 - **The backup**, when you ask for it: everything is encrypted before it is
   sent.
+- **The costs at OVH**, only if you added an account for that: once a day,
+  rangée asks OVH what your storages cost. Nothing is sent about your
+  photos.
 - **Describing**, only if you set the address of Ollama to another
   computer: photos are then sent there, reduced.
 - **An AI assistant**, only if you let one in: what it sees goes where it

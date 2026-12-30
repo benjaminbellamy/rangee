@@ -235,6 +235,10 @@ Drücken Sie auf eine, um mehr zu erfahren.
   zählt nur einmal, wie viele Kopien es auch hat.
 - **Frei** ist der Platz, der auf allen Ihren Laufwerken bleibt, mit dem,
   was Ihre Fotos und was andere Dateien belegen.
+- **Online-Speicher** ist, was Ihre Speicher bei OVH wirklich kosten, in
+  diesem Monat bis jetzt und im Vormonat. Die Kachel ist erst da, wenn
+  rangée es lesen konnte: siehe [Was es wirklich
+  kostet](#was-es-wirklich-kostet).
 - Alben, Kameras, Objektive, Länder, Gesichter und Stichwörter sind die des
   aktiven Arbeitslaufwerks.
 - Ein Druck auf die 3-2-1-Kachel sagt, wie vielen Fotos eine Kopie fehlt,
@@ -450,6 +454,9 @@ Online-Sicherung, unter **Teilen** für die Fotos, die Sie teilen.
 - **Pixelfed**: ein soziales Netzwerk für Fotos. Zum Teilen.
 - **Wikimedia Commons**: freie Fotos, für Wikipedia. Zum Teilen, noch nicht
   fertig.
+- **OVH API**: der Schlüssel, der liest, was Ihre Speicher bei OVH wirklich
+  kosten. Weder für die Sicherung noch zum Teilen. Siehe [Was es wirklich
+  kostet](#was-es-wirklich-kostet).
 
 Sie können von jeder Art mehrere Konten haben, und ein Konto kann sowohl für
 die Sicherung als auch für die geteilten Alben dienen.
@@ -701,6 +708,43 @@ geschätzt.
 Das Zurückholen von Fotos, die älteren Versionen, die ein Container behält,
 und die Mindestdauer, die OVH berechnet, sind nicht mitgezählt. Es gilt die
 Rechnung des Unternehmens.
+
+### Was es wirklich kostet
+
+Die Schätzung ist nur eine Berechnung. Liegen Ihre Speicher bei OVH, kann
+rangée auch lesen, was OVH wirklich dafür berechnet. Ein anderes Unternehmen
+kennt es noch nicht.
+
+Die Schlüssel eines Speichers können nicht lesen, was er kostet: OVH
+verlangt einen anderen Schlüssel. Wenn Sie einen S3-Speicher bei OVH
+hinzufügen, bietet rangée an, auch diesen Schlüssel hinzuzufügen. Sie können
+es auch später tun:
+
+1. Drücken Sie unter **Einstellungen**, **Konten** auf **Konto hinzufügen**
+   und wählen Sie **OVH API**.
+2. Drücken Sie auf **Seite von OVH öffnen** und melden Sie sich dort mit
+   dem Konto an, das Ihre Container enthält.
+3. Geben Sie dem Schlüssel einen Namen und wählen Sie, wie lange er gilt.
+   Lassen Sie die zwei Zeilen, die mit GET beginnen, wie sie sind: Mit ihnen
+   kann der Schlüssel nur Ihre Projekte und deren Nutzung lesen. Er kann
+   nichts bestellen, ändern oder löschen.
+4. Wenn sich die Internetadresse Ihres Zuhauses nie ändert, können Sie nur
+   diese Adresse erlauben. Der Schlüssel nützt dann anderswo niemandem, aber
+   auch rangée kann die Kosten auf einer Reise nicht lesen.
+5. Drücken Sie bei OVH auf **Create keys** und kopieren Sie die drei
+   Codes nach rangée. OVH zeigt sie nur einmal. Sie liegen im Schlüsselbund
+   Ihres Rechners.
+
+Eine Kachel der Startseite zeigt dann die Summe dieses Monats bis jetzt und
+die des Vormonats. Drücken Sie darauf, um jeden Container Monat für Monat zu
+sehen. Gezählt werden nur die Container, die rangée verwendet, nicht die
+anderen, die Sie dort vielleicht haben.
+
+rangée fragt OVH einmal am Tag. **Kosten lesen**, in diesem Fenster, fragt
+sofort noch einmal.
+
+Die Beträge sind die, die OVH zählt. Sie können von Ihrer Rechnung
+abweichen, zum Beispiel durch die Steuer.
 
 ### Ein Container, den OVH in eine andere Region kopiert
 
@@ -2504,6 +2548,9 @@ rangée arbeitet ohne Netzwerk, mit diesen Ausnahmen:
 - **Teilen**, wenn Sie es verlangen.
 - **Die Sicherung**, wenn Sie sie verlangen: Alles wird vor dem Senden
   verschlüsselt.
+- **Die Kosten bei OVH**, nur wenn Sie dafür ein Konto hinzugefügt haben:
+  Einmal am Tag fragt rangée OVH, was Ihre Speicher kosten. Über Ihre Fotos
+  wird nichts gesendet.
 - **Beschreiben**, nur wenn Sie als Adresse von Ollama einen anderen
   Rechner eintragen: Die Fotos werden dann verkleinert dorthin gesendet.
 - **Ein KI-Assistent**, nur wenn Sie einen hereinlassen: Was er sieht, geht

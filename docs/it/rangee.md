@@ -220,6 +220,9 @@ Premine uno per saperne di più.
   se ha più copie.
 - **Liberi** è lo spazio che resta su tutte le tue unità, con quello che
   occupano le tue foto e gli altri file.
+- **spazio online** è quanto costano davvero i tuoi spazi su OVH, questo
+  mese finora e il mese precedente. Il riquadro c'è solo quando rangée ha
+  potuto leggerlo: vedi [Quanto costa davvero](#quanto-costa-davvero).
 - Album, fotocamere, obiettivi, paesi, volti e parole chiave sono quelli
   dell'unità di lavoro attiva.
 - Premere il riquadro 3-2-1 dice a quante foto manca una copia, e premere
@@ -429,6 +432,9 @@ online, sotto **Condivisione** per le foto da condividere.
 - **Pixelfed**: un social network per le foto. Per condividere.
 - **Wikimedia Commons**: foto libere, per Wikipedia. Per condividere, non
   ancora finito.
+- **OVH API**: la chiave che legge quanto costano davvero gli spazi
+  online su OVH. Né per il backup né per condividere. Vedere [Quanto costa
+  davvero](#quanto-costa-davvero).
 
 Si possono avere più account di ogni tipo, e uno stesso account può servire
 sia per il backup sia per gli album condivisi.
@@ -662,6 +668,41 @@ server via SFTP, FTPS o FTP non viene stimato nulla.
 Il recupero delle foto, le vecchie versioni che un contenitore conserva e i
 giorni minimi addebitati da OVH non sono contati. Fa fede la fattura
 dell'azienda.
+
+### Quanto costa davvero
+
+La stima è solo un calcolo. Se gli spazi online sono su OVH, rangée può
+anche leggere quanto OVH conta davvero per loro. Non conosce ancora altre
+aziende.
+
+Le chiavi di uno spazio non possono leggere quanto costa: OVH chiede
+un'altra chiave. Quando si aggiunge uno spazio S3 su OVH, rangée propone di
+aggiungere anche quella chiave. Si può fare anche più tardi:
+
+1. In **Impostazioni**, **Account**, premere **Aggiungi un account** e
+   scegliere **OVH API**.
+2. Premere **Apri la pagina di OVH** e accedere lì con l'account che
+   contiene i propri contenitori.
+3. Dare un nome alla chiave e scegliere per quanto tempo è valida. Lasciare
+   come sono le due righe che iniziano con GET: con esse la chiave può solo
+   leggere i progetti e il loro uso. Non può ordinare, modificare o
+   eliminare nulla.
+4. Se l'indirizzo Internet di casa non cambia mai, si può permettere solo
+   quell'indirizzo. Altrove la chiave non serve allora a nessuno, ma neanche
+   rangée può leggere i costi in viaggio.
+5. Premere **Create keys** su OVH e copiare i tre codici in rangée. OVH li
+   mostra una sola volta. Sono conservati nel portachiavi del computer.
+
+Un riquadro della pagina iniziale mostra poi il totale di questo mese finora
+e quello del mese precedente. Premerlo per vedere ogni contenitore, mese per
+mese. Sono contati solo i contenitori che rangée usa, non gli altri che si
+possono avere lì.
+
+rangée chiede a OVH una volta al giorno. **Leggi i costi**, in quella
+finestra, chiede di nuovo subito.
+
+Gli importi sono quelli che conta OVH. Possono essere diversi dalla fattura,
+per esempio per le imposte.
 
 ### Un contenitore che OVH copia in un'altra regione
 
@@ -2398,6 +2439,9 @@ rangée funziona senza rete, con queste eccezioni:
 - **La condivisione**, quando la si chiede.
 - **Il backup**, quando lo si chiede: tutto viene cifrato prima di essere
   inviato.
+- **I costi su OVH**, solo se si è aggiunto un account per questo: una volta
+  al giorno rangée chiede a OVH quanto costano gli spazi online. Non viene
+  inviato nulla sulle foto.
 - **La descrizione**, solo se come indirizzo di Ollama si indica un altro
   computer: le foto vengono allora inviate lì, ridotte.
 - **Un assistente IA**, solo se lo si fa entrare: ciò che vede va dove

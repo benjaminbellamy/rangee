@@ -222,6 +222,9 @@ Druk op een tegel om meer te zien.
   hoeveel kopieën er ook zijn.
 - **Vrij** is de ruimte die op al uw schijven overblijft, met wat uw foto’s
   en wat andere bestanden innemen.
+- **online opslag** is wat uw opslag bij OVH echt kost, deze maand tot nu
+  toe en de maand ervoor. De tegel staat er pas als rangée het heeft kunnen
+  lezen: zie [Wat het echt kost](#wat-het-echt-kost).
 - Albums, camera’s, objectieven, landen, gezichten en trefwoorden zijn die
   van de actieve werkschijf.
 - Een druk op de 3-2-1-tegel vertelt hoeveel foto’s een kopie missen, een
@@ -435,6 +438,9 @@ back-up, onder **Delen** voor de foto’s die u deelt.
 - **Pixelfed**: een sociaal netwerk voor foto’s. Om te delen.
 - **Wikimedia Commons**: vrije foto’s, voor Wikipedia. Om te delen, nog niet
   af.
+- **OVH API**: de sleutel die leest wat uw opslag bij OVH echt kost. Niet
+  voor de back-up en niet om te delen. Zie [Wat het echt
+  kost](#wat-het-echt-kost).
 
 U kunt van elk soort meerdere accounts hebben, en één account kan zowel voor
 de back-up als voor de gedeelde albums dienen.
@@ -676,6 +682,41 @@ SFTP, FTPS of FTP wordt niets geschat.
 Foto’s terughalen, de oudere versies die een container bewaart en de dagen
 die OVH minstens rekent, zijn niet meegeteld. De rekening van het bedrijf is
 de juiste.
+
+### Wat het echt kost
+
+De schatting is maar een berekening. Staat uw opslag bij OVH, dan kan rangée
+ook lezen wat OVH er echt voor telt. Een ander bedrijf kent het nog niet.
+
+De sleutels van een opslag kunnen niet lezen wat die kost: OVH vraagt een
+andere sleutel. Voegt u een S3-opslag bij OVH toe, dan stelt rangée voor om
+ook die sleutel toe te voegen. Het kan ook later:
+
+1. Druk in **Instellingen**, **Accounts** op **Account toevoegen** en kies
+   **OVH API**.
+2. Druk op **De pagina van OVH openen** en meld u daar aan met het account
+   waar uw containers in staan.
+3. Geef de sleutel een naam en kies hoelang hij geldig is. Laat de twee
+   regels die met GET beginnen zoals ze zijn: daarmee kan de sleutel alleen
+   uw projecten en het gebruik ervan lezen. Hij kan niets bestellen,
+   wijzigen of verwijderen.
+4. Verandert het internetadres van uw huis nooit, dan kunt u alleen dat
+   adres toestaan. De sleutel is dan elders voor niemand bruikbaar, maar ook
+   rangée kan de kosten op reis niet lezen.
+5. Druk bij OVH op **Create keys** en kopieer de drie codes naar
+   rangée. OVH toont ze maar één keer. Ze worden bewaard in de sleutelbos
+   van uw computer.
+
+Een tegel op de startpagina toont daarna het totaal van deze maand tot nu
+toe en dat van de maand ervoor. Druk erop om elke container te zien, maand
+na maand. Alleen de containers die rangée gebruikt, tellen mee, niet de
+andere die u daar misschien hebt.
+
+rangée vraagt het OVH één keer per dag. **De kosten lezen**, in dat venster,
+vraagt het meteen opnieuw.
+
+De bedragen zijn die OVH telt. Ze kunnen afwijken van uw factuur,
+bijvoorbeeld door de belasting.
 
 ### Een container die OVH naar een andere regio kopieert
 
@@ -2425,6 +2466,9 @@ rangée werkt zonder netwerk, met deze uitzonderingen:
 - **Delen**, wanneer u erom vraagt.
 - **De back-up**, wanneer u erom vraagt: alles wordt versleuteld voordat het
   wordt verstuurd.
+- **De kosten bij OVH**, alleen als u daar een account voor hebt toegevoegd:
+  één keer per dag vraagt rangée aan OVH wat uw opslag kost. Over uw foto’s
+  wordt niets verstuurd.
 - **Beschrijven**, alleen als u het adres van Ollama op een andere computer
   instelt: de foto’s worden dan verkleind daarheen gestuurd.
 - **Een AI-assistent**, alleen als u er een binnenlaat: wat hij ziet, gaat

@@ -221,7 +221,9 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Keeps all your accounts online on one page, several of the same kind if you
   want: S3, SFTP, FTPS, FTP, Immich, Pixelfed. Each is tried before it is
   added, and one storage can serve both to back up and to share.
-- Estimates what each S3 storage, and each album on it, costs in a month.
+- Estimates what each S3 storage, and each album on it, costs in a month. For
+  storages at OVH, it also reads what they really cost, and shows it on the
+  home page.
 - Sorts the albums of the left panel by date, by name, by number of photos
   or by the average of your hearts, up or down.
 - Shows all the albums in one table, with their dates, their size, their
@@ -313,9 +315,6 @@ What is planned and not built yet, roughly in this order:
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.
-- **What the online backup really cost**, month by month, as invoiced: only the
-  storages rangée uses, asked first of OVH. Each provider has its own way to
-  tell it, so each gets its own module.
 - **Browsing the backup** without restoring it.
 - **A new drive when the old one is full**, that still knows what was
   already imported.

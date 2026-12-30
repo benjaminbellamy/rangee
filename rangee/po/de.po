@@ -1787,23 +1787,8 @@ msgstr "Dieser Container enthält keine Sicherung. Soll ein anderer Container ih
 msgid "All the albums, and those to come"
 msgstr "Alle Alben, auch künftige"
 
-msgid "1. Open the OVH console and create a “Public Cloud” project. It asks for a way to pay: you pay each month for the room you use."
-msgstr "1. Öffnen Sie die OVH-Konsole und legen Sie ein Projekt „Public Cloud“ an. Es wird nach einer Zahlungsart gefragt: Sie zahlen jeden Monat für den belegten Platz."
-
-msgid "2. In the project, open “Storage”, then “Object Storage”. In the “Containers” tab, press “Create an object container”. OVH says container where others say bucket: the place your backup goes to."
-msgstr "2. Öffnen Sie im Projekt „Storage“, dann „Object Storage“. Drücken Sie im Tab „Containers“ auf „Create an object container“. OVH sagt Container, wo andere Bucket sagen: der Ort, an den Ihre Sicherung geht."
-
-msgid "3. Under “Container type”, choose “S3-compatible API”. Give it a name in small letters. Choose a region far from your home. Turn “Versioning” on: a file deleted by mistake can then be brought back."
-msgstr "3. Wählen Sie unter „Container type“ die „S3-compatible API“. Geben Sie einen Namen in Kleinbuchstaben ein. Wählen Sie eine Region weit weg von zu Hause. Schalten Sie „Versioning“ ein: Eine versehentlich gelöschte Datei lässt sich dann zurückholen."
-
-msgid "4. Under “User”, press “Create a user”. OVH shows an “Access key” and a “Secret key”: copy both above at once."
-msgstr "4. Drücken Sie unter „User“ auf „Create a user“. OVH zeigt einen „Access key“ und einen „Secret key“: Kopieren Sie beide sofort oben hinein."
-
-msgid "5. Once the container is created, press its name. In the “Overview” tab, under “Connection details”, copy the “Endpoint” and type it above."
-msgstr "5. Ist der Container erstellt, klicken Sie auf seinen Namen. Kopieren Sie auf dem Reiter „Overview“ unter „Connection details“ den „Endpoint“ und geben Sie ihn oben ein."
-
-msgid "6. OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” beside this storage in the list, then type the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
-msgstr "6. OVH kann Ihren Container von selbst in eine andere Region kopieren, was dort Replikation heißt. Ist sie eingeschaltet, drücken Sie „Duplizieren“ neben diesem Speicher in der Liste und geben Sie Endpoint und Name dieses anderen Containers ein: Alles andere ist gleich. Fällt der erste aus, entfernen Sie in der Liste sein Häkchen und kreuzen Sie den anderen an."
+msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” beside this storage in the list, then type the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
+msgstr "OVH kann Ihren Container von selbst in eine andere Region kopieren, was dort Replikation heißt. Ist sie eingeschaltet, drücken Sie „Duplizieren“ neben diesem Speicher in der Liste und geben Sie Endpoint und Name dieses anderen Containers ein: Alles andere ist gleich. Fällt der erste aus, entfernen Sie in der Liste sein Häkchen und kreuzen Sie den anderen an."
 
 msgid "The storage does not answer. Check its endpoint, and your Internet connection."
 msgstr "Der Speicher antwortet nicht. Prüfen Sie seinen Endpoint und Ihre Internetverbindung."
@@ -1834,6 +1819,27 @@ msgstr "Die Uhr dieses Rechners geht falsch. Stellen Sie sie richtig und versuch
 
 msgid "This container is in another region. Copy its endpoint again."
 msgstr "Dieser Container ist in einer anderen Region. Kopieren Sie seinen Endpoint noch einmal."
+
+msgid "Passphrase"
+msgstr "Passphrase"
+
+msgid "At least 12 characters: four words that do not go together are a good one"
+msgstr "Mindestens 12 Zeichen: Vier Wörter, die nicht zusammenpassen, sind eine gute"
+
+msgid "The same again"
+msgstr "Noch einmal dieselbe"
+
+msgid "Type it a second time, to be sure of it"
+msgstr "Ein zweites Mal eingeben, um sicher zu sein"
+
+msgid "Generate"
+msgstr "Erzeugen"
+
+msgid "Draw six English words at random, and show them so that you can write them on paper"
+msgstr "Sechs englische Wörter zufällig ziehen und zeigen, damit Sie sie auf Papier schreiben können"
+
+msgid "Copy these words"
+msgstr "Diese Wörter kopieren"
 
 msgid "Add an online storage"
 msgstr "Einen Online-Speicher hinzufügen"
@@ -1873,27 +1879,6 @@ msgstr "Testen"
 
 msgid "Ask the storage whether the endpoint, the name and the keys work"
 msgstr "Den Speicher fragen, ob Endpoint, Name und Schlüssel gehen"
-
-msgid "Passphrase"
-msgstr "Passphrase"
-
-msgid "At least 12 characters: four words that do not go together are a good one"
-msgstr "Mindestens 12 Zeichen: Vier Wörter, die nicht zusammenpassen, sind eine gute"
-
-msgid "The same again"
-msgstr "Noch einmal dieselbe"
-
-msgid "Type it a second time, to be sure of it"
-msgstr "Ein zweites Mal eingeben, um sicher zu sein"
-
-msgid "Generate"
-msgstr "Erzeugen"
-
-msgid "Draw six English words at random, and show them so that you can write them on paper"
-msgstr "Sechs englische Wörter zufällig ziehen und zeigen, damit Sie sie auf Papier schreiben können"
-
-msgid "Copy these words"
-msgstr "Diese Wörter kopieren"
 
 msgid "Whether an album goes to this storage when nothing else is said of it"
 msgstr "Ob ein Album an diesen Speicher geht, wenn nichts anderes dazu gesagt ist"
@@ -2353,6 +2338,261 @@ msgstr "Gefühl"
 
 msgid "Other"
 msgstr "Anderes"
+
+msgid "This container is for the albums you share: others can see what is in it. The backup needs another container, only for it."
+msgstr "Dieser Container ist für die Alben, die Sie teilen: Andere können sehen, was darin ist. Die Sicherung braucht einen anderen Container, nur für sich."
+
+msgid "This container is for your backup, which nobody else may see. Shared albums need another container, only for them."
+msgstr "Dieser Container ist für Ihre Sicherung, die niemand sonst sehen darf. Geteilte Alben brauchen einen anderen Container, nur für sich."
+
+msgid "This container is in your list of storages already."
+msgstr "Dieser Container steht schon in Ihrer Liste der Speicher."
+
+msgid "This container is in your list of places already."
+msgstr "Dieser Container steht schon in Ihrer Liste der Orte."
+
+msgid "At OVH"
+msgstr "Bei OVH"
+
+msgid "Open the guide of OVH"
+msgstr "Anleitung von OVH öffnen"
+
+msgid "Read these steps in the documentation of OVH, in your browser"
+msgstr "Diese Schritte in der Dokumentation von OVH lesen, in Ihrem Browser"
+
+msgid "1. Open the OVH console and create a “Public Cloud” project. It asks for a way to pay: you pay each month for the room you use."
+msgstr "1. Öffnen Sie die OVH-Konsole und legen Sie ein Projekt „Public Cloud“ an. Es wird nach einer Zahlungsart gefragt: Sie zahlen jeden Monat für den belegten Platz."
+
+msgid "2. In the project, open “Storage”, then “Object Storage”. In the “Containers” tab, press “Create an object container”."
+msgstr "2. Öffnen Sie im Projekt „Storage“, dann „Object Storage“. Drücken Sie im Tab „Containers“ auf „Create an object container“."
+
+msgid "3. Under “Container type”, choose “S3-compatible API”. Give it a name in small letters. Choose a region far from your home. Turn “Versioning” on: a file deleted by mistake can then be brought back."
+msgstr "3. Wählen Sie unter „Container type“ die „S3-compatible API“. Geben Sie einen Namen in Kleinbuchstaben ein. Wählen Sie eine Region weit weg von zu Hause. Schalten Sie „Versioning“ ein: Eine versehentlich gelöschte Datei lässt sich dann zurückholen."
+
+msgid "3. Under “Container type”, choose “S3-compatible API”. Give it a name in small letters that says nothing private: it shows in the links. Leave “Versioning” off: what you stop sharing is then really deleted."
+msgstr "3. Wählen Sie unter „Container type“ die „S3-compatible API“. Geben Sie einen Namen in Kleinbuchstaben ein, der nichts Privates verrät: Er steht in den Links. Lassen Sie „Versioning“ aus: Was Sie nicht mehr teilen, wird dann wirklich gelöscht."
+
+msgid "4. Under “User”, press “Create a user”. OVH shows an “Access key” and a “Secret key”: copy both at once, the next question asks for them."
+msgstr "4. Drücken Sie unter „User“ auf „Create a user“. OVH zeigt einen „Access key“ und einen „Secret key“: Kopieren Sie beide sofort, die nächste Frage verlangt sie."
+
+msgid "5. Once the container is created, press its name. In the “Overview” tab, under “Connection details”, copy the “Endpoint” and type it here."
+msgstr "5. Ist der Container erstellt, klicken Sie auf seinen Namen. Kopieren Sie auf dem Reiter „Overview“ unter „Connection details“ den „Endpoint“ und geben Sie ihn hier ein."
+
+msgid "Which company keeps your backup?"
+msgstr "Welches Unternehmen bewahrt Ihre Sicherung auf?"
+
+msgid "You rent room online from a company, and rangée sends your photos there, encrypted: the company sees neither the photos nor their names."
+msgstr "Sie mieten Platz online bei einem Unternehmen, und rangée sendet Ihre Fotos verschlüsselt dorthin: Das Unternehmen sieht weder die Fotos noch ihre Namen."
+
+msgid "Where do your shared albums go?"
+msgstr "Wohin gehen Ihre geteilten Alben?"
+
+msgid "A shared album is a web page: it needs a place online. Whoever has its link sees it."
+msgstr "Ein geteiltes Album ist eine Webseite: Es braucht einen Ort online. Wer den Link hat, sieht es."
+
+msgid "The guide says what to do there, step by step"
+msgstr "Die Anleitung sagt Schritt für Schritt, was dort zu tun ist"
+
+msgid "Another company that offers S3"
+msgstr "Ein anderes Unternehmen, das S3 anbietet"
+
+msgid "S3 is a common way to rent room online: many companies offer it"
+msgstr "S3 ist eine verbreitete Art, Platz online zu mieten: Viele Unternehmen bieten sie an"
+
+msgid "My web hosting"
+msgstr "Mein Webhosting"
+
+msgid "You have a website already: the albums go beside it, and their links begin with its address"
+msgstr "Sie haben schon eine Website: Die Alben kommen daneben, und ihre Links beginnen mit deren Adresse"
+
+msgid "Which container?"
+msgstr "Welcher Container?"
+
+msgid "A container is the place your backup goes to. Others say bucket. Use one only for the backup."
+msgstr "Ein Container ist der Ort, an den Ihre Sicherung geht. Andere sagen Bucket. Nehmen Sie einen nur für die Sicherung."
+
+msgid "A container is the place your albums go to. Others say bucket. Use one only for shared albums."
+msgstr "Ein Container ist der Ort, an den Ihre Alben gehen. Andere sagen Bucket. Nehmen Sie einen nur für geteilte Alben."
+
+msgid "Name of the container"
+msgstr "Name des Containers"
+
+msgid "Endpoint"
+msgstr "Endpoint"
+
+msgid "Which keys open it?"
+msgstr "Welche Schlüssel öffnen ihn?"
+
+msgid "They are kept in the keyring of this computer, never on the drive."
+msgstr "Sie werden im Schlüsselbund dieses Rechners aufbewahrt, nie auf dem Laufwerk."
+
+msgid "The first of the two keys the company gives for this container"
+msgstr "Der erste der beiden Schlüssel, die das Unternehmen für diesen Container gibt"
+
+msgid "The second of the two keys the company gives for this container"
+msgstr "Der zweite der beiden Schlüssel, die das Unternehmen für diesen Container gibt"
+
+msgid "These are the two keys OVH showed when you created the user, at step 4."
+msgstr "Das sind die beiden Schlüssel, die OVH beim Erstellen des Benutzers in Schritt 4 gezeigt hat."
+
+msgid "Which passphrase locks the backup?"
+msgstr "Welche Passphrase schließt die Sicherung ab?"
+
+msgid "Choose one and type it twice, or have it generated. If this container holds a backup already, type the passphrase of that backup."
+msgstr "Wählen Sie eine und geben Sie sie zweimal ein, oder lassen Sie eine erzeugen. Enthält dieser Container schon eine Sicherung, geben Sie deren Passphrase ein."
+
+msgid "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it."
+msgstr "Schreiben Sie sie auf Papier und bewahren Sie sie getrennt von diesem Rechner auf. Ohne sie kann niemand die Sicherung öffnen, auch Sie nicht: Nichts kann sie ersetzen."
+
+msgid "Which albums are backed up?"
+msgstr "Welche Alben werden gesichert?"
+
+msgid "You can change this at any time, for each album."
+msgstr "Das können Sie jederzeit für jedes Album ändern."
+
+msgid "Those you have, and those to come"
+msgstr "Die vorhandenen und die künftigen"
+
+msgid "Only those I tick"
+msgstr "Nur die, die ich ankreuze"
+
+msgid "An album to come is not backed up until you say so"
+msgstr "Ein künftiges Album wird erst gesichert, wenn Sie es sagen"
+
+msgid "Which server?"
+msgstr "Welcher Server?"
+
+msgid "Your hosting company gives the server, the user and the password, often under “FTP access”. FTP without encryption would show your password to others: rangée does not use it."
+msgstr "Ihr Hosting-Anbieter gibt den Server, den Benutzer und das Passwort an, oft unter „FTP-Zugang“. FTP ohne Verschlüsselung würde anderen Ihr Passwort zeigen: rangée verwendet es nicht."
+
+msgid "What your storage or your hosting company gives you. With both SFTP and FTP, choose SFTP"
+msgstr "Was Ihr Speicher- oder Hosting-Anbieter Ihnen gibt. Bei SFTP und FTP zugleich wählen Sie SFTP"
+
+msgid "The name of the server, as your hosting company gives it"
+msgstr "Der Name des Servers, wie Ihr Hosting-Anbieter ihn angibt"
+
+msgid "Your name on this server"
+msgstr "Ihr Name auf diesem Server"
+
+msgid "Kind"
+msgstr "Art"
+
+msgid "Server"
+msgstr "Server"
+
+msgid "User"
+msgstr "Benutzer"
+
+msgid "Which password?"
+msgstr "Welches Passwort?"
+
+msgid "It is kept in the keyring of this computer, never on the drive. It is only sent to the server you gave."
+msgstr "Es wird im Schlüsselbund dieses Rechners aufbewahrt, nie auf dem Laufwerk. Es wird nur an den angegebenen Server gesendet."
+
+msgid "Password"
+msgstr "Passwort"
+
+msgid "The password of this user on the server"
+msgstr "Das Passwort dieses Benutzers auf dem Server"
+
+msgid "Where do others see the albums?"
+msgstr "Wo sehen andere die Alben?"
+
+msgid "Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
+msgstr "Beispiel: Wenn die Dateien von www.example.org im Ordner „www“ liegen, geben Sie den Ordner „www/photos“ und die Adresse „https://www.example.org/photos“ ein."
+
+msgid "The folder of the server the albums go to"
+msgstr "Der Ordner des Servers, in den die Alben gehen"
+
+msgid "The address that shows this folder in a browser"
+msgstr "Die Adresse, die diesen Ordner im Browser zeigt"
+
+msgid "Folder on the server"
+msgstr "Ordner auf dem Server"
+
+msgid "Address of the website that shows this folder"
+msgstr "Adresse der Website, die diesen Ordner zeigt"
+
+msgid "Does it work?"
+msgstr "Funktioniert es?"
+
+msgid "Trying this place…"
+msgstr "Dieser Ort wird getestet…"
+
+msgid "Accept this server"
+msgstr "Diesen Server akzeptieren"
+
+msgid "Send the password to this server from now on, and to no other"
+msgstr "Das Passwort von nun an an diesen Server senden, und an keinen anderen"
+
+msgid "Close this guide. Nothing you typed is kept"
+msgstr "Diese Anleitung schließen. Nichts von Ihren Eingaben wird behalten"
+
+msgid "Back"
+msgstr "Zurück"
+
+msgid "Go back to the question before"
+msgstr "Zurück zur vorigen Frage"
+
+msgid "Add it anyway"
+msgstr "Trotzdem hinzufügen"
+
+msgid "Put this place in the list as it is, to correct it later on its page"
+msgstr "Diesen Ort so in die Liste aufnehmen, um ihn später auf seiner Seite zu korrigieren"
+
+msgid "Add a place for shared albums"
+msgstr "Einen Ort für geteilte Alben hinzufügen"
+
+msgid "Next"
+msgstr "Weiter"
+
+msgid "Go on to the next question"
+msgstr "Weiter zur nächsten Frage"
+
+msgid "Step {at} of {all}"
+msgstr "Schritt {at} von {all}"
+
+msgid "Type the endpoint and the name of the container first."
+msgstr "Geben Sie zuerst Endpoint und Name des Containers ein."
+
+msgid "Type both keys first."
+msgstr "Geben Sie zuerst beide Schlüssel ein."
+
+msgid "Type the server and the user first."
+msgstr "Geben Sie zuerst den Server und den Benutzer ein."
+
+msgid "Type the password first."
+msgstr "Geben Sie zuerst das Passwort ein."
+
+msgid "Type the address of the website first."
+msgstr "Geben Sie zuerst die Adresse der Website ein."
+
+msgid "Done"
+msgstr "Fertig"
+
+msgid "Close this guide"
+msgstr "Diese Anleitung schließen"
+
+msgid "This server shows the key below. If your hosting company gives the key of its server, compare them: they must be the same. No password is sent before you accept."
+msgstr "Dieser Server zeigt den Schlüssel unten. Wenn Ihr Hosting-Anbieter den Schlüssel seines Servers angibt, vergleichen Sie beide: Sie müssen gleich sein. Kein Passwort wird gesendet, bevor Sie akzeptieren."
+
+msgid "Go back to correct what you typed, or try again."
+msgstr "Gehen Sie zurück, um Ihre Eingaben zu korrigieren, oder versuchen Sie es noch einmal."
+
+msgid "Try again"
+msgstr "Noch einmal versuchen"
+
+msgid "Ask this place again, as it was typed"
+msgstr "Diesen Ort noch einmal fragen, so wie er eingegeben wurde"
+
+msgid "To share an album: open it, then press Share, “By a link…”."
+msgstr "Um ein Album zu teilen: Öffnen Sie es und klicken Sie dann auf Teilen, „Über einen Link…“."
+
+msgid "Nothing is sent yet: press “Back up now” when you are ready."
+msgstr "Noch ist nichts gesendet: Klicken Sie auf „Jetzt sichern“, wenn Sie so weit sind."
+
+msgid "No album is ticked: say which ones to back up on the page of the albums."
+msgstr "Kein Album ist angekreuzt: Sagen Sie auf der Seite der Alben, welche gesichert werden."
 
 msgid "Your rating: click a heart, or press a key from 0 to 5"
 msgstr "Ihre Bewertung: Klicken Sie auf ein Herz oder drücken Sie eine Taste von 0 bis 5"
@@ -2897,17 +3137,8 @@ msgstr "Der Server sagt:"
 msgid "The server or the website does not answer. Check their names, and your Internet connection."
 msgstr "Der Server oder die Website antwortet nicht. Prüfen Sie die Namen und Ihre Internetverbindung."
 
-msgid "Add a place for shared albums"
-msgstr "Einen Ort für geteilte Alben hinzufügen"
-
 msgid "Add an S3 container only for shared albums, or your web hosting"
 msgstr "Einen S3-Container nur für geteilte Alben hinzufügen, oder Ihren Webspace"
-
-msgid "What your storage or your hosting company gives you. With both SFTP and FTP, choose SFTP"
-msgstr "Was Ihr Speicher- oder Hosting-Anbieter Ihnen gibt. Bei SFTP und FTP zugleich wählen Sie SFTP"
-
-msgid "The name of the server, as your hosting company gives it"
-msgstr "Der Name des Servers, wie Ihr Hosting-Anbieter ihn angibt"
 
 msgid "The name your hosting company gave you to send files"
 msgstr "Der Name, den Ihr Hosting-Anbieter Ihnen zum Senden von Dateien gab"
@@ -2921,9 +3152,6 @@ msgstr "Die Adresse, die diesen Ordner im Browser zeigt: Die Links beginnen dami
 msgid "Keep both keys in the keyring of the system"
 msgstr "Beide Schlüssel im Schlüsselbund des Systems aufbewahren"
 
-msgid "Password"
-msgstr "Passwort"
-
 msgid "The password your hosting company gave you to send files"
 msgstr "Das Passwort, das Ihr Hosting-Anbieter Ihnen zum Senden von Dateien gab"
 
@@ -2933,17 +3161,8 @@ msgstr "Das Passwort im Schlüsselbund des Systems aufbewahren"
 msgid "Send a tiny page, look at it as anyone would, then take it away"
 msgstr "Eine winzige Seite senden, sie wie jeder andere ansehen und dann wieder entfernen"
 
-msgid "Accept this server"
-msgstr "Diesen Server akzeptieren"
-
-msgid "Send the password to this server from now on, and to no other"
-msgstr "Das Passwort von nun an an diesen Server senden, und an keinen anderen"
-
 msgid "The place used for the albums you share by a link from now on"
 msgstr "Der Ort, an den die Alben, die Sie über einen Link teilen, von jetzt an gehen"
-
-msgid "This server shows the key below. If your hosting company gives the key of its server, compare them: they must be the same. No password is sent before you accept."
-msgstr "Dieser Server zeigt den Schlüssel unten. Wenn Ihr Hosting-Anbieter den Schlüssel seines Servers angibt, vergleichen Sie beide: Sie müssen gleich sein. Kein Passwort wird gesendet, bevor Sie akzeptieren."
 
 msgid "Open the page of this place: its address, and its keys or its password"
 msgstr "Die Seite dieses Ortes öffnen: seine Adresse und seine Schlüssel oder sein Passwort"
@@ -3245,6 +3464,9 @@ msgstr "Es funktioniert: Alben können von dort geteilt werden."
 msgid "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH."
 msgstr "Aber dieser Container bewahrt Versionen auf: Fotos, die Sie nicht mehr teilen, blieben verborgen darin, und Sie würden weiter dafür bezahlen. Schalten Sie Versioning bei OVH für ihn aus."
 
+msgid "The backup opens with this passphrase. Write it on paper now, if it is not done."
+msgstr "Die Sicherung öffnet sich mit dieser Passphrase. Schreiben Sie sie jetzt auf Papier, falls noch nicht geschehen."
+
 msgid "not shared"
 msgstr "nicht geteilt"
 
@@ -3283,9 +3505,6 @@ msgstr "Die Passphrase ist nicht mehr im Schlüsselbund dieses Rechners"
 
 msgid "The passphrase could not be saved"
 msgstr "Die Passphrase konnte nicht gespeichert werden"
-
-msgid "The backup opens with this passphrase. Write it on paper now, if it is not done."
-msgstr "Die Sicherung öffnet sich mit dieser Passphrase. Schreiben Sie sie jetzt auf Papier, falls noch nicht geschehen."
 
 msgid "The storage may keep the earlier version of its key, which the earlier passphrase opens: if somebody saw that passphrase, begin again in a new container."
 msgstr "Der Speicher behält vielleicht die frühere Fassung seines Schlüssels, die sich mit der früheren Passphrase öffnen lässt: Hat jemand diese Passphrase gesehen, beginnen Sie in einem neuen Container von vorn."
@@ -3824,15 +4043,6 @@ msgstr "Aus, weil das LLM keine Texte schreiben darf."
 msgid "Change it in the AI settings"
 msgstr "In den KI-Einstellungen ändern"
 
-msgid "At OVH"
-msgstr "Bei OVH"
-
-msgid "Open the guide of OVH"
-msgstr "Anleitung von OVH öffnen"
-
-msgid "Read these steps in the documentation of OVH, in your browser"
-msgstr "Diese Schritte in der Dokumentation von OVH lesen, in Ihrem Browser"
-
 msgid "Licence proposed for your photos"
 msgstr "Vorgeschlagene Lizenz für Ihre Fotos"
 
@@ -4183,9 +4393,6 @@ msgstr "von Hand"
 
 msgid "Show or hide the left panel"
 msgstr "Linke Seitenleiste anzeigen oder verbergen"
-
-msgid "Back"
-msgstr "Zurück"
 
 msgid "Forward"
 msgstr "Vor"
@@ -4664,35 +4871,14 @@ msgstr "Auf den geteilten Fotos"
 msgid "Albums shared now, from the drive in use"
 msgstr "Jetzt geteilte Alben, vom verwendeten Laufwerk"
 
-msgid "Kind"
-msgstr "Art"
-
-msgid "Endpoint"
-msgstr "Endpoint"
-
-msgid "Name of the container"
-msgstr "Name des Containers"
-
 msgid "The two keys. They are kept in the keyring of this computer, never on the drive"
 msgstr "Die beiden Schlüssel. Sie bleiben im Schlüsselbund dieses Rechners, nie auf dem Laufwerk"
 
-msgid "Create the container as the steps at the bottom say, but leave “Versioning” off: what you stop sharing is then really deleted. The name of the container shows in the links: choose one that says nothing private."
-msgstr "Erstellen Sie den Container, wie es die Schritte unten sagen, aber lassen Sie „Versioning“ aus: Was Sie nicht mehr teilen, wird dann wirklich gelöscht. Der Name des Containers steht in den Links: Wählen Sie einen, der nichts Privates verrät."
-
-msgid "Server"
-msgstr "Server"
-
-msgid "User"
-msgstr "Benutzer"
+msgid "Leave “Versioning” off for this container: what you stop sharing is then really deleted. The name of the container shows in the links: choose one that says nothing private."
+msgstr "Lassen Sie „Versioning“ für diesen Container aus: Was Sie nicht mehr teilen, wird dann wirklich gelöscht. Der Name des Containers steht in den Links: Wählen Sie einen, der nichts Privates verrät."
 
 msgid "The password. It is kept in the keyring of this computer, never on the drive"
 msgstr "Das Passwort. Es wird im Schlüsselbund dieses Rechners aufbewahrt, nie auf dem Laufwerk"
-
-msgid "Folder on the server"
-msgstr "Ordner auf dem Server"
-
-msgid "Address of the website that shows this folder"
-msgstr "Adresse der Website, die diesen Ordner zeigt"
 
 msgid "Your hosting company gives the server, the user and the password, often under “FTP access”. Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
 msgstr "Ihr Hosting-Anbieter gibt den Server, den Benutzer und das Passwort an, oft unter „FTP-Zugang“. Beispiel: Wenn die Dateien von www.example.org im Ordner „www“ liegen, geben Sie den Ordner „www/photos“ und die Adresse „https://www.example.org/photos“ ein."
@@ -4753,9 +4939,6 @@ msgstr "Die Passphrase"
 
 msgid "You choose it and type it twice, or have it generated. It locks the backup"
 msgstr "Sie wählen sie und geben sie zweimal ein, oder lassen sie erzeugen. Sie verschließt die Sicherung"
-
-msgid "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it."
-msgstr "Schreiben Sie sie auf Papier und bewahren Sie sie getrennt von diesem Rechner auf. Ohne sie kann niemand die Sicherung öffnen, auch Sie nicht: Nichts kann sie ersetzen."
 
 msgid "What is sent"
 msgstr "Was gesendet wird"
@@ -5390,9 +5573,6 @@ msgstr "Nicht verbunden: Auf dem Server wurde abgelehnt."
 msgid "The password is saved in the keyring of this computer."
 msgstr "Das Passwort ist im Schlüsselbund dieses Rechners gesichert."
 
-msgid "Trying this place…"
-msgstr "Dieser Ort wird getestet…"
-
 msgid "Select the working drive first."
 msgstr "Wählen Sie zuerst das Arbeitslaufwerk aus."
 
@@ -5671,9 +5851,6 @@ msgstr "Ein Beitrag enthält wenige Fotos: Wählen Sie höchstens {}"
 
 msgid "Sharing on Pixelfed"
 msgstr "Teilen auf Pixelfed"
-
-msgid "Type the endpoint and the name of the container first."
-msgstr "Geben Sie zuerst Endpoint und Name des Containers ein."
 
 msgid "Remove “{}” from your storages?"
 msgstr "„{}“ aus Ihren Speichern entfernen?"
@@ -6623,6 +6800,11 @@ msgid "{} of these photos is on Pixelfed already."
 msgid_plural "{} of these photos are on Pixelfed already."
 msgstr[0] "{} dieser Fotos ist schon auf Pixelfed."
 msgstr[1] "{} dieser Fotos sind schon auf Pixelfed."
+
+msgid "{} album is ticked. Nothing is sent yet: press “Back up now” when you are ready."
+msgid_plural "{} albums are ticked. Nothing is sent yet: press “Back up now” when you are ready."
+msgstr[0] "{} Album ist angekreuzt. Noch ist nichts gesendet: Klicken Sie auf „Jetzt sichern“, wenn Sie so weit sind."
+msgstr[1] "{} Alben sind angekreuzt. Noch ist nichts gesendet: Klicken Sie auf „Jetzt sichern“, wenn Sie so weit sind."
 
 msgid "{} photo is not in this storage"
 msgid_plural "{} photos are not in this storage"

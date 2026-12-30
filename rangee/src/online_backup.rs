@@ -159,29 +159,11 @@ pub fn sends_told(sends: &Albums) -> String {
     .replace("{}", &count.to_string())
 }
 
-/// The steps to follow at OVH, before anything is typed here. The words in
-/// quotes are those of its pages.
-pub fn steps() -> [String; 6] {
-    [
-        tr(
-            "1. Open the OVH console and create a “Public Cloud” project. It asks for a way to pay: you pay each month for the room you use.",
-        ),
-        tr(
-            "2. In the project, open “Storage”, then “Object Storage”. In the “Containers” tab, press “Create an object container”. OVH says container where others say bucket: the place your backup goes to.",
-        ),
-        tr(
-            "3. Under “Container type”, choose “S3-compatible API”. Give it a name in small letters. Choose a region far from your home. Turn “Versioning” on: a file deleted by mistake can then be brought back.",
-        ),
-        tr(
-            "4. Under “User”, press “Create a user”. OVH shows an “Access key” and a “Secret key”: copy both above at once.",
-        ),
-        tr(
-            "5. Once the container is created, press its name. In the “Overview” tab, under “Connection details”, copy the “Endpoint” and type it above.",
-        ),
-        tr(
-            "6. OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” beside this storage in the list, then type the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other.",
-        ),
-    ]
+/// How to have OVH keep a second copy of a container.
+pub fn replication() -> String {
+    tr(
+        "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” beside this storage in the list, then type the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other.",
+    )
 }
 
 /// What a trouble with the backup means, and what to do about it.
@@ -250,7 +232,7 @@ pub struct Setup {
     /// The two keys, and what is done with them.
     pub keys: gtk::Box,
     /// The passphrase, typed twice.
-    pub passphrase: gtk::Box,
+    pub passphrase: Rc<PassphraseFields>,
     pub by_default: gtk::Switch,
     pub choose: gtk::Button,
     /// Which albums are chosen.
@@ -268,9 +250,6 @@ pub struct Setup {
     secret: gtk::PasswordEntry,
     test: gtk::Button,
     save_passphrase: gtk::Button,
-    first: gtk::PasswordEntry,
-    second: gtk::PasswordEntry,
-    drawn: gtk::Label,
 }
 
 pub fn note() -> gtk::Label {
@@ -312,6 +291,115 @@ pub fn button(label: &str, tooltip: &str) -> gtk::Button {
     button.set_halign(gtk::Align::Start);
     button.set_valign(gtk::Align::Center);
     button
+}
+
+/// The passphrase, typed twice or drawn at random.
+pub struct PassphraseFields {
+    pub root: gtk::Box,
+    pub first: gtk::PasswordEntry,
+    second: gtk::PasswordEntry,
+    drawn: gtk::Label,
+    buttons: gtk::Box,
+}
+
+impl PassphraseFields {
+    pub fn new() -> PassphraseFields {
+        let root = column();
+        let first = secret_field(
+            &root,
+            &tr("Passphrase"),
+            &tr("At least 12 characters: four words that do not go together are a good one"),
+        );
+        let second = secret_field(
+            &root,
+            &tr("The same again"),
+            &tr("Type it a second time, to be sure of it"),
+        );
+        let hint = note();
+        hint.add_css_class("dim-label");
+        for field in [&first, &second] {
+            field.set_property("activates-default", true);
+            let (first, second) = (first.clone(), second.clone());
+            let hint = hint.clone();
+            field.connect_changed(move |_| {
+                let wrong = wrong_with(&first.text(), &second.text());
+                let empty = first.text().is_empty() && second.text().is_empty();
+                say(&hint, &wrong.filter(|_| !empty).unwrap_or_default());
+            });
+        }
+        // Drawn words are shown: they are to be written on paper.
+        let drawn = note();
+        drawn.add_css_class("heading");
+        drawn.set_selectable(true);
+        drawn.set_max_width_chars(FIELD_WIDTH);
+        let generate = button(
+            &tr("Generate"),
+            &tr(
+                "Draw six English words at random, and show them so that you can write them on paper",
+            ),
+        );
+        let fields = (first.clone(), second.clone(), drawn.clone(), hint.clone());
+        generate.connect_clicked(move |_| {
+            let (first, second, drawn, hint) = &fields;
+            match random_passphrase() {
+                Ok(words) => {
+                    first.set_text(&words);
+                    second.set_text(&words);
+                    say(drawn, &words);
+                }
+                Err(error) => say(hint, &error.to_string()),
+            }
+        });
+        let copy = gtk::Button::from_icon_name(COPY_ICON);
+        copy.add_css_class("flat");
+        copy.set_valign(gtk::Align::Center);
+        copy.set_tooltip_text(Some(&tr("Copy these words")));
+        // Set again by each press: only the last one brings the icon back.
+        let presses = Rc::new(Cell::new(0u32));
+        let words = drawn.clone();
+        copy.connect_clicked(move |copy| {
+            copy.clipboard().set_text(&words.text());
+            copy.set_icon_name("object-select-symbolic");
+            let press = presses.get() + 1;
+            presses.set(press);
+            let (copy, presses) = (copy.clone(), presses.clone());
+            glib::timeout_add_local_once(COPIED_SHOWN, move || {
+                if presses.get() == press {
+                    copy.set_icon_name(COPY_ICON);
+                }
+            });
+        });
+        drawn
+            .bind_property("visible", &copy, "visible")
+            .sync_create()
+            .build();
+        let words = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        words.append(&drawn);
+        words.append(&copy);
+        root.append(&words);
+        root.append(&hint);
+        let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        buttons.append(&generate);
+        root.append(&buttons);
+        PassphraseFields {
+            root,
+            first,
+            second,
+            drawn,
+            buttons,
+        }
+    }
+
+    /// What is wrong with what is typed, if anything.
+    pub fn wrong(&self) -> Option<String> {
+        wrong_with(&self.first.text(), &self.second.text())
+    }
+
+    fn clear(&self) {
+        self.first.set_text("");
+        self.second.set_text("");
+        say(&self.drawn, "");
+    }
 }
 
 impl Setup {
@@ -413,104 +501,32 @@ impl Setup {
         both.append(&test);
         keys.append(&both);
 
-        let passphrase = column();
-        let first = secret_field(
-            &passphrase,
-            &tr("Passphrase"),
-            &tr("At least 12 characters: four words that do not go together are a good one"),
-        );
-        let second = secret_field(
-            &passphrase,
-            &tr("The same again"),
-            &tr("Type it a second time, to be sure of it"),
-        );
+        let passphrase = Rc::new(PassphraseFields::new());
         let save = button("", "");
         save.set_sensitive(false);
-        let hint = note();
-        hint.add_css_class("dim-label");
-        for field in [&first, &second] {
-            let (save, first, second) = (save.clone(), first.clone(), second.clone());
-            let hint = hint.clone();
+        passphrase.buttons.prepend(&save);
+        for field in [&passphrase.first, &passphrase.second] {
+            let (save, typed) = (save.clone(), Rc::downgrade(&passphrase));
             field.connect_changed(move |_| {
-                let wrong = wrong_with(&first.text(), &second.text());
-                save.set_sensitive(wrong.is_none());
-                let empty = first.text().is_empty() && second.text().is_empty();
-                say(&hint, &wrong.filter(|_| !empty).unwrap_or_default());
+                save.set_sensitive(typed.upgrade().is_some_and(|typed| typed.wrong().is_none()));
             });
         }
-        let (typed, chosen) = ((first.clone(), second.clone()), sender.clone());
+        let (typed, chosen) = (Rc::downgrade(&passphrase), sender.clone());
         save.connect_clicked(move |_| {
-            let (first, second) = &typed;
-            post(
-                &chosen,
-                Message::BackupPassphraseTyped(first.text().to_string()),
-            );
-            first.set_text("");
-            second.set_text("");
-        });
-        // Drawn words are shown: they are to be written on paper.
-        let drawn = note();
-        drawn.add_css_class("heading");
-        drawn.set_selectable(true);
-        drawn.set_max_width_chars(FIELD_WIDTH);
-        let generate = button(
-            &tr("Generate"),
-            &tr(
-                "Draw six English words at random, and show them so that you can write them on paper",
-            ),
-        );
-        let fields = (first.clone(), second.clone(), drawn.clone(), hint.clone());
-        generate.connect_clicked(move |_| {
-            let (first, second, drawn, hint) = &fields;
-            match random_passphrase() {
-                Ok(words) => {
-                    first.set_text(&words);
-                    second.set_text(&words);
-                    say(drawn, &words);
-                }
-                Err(error) => say(hint, &error.to_string()),
+            if let Some(typed) = typed.upgrade() {
+                let words = typed.first.text().to_string();
+                post(&chosen, Message::BackupPassphraseTyped(words));
+                typed.first.set_text("");
+                typed.second.set_text("");
             }
         });
-        let fields = (first.clone(), second.clone(), drawn.clone());
         // Not left on the screen once this page is.
-        passphrase.connect_unmap(move |_| {
-            let (first, second, drawn) = &fields;
-            first.set_text("");
-            second.set_text("");
-            say(drawn, "");
+        let left = Rc::downgrade(&passphrase);
+        passphrase.root.connect_unmap(move |_| {
+            if let Some(left) = left.upgrade() {
+                left.clear();
+            }
         });
-        let copy = gtk::Button::from_icon_name(COPY_ICON);
-        copy.add_css_class("flat");
-        copy.set_valign(gtk::Align::Center);
-        copy.set_tooltip_text(Some(&tr("Copy these words")));
-        // Set again by each press: only the last one brings the icon back.
-        let presses = Rc::new(Cell::new(0u32));
-        let words = drawn.clone();
-        copy.connect_clicked(move |copy| {
-            copy.clipboard().set_text(&words.text());
-            copy.set_icon_name("object-select-symbolic");
-            let press = presses.get() + 1;
-            presses.set(press);
-            let (copy, presses) = (copy.clone(), presses.clone());
-            glib::timeout_add_local_once(COPIED_SHOWN, move || {
-                if presses.get() == press {
-                    copy.set_icon_name(COPY_ICON);
-                }
-            });
-        });
-        drawn
-            .bind_property("visible", &copy, "visible")
-            .sync_create()
-            .build();
-        let words = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-        words.append(&drawn);
-        words.append(&copy);
-        passphrase.append(&words);
-        passphrase.append(&hint);
-        let both = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-        both.append(&save);
-        both.append(&generate);
-        passphrase.append(&both);
 
         let by_default = gtk::Switch::new();
         by_default.set_halign(gtk::Align::End);
@@ -623,9 +639,6 @@ impl Setup {
             secret,
             test,
             save_passphrase: save,
-            first,
-            second,
-            drawn,
         };
         setup.show(settings);
         setup
@@ -657,10 +670,10 @@ impl Setup {
         self.by_default.set_active(storage.sends.by_default);
         self.price.set_text(&storage.price);
         self.class.set_selected(class.unwrap_or(0) as u32);
-        for secret in [&self.key_id, &self.secret, &self.first, &self.second] {
+        for secret in [&self.key_id, &self.secret] {
             secret.set_text("");
         }
-        say(&self.drawn, "");
+        self.passphrase.clear();
         self.filling.set(false);
         self.say_of_check("");
         self.say_of_keys("");
@@ -793,7 +806,10 @@ impl Setup {
             }
         };
         dots([&self.key_id, &self.secret], keys);
-        dots([&self.first, &self.second], passphrase);
+        dots(
+            [&self.passphrase.first, &self.passphrase.second],
+            passphrase,
+        );
         self.test.set_sensitive(keys);
         self.chosen.set_text(&sends_told(&storage.sends));
         self.check.set_sensitive(storage.is_ready());

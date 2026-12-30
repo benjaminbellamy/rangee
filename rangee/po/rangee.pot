@@ -1781,22 +1781,7 @@ msgstr ""
 msgid "All the albums, and those to come"
 msgstr ""
 
-msgid "1. Open the OVH console and create a “Public Cloud” project. It asks for a way to pay: you pay each month for the room you use."
-msgstr ""
-
-msgid "2. In the project, open “Storage”, then “Object Storage”. In the “Containers” tab, press “Create an object container”. OVH says container where others say bucket: the place your backup goes to."
-msgstr ""
-
-msgid "3. Under “Container type”, choose “S3-compatible API”. Give it a name in small letters. Choose a region far from your home. Turn “Versioning” on: a file deleted by mistake can then be brought back."
-msgstr ""
-
-msgid "4. Under “User”, press “Create a user”. OVH shows an “Access key” and a “Secret key”: copy both above at once."
-msgstr ""
-
-msgid "5. Once the container is created, press its name. In the “Overview” tab, under “Connection details”, copy the “Endpoint” and type it above."
-msgstr ""
-
-msgid "6. OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” beside this storage in the list, then type the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
+msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” beside this storage in the list, then type the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
 msgstr ""
 
 msgid "The storage does not answer. Check its endpoint, and your Internet connection."
@@ -1827,6 +1812,27 @@ msgid "The clock of this computer is wrong. Set it right, then try again."
 msgstr ""
 
 msgid "This container is in another region. Copy its endpoint again."
+msgstr ""
+
+msgid "Passphrase"
+msgstr ""
+
+msgid "At least 12 characters: four words that do not go together are a good one"
+msgstr ""
+
+msgid "The same again"
+msgstr ""
+
+msgid "Type it a second time, to be sure of it"
+msgstr ""
+
+msgid "Generate"
+msgstr ""
+
+msgid "Draw six English words at random, and show them so that you can write them on paper"
+msgstr ""
+
+msgid "Copy these words"
 msgstr ""
 
 msgid "Add an online storage"
@@ -1866,27 +1872,6 @@ msgid "Test"
 msgstr ""
 
 msgid "Ask the storage whether the endpoint, the name and the keys work"
-msgstr ""
-
-msgid "Passphrase"
-msgstr ""
-
-msgid "At least 12 characters: four words that do not go together are a good one"
-msgstr ""
-
-msgid "The same again"
-msgstr ""
-
-msgid "Type it a second time, to be sure of it"
-msgstr ""
-
-msgid "Generate"
-msgstr ""
-
-msgid "Draw six English words at random, and show them so that you can write them on paper"
-msgstr ""
-
-msgid "Copy these words"
 msgstr ""
 
 msgid "Whether an album goes to this storage when nothing else is said of it"
@@ -2346,6 +2331,261 @@ msgid "Feeling"
 msgstr ""
 
 msgid "Other"
+msgstr ""
+
+msgid "This container is for the albums you share: others can see what is in it. The backup needs another container, only for it."
+msgstr ""
+
+msgid "This container is for your backup, which nobody else may see. Shared albums need another container, only for them."
+msgstr ""
+
+msgid "This container is in your list of storages already."
+msgstr ""
+
+msgid "This container is in your list of places already."
+msgstr ""
+
+msgid "At OVH"
+msgstr ""
+
+msgid "Open the guide of OVH"
+msgstr ""
+
+msgid "Read these steps in the documentation of OVH, in your browser"
+msgstr ""
+
+msgid "1. Open the OVH console and create a “Public Cloud” project. It asks for a way to pay: you pay each month for the room you use."
+msgstr ""
+
+msgid "2. In the project, open “Storage”, then “Object Storage”. In the “Containers” tab, press “Create an object container”."
+msgstr ""
+
+msgid "3. Under “Container type”, choose “S3-compatible API”. Give it a name in small letters. Choose a region far from your home. Turn “Versioning” on: a file deleted by mistake can then be brought back."
+msgstr ""
+
+msgid "3. Under “Container type”, choose “S3-compatible API”. Give it a name in small letters that says nothing private: it shows in the links. Leave “Versioning” off: what you stop sharing is then really deleted."
+msgstr ""
+
+msgid "4. Under “User”, press “Create a user”. OVH shows an “Access key” and a “Secret key”: copy both at once, the next question asks for them."
+msgstr ""
+
+msgid "5. Once the container is created, press its name. In the “Overview” tab, under “Connection details”, copy the “Endpoint” and type it here."
+msgstr ""
+
+msgid "Which company keeps your backup?"
+msgstr ""
+
+msgid "You rent room online from a company, and rangée sends your photos there, encrypted: the company sees neither the photos nor their names."
+msgstr ""
+
+msgid "Where do your shared albums go?"
+msgstr ""
+
+msgid "A shared album is a web page: it needs a place online. Whoever has its link sees it."
+msgstr ""
+
+msgid "The guide says what to do there, step by step"
+msgstr ""
+
+msgid "Another company that offers S3"
+msgstr ""
+
+msgid "S3 is a common way to rent room online: many companies offer it"
+msgstr ""
+
+msgid "My web hosting"
+msgstr ""
+
+msgid "You have a website already: the albums go beside it, and their links begin with its address"
+msgstr ""
+
+msgid "Which container?"
+msgstr ""
+
+msgid "A container is the place your backup goes to. Others say bucket. Use one only for the backup."
+msgstr ""
+
+msgid "A container is the place your albums go to. Others say bucket. Use one only for shared albums."
+msgstr ""
+
+msgid "Name of the container"
+msgstr ""
+
+msgid "Endpoint"
+msgstr ""
+
+msgid "Which keys open it?"
+msgstr ""
+
+msgid "They are kept in the keyring of this computer, never on the drive."
+msgstr ""
+
+msgid "The first of the two keys the company gives for this container"
+msgstr ""
+
+msgid "The second of the two keys the company gives for this container"
+msgstr ""
+
+msgid "These are the two keys OVH showed when you created the user, at step 4."
+msgstr ""
+
+msgid "Which passphrase locks the backup?"
+msgstr ""
+
+msgid "Choose one and type it twice, or have it generated. If this container holds a backup already, type the passphrase of that backup."
+msgstr ""
+
+msgid "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it."
+msgstr ""
+
+msgid "Which albums are backed up?"
+msgstr ""
+
+msgid "You can change this at any time, for each album."
+msgstr ""
+
+msgid "Those you have, and those to come"
+msgstr ""
+
+msgid "Only those I tick"
+msgstr ""
+
+msgid "An album to come is not backed up until you say so"
+msgstr ""
+
+msgid "Which server?"
+msgstr ""
+
+msgid "Your hosting company gives the server, the user and the password, often under “FTP access”. FTP without encryption would show your password to others: rangée does not use it."
+msgstr ""
+
+msgid "What your storage or your hosting company gives you. With both SFTP and FTP, choose SFTP"
+msgstr ""
+
+msgid "The name of the server, as your hosting company gives it"
+msgstr ""
+
+msgid "Your name on this server"
+msgstr ""
+
+msgid "Kind"
+msgstr ""
+
+msgid "Server"
+msgstr ""
+
+msgid "User"
+msgstr ""
+
+msgid "Which password?"
+msgstr ""
+
+msgid "It is kept in the keyring of this computer, never on the drive. It is only sent to the server you gave."
+msgstr ""
+
+msgid "Password"
+msgstr ""
+
+msgid "The password of this user on the server"
+msgstr ""
+
+msgid "Where do others see the albums?"
+msgstr ""
+
+msgid "Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
+msgstr ""
+
+msgid "The folder of the server the albums go to"
+msgstr ""
+
+msgid "The address that shows this folder in a browser"
+msgstr ""
+
+msgid "Folder on the server"
+msgstr ""
+
+msgid "Address of the website that shows this folder"
+msgstr ""
+
+msgid "Does it work?"
+msgstr ""
+
+msgid "Trying this place…"
+msgstr ""
+
+msgid "Accept this server"
+msgstr ""
+
+msgid "Send the password to this server from now on, and to no other"
+msgstr ""
+
+msgid "Close this guide. Nothing you typed is kept"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Go back to the question before"
+msgstr ""
+
+msgid "Add it anyway"
+msgstr ""
+
+msgid "Put this place in the list as it is, to correct it later on its page"
+msgstr ""
+
+msgid "Add a place for shared albums"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Go on to the next question"
+msgstr ""
+
+msgid "Step {at} of {all}"
+msgstr ""
+
+msgid "Type the endpoint and the name of the container first."
+msgstr ""
+
+msgid "Type both keys first."
+msgstr ""
+
+msgid "Type the server and the user first."
+msgstr ""
+
+msgid "Type the password first."
+msgstr ""
+
+msgid "Type the address of the website first."
+msgstr ""
+
+msgid "Done"
+msgstr ""
+
+msgid "Close this guide"
+msgstr ""
+
+msgid "This server shows the key below. If your hosting company gives the key of its server, compare them: they must be the same. No password is sent before you accept."
+msgstr ""
+
+msgid "Go back to correct what you typed, or try again."
+msgstr ""
+
+msgid "Try again"
+msgstr ""
+
+msgid "Ask this place again, as it was typed"
+msgstr ""
+
+msgid "To share an album: open it, then press Share, “By a link…”."
+msgstr ""
+
+msgid "Nothing is sent yet: press “Back up now” when you are ready."
+msgstr ""
+
+msgid "No album is ticked: say which ones to back up on the page of the albums."
 msgstr ""
 
 msgid "Your rating: click a heart, or press a key from 0 to 5"
@@ -2891,16 +3131,7 @@ msgstr ""
 msgid "The server or the website does not answer. Check their names, and your Internet connection."
 msgstr ""
 
-msgid "Add a place for shared albums"
-msgstr ""
-
 msgid "Add an S3 container only for shared albums, or your web hosting"
-msgstr ""
-
-msgid "What your storage or your hosting company gives you. With both SFTP and FTP, choose SFTP"
-msgstr ""
-
-msgid "The name of the server, as your hosting company gives it"
 msgstr ""
 
 msgid "The name your hosting company gave you to send files"
@@ -2915,9 +3146,6 @@ msgstr ""
 msgid "Keep both keys in the keyring of the system"
 msgstr ""
 
-msgid "Password"
-msgstr ""
-
 msgid "The password your hosting company gave you to send files"
 msgstr ""
 
@@ -2927,16 +3155,7 @@ msgstr ""
 msgid "Send a tiny page, look at it as anyone would, then take it away"
 msgstr ""
 
-msgid "Accept this server"
-msgstr ""
-
-msgid "Send the password to this server from now on, and to no other"
-msgstr ""
-
 msgid "The place used for the albums you share by a link from now on"
-msgstr ""
-
-msgid "This server shows the key below. If your hosting company gives the key of its server, compare them: they must be the same. No password is sent before you accept."
 msgstr ""
 
 msgid "Open the page of this place: its address, and its keys or its password"
@@ -3239,6 +3458,9 @@ msgstr ""
 msgid "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH."
 msgstr ""
 
+msgid "The backup opens with this passphrase. Write it on paper now, if it is not done."
+msgstr ""
+
 msgid "not shared"
 msgstr ""
 
@@ -3276,9 +3498,6 @@ msgid "The passphrase is no longer in the keyring of this computer"
 msgstr ""
 
 msgid "The passphrase could not be saved"
-msgstr ""
-
-msgid "The backup opens with this passphrase. Write it on paper now, if it is not done."
 msgstr ""
 
 msgid "The storage may keep the earlier version of its key, which the earlier passphrase opens: if somebody saw that passphrase, begin again in a new container."
@@ -3818,15 +4037,6 @@ msgstr ""
 msgid "Change it in the AI settings"
 msgstr ""
 
-msgid "At OVH"
-msgstr ""
-
-msgid "Open the guide of OVH"
-msgstr ""
-
-msgid "Read these steps in the documentation of OVH, in your browser"
-msgstr ""
-
 msgid "Licence proposed for your photos"
 msgstr ""
 
@@ -4176,9 +4386,6 @@ msgid "by hand"
 msgstr ""
 
 msgid "Show or hide the left panel"
-msgstr ""
-
-msgid "Back"
 msgstr ""
 
 msgid "Forward"
@@ -4658,34 +4865,13 @@ msgstr ""
 msgid "Albums shared now, from the drive in use"
 msgstr ""
 
-msgid "Kind"
-msgstr ""
-
-msgid "Endpoint"
-msgstr ""
-
-msgid "Name of the container"
-msgstr ""
-
 msgid "The two keys. They are kept in the keyring of this computer, never on the drive"
 msgstr ""
 
-msgid "Create the container as the steps at the bottom say, but leave “Versioning” off: what you stop sharing is then really deleted. The name of the container shows in the links: choose one that says nothing private."
-msgstr ""
-
-msgid "Server"
-msgstr ""
-
-msgid "User"
+msgid "Leave “Versioning” off for this container: what you stop sharing is then really deleted. The name of the container shows in the links: choose one that says nothing private."
 msgstr ""
 
 msgid "The password. It is kept in the keyring of this computer, never on the drive"
-msgstr ""
-
-msgid "Folder on the server"
-msgstr ""
-
-msgid "Address of the website that shows this folder"
 msgstr ""
 
 msgid "Your hosting company gives the server, the user and the password, often under “FTP access”. Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
@@ -4746,9 +4932,6 @@ msgid "The passphrase"
 msgstr ""
 
 msgid "You choose it and type it twice, or have it generated. It locks the backup"
-msgstr ""
-
-msgid "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it."
 msgstr ""
 
 msgid "What is sent"
@@ -5384,9 +5567,6 @@ msgstr ""
 msgid "The password is saved in the keyring of this computer."
 msgstr ""
 
-msgid "Trying this place…"
-msgstr ""
-
 msgid "Select the working drive first."
 msgstr ""
 
@@ -5664,9 +5844,6 @@ msgid "A post holds a few photos: select {} at most"
 msgstr ""
 
 msgid "Sharing on Pixelfed"
-msgstr ""
-
-msgid "Type the endpoint and the name of the container first."
 msgstr ""
 
 msgid "Remove “{}” from your storages?"
@@ -6615,6 +6792,11 @@ msgstr[1] ""
 
 msgid "{} of these photos is on Pixelfed already."
 msgid_plural "{} of these photos are on Pixelfed already."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} album is ticked. Nothing is sent yet: press “Back up now” when you are ready."
+msgid_plural "{} albums are ticked. Nothing is sent yet: press “Back up now” when you are ready."
 msgstr[0] ""
 msgstr[1] ""
 

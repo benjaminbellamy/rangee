@@ -17,6 +17,7 @@ use rangee_core::xmp::SaidLens;
 
 use crate::memories::Today;
 use crate::place::{Fold, Place, Section};
+use crate::place_guide::NewPlace;
 use crate::slideshow;
 
 /// What can be asked of all the boxes of a list at once.
@@ -972,6 +973,10 @@ pub enum Message {
     /// fields are shown, if any, the one backups are sent to, and one to take off, which is
     /// asked first.
     AddStorage,
+    /// A place online the guide asked about, to be put in its list.
+    PlaceTyped(Box<NewPlace>),
+    /// Why the keyring does not hold the secrets of a place just added.
+    PlaceNotKept(String),
     DuplicateStorage(u32),
     /// Whether the backups are to go to a storage.
     ReceiveBackups(u32, bool),

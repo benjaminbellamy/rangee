@@ -92,6 +92,7 @@ use crate::opening::{self, Opening};
 use crate::page_info::{Candidate, Page, Shown, best};
 use crate::pixelfed;
 use crate::place::{Fold, Place, Section, branch_name, country_label, group_name};
+use crate::place_guide::{self, NewPlace, Places, Purpose};
 use crate::proposals::Desk;
 use crate::rating::{self, Giver};
 use crate::read_ahead::ReadAhead;
@@ -4394,24 +4395,6 @@ fn setting_line(
 fn setting_span(table: &SettingRows, widget: &impl IsA<gtk::Widget>) {
     table.column.append(widget);
     table.card.replace(None);
-}
-
-/// The steps to follow at OVH, and its own guide.
-fn ovh_steps(table: &SettingRows, sender: &Sender<Message>, steps: &[String]) {
-    table.heading(&tr("At OVH"));
-    for step in steps {
-        let step = left_label(step, None);
-        step.set_max_width_chars(80);
-        setting_span(table, &step);
-    }
-    let guide = text_button(sender, tr("Open the guide of OVH"), || {
-        Message::OpenLink(online_backup::GUIDE.to_string())
-    });
-    guide.set_tooltip_text(Some(&tr(
-        "Read these steps in the documentation of OVH, in your browser",
-    )));
-    guide.set_halign(gtk::Align::Start);
-    setting_span(table, &guide);
 }
 
 /// The licence proposed on a service, in the settings.
@@ -10192,7 +10175,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &details,
         &setting_note(&tr(
-            "Create the container as the steps at the bottom say, but leave “Versioning” off: what you stop sharing is then really deleted. The name of the container shows in the links: choose one that says nothing private.",
+            "Leave “Versioning” off for this container: what you stop sharing is then really deleted. The name of the container shows in the links: choose one that says nothing private.",
         )),
     );
     shared.fields_of_s3.append(&details.column);
@@ -10236,16 +10219,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     setting_span(&table, &shared.said);
     setting_span(&table, &shared.key);
-    // Only for S3, and without the last one: a container for shared albums
-    // is not to be copied to another region.
-    let at_ovh = SettingRows::new();
-    ovh_steps(&at_ovh, &sender, &online_backup::steps()[..5]);
-    shared
-        .fields_of_s3
-        .bind_property("visible", &at_ovh.column, "visible")
-        .sync_create()
-        .build();
-    setting_span(&table, &at_ovh.column);
 
     let (table, backup_pages) = tab_of_pages(setting_pages::BACKUP, tr("Backup"));
     let back_to_backup = || (tr("Backup"), setting_pages::BACKUP);
@@ -10376,7 +10349,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             &tr("You choose it and type it twice, or have it generated. It locks the backup"),
             None,
         ),
-        &backup.passphrase,
+        &backup.passphrase.root,
     );
     setting_span(&table, &backup.said_of_passphrase);
     let warning = left_label(
@@ -10432,7 +10405,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     setting_span(&table, &backup.said_of_check);
     setting_line(&table, &backup.about_forget, &backup.forget);
-    ovh_steps(&table, &sender, &online_backup::steps());
+    table.heading(&tr("At OVH"));
+    let replication = left_label(&online_backup::replication(), None);
+    replication.set_max_width_chars(80);
+    setting_span(&table, &replication);
 
     let table = tab("places", tr("Places"));
     table.heading(&tr("Place names"));
@@ -13807,17 +13783,10 @@ impl Ui {
                 let (address, _) = self.settings.pixelfed_account();
                 self.keep_pixelfed_account(&address, "");
             }
-            Message::AddStorage => {
-                if let Some(storage) = self.new_storage() {
-                    self.handle(Message::ShowStorage(storage.id));
-                }
-            }
-            Message::AddSharedPlace => match self.settings.add_shared_place() {
-                Ok(id) => self.handle(Message::ShowSharedPlace(id)),
-                Err(error) => {
-                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
-                }
-            },
+            Message::AddStorage => self.open_guide(Purpose::Backup),
+            Message::AddSharedPlace => self.open_guide(Purpose::SharedAlbums),
+            Message::PlaceTyped(new) => self.add_place(*new),
+            Message::PlaceNotKept(why) => self.say(&why),
             Message::SharedPlaceTyped(place) => {
                 self.backup.shared.say("");
                 self.shared_places_kept(self.settings.retype_shared_place(place));
@@ -17591,13 +17560,50 @@ impl Ui {
         self.settings.storage(self.backup.edited()?)
     }
 
-    /// Adds a storage to the list; `None` when that could not be saved.
-    fn new_storage(&self) -> Option<Storage> {
-        match self.settings.add_storage() {
-            Ok(id) => self.settings.storage(id),
+    /// Asks about a place to add, one question at a time.
+    fn open_guide(&self, purpose: Purpose) {
+        let known = Places {
+            storages: self.settings.storages(),
+            shared: self.settings.shared_places(),
+            albums: self.albums_page.names(),
+        };
+        place_guide::open(&self.window, &self.sender, purpose, known);
+    }
+
+    /// Puts a place in its list, and its secrets in the keyring.
+    fn add_place(self: &Rc<Self>, new: NewPlace) {
+        let page = match &new {
+            NewPlace::Backup { .. } => setting_pages::BACKUP,
+            NewPlace::SharedAlbums { .. } => setting_pages::LINK,
+        };
+        let added = match &new {
+            NewPlace::Backup { storage, .. } => self.settings.add_storage().and_then(|id| {
+                let storage = Storage {
+                    id,
+                    ..storage.clone()
+                };
+                self.settings.keep_storage(&storage).map(|()| id)
+            }),
+            NewPlace::SharedAlbums { place, .. } => {
+                self.settings.add_shared_place().and_then(|id| {
+                    let place = SharedPlace {
+                        id,
+                        ..place.clone()
+                    };
+                    self.settings.keep_shared_place(&place).map(|()| id)
+                })
+            }
+        };
+        match added {
+            Ok(id) => {
+                tasks::spawn_keep_new_place(self.sender.clone(), id, new);
+                self.backup_kept(Ok(()));
+                self.shared_places_kept(Ok(()));
+                self.count_again();
+                self.handle(Message::ShowSettings(page));
+            }
             Err(error) => {
                 self.say(&format!("{}: {error}", tr("Could not save the settings")));
-                None
             }
         }
     }

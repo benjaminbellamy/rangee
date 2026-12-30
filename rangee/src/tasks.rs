@@ -85,6 +85,7 @@ use crate::link_window::ToShare;
 use crate::local_copies::{LocalCopy, Seen};
 use crate::message::{Compared, Message, PostTexts, ToBackUp, Waiting, post};
 use crate::online_backup::{self, Checked, trouble};
+use crate::place_guide::{NewPlace, Tested};
 use crate::restore_window::{Looked, Restored, Room};
 use crate::settings::{SharedPlace, Storage, WhyUnfinished};
 use crate::shared_places;
@@ -2203,18 +2204,22 @@ fn backup_access(storage: &Storage) -> Result<Access, String> {
 
 /// What the storage answers to the keys, in words.
 fn ask_storage(access: &Access) -> String {
+    try_storage(access).unwrap_or_else(|why| why)
+}
+
+fn try_storage(access: &Access) -> Result<String, String> {
     let bucket = Bucket::new(access);
     // Whatever there is: the answer tells that the keys may look.
     match bucket.list("lists/").and_then(|_| bucket.keeps_versions()) {
-        Ok(Some(false)) => format!(
+        Ok(Some(false)) => Ok(format!(
             "{} {}",
             tr("The storage accepts the keys."),
             tr(
                 "But it does not keep versions: turn Versioning on for this container, so that a file deleted by mistake can be brought back.",
             )
-        ),
-        Ok(_) => tr("The storage accepts the keys."),
-        Err(error) => trouble(&error),
+        )),
+        Ok(_) => Ok(tr("The storage accepts the keys.")),
+        Err(error) => Err(trouble(&error)),
     }
 }
 
@@ -2314,56 +2319,113 @@ pub fn spawn_test_shared_place(sender: Sender<Message>, place: SharedPlace) {
             Ok(secret) => secret,
             Err(why) => return post(&sender, Message::SharedPlaceSaid(id, why)),
         };
-        let tried = match place.way {
-            Some(way) => try_web_space(&web_access(&place, way, secret)),
-            None => try_container(&place, &secret),
-        };
-        let trouble = |error| shared_places::trouble(&error, &place);
-        let told = match tried {
-            Ok(Tried::Works(left)) => {
-                let works = tr("It works: albums can be shared from there.");
-                match left {
-                    Some(left) => format!("{works} {}.", shared_places::space_said(left)),
-                    None => works,
+        post(
+            &sender,
+            match try_shared_place(&place, &secret) {
+                Tested::Works(told) | Tested::Fails(told) => Message::SharedPlaceSaid(id, told),
+                Tested::Shows { key, warning } => Message::ServerKeySeen {
+                    id,
+                    server: place.server,
+                    key,
+                    warning,
+                },
+            },
+        );
+    });
+}
+
+/// Tries a place for shared albums, and says how that went.
+fn try_shared_place(place: &SharedPlace, secret: &str) -> Tested {
+    let tried = match place.way {
+        Some(way) => try_web_space(&web_access(place, way, secret.to_string())),
+        None => try_container(place, secret),
+    };
+    let works = tr("It works: albums can be shared from there.");
+    match tried {
+        Ok(Tried::Works(Some(left))) => {
+            Tested::Works(format!("{works} {}.", shared_places::space_said(left)))
+        }
+        Ok(Tried::Works(None)) => Tested::Works(works),
+        Ok(Tried::KeepsVersions) => Tested::Works(format!(
+            "{works} {}",
+            tr(
+                "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH.",
+            )
+        )),
+        Ok(Tried::Shows(key)) => Tested::Shows {
+            key,
+            warning: String::new(),
+        },
+        Err(error) => {
+            let warning = shared_places::trouble(&error, place);
+            match error {
+                rangee_core::Error::WebSpace(Refusal::OtherServer(key)) => {
+                    Tested::Shows { key, warning }
                 }
+                _ => Tested::Fails(warning),
             }
-            Ok(Tried::KeepsVersions) => format!(
-                "{} {}",
-                tr("It works: albums can be shared from there."),
-                tr(
-                    "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH.",
-                )
-            ),
-            Ok(Tried::Shows(key)) => {
-                let (server, warning) = (place.server.clone(), String::new());
-                return post(
-                    &sender,
-                    Message::ServerKeySeen {
-                        id,
-                        server,
-                        key,
-                        warning,
-                    },
-                );
-            }
-            Err(error) => {
-                if let rangee_core::Error::WebSpace(Refusal::OtherServer(key)) = &error {
-                    let (server, key) = (place.server.clone(), key.clone());
-                    let warning = trouble(error);
-                    return post(
-                        &sender,
-                        Message::ServerKeySeen {
-                            id,
-                            server,
-                            key,
-                            warning,
-                        },
-                    );
-                }
-                trouble(error)
+        }
+    }
+}
+
+/// Tries a place that is not in the list yet. A backup is begun there, or the
+/// one it holds is opened.
+pub fn try_place(new: &NewPlace) -> Tested {
+    let (storage, key_id, secret, passphrase) = match new {
+        NewPlace::SharedAlbums { place, secret } => return try_shared_place(place, secret),
+        NewPlace::Backup {
+            storage,
+            key_id,
+            secret,
+            passphrase,
+        } => (storage, key_id, secret, passphrase),
+    };
+    let access = Access {
+        address: storage.address.clone(),
+        bucket: storage.bucket.clone(),
+        key_id: key_id.clone(),
+        secret: secret.clone(),
+    };
+    let tried = try_storage(&access).and_then(|accepts| {
+        Backup::open_or_start(&access, passphrase).map_err(|error| trouble(&error))?;
+        Ok(format!(
+            "{accepts} {}",
+            tr("The backup opens with this passphrase. Write it on paper now, if it is not done.")
+        ))
+    });
+    tried.map_or_else(Tested::Fails, Tested::Works)
+}
+
+/// Keeps the secrets of a place just added, `id` being its number in its
+/// list. No passphrase is kept when it was not tried.
+pub fn spawn_keep_new_place(sender: Sender<Message>, id: u32, new: NewPlace) {
+    thread::spawn(move || {
+        let keep = |under: &str, secret: &str| {
+            crate::keyring::keep_key(under, secret)
+                .map_err(|error| format!("{}: {error}", tr("The keyring does not answer")))
+        };
+        let kept = match new {
+            NewPlace::SharedAlbums { secret, .. } => keep(&shared_place_kept_under(id), &secret)
+                .map(|()| post(&sender, Message::SharedPlaceSecretSaved(id))),
+            NewPlace::Backup {
+                key_id,
+                secret,
+                passphrase,
+                ..
+            } => {
+                keep(&kept_under(BACKUP_KEYS, id), &format!("{key_id}\n{secret}")).and_then(|()| {
+                    post(&sender, Message::BackupKeysSaved(id, true));
+                    if !passphrase.is_empty() {
+                        keep(&kept_under(BACKUP_PASSPHRASE, id), &passphrase)?;
+                        post(&sender, Message::BackupPassphraseSaved(id, true));
+                    }
+                    Ok(())
+                })
             }
         };
-        post(&sender, Message::SharedPlaceSaid(id, told));
+        if let Err(error) = kept {
+            post(&sender, Message::PlaceNotKept(error));
+        }
     });
 }
 

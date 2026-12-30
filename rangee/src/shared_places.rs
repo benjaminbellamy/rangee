@@ -158,7 +158,7 @@ pub struct Setup {
     sender: Sender<Message>,
 }
 
-fn field(example: &str, tooltip: &str) -> gtk::Entry {
+pub fn field(example: &str, tooltip: &str) -> gtk::Entry {
     let entry = gtk::Entry::new();
     entry.set_width_chars(FIELD_WIDTH);
     entry.set_placeholder_text((!example.is_empty()).then_some(example));

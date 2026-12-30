@@ -656,6 +656,13 @@ impl AlbumsPage {
         self.rows.splice(0, self.rows.n_items(), &albums);
     }
 
+    /// The names of the albums of the active drive.
+    pub fn names(&self) -> Vec<String> {
+        let rows = self.rows.iter::<glib::Object>().flatten();
+        rows.filter_map(|row| row_of(&row)?.sum.name.clone())
+            .collect()
+    }
+
     /// Shows again how far the albums follow the 3-2-1 rule.
     pub fn show_safety(&self) {
         self.fill_lines_again();

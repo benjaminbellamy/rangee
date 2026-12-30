@@ -5975,6 +5975,21 @@ msgstr "Éjecter ce disque, pour le débrancher sans risque"
 msgid "Phone or camera by USB"
 msgstr "Téléphone ou appareil en USB"
 
+msgid "No photo yet"
+msgstr "Pas encore de photo"
+
+msgid "No picture to show"
+msgstr "Aucune image à montrer"
+
+msgid "It could not be read"
+msgstr "Lecture impossible"
+
+msgid "Reading…"
+msgstr "Lecture…"
+
+msgid "Its photos are not known yet"
+msgstr "Ses photos ne sont pas encore connues"
+
 msgid "Browse the backup"
 msgstr "Parcourir la sauvegarde"
 
@@ -5993,14 +6008,17 @@ msgstr "Gardé ailleurs"
 msgid "Everything that can be done with it"
 msgstr "Tout ce qu’on peut en faire"
 
+msgid "It could not be read: see the Log"
+msgstr "Lecture impossible : voir le Journal"
+
+msgid "Counting the photos…"
+msgstr "Comptage des photos…"
+
 msgid "Of the active working drive"
 msgstr "Du disque de travail actif"
 
 msgid "The trash is empty"
 msgstr "La corbeille est vide"
-
-msgid "Counting the photos…"
-msgstr "Comptage des photos…"
 
 msgid "See the photos in the trash of all the albums, put them back or delete them for good"
 msgstr "Voir les photos dans la corbeille de tous les albums, les remettre ou les supprimer définitivement"
@@ -6035,9 +6053,6 @@ msgstr "Envoyer en ligne, chiffré, ce que la sauvegarde n’a pas encore"
 msgid "Sharing place"
 msgstr "Lieu de partage"
 
-msgid "Reading…"
-msgstr "Lecture…"
-
 msgid "No key saved yet"
 msgstr "Pas encore de clé enregistrée"
 
@@ -6046,9 +6061,6 @@ msgstr "Clé enregistrée"
 
 msgid "Open the settings of sharing"
 msgstr "Ouvrir les paramètres de partage"
-
-msgid "No photo yet"
-msgstr "Pas encore de photo"
 
 msgid "Holds only some albums"
 msgstr "Ne contient que certains albums"

@@ -5975,6 +5975,21 @@ msgstr "Dieses Laufwerk auswerfen, um es sicher abzuziehen"
 msgid "Phone or camera by USB"
 msgstr "Telefon oder Kamera per USB"
 
+msgid "No photo yet"
+msgstr "Noch kein Foto"
+
+msgid "No picture to show"
+msgstr "Kein Bild zu zeigen"
+
+msgid "It could not be read"
+msgstr "Nicht lesbar"
+
+msgid "Reading…"
+msgstr "Wird gelesen…"
+
+msgid "Its photos are not known yet"
+msgstr "Seine Fotos sind noch nicht bekannt"
+
 msgid "Browse the backup"
 msgstr "Sicherung durchsehen"
 
@@ -5993,14 +6008,17 @@ msgstr "An einem anderen Ort"
 msgid "Everything that can be done with it"
 msgstr "Alles, was man damit tun kann"
 
+msgid "It could not be read: see the Log"
+msgstr "Nicht lesbar: siehe Protokoll"
+
+msgid "Counting the photos…"
+msgstr "Die Fotos werden gezählt…"
+
 msgid "Of the active working drive"
 msgstr "Des aktiven Arbeitslaufwerks"
 
 msgid "The trash is empty"
 msgstr "Der Papierkorb ist leer"
-
-msgid "Counting the photos…"
-msgstr "Die Fotos werden gezählt…"
 
 msgid "See the photos in the trash of all the albums, put them back or delete them for good"
 msgstr "Die Fotos im Papierkorb aller Alben ansehen, sie zurücklegen oder endgültig löschen"
@@ -6035,9 +6053,6 @@ msgstr "Verschlüsselt online senden, was die Sicherung noch nicht enthält"
 msgid "Sharing place"
 msgstr "Ort zum Teilen"
 
-msgid "Reading…"
-msgstr "Wird gelesen…"
-
 msgid "No key saved yet"
 msgstr "Noch kein Schlüssel gespeichert"
 
@@ -6046,9 +6061,6 @@ msgstr "Schlüssel gespeichert"
 
 msgid "Open the settings of sharing"
 msgstr "Einstellungen zum Teilen öffnen"
-
-msgid "No photo yet"
-msgstr "Noch kein Foto"
 
 msgid "Holds only some albums"
 msgstr "Enthält nur einige Alben"

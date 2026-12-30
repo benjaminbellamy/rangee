@@ -5975,6 +5975,21 @@ msgstr "Deze schijf uitwerpen, om die veilig los te koppelen"
 msgid "Phone or camera by USB"
 msgstr "Telefoon of camera via USB"
 
+msgid "No photo yet"
+msgstr "Nog geen foto"
+
+msgid "No picture to show"
+msgstr "Geen afbeelding om te tonen"
+
+msgid "It could not be read"
+msgstr "Lezen is niet gelukt"
+
+msgid "Reading…"
+msgstr "Lezen…"
+
+msgid "Its photos are not known yet"
+msgstr "De foto’s hiervan zijn nog niet bekend"
+
 msgid "Browse the backup"
 msgstr "Door de back-up bladeren"
 
@@ -5993,14 +6008,17 @@ msgstr "Op een andere plaats bewaard"
 msgid "Everything that can be done with it"
 msgstr "Alles wat u ermee kunt doen"
 
+msgid "It could not be read: see the Log"
+msgstr "Lezen is niet gelukt: zie het Logboek"
+
+msgid "Counting the photos…"
+msgstr "De foto’s worden geteld…"
+
 msgid "Of the active working drive"
 msgstr "Van de actieve werkschijf"
 
 msgid "The trash is empty"
 msgstr "De prullenbak is leeg"
-
-msgid "Counting the photos…"
-msgstr "De foto’s worden geteld…"
 
 msgid "See the photos in the trash of all the albums, put them back or delete them for good"
 msgstr "De foto’s in de prullenbak van alle albums bekijken, ze terugzetten of voorgoed verwijderen"
@@ -6035,9 +6053,6 @@ msgstr "Versleuteld online versturen wat de back-up nog niet bevat"
 msgid "Sharing place"
 msgstr "Plaats om te delen"
 
-msgid "Reading…"
-msgstr "Lezen…"
-
 msgid "No key saved yet"
 msgstr "Nog geen sleutel opgeslagen"
 
@@ -6046,9 +6061,6 @@ msgstr "Sleutel opgeslagen"
 
 msgid "Open the settings of sharing"
 msgstr "De instellingen voor delen openen"
-
-msgid "No photo yet"
-msgstr "Nog geen foto"
 
 msgid "Holds only some albums"
 msgstr "Bevat maar enkele albums"

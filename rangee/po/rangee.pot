@@ -5969,6 +5969,21 @@ msgstr ""
 msgid "Phone or camera by USB"
 msgstr ""
 
+msgid "No photo yet"
+msgstr ""
+
+msgid "No picture to show"
+msgstr ""
+
+msgid "It could not be read"
+msgstr ""
+
+msgid "Reading…"
+msgstr ""
+
+msgid "Its photos are not known yet"
+msgstr ""
+
 msgid "Browse the backup"
 msgstr ""
 
@@ -5987,13 +6002,16 @@ msgstr ""
 msgid "Everything that can be done with it"
 msgstr ""
 
+msgid "It could not be read: see the Log"
+msgstr ""
+
+msgid "Counting the photos…"
+msgstr ""
+
 msgid "Of the active working drive"
 msgstr ""
 
 msgid "The trash is empty"
-msgstr ""
-
-msgid "Counting the photos…"
 msgstr ""
 
 msgid "See the photos in the trash of all the albums, put them back or delete them for good"
@@ -6029,9 +6047,6 @@ msgstr ""
 msgid "Sharing place"
 msgstr ""
 
-msgid "Reading…"
-msgstr ""
-
 msgid "No key saved yet"
 msgstr ""
 
@@ -6039,9 +6054,6 @@ msgid "Key saved"
 msgstr ""
 
 msgid "Open the settings of sharing"
-msgstr ""
-
-msgid "No photo yet"
 msgstr ""
 
 msgid "Holds only some albums"

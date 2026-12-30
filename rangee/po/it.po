@@ -5975,6 +5975,21 @@ msgstr "Espelle questa unità, per scollegarla in sicurezza"
 msgid "Phone or camera by USB"
 msgstr "Telefono o fotocamera via USB"
 
+msgid "No photo yet"
+msgstr "Ancora nessuna foto"
+
+msgid "No picture to show"
+msgstr "Nessuna immagine da mostrare"
+
+msgid "It could not be read"
+msgstr "Lettura non riuscita"
+
+msgid "Reading…"
+msgstr "Lettura…"
+
+msgid "Its photos are not known yet"
+msgstr "Le sue foto non sono ancora note"
+
 msgid "Browse the backup"
 msgstr "Sfoglia il backup"
 
@@ -5993,14 +6008,17 @@ msgstr "Conservata altrove"
 msgid "Everything that can be done with it"
 msgstr "Tutto ciò che se ne può fare"
 
+msgid "It could not be read: see the Log"
+msgstr "Lettura non riuscita: vedi il Registro"
+
+msgid "Counting the photos…"
+msgstr "Conteggio delle foto…"
+
 msgid "Of the active working drive"
 msgstr "Dell'unità di lavoro attiva"
 
 msgid "The trash is empty"
 msgstr "Il cestino è vuoto"
-
-msgid "Counting the photos…"
-msgstr "Conteggio delle foto…"
 
 msgid "See the photos in the trash of all the albums, put them back or delete them for good"
 msgstr "Vedere le foto nel cestino di tutti gli album, rimetterle a posto o eliminarle definitivamente"
@@ -6035,9 +6053,6 @@ msgstr "Inviare online, cifrato, quello che il backup non ha ancora"
 msgid "Sharing place"
 msgstr "Luogo di condivisione"
 
-msgid "Reading…"
-msgstr "Lettura…"
-
 msgid "No key saved yet"
 msgstr "Ancora nessuna chiave salvata"
 
@@ -6046,9 +6061,6 @@ msgstr "Chiave salvata"
 
 msgid "Open the settings of sharing"
 msgstr "Apre le impostazioni di condivisione"
-
-msgid "No photo yet"
-msgstr "Ancora nessuna foto"
 
 msgid "Holds only some albums"
 msgstr "Contiene solo alcuni album"

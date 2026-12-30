@@ -457,6 +457,8 @@ columnview.albums listview > row > cell { padding: 12px 14px; }
 .card.away .home-tile > * { opacity: 0.45; }
 .card.away .home-tile.missing > * { opacity: 1; }
 .home-tile.empty { background-color: alpha(currentColor, 0.06); }
+/* Known to hold nothing, unlike what is not known. */
+.home-tile.nothing { background: none; border: 2px dashed alpha(currentColor, 0.18); }
 .away-place { padding: 12px; }
 .navigation-sidebar row.current { background-color: alpha(currentColor, 0.1); }
 .navigation-sidebar > row { min-height: 28px; padding-top: 0; padding-bottom: 0; }
@@ -4962,6 +4964,19 @@ fn how_long(seconds: u64) -> String {
 /// What a card shows when it has no pictures: a large icon of what the drive
 /// is, and what to do to see its photos. As large as the four pictures.
 fn away_tiles(icon: &str, hint: &str) -> gtk::Grid {
+    tiles_replaced(icon, hint, "missing")
+}
+
+/// What stands on a card when no picture is known.
+struct Inside {
+    /// What the place looks like.
+    icon: &'static str,
+    /// What is said when it holds nothing, or why that is not known.
+    nothing: Result<String, String>,
+}
+
+/// An icon and words as large as the four pictures of a card.
+fn tiles_replaced(icon: &str, hint: &str, class: &str) -> gtk::Grid {
     let picture = gtk::Image::from_icon_name(icon);
     picture.set_pixel_size(TILE_SIZE * 3 / 4);
     picture.add_css_class("dim-label");
@@ -4978,7 +4993,8 @@ fn away_tiles(icon: &str, hint: &str) -> gtk::Grid {
     both.append(&words);
     let whole = gtk::Box::new(gtk::Orientation::Vertical, 0);
     whole.add_css_class("home-tile");
-    whole.add_css_class("missing");
+    whole.add_css_class("empty");
+    whole.add_css_class(class);
     whole.set_size_request(2 * TILE_SIZE + TILE_GAP, 2 * TILE_SIZE + TILE_GAP);
     both.set_vexpand(true);
     whole.append(&both);
@@ -21856,7 +21872,20 @@ impl Ui {
             };
             let tiles = match &item.hint {
                 Some(hint) if covers.is_empty() => away_tiles(item.icon, hint),
-                _ => self.cover_tiles(covers, &root.display().to_string()),
+                _ => {
+                    let nothing = match glance {
+                        Some(Ok(glance)) if glance.latest_day.is_none() => Ok(tr("No photo yet")),
+                        Some(Ok(_)) => Err(tr("No picture to show")),
+                        Some(Err(_)) => Err(tr("It could not be read")),
+                        None if item.glanced => Err(tr("Reading…")),
+                        None => Err(tr("Its photos are not known yet")),
+                    };
+                    let inside = Inside {
+                        icon: item.icon,
+                        nothing,
+                    };
+                    self.cover_tiles(covers, &root.display().to_string(), inside)
+                }
             };
             let active = matches!(item.corner, Some(Corner::Active(true)));
             let card = self.home_card(item, glance, &tiles);
@@ -21869,7 +21898,8 @@ impl Ui {
             fall(slot.upcast_ref(), &root);
             wall.insert(&slot, -1);
             // Its trash is right beside the active drive.
-            if active && let Some(card) = self.trash_card(&root) {
+            if active {
+                let card = self.trash_card(&root);
                 fall(card.upcast_ref(), Path::new("trash"));
                 wall.insert(&card, -1);
             }
@@ -22102,13 +22132,14 @@ impl Ui {
     /// The card of the trash of the active drive at `root`, laid out as the
     /// card of a drive: the photos in the trash of its albums, and those
     /// marked for it. It has its place before they are counted, for the cards
-    /// to fall in their order; `None` when they could not be read.
-    fn trash_card(&self, root: &Path) -> Option<gtk::Overlay> {
+    /// to fall in their order.
+    fn trash_card(&self, root: &Path) -> gtk::Overlay {
         let waiting = self.waiting.borrow();
-        let counted = waiting.is_some();
-        let waiting = match waiting.as_ref() {
-            Some(waiting) => waiting.as_ref()?,
-            None => &Waiting::default(),
+        let none = Waiting::default();
+        let (waiting, counted) = match waiting.as_ref() {
+            Some(Some(waiting)) => (waiting, Ok(())),
+            Some(None) => (&none, Err(tr("It could not be read: see the Log"))),
+            None => (&none, Err(tr("Counting the photos…"))),
         };
         let empty = waiting.marked + waiting.trashed == 0;
         let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
@@ -22119,7 +22150,15 @@ impl Ui {
         let state = card_line(&tr("Of the active working drive"), None);
         state.set_margin_bottom(6);
         words.append(&state);
-        words.append(&self.cover_tiles(&waiting.pictures, &tr("Trash")));
+        let place = Inside {
+            icon: "user-trash-symbolic",
+            nothing: match (counted, empty) {
+                (Err(reason), _) => Err(reason),
+                (Ok(()), true) => Ok(tr("The trash is empty")),
+                (Ok(()), false) => Err(tr("No picture to show")),
+            },
+        };
+        words.append(&self.cover_tiles(&waiting.pictures, &tr("Trash"), place));
         let name = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         name.set_margin_top(6);
         name.set_margin_bottom(8);
@@ -22137,13 +22176,6 @@ impl Ui {
         }
         name.append(&identity);
         words.append(&name);
-        if empty {
-            let state = match counted {
-                true => tr("The trash is empty"),
-                false => tr("Counting the photos…"),
-            };
-            words.append(&card_line(&state, None));
-        }
         for (count, what) in [
             (
                 waiting.trashed,
@@ -22194,7 +22226,7 @@ impl Ui {
         card.set_child(Some(&whole));
 
         if empty {
-            return Some(card);
+            return card;
         }
 
         // The next step in a button, all of them in the menu.
@@ -22232,7 +22264,7 @@ impl Ui {
                 planned: Vec::new(),
             },
         );
-        Some(card)
+        card
     }
 
     /// The card of the encrypted backup online: where it is, when it was last
@@ -22271,7 +22303,12 @@ impl Ui {
         if covers.is_empty() {
             words.append(&away_tiles(icon, &encrypted));
         } else {
-            let tiles = self.cover_tiles(&covers, &storage.name());
+            // Never without a picture here: nothing is said for it.
+            let inside = Inside {
+                icon,
+                nothing: Err(String::new()),
+            };
+            let tiles = self.cover_tiles(&covers, &storage.name(), inside);
             tiles.set_tooltip_text(Some(&encrypted));
             words.append(&tiles);
         }
@@ -22395,9 +22432,17 @@ impl Ui {
             .and_then(|held| held.as_ref().ok())
             .map(immich_covers)
             .unwrap_or_else(|| self.kept_covers(address));
-        words.append(&self.cover_tiles(&covers, name));
+        let icon = "rangee-network-drive-symbolic";
+        let nothing = match held {
+            Some(Ok(held)) if held.count == 0 => Ok(tr("No photo yet")),
+            Some(Ok(_)) => Err(tr("No picture to show")),
+            Some(Err(_)) => Err(tr("It could not be read")),
+            None if key_saved => Err(tr("Reading…")),
+            None => Err(tr("Its photos are not known yet")),
+        };
+        words.append(&self.cover_tiles(&covers, name, Inside { icon, nothing }));
         let identity = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        let icon = gtk::Image::from_icon_name("rangee-network-drive-symbolic");
+        let icon = gtk::Image::from_icon_name(icon);
         icon.set_pixel_size(DRIVE_ICON_SIZE);
         identity.append(&icon);
         let named = gtk::Box::new(gtk::Orientation::Vertical, 2);
@@ -22553,16 +22598,26 @@ impl Ui {
         self.kept_covers.borrow_mut().remove(of);
     }
 
-    /// The four pictures of a card of the home page: those given, then
-    /// empty squares. `of` names the card in the log when one cannot be shown.
-    fn cover_tiles(&self, covers: &[Thumbnail], of: &str) -> gtk::Grid {
+    /// The four pictures of a card of the home page: those given, fewer when
+    /// there are fewer. Without any, `inside` says whether there is nothing,
+    /// or why it is not known. `of` names the card in the log when a picture
+    /// cannot be shown.
+    fn cover_tiles(&self, covers: &[Thumbnail], of: &str, inside: Inside) -> gtk::Grid {
+        if covers.is_empty() {
+            return match inside.nothing {
+                Ok(nothing) => tiles_replaced(inside.icon, &nothing, "nothing"),
+                Err(why) => tiles_replaced("dialog-question-symbolic", &why, "missing"),
+            };
+        }
         let tiles = gtk::Grid::new();
         tiles.set_row_spacing(TILE_GAP as u32);
         tiles.set_column_spacing(TILE_GAP as u32);
         tiles.set_column_homogeneous(true);
         for index in 0..4 {
             let preview = covers.get(index).map(cover);
+            let there = preview.is_some();
             let tile: gtk::Widget = match preview {
+                None => gtk::Box::new(gtk::Orientation::Vertical, 0).upcast(),
                 Some(Ok(texture)) => {
                     let picture = gtk::Picture::for_paintable(&texture);
                     picture.set_content_fit(gtk::ContentFit::Cover);
@@ -22575,10 +22630,8 @@ impl Ui {
                     framed.set_overflow(gtk::Overflow::Hidden);
                     framed.upcast()
                 }
-                other => {
-                    if let Some(Err(error)) = other {
-                        self.log_line(&format!("{of}: {error}"));
-                    }
+                Some(Err(error)) => {
+                    self.log_line(&format!("{of}: {error}"));
                     let empty = gtk::Image::from_icon_name("image-x-generic-symbolic");
                     empty.set_pixel_size(TILE_SIZE / 4);
                     empty.add_css_class("dim-label");
@@ -22586,7 +22639,9 @@ impl Ui {
                     empty.upcast()
                 }
             };
-            tile.add_css_class("home-tile");
+            if there {
+                tile.add_css_class("home-tile");
+            }
             tile.set_size_request(TILE_SIZE, TILE_SIZE);
             tile.set_hexpand(true);
             tiles.attach(&tile, (index % 2) as i32, (index / 2) as i32, 1, 1);
@@ -22658,11 +22713,10 @@ impl Ui {
                 space.append(&room);
                 space.append(&space_pie(used_share(glance.total, glance.free)));
                 identity.append(&space);
-                let dates = match (&glance.oldest_month, &glance.latest_day) {
-                    (Some(oldest), Some(latest)) => format!("{oldest} → {latest}"),
-                    _ => tr("No photo yet"),
-                };
-                words.append(&card_line(&dates, None));
+                // Without any, it is written in the place of the pictures.
+                if let (Some(oldest), Some(latest)) = (&glance.oldest_month, &glance.latest_day) {
+                    words.append(&card_line(&format!("{oldest} → {latest}"), None));
+                }
             }
             Some(Err(error)) => words.append(&card_line(error, Some("error"))),
             None if item.glanced => words.append(&card_line(&tr("Reading…"), None)),

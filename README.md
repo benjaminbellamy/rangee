@@ -54,9 +54,16 @@ rangée was developed with the help of generative AI.
 
 ## 🏠 Why it matters that all is local
 
-- **Your data stays yours, and yours only.** Your photos, the faces of your
-  family and friends and the places you go are on your own drives. No
-  company reads them, sells them or trains an AI on them.
+**The faces of your family, your relatives and your friends are never sent to
+big tech.** Face recognition runs on your computer, and so do all the analyses
+of rangée. None of your photos, nor the names you give to faces, leaves your
+laptop unless you decide it: when you share photos, back them up, or let an AI
+assistant of your own look at them. What stays with you cannot be used to feed
+any AI model.
+
+- **Your data stays yours, and yours only.** Your photos, the names of the
+  people on them and the places you go are on your own drives. No company
+  reads them, sells them or trains an AI on them.
 - **No data breach at rangée.** rangée has no account and no server that
   holds your photos: there is nothing there to steal. The little that goes
   over the network is told under [Privacy and the

@@ -1695,6 +1695,8 @@ rangée per rispondere: «mostrami le mie foto migliori dell'estate scorsa».
 Deve conoscere MCP, il linguaggio comune tra gli assistenti e gli altri
 programmi. All'inizio tutto questo è disattivato.
 
+![Come il proprio assistente IA lavora con rangée, tramite MCP](mcp.svg)
+
 **Pensare a dove vanno le foto.** Molti assistenti funzionano sui computer
 di un'azienda, non sul proprio. Ciò che rangée mostra loro viene allora
 inviato lì. Per questo si sceglie che cosa vedono.
@@ -1706,7 +1708,27 @@ inviato lì. Per questo si sceglie che cosa vedono.
 2. Scegliere che cos'altro può vedere. Queste quattro cose sono disattivate
    all'inizio: chi c'è nelle foto, dove sono state scattate, il testo letto
    e le foto stesse, in piccole copie.
-3. Copiare le righe mostrate lì nelle impostazioni dell'assistente.
+3. Premere **Copia** accanto alle righe mostrate lì e incollarle nelle
+   impostazioni dell'assistente, dove elenca i suoi server MCP. La sua
+   documentazione dice dove si trova.
+4. Riavviare l'assistente.
+
+Le righe sono come queste. Copiare quelle del proprio rangée: il percorso
+del programma può essere diverso.
+
+```
+{
+  "mcpServers": {
+    "rangee": {
+      "command": "/usr/bin/rangee",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+L'assistente deve essere un programma sul proprio computer, capace di
+avviare server MCP. Una pagina web da sola non può raggiungere rangée.
 
 L'assistente avvia poi rangée da solo, senza finestra. Nulla è in ascolto
 sulla rete. Guarda l'unità di lavoro, che deve essere collegata.
@@ -1726,6 +1748,25 @@ didascalie, parole chiave, un altro album o un contrassegno per il cestino.
 - **Annulla** le toglie, come per uno script.
 - Non elimina mai una foto e non ne sposta mai una nel cestino: lo fa solo
   l'utente.
+
+### Che cosa chiedergli
+
+Si parla come al solito. Per esempio:
+
+- «Quali album ho dell'anno scorso?»
+- «Trova le mie foto con cinque cuori scattate a luglio».
+- «Quali foto ho scattato con il mio obiettivo da 23 mm?»
+- «Dove ho scattato foto in Italia?» Deve poter vedere i luoghi.
+- «Dai un titolo a ogni foto di questo album». Deve poter proporre
+  modifiche, e lo fa meglio se vede le foto stesse.
+
+### Se non funziona
+
+- **Non conosce rangée.** Controllare le righe e riavviare l'assistente.
+- **Dice di non avere il permesso.** Attivare ciò che gli manca in
+  **Impostazioni**, **IA**.
+- **Dice che l'unità non è collegata.** Collegare l'unità di lavoro.
+- **Non può proporre modifiche.** Aprire rangée: è lì che si accetta.
 
 **Disattiva tutta l'IA** chiude la porta anche all'assistente.
 

@@ -1703,6 +1703,8 @@ rangée para responderte: «enséñame mis mejores fotos del verano pasado».
 Tiene que conocer MCP, el lenguaje común entre los asistentes y los demás
 programas. Todo esto está desactivado al principio.
 
+![Cómo trabaja tu asistente de IA con rangée, por MCP](mcp.svg)
+
 **Piensa adónde van tus fotos.** Muchos asistentes funcionan en los equipos
 de una empresa, no en el tuyo. Lo que rangée muestra al tuyo se envía
 entonces allí. Por eso eliges lo que ve.
@@ -1714,8 +1716,27 @@ entonces allí. Por eso eliges lo que ve.
 2. Elige qué más puede ver. Estas cuatro cosas están desactivadas al
    principio: quién sale en las fotos, dónde se hicieron, el texto leído en
    ellas y las fotos mismas, en copias pequeñas.
-3. Copia las líneas que se muestran allí en la configuración de tu
-   asistente.
+3. Pulsa **Copiar** junto a las líneas que se muestran allí y pégalas en la
+   configuración de tu asistente, donde enumera sus servidores MCP. Su
+   propia documentación dice dónde está.
+4. Reinicia tu asistente.
+
+Las líneas son como estas. Copia las de tu rangée: la ruta del programa
+puede ser distinta.
+
+```
+{
+  "mcpServers": {
+    "rangee": {
+      "command": "/usr/bin/rangee",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+Tu asistente tiene que ser un programa en tu equipo que pueda iniciar
+servidores MCP. Una página web por sí sola no puede llegar a rangée.
 
 El asistente inicia entonces rangée por sí solo, sin ventana. Nada escucha
 en la red. Mira tu unidad de trabajo, que tiene que estar conectada.
@@ -1735,6 +1756,25 @@ papelera.
   vez, y tú aceptas o no. Antes no se escribe nada.
 - **Deshacer** los quita, como con un script.
 - Nunca elimina una foto ni la mueve a la papelera: eso solo lo haces tú.
+
+### Qué preguntarle
+
+Habla como siempre. Por ejemplo:
+
+- «¿Qué álbumes tengo del año pasado?»
+- «Busca mis fotos con cinco corazones hechas en julio».
+- «¿Qué fotos hice con mi objetivo de 23 mm?»
+- «¿Dónde hice fotos en Italia?» Tiene que poder ver los lugares.
+- «Pon un título a cada foto de este álbum». Tiene que poder proponer
+  cambios, y lo hace mejor si ve las fotos mismas.
+
+### Si no funciona
+
+- **No conoce rangée.** Revisa las líneas y reinicia el asistente.
+- **Dice que no tiene permiso.** Activa lo que le falta en
+  **Configuración**, **IA**.
+- **Dice que la unidad no está conectada.** Conecta tu unidad de trabajo.
+- **No puede proponer cambios.** Abre rangée: es allí donde aceptas.
 
 **Desactivar toda la IA** también le cierra la puerta al asistente.
 

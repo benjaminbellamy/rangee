@@ -242,6 +242,42 @@ All of it on two pages: the
 [cheat sheet](docs/en/lua-cheatsheet.md), also
 [as a PDF to print](https://github.com/benjaminbellamy/rangee/raw/main/docs/en/lua-cheatsheet.pdf).
 
+### Your AI assistant, over MCP
+
+If you talk to an AI assistant, it can look into rangée to answer you. They
+speak through [MCP](https://modelcontextprotocol.io), a common language
+between assistants and other programs.
+
+![How your AI assistant works with rangée, over MCP](docs/en/mcp.svg)
+
+To use it:
+
+1. In rangée, open **Settings**, **AI**, and switch on **Let an AI assistant
+   look at your photos (MCP)**. It is off at first.
+2. Choose there what else it may see, and whether it may propose changes.
+3. Press **Copy**, and paste the lines into the settings of your assistant,
+   where it lists its MCP servers. They look like this:
+
+   ```
+   {
+     "mcpServers": {
+       "rangee": {
+         "command": "/usr/bin/rangee",
+         "args": ["--mcp"]
+       }
+     }
+   }
+   ```
+
+4. Start your assistant again, connect your working drive, and ask: "Which
+   albums do I have from last year?"
+
+The assistant must be a program on your computer that can start MCP servers:
+a web page alone cannot reach rangée. Many assistants send what they see to
+the computers of a company, so allow only what you agree to send. More
+questions to ask, and what to do when it does not work, are in the
+[documentation](docs/en/rangee.md#letting-an-ai-assistant-in).
+
 ## 🗺️ Roadmap
 
 What is planned and not built yet, roughly in this order:

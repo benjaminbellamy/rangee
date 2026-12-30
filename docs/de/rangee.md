@@ -1777,6 +1777,8 @@ rangée schauen, um Ihnen zu antworten: „Zeig mir meine besten Fotos vom
 letzten Sommer“. Er muss MCP können, die gemeinsame Sprache zwischen
 Assistenten und anderen Programmen. All das ist anfangs ausgeschaltet.
 
+![Wie Ihr KI-Assistent über MCP mit rangée arbeitet](mcp.svg)
+
 **Denken Sie daran, wohin Ihre Fotos gehen.** Viele Assistenten laufen auf
 den Rechnern einer Firma, nicht auf Ihrem. Was rangée Ihrem zeigt, wird dann
 dorthin gesendet. Deshalb wählen Sie, was er sieht.
@@ -1788,8 +1790,27 @@ dorthin gesendet. Deshalb wählen Sie, was er sieht.
 2. Wählen Sie, was er noch sehen darf. Diese vier sind anfangs
    ausgeschaltet: wer auf den Fotos ist, wo sie aufgenommen wurden, der
    darauf gelesene Text und die Fotos selbst, als kleine Kopien.
-3. Kopieren Sie die dort gezeigten Zeilen in die Einstellungen Ihres
-   Assistenten.
+3. Drücken Sie neben den dort gezeigten Zeilen auf **Kopieren** und fügen
+   Sie sie in die Einstellungen Ihres Assistenten ein, dort, wo er seine
+   MCP-Server auflistet. Wo das ist, steht in seiner eigenen Dokumentation.
+4. Starten Sie Ihren Assistenten neu.
+
+Die Zeilen sehen so aus. Kopieren Sie die Ihres rangée: Der Pfad des
+Programms kann anders sein.
+
+```
+{
+  "mcpServers": {
+    "rangee": {
+      "command": "/usr/bin/rangee",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+Ihr Assistent muss ein Programm auf Ihrem Rechner sein, das MCP-Server
+starten kann. Eine Webseite allein erreicht rangée nicht.
 
 Der Assistent startet rangée dann von selbst, ohne Fenster. Nichts lauscht
 im Netzwerk. Er schaut auf Ihr Arbeitslaufwerk, das angeschlossen sein muss.
@@ -1810,6 +1831,28 @@ vorschlagen.
 - Mit **rückgängig machen** nehmen Sie sie zurück, wie bei einem Skript.
 - Er löscht nie ein Foto und legt nie eines in den Papierkorb: Das tun nur
   Sie.
+
+### Was Sie fragen können
+
+Sprechen Sie wie gewohnt. Zum Beispiel:
+
+- „Welche Alben habe ich vom letzten Jahr?“
+- „Finde meine Fotos mit fünf Herzen aus dem Juli.“
+- „Welche Fotos habe ich mit meinem 23-mm-Objektiv gemacht?“
+- „Wo habe ich in Italien fotografiert?“ Er muss die Orte sehen dürfen.
+- „Gib jedem Foto dieses Albums einen Titel.“ Er muss Änderungen vorschlagen
+  dürfen, und es gelingt ihm besser, wenn er die Fotos selbst sieht.
+
+### Wenn es nicht geht
+
+- **Er kennt rangée nicht.** Prüfen Sie die Zeilen und starten Sie den
+  Assistenten neu.
+- **Er sagt, dass er nicht darf.** Schalten Sie unter **Einstellungen**,
+  **KI** ein, was ihm fehlt.
+- **Er sagt, dass das Laufwerk nicht angeschlossen ist.** Schließen Sie Ihr
+  Arbeitslaufwerk an.
+- **Er kann keine Änderungen vorschlagen.** Öffnen Sie rangée: Dort stimmen
+  Sie zu.
 
 **Alle KI ausschalten** sperrt auch den Assistenten aus.
 

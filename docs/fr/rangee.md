@@ -1742,6 +1742,8 @@ regarder dans rangée pour vous répondre : « montre-moi mes meilleures photo
 de l’été dernier ». Il doit connaître MCP, le langage commun entre les
 assistants et les autres programmes. Tout cela est désactivé au départ.
 
+![Comment votre assistant IA travaille avec rangée, par MCP](mcp.svg)
+
 **Pensez à l’endroit où vont vos photos.** Beaucoup d’assistants tournent
 sur les ordinateurs d’une entreprise, pas sur le vôtre. Ce que rangée montre
 au vôtre y est alors envoyé. C’est pourquoi vous choisissez ce qu’il voit.
@@ -1753,7 +1755,27 @@ au vôtre y est alors envoyé. C’est pourquoi vous choisissez ce qu’il voit.
 2. Choisissez ce qu’il peut voir de plus. Ces quatre choses sont désactivées
    au départ : qui est sur les photos, où elles ont été prises, le texte lu
    dessus, et les photos elles-mêmes, en petites copies.
-3. Copiez les lignes affichées là dans les réglages de votre assistant.
+3. Appuyez sur **Copier** à côté des lignes affichées là, et collez-les dans
+   les réglages de votre assistant, là où il liste ses serveurs MCP. Sa
+   propre documentation dit où c’est.
+4. Redémarrez votre assistant.
+
+Les lignes ressemblent à ceci. Copiez celles de votre rangée : le chemin du
+programme peut être différent.
+
+```
+{
+  "mcpServers": {
+    "rangee": {
+      "command": "/usr/bin/rangee",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+Votre assistant doit être un programme sur votre ordinateur, capable de
+lancer des serveurs MCP. Une page web seule ne peut pas atteindre rangée.
 
 L’assistant lance ensuite rangée tout seul, sans fenêtre. Rien n’écoute sur
 le réseau. Il regarde votre disque de travail, qui doit être branché.
@@ -1774,6 +1796,28 @@ marque pour la corbeille.
 - **Annuler** les retire, comme pour un script.
 - Il ne supprime jamais de photo, et n’en met jamais à la corbeille : vous
   seul le faites.
+
+### Que lui demander
+
+Parlez comme d’habitude. Par exemple :
+
+- « Quels albums ai-je de l’année dernière ? »
+- « Trouve mes photos à cinq cœurs prises en juillet. »
+- « Quelles photos ai-je prises avec mon objectif 23 mm ? »
+- « Où ai-je pris des photos en Italie ? » Il doit pouvoir voir les lieux.
+- « Donne un titre à chaque photo de cet album. » Il doit pouvoir proposer
+  des changements, et le fait mieux s’il voit les photos elles-mêmes.
+
+### Si cela ne marche pas
+
+- **Il ne connaît pas rangée.** Vérifiez les lignes, et redémarrez
+  l’assistant.
+- **Il dit qu’il n’a pas le droit.** Activez ce qui lui manque dans
+  **Paramètres**, **IA**.
+- **Il dit que le disque n’est pas branché.** Branchez votre disque de
+  travail.
+- **Il ne peut pas proposer de changements.** Ouvrez rangée : c’est là que
+  vous acceptez.
 
 **Désactiver toute IA** ferme aussi la porte à l’assistant.
 

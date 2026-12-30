@@ -18,7 +18,7 @@ use crate::window::{close_on_escape, language_names};
 /// A document and its pictures, by the name it gives them.
 struct Manual {
     text: &'static str,
-    pictures: [(&'static str, &'static [u8]); 8],
+    pictures: [(&'static str, &'static [u8]); 9],
 }
 
 macro_rules! manual {
@@ -53,6 +53,10 @@ macro_rules! manual {
                 (
                     "scripts.svg",
                     include_bytes!(concat!("../../docs/", $language, "/scripts.svg")),
+                ),
+                (
+                    "mcp.svg",
+                    include_bytes!(concat!("../../docs/", $language, "/mcp.svg")),
                 ),
                 (
                     "overview.svg",

@@ -1720,6 +1720,8 @@ kijken om u te antwoorden: “toon me mijn beste foto’s van afgelopen zomer”
 Hij moet MCP kennen, de gemeenschappelijke taal tussen assistenten en andere
 programma’s. Dit alles staat eerst uit.
 
+![Hoe uw AI-assistent met rangée werkt, via MCP](mcp.svg)
+
 **Bedenk waar uw foto’s heen gaan.** Veel assistenten draaien op de
 computers van een bedrijf, niet op die van u. Wat rangée aan de uwe toont,
 wordt dan daarheen gestuurd. Daarom kiest u wat hij ziet.
@@ -1731,7 +1733,27 @@ wordt dan daarheen gestuurd. Daarom kiest u wat hij ziet.
 2. Kies wat hij nog meer mag zien. Deze vier staan eerst uit: wie er op de
    foto’s staan, waar ze zijn gemaakt, de tekst die erop is gelezen, en de
    foto’s zelf, als kleine kopieën.
-3. Kopieer de regels die daar staan naar de instellingen van uw assistent.
+3. Druk op **Kopiëren** naast de regels die daar staan, en plak ze in de
+   instellingen van uw assistent, waar hij zijn MCP-servers opsomt. Zijn
+   eigen documentatie zegt waar dat is.
+4. Start uw assistent opnieuw.
+
+De regels zien er zo uit. Kopieer die van uw rangée: het pad van het
+programma kan anders zijn.
+
+```
+{
+  "mcpServers": {
+    "rangee": {
+      "command": "/usr/bin/rangee",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+Uw assistent moet een programma op uw computer zijn dat MCP-servers kan
+starten. Een webpagina alleen kan rangée niet bereiken.
 
 De assistent start rangée daarna vanzelf, zonder venster. Niets luistert op
 het netwerk. Hij kijkt naar uw werkschijf, die aangesloten moet zijn.
@@ -1751,6 +1773,26 @@ ander album of een markering voor de prullenbak voorstellen.
 - Met **ongedaan maken** draait u ze terug, zoals bij een script.
 - Hij verwijdert nooit een foto en verplaatst er nooit een naar de
   prullenbak: dat doet alleen u.
+
+### Wat u kunt vragen
+
+Praat zoals u gewend bent. Bijvoorbeeld:
+
+- “Welke albums heb ik van vorig jaar?”
+- “Zoek mijn foto’s met vijf hartjes uit juli.”
+- “Welke foto’s heb ik met mijn lens van 23 mm gemaakt?”
+- “Waar heb ik in Italië foto’s gemaakt?” Hij moet de plaatsen mogen zien.
+- “Geef elke foto van dit album een titel.” Hij moet wijzigingen mogen
+  voorstellen, en doet het beter als hij de foto’s zelf ziet.
+
+### Als het niet werkt
+
+- **Hij kent rangée niet.** Kijk de regels na en start de assistent opnieuw.
+- **Hij zegt dat hij het niet mag.** Zet aan wat hij mist in
+  **Instellingen**, **AI**.
+- **Hij zegt dat de schijf niet is aangesloten.** Sluit uw werkschijf aan.
+- **Hij kan geen wijzigingen voorstellen.** Open rangée: daar gaat u
+  akkoord.
 
 **Alle AI uitschakelen** sluit ook de assistent buiten.
 

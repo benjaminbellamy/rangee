@@ -1602,6 +1602,8 @@ rangée to answer you: “show me my best photos of last summer”. It must know
 MCP, the common language between assistants and other programs. All of this
 is off at first.
 
+![How your AI assistant works with rangée, over MCP](mcp.svg)
+
 **Think of where your photos go.** Many assistants run on the computers of a
 company, not on yours. What rangée shows to yours is then sent there. This
 is why you choose what it sees.
@@ -1613,7 +1615,27 @@ is why you choose what it sees.
 2. Choose what else it may see. These four are off at first: who is on the
    photos, where they were taken, the text read on them, and the photos
    themselves, as small copies.
-3. Copy the lines shown there into the settings of your assistant.
+3. Press **Copy** next to the lines shown there, and paste them into the
+   settings of your assistant, where it lists its MCP servers. Its own
+   documentation says where that is.
+4. Start your assistant again.
+
+The lines look like this. Copy those of your rangée: the path of the program
+may differ.
+
+```
+{
+  "mcpServers": {
+    "rangee": {
+      "command": "/usr/bin/rangee",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+Your assistant must be a program on your computer that can start MCP
+servers. A web page alone cannot reach rangée.
 
 The assistant then starts rangée by itself, without a window. Nothing
 listens on the network. It looks at your working drive, which must be
@@ -1633,6 +1655,26 @@ or a mark for the trash.
   you agree or not. Nothing is written before.
 - **Undo** takes them back, as for a script.
 - It never deletes a photo, and never moves one to the trash: only you do.
+
+### What to ask
+
+Speak as you usually do. For example:
+
+- “Which albums do I have from last year?”
+- “Find my photos with five hearts taken in July.”
+- “Which photos did I take with my 23 mm lens?”
+- “Where did I take photos in Italy?” It must be allowed to see the places.
+- “Give a title to each photo of this album.” It must be allowed to propose
+  changes, and does it better if it sees the photos themselves.
+
+### If it does not work
+
+- **It does not know rangée.** Look at the lines again, and start the
+  assistant again.
+- **It says that it is not allowed.** Switch on what it lacks in
+  **Settings**, **AI**.
+- **It says that the drive is not connected.** Connect your working drive.
+- **It cannot propose changes.** Open rangée: it is where you agree.
 
 **Disable all AI** shuts the assistant out too.
 

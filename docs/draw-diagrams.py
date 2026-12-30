@@ -3,7 +3,7 @@
 
     docs/draw-diagrams.py LANGUAGE
 
-writes the eight pictures in docs/LANGUAGE, and for "en" the one the
+writes the nine pictures in docs/LANGUAGE, and for "en" the one the
 website shows. For a language other than "en",
 docs/LANGUAGE/diagrams.json gives each English text its translation; a text
 it lacks is an error. The pictures have no background, and colours of their
@@ -181,18 +181,20 @@ d.arrow(376, 116, 376, 147)
 d.b.append(f'  <rect x="20" y="150" width="960" height="390" rx="14" fill="none" stroke="{ACC}" stroke-width="2"/>')
 d.text(40, 178, ["What is written in a script, in the Lua language"], anchor="start", color=ACC)
 d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" ')
+def panels(y, h, columns):
+    for i, (color, title, lines, dashed) in enumerate(columns):
+        x = 40 + i * 233
+        d.b.append(f'  <rect x="{x}" y="{y}" width="221" height="{h}" rx="10" fill="{color}" fill-opacity="{0.04 if dashed else 0.12}" stroke="{color}" stroke-width="1.5"{" stroke-dasharray=\"6 4\"" if dashed else ""}/>')
+        d.text(x + 16, y + 26, [title], anchor="start", color=color)
+        d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" ')
+        d.text(x + 16, y + 54, lines, anchor="start", small=True)
 CAN = [
     (BLUE, "It can read", ["file name and date", "camera and lens", "place, city, country", "album and people", "hearts and label", "title and caption", "keywords"], False),
     (GREEN, "It can change", ["your hearts", "the label", "the title", "the caption", "the keywords", "the album", "the mark for the trash"], False),
     (PURPLE, "If you allow it", ["run another program,", "which gets a copy", "of the photo,", "never the photo itself"], True),
     (LINE, "Never by itself", ["delete a photo", "change the file of a photo", "read your other files", "use the network"], False),
 ]
-for i, (color, title, lines, dashed) in enumerate(CAN):
-    x = 40 + i * 233
-    d.b.append(f'  <rect x="{x}" y="196" width="221" height="196" rx="10" fill="{color}" fill-opacity="{0.04 if dashed else 0.12}" stroke="{color}" stroke-width="1.5"{" stroke-dasharray=\"6 4\"" if dashed else ""}/>')
-    d.text(x + 16, 222, [title], anchor="start", color=color)
-    d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" ')
-    d.text(x + 16, 250, lines, anchor="start", small=True)
+panels(196, 196, CAN)
 # The same words in every language: this is Lua.
 CODE = ["if image.rating == 5 then", "    image.green = true", "    image:move_to(\"Best photos\")", "end"]
 d.b.append(f'  <rect x="40" y="408" width="454" height="114" rx="8" fill="{FILL}" stroke="{LINE}" stroke-width="1.2"/>')
@@ -272,6 +274,30 @@ d.save("ai")
 if language == "en":
     # The website holds its own copy: nothing else of the project is served.
     (HERE.parent / "website" / "ai.svg").write_text((out / "ai.svg").read_text(encoding="utf-8"), encoding="utf-8")
+
+# 9. What an AI assistant sees of the photos, and what it can ask for
+d = D(1000, 514, "How your AI assistant works with rangée, over MCP")
+for i, s in enumerate([["You", "ask in your own words", "and read the answer"], ["Your AI assistant", "understands you,", "and asks rangée"], ["rangée", "searches, and shows it", "only what you allow"], ["Your photos", "on your working drive,", "their files never change"]]):
+    d.box(20 + i * 257, 30, 189, 86, s, strong=i == 2)
+    if i:
+        d.arrow(20 + i * 257 - 65, 73, 20 + i * 257 - 3, 73, label="MCP" if i == 2 else None)
+        at = -2 if i == 2 else -1
+        d.b[at] = d.b[at].replace("marker-end", 'marker-start="url(#tip)" marker-end')
+d.text(371.5, 138, ["often on the computers of a company"], small=True, color=ACC)
+d.text(757, 138, ["always on your computer"], small=True, color=GREEN)
+d.b.append(f'  <rect x="20" y="160" width="960" height="220" rx="14" fill="none" stroke="{ACC}" stroke-width="2"/>')
+d.text(40, 188, ["You choose what it may do. At first, nothing at all"], anchor="start", color=ACC)
+d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" ')
+panels(204, 158, [
+    (BLUE, "Once you let it look", ["albums and dates", "hearts and labels", "titles and captions", "keywords", "cameras and lenses"], False),
+    (PURPLE, "Each one if you allow it", ["who is on the photos", "where they were taken", "the text read on them", "the photos, in small copies"], True),
+    (GREEN, "It proposes, you agree", ["hearts and labels", "titles and captions", "keywords", "another album", "a mark for the trash"], True),
+    (LINE, "Never", ["delete a photo", "move one to the trash", "change the file of a photo", "write without your yes"], False),
+])
+for x, words in [(20, ["“Show me my best photos of last summer.”", "The assistant asks rangée for the photos of those months", "with the most hearts, and tells you which they are."]), (506, ["“Give a title to these photos.”", "rangée shows you the list of the titles.", "They are written only once you agree."])]:
+    d.b.append(f'  <rect x="{x}" y="400" width="474" height="94" rx="8" fill="{FILL}" stroke="{LINE}" stroke-width="1.2"/>')
+    d.text(x + 20, 433, words, anchor="start", bold_first=True)
+d.save("mcp")
 
 if language == "texts":
     print("\n".join(dict.fromkeys(texts)))

@@ -1698,7 +1698,10 @@ queste modifiche non si possono annullare in rangée.
 Un assistente IA è un programma proprio, con cui si parla. Può guardare in
 rangée per rispondere: «mostrami le mie foto migliori dell'estate scorsa».
 Deve conoscere MCP, il linguaggio comune tra gli assistenti e gli altri
-programmi. All'inizio tutto questo è disattivato.
+programmi.
+
+**MCP è disattivato per impostazione predefinita.** Bisogna prima attivarlo,
+in **Impostazioni**, **IA**: fino ad allora nessun assistente vede nulla.
 
 ![Come il proprio assistente IA lavora con rangée, tramite MCP](mcp.svg)
 

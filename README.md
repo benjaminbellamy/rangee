@@ -253,12 +253,15 @@ If you talk to an AI assistant, it can look into rangée to answer you. They
 speak through [MCP](https://modelcontextprotocol.io), a common language
 between assistants and other programs.
 
+**MCP is disabled by default.** No assistant can see anything until you
+enable it in the settings.
+
 ![How your AI assistant works with rangée, over MCP](docs/en/mcp.svg)
 
 To use it:
 
 1. In rangée, open **Settings**, **AI**, and switch on **Let an AI assistant
-   look at your photos (MCP)**. It is off at first.
+   look at your photos (MCP)**.
 2. Choose there what else it may see, and whether it may propose changes.
 3. Press **Copy**, and paste the lines into the settings of your assistant,
    where it lists its MCP servers. They look like this:

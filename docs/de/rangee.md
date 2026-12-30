@@ -1780,7 +1780,10 @@ rückgängig machen.
 Ein KI-Assistent ist ein eigenes Programm, mit dem Sie sprechen. Er kann in
 rangée schauen, um Ihnen zu antworten: „Zeig mir meine besten Fotos vom
 letzten Sommer“. Er muss MCP können, die gemeinsame Sprache zwischen
-Assistenten und anderen Programmen. All das ist anfangs ausgeschaltet.
+Assistenten und anderen Programmen.
+
+**MCP ist standardmäßig ausgeschaltet.** Sie müssen es zuerst einschalten,
+unter **Einstellungen**, **KI**: Bis dahin sieht kein Assistent etwas.
 
 ![Wie Ihr KI-Assistent über MCP mit rangée arbeitet](mcp.svg)
 

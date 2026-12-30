@@ -1604,8 +1604,10 @@ rangée.
 
 An AI assistant is a program of your own, that you talk to. It can look into
 rangée to answer you: “show me my best photos of last summer”. It must know
-MCP, the common language between assistants and other programs. All of this
-is off at first.
+MCP, the common language between assistants and other programs.
+
+**MCP is disabled by default.** You must enable it first, in **Settings**,
+**AI**: until then, no assistant sees anything.
 
 ![How your AI assistant works with rangée, over MCP](mcp.svg)
 

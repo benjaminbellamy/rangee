@@ -286,7 +286,7 @@ for i, s in enumerate([["You", "ask in your own words", "and read the answer"], 
 d.text(371.5, 138, ["often on the computers of a company"], small=True, color=ACC)
 d.text(757, 138, ["always on your computer"], small=True, color=GREEN)
 d.b.append(f'  <rect x="20" y="160" width="960" height="220" rx="14" fill="none" stroke="{ACC}" stroke-width="2"/>')
-d.text(40, 188, ["You choose what it may do. At first, nothing at all"], anchor="start", color=ACC)
+d.text(40, 188, ["MCP is disabled by default: you enable it, and choose what it may do"], anchor="start", color=ACC)
 d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" ')
 panels(204, 158, [
     (BLUE, "Once you let it look", ["albums and dates", "hearts and labels", "titles and captions", "keywords", "cameras and lenses"], False),

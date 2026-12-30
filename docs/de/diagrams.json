@@ -219,7 +219,7 @@
  "their files never change": "ihre Dateien bleiben gleich",
  "often on the computers of a company": "oft auf den Rechnern einer Firma",
  "always on your computer": "immer auf Ihrem Rechner",
- "You choose what it may do. At first, nothing at all": "Sie wählen, was er darf. Anfangs gar nichts",
+ "MCP is disabled by default: you enable it, and choose what it may do": "MCP ist standardmäßig aus: Sie schalten es ein und wählen, was er darf",
  "Once you let it look": "Wenn er schauen darf",
  "albums and dates": "Alben und Daten",
  "hearts and labels": "Herzen und Markierungen",

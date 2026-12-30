@@ -50,7 +50,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="371.5" y="138" text-anchor="middle" fill="#c2410c" font-size="12">spesso sui computer di un&#x27;azienda</text>
   <text x="757" y="138" text-anchor="middle" fill="#4b8501" font-size="12">sempre sul proprio computer</text>
   <rect x="20" y="160" width="960" height="220" rx="14" fill="none" stroke="#c2410c" stroke-width="2"/>
-  <text font-weight="bold" x="40" y="188" text-anchor="start" fill="#c2410c">Si sceglie che cosa può fare. All&#x27;inizio, nulla</text>
+  <text font-weight="bold" x="40" y="188" text-anchor="start" fill="#c2410c">MCP è disattivato all&#x27;inizio: lo si attiva e si sceglie che cosa può fare</text>
   <rect x="40" y="204" width="221" height="158" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
   <text font-weight="bold" x="56" y="230" text-anchor="start" fill="#0073e5">Se può guardare</text>
   <text x="56" y="258" text-anchor="start" fill="#1f2328" font-size="12">album e date</text>

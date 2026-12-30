@@ -1706,7 +1706,10 @@ deshacer en rangée.
 Un asistente de IA es un programa tuyo, con el que hablas. Puede mirar en
 rangée para responderte: «enséñame mis mejores fotos del verano pasado».
 Tiene que conocer MCP, el lenguaje común entre los asistentes y los demás
-programas. Todo esto está desactivado al principio.
+programas.
+
+**MCP está desactivado por defecto.** Primero tienes que activarlo, en
+**Configuración**, **IA**: hasta entonces, ningún asistente ve nada.
 
 ![Cómo trabaja tu asistente de IA con rangée, por MCP](mcp.svg)
 

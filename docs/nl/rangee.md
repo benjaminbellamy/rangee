@@ -1723,7 +1723,10 @@ deze wijzigingen kunnen in rangée niet ongedaan worden gemaakt.
 Een AI-assistent is een eigen programma waarmee u praat. Hij kan in rangée
 kijken om u te antwoorden: “toon me mijn beste foto’s van afgelopen zomer”.
 Hij moet MCP kennen, de gemeenschappelijke taal tussen assistenten en andere
-programma’s. Dit alles staat eerst uit.
+programma’s.
+
+**MCP staat standaard uit.** U moet het eerst aanzetten, in
+**Instellingen**, **AI**: tot dan ziet geen enkele assistent iets.
 
 ![Hoe uw AI-assistent met rangée werkt, via MCP](mcp.svg)
 

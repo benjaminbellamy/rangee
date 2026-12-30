@@ -1745,7 +1745,10 @@ et ces changements ne peuvent pas être annulés dans rangée.
 Un assistant IA est un programme à vous, avec lequel vous discutez. Il peut
 regarder dans rangée pour vous répondre : « montre-moi mes meilleures photos
 de l’été dernier ». Il doit connaître MCP, le langage commun entre les
-assistants et les autres programmes. Tout cela est désactivé au départ.
+assistants et les autres programmes.
+
+**MCP est désactivé par défaut.** Vous devez d’abord l’activer, dans
+**Paramètres**, **IA** : d’ici là, aucun assistant ne voit rien.
 
 ![Comment votre assistant IA travaille avec rangée, par MCP](mcp.svg)
 

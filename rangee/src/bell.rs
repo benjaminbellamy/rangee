@@ -47,6 +47,8 @@ pub enum Kind {
     Late,
     /// Little room is left on a drive.
     Full,
+    /// An album has long been shared by a link.
+    Shared,
     /// A long task is done.
     Done,
     /// Old photos are back.
@@ -54,12 +56,13 @@ pub enum Kind {
 }
 
 impl Kind {
-    pub const ALL: [Kind; 7] = [
+    pub const ALL: [Kind; 8] = [
         Kind::Trouble,
         Kind::News,
         Kind::Challenge,
         Kind::Late,
         Kind::Full,
+        Kind::Shared,
         Kind::Done,
         Kind::Memory,
     ];
@@ -72,6 +75,7 @@ impl Kind {
             Kind::Challenge => "challenge",
             Kind::Late => "late",
             Kind::Full => "full",
+            Kind::Shared => "shared",
             Kind::Memory => "memory",
         }
     }
@@ -88,6 +92,7 @@ impl Kind {
             Kind::Challenge => tr("Photo challenge"),
             Kind::Late => tr("Late copies and backups"),
             Kind::Full => tr("Drives nearly full"),
+            Kind::Shared => tr("Albums still shared"),
             Kind::Done => tr("Finished tasks"),
             Kind::Memory => tr("Memories"),
         }
@@ -101,6 +106,7 @@ impl Kind {
             Kind::Challenge => "rangee-wiki-symbolic",
             Kind::Late => "alarm-symbolic",
             Kind::Full => "drive-harddisk-symbolic",
+            Kind::Shared => "insert-link-symbolic",
             Kind::Memory => "rangee-memories-symbolic",
         }
     }
@@ -757,7 +763,7 @@ impl Bell {
         icon.set_margin_top(2);
         if !matches!(
             told.kind,
-            Kind::Challenge | Kind::Done | Kind::Memory | Kind::News
+            Kind::Challenge | Kind::Done | Kind::Memory | Kind::News | Kind::Shared
         ) {
             icon.add_css_class("warning");
         }

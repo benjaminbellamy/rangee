@@ -3527,6 +3527,8 @@ pub struct Ui {
     /// The albums of the drive in use shared by a link, those stopped too,
     /// and their list in the settings.
     shared_albums: RefCell<Vec<SharedAlbum>>,
+    /// The drive they were read from.
+    shared_from: RefCell<Option<PathBuf>>,
     shared_list: gtk::ListBox,
     post_window: RefCell<Option<Rc<pixelfed::PostWindow>>>,
     to_post: RefCell<Option<ToPost>>,
@@ -9572,6 +9574,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             tr("Less than 5 % of the working drive or of a copy is free"),
         ),
         (
+            bell::Kind::Shared,
+            tr("Remind of albums still shared by a link"),
+            tr("Shared or updated more than 6 months ago"),
+        ),
+        (
             bell::Kind::Done,
             tr("Tell when a long task is done"),
             tr("A task that took more than one minute"),
@@ -11380,6 +11387,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         proposals_seen: RefCell::default(),
         immich_window: RefCell::default(),
         shared_albums: RefCell::default(),
+        shared_from: RefCell::default(),
         shared_list,
         post_window: RefCell::default(),
         to_post: RefCell::default(),
@@ -13337,19 +13345,20 @@ impl Ui {
                 self.stop_sharing(root, place, album);
             }
             Message::SharedAlbumsRead { root, albums } => {
-                if self.library_root() != Some(root) {
+                if self.library_root().as_ref() != Some(&root) {
                     return;
                 }
-                match albums {
-                    Ok(albums) => {
-                        if *self.shared_albums.borrow() != albums {
-                            self.shared_albums.replace(albums);
-                            self.fill_shared_albums();
-                            self.fill_info();
-                        }
-                    }
-                    Err(error) => self.say(&error),
+                let albums = albums.unwrap_or_else(|error| {
+                    self.say(&error);
+                    Vec::new()
+                });
+                self.shared_from.replace(Some(root));
+                if *self.shared_albums.borrow() != albums {
+                    self.shared_albums.replace(albums);
+                    self.fill_shared_albums();
+                    self.fill_info();
                 }
+                self.remind();
             }
             Message::PublishAlbum(album) => {
                 let Some(name) = album.name() else {
@@ -16205,8 +16214,12 @@ impl Ui {
         let Some(root) = self.library_root() else {
             return;
         };
-        // Until the copies are known, theirs would pass for done.
-        if self.summed.borrow().as_ref() != Some(&root) {
+        // Until the copies and the shared albums are known, theirs would
+        // pass for done.
+        if [&self.summed, &self.shared_from]
+            .iter()
+            .any(|of| of.borrow().as_ref() != Some(&root))
+        {
             return;
         }
         let albums = self.albums_page.photos();
@@ -16351,6 +16364,30 @@ impl Ui {
                 now.push((what, found));
             }
         }
+
+        if self.settings.tells(bell::Kind::Shared) {
+            for album in self.shared_albums.borrow().iter() {
+                let on = |at: &str| local_time(at).as_deref().and_then(day_in);
+                let (Some(made), Some(changed)) = (on(&album.made), on(&album.changed)) else {
+                    continue;
+                };
+                if album.stopped {
+                    continue;
+                }
+                let what = shared_albums::reminder_of(album);
+                let found = match reminders.is_long_shared(&what, changed, today) {
+                    false => bell::Now::Fine,
+                    true => due(
+                        bell::Kind::Shared,
+                        &what,
+                        album.title.clone(),
+                        tr("Shared by a link since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it.")
+                            .replace("{}", &bell::day_said(made)),
+                    ),
+                };
+                now.push((what, found));
+            }
+        }
         drop((reminders, state));
         self.bell_kept(self.bell.remind(now));
     }
@@ -16365,7 +16402,7 @@ impl Ui {
     }
 
     /// Opens what a message of the bell is about.
-    fn open_told(&self, place: usize) {
+    fn open_told(self: &Rc<Self>, place: usize) {
         let Some((id, told, earlier)) = self.bell.chosen(place) else {
             return;
         };
@@ -16383,6 +16420,11 @@ impl Ui {
             if let Some(link) = told.link {
                 post(&self.sender, Message::OpenLink(link));
             }
+            return;
+        }
+        if let (bell::Kind::Shared, Some(what)) = (told.kind, &told.reminds_of) {
+            self.handle(Message::ShowSettings(SHARING_TAB));
+            shared_albums::show_reminded(&self.shared_list, what);
             return;
         }
         match told.drive {

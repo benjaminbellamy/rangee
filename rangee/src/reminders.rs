@@ -1,6 +1,6 @@
 //! When to remind of what was left aside: a copy or a backup that photos
-//! have long been waiting for, a drive with little room left. The day each
-//! wait began is kept on this computer.
+//! have long been waiting for, a drive with little room left, an album long
+//! shared by a link. The day each wait began is kept on this computer.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -15,6 +15,10 @@ use serde_json::{Value, json};
 /// one until the user chooses.
 pub const DELAYS: [u32; 3] = [1, 3, 6];
 pub const USUAL_DELAY: u32 = DELAYS[0];
+
+/// After how many months without a change an album shared by a link is told
+/// of: whoever has the link still sees it.
+pub const SHARED_LONG: u32 = 6;
 
 /// A drive is nearly full with less than one part in this many left.
 const FULL_PART: u64 = 20;
@@ -103,6 +107,13 @@ impl Reminders {
         since + Months::new(months) <= today
     }
 
+    /// Whether an album shared by a link was left so for long: since it last
+    /// `changed`, or since its reminder was removed.
+    pub fn is_long_shared(&self, what: &str, changed: NaiveDate, today: NaiveDate) -> bool {
+        let since = self.since.get(what).copied().max(Some(changed));
+        since.is_some_and(|since| since + Months::new(SHARED_LONG) <= today)
+    }
+
     /// Whether a drive with little room left is to be told of: at once, then
     /// `months` after its reminder was removed.
     pub fn is_full(&mut self, what: &str, full: bool, today: NaiveDate, months: u32) -> bool {
@@ -164,6 +175,20 @@ mod tests {
         reminders.begin("disk", day("2027-01-28"));
         assert!(!reminders.is_full("disk", false, day("2027-01-29"), 1));
         assert!(reminders.is_full("disk", true, day("2027-01-30"), 1));
+    }
+
+    #[test]
+    fn an_album_left_shared_for_six_months_is_told_of() {
+        let mut reminders = Reminders::default();
+        let june = day("2026-06-10");
+        assert!(!reminders.is_long_shared("link a", june, day("2026-12-09")));
+        assert!(reminders.is_long_shared("link a", june, day("2026-12-10")));
+        // Its reminder was removed: it comes back as long after.
+        reminders.begin("link a", day("2026-12-11"));
+        assert!(!reminders.is_long_shared("link a", june, day("2027-06-10")));
+        assert!(reminders.is_long_shared("link a", june, day("2027-06-11")));
+        // Updated since, it is not forgotten.
+        assert!(!reminders.is_long_shared("link a", day("2027-05-01"), day("2027-06-11")));
     }
 
     #[test]

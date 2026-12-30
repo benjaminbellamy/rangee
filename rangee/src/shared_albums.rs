@@ -121,6 +121,26 @@ pub fn lines(
     lines
 }
 
+/// What the reminder of this album is known by.
+pub fn reminder_of(album: &SharedAlbum) -> String {
+    format!("link {}", album.id)
+}
+
+/// Goes to the album this reminder is about, in the list of the settings.
+pub fn show_reminded(list: &gtk::ListBox, reminds_of: &str) {
+    let mut rows = (0..).map_while(|at| list.row_at_index(at));
+    if let Some(row) = rows.find(|row| row.widget_name() == reminds_of) {
+        // The page scrolls to it only once it is laid out.
+        row.add_tick_callback(|row, _| {
+            if row.height() == 0 {
+                return glib::ControlFlow::Continue;
+            }
+            row.grab_focus();
+            glib::ControlFlow::Break
+        });
+    }
+}
+
 /// Lists the albums that are shared, for the settings.
 pub fn fill_list(
     list: &gtk::ListBox,
@@ -137,6 +157,7 @@ pub fn fill_list(
         lines.set_margin_end(12);
         let row = gtk::ListBoxRow::new();
         row.set_activatable(false);
+        row.set_widget_name(&reminder_of(album));
         row.set_child(Some(&lines));
         list.append(&row);
     }

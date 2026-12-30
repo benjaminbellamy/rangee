@@ -392,6 +392,9 @@ msgstr "Überfällige Kopien und Sicherungen"
 msgid "Drives nearly full"
 msgstr "Fast volle Laufwerke"
 
+msgid "Albums still shared"
+msgstr "Noch geteilte Alben"
+
 msgid "Finished tasks"
 msgstr "Erledigte Aufgaben"
 
@@ -4307,6 +4310,12 @@ msgstr "Mitteilen, wenn ein Laufwerk fast voll ist"
 msgid "Less than 5 % of the working drive or of a copy is free"
 msgstr "Auf dem Arbeitslaufwerk oder auf einer Kopie sind weniger als 5 % frei"
 
+msgid "Remind of albums still shared by a link"
+msgstr "An Alben erinnern, die noch über einen Link geteilt sind"
+
+msgid "Shared or updated more than 6 months ago"
+msgstr "Vor mehr als 6 Monaten geteilt oder aktualisiert"
+
 msgid "Tell when a long task is done"
 msgstr "Mitteilen, wenn eine lange Aufgabe erledigt ist"
 
@@ -5434,6 +5443,9 @@ msgstr "Die Themen des Monats auf Wikimedia Commons. Alle können mitmachen, mit
 
 msgid "Only {} left for your photos."
 msgstr "Nur noch {} frei für Ihre Fotos."
+
+msgid "Shared by a link since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
+msgstr "Über einen Link geteilt seit: {}. Wer den Link hat, sieht das Album noch. Wenn es niemand mehr braucht, teilen Sie es nicht mehr."
 
 msgid "The messages could not be kept on this computer"
 msgstr "Die Mitteilungen konnten nicht auf diesem Rechner aufbewahrt werden"

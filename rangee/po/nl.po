@@ -392,6 +392,9 @@ msgstr "Late kopieën en back-ups"
 msgid "Drives nearly full"
 msgstr "Bijna volle schijven"
 
+msgid "Albums still shared"
+msgstr "Nog gedeelde albums"
+
 msgid "Finished tasks"
 msgstr "Voltooide taken"
 
@@ -4307,6 +4310,12 @@ msgstr "Melden wanneer een schijf bijna vol is"
 msgid "Less than 5 % of the working drive or of a copy is free"
 msgstr "Op de werkschijf of op een kopie is minder dan 5 % vrij"
 
+msgid "Remind of albums still shared by a link"
+msgstr "Herinneren aan albums die nog via een link gedeeld zijn"
+
+msgid "Shared or updated more than 6 months ago"
+msgstr "Meer dan 6 maanden geleden gedeeld of bijgewerkt"
+
 msgid "Tell when a long task is done"
 msgstr "Melden wanneer een lange taak klaar is"
 
@@ -5434,6 +5443,9 @@ msgstr "De thema’s van de maand op Wikimedia Commons. Iedereen kan meedoen, me
 
 msgid "Only {} left for your photos."
 msgstr "Nog maar {} over voor uw foto’s."
+
+msgid "Shared by a link since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
+msgstr "Via een link gedeeld sinds {}. Wie de link heeft, ziet het nog. Heeft niemand het meer nodig, deel het dan niet meer."
 
 msgid "The messages could not be kept on this computer"
 msgstr "De berichten konden niet op deze computer worden bewaard"

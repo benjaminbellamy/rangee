@@ -392,6 +392,9 @@ msgstr "Copie e backup in ritardo"
 msgid "Drives nearly full"
 msgstr "Unità quasi piene"
 
+msgid "Albums still shared"
+msgstr "Album ancora condivisi"
+
 msgid "Finished tasks"
 msgstr "Attività terminate"
 
@@ -4307,6 +4310,12 @@ msgstr "Avvisa quando un'unità è quasi piena"
 msgid "Less than 5 % of the working drive or of a copy is free"
 msgstr "Resta meno del 5 % di spazio sull'unità di lavoro o su una copia"
 
+msgid "Remind of albums still shared by a link"
+msgstr "Ricorda gli album ancora condivisi con un link"
+
+msgid "Shared or updated more than 6 months ago"
+msgstr "Condivisi o aggiornati più di 6 mesi fa"
+
 msgid "Tell when a long task is done"
 msgstr "Avvisa quando finisce un'attività lunga"
 
@@ -5434,6 +5443,9 @@ msgstr "I temi del mese su Wikimedia Commons. Chiunque può partecipare, con le 
 
 msgid "Only {} left for your photos."
 msgstr "Restano solo {} per le tue foto."
+
+msgid "Shared by a link since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
+msgstr "Condiviso con un link dal {}. Chi ha il link lo vede ancora. Se non serve più a nessuno, smetti di condividerlo."
 
 msgid "The messages could not be kept on this computer"
 msgstr "Non è stato possibile conservare i messaggi su questo computer"

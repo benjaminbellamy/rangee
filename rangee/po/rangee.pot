@@ -386,6 +386,9 @@ msgstr ""
 msgid "Drives nearly full"
 msgstr ""
 
+msgid "Albums still shared"
+msgstr ""
+
 msgid "Finished tasks"
 msgstr ""
 
@@ -4301,6 +4304,12 @@ msgstr ""
 msgid "Less than 5 % of the working drive or of a copy is free"
 msgstr ""
 
+msgid "Remind of albums still shared by a link"
+msgstr ""
+
+msgid "Shared or updated more than 6 months ago"
+msgstr ""
+
 msgid "Tell when a long task is done"
 msgstr ""
 
@@ -5427,6 +5436,9 @@ msgid "The themes of the month on Wikimedia Commons. Anyone can take part, with 
 msgstr ""
 
 msgid "Only {} left for your photos."
+msgstr ""
+
+msgid "Shared by a link since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
 msgstr ""
 
 msgid "The messages could not be kept on this computer"

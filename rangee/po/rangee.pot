@@ -2441,6 +2441,9 @@ msgstr ""
 msgid "The most pixels of the longer side of the shared photos"
 msgstr ""
 
+msgid "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws"
+msgstr ""
+
 msgid "Where the marks are written on the photos"
 msgstr ""
 
@@ -2523,6 +2526,9 @@ msgid "Show the marks on the next photo"
 msgstr ""
 
 msgid "Largest size"
+msgstr ""
+
+msgid "JPEG quality (%)"
 msgstr ""
 
 msgid "This photo holds no picture to show"
@@ -2694,6 +2700,12 @@ msgid "Its password is lacking"
 msgstr ""
 
 msgid "You did not accept its server yet: press Test"
+msgstr ""
+
+msgid "{} left on the server"
+msgstr ""
+
+msgid "As the server says it. Some hosting companies tell what is left on a whole disk that you share with other customers"
 msgstr ""
 
 msgid "The address of the website is not one: it begins with https://"
@@ -4244,9 +4256,6 @@ msgstr ""
 msgid "The most pixels of the longer side of the copied image; a smaller photo is not enlarged"
 msgstr ""
 
-msgid "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws"
-msgstr ""
-
 msgid "Copy all metadata"
 msgstr ""
 
@@ -4257,9 +4266,6 @@ msgid "Remove all metadata"
 msgstr ""
 
 msgid "Whether the copied image says when, with what and where it was taken"
-msgstr ""
-
-msgid "JPEG quality (%)"
 msgstr ""
 
 msgid "Metadata"

@@ -2447,6 +2447,9 @@ msgstr "Taille réelle"
 msgid "The most pixels of the longer side of the shared photos"
 msgstr "Le nombre maximal de pixels du plus grand côté des photos partagées"
 
+msgid "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws"
+msgstr "La qualité du JPEG, en pour cent : plus basse, l’image pèse moins et montre plus de défauts"
+
 msgid "Where the marks are written on the photos"
 msgstr "L’endroit des photos où les marques sont écrites"
 
@@ -2530,6 +2533,9 @@ msgstr "Montrer les marques sur la photo suivante"
 
 msgid "Largest size"
 msgstr "Taille maximale"
+
+msgid "JPEG quality (%)"
+msgstr "Qualité du JPEG (%)"
 
 msgid "This photo holds no picture to show"
 msgstr "Cette photo ne contient aucune image à montrer"
@@ -2701,6 +2707,12 @@ msgstr "Il manque son mot de passe"
 
 msgid "You did not accept its server yet: press Test"
 msgstr "Vous n’avez pas encore accepté son serveur : appuyez sur Tester"
+
+msgid "{} left on the server"
+msgstr "{} libres sur le serveur"
+
+msgid "As the server says it. Some hosting companies tell what is left on a whole disk that you share with other customers"
+msgstr "D’après le serveur. Certains hébergeurs indiquent ce qui reste sur un disque entier, que vous partagez avec d’autres clients"
 
 msgid "The address of the website is not one: it begins with https://"
 msgstr "L’adresse du site n’en est pas une : elle commence par https://"
@@ -4250,9 +4262,6 @@ msgstr "Copier l’image dans le presse-papiers"
 msgid "The most pixels of the longer side of the copied image; a smaller photo is not enlarged"
 msgstr "Le nombre maximal de pixels du plus grand côté de l’image copiée ; une photo plus petite n’est pas agrandie"
 
-msgid "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws"
-msgstr "La qualité du JPEG, en pour cent : plus basse, l’image pèse moins et montre plus de défauts"
-
 msgid "Copy all metadata"
 msgstr "Copier toutes les métadonnées"
 
@@ -4264,9 +4273,6 @@ msgstr "Retirer toutes les métadonnées"
 
 msgid "Whether the copied image says when, with what and where it was taken"
 msgstr "Si l’image copiée dit quand, avec quoi et où elle a été prise"
-
-msgid "JPEG quality (%)"
-msgstr "Qualité du JPEG (%)"
 
 msgid "Metadata"
 msgstr "Métadonnées"

@@ -17981,7 +17981,7 @@ impl Ui {
             proposed_title: title,
             whole,
             before,
-            place: shared_places::called(&place),
+            place,
         };
         link_window::ask(&self.window, &self.sender, wanted, rights);
     }

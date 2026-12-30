@@ -15,7 +15,10 @@ use rangee_core::link::{Chosen, SharedAlbum, weight};
 
 use crate::message::{Message, post};
 use crate::rights::{self, Asked};
+use crate::settings::SharedPlace;
 use crate::shared_albums::link_buttons;
+use crate::shared_places;
+use crate::tasks;
 use crate::window::{left_label, setting_note};
 
 /// How long the size must stay the same before the copies are weighed again.
@@ -32,8 +35,8 @@ pub struct Wanted {
     pub whole: Option<String>,
     /// How it is shared already, to bring that up to date.
     pub before: Option<SharedAlbum>,
-    /// The connection it goes to, as it is called.
-    pub place: String,
+    /// The connection it goes to.
+    pub place: SharedPlace,
 }
 
 /// How it is to be shared, as it was said.
@@ -81,6 +84,23 @@ fn tell_weight(
             Err(_) => tr("The photo could not be read"),
         });
     });
+}
+
+/// Tells how much space is left on a server, once it said so. Shows nothing
+/// for one that does not tell: sharing says why it cannot be reached.
+fn space_note(place: SharedPlace) -> gtk::Label {
+    let note = setting_note("");
+    note.set_visible(false);
+    note.set_tooltip_text(Some(&shared_places::space_tooltip()));
+    let shown = note.downgrade();
+    glib::spawn_future_local(async move {
+        let left = gio::spawn_blocking(move || tasks::space_left(&place)).await;
+        if let (Some(note), Ok(Ok(Some(left)))) = (shown.upgrade(), left) {
+            note.set_text(&shared_places::space_said(left));
+            note.set_visible(true);
+        }
+    });
+    note
 }
 
 /// Asks how these photos are shared by a link, then has it done.
@@ -188,11 +208,11 @@ pub fn ask(
             &left_out.replace("{}", &wanted.videos.to_string()),
         ));
     }
-    fields.append(&setting_note(&format!(
-        "{} {}",
-        tr("It goes to:"),
-        wanted.place
-    )));
+    let called = shared_places::called(&wanted.place);
+    fields.append(&setting_note(&format!("{} {called}", tr("It goes to:"))));
+    if wanted.place.way.is_some() {
+        fields.append(&space_note(wanted.place.clone()));
+    }
     let weighs = setting_note("");
     fields.append(&weighs);
 

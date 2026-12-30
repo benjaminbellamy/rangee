@@ -298,6 +298,46 @@ impl Line {
         }
     }
 
+    /// How many bytes can still be written in a folder, where servers tell.
+    fn space_left(&mut self, folder: &str) -> Done<Option<u64>> {
+        match self {
+            Line::Sftp { runtime, files, .. } => {
+                let folder = if folder.is_empty() { "." } else { folder };
+                let told = match Line::within(runtime, files.fs_info(folder)) {
+                    // Sharing does without.
+                    Err(Failed::Refused(_)) => None,
+                    told => told?,
+                };
+                Ok(told.map(|told| {
+                    // Older servers fill in only one of the two sizes.
+                    let block = match told.fragment_size {
+                        0 => told.block_size,
+                        size => size,
+                    };
+                    told.blocks_avail.saturating_mul(block)
+                }))
+            }
+            Line::Ftps { files, .. } => {
+                let untold = |error: FtpError| match error {
+                    FtpError::UnexpectedResponse(_) | FtpError::BadResponse => Ok(None),
+                    error => Err(of_ftp(error)),
+                };
+                match files.feat() {
+                    Ok(known) if known.contains_key("AVBL") => {}
+                    Ok(_) => return Ok(None),
+                    Err(error) => return untold(error),
+                }
+                match files.custom_command(format!("AVBL {folder}").trim_end(), &[Status::File]) {
+                    Ok(answer) => Ok(String::from_utf8_lossy(&answer.body)
+                        .split_whitespace()
+                        .nth(1)
+                        .and_then(|bytes| bytes.parse().ok())),
+                    Err(error) => untold(error),
+                }
+            }
+        }
+    }
+
     fn remove(&mut self, path: &str) -> Done<()> {
         match self {
             Line::Sftp { runtime, files, .. } => Line::within(runtime, files.remove_file(path)),
@@ -571,6 +611,17 @@ impl WebSpace {
         }
         let read = answer.body_mut().with_config().limit(LARGEST_PAGE);
         Ok(read.read_to_string().ok())
+    }
+
+    /// How many bytes the server says can still be written, if it does. It
+    /// may be what is left of a disk shared with others.
+    pub fn space_left(&self) -> Result<Option<u64>> {
+        let folder = self.access.folder.as_str();
+        match self.on_line(|line| line.space_left(folder))?.flatten() {
+            // The folder is made by the first album.
+            None => Ok(self.on_line(|line| line.space_left(""))?.flatten()),
+            left => Ok(left),
+        }
     }
 
     /// Puts a small page there, looks at it through the website, and takes it

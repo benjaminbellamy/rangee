@@ -2447,6 +2447,9 @@ msgstr "Volledige grootte"
 msgid "The most pixels of the longer side of the shared photos"
 msgstr "Het grootste aantal pixels van de langste zijde van de gedeelde foto’s"
 
+msgid "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws"
+msgstr "De kwaliteit van de JPEG, in procenten: een lagere is kleiner en toont meer fouten"
+
 msgid "Where the marks are written on the photos"
 msgstr "Waar de tekens op de foto’s worden geschreven"
 
@@ -2530,6 +2533,9 @@ msgstr "De tekens op de volgende foto tonen"
 
 msgid "Largest size"
 msgstr "Maximale grootte"
+
+msgid "JPEG quality (%)"
+msgstr "JPEG-kwaliteit (%)"
 
 msgid "This photo holds no picture to show"
 msgstr "Deze foto bevat geen beeld om te tonen"
@@ -2701,6 +2707,12 @@ msgstr "Het wachtwoord ontbreekt"
 
 msgid "You did not accept its server yet: press Test"
 msgstr "U hebt de server nog niet aanvaard: druk op Testen"
+
+msgid "{} left on the server"
+msgstr "{} vrij op de server"
+
+msgid "As the server says it. Some hosting companies tell what is left on a whole disk that you share with other customers"
+msgstr "Volgens de server. Sommige hostingbedrijven noemen wat er over is op een hele schijf, die u met andere klanten deelt"
 
 msgid "The address of the website is not one: it begins with https://"
 msgstr "Dit is geen adres van een website: het begint met https://"
@@ -4250,9 +4262,6 @@ msgstr "Afbeelding naar het klembord kopiëren"
 msgid "The most pixels of the longer side of the copied image; a smaller photo is not enlarged"
 msgstr "Het grootste aantal pixels van de langste zijde van de gekopieerde afbeelding; een kleinere foto wordt niet vergroot"
 
-msgid "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws"
-msgstr "De kwaliteit van de JPEG, in procenten: een lagere is kleiner en toont meer fouten"
-
 msgid "Copy all metadata"
 msgstr "Alle metadata kopiëren"
 
@@ -4264,9 +4273,6 @@ msgstr "Alle metadata verwijderen"
 
 msgid "Whether the copied image says when, with what and where it was taken"
 msgstr "Of de gekopieerde afbeelding zegt wanneer, waarmee en waar ze is gemaakt"
-
-msgid "JPEG quality (%)"
-msgstr "JPEG-kwaliteit (%)"
 
 msgid "Metadata"
 msgstr "Metadata"

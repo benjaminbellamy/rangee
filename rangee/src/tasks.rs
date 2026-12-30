@@ -2319,7 +2319,13 @@ pub fn spawn_test_shared_place(sender: Sender<Message>, place: SharedPlace) {
         };
         let trouble = |error| shared_places::trouble(&error, &place);
         let told = match tried {
-            Ok(Tried::Works) => tr("It works: albums can be shared from there."),
+            Ok(Tried::Works(left)) => {
+                let works = tr("It works: albums can be shared from there.");
+                match left {
+                    Some(left) => format!("{works} {}.", shared_places::space_said(left)),
+                    None => works,
+                }
+            }
             Ok(Tried::KeepsVersions) => format!(
                 "{} {}",
                 tr("It works: albums can be shared from there."),
@@ -2362,7 +2368,8 @@ pub fn spawn_test_shared_place(sender: Sender<Message>, place: SharedPlace) {
 
 /// What came of trying a place for shared albums.
 enum Tried {
-    Works,
+    /// With the space the server says is left.
+    Works(Option<u64>),
     KeepsVersions,
     /// Its server shows this key, to be accepted first.
     Shows(String),
@@ -2375,7 +2382,21 @@ fn try_web_space(access: &WebAccess) -> rangee_core::Result<Tried> {
     {
         return Ok(Tried::Shows(key));
     }
-    space.check().map(|()| Tried::Works)
+    space.check()?;
+    Ok(Tried::Works(space.space_left()?))
+}
+
+/// How many bytes are left on the server of a place for shared albums, if it
+/// tells.
+pub fn space_left(place: &SharedPlace) -> Result<Option<u64>, String> {
+    let Some(way) = place.way else {
+        return Ok(None);
+    };
+    let lacking = tr("Its password is lacking");
+    let password = backup_secret(&shared_place_kept_under(place.id), &lacking)?;
+    WebSpace::new(&web_access(place, way, password))
+        .and_then(|space| space.space_left())
+        .map_err(|error| shared_places::trouble(&error, place))
 }
 
 /// The container of a place for shared albums, with its two keys.
@@ -2560,7 +2581,7 @@ fn try_container(place: &SharedPlace, keys: &str) -> rangee_core::Result<Tried> 
     link::check(&bucket)?;
     Ok(match bucket.keeps_versions()? {
         Some(true) => Tried::KeepsVersions,
-        _ => Tried::Works,
+        _ => Tried::Works(None),
     })
 }
 

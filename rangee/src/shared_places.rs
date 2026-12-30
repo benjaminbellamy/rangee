@@ -69,6 +69,17 @@ pub fn lacks(place: &SharedPlace, for_backup: bool) -> Option<String> {
     }
 }
 
+/// What is left on a server, said so.
+pub fn space_said(left: u64) -> String {
+    tr("{} left on the server").replace("{}", &gtk::glib::format_size(left))
+}
+
+pub fn space_tooltip() -> String {
+    tr(
+        "As the server says it. Some hosting companies tell what is left on a whole disk that you share with other customers",
+    )
+}
+
 /// What a trouble with a place for shared albums means, and what to do.
 pub fn trouble(error: &Error, place: &SharedPlace) -> String {
     match error {

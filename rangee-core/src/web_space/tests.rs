@@ -10,8 +10,9 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use russh::server::{Auth, Msg, Session};
 use russh::{Channel, ChannelId};
-use russh_sftp::protocol::{Attrs, File, FileAttributes, Name, OpenFlags, Version};
+use russh_sftp::protocol::{Attrs, ExtendedReply, File, FileAttributes, Name, OpenFlags};
 use russh_sftp::protocol::{Handle as FileHandle, Status as Said};
+use russh_sftp::protocol::{Packet, Version};
 use russh_sftp::protocol::{SftpHandle, SftpString};
 use suppaftp::rustls::pki_types::{CertificateDer, PrivatePkcs8KeyDer};
 use suppaftp::rustls::{ServerConfig, ServerConnection, StreamOwned};
@@ -236,6 +237,9 @@ impl Server {
                         if empty { "550 No files" } else { "226 Done" }.to_string()
                     }
                 }
+                "FEAT" => "211-These:\r\n AVBL\r\n UTF8\r\n211 End".to_string(),
+                "AVBL" if path.is_dir() => "213 512000".to_string(),
+                "AVBL" => "550 No such folder".to_string(),
                 "MKD" if path.exists() => "550 It is there".to_string(),
                 "MKD" => done(fs::create_dir(path)).replace("250 Done", "257 \"it\" is made"),
                 "DELE" => done(fs::remove_file(path)).to_string(),
@@ -378,7 +382,23 @@ impl russh_sftp::server::Handler for Files {
         _: u32,
         _: HashMap<String, String>,
     ) -> std::result::Result<Version, StatusCode> {
-        Ok(Version::new())
+        let mut version = Version::new();
+        let tells = ("statvfs@openssh.com".to_string(), "2".to_string());
+        version.extensions.extend([tells]);
+        Ok(version)
+    }
+
+    async fn extended(
+        &mut self,
+        id: u32,
+        request: String,
+        _: Vec<u8>,
+    ) -> std::result::Result<Packet, StatusCode> {
+        assert_eq!(request, "statvfs@openssh.com");
+        // Blocks of 512 bytes, 1000 of them free for the user, 4000 in all.
+        let told: [u64; 11] = [4096, 512, 9000, 4000, 1000, 0, 0, 0, 0, 0, 255];
+        let data = told.iter().flat_map(|told| told.to_be_bytes()).collect();
+        Ok(Packet::ExtendedReply(ExtendedReply { id, data }))
     }
 
     async fn open(
@@ -568,6 +588,17 @@ fn files_are_put_replaced_listed_and_deleted() {
         space.drop_folder("summer-1").unwrap();
         assert!(!folder.exists());
         assert!(!space.is_open("summer-1/index.html").unwrap());
+    }
+}
+
+#[test]
+fn a_server_tells_the_space_that_is_left() {
+    for way in Way::ALL {
+        let stand = Stand::new(way);
+        // Also before the first album makes the folder.
+        assert_eq!(stand.space().space_left().unwrap(), Some(512_000));
+        stand.space().put("one/a.txt", b"a", "", "").unwrap();
+        assert_eq!(stand.space().space_left().unwrap(), Some(512_000));
     }
 }
 

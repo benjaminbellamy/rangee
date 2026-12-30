@@ -18,6 +18,7 @@ const ICON_SIZE: i32 = 16;
 pub const STYLE: &str = "
 .backup-done { color: @success_color; }
 .backup-pending { color: @blue_3; }
+.backup-kind { font-size: 0.85em; padding: 1px 8px; border-radius: 6px; background-color: alpha(currentColor, 0.1); }
 .backup-interrupted { color: @warning_color; }
 .backup-failed { color: @error_color; }
 ";

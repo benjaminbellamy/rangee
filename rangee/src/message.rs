@@ -1001,8 +1001,16 @@ pub enum Message {
     ShowAccount(u32),
     /// Tells again what uses each account.
     ReadAccounts,
-    /// The backups go to this account too from now on.
+    /// Opens the window that adds a backup.
+    AddBackup,
+    /// The same, for this account: its passphrase is asked.
     BackUpTo(u32),
+    /// The backups go to this account too from now on, locked with this
+    /// passphrase.
+    AddStorage {
+        account: u32,
+        passphrase: String,
+    },
     /// The storages of the settings: one more like this one, whether the
     /// backups go there, and one to take off, which is asked first.
     DuplicateStorage(u32),
@@ -1396,8 +1404,9 @@ pub enum Message {
     KeepAll(bool),
     /// That was written on it, or could not be.
     KeepsAllSaid,
-    /// Syncs every copy that is ticked and connected, one after the other.
-    SyncCopies,
+    /// Syncs every copy that is ticked and connected, one after the other,
+    /// then sends what is new to every storage that is ticked.
+    BackUpEverything,
     /// Tells what was to leave a drive and stays there, with why.
     StaysOnDrive {
         drive: PathBuf,

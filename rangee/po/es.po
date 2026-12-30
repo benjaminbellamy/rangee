@@ -710,6 +710,21 @@ msgstr "Traer las fotos de este almacenamiento a una carpeta vacía"
 msgid "All the photos of this album are there."
 msgstr "Todas las fotos de este álbum están ahí."
 
+msgid "Ordinary files: any program opens them"
+msgstr "Archivos corrientes: cualquier programa los abre"
+
+msgid "Encrypted on your computer before it leaves"
+msgstr "Se cifra en tu equipo antes de salir"
+
+msgid "Not used: it is not ticked"
+msgstr "Sin usar: no está marcado"
+
+msgid "More"
+msgstr "Más"
+
+msgid "What else can be done with this backup"
+msgstr "Qué más se puede hacer con esta copia de seguridad"
+
 msgid "No album yet"
 msgstr "Ningún álbum por ahora"
 
@@ -724,6 +739,51 @@ msgstr "Interrumpida: la próxima copia de seguridad sigue desde ahí"
 
 msgid "Failed: see the Log"
 msgstr "Fallida: mira el Registro"
+
+msgid "A disk or a network folder"
+msgstr "Un disco o una carpeta de red"
+
+msgid "An empty folder on another disk or on a NAS"
+msgstr "Una carpeta vacía en otro disco o en un NAS"
+
+msgid "later"
+msgstr "más adelante"
+
+msgid "A new account"
+msgstr "Una cuenta nueva"
+
+msgid "S3 storage you rent, at OVH or elsewhere"
+msgstr "Almacenamiento S3 que alquilas, en OVH o en otro sitio"
+
+msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
+msgstr "Escríbela en papel y guárdala lejos de tu equipo. Sin ella nadie puede abrir la copia de seguridad, ni siquiera tú: nada puede sustituirla."
+
+msgid "Close this window. No backup is added"
+msgstr "Cerrar esta ventana. No se añade ninguna copia de seguridad"
+
+msgid "Choose another place for the backup"
+msgstr "Elegir otro lugar para la copia de seguridad"
+
+msgid "Add a backup"
+msgstr "Añadir una copia de seguridad"
+
+msgid "Where does this backup go?"
+msgstr "¿Adónde va esta copia de seguridad?"
+
+msgid "You can have several backups, each with its own albums."
+msgstr "Puedes tener varias copias de seguridad, cada una con sus álbumes."
+
+msgid "Go on to what this place needs"
+msgstr "Continuar con lo que necesita este lugar"
+
+msgid "Choose a passphrase and type it twice, or have it generated. It locks the backup. If this account already holds a backup of these photos, type the passphrase of that one."
+msgstr "Elige una frase de contraseña y escríbela dos veces, o haz que se genere. Cierra la copia de seguridad. Si esta cuenta ya contiene una copia de seguridad de estas fotos, escribe la frase de contraseña de esa."
+
+msgid "Add this backup"
+msgstr "Añadir esta copia de seguridad"
+
+msgid "Begin the backup with this passphrase, or open the one that is there"
+msgstr "Empezar la copia de seguridad con esta frase, o abrir la que ya hay"
 
 msgid "Problems"
 msgstr "Problemas"
@@ -1190,8 +1250,8 @@ msgstr "Salir de la comparación y volver a mostrar la lista de fotos"
 msgid "This photo on the full screen"
 msgstr "Esta foto en toda la pantalla"
 
-msgid "All the photos to copy are there"
-msgstr "Todas las fotos por copiar están ahí"
+msgid "Up to date"
+msgstr "Al día"
 
 msgid "No photo is there yet"
 msgstr "Aún no hay ninguna foto ahí"
@@ -1205,6 +1265,12 @@ msgstr "La última sincronización se interrumpió"
 msgid "The last sync failed: see the Log"
 msgstr "La última sincronización falló: mira el Registro"
 
+msgid "Waiting for the next sync"
+msgstr "A la espera de la próxima sincronización"
+
+msgid "Last synced:"
+msgstr "Última sincronización:"
+
 msgid "To copy:"
 msgstr "Por copiar:"
 
@@ -1216,18 +1282,6 @@ msgstr "Libre en su disco:"
 
 msgid "There is not enough room: say “Do not copy” of some albums, or make room on the disk."
 msgstr "No hay sitio suficiente: elige «No copiar» para algunos álbumes o haz sitio en el disco."
-
-msgid "Add a copy"
-msgstr "Añadir una copia"
-
-msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
-msgstr "Elegir una carpeta vacía, en otro disco o en un NAS, que pasa a ser una segunda copia de la unidad de trabajo"
-
-msgid "Sync now"
-msgstr "Sincronizar ahora"
-
-msgid "Sync every ticked copy that is connected, one after the other"
-msgstr "Sincronizar cada copia marcada y conectada, una tras otra"
 
 msgid "On: every sync brings here the albums this drive lacks. Off: this drive keeps those it holds now, and those you choose"
 msgstr "Activado: cada sincronización trae aquí los álbumes que le faltan a esta unidad. Desactivado: esta unidad guarda los que contiene ahora y los que elijas"
@@ -1247,8 +1301,20 @@ msgstr "Esta copia se sincroniza con las demás."
 msgid "This copy is NOT synced with the others: it is not ticked."
 msgstr "Esta copia NO se sincroniza con las demás: no está marcada."
 
+msgid "Network folder"
+msgstr "Carpeta de red"
+
+msgid "Disk"
+msgstr "Disco"
+
 msgid "Sync this copy with the others, and show it with the albums"
 msgstr "Sincronizar esta copia con las demás y mostrarla con los álbumes"
+
+msgid "Sync"
+msgstr "Sincronización"
+
+msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
+msgstr "Sincronizar con la unidad de trabajo activa: llevar a cada una lo que la otra tiene de más, y lo que se dice de las fotos"
 
 msgid "Open the page of this copy: its folder, its albums and its room"
 msgstr "Abrir la página de esta copia: su carpeta, sus álbumes y su espacio"
@@ -1349,8 +1415,8 @@ msgstr "ninguna foto conocida todavía"
 msgid "all your photos"
 msgstr "todas tus fotos"
 
-msgid "For three copies: have two copies or storages ticked below, then sync and back up."
-msgstr "Para tres copias: marca abajo dos copias o almacenamientos, y luego sincroniza y haz la copia de seguridad."
+msgid "For three copies: tick two backups in the settings, under Backup, then run them."
+msgstr "Para tres copias: marca dos copias de seguridad en la configuración, en Copia de seguridad, y luego ponlas en marcha."
 
 msgid "For two kinds of disk: sync a copy on another disk or a NAS, or back up online."
 msgstr "Para dos tipos de disco: sincroniza una copia en otro disco o un NAS, o haz una copia de seguridad en línea."
@@ -1364,8 +1430,11 @@ msgstr "No falta nada: todas tus fotos siguen la regla."
 msgid "Details…"
 msgstr "Detalles…"
 
-msgid "How many photos have one copy, two or three, and what counts as a copy"
-msgstr "Cuántas fotos tienen una copia, dos o tres, y qué cuenta como copia"
+msgid "How many photos have one copy, two or three, what counts as a copy, and what is missing"
+msgstr "Cuántas fotos tienen una copia, dos o tres, qué cuenta como copia y qué falta"
+
+msgid "The 3-2-1 rule"
+msgstr "La regla 3-2-1"
 
 msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
 msgstr "La regla 3-2-1: tres copias, en dos tipos de unidad, una de ellas guardada en otro lugar"
@@ -1940,9 +2009,6 @@ msgstr "Copiado"
 msgid "Not copied"
 msgstr "Sin copiar"
 
-msgid "Waiting for the next sync"
-msgstr "A la espera de la próxima sincronización"
-
 msgid "Interrupted: the next sync goes on from there"
 msgstr "Interrumpida: la próxima sincronización sigue desde ahí"
 
@@ -2012,9 +2078,6 @@ msgstr "No volver a mostrar este recuerdo"
 msgid "Do not show {} again"
 msgstr "No volver a mostrar a {}"
 
-msgid "More"
-msgstr "Más"
-
 msgid "See the photos of this memory"
 msgstr "Ver las fotos de este recuerdo"
 
@@ -2057,11 +2120,11 @@ msgstr "Las copias de seguridad NO van a este almacenamiento."
 msgid "Its passphrase is lacking"
 msgstr "Falta su frase de contraseña"
 
-msgid "Last backup:"
-msgstr "Última copia de seguridad:"
-
 msgid "Ready, nothing sent yet"
 msgstr "Listo, aún no se ha enviado nada"
+
+msgid "Last backup:"
+msgstr "Última copia de seguridad:"
 
 msgid "Too short: type at least 12 characters."
 msgstr "Demasiado corta: escribe al menos 12 caracteres."
@@ -2084,8 +2147,8 @@ msgstr "Este contenedor no contiene ninguna copia de seguridad. Si otro contened
 msgid "All the albums, and those to come"
 msgstr "Todos los álbumes, y los que vengan"
 
-msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” beside this storage in the list, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
-msgstr "OVH puede copiar tu contenedor a otra región por sí solo, lo que llama replicación. Cuando esté activada, pulsa «Duplicar» junto a este almacenamiento en la lista y da el endpoint y el nombre de ese otro contenedor: todo lo demás es igual. Si el primero falla, desmárcalo en la lista y marca el otro."
+msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate”, under More in the block of this backup, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
+msgstr "OVH puede copiar tu contenedor a otra región por sí solo, lo que llama replicación. Cuando esté activada, pulsa «Duplicar», en Más del bloque de esta copia de seguridad, y da el endpoint y el nombre de ese otro contenedor: todo lo demás es igual. Si el primero falla, desmárcalo en la lista y marca el otro."
 
 msgid "The storage does not answer. Check its endpoint, and your Internet connection."
 msgstr "El almacenamiento no responde. Comprueba su endpoint y tu conexión a Internet."
@@ -2135,18 +2198,6 @@ msgstr "Generar"
 msgid "Draw six English words at random, and show them so that you can write them on paper"
 msgstr "Sacar al azar seis palabras inglesas y mostrarlas para que puedas escribirlas en papel"
 
-msgid "Back up to an account"
-msgstr "Copiar a una cuenta"
-
-msgid "Choose one of your accounts to send the backups to, or add one"
-msgstr "Elegir una de tus cuentas a la que enviar las copias de seguridad, o añadir una"
-
-msgid "Check"
-msgstr "Comprobar"
-
-msgid "Look at which photos this container holds, and count them in the 3-2-1 rule"
-msgstr "Mirar qué fotos contiene este contenedor y contarlas en la regla 3-2-1"
-
 msgid "Whether an album goes to this storage when nothing else is said of it"
 msgstr "Si un álbum va a este almacenamiento cuando no se dice otra cosa de él"
 
@@ -2159,17 +2210,23 @@ msgstr "Cómo guarda el almacenamiento las fotos enviadas a partir de ahora. Los
 msgid "What the storage asks for keeping 1 GiB for a month. Empty for the price of OVH that rangée knows"
 msgstr "Lo que pide el almacenamiento por guardar 1 GiB durante un mes. Vacío para el precio de OVH que rangée conoce"
 
-msgid "Back up now"
-msgstr "Hacer copia"
-
-msgid "Send to every ticked storage what it does not hold yet, encrypted"
-msgstr "Enviar cifrado a cada almacenamiento marcado lo que aún no contiene"
-
 msgid "Remove the passphrase from the keyring of your computer"
 msgstr "Quitar la frase de contraseña del depósito de claves de tu equipo"
 
 msgid "Send the backups to this storage"
 msgstr "Enviar las copias de seguridad a este almacenamiento"
+
+msgid "Back up now"
+msgstr "Hacer copia"
+
+msgid "Send online what the backup does not hold yet, encrypted"
+msgstr "Enviar en línea, cifrado, lo que la copia de seguridad aún no tiene"
+
+msgid "Check"
+msgstr "Comprobar"
+
+msgid "Look at which photos this container holds, and count them in the 3-2-1 rule"
+msgstr "Mirar qué fotos contiene este contenedor y contarlas en la regla 3-2-1"
 
 msgid "Open the page of this storage: its passphrase, its albums and its price"
 msgstr "Abrir la página de este almacenamiento: su frase de contraseña, sus álbumes y su precio"
@@ -2183,12 +2240,6 @@ msgstr "Añadir un almacenamiento igual salvo su endpoint y su nombre, que escri
 msgid "Stop backing up there. What it holds stays online, and its account stays in your list"
 msgstr "Dejar de hacer copias ahí. Lo que contiene sigue en línea, y su cuenta sigue en tu lista"
 
-msgid "later"
-msgstr "más adelante"
-
-msgid "Add an account…"
-msgstr "Añadir una cuenta…"
-
 msgid "All your storages together:"
 msgstr "Todos tus almacenamientos juntos:"
 
@@ -2200,9 +2251,6 @@ msgstr "Cambiar la frase de contraseña"
 
 msgid "Lock the backup with this passphrase in place of the one it has. The photos are not sent again"
 msgstr "Bloquear la copia de seguridad con esta frase de contraseña en lugar de la que tiene. Las fotos no se envían de nuevo"
-
-msgid "Begin the backup with this passphrase, or open the one that is there"
-msgstr "Empezar la copia de seguridad con esta frase, o abrir la que ya hay"
 
 msgid "{shown} of {all}"
 msgstr "{shown} de {all}"
@@ -4664,9 +4712,6 @@ msgstr "cosas dichas de las fotos por llevar"
 msgid "files that differ and are left alone"
 msgstr "archivos que difieren y se dejan como están"
 
-msgid "Last synced:"
-msgstr "Última sincronización:"
-
 msgid "When they were last synced is not known."
 msgstr "No se sabe cuándo se sincronizaron por última vez."
 
@@ -5078,6 +5123,9 @@ msgstr "El idioma que habla rangée, a partir de su próximo inicio"
 msgid "The language applies the next time rangée starts."
 msgstr "El idioma se aplica la próxima vez que se inicie rangée."
 
+msgid "Keep all the albums on the active working drive"
+msgstr "Guardar todos los álbumes en la unidad de trabajo activa"
+
 msgid "Other software"
 msgstr "Otros programas"
 
@@ -5351,32 +5399,17 @@ msgstr "Comprobar que rangée puede poner ahí un álbum y que otros pueden verl
 msgid "The albums shared there stay online, and the account stays in your list"
 msgstr "Los álbumes compartidos ahí siguen en línea, y la cuenta sigue en tu lista"
 
-msgid "The 3-2-1 rule"
-msgstr "La regla 3-2-1"
+msgid "Each backup below holds your albums a second time: all of them, or only those you choose. Nothing goes there until you press “Sync” or “Back up now”."
+msgstr "Cada copia de seguridad de abajo guarda tus álbumes por segunda vez: todos, o solo los que eliges. Nada va allí hasta que pulsas «Sincronización» o «Hacer copia»."
 
-msgid "On my disks"
-msgstr "En mis discos"
+msgid "Choose a disk, a network folder or an account for one more backup"
+msgstr "Elegir un disco, una carpeta de red o una cuenta para una copia de seguridad más"
 
-msgid "A copy holds the photos of the active working drive, all of them or only the albums you choose, on another disk or a network folder. Its photos are ordinary files: any program opens them. Nothing is copied nor deleted until you press Sync."
-msgstr "Una copia contiene las fotos de la unidad de trabajo activa, todas o solo los álbumes que elijas, en otro disco o en una carpeta de red. Sus fotos son archivos normales: cualquier programa las abre. No se copia ni se borra nada hasta que pulsas Sincronizar."
+msgid "Back up everything now"
+msgstr "Hacer ahora todas las copias"
 
-msgid "Sync every ticked copy that is connected, one after the other. You can stop it: the next one goes on from there"
-msgstr "Sincronizar cada copia marcada y conectada, una tras otra. Puedes detenerlo: la próxima vez sigue desde ahí"
-
-msgid "Keep all the albums on the active working drive"
-msgstr "Guardar todos los álbumes en la unidad de trabajo activa"
-
-msgid "Online, encrypted"
-msgstr "En línea, cifrada"
-
-msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent, at OVH or at another company that offers S3. Everything is locked on your computer before it leaves: the company that keeps it sees neither your photos nor their names."
-msgstr "rangée envía una copia de los álbumes que eliges, y de lo que dices de tus fotos, a un almacenamiento que alquilas, en OVH o en otra empresa que ofrezca S3. Todo se cifra en tu equipo antes de salir: la empresa que lo guarda no ve ni tus fotos ni sus nombres."
-
-msgid "The backups go to every account that is ticked here. Each has its own passphrase and its own albums."
-msgstr "Las copias de seguridad van a cada cuenta marcada aquí. Cada una tiene su propia frase de contraseña y sus propios álbumes."
-
-msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
-msgstr "Enviar a cada almacenamiento marcado lo que aún no contiene. Puedes detenerla: la siguiente continuará desde ahí"
+msgid "Sync every ticked disk and network folder that is connected, then send what is new to every ticked account. You can stop it: the next one goes on from there"
+msgstr "Sincronizar cada disco y carpeta de red marcados y conectados, y luego enviar lo nuevo a cada cuenta marcada. Puedes pararlo: la próxima vez sigue desde ahí"
 
 msgid "Its folder"
 msgstr "Su carpeta"
@@ -5402,9 +5435,6 @@ msgstr "La frase de contraseña"
 msgid "You choose it and type it twice, or have it generated. It locks the backup"
 msgstr "La eliges tú y la escribes dos veces, o la genera rangée. Cierra la copia de seguridad con llave"
 
-msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
-msgstr "Escríbela en papel y guárdala lejos de tu equipo. Sin ella nadie puede abrir la copia de seguridad, ni siquiera tú: nada puede sustituirla."
-
 msgid "What is sent"
 msgstr "Lo que se envía"
 
@@ -5425,9 +5455,6 @@ msgstr "Precio de 1 GiB durante un mes, en euros"
 
 msgid "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted."
 msgstr "Para OVH, rangée usa sus precios públicos de diciembre de 2026, sin impuestos. Para otra empresa, escribe su precio. Los costes mostrados son estimaciones: no se cuentan la recuperación de fotos ni las versiones antiguas que guarda un contenedor."
-
-msgid "See which photos are in this container"
-msgstr "Ver qué fotos hay en este contenedor"
 
 msgid "Place names"
 msgstr "Nombres de lugares"
@@ -6179,6 +6206,9 @@ msgstr "No se pudo hacer la copia"
 msgid "Say here which albums go to the copy, then sync it from the home page"
 msgstr "Di aquí qué álbumes van a la copia y luego sincronízala desde la página de inicio"
 
+msgid "Nothing to back up to now: tick a backup that is ready, connect its disk, and choose its albums"
+msgstr "Ahora no hay dónde hacer la copia: marca una copia de seguridad que esté lista, conecta su disco y elige sus álbumes"
+
 msgid "The others are in the Log."
 msgstr "Los demás están en el registro."
 
@@ -6644,14 +6674,11 @@ msgstr "Elegir la unidad o la carpeta donde rangée guarda las fotos"
 msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
 msgstr "Copiar fotos de una tarjeta, un teléfono, una cámara o una carpeta a la unidad de trabajo"
 
+msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
+msgstr "Elegir una carpeta vacía, en otro disco o en un NAS, que pasa a ser una segunda copia de la unidad de trabajo"
+
 msgid "See the album you last opened on this drive"
 msgstr "Ver el último álbum abierto en esta unidad"
-
-msgid "Sync"
-msgstr "Sincronización"
-
-msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
-msgstr "Sincronizar con la unidad de trabajo activa: llevar a cada una lo que la otra tiene de más, y lo que se dice de las fotos"
 
 msgid "Make it the active working drive, where imports go"
 msgstr "Convertirla en la unidad de trabajo activa, adonde van las importaciones"
@@ -6758,9 +6785,6 @@ msgstr "Terminar la configuración"
 msgid "Open the settings of the backup, where what is lacking is typed"
 msgstr "Abrir la configuración de la copia de seguridad, donde se escribe lo que falta"
 
-msgid "Send online what the backup does not hold yet, encrypted"
-msgstr "Enviar en línea, cifrado, lo que la copia de seguridad aún no tiene"
-
 msgid "No album shared yet"
 msgstr "Ningún álbum compartido aún"
 
@@ -6782,8 +6806,8 @@ msgstr "Abrir la configuración para compartir"
 msgid "Holds only some albums"
 msgstr "Solo contiene algunos álbumes"
 
-msgid "This drive keeps only the albums you choose, and those you import on it. You can change that in the settings, under Backup."
-msgstr "Esta unidad guarda solo los álbumes que eliges, y los que importas en ella. Puedes cambiarlo en la configuración, en Copia de seguridad."
+msgid "This drive keeps only the albums you choose, and those you import on it. You can change that in the settings, under General."
+msgstr "Esta unidad guarda solo los álbumes que eliges, y los que importas en ella. Puedes cambiarlo en la configuración, en General."
 
 msgid "This drive keeps only the albums you choose. Choose them on the page of the albums."
 msgstr "Esta unidad guarda solo los álbumes que eliges. Elígelos en la página de los álbumes."

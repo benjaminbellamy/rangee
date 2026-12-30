@@ -347,6 +347,8 @@ impl LocalCopy {
 #[derive(Default)]
 pub struct Copies {
     pub list: RefCell<Vec<LocalCopy>>,
+    /// When each was last synced with the active drive, once it was compared.
+    pub synced: RefCell<BTreeMap<PathBuf, String>>,
     /// Whether the active drive keeps all the albums.
     pub whole: Cell<bool>,
     /// Those being synced.

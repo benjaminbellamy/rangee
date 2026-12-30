@@ -1,7 +1,8 @@
 //! What is shown of the encrypted backup online: how to set it up, in the
 //! settings, and what to do when the storage refuses.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -10,10 +11,9 @@ use gettextrs::{gettext as tr, ngettext};
 use rangee_core::Error;
 use rangee_core::backup::{Albums, StorageClass, random_passphrase};
 
-use crate::account_window::Then;
 use crate::accounts::{self, Kind};
+use crate::backup_blocks::{self, Action, Told, about_encrypted, not_used};
 use crate::backup_status::{self, Standing, Underway};
-use crate::button_face::side_by_side;
 use crate::cost;
 use crate::message::{Message, post};
 use crate::place::Place;
@@ -48,7 +48,7 @@ fn stands(storage: &Storage) -> String {
     }
 }
 
-/// What a storage of the list lacks to be backed up to, or when it last was.
+/// What a storage of the list lacks to be backed up to, or how it stands.
 fn state_of(storage: &Storage, standing: Standing) -> String {
     if let Some(lacking) = storage.account.lacks() {
         lacking
@@ -59,12 +59,22 @@ fn state_of(storage: &Storage, standing: Standing) -> String {
     } else if let Some(lacking) = storage.lacking {
         Checked::AllBut(lacking).told()
     } else {
-        let last = storage.last_backup.as_ref();
-        match last.and_then(|(_, when)| crate::window::local_time(when)) {
-            Some(when) => format!("{} {when}", tr("Last backup:")),
-            None => tr("Ready, nothing sent yet"),
+        match standing {
+            Standing::Done => tr("Up to date"),
+            _ if storage.last_backup.is_none() => tr("Ready, nothing sent yet"),
+            _ => standing.told(),
         }
     }
+}
+
+/// When a storage was last backed up to.
+fn last_backup(storage: &Storage) -> Option<String> {
+    let (_, when) = storage.last_backup.as_ref()?;
+    Some(format!(
+        "{} {}",
+        tr("Last backup:"),
+        crate::window::when_told(when)?
+    ))
 }
 
 /// What is wrong with two passphrases typed, if anything.
@@ -154,7 +164,7 @@ pub fn sends_told(sends: &Albums) -> String {
 /// How to have OVH keep a second copy of a container.
 pub fn replication() -> String {
     tr(
-        "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” beside this storage in the list, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other.",
+        "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate”, under More in the block of this backup, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other.",
     )
 }
 
@@ -202,9 +212,7 @@ pub fn trouble(error: &Error) -> String {
 /// The fields and buttons of the settings.
 pub struct Setup {
     /// The storages, those the backups go to being ticked.
-    pub list: gtk::ListBox,
-    /// Chooses one more account for the backups, or adds one.
-    pub add: gtk::MenuButton,
+    pub list: gtk::Box,
     /// What the page of a storage is about.
     pub title: gtk::Label,
     /// The places for shared albums, and the page of one.
@@ -218,9 +226,8 @@ pub struct Setup {
     /// Set while the fields are filled by rangée, not by the user.
     filling: Rc<Cell<bool>>,
     pub account: accounts::Shown,
-    /// Looks at what is in it.
-    pub check: gtk::Button,
-    pub said_of_check: gtk::Label,
+    /// What came of looking at what is in a storage, by its number.
+    checked: RefCell<BTreeMap<u32, String>>,
     /// The passphrase, typed twice.
     pub passphrase: Rc<PassphraseFields>,
     pub by_default: gtk::Switch,
@@ -231,7 +238,6 @@ pub struct Setup {
     pub price: gtk::Entry,
     /// What all the storages cost together.
     pub total: gtk::Label,
-    pub back_up: gtk::Button,
     pub forget: gtk::Button,
     /// What the storage answered about the passphrase.
     pub said_of_passphrase: gtk::Label,
@@ -374,6 +380,13 @@ impl PassphraseFields {
         }
     }
 
+    pub fn connect_changed(&self, changed: impl Fn() + Clone + 'static) {
+        for field in [&self.first, &self.second] {
+            let changed = changed.clone();
+            field.connect_changed(move |_| changed());
+        }
+    }
+
     /// What is wrong with what is typed, if anything.
     pub fn wrong(&self) -> Option<String> {
         wrong_with(&self.first.text(), &self.second.text())
@@ -405,44 +418,17 @@ impl PassphraseFields {
 
 impl Setup {
     pub fn new(sender: &Sender<Message>, settings: &Settings, underway: Rc<Underway>) -> Setup {
-        let list = gtk::ListBox::new();
-        list.set_selection_mode(gtk::SelectionMode::None);
-        list.add_css_class("boxed-list");
-        let add = gtk::MenuButton::new();
-        add.set_child(Some(&side_by_side(
-            &gtk::Image::from_icon_name("list-add-symbolic"),
-            &gtk::Label::new(Some(&tr("Back up to an account"))),
-        )));
-        // Its words are bold otherwise, as those of no other button are.
-        add.add_css_class("faced");
-        add.set_tooltip_text(Some(&tr(
-            "Choose one of your accounts to send the backups to, or add one",
-        )));
-        add.set_halign(gtk::Align::Start);
         let filling = Rc::new(Cell::new(false));
 
         let edited = Rc::new(Cell::new(None));
-        let check = button(
-            &tr("Check"),
-            &tr("Look at which photos this container holds, and count them in the 3-2-1 rule"),
-        );
-        let (asked, about) = (sender.clone(), edited.clone());
-        check.connect_clicked(move |_| {
-            if let Some(id) = about.get() {
-                post(&asked, Message::CheckStorage { id, again: 0 });
-            }
-        });
-
         let passphrase = Rc::new(PassphraseFields::new());
         let save = button("", "");
         save.set_sensitive(false);
         passphrase.buttons.prepend(&save);
-        for field in [&passphrase.first, &passphrase.second] {
-            let (save, typed) = (save.clone(), Rc::downgrade(&passphrase));
-            field.connect_changed(move |_| {
-                save.set_sensitive(typed.upgrade().is_some_and(|typed| typed.wrong().is_none()));
-            });
-        }
+        let (allowed, typed) = (save.clone(), Rc::downgrade(&passphrase));
+        passphrase.connect_changed(move || {
+            allowed.set_sensitive(typed.upgrade().is_some_and(|typed| typed.wrong().is_none()));
+        });
         let (typed, chosen) = (Rc::downgrade(&passphrase), sender.clone());
         save.connect_clicked(move |_| {
             if let Some(typed) = typed.upgrade() {
@@ -519,12 +505,6 @@ impl Setup {
         total.set_wrap(true);
         total.set_tooltip_text(Some(&cost::how()));
 
-        let back_up = button(
-            &tr("Back up now"),
-            &tr("Send to every ticked storage what it does not hold yet, encrypted"),
-        );
-        let asked = sender.clone();
-        back_up.connect_clicked(move |_| post(&asked, Message::BackUp(None)));
         let forget = button(
             &tr("Forget"),
             &tr("Remove the passphrase from the keyring of your computer"),
@@ -544,16 +524,14 @@ impl Setup {
             title: setting_pages::title(""),
             shared: shared_places::Setup::new(sender),
             stands,
-            list,
-            add,
+            list: backup_blocks::blocks(),
             about_forget,
             sender: sender.clone(),
             edited,
             underway,
             filling,
             account: accounts::Shown::new(sender, Some(Kind::S3)),
-            check,
-            said_of_check: note(),
+            checked: RefCell::default(),
             passphrase,
             by_default,
             choose,
@@ -561,7 +539,6 @@ impl Setup {
             class,
             price,
             total,
-            back_up,
             forget,
             said_of_passphrase: note(),
             save_passphrase: save,
@@ -595,130 +572,94 @@ impl Setup {
         self.class.set_selected(class.unwrap_or(0) as u32);
         self.passphrase.clear();
         self.filling.set(false);
-        self.say_of_check("");
         self.say_of_passphrase("");
     }
 
-    /// Lists the storages, those the backups go to being ticked.
+    /// Shows a block for each storage, those the backups go to being ticked.
     fn fill_list(&self, storages: &[Storage]) {
-        self.list.remove_all();
-        self.list.set_visible(!storages.is_empty());
-        for storage in storages {
+        let checked = self.checked.borrow();
+        let blocks = storages.iter().map(|storage| {
             let id = storage.id;
-            let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-            line.set_margin_top(8);
-            line.set_margin_bottom(8);
-            line.set_margin_start(12);
-            line.set_margin_end(12);
-            let texts = gtk::Box::new(gtk::Orientation::Vertical, 2);
             let standing = backup_status::of_storage(storage, &self.underway);
-            let state = state_of(storage, standing);
-            let cost = self.underway.cost_told(storage).unwrap_or_default();
-            let lines = [&called(storage), &state, &cost];
-            for (at, text) in lines.into_iter().enumerate() {
-                let label = gtk::Label::new(Some(text));
-                label.set_xalign(0.0);
-                label.set_wrap(true);
-                label.set_visible(!text.is_empty());
-                if at > 0 {
-                    label.add_css_class("caption");
-                    label.add_css_class("dim-label");
-                }
-                if at == 2 {
-                    label.set_tooltip_text(Some(&cost::how()));
-                }
-                texts.append(&label);
-            }
-            let check = gtk::CheckButton::new();
-            check.set_child(Some(&texts));
-            check.set_hexpand(true);
-            check.set_tooltip_text(Some(&tr("Send the backups to this storage")));
-            check.set_active(storage.receives);
-            let sender = self.sender.clone();
-            check.connect_toggled(move |check| {
-                post(&sender, Message::ReceiveBackups(id, check.is_active()));
-            });
-            line.append(&check);
-            line.append(&standing.picture(&standing.told()));
-            let sender = self.sender.clone();
-            let restore = button(
-                &tr("Restore…"),
-                &tr("Bring back photos from this storage to an empty folder"),
-            );
-            restore.set_sensitive(storage.is_ready());
-            restore.connect_clicked(move |_| post(&sender, Message::Restore(id)));
-            line.append(&restore);
-            let sender = self.sender.clone();
-            let edit = button(
-                &tr("Settings"),
-                &tr("Open the page of this storage: its passphrase, its albums and its price"),
-            );
-            edit.connect_clicked(move |_| post(&sender, Message::ShowStorage(id)));
-            line.append(&edit);
-            let duplicate = button(
-                &tr("Duplicate"),
-                &tr(
-                    "Add a storage that is the same but for its endpoint and its name, which you then type: for a container OVH copies this one to",
-                ),
-            );
-            let sender = self.sender.clone();
-            duplicate.connect_clicked(move |_| post(&sender, Message::DuplicateStorage(id)));
-            line.append(&duplicate);
-            let remove = button(
-                &tr("Remove"),
-                &tr(
-                    "Stop backing up there. What it holds stays online, and its account stays in your list",
-                ),
-            );
-            let sender = self.sender.clone();
-            remove.connect_clicked(move |_| post(&sender, Message::RemoveStorage(id)));
-            line.append(&remove);
-            let row = gtk::ListBoxRow::new();
-            row.set_activatable(false);
-            row.set_child(Some(&line));
-            self.list.append(&row);
-        }
-    }
-
-    /// Offers the accounts the backups do not go to yet.
-    fn fill_menu(&self, settings: &Settings, storages: &[Storage]) {
-        let lines = column();
-        let popover = gtk::Popover::new();
-        let entry = |words: &str, message: Option<fn(u32) -> Message>, id: u32| {
-            let line = gtk::Button::with_label(words);
-            line.add_css_class("flat");
-            line.set_sensitive(message.is_some());
-            let (sender, popover) = (self.sender.clone(), popover.downgrade());
-            line.connect_clicked(move |_| {
-                if let Some(popover) = popover.upgrade() {
-                    popover.popdown();
-                }
-                if let Some(message) = message {
-                    post(&sender, message(id));
-                }
-            });
-            lines.append(&line);
-        };
-        let used = |id: u32| storages.iter().any(|storage| storage.account.id == id);
-        for account in settings.accounts() {
-            match account.kind {
-                Kind::S3 if !used(account.id) => {
-                    entry(&account.called(), Some(Message::BackUpTo), account.id);
-                }
-                Kind::Sftp | Kind::Ftps | Kind::Ftp => {
-                    let later = format!("{} — {}", account.called(), tr("later"));
-                    entry(&later, None, account.id);
-                }
-                _ => {}
-            }
-        }
-        let add = |_| Message::AddAccount {
-            kind: None,
-            then: Then::BackUp,
-        };
-        entry(&tr("Add an account…"), Some(add), 0);
-        popover.set_child(Some(&lines));
-        self.add.set_popover(Some(&popover));
+            let used = storage.receives;
+            let mut lines = vec![
+                (about_encrypted(), None),
+                (sends_told(&storage.sends), None),
+            ];
+            lines.extend(self.underway.cost_told(storage).map(|cost| (cost, Some(cost::how()))));
+            lines.extend(last_backup(storage).map(|when| (when, None)));
+            lines.extend(checked.get(&id).map(|said| (said.clone(), None)));
+            let told = Told {
+                name: called(storage),
+                kind: storage.account.kind.name().to_string(),
+                ticked: used,
+                about_tick: tr("Send the backups to this storage"),
+                standing: used.then_some(standing),
+                stands: match used {
+                    true => state_of(storage, standing),
+                    false => not_used(),
+                },
+                lines,
+                buttons: vec![
+                    Action {
+                        icon: "document-send-symbolic",
+                        words: tr("Back up now"),
+                        tooltip: tr("Send online what the backup does not hold yet, encrypted"),
+                        ready: used && storage.is_ready(),
+                        message: Box::new(move || Message::BackUp(Some(id))),
+                    },
+                    Action {
+                        icon: "object-select-symbolic",
+                        words: tr("Check"),
+                        tooltip: tr(
+                            "Look at which photos this container holds, and count them in the 3-2-1 rule",
+                        ),
+                        ready: storage.is_ready(),
+                        message: Box::new(move || Message::CheckStorage { id, again: 0 }),
+                    },
+                    Action {
+                        icon: "document-save-symbolic",
+                        words: tr("Restore…"),
+                        tooltip: tr("Bring back photos from this storage to an empty folder"),
+                        ready: storage.is_ready(),
+                        message: Box::new(move || Message::Restore(id)),
+                    },
+                    Action {
+                        icon: "rangee-settings-symbolic",
+                        words: tr("Settings"),
+                        tooltip: tr(
+                            "Open the page of this storage: its passphrase, its albums and its price",
+                        ),
+                        ready: true,
+                        message: Box::new(move || Message::ShowStorage(id)),
+                    },
+                ],
+                more: vec![
+                    Action {
+                        icon: "edit-copy-symbolic",
+                        words: tr("Duplicate"),
+                        tooltip: tr(
+                            "Add a storage that is the same but for its endpoint and its name, which you then type: for a container OVH copies this one to",
+                        ),
+                        ready: true,
+                        message: Box::new(move || Message::DuplicateStorage(id)),
+                    },
+                    Action {
+                        icon: "list-remove-symbolic",
+                        words: tr("Remove"),
+                        tooltip: tr(
+                            "Stop backing up there. What it holds stays online, and its account stays in your list",
+                        ),
+                        ready: true,
+                        message: Box::new(move || Message::RemoveStorage(id)),
+                    },
+                ],
+            };
+            backup_blocks::block(&self.sender, told, move |receives| {
+                Message::ReceiveBackups(id, receives)
+            })
+        });
+        backup_blocks::replace(&self.list, blocks.collect());
     }
 
     /// Shows the storages and which secrets are kept, never the secrets, and
@@ -727,7 +668,6 @@ impl Setup {
         let storages = settings.storages();
         self.shared.show(settings);
         self.fill_list(&storages);
-        self.fill_menu(settings, &storages);
         let costs: Vec<f64> = storages
             .iter()
             .filter_map(|storage| self.underway.cost(storage))
@@ -738,8 +678,6 @@ impl Setup {
             cost::told(costs.iter().sum())
         ));
         self.total.set_visible(costs.len() > 1);
-        self.back_up
-            .set_sensitive(storages.iter().any(|one| one.receives && one.is_ready()));
 
         let edited = storages
             .iter()
@@ -769,7 +707,6 @@ impl Setup {
         self.passphrase
             .is_for(&called(storage), passphrase.then_some(storage.id));
         self.chosen.set_text(&sends_told(&storage.sends));
-        self.check.set_sensitive(storage.is_ready());
         let (label, tooltip) = if passphrase {
             (
                 tr("Change the passphrase"),
@@ -788,8 +725,14 @@ impl Setup {
         self.forget.set_sensitive(passphrase);
     }
 
-    pub fn say_of_check(&self, said: &str) {
-        say(&self.said_of_check, said);
+    /// Says in the block of a storage what came of looking at it, once it is
+    /// shown again; nothing when `said` is empty.
+    pub fn say_of_check(&self, id: u32, said: &str) {
+        let mut checked = self.checked.borrow_mut();
+        match said.is_empty() {
+            true => checked.remove(&id),
+            false => checked.insert(id, said.to_string()),
+        };
     }
 
     pub fn say_of_passphrase(&self, said: &str) {
@@ -898,7 +841,12 @@ mod tests {
         assert!(state_of(&storage, Standing::Pending).contains("nothing sent"));
         assert!(storage.is_ready());
         storage.last_backup = Some(("one".to_string(), "2026-12-27T10:00:00Z".to_string()));
-        assert!(state_of(&storage, Standing::Pending).contains("2026-12-27"));
+        assert_eq!(
+            state_of(&storage, Standing::Pending),
+            "Waiting for the next backup"
+        );
+        assert_eq!(state_of(&storage, Standing::Done), "Up to date");
+        assert!(last_backup(&storage).unwrap().contains("2026"));
     }
 
     #[test]

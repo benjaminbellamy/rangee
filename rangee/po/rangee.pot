@@ -704,6 +704,21 @@ msgstr ""
 msgid "All the photos of this album are there."
 msgstr ""
 
+msgid "Ordinary files: any program opens them"
+msgstr ""
+
+msgid "Encrypted on your computer before it leaves"
+msgstr ""
+
+msgid "Not used: it is not ticked"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "What else can be done with this backup"
+msgstr ""
+
 msgid "No album yet"
 msgstr ""
 
@@ -717,6 +732,51 @@ msgid "Interrupted: the next backup goes on from there"
 msgstr ""
 
 msgid "Failed: see the Log"
+msgstr ""
+
+msgid "A disk or a network folder"
+msgstr ""
+
+msgid "An empty folder on another disk or on a NAS"
+msgstr ""
+
+msgid "later"
+msgstr ""
+
+msgid "A new account"
+msgstr ""
+
+msgid "S3 storage you rent, at OVH or elsewhere"
+msgstr ""
+
+msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
+msgstr ""
+
+msgid "Close this window. No backup is added"
+msgstr ""
+
+msgid "Choose another place for the backup"
+msgstr ""
+
+msgid "Add a backup"
+msgstr ""
+
+msgid "Where does this backup go?"
+msgstr ""
+
+msgid "You can have several backups, each with its own albums."
+msgstr ""
+
+msgid "Go on to what this place needs"
+msgstr ""
+
+msgid "Choose a passphrase and type it twice, or have it generated. It locks the backup. If this account already holds a backup of these photos, type the passphrase of that one."
+msgstr ""
+
+msgid "Add this backup"
+msgstr ""
+
+msgid "Begin the backup with this passphrase, or open the one that is there"
 msgstr ""
 
 msgid "Problems"
@@ -1184,7 +1244,7 @@ msgstr ""
 msgid "This photo on the full screen"
 msgstr ""
 
-msgid "All the photos to copy are there"
+msgid "Up to date"
 msgstr ""
 
 msgid "No photo is there yet"
@@ -1199,6 +1259,12 @@ msgstr ""
 msgid "The last sync failed: see the Log"
 msgstr ""
 
+msgid "Waiting for the next sync"
+msgstr ""
+
+msgid "Last synced:"
+msgstr ""
+
 msgid "To copy:"
 msgstr ""
 
@@ -1209,18 +1275,6 @@ msgid "Free on its disk:"
 msgstr ""
 
 msgid "There is not enough room: say “Do not copy” of some albums, or make room on the disk."
-msgstr ""
-
-msgid "Add a copy"
-msgstr ""
-
-msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
-msgstr ""
-
-msgid "Sync now"
-msgstr ""
-
-msgid "Sync every ticked copy that is connected, one after the other"
 msgstr ""
 
 msgid "On: every sync brings here the albums this drive lacks. Off: this drive keeps those it holds now, and those you choose"
@@ -1241,7 +1295,19 @@ msgstr ""
 msgid "This copy is NOT synced with the others: it is not ticked."
 msgstr ""
 
+msgid "Network folder"
+msgstr ""
+
+msgid "Disk"
+msgstr ""
+
 msgid "Sync this copy with the others, and show it with the albums"
+msgstr ""
+
+msgid "Sync"
+msgstr ""
+
+msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
 msgstr ""
 
 msgid "Open the page of this copy: its folder, its albums and its room"
@@ -1343,7 +1409,7 @@ msgstr ""
 msgid "all your photos"
 msgstr ""
 
-msgid "For three copies: have two copies or storages ticked below, then sync and back up."
+msgid "For three copies: tick two backups in the settings, under Backup, then run them."
 msgstr ""
 
 msgid "For two kinds of disk: sync a copy on another disk or a NAS, or back up online."
@@ -1358,7 +1424,10 @@ msgstr ""
 msgid "Details…"
 msgstr ""
 
-msgid "How many photos have one copy, two or three, and what counts as a copy"
+msgid "How many photos have one copy, two or three, what counts as a copy, and what is missing"
+msgstr ""
+
+msgid "The 3-2-1 rule"
 msgstr ""
 
 msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
@@ -1934,9 +2003,6 @@ msgstr ""
 msgid "Not copied"
 msgstr ""
 
-msgid "Waiting for the next sync"
-msgstr ""
-
 msgid "Interrupted: the next sync goes on from there"
 msgstr ""
 
@@ -2006,9 +2072,6 @@ msgstr ""
 msgid "Do not show {} again"
 msgstr ""
 
-msgid "More"
-msgstr ""
-
 msgid "See the photos of this memory"
 msgstr ""
 
@@ -2051,10 +2114,10 @@ msgstr ""
 msgid "Its passphrase is lacking"
 msgstr ""
 
-msgid "Last backup:"
+msgid "Ready, nothing sent yet"
 msgstr ""
 
-msgid "Ready, nothing sent yet"
+msgid "Last backup:"
 msgstr ""
 
 msgid "Too short: type at least 12 characters."
@@ -2078,7 +2141,7 @@ msgstr ""
 msgid "All the albums, and those to come"
 msgstr ""
 
-msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” beside this storage in the list, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
+msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate”, under More in the block of this backup, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
 msgstr ""
 
 msgid "The storage does not answer. Check its endpoint, and your Internet connection."
@@ -2129,18 +2192,6 @@ msgstr ""
 msgid "Draw six English words at random, and show them so that you can write them on paper"
 msgstr ""
 
-msgid "Back up to an account"
-msgstr ""
-
-msgid "Choose one of your accounts to send the backups to, or add one"
-msgstr ""
-
-msgid "Check"
-msgstr ""
-
-msgid "Look at which photos this container holds, and count them in the 3-2-1 rule"
-msgstr ""
-
 msgid "Whether an album goes to this storage when nothing else is said of it"
 msgstr ""
 
@@ -2153,16 +2204,22 @@ msgstr ""
 msgid "What the storage asks for keeping 1 GiB for a month. Empty for the price of OVH that rangée knows"
 msgstr ""
 
-msgid "Back up now"
-msgstr ""
-
-msgid "Send to every ticked storage what it does not hold yet, encrypted"
-msgstr ""
-
 msgid "Remove the passphrase from the keyring of your computer"
 msgstr ""
 
 msgid "Send the backups to this storage"
+msgstr ""
+
+msgid "Back up now"
+msgstr ""
+
+msgid "Send online what the backup does not hold yet, encrypted"
+msgstr ""
+
+msgid "Check"
+msgstr ""
+
+msgid "Look at which photos this container holds, and count them in the 3-2-1 rule"
 msgstr ""
 
 msgid "Open the page of this storage: its passphrase, its albums and its price"
@@ -2177,12 +2234,6 @@ msgstr ""
 msgid "Stop backing up there. What it holds stays online, and its account stays in your list"
 msgstr ""
 
-msgid "later"
-msgstr ""
-
-msgid "Add an account…"
-msgstr ""
-
 msgid "All your storages together:"
 msgstr ""
 
@@ -2193,9 +2244,6 @@ msgid "Change the passphrase"
 msgstr ""
 
 msgid "Lock the backup with this passphrase in place of the one it has. The photos are not sent again"
-msgstr ""
-
-msgid "Begin the backup with this passphrase, or open the one that is there"
 msgstr ""
 
 msgid "{shown} of {all}"
@@ -4658,9 +4706,6 @@ msgstr ""
 msgid "files that differ and are left alone"
 msgstr ""
 
-msgid "Last synced:"
-msgstr ""
-
 msgid "When they were last synced is not known."
 msgstr ""
 
@@ -5072,6 +5117,9 @@ msgstr ""
 msgid "The language applies the next time rangée starts."
 msgstr ""
 
+msgid "Keep all the albums on the active working drive"
+msgstr ""
+
 msgid "Other software"
 msgstr ""
 
@@ -5345,31 +5393,16 @@ msgstr ""
 msgid "The albums shared there stay online, and the account stays in your list"
 msgstr ""
 
-msgid "The 3-2-1 rule"
+msgid "Each backup below holds your albums a second time: all of them, or only those you choose. Nothing goes there until you press “Sync” or “Back up now”."
 msgstr ""
 
-msgid "On my disks"
+msgid "Choose a disk, a network folder or an account for one more backup"
 msgstr ""
 
-msgid "A copy holds the photos of the active working drive, all of them or only the albums you choose, on another disk or a network folder. Its photos are ordinary files: any program opens them. Nothing is copied nor deleted until you press Sync."
+msgid "Back up everything now"
 msgstr ""
 
-msgid "Sync every ticked copy that is connected, one after the other. You can stop it: the next one goes on from there"
-msgstr ""
-
-msgid "Keep all the albums on the active working drive"
-msgstr ""
-
-msgid "Online, encrypted"
-msgstr ""
-
-msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent, at OVH or at another company that offers S3. Everything is locked on your computer before it leaves: the company that keeps it sees neither your photos nor their names."
-msgstr ""
-
-msgid "The backups go to every account that is ticked here. Each has its own passphrase and its own albums."
-msgstr ""
-
-msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
+msgid "Sync every ticked disk and network folder that is connected, then send what is new to every ticked account. You can stop it: the next one goes on from there"
 msgstr ""
 
 msgid "Its folder"
@@ -5396,9 +5429,6 @@ msgstr ""
 msgid "You choose it and type it twice, or have it generated. It locks the backup"
 msgstr ""
 
-msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
-msgstr ""
-
 msgid "What is sent"
 msgstr ""
 
@@ -5418,9 +5448,6 @@ msgid "Price of 1 GiB for a month, in euros"
 msgstr ""
 
 msgid "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted."
-msgstr ""
-
-msgid "See which photos are in this container"
 msgstr ""
 
 msgid "Place names"
@@ -6173,6 +6200,9 @@ msgstr ""
 msgid "Say here which albums go to the copy, then sync it from the home page"
 msgstr ""
 
+msgid "Nothing to back up to now: tick a backup that is ready, connect its disk, and choose its albums"
+msgstr ""
+
 msgid "The others are in the Log."
 msgstr ""
 
@@ -6638,13 +6668,10 @@ msgstr ""
 msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
 msgstr ""
 
+msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
+msgstr ""
+
 msgid "See the album you last opened on this drive"
-msgstr ""
-
-msgid "Sync"
-msgstr ""
-
-msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
 msgstr ""
 
 msgid "Make it the active working drive, where imports go"
@@ -6752,9 +6779,6 @@ msgstr ""
 msgid "Open the settings of the backup, where what is lacking is typed"
 msgstr ""
 
-msgid "Send online what the backup does not hold yet, encrypted"
-msgstr ""
-
 msgid "No album shared yet"
 msgstr ""
 
@@ -6776,7 +6800,7 @@ msgstr ""
 msgid "Holds only some albums"
 msgstr ""
 
-msgid "This drive keeps only the albums you choose, and those you import on it. You can change that in the settings, under Backup."
+msgid "This drive keeps only the albums you choose, and those you import on it. You can change that in the settings, under General."
 msgstr ""
 
 msgid "This drive keeps only the albums you choose. Choose them on the page of the albums."

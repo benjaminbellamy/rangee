@@ -10,32 +10,49 @@ use gettextrs::gettext as tr;
 use gtk::glib::format_size;
 use gtk::prelude::*;
 
+use crate::backup_blocks::{self, Action, Told, about_files, not_used};
 use crate::backup_status::Standing;
-use crate::local_copies::{Copies, LocalCopy, Seen, icon_told};
+use crate::local_copies::{Copies, LocalCopy, Seen};
 use crate::message::{Message, post};
 use crate::online_backup::{button, note, sends_told};
 use crate::place::Place;
 use crate::setting_pages;
+use crate::window::{is_on_network, when_told};
 
-/// How a copy stands, a line for each fact.
-fn state_of(copy: &LocalCopy, running: bool) -> Vec<String> {
+/// How a copy stands, in a few words.
+fn stands(copy: &LocalCopy, running: bool) -> String {
     let Some(seen) = &copy.seen else {
-        return vec![tr("Reading this copy…")];
+        return tr("Reading this copy…");
     };
-    let mut lines = Vec::new();
+    if !copy.used {
+        return not_used();
+    }
+    match seen.standing_of_all(running) {
+        Standing::Done => tr("Up to date"),
+        Standing::Nothing => tr("No photo is there yet"),
+        Standing::Ongoing => tr("Being copied…"),
+        Standing::Interrupted => tr("The last sync was interrupted"),
+        Standing::Failed => tr("The last sync failed: see the Log"),
+        Standing::Pending | Standing::LeftThere => tr("Waiting for the next sync"),
+    }
+}
+
+/// What is told of a copy, a line for each fact; `synced` is when it last
+/// was, if that is known.
+fn facts(copy: &LocalCopy, running: bool, synced: Option<&str>) -> Vec<String> {
+    let mut lines = vec![about_files()];
+    let Some(seen) = &copy.seen else {
+        return lines;
+    };
+    lines.push(sends_told(&seen.choice.albums));
     if !copy.connected {
         lines.push(tr("Away. As seen on {}").replace("{}", &seen.day));
     }
-    match seen.standing_of_all(running) {
-        Standing::Done => lines.push(tr("All the photos to copy are there")),
-        Standing::Nothing => lines.push(tr("No photo is there yet")),
-        Standing::Ongoing => lines.push(tr("Being copied…")),
-        Standing::Interrupted => lines.push(tr("The last sync was interrupted")),
-        Standing::Failed => lines.push(tr("The last sync failed: see the Log")),
-        Standing::Pending | Standing::LeftThere => {}
-    }
     if !running {
         lines.extend(seen.to_do().told());
+    }
+    if let Some(when) = synced.and_then(when_told) {
+        lines.push(format!("{} {when}", tr("Last synced:")));
     }
     lines
 }
@@ -61,11 +78,9 @@ fn room_told(seen: &Seen) -> String {
 }
 
 pub struct Setup {
-    pub list: gtk::ListBox,
+    pub list: gtk::Box,
     /// Whether the active drive keeps all the albums.
     pub keep_all: gtk::Switch,
-    pub add: gtk::Button,
-    pub sync: gtk::Button,
     /// Why there is no copy to show.
     pub none: gtk::Label,
     /// What the page of a copy is about, and how that copy stands.
@@ -86,23 +101,6 @@ pub struct Setup {
 
 impl Setup {
     pub fn new(sender: &Sender<Message>, copies: Rc<Copies>) -> Setup {
-        let list = gtk::ListBox::new();
-        list.set_selection_mode(gtk::SelectionMode::None);
-        list.add_css_class("boxed-list");
-        let add = button(
-            &tr("Add a copy"),
-            &tr(
-                "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive",
-            ),
-        );
-        let asked = sender.clone();
-        add.connect_clicked(move |_| post(&asked, Message::MakeCopy));
-        let sync = button(
-            &tr("Sync now"),
-            &tr("Sync every ticked copy that is connected, one after the other"),
-        );
-        let asked = sender.clone();
-        sync.connect_clicked(move |_| post(&asked, Message::SyncCopies));
         let filling = Rc::new(Cell::new(false));
         let keep_all = gtk::Switch::new();
         keep_all.set_halign(gtk::Align::End);
@@ -143,10 +141,8 @@ impl Setup {
 
         let edited: Rc<RefCell<Option<PathBuf>>> = Rc::default();
         let setup = Setup {
-            list,
+            list: backup_blocks::blocks(),
             keep_all,
-            add,
-            sync,
             none: note(),
             title: setting_pages::title(""),
             stands,
@@ -193,9 +189,6 @@ impl Setup {
         self.keep_all.set_active(self.copies.whole.get());
         self.filling.set(false);
         self.keep_all.set_sensitive(!copies.is_empty());
-        let ready =
-            |copy: &LocalCopy| copy.used && copy.answers() && self.copies.is_free(&copy.root);
-        self.sync.set_sensitive(copies.iter().any(ready));
         let Some(copy) = edited else {
             return;
         };
@@ -227,67 +220,64 @@ impl Setup {
     }
 
     fn fill_list(&self, copies: &[LocalCopy]) {
-        self.list.remove_all();
-        self.list.set_visible(!copies.is_empty());
-        for copy in copies {
+        let synced = self.copies.synced.borrow();
+        let blocks = copies.iter().map(|copy| {
             let running = self.copies.is_running(&copy.root);
-            let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-            line.set_margin_top(8);
-            line.set_margin_bottom(8);
-            line.set_margin_start(12);
-            line.set_margin_end(12);
-            let texts = gtk::Box::new(gtk::Orientation::Vertical, 2);
-            let name = gtk::Label::new(Some(&copy.called()));
-            name.set_xalign(0.0);
-            name.set_wrap(true);
-            texts.append(&name);
-            for text in state_of(copy, running) {
-                let label = gtk::Label::new(Some(&text));
-                label.set_xalign(0.0);
-                label.set_wrap(true);
-                label.add_css_class("caption");
-                label.add_css_class("dim-label");
-                texts.append(&label);
-            }
-            let check = gtk::CheckButton::new();
-            check.set_child(Some(&texts));
-            check.set_hexpand(true);
-            check.set_tooltip_text(Some(&tr(
-                "Sync this copy with the others, and show it with the albums",
-            )));
-            check.set_active(copy.used);
-            let (sender, root) = (self.sender.clone(), copy.root.clone());
-            check.connect_toggled(move |check| {
-                post(
-                    &sender,
-                    Message::CopyTicked(root.clone(), check.is_active()),
-                );
-            });
-            line.append(&check);
-            if let Some(seen) = &copy.seen {
-                let standing = seen.standing_of_all(running);
-                line.append(&standing.picture(&icon_told(standing)));
-            }
-            let edit = button(
-                &tr("Edit"),
-                &tr("Open the page of this copy: its folder, its albums and its room"),
-            );
-            let (sender, root) = (self.sender.clone(), copy.root.clone());
-            edit.connect_clicked(move |_| post(&sender, Message::ShowCopy(root.clone())));
-            line.append(&edit);
-            let remove = button(
-                &tr("Remove"),
-                &tr("Take this copy off the list. What it holds stays on its disk"),
-            );
-            let (sender, root) = (self.sender.clone(), copy.root.clone());
-            remove.connect_clicked(move |_| post(&sender, Message::RemoveDrive(root.clone())));
-            remove.set_sensitive(!running);
-            line.append(&remove);
-            let row = gtk::ListBoxRow::new();
-            row.set_activatable(false);
-            row.set_child(Some(&line));
-            self.list.append(&row);
-        }
+            let root = &copy.root;
+            let about = |message: fn(PathBuf) -> Message| -> Box<dyn Fn() -> Message> {
+                let root = root.clone();
+                Box::new(move || message(root.clone()))
+            };
+            let told = Told {
+                name: copy.called(),
+                kind: match is_on_network(root) {
+                    true => tr("Network folder"),
+                    false => tr("Disk"),
+                },
+                ticked: copy.used,
+                about_tick: tr("Sync this copy with the others, and show it with the albums"),
+                standing: copy
+                    .seen
+                    .as_ref()
+                    .filter(|_| copy.used)
+                    .map(|seen| seen.standing_of_all(running)),
+                stands: stands(copy, running),
+                lines: facts(copy, running, synced.get(root).map(String::as_str))
+                    .into_iter()
+                    .map(|line| (line, None))
+                    .collect(),
+                buttons: vec![
+                    Action {
+                        icon: "view-refresh-symbolic",
+                        words: tr("Sync"),
+                        tooltip: tr(
+                            "Sync with the active working drive: bring to each what the other has more, and what is said of the photos",
+                        ),
+                        ready: copy.answers() && self.copies.is_free(root),
+                        message: about(Message::SyncCopy),
+                    },
+                    Action {
+                        icon: "rangee-settings-symbolic",
+                        words: tr("Settings"),
+                        tooltip: tr("Open the page of this copy: its folder, its albums and its room"),
+                        ready: true,
+                        message: about(Message::ShowCopy),
+                    },
+                ],
+                more: vec![Action {
+                    icon: "list-remove-symbolic",
+                    words: tr("Remove"),
+                    tooltip: tr("Take this copy off the list. What it holds stays on its disk"),
+                    ready: !running,
+                    message: about(Message::RemoveDrive),
+                }],
+            };
+            let root = root.clone();
+            backup_blocks::block(&self.sender, told, move |used| {
+                Message::CopyTicked(root.clone(), used)
+            })
+        });
+        backup_blocks::replace(&self.list, blocks.collect());
     }
 }
 
@@ -324,21 +314,37 @@ mod tests {
     }
 
     #[test]
-    fn a_copy_says_what_is_to_be_done_and_when_it_was_seen() {
-        assert_eq!(state_of(&copy(1, 0), false), ["2 photos to copy"]);
-        assert_eq!(state_of(&copy(1, 0), true), ["Being copied…"]);
-        assert_eq!(
-            state_of(&copy(3, 0), false),
-            ["All the photos to copy are there"]
+    fn a_copy_says_how_it_stands_then_its_facts() {
+        assert_eq!(stands(&copy(1, 0), false), "Waiting for the next sync");
+        assert_eq!(stands(&copy(1, 0), true), "Being copied…");
+        assert_eq!(stands(&copy(3, 0), false), "Up to date");
+        let (files, all) = (
+            "Ordinary files: any program opens them",
+            "All the albums, and those to come",
         );
+        assert_eq!(
+            facts(&copy(1, 0), false, None),
+            [files, all, "2 photos to copy"]
+        );
+        assert_eq!(facts(&copy(1, 0), true, None), [files, all]);
+        let synced = facts(&copy(3, 0), false, Some("2026-12-27T10:00:00Z"));
+        assert!(synced[2].starts_with("Last synced: ") && synced[2].contains("2026"));
         let mut away = copy(1, 0);
         away.connected = false;
         assert_eq!(
-            state_of(&away, false),
-            ["Away. As seen on 2026-12-28", "2 photos to copy"]
+            facts(&away, false, None),
+            [
+                files,
+                all,
+                "Away. As seen on 2026-12-28",
+                "2 photos to copy"
+            ]
         );
+        away.used = false;
+        assert_eq!(stands(&away, false), "Not used: it is not ticked");
         away.seen = None;
-        assert_eq!(state_of(&away, false), ["Reading this copy…"]);
+        assert_eq!(stands(&away, false), "Reading this copy…");
+        assert_eq!(facts(&away, false, None), [files]);
     }
 
     #[test]

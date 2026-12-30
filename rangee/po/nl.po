@@ -710,6 +710,21 @@ msgstr "Foto’s van deze opslag terughalen naar een lege map"
 msgid "All the photos of this album are there."
 msgstr "Alle foto’s van dit album staan daar."
 
+msgid "Ordinary files: any program opens them"
+msgstr "Gewone bestanden: elk programma opent ze"
+
+msgid "Encrypted on your computer before it leaves"
+msgstr "Versleuteld op uw computer voordat het vertrekt"
+
+msgid "Not used: it is not ticked"
+msgstr "Niet in gebruik: niet aangevinkt"
+
+msgid "More"
+msgstr "Meer"
+
+msgid "What else can be done with this backup"
+msgstr "Wat er nog meer met deze back-up kan"
+
 msgid "No album yet"
 msgstr "Nog geen album"
 
@@ -724,6 +739,51 @@ msgstr "Onderbroken: de volgende back-up gaat daar verder"
 
 msgid "Failed: see the Log"
 msgstr "Mislukt: zie het Logboek"
+
+msgid "A disk or a network folder"
+msgstr "Een schijf of een netwerkmap"
+
+msgid "An empty folder on another disk or on a NAS"
+msgstr "Een lege map op een andere schijf of op een NAS"
+
+msgid "later"
+msgstr "later"
+
+msgid "A new account"
+msgstr "Een nieuw account"
+
+msgid "S3 storage you rent, at OVH or elsewhere"
+msgstr "S3-opslag die u huurt, bij OVH of elders"
+
+msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
+msgstr "Schrijf hem op papier en bewaar hem niet bij uw computer. Zonder die zin kan niemand de back-up openen, ook u niet: niets kan hem vervangen."
+
+msgid "Close this window. No backup is added"
+msgstr "Dit venster sluiten. Er wordt geen back-up toegevoegd"
+
+msgid "Choose another place for the backup"
+msgstr "Een andere plek voor de back-up kiezen"
+
+msgid "Add a backup"
+msgstr "Back-up toevoegen"
+
+msgid "Where does this backup go?"
+msgstr "Waar gaat deze back-up heen?"
+
+msgid "You can have several backups, each with its own albums."
+msgstr "U kunt meerdere back-ups hebben, elk met eigen albums."
+
+msgid "Go on to what this place needs"
+msgstr "Verder naar wat deze plek nodig heeft"
+
+msgid "Choose a passphrase and type it twice, or have it generated. It locks the backup. If this account already holds a backup of these photos, type the passphrase of that one."
+msgstr "Kies een wachtwoordzin en typ die twee keer, of laat er een maken. Die vergrendelt de back-up. Staat er in dit account al een back-up van deze foto’s, typ dan de wachtwoordzin daarvan."
+
+msgid "Add this backup"
+msgstr "Deze back-up toevoegen"
+
+msgid "Begin the backup with this passphrase, or open the one that is there"
+msgstr "De back-up met deze wachtwoordzin beginnen, of de bestaande openen"
 
 msgid "Problems"
 msgstr "Problemen"
@@ -1190,8 +1250,8 @@ msgstr "De vergelijking verlaten en de lijst met foto’s weer tonen"
 msgid "This photo on the full screen"
 msgstr "Deze foto op het hele scherm"
 
-msgid "All the photos to copy are there"
-msgstr "Alle te kopiëren foto’s staan er"
+msgid "Up to date"
+msgstr "Bijgewerkt"
 
 msgid "No photo is there yet"
 msgstr "Er staat nog geen foto"
@@ -1205,6 +1265,12 @@ msgstr "De laatste synchronisatie werd onderbroken"
 msgid "The last sync failed: see the Log"
 msgstr "De laatste synchronisatie is mislukt: zie het Logboek"
 
+msgid "Waiting for the next sync"
+msgstr "Wacht op de volgende synchronisatie"
+
+msgid "Last synced:"
+msgstr "Laatst gesynchroniseerd:"
+
 msgid "To copy:"
 msgstr "Te kopiëren:"
 
@@ -1216,18 +1282,6 @@ msgstr "Vrij op haar schijf:"
 
 msgid "There is not enough room: say “Do not copy” of some albums, or make room on the disk."
 msgstr "Er is niet genoeg ruimte: kies “Niet kopiëren” voor enkele albums, of maak ruimte op de schijf."
-
-msgid "Add a copy"
-msgstr "Kopie toevoegen"
-
-msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
-msgstr "Kies een lege map, op een andere schijf of een NAS, die een tweede kopie van de werkschijf wordt"
-
-msgid "Sync now"
-msgstr "Nu synchroniseren"
-
-msgid "Sync every ticked copy that is connected, one after the other"
-msgstr "Elke aangevinkte en aangesloten kopie synchroniseren, de ene na de andere"
 
 msgid "On: every sync brings here the albums this drive lacks. Off: this drive keeps those it holds now, and those you choose"
 msgstr "Aan: elke synchronisatie haalt de albums hierheen die op deze schijf ontbreken. Uit: deze schijf bewaart de albums die er nu op staan, en die u kiest"
@@ -1247,8 +1301,20 @@ msgstr "Deze kopie wordt met de andere gesynchroniseerd."
 msgid "This copy is NOT synced with the others: it is not ticked."
 msgstr "Deze kopie wordt NIET met de andere gesynchroniseerd: ze is niet aangevinkt."
 
+msgid "Network folder"
+msgstr "Netwerkmap"
+
+msgid "Disk"
+msgstr "Schijf"
+
 msgid "Sync this copy with the others, and show it with the albums"
 msgstr "Deze kopie met de andere synchroniseren, en bij de albums tonen"
+
+msgid "Sync"
+msgstr "Synchronisatie"
+
+msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
+msgstr "Synchroniseren met de actieve werkschijf: naar elk brengen wat de andere meer heeft, en wat over de foto’s is gezegd"
 
 msgid "Open the page of this copy: its folder, its albums and its room"
 msgstr "De pagina van deze kopie openen: haar map, haar albums en haar ruimte"
@@ -1349,8 +1415,8 @@ msgstr "nog geen foto bekend"
 msgid "all your photos"
 msgstr "al uw foto’s"
 
-msgid "For three copies: have two copies or storages ticked below, then sync and back up."
-msgstr "Voor drie kopieën: vink hieronder twee kopieën of opslagen aan, synchroniseer en maak dan een back-up."
+msgid "For three copies: tick two backups in the settings, under Backup, then run them."
+msgstr "Voor drie kopieën: vink twee back-ups aan in de instellingen, onder Back-up, en start ze dan."
 
 msgid "For two kinds of disk: sync a copy on another disk or a NAS, or back up online."
 msgstr "Voor twee soorten schijven: synchroniseer een kopie op een andere schijf of een NAS, of maak online een back-up."
@@ -1364,8 +1430,11 @@ msgstr "Er ontbreekt niets: al uw foto’s volgen de regel."
 msgid "Details…"
 msgstr "Details…"
 
-msgid "How many photos have one copy, two or three, and what counts as a copy"
-msgstr "Hoeveel foto’s één, twee of drie kopieën hebben, en wat als kopie telt"
+msgid "How many photos have one copy, two or three, what counts as a copy, and what is missing"
+msgstr "Hoeveel foto’s één, twee of drie kopieën hebben, wat als kopie telt, en wat er ontbreekt"
+
+msgid "The 3-2-1 rule"
+msgstr "De 3-2-1-regel"
 
 msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
 msgstr "De 3-2-1-regel: drie kopieën, op twee soorten schijven, waarvan één op een andere plaats"
@@ -1940,9 +2009,6 @@ msgstr "Gekopieerd"
 msgid "Not copied"
 msgstr "Niet gekopieerd"
 
-msgid "Waiting for the next sync"
-msgstr "Wacht op de volgende synchronisatie"
-
 msgid "Interrupted: the next sync goes on from there"
 msgstr "Onderbroken: de volgende synchronisatie gaat daar verder"
 
@@ -2012,9 +2078,6 @@ msgstr "Deze terugblik niet meer tonen"
 msgid "Do not show {} again"
 msgstr "{} niet meer tonen"
 
-msgid "More"
-msgstr "Meer"
-
 msgid "See the photos of this memory"
 msgstr "De foto’s van deze terugblik bekijken"
 
@@ -2057,11 +2120,11 @@ msgstr "De back-ups gaan NIET naar deze opslag."
 msgid "Its passphrase is lacking"
 msgstr "De wachtwoordzin ontbreekt"
 
-msgid "Last backup:"
-msgstr "Laatste back-up:"
-
 msgid "Ready, nothing sent yet"
 msgstr "Klaar, nog niets verzonden"
+
+msgid "Last backup:"
+msgstr "Laatste back-up:"
 
 msgid "Too short: type at least 12 characters."
 msgstr "Te kort: typ minstens 12 tekens."
@@ -2084,8 +2147,8 @@ msgstr "Deze container bevat geen back-up. Moet een andere container hem via rep
 msgid "All the albums, and those to come"
 msgstr "Alle albums, ook toekomstige"
 
-msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” beside this storage in the list, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
-msgstr "OVH kan uw container vanzelf naar een andere regio kopiëren, wat daar replicatie heet. Staat dat aan, druk dan op “Dupliceren” naast deze opslag in de lijst en geef het endpoint en de naam van die andere container op: al het andere is hetzelfde. Valt de eerste uit, vink hem dan uit in de lijst en vink de andere aan."
+msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate”, under More in the block of this backup, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
+msgstr "OVH kan uw container vanzelf naar een andere regio kopiëren, wat daar replicatie heet. Staat dat aan, druk dan op “Dupliceren”, onder Meer in het blok van deze back-up, en geef het endpoint en de naam van die andere container op: al het andere is hetzelfde. Valt de eerste uit, vink hem dan uit in de lijst en vink de andere aan."
 
 msgid "The storage does not answer. Check its endpoint, and your Internet connection."
 msgstr "De opslag antwoordt niet. Controleer het endpoint en uw internetverbinding."
@@ -2135,18 +2198,6 @@ msgstr "Genereren"
 msgid "Draw six English words at random, and show them so that you can write them on paper"
 msgstr "Zes Engelse woorden willekeurig trekken en tonen, zodat u ze op papier kunt schrijven"
 
-msgid "Back up to an account"
-msgstr "Naar een account back-uppen"
-
-msgid "Choose one of your accounts to send the backups to, or add one"
-msgstr "Een van uw accounts kiezen om de back-ups heen te sturen, of er een toevoegen"
-
-msgid "Check"
-msgstr "Controleren"
-
-msgid "Look at which photos this container holds, and count them in the 3-2-1 rule"
-msgstr "Kijken welke foto’s deze container bevat, en ze meetellen in de 3-2-1-regel"
-
 msgid "Whether an album goes to this storage when nothing else is said of it"
 msgstr "Of een album naar deze opslag gaat wanneer er niets anders over gezegd is"
 
@@ -2159,17 +2210,23 @@ msgstr "Hoe de opslag de vanaf nu verstuurde foto’s bewaart. De goedkopere soo
 msgid "What the storage asks for keeping 1 GiB for a month. Empty for the price of OVH that rangée knows"
 msgstr "Wat de opslag vraagt om 1 GiB een maand te bewaren. Leeg voor de prijs van OVH die rangée kent"
 
-msgid "Back up now"
-msgstr "Nu een back-up maken"
-
-msgid "Send to every ticked storage what it does not hold yet, encrypted"
-msgstr "Naar elke aangevinkte opslag sturen, versleuteld, wat die nog niet bevat"
-
 msgid "Remove the passphrase from the keyring of your computer"
 msgstr "De wachtwoordzin uit de sleutelbos van uw computer halen"
 
 msgid "Send the backups to this storage"
 msgstr "De back-ups naar deze opslag sturen"
+
+msgid "Back up now"
+msgstr "Nu een back-up maken"
+
+msgid "Send online what the backup does not hold yet, encrypted"
+msgstr "Versleuteld online versturen wat de back-up nog niet bevat"
+
+msgid "Check"
+msgstr "Controleren"
+
+msgid "Look at which photos this container holds, and count them in the 3-2-1 rule"
+msgstr "Kijken welke foto’s deze container bevat, en ze meetellen in de 3-2-1-regel"
 
 msgid "Open the page of this storage: its passphrase, its albums and its price"
 msgstr "De pagina van deze opslag openen: de wachtwoordzin, de albums en de prijs"
@@ -2183,12 +2240,6 @@ msgstr "Een opslag toevoegen die gelijk is op het endpoint en de naam na, die u 
 msgid "Stop backing up there. What it holds stays online, and its account stays in your list"
 msgstr "Daar niet meer back-uppen. Wat er staat, blijft online, en het account blijft in uw lijst"
 
-msgid "later"
-msgstr "later"
-
-msgid "Add an account…"
-msgstr "Account toevoegen…"
-
 msgid "All your storages together:"
 msgstr "Al uw opslagplaatsen samen:"
 
@@ -2200,9 +2251,6 @@ msgstr "Wachtwoordzin wijzigen"
 
 msgid "Lock the backup with this passphrase in place of the one it has. The photos are not sent again"
 msgstr "De back-up met deze wachtwoordzin vergrendelen in plaats van de huidige. De foto’s worden niet opnieuw verstuurd"
-
-msgid "Begin the backup with this passphrase, or open the one that is there"
-msgstr "De back-up met deze wachtwoordzin beginnen, of de bestaande openen"
 
 msgid "{shown} of {all}"
 msgstr "{shown} van {all}"
@@ -4664,9 +4712,6 @@ msgstr "dingen over foto’s gezegd om over te nemen"
 msgid "files that differ and are left alone"
 msgstr "bestanden die verschillen en met rust worden gelaten"
 
-msgid "Last synced:"
-msgstr "Laatst gesynchroniseerd:"
-
 msgid "When they were last synced is not known."
 msgstr "Wanneer ze voor het laatst zijn gesynchroniseerd, is niet bekend."
 
@@ -5078,6 +5123,9 @@ msgstr "De taal die rangée spreekt, vanaf de volgende start"
 msgid "The language applies the next time rangée starts."
 msgstr "De taal wordt toegepast wanneer rangée opnieuw wordt gestart."
 
+msgid "Keep all the albums on the active working drive"
+msgstr "Alle albums op de actieve werkschijf bewaren"
+
 msgid "Other software"
 msgstr "Andere software"
 
@@ -5351,32 +5399,17 @@ msgstr "Controleren of rangée er een album kan plaatsen, en of anderen het kunn
 msgid "The albums shared there stay online, and the account stays in your list"
 msgstr "De albums die daar gedeeld zijn, blijven online, en het account blijft in uw lijst"
 
-msgid "The 3-2-1 rule"
-msgstr "De 3-2-1-regel"
+msgid "Each backup below holds your albums a second time: all of them, or only those you choose. Nothing goes there until you press “Sync” or “Back up now”."
+msgstr "Elke back-up hieronder bevat uw albums een tweede keer: allemaal, of alleen die u kiest. Er gaat niets heen totdat u op “Synchronisatie” of “Nu een back-up maken” drukt."
 
-msgid "On my disks"
-msgstr "Op mijn schijven"
+msgid "Choose a disk, a network folder or an account for one more backup"
+msgstr "Een schijf, een netwerkmap of een account kiezen voor nog een back-up"
 
-msgid "A copy holds the photos of the active working drive, all of them or only the albums you choose, on another disk or a network folder. Its photos are ordinary files: any program opens them. Nothing is copied nor deleted until you press Sync."
-msgstr "Een kopie bevat de foto’s van de actieve werkschijf, allemaal of alleen de albums die u kiest, op een andere schijf of in een netwerkmap. De foto’s zijn gewone bestanden: elk programma opent ze. Er wordt niets gekopieerd of verwijderd tot u op Synchroniseren drukt."
+msgid "Back up everything now"
+msgstr "Nu alles back-uppen"
 
-msgid "Sync every ticked copy that is connected, one after the other. You can stop it: the next one goes on from there"
-msgstr "Elke aangevinkte en aangesloten kopie synchroniseren, de ene na de andere. U kunt stoppen: de volgende keer gaat het daar verder"
-
-msgid "Keep all the albums on the active working drive"
-msgstr "Alle albums op de actieve werkschijf bewaren"
-
-msgid "Online, encrypted"
-msgstr "Online, versleuteld"
-
-msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent, at OVH or at another company that offers S3. Everything is locked on your computer before it leaves: the company that keeps it sees neither your photos nor their names."
-msgstr "rangée stuurt een kopie van de albums die u kiest, en van wat u over uw foto’s zegt, naar opslag die u huurt, bij OVH of een ander bedrijf dat S3 aanbiedt. Alles wordt op uw computer versleuteld voordat het vertrekt: het bedrijf dat het bewaart, ziet noch uw foto’s noch hun namen."
-
-msgid "The backups go to every account that is ticked here. Each has its own passphrase and its own albums."
-msgstr "De back-ups gaan naar elk account dat hier is aangevinkt. Elk heeft een eigen wachtwoordzin en eigen albums."
-
-msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
-msgstr "Naar elke aangevinkte opslag sturen wat die nog niet bevat. U kunt stoppen: de volgende back-up gaat daar verder"
+msgid "Sync every ticked disk and network folder that is connected, then send what is new to every ticked account. You can stop it: the next one goes on from there"
+msgstr "Elke aangevinkte en verbonden schijf en netwerkmap synchroniseren, en dan wat nieuw is naar elk aangevinkt account sturen. U kunt het stoppen: de volgende keer gaat het daar verder"
 
 msgid "Its folder"
 msgstr "Haar map"
@@ -5402,9 +5435,6 @@ msgstr "De wachtwoordzin"
 msgid "You choose it and type it twice, or have it generated. It locks the backup"
 msgstr "U kiest hem en typt hem twee keer, of laat hem genereren. Hij doet de back-up op slot"
 
-msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
-msgstr "Schrijf hem op papier en bewaar hem niet bij uw computer. Zonder die zin kan niemand de back-up openen, ook u niet: niets kan hem vervangen."
-
 msgid "What is sent"
 msgstr "Wat wordt verstuurd"
 
@@ -5425,9 +5455,6 @@ msgstr "Prijs van 1 GiB per maand, in euro"
 
 msgid "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted."
 msgstr "Voor OVH gebruikt rangée de openbare prijzen van december 2026, zonder belasting. Typ voor een ander bedrijf de prijs ervan. De getoonde kosten zijn schattingen: foto’s terughalen en de oudere versies die een container bewaart, zijn niet meegeteld."
-
-msgid "See which photos are in this container"
-msgstr "Bekijken welke foto’s in deze container staan"
 
 msgid "Place names"
 msgstr "Plaatsnamen"
@@ -6179,6 +6206,9 @@ msgstr "De kopie kon niet worden gemaakt"
 msgid "Say here which albums go to the copy, then sync it from the home page"
 msgstr "Zeg hier welke albums op de kopie komen, en synchroniseer ze daarna vanaf de startpagina"
 
+msgid "Nothing to back up to now: tick a backup that is ready, connect its disk, and choose its albums"
+msgstr "Er is nu niets om naar te back-uppen: vink een back-up aan die klaar is, sluit zijn schijf aan en kies zijn albums"
+
 msgid "The others are in the Log."
 msgstr "De andere staan in het logboek."
 
@@ -6644,14 +6674,11 @@ msgstr "De schijf of de map kiezen waar rangée de foto’s bewaart"
 msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
 msgstr "Foto’s van een kaart, een telefoon, een camera of een map naar de werkschijf kopiëren"
 
+msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
+msgstr "Kies een lege map, op een andere schijf of een NAS, die een tweede kopie van de werkschijf wordt"
+
 msgid "See the album you last opened on this drive"
 msgstr "Het laatst geopende album op deze schijf bekijken"
-
-msgid "Sync"
-msgstr "Synchronisatie"
-
-msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
-msgstr "Synchroniseren met de actieve werkschijf: naar elk brengen wat de andere meer heeft, en wat over de foto’s is gezegd"
 
 msgid "Make it the active working drive, where imports go"
 msgstr "Er de actieve werkschijf van maken, waar imports naartoe gaan"
@@ -6758,9 +6785,6 @@ msgstr "Instellen afmaken"
 msgid "Open the settings of the backup, where what is lacking is typed"
 msgstr "De instellingen van de back-up openen, waar u typt wat ontbreekt"
 
-msgid "Send online what the backup does not hold yet, encrypted"
-msgstr "Versleuteld online versturen wat de back-up nog niet bevat"
-
 msgid "No album shared yet"
 msgstr "Nog geen album gedeeld"
 
@@ -6782,8 +6806,8 @@ msgstr "De instellingen voor delen openen"
 msgid "Holds only some albums"
 msgstr "Bevat maar enkele albums"
 
-msgid "This drive keeps only the albums you choose, and those you import on it. You can change that in the settings, under Backup."
-msgstr "Deze schijf bewaart alleen de albums die u kiest, en die u erop importeert. U kunt dat wijzigen in de instellingen, onder Back-up."
+msgid "This drive keeps only the albums you choose, and those you import on it. You can change that in the settings, under General."
+msgstr "Deze schijf bewaart alleen de albums die u kiest, en die u erop importeert. U kunt dat wijzigen in de instellingen, onder Algemeen."
 
 msgid "This drive keeps only the albums you choose. Choose them on the page of the albums."
 msgstr "Deze schijf bewaart alleen de albums die u kiest. Kies ze op de pagina van de albums."

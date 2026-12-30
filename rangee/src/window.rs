@@ -119,6 +119,7 @@ use crate::shared_page::{self, SharedPage};
 use crate::shared_places;
 use crate::slideshow::{self, Slideshow};
 use crate::tasks::{self, SaidToCopy};
+use crate::{backup_blocks, backup_window};
 use rangee_core::album_memory::AlbumAway;
 use rangee_core::memories::{Memory, Subject};
 
@@ -595,6 +596,10 @@ fn apply_theme(theme: &str) {
 /// The order the jobs are offered in: describing beside the quality and
 /// look-alikes it needs, which is not the order they are done in.
 const SHOWN_JOBS: [Job; 4] = [Job::Measure, Job::Describe, Job::People, Job::Text];
+
+/// A button of the settings: its icon, its words, its tooltip, and what it
+/// asks for.
+type Pressed = (&'static str, String, String, fn() -> Message);
 
 type SettingChoice<'a> = (
     String,
@@ -3563,6 +3568,8 @@ pub struct Ui {
     copies: Rc<Copies>,
     copies_setup: copies_setup::Setup,
     copies_to_sync: RefCell<VecDeque<PathBuf>>,
+    /// Whether the backups online come after them.
+    back_up_after_syncs: Cell<bool>,
     /// Whether what the copies hold is to be read again.
     copies_wanted: Cell<bool>,
     /// The albums that are only on other drives, and the drive and its
@@ -4511,6 +4518,13 @@ pub fn local_time(utc: &str) -> Option<String> {
     )
 }
 
+/// The same, as this system writes a date and a time.
+pub fn when_told(utc: &str) -> Option<String> {
+    let time = chrono::NaiveDateTime::parse_from_str(utc, "%Y-%m-%dT%H:%M:%SZ").ok()?;
+    let here = time.and_utc().with_timezone(&chrono::Local);
+    Some(bell::when_said(here.naive_local()))
+}
+
 /// What follows "already imported" to say when: nothing when it is unknown.
 fn on_day(imported_at: Option<&str>) -> String {
     match imported_at.and_then(local_time) {
@@ -5037,6 +5051,11 @@ fn network_address(path: &Path) -> Option<String> {
             .find_map(|pair| pair.strip_prefix(key)?.strip_prefix('='))
     };
     Some(format!("smb://{}/{}", value("server")?, value("share")?))
+}
+
+/// Whether a folder is on another machine of the network.
+pub fn is_on_network(folder: &Path) -> bool {
+    drive_kind(folder) == DiskKind::Network
 }
 
 /// Of the plugged-in drives that hold no library, those rangée knows: the
@@ -9424,6 +9443,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &setting_note(&tr("The language applies the next time rangée starts.")),
     );
 
+    table.heading(&tr("Working drive"));
+    let copies_setup = copies_setup::Setup::new(&sender, copies.clone());
+    setting_line(
+        &table,
+        &left_label(&tr("Keep all the albums on the active working drive"), None),
+        &copies_setup.keep_all,
+    );
+
     table.heading(&tr("Other software"));
     let rule_names = [
         tr("Fill what the photo does not have"),
@@ -10144,67 +10171,47 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let (table, backup_pages) = tab_of_pages(setting_pages::BACKUP, tr("Backup"));
     let back_to_backup = || (tr("Backup"), setting_pages::BACKUP);
-    table.heading(&tr("The 3-2-1 rule"));
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "Three copies of each photo, on two kinds of disk, one of them kept somewhere else.",
-        )),
-    );
     let safety = dashboard::Safe::new(&sender);
+    safety.root.set_margin_top(18);
     setting_span(&table, &safety.root);
-    let copies_setup = copies_setup::Setup::new(&sender, copies.clone());
-    table.heading(&tr("On my disks"));
     setting_span(
         &table,
         &setting_note(&tr(
-            "A copy holds the photos of the active working drive, all of them or only the albums you choose, on another disk or a network folder. Its photos are ordinary files: any program opens them. Nothing is copied nor deleted until you press Sync.",
+            "Each backup below holds your albums a second time: all of them, or only those you choose. Nothing goes there until you press “Sync” or “Back up now”.",
         )),
     );
-    setting_span(&table, &copies_setup.none);
-    setting_span(&table, &copies_setup.list);
-    setting_span(&table, &copies_setup.add);
-    setting_line(
-        &table,
-        &left_label(
-            &tr(
-                "Sync every ticked copy that is connected, one after the other. You can stop it: the next one goes on from there",
-            ),
-            None,
-        ),
-        &copies_setup.sync,
-    );
-    setting_line(
-        &table,
-        &left_label(&tr("Keep all the albums on the active working drive"), None),
-        &copies_setup.keep_all,
-    );
-    table.heading(&tr("Online, encrypted"));
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent, at OVH or at another company that offers S3. Everything is locked on your computer before it leaves: the company that keeps it sees neither your photos nor their names.",
-        )),
-    );
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "The backups go to every account that is ticked here. Each has its own passphrase and its own albums.",
-        )),
-    );
-    setting_span(&table, &backup.list);
+    let backups = backup_blocks::blocks();
+    backups.append(&copies_setup.none);
+    backups.append(&copies_setup.list);
+    backups.append(&backup.list);
+    setting_span(&table, &backups);
     setting_span(&table, &backup.total);
-    setting_span(&table, &backup.add);
-    setting_line(
-        &table,
-        &left_label(
-            &tr(
-                "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there",
-            ),
-            None,
+    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let pressed: [Pressed; 2] = [
+        (
+            "list-add-symbolic",
+            tr("Add a backup"),
+            tr("Choose a disk, a network folder or an account for one more backup"),
+            || Message::AddBackup,
         ),
-        &backup.back_up,
-    );
+        (
+            "document-send-symbolic",
+            tr("Back up everything now"),
+            tr(
+                "Sync every ticked disk and network folder that is connected, then send what is new to every ticked account. You can stop it: the next one goes on from there",
+            ),
+            || Message::BackUpEverything,
+        ),
+    ];
+    for (icon, words, tooltip, message) in pressed {
+        let button = gtk::Button::new();
+        button_face::dress(&button, icon, &words);
+        button.set_tooltip_text(Some(&tooltip));
+        let asked = sender.clone();
+        button.connect_clicked(move |_| post(&asked, message()));
+        buttons.append(&button);
+    }
+    setting_span(&table, &buttons);
     let table = page(
         &backup_pages,
         setting_pages::COPY,
@@ -10309,12 +10316,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted.",
         )),
     );
-    setting_line(
-        &table,
-        &left_label(&tr("See which photos are in this container"), None),
-        &backup.check,
-    );
-    setting_span(&table, &backup.said_of_check);
     setting_line(&table, &backup.about_forget, &backup.forget);
     table.heading(&tr("At OVH"));
     let replication = left_label(&online_backup::replication(), None);
@@ -11370,6 +11371,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         copies,
         copies_setup,
         copies_to_sync: RefCell::default(),
+        back_up_after_syncs: Cell::default(),
         copies_wanted: Cell::new(true),
         away: RefCell::default(),
         away_asked: RefCell::default(),
@@ -13744,8 +13746,20 @@ impl Ui {
                 let Some(account) = self.settings.account(id) else {
                     return;
                 };
+                self.open_backup_window(Some(&account));
+            }
+            Message::AddBackup => self.open_backup_window(None),
+            Message::AddStorage {
+                account,
+                passphrase,
+            } => {
+                let Some(account) = self.settings.account(account) else {
+                    return;
+                };
                 let added = self.settings.add_storage(&account);
-                self.storage_added(added.map(Some));
+                if self.storage_added(added.map(Some)).is_some() {
+                    self.handle(Message::BackupPassphraseTyped(passphrase));
+                }
             }
             Message::SharedPlaceTyped(typed) => {
                 self.backup.shared.say("");
@@ -13832,9 +13846,8 @@ impl Ui {
             }
             Message::CheckStorage { id, again } => {
                 if let Some(storage) = self.settings.storage(id) {
-                    if self.backup.edited() == Some(id) {
-                        self.backup.say_of_check(&tr("Asking the storage…"));
-                    }
+                    self.backup.say_of_check(id, &tr("Asking the storage…"));
+                    self.backup.show(&self.settings);
                     let root = self.library_root();
                     let expected = self.settings.albums_expected_in(&storage);
                     tasks::spawn_check_storage(self.sender.clone(), storage, expected, root, again);
@@ -13845,10 +13858,14 @@ impl Ui {
                 held,
                 again,
             } => {
-                if self.backup.edited() == Some(of.id) {
-                    self.backup.say_of_check(&held.told());
-                } else if matches!(held, Checked::Failed(_)) {
-                    self.log_line(&format!("{}: {}", of.name(), held.told()));
+                // How many it lacks is said by how it stands.
+                let said = match held {
+                    Checked::AllBut(_) => String::new(),
+                    _ => held.told(),
+                };
+                self.backup.say_of_check(of.id, &said);
+                if matches!(held, Checked::Failed(_)) {
+                    self.log_line(&format!("{}: {said}", of.name()));
                 }
                 let now = self.settings.storage(of.id);
                 if let Some(storage) = now.filter(|now| now.name() == of.name()) {
@@ -13934,6 +13951,7 @@ impl Ui {
                 // Stopping one is stopping them all.
                 if why == Some(WhyUnfinished::Interrupted) {
                     self.copies_to_sync.borrow_mut().clear();
+                    self.back_up_after_syncs.set(false);
                 }
                 self.sync_next_copy();
             }
@@ -15737,11 +15755,22 @@ impl Ui {
                 self.forget_glances();
                 self.look_for_albums_away(true);
             }
-            Message::SyncCopies => {
+            Message::BackUpEverything => {
                 let ready = |copy: &LocalCopy| copy.answers() && self.copies.is_free(&copy.root);
                 let copies = self.copies.used().into_iter().filter(ready);
-                self.copies_to_sync
-                    .replace(copies.map(|copy| copy.root).collect());
+                let copies: VecDeque<PathBuf> = copies.map(|copy| copy.root).collect();
+                let sends = |storage: &Storage| {
+                    storage.receives && storage.is_ready() && storage.sends.sends_any()
+                };
+                let sends = self.settings.storages().iter().any(sends);
+                if copies.is_empty() && !sends {
+                    self.say(&tr(
+                        "Nothing to back up to now: tick a backup that is ready, connect its disk, and choose its albums",
+                    ));
+                    return;
+                }
+                self.copies_to_sync.replace(copies);
+                self.back_up_after_syncs.set(sends);
                 self.sync_next_copy();
             }
             Message::StaysOnDrive { drive, stays } => {
@@ -15757,7 +15786,9 @@ impl Ui {
                 dialog.set_close_response("close");
                 dialog.present(Some(&self.window));
             }
-            Message::SyncCopy(there) => self.sync_copy(there, None),
+            Message::SyncCopy(there) => {
+                self.sync_copy(there, None);
+            }
             Message::CheckCopy(copy) => self.check_copy(copy),
             Message::CopyChecked(copy) => {
                 self.copies.checked.borrow_mut().remove(&copy);
@@ -15961,8 +15992,12 @@ impl Ui {
                         return;
                     }
                     state.comparing.remove(&root);
+                    if let Ok(Some(when)) = result.as_ref().map(|found| found.last_synced.clone()) {
+                        self.copies.synced.borrow_mut().insert(root.clone(), when);
+                    }
                     state.differences.insert(root, result);
                 }
+                self.copies_setup.show(&self.why_no_copy());
                 self.remind();
                 if *self.state.borrow().history.current() == Place::Home {
                     self.fill_home();
@@ -17442,6 +17477,14 @@ impl Ui {
         let known = self.settings.accounts();
         let window = account_window::open(&self.window, &self.sender, known, first, kind, then);
         self.account_window.replace(Rc::downgrade(&window));
+    }
+
+    /// Has a backup added, to this account if it is chosen already.
+    fn open_backup_window(&self, to: Option<&Account>) {
+        let storages = self.settings.storages();
+        let used: Vec<u32> = storages.iter().map(|storage| storage.account.id).collect();
+        let accounts = self.settings.accounts();
+        backup_window::open(&self.window, &self.sender, &accounts, &used, to);
     }
 
     /// Has the account of a service added, there being none yet.
@@ -23131,7 +23174,7 @@ impl Ui {
                 None,
             );
             line.set_tooltip_text(Some(&tr(
-                "This drive keeps only the albums you choose, and those you import on it. You can change that in the settings, under Backup.",
+                "This drive keeps only the albums you choose, and those you import on it. You can change that in the settings, under General.",
             )));
             words.append(&line);
         }
@@ -26430,19 +26473,20 @@ impl Ui {
     /// Syncs the active working drive with the copy at `there`, as a task.
     /// A copy another computer marked as in use is left alone.
     /// `then` is what to do once it went to its end.
-    fn sync_copy(&self, there: PathBuf, then: Option<Message>) {
+    /// Whether it was begun is returned; if not, why is said.
+    fn sync_copy(&self, there: PathBuf, then: Option<Message>) -> bool {
         let Some(here) = self.library_root() else {
-            return;
+            return false;
         };
         if self.used_elsewhere(
             &there,
             &tr("marked as in use by another computer; it is not synced"),
         ) {
-            return;
+            return false;
         }
         if !self.copies.is_free(&there) {
             self.say(&self.why_busy(&there));
-            return;
+            return false;
         }
         let title = format!(
             "{} — {} ↔ {}",
@@ -26454,6 +26498,7 @@ impl Ui {
         self.log_line(&title);
         self.copies.running.borrow_mut().insert(there.clone());
         tasks::spawn_sync_copies(self.sender.clone(), task, here, there, then, cancel);
+        true
     }
 
     /// Reads every photo of a copy again.
@@ -26498,9 +26543,16 @@ impl Ui {
 
     /// Syncs the next of the copies that wait for it.
     fn sync_next_copy(&self) {
-        let next = self.copies_to_sync.borrow_mut().pop_front();
-        if let Some(copy) = next {
-            self.sync_copy(copy, None);
+        loop {
+            let next = self.copies_to_sync.borrow_mut().pop_front();
+            let Some(copy) = next else { break };
+            // One that cannot be synced does not hold the others.
+            if self.sync_copy(copy, None) {
+                return;
+            }
+        }
+        if self.back_up_after_syncs.take() {
+            post(&self.sender, Message::BackUp(None));
         }
     }
 

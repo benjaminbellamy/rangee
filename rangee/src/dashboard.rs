@@ -323,9 +323,7 @@ fn missing(tally: &Tally) -> Vec<String> {
     let parts = [
         (
             tally.three_copies,
-            tr(
-                "For three copies: have two copies or storages ticked below, then sync and back up.",
-            ),
+            tr("For three copies: tick two backups in the settings, under Backup, then run them."),
         ),
         (
             tally.two_kinds,
@@ -349,38 +347,37 @@ fn missing(tally: &Tally) -> Vec<String> {
     told
 }
 
-/// How far the rule is followed, and what is missing, in the settings.
+/// How far the rule is followed, on one line, in the settings.
 pub struct Safe {
     pub root: gtk::Box,
     rules: [Rule; 3],
-    missing: gtk::Label,
 }
 
 impl Safe {
     pub fn new(sender: &Sender<Message>) -> Safe {
         let (lines, rules) = rule_lines();
+        lines.set_orientation(gtk::Orientation::Horizontal);
+        lines.set_spacing(18);
         lines.set_hexpand(true);
         let details = gtk::Button::with_label(&tr("Details…"));
         details.set_tooltip_text(Some(&tr(
-            "How many photos have one copy, two or three, and what counts as a copy",
+            "How many photos have one copy, two or three, what counts as a copy, and what is missing",
         )));
         details.set_valign(gtk::Align::Center);
         let asked = sender.clone();
         details.connect_clicked(move |_| post(&asked, Message::ShowRule));
-        let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 18);
+        line.set_margin_top(12);
+        line.set_margin_bottom(12);
+        line.set_margin_start(14);
+        line.set_margin_end(14);
+        line.append(&label(&tr("The 3-2-1 rule"), &["heading"]));
         line.append(&lines);
         line.append(&details);
-        let missing = gtk::Label::new(None);
-        missing.set_xalign(0.0);
-        missing.set_wrap(true);
-        let root = gtk::Box::new(gtk::Orientation::Vertical, 12);
+        let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        root.add_css_class("card");
         root.append(&line);
-        root.append(&missing);
-        Safe {
-            root,
-            rules,
-            missing,
-        }
+        Safe { root, rules }
     }
 
     pub fn show(&self, tally: &Tally) {
@@ -388,7 +385,6 @@ impl Safe {
         for (rule, followed) in self.rules.iter().zip(parts) {
             rule.show(followed, tally);
         }
-        self.missing.set_text(&missing(tally).join("\n"));
     }
 }
 
@@ -709,9 +705,10 @@ pub fn rule_details(tally: &Tally) -> String {
         .map(|(what, count)| format!("{what} {}", photos(*count)))
         .collect();
     format!(
-        "{}\n\n{}\n\n{}",
+        "{}\n\n{}\n\n{}\n\n{}",
         tr("Three copies of each photo, on two kinds of disk, one of them kept somewhere else."),
         lines.join("\n"),
+        missing(tally).join("\n"),
         tr(
             "Two folders of the same disk count as one copy. The encrypted backup online counts as a copy kept somewhere else, on a kind of disk of its own. To say that a drive is kept somewhere else, press More on its card."
         )

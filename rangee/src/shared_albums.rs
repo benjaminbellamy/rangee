@@ -1,0 +1,180 @@
+//! The albums shared by a link, as the settings and the right panel list
+//! them.
+
+use std::time::Duration;
+
+use adw::prelude::*;
+use async_channel::Sender;
+use gettextrs::{gettext as tr, ngettext};
+use gtk::glib;
+use rangee_core::link::SharedAlbum;
+
+use crate::button_face::dress;
+use crate::message::Message;
+use crate::window::{labelled_button, left_label, local_time};
+
+/// How long the button that copies says that it did.
+const COPIED_SHOWN: Duration = Duration::from_secs(2);
+
+/// "Copy" and "Open", for a link.
+pub fn link_buttons(link: &str, sender: &Sender<Message>) -> [gtk::Button; 2] {
+    let copy = gtk::Button::new();
+    dress(&copy, "edit-copy-symbolic", &tr("Copy"));
+    copy.set_tooltip_text(Some(&tr("Copy the link")));
+    let copied = link.to_string();
+    copy.connect_clicked(move |copy| {
+        copy.clipboard().set_text(&copied);
+        dress(copy, "object-select-symbolic", &tr("Copied"));
+        let copy = copy.clone();
+        glib::timeout_add_local_once(COPIED_SHOWN, move || {
+            dress(&copy, "edit-copy-symbolic", &tr("Copy"));
+        });
+    });
+    let link = link.to_string();
+    let open = labelled_button(
+        sender,
+        "web-browser-symbolic",
+        tr("Open"),
+        tr("Open the shared album in your browser"),
+        move || Message::OpenLink(link.clone()),
+    );
+    [copy, open]
+}
+
+/// What is said of a shared album. `connected` tells whether its connection
+/// is still in the settings.
+fn state(album: &SharedAlbum, connected: bool) -> Vec<String> {
+    let when = |at: &str| local_time(at).unwrap_or_default();
+    let mut said = vec![if album.complete {
+        let photos = ngettext("{} photo", "{} photos", album.photos as u32);
+        photos.replace("{}", &album.photos.to_string())
+    } else if album.whole.is_some() {
+        tr("Not finished: press Update to go on")
+    } else {
+        tr("Not finished: stop sharing it, then share these photos again")
+    }];
+    let (made, changed) = (when(&album.made), when(&album.changed));
+    // Sending it the first time takes a moment too: to the minute, that is
+    // no update.
+    let updated = album.complete && changed != made;
+    said.push(format!("{} {made}", tr("Shared:")));
+    if updated {
+        said.push(format!("{} {changed}", tr("Updated:")));
+    }
+    if !connected {
+        said.push(tr(
+            "Its connection is no longer in the settings: add it again to update the album or stop sharing it",
+        ));
+    }
+    said
+}
+
+/// A shared album, with what can be done of it. `titled` where nothing else
+/// says which one it is.
+pub fn lines(
+    album: &SharedAlbum,
+    titled: bool,
+    connected: bool,
+    sender: &Sender<Message>,
+) -> gtk::Box {
+    let lines = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    if titled {
+        lines.append(&left_label(&album.title, None));
+    }
+    for said in state(album, connected) {
+        let said = left_label(&said, Some("caption"));
+        said.add_css_class("dim-label");
+        lines.append(&said);
+    }
+    let buttons = adw::WrapBox::new();
+    buttons.set_child_spacing(6);
+    buttons.set_line_spacing(6);
+    buttons.set_margin_top(6);
+    if album.complete {
+        for button in link_buttons(&album.link, sender) {
+            buttons.append(&button);
+        }
+    }
+    if album.complete || album.whole.is_some() {
+        let id = album.id.clone();
+        let update = labelled_button(
+            sender,
+            "view-refresh-symbolic",
+            tr("Update…"),
+            tr("Send what changed since: new photos, other titles. The link stays the same"),
+            move || Message::UpdateSharedAlbum(id.clone()),
+        );
+        update.set_sensitive(connected);
+        buttons.append(&update);
+    }
+    let id = album.id.clone();
+    let stop = labelled_button(
+        sender,
+        "process-stop-symbolic",
+        tr("Stop sharing…"),
+        tr("Delete the page and the copies online: the link then shows nothing"),
+        move || Message::StopSharingAlbum(id.clone()),
+    );
+    stop.set_sensitive(connected);
+    buttons.append(&stop);
+    lines.append(&buttons);
+    lines
+}
+
+/// Lists the albums that are shared, for the settings.
+pub fn fill_list(
+    list: &gtk::ListBox,
+    albums: &[SharedAlbum],
+    connected: impl Fn(&SharedAlbum) -> bool,
+    sender: &Sender<Message>,
+) {
+    list.remove_all();
+    for album in albums {
+        let lines = lines(album, true, connected(album), sender);
+        lines.set_margin_top(8);
+        lines.set_margin_bottom(8);
+        lines.set_margin_start(12);
+        lines.set_margin_end(12);
+        let row = gtk::ListBoxRow::new();
+        row.set_activatable(false);
+        row.set_child(Some(&lines));
+        list.append(&row);
+    }
+    list.set_visible(!albums.is_empty());
+}
+
+#[cfg(test)]
+mod tests {
+    use rangee_core::s3::{Access, Bucket};
+
+    use super::*;
+
+    fn album() -> SharedAlbum {
+        let bucket = Bucket::new(&Access {
+            address: "https://s3.example".to_string(),
+            bucket: "shared".to_string(),
+            key_id: String::new(),
+            secret: String::new(),
+        });
+        SharedAlbum {
+            photos: 12,
+            complete: true,
+            ..SharedAlbum::new(&bucket, "Summer").unwrap()
+        }
+    }
+
+    #[test]
+    fn a_shared_album_says_how_it_stands() {
+        let mut album = album();
+        let said = state(&album, true);
+        assert_eq!(said[0], "12 photos");
+        assert_eq!(said.len(), 2);
+        album.changed = "2027-01-02T10:00:00Z".to_string();
+        assert_eq!(state(&album, true).len(), 3);
+        assert!(state(&album, false)[3].contains("add it again"));
+        album.complete = false;
+        assert!(state(&album, true)[0].contains("stop sharing it"));
+        album.whole = Some("Summer".to_string());
+        assert!(state(&album, true)[0].contains("press Update"));
+    }
+}

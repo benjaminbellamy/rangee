@@ -136,6 +136,7 @@ const SHARED_FOLDER: &str = "folder";
 const SHARED_SITE: &str = "site";
 const SHARED_SERVER_KEY: &str = "server-key";
 const SHARED_SECRET_SAVED: &str = "secret-saved";
+const LARGEST_ON_A_PAGE: u32 = 2048;
 const SHARED_ALBUMS_GO_TO: &str = "shared-albums-go-to";
 
 fn shared_place_group(id: u32) -> String {
@@ -1327,10 +1328,14 @@ impl Settings {
     }
 
     /// The most pixels of the longer side of the photos shared on this
-    /// service; all they have at first.
+    /// service; all they have at first, but
+    /// on a page that is shared by a link.
     pub fn largest_on(&self, service: &str) -> Option<u32> {
-        let kept = self.file.integer(GROUP, &largest_key(service)).ok()?;
-        u32::try_from(kept).ok().filter(|side| *side > 0)
+        match self.file.integer(GROUP, &largest_key(service)) {
+            Ok(kept) => u32::try_from(kept).ok().filter(|side| *side > 0),
+            // A page is looked at on a screen, and what it holds is paid for.
+            Err(_) => (service == rangee_core::link::NAME).then_some(LARGEST_ON_A_PAGE),
+        }
     }
 
     pub fn set_largest_on(&self, service: &str, largest: Option<u32>) -> Result<(), glib::Error> {
@@ -2370,6 +2375,16 @@ mod tests {
             })
             .unwrap();
         assert_eq!(receiving(), [second]);
+    }
+
+    #[test]
+    fn a_page_shows_photos_no_larger_than_a_screen_until_told_otherwise() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with("", dir.path());
+        assert_eq!(settings.largest_on("immich"), None);
+        assert_eq!(settings.largest_on("link"), Some(2048));
+        settings.set_largest_on("link", None).unwrap();
+        assert_eq!(settings.largest_on("link"), None);
     }
 
     fn web_place(settings: &Settings) -> SharedPlace {

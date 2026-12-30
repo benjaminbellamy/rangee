@@ -1487,6 +1487,75 @@ msgstr "Ancora nessuna parola chiave. Scrivine qualcuna nel pannello destro, o l
 msgid "The more photos a word has, the larger it is. The heaviest letters are the branches, the lighter ones their groups, the thinnest the keywords. Click one to see its photos. The colours are those of the branches."
 msgstr "Più foto ha una parola, più è grande. Le lettere più spesse sono i rami, quelle meno spesse i loro gruppi, le più sottili le parole chiave. Fai clic su una parola per vedere le sue foto. I colori sono quelli dei rami."
 
+msgid "Working out how heavy the copies are…"
+msgstr "Calcolo del peso delle copie…"
+
+msgid "About {} of copies in all. Your own files are not sent."
+msgstr "Circa {} di copie in tutto. I tuoi file non vengono inviati."
+
+msgid "The photo could not be read"
+msgstr "Non è stato possibile leggere la foto"
+
+msgid "The link stays the same."
+msgstr "Il link resta lo stesso."
+
+msgid "Whoever has the link sees these photos, with no account, until you stop sharing them. They can also pass the link on, and save the photos."
+msgstr "Chi ha il link vede queste foto, senza account, finché non smetti di condividerle. Può anche passare il link e salvare le foto."
+
+msgid "The title of the page. The link begins with it when the album is first shared"
+msgstr "Il titolo della pagina. Il link comincia con esso quando l'album viene condiviso per la prima volta"
+
+msgid "A line of text, if you like"
+msgstr "Una riga di testo, se vuoi"
+
+msgid "Shown under the title of the page"
+msgstr "Mostrata sotto il titolo della pagina"
+
+msgid "The page shows:"
+msgstr "La pagina mostra:"
+
+msgid "When each photo was taken"
+msgstr "Quando è stata scattata ogni foto"
+
+msgid "Titles and captions"
+msgstr "Titoli e didascalie"
+
+msgid "What you or a model wrote about each photo"
+msgstr "Ciò che tu o un modello avete scritto su ogni foto"
+
+msgid "Where each photo was taken, with a link to a map"
+msgstr "Dove è stata scattata ogni foto, con un link a una mappa"
+
+msgid "Places can show where you live."
+msgstr "I luoghi possono mostrare dove abiti."
+
+msgid "A download button"
+msgstr "Un pulsante per scaricare"
+
+msgid "Lets visitors save a photo with one click"
+msgstr "Permette ai visitatori di salvare una foto con un clic"
+
+msgid "It goes to:"
+msgstr "Destinazione:"
+
+msgid "Written in the copies, and shown at the bottom of the page."
+msgstr "Scritti nelle copie e mostrati in fondo alla pagina."
+
+msgid "Update"
+msgstr "Aggiorna"
+
+msgid "Type a title."
+msgstr "Scrivi un titolo."
+
+msgid "“{}” is shared"
+msgstr "«{}» è condiviso"
+
+msgid "Send this link to whom you want. You find it again in Settings, under Sharing, where you can also stop sharing the album."
+msgstr "Invia questo link a chi vuoi. Lo ritrovi nelle Impostazioni, sotto Condivisione, dove puoi anche smettere di condividere l'album."
+
+msgid "Close"
+msgstr "Chiudi"
+
 msgid "Copied"
 msgstr "Copiato"
 
@@ -2351,9 +2420,6 @@ msgstr "Le tue foto sono tornate"
 msgid "Some files did not come back"
 msgstr "Alcuni file non sono tornati"
 
-msgid "Close"
-msgstr "Chiudi"
-
 msgid "Make it the working drive"
 msgstr "Usala come unità di lavoro"
 
@@ -2464,9 +2530,6 @@ msgstr "Dimensione massima"
 
 msgid "This photo holds no picture to show"
 msgstr "Questa foto non contiene nessuna immagine da mostrare"
-
-msgid "The photo could not be read"
-msgstr "Non è stato possibile leggere la foto"
 
 msgid "Type your name, to write it on the photo."
 msgstr "Scrivi il tuo nome, per metterlo sulla foto."
@@ -2584,6 +2647,39 @@ msgstr "Esegui i programmi"
 
 msgid "Change the photos"
 msgstr "Modifica le foto"
+
+msgid "Copy the link"
+msgstr "Copia il link"
+
+msgid "Open the shared album in your browser"
+msgstr "Apri l'album condiviso nel tuo browser"
+
+msgid "Not finished: press Update to go on"
+msgstr "Non finito: premi Aggiorna per continuare"
+
+msgid "Not finished: stop sharing it, then share these photos again"
+msgstr "Non finito: smetti di condividerlo, poi condividi di nuovo queste foto"
+
+msgid "Shared:"
+msgstr "Condiviso:"
+
+msgid "Updated:"
+msgstr "Aggiornato:"
+
+msgid "Its connection is no longer in the settings: add it again to update the album or stop sharing it"
+msgstr "La sua connessione non è più nelle impostazioni: aggiungila di nuovo per aggiornare l'album o smettere di condividerlo"
+
+msgid "Update…"
+msgstr "Aggiorna…"
+
+msgid "Send what changed since: new photos, other titles. The link stays the same"
+msgstr "Invia ciò che è cambiato da allora: nuove foto, altri titoli. Il link resta lo stesso"
+
+msgid "Stop sharing…"
+msgstr "Smetti di condividere…"
+
+msgid "Delete the page and the copies online: the link then shows nothing"
+msgstr "Elimina la pagina e le copie online: il link non mostra più nulla"
 
 msgid "FTP with encryption"
 msgstr "FTP con cifratura"
@@ -2990,6 +3086,30 @@ msgstr "Funziona: gli album possono essere condivisi da lì."
 msgid "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH."
 msgstr "Ma questo contenitore conserva le versioni: le foto che smetti di condividere ci resterebbero, nascoste, e continueresti a pagarle. Disattiva Versioning per lui su OVH."
 
+msgid "not shared"
+msgstr "non condiviso"
+
+msgid "stopped, nothing changed online"
+msgstr "interrotto, online non è cambiato nulla"
+
+msgid "sent"
+msgstr "inviate"
+
+msgid "already there"
+msgstr "già presenti"
+
+msgid "not taken (see the Log)"
+msgstr "non accettate (vedere il Registro)"
+
+msgid "Album not shared"
+msgstr "Album non condiviso"
+
+msgid "“{}” is no longer shared"
+msgstr "«{}» non è più condiviso"
+
+msgid "“{}” is still shared"
+msgstr "«{}» è ancora condiviso"
+
 msgid "The passphrase is no longer in the keyring of this computer"
 msgstr "La passphrase non è più nel portachiavi di questo computer"
 
@@ -3080,20 +3200,8 @@ msgstr "Nessuna chiave di Immich salvata: indicarne una nelle impostazioni, sott
 msgid "the key is accepted"
 msgstr "la chiave è accettata"
 
-msgid "not shared"
-msgstr "non condiviso"
-
 msgid "Sharing on Immich"
 msgstr "Condivisione su Immich"
-
-msgid "sent"
-msgstr "inviate"
-
-msgid "already there"
-msgstr "già presenti"
-
-msgid "not taken (see the Log)"
-msgstr "non accettate (vedere il Registro)"
 
 msgid "The import to resume could not be read again"
 msgstr "Non è stato possibile rileggere l'importazione da riprendere"
@@ -3368,6 +3476,9 @@ msgstr "Nuovo album…"
 msgid "Open folder"
 msgstr "Apri cartella"
 
+msgid "Share by a link…"
+msgstr "Condividi con un link…"
+
 msgid "Analyse"
 msgstr "Analizza"
 
@@ -3446,8 +3557,8 @@ msgstr "Su Wikimedia Commons…"
 msgid "On Pixelfed…"
 msgstr "Su Pixelfed…"
 
-msgid "Album by a link"
-msgstr "Album tramite un collegamento"
+msgid "By a link…"
+msgstr "Con un link…"
 
 msgid "Image to clipboard"
 msgstr "Immagine negli appunti"
@@ -3767,6 +3878,9 @@ msgstr "Le foto scattate subito prima o dopo sono di un altro obiettivo"
 msgid "Test site of Wikimedia Commons"
 msgstr "Sito di prova di Wikimedia Commons"
 
+msgid "By a link"
+msgstr "Con un link"
+
 msgid "Exported copy:"
 msgstr "Copia esportata:"
 
@@ -3986,8 +4100,8 @@ msgstr "Mostrare le foto selezionate, da 2 a 16, fianco a fianco (C)"
 msgid "Quality and look-alikes, people, descriptions: of the selected photos, or of all those shown when none is selected (A)"
 msgstr "Qualità e foto simili, persone, descrizioni: delle foto selezionate, o di tutte quelle mostrate se nessuna è selezionata (A)"
 
-msgid "Send photos to a server, for others to see them: those selected or, on Immich, all those shown when none is selected"
-msgstr "Inviare foto a un server, perché altri le vedano: quelle selezionate o, su Immich, tutte quelle mostrate se nessuna è selezionata"
+msgid "Send photos to a server, for others to see them: those selected or, on Immich and by a link, all those shown when none is selected"
+msgstr "Invia foto a un server perché altri le vedano: quelle selezionate o, su Immich e con un link, tutte quelle mostrate quando nessuna è selezionata"
 
 msgid "Put the image, or the files, of the selected photos on the clipboard"
 msgstr "Mettere l'immagine, o i file, delle foto selezionate negli appunti"
@@ -4363,6 +4477,9 @@ msgstr "Album condivisi con un link"
 
 msgid "Connection that new shared albums go to"
 msgstr "Connessione in cui vanno i nuovi album condivisi"
+
+msgid "Albums shared now, from the drive in use"
+msgstr "Album condivisi ora, dall'unità in uso"
 
 msgid "A connection is a place online that rangée sends to. It is either for your backup, which nobody else can read, or for the albums you share by a link, which others see: never for both."
 msgstr "Una connessione è un posto online a cui rangée invia. È o per il tuo backup, che nessun altro può leggere, o per gli album che condividi con un link, che altri vedono: mai per entrambi."
@@ -5456,6 +5573,27 @@ msgstr "Sincronizza, poi fai backup"
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Nessun server Immich è ancora indicato: fornire il suo indirizzo e una chiave nelle impostazioni, sotto Condivisione"
 
+msgid "Set up a connection first"
+msgstr "Prima configura una connessione"
+
+msgid "A shared album needs a place online: an S3 container only for shared albums, or your web hosting. Add one in the settings, under S3/FTP connections, and press its Test."
+msgstr "Un album condiviso ha bisogno di un posto online: un contenitore S3 solo per gli album condivisi, o il tuo hosting web. Aggiungine uno nelle impostazioni, sotto Connessioni S3/FTP, e premi il suo pulsante Prova."
+
+msgid "Open the settings"
+msgstr "Apri le impostazioni"
+
+msgid "Sharing by a link"
+msgstr "Condivisione con un link"
+
+msgid "Stop sharing “{}”?"
+msgstr "Smettere di condividere «{}»?"
+
+msgid "The page and the copies are deleted online: the link then shows nothing, and never works again. Your own photos are not touched. Copies that visitors saved stay with them."
+msgstr "La pagina e le copie vengono eliminate online: il link non mostra più nulla e non funzionerà mai più. Le tue foto non vengono toccate. Le copie salvate dai visitatori restano a loro."
+
+msgid "Stop sharing"
+msgstr "Smetti di condividere"
+
 msgid "{} is not installed. Type this in a terminal, then press the button beside the address of Ollama:"
 msgstr "{} non è installato. Scrivi questo in un terminale, poi premi il pulsante accanto all'indirizzo di Ollama:"
 
@@ -5576,6 +5714,9 @@ msgstr "Fotocamera, obiettivo ed esposizione sono mostrati per"
 msgid "photos or fewer."
 msgstr "foto o meno."
 
+msgid "Shared by a link"
+msgstr "Condiviso con un link"
+
 msgid "For the photos of this album, a model prepares the title, the texts, the categories and the subjects. You read them in the Share window. Nothing is shared by itself."
 msgstr "Per le foto di questo album, un modello prepara il titolo, i testi, le categorie e i soggetti. Li leggi nella finestra Condividi. Niente viene condiviso da solo."
 
@@ -5596,6 +5737,9 @@ msgstr "Volto"
 
 msgid "Shared"
 msgstr "Condivisa"
+
+msgid "no longer shared"
+msgstr "non più condiviso"
 
 msgid "Title, caption or keywords written by the model"
 msgstr "Titolo, didascalia o parole chiave scritti dal modello"
@@ -6246,6 +6390,21 @@ msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"
 msgstr[0] "Condividi {} foto su Immich"
 msgstr[1] "Condividi {} foto su Immich"
+
+msgid "Update the shared album: {} photo"
+msgid_plural "Update the shared album: {} photos"
+msgstr[0] "Aggiorna l'album condiviso: {} foto"
+msgstr[1] "Aggiorna l'album condiviso: {} foto"
+
+msgid "Share {} photo by a link"
+msgid_plural "Share {} photos by a link"
+msgstr[0] "Condividi {} foto con un link"
+msgstr[1] "Condividi {} foto con un link"
+
+msgid "{} video is left out."
+msgid_plural "{} videos are left out."
+msgstr[0] "{} video resta fuori."
+msgstr[1] "{} video restano fuori."
 
 msgid "{} photo to copy"
 msgid_plural "{} photos to copy"

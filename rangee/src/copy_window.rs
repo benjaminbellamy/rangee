@@ -8,6 +8,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
+use rangee_core::link::{SharedAlbum, still_shown};
 use rangee_core::publish::Published;
 use rangee_core::traced::{Search, Traced};
 
@@ -191,8 +192,15 @@ impl CopyWindow {
         self.answer.append(&line);
     }
 
-    /// Shows what was found for a clue in the library at `root`.
-    pub fn tell(&self, root: &Path, clue: &Clue, told: Result<Search, String>) {
+    /// Shows what was found for a clue in the library at `root`, which shared
+    /// these `albums` by a link.
+    pub fn tell(
+        &self,
+        root: &Path,
+        clue: &Clue,
+        told: Result<Search, String>,
+        albums: &[SharedAlbum],
+    ) {
         self.clear();
         self.clues.set_sensitive(true);
         let search = match told {
@@ -200,7 +208,7 @@ impl CopyWindow {
             Err(error) => return self.answer.append(&text(&error, "error")),
         };
         match &search.found {
-            Some(photo) => self.show(root, clue, photo),
+            Some(photo) => self.show(root, clue, photo, albums),
             None => self.answer.append(&text(&nothing(clue, &search), "")),
         }
         if search.unread > 0 {
@@ -214,7 +222,7 @@ impl CopyWindow {
         }
     }
 
-    fn show(&self, root: &Path, clue: &Clue, photo: &Traced) {
+    fn show(&self, root: &Path, clue: &Clue, photo: &Traced, albums: &[SharedAlbum]) {
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 16);
         match small_texture(&root.join(&photo.folder), &photo.stem) {
             Ok(Some(texture)) => {
@@ -258,7 +266,7 @@ impl CopyWindow {
 
         let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         buttons.set_halign(gtk::Align::End);
-        if let Some(copy) = &photo.copy {
+        if let Some(copy) = photo.copy.as_ref().filter(|copy| still_shown(copy, albums)) {
             let open = button(
                 "web-browser-symbolic",
                 &tr("Open the shared copy"),

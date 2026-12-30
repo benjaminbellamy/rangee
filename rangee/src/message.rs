@@ -812,6 +812,22 @@ pub enum Message {
     Publish,
     /// The menu of an album: asks how to publish its photos.
     PublishAlbum(rangee_core::library_db::AlbumTarget),
+    /// Asks how to share the selected photos by a link, or the photos of an
+    /// album, or how to bring up to date an album shared already.
+    ShareByLink,
+    ShareAlbumByLink(rangee_core::library_db::AlbumTarget),
+    UpdateSharedAlbum(String),
+    ShareByLinkConfirmed(Box<crate::link_window::ToShare>),
+    /// An album is shared by its link for the first time.
+    AlbumShared(rangee_core::link::SharedAlbum),
+    /// Asks whether to stop sharing this one.
+    StopSharingAlbum(String),
+    StopSharingAgreed(Box<(PathBuf, SharedPlace, rangee_core::link::SharedAlbum)>),
+    /// The albums a drive knows were shared by a link.
+    SharedAlbumsRead {
+        root: PathBuf,
+        albums: Result<Vec<rangee_core::link::SharedAlbum>, String>,
+    },
     /// How to publish photos was said: each by its album and its name,
     /// the album of the service they go into, if any, and whether
     /// their raw files go too.

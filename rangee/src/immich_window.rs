@@ -90,11 +90,6 @@ fn line(choice: &Choice) -> gtk::ListBoxRow {
     row
 }
 
-/// How wide each of the two columns is.
-const COLUMN: i32 = 350;
-/// Left empty beside what scrolls: the scrollbar lies over it.
-const SCROLLBAR_ROOM: i32 = 16;
-
 pub struct ImmichWindow {
     entry: gtk::SearchEntry,
     list: gtk::ListBox,
@@ -162,26 +157,7 @@ impl ImmichWindow {
                 "JPEG copies are sent in place of your files, without the raw files.",
             )),
         );
-        // Beside the albums: the window would be too tall for some screens.
-        fields.set_size_request(COLUMN, -1);
-        let beside = gtk::ScrolledWindow::builder()
-            .hscrollbar_policy(gtk::PolicyType::Never)
-            .propagate_natural_height(true)
-            .max_content_height(600)
-            .child(&rights.root)
-            .build();
-        rights.root.set_margin_end(SCROLLBAR_ROOM);
-        rights.root.set_size_request(COLUMN, -1);
-        let columns = gtk::Box::new(gtk::Orientation::Horizontal, 24);
-        columns.append(&fields);
-        columns.append(&beside);
-        let whole = gtk::Box::new(gtk::Orientation::Vertical, 12);
-        whole.append(&columns);
-        let why_not = gtk::Label::new(None);
-        why_not.set_xalign(0.0);
-        why_not.set_wrap(true);
-        why_not.add_css_class("error");
-        whole.append(&why_not);
+        let (whole, why_not) = rights::beside(&fields, &rights);
         dialog.set_extra_child(Some(&whole));
         dialog.set_prefer_wide_layout(true);
         dialog.set_focus(Some(&entry));

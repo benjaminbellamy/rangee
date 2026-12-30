@@ -767,6 +767,8 @@ fn follow_choice(root: &Path, renamed: &[&(String, String)]) -> Result<()> {
     let mut choice = before.clone();
     for (name, new_name) in renamed {
         choice.rename(name, new_name);
+        // Also where the album itself is not held.
+        link::follow_rename(root, name, new_name)?;
     }
     for folder in discover_albums(root)? {
         let leaves = choice.leaving.contains(&folder.name().map(str::to_string));

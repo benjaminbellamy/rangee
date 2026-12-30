@@ -35,6 +35,7 @@ use rangee_core::library_db::{
     AlbumInfo, AlbumTarget, FaceKey, FaceSet, Library, People, PhotoRow, PositionChoice,
     Whereabouts,
 };
+use rangee_core::link::SharedAlbum;
 use rangee_core::metadata::{Details, Thumbnail};
 use rangee_core::names::validate_album_name;
 use rangee_core::news::{Kind as NewsKind, News};
@@ -75,6 +76,7 @@ use crate::kept;
 use crate::keyword_cloud::{self, KeywordCloud};
 use crate::keywords;
 use crate::level_icons;
+use crate::link_window;
 use crate::local_copies::{Copies, LocalCopy};
 use crate::manual::{self, ManualWindow};
 use crate::map::MapPage;
@@ -102,9 +104,10 @@ use crate::safety;
 use crate::scripts;
 use crate::settings::{
     self, Ai, Assistant, IN_ENGLISH, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings,
-    ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, WhyUnfinished, in_english,
-    language_code,
+    SharedPlace, ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, WhyUnfinished,
+    in_english, language_code,
 };
+use crate::shared_albums;
 use crate::shared_places;
 use crate::slideshow::{self, Slideshow};
 use crate::tasks::{self, SaidToCopy};
@@ -2389,6 +2392,7 @@ impl PlaceList {
         about_album("open-folder", Message::OpenAlbumFolder);
         about_album("rename", Message::RenameAlbum);
         about_album("publish", Message::PublishAlbum);
+        about_album("link", Message::ShareAlbumByLink);
         about_album("delete", Message::DeleteAlbum);
         about_album("trash", |album| Message::ShowTrash(Some(album)));
         about_album("analyse", Message::AnalyseAlbum);
@@ -2439,6 +2443,7 @@ impl PlaceList {
         for_album.append(Some(&tr("New album…")), Some("album.new"));
         for_album.append(Some(&tr("Rename…")), Some("album.rename"));
         for_album.append(Some(&tr("Share…")), Some("album.publish"));
+        for_album.append(Some(&tr("Share by a link…")), Some("album.link"));
         for_album.append_submenu(Some(&tr("Analyse")), &analysis_menu("album"));
         let local = gio::Menu::new();
         for_album.append_submenu(Some(&tr("Local copies")), &local);
@@ -2928,7 +2933,7 @@ fn share_menu() -> gio::Menu {
     menu.append(Some(&tr("On Immich…")), Some("photo.publish"));
     menu.append(Some(&tr("On Wikimedia Commons…")), Some("photo.commons"));
     menu.append(Some(&tr("On Pixelfed…")), Some("photo.post"));
-    menu.append_item(&planned(&tr("Album by a link")));
+    menu.append(Some(&tr("By a link…")), Some("photo.link"));
     menu
 }
 
@@ -3519,6 +3524,10 @@ pub struct Ui {
     /// The proposals of an AI assistant already taken care of.
     proposals_seen: RefCell<HashSet<String>>,
     immich_window: RefCell<std::rc::Weak<ImmichWindow>>,
+    /// The albums of the drive in use shared by a link, those stopped too,
+    /// and their list in the settings.
+    shared_albums: RefCell<Vec<SharedAlbum>>,
+    shared_list: gtk::ListBox,
     post_window: RefCell<Option<Rc<pixelfed::PostWindow>>>,
     to_post: RefCell<Option<ToPost>>,
     /// Stops the model that writes the texts of that window.
@@ -6850,6 +6859,7 @@ pub fn service_name(published: &Published) -> String {
     let mut service = match published.service.as_str() {
         rangee_core::commons::NAME => "Wikimedia Commons".to_string(),
         rangee_core::commons::TEST_NAME => tr("Test site of Wikimedia Commons"),
+        rangee_core::link::NAME => tr("By a link"),
         other => other.to_string(),
     };
     if let Some(first) = service.get_mut(0..1) {
@@ -8335,7 +8345,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     // The same actions serve the menu of a photo and the line above them.
     let photo_actions = gio::SimpleActionGroup::new();
     let mut actions_need_ai = std::mem::take(&mut sidebar.actions_need_ai);
-    let selection_actions: [(&str, MessageMaker); 15] = [
+    let selection_actions: [(&str, MessageMaker); 16] = [
         ("here", || Message::OpenPhoto(OpenWith::Here)),
         ("full-screen", || Message::ToggleFullScreen),
         ("raw", || Message::OpenPhoto(OpenWith::Raw)),
@@ -8346,6 +8356,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ("analyse", || Message::Process),
         ("publish", || Message::Publish),
         ("commons", || Message::AskCommons),
+        ("link", || Message::ShareByLink),
         ("post", || Message::AskPost),
         ("copy-image", || Message::CopyImage),
         ("copy-files", || Message::CopyFiles),
@@ -8689,7 +8700,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "send-to-symbolic",
             tr("Share"),
             tr(
-                "Send photos to a server, for others to see them: those selected or, on Immich, all those shown when none is selected",
+                "Send photos to a server, for others to see them: those selected or, on Immich and by a link, all those shown when none is selected",
             ),
             share_menu(),
         ),
@@ -9991,6 +10002,18 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &left_label(&tr("Connection that new shared albums go to"), None),
         &where_to,
     );
+    let shared_list = gtk::ListBox::new();
+    shared_list.set_selection_mode(gtk::SelectionMode::None);
+    shared_list.add_css_class("boxed-list");
+    shared_list.set_visible(false);
+    setting_licence(&table, &sender, &settings, rangee_core::link::NAME);
+    let what = left_label(&tr("Albums shared now, from the drive in use"), None);
+    shared_list
+        .bind_property("visible", &what, "visible")
+        .sync_create()
+        .build();
+    setting_span(&table, &what);
+    setting_span(&table, &shared_list);
     let table = tab(online_backup::TAB, tr("S3/FTP connections"));
     let two_kinds = setting_note(&tr(
         "A connection is a place online that rangée sends to. It is either for your backup, which nobody else can read, or for the albums you share by a link, which others see: never for both.",
@@ -11356,6 +11379,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         script_asking: Cell::new(false),
         proposals_seen: RefCell::default(),
         immich_window: RefCell::default(),
+        shared_albums: RefCell::default(),
+        shared_list,
         post_window: RefCell::default(),
         to_post: RefCell::default(),
         immich_note,
@@ -13288,6 +13313,44 @@ impl Ui {
                     self.ask_how_to_publish(photos);
                 }
             }
+            Message::ShareByLink => {
+                let rows = self.rows_of(&self.selected_or_shown_photos());
+                self.ask_how_to_share_by_link(rows, None);
+            }
+            Message::ShareAlbumByLink(album) => {
+                let rows = self.rows_in(&self.folders_of(&album));
+                self.ask_how_to_share_by_link(rows, None);
+            }
+            Message::UpdateSharedAlbum(id) => {
+                if let Some(album) = self.shared_album(&id) {
+                    let rows = self.rows_shared_in(&album);
+                    self.ask_how_to_share_by_link(rows, Some(album));
+                }
+            }
+            Message::ShareByLinkConfirmed(wanted) => self.share_by_link(*wanted),
+            Message::AlbumShared(album) => {
+                link_window::show_link(&self.window, &self.sender, &album);
+            }
+            Message::StopSharingAlbum(id) => self.ask_to_stop_sharing(&id),
+            Message::StopSharingAgreed(about) => {
+                let (root, place, album) = *about;
+                self.stop_sharing(root, place, album);
+            }
+            Message::SharedAlbumsRead { root, albums } => {
+                if self.library_root() != Some(root) {
+                    return;
+                }
+                match albums {
+                    Ok(albums) => {
+                        if *self.shared_albums.borrow() != albums {
+                            self.shared_albums.replace(albums);
+                            self.fill_shared_albums();
+                            self.fill_info();
+                        }
+                    }
+                    Err(error) => self.say(&error),
+                }
+            }
             Message::PublishAlbum(album) => {
                 let Some(name) = album.name() else {
                     return;
@@ -13952,7 +14015,7 @@ impl Ui {
             }
             Message::CopyTraced { root, clue, told } => {
                 if let Some(window) = &*self.copy_window.borrow() {
-                    window.tell(&root, &clue, told);
+                    window.tell(&root, &clue, told, &self.shared_albums.borrow());
                 }
             }
             Message::ShowInAlbum { folder, stem } => {
@@ -14525,6 +14588,10 @@ impl Ui {
                 if let Some(old) = album.name() {
                     self.change_albums(Some(&album), |library| {
                         let renamed = library.rename_album(old, &name)?;
+                        tasks::spawn_read_shared_albums(
+                            self.sender.clone(),
+                            library.root().to_path_buf(),
+                        );
                         let copies = self.copies.list.borrow();
                         let there = copies.iter().filter(|copy| copy.connected);
                         tasks::spawn_rename_on_copies(
@@ -15841,6 +15908,9 @@ impl Ui {
             }
             Message::LibraryChanged => {
                 self.forget_glances();
+                if let Some(root) = self.library_root() {
+                    tasks::spawn_read_shared_albums(self.sender.clone(), root);
+                }
                 self.show_current();
                 self.fill_trash_window();
                 self.name_places();
@@ -17381,6 +17451,7 @@ impl Ui {
             self.say(&format!("{}: {error}", tr("Could not save the settings")));
         }
         self.backup.show(&self.settings);
+        self.fill_shared_albums();
     }
 
     /// Shows what the keyring holds from now on.
@@ -17742,6 +17813,225 @@ impl Ui {
         tasks::spawn_immich_albums(self.sender.clone(), self.settings.immich_address());
     }
 
+    /// An album shared by a link, by the name of its folder online.
+    fn shared_album(&self, id: &str) -> Option<SharedAlbum> {
+        let albums = self.shared_albums.borrow();
+        albums.iter().find(|album| album.id == id).cloned()
+    }
+
+    /// The album shared now that shows all of this album of the library.
+    fn shared_whole(&self, name: &str) -> Option<SharedAlbum> {
+        let albums = self.shared_albums.borrow();
+        let shows = |album: &&SharedAlbum| !album.stopped && album.whole.as_deref() == Some(name);
+        albums.iter().find(shows).cloned()
+    }
+
+    /// The connection an album is shared from, or that new ones go to.
+    fn place_to_share(&self, before: Option<&SharedAlbum>) -> Option<SharedPlace> {
+        match before {
+            Some(before) => tasks::place_of(before, &self.settings.shared_places()),
+            None => self.settings.shared_albums_go_to(),
+        }
+    }
+
+    /// The photos of folders of the drive.
+    fn rows_in(&self, folders: &[AlbumTarget]) -> Vec<PhotoRow> {
+        let rows = folders.iter().flat_map(|folder| {
+            let path = folder.relative_path();
+            self.of_library(|library| library.photos_in_album(&path))
+        });
+        rows.collect()
+    }
+
+    /// These photos, each told by its folder and its name.
+    fn rows_of(&self, photos: &[(String, String)]) -> Vec<PhotoRow> {
+        let wanted: HashSet<&(String, String)> = photos.iter().collect();
+        let folders: BTreeSet<&str> = photos.iter().map(|(folder, _)| folder.as_str()).collect();
+        folders
+            .into_iter()
+            .flat_map(|folder| self.of_library(|library| library.photos_in_album(folder)))
+            .filter(|row| wanted.contains(&(row.album.clone(), row.stem.clone())))
+            .collect()
+    }
+
+    /// The photos an album shared by a link is to show: those its album holds
+    /// now, or those that were chosen and keep the link.
+    fn rows_shared_in(&self, album: &SharedAlbum) -> Vec<PhotoRow> {
+        if let Some(name) = &album.whole {
+            let folders = self.of_library(|library| library.folders_of_album(name));
+            let rows = self.rows_in(&folders);
+            if !rows.is_empty() {
+                return rows;
+            }
+        }
+        // All its photos may have gone to other albums since.
+        let published = self.of_library(Library::published).into_iter();
+        let photos: Vec<(String, String)> = published
+            .filter(|(_, _, place)| place.link == album.link)
+            .map(|(folder, stem, _)| (folder, stem))
+            .collect();
+        self.rows_of(&photos)
+    }
+
+    /// Asks how to share these photos by a link, or how to bring an album up
+    /// to date with them.
+    fn ask_how_to_share_by_link(&self, photos: Vec<PhotoRow>, before: Option<SharedAlbum>) {
+        let Some(root) = self.library_root() else {
+            return;
+        };
+        let (videos, mut rows): (Vec<PhotoRow>, Vec<PhotoRow>) = (photos.into_iter())
+            .filter(|row| !row.marked)
+            .partition(is_video);
+        if rows.is_empty() {
+            self.say(&tr("There is no photo to share here"));
+            return;
+        }
+        rows.sort_by(|a, b| {
+            (&a.taken_at, &a.album, &a.stem).cmp(&(&b.taken_at, &b.album, &b.stem))
+        });
+        let photos: Vec<(String, String)> = (rows.into_iter())
+            .map(|row| (row.album, row.stem))
+            .collect();
+        let name = proposed_album(&photos);
+        // Photos added to a choice do not make it an album, nor the other way
+        // round.
+        let whole = match &before {
+            Some(before) => before.whole.clone(),
+            None => {
+                (!name.is_empty() && self.is_whole_album(&name, photos.len())).then(|| name.clone())
+            }
+        };
+        // An album that is shared already keeps its link.
+        let before = before.or_else(|| self.shared_whole(whole.as_deref()?));
+        let place = self.place_to_share(before.as_ref());
+        let ready = |place: &SharedPlace| {
+            shared_places::lacks(place, self.settings.is_backup(place)).is_none()
+        };
+        let Some(place) = place.filter(ready) else {
+            self.ask_for_a_place_to_share();
+            return;
+        };
+        let mut rights = self.proposed_rights(rangee_core::link::NAME, &root, &photos);
+        if let Some(before) = &before {
+            rights.licence = before.rights.as_ref().map(|rights| rights.licence);
+            if let Some(said) = &before.rights {
+                rights.author = said.author.clone();
+            }
+            rights.marks = rights::Asked::parse(&before.marks);
+            rights.largest = before.largest;
+        }
+        let title = before.as_ref().map_or(name, |before| before.title.clone());
+        let photos = photos.into_iter();
+        let wanted = link_window::Wanted {
+            root,
+            photos: photos
+                .map(|(folder, stem)| rangee_core::link::Chosen { folder, stem })
+                .collect(),
+            videos: videos.len(),
+            proposed_title: title,
+            whole,
+            before,
+            place: shared_places::called(&place),
+        };
+        link_window::ask(&self.window, &self.sender, wanted, rights);
+    }
+
+    /// Whether an album has no more photos to share than that.
+    fn is_whole_album(&self, name: &str, count: usize) -> bool {
+        let folders = self.of_library(|library| library.folders_of_album(name));
+        let rows = self.rows_in(&folders).into_iter();
+        rows.filter(|row| !row.marked && !is_video(row)).count() == count
+    }
+
+    /// Says that a connection is needed before an album is shared.
+    fn ask_for_a_place_to_share(&self) {
+        let dialog = adw::AlertDialog::new(
+            Some(&tr("Set up a connection first")),
+            Some(&tr(
+                "A shared album needs a place online: an S3 container only for shared albums, or your web hosting. Add one in the settings, under S3/FTP connections, and press its Test.",
+            )),
+        );
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("open", &tr("Open the settings"));
+        dialog.set_default_response(Some("open"));
+        dialog.set_close_response("cancel");
+        let sender = self.sender.clone();
+        dialog.connect_response(Some("open"), move |_, _| {
+            post(&sender, Message::ShowBackupSettings);
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    /// Whether something is being shared: one at a time. If not, it is now.
+    fn starts_sharing(&self) -> bool {
+        let busy = std::mem::replace(&mut self.state.borrow_mut().publishing, true);
+        if busy {
+            self.say(&tr(
+                "Photos are being shared already: see the Tasks, where that can be stopped",
+            ));
+        }
+        !busy
+    }
+
+    fn share_by_link(&self, to_share: link_window::ToShare) {
+        let place = self.place_to_share(to_share.wanted.before.as_ref());
+        let Some(place) = place.filter(|_| self.starts_sharing()) else {
+            return;
+        };
+        let title = format!("{} — {}", tr("Sharing by a link"), to_share.title);
+        let (task, cancel) = self.add_task(&title, None, false);
+        let language = crate::keywords::language().to_string();
+        tasks::spawn_share_by_link(self.sender.clone(), task, place, to_share, language, cancel);
+    }
+
+    /// Asks before an album shared by a link is taken away.
+    fn ask_to_stop_sharing(&self, id: &str) {
+        let Some((root, album)) = self.library_root().zip(self.shared_album(id)) else {
+            return;
+        };
+        let Some(place) = tasks::place_of(&album, &self.settings.shared_places()) else {
+            return;
+        };
+        let heading = tr("Stop sharing “{}”?").replace("{}", &album.title);
+        let body = tr(
+            "The page and the copies are deleted online: the link then shows nothing, and never works again. Your own photos are not touched. Copies that visitors saved stay with them.",
+        );
+        let dialog = adw::AlertDialog::new(Some(&heading), Some(&body));
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("stop", &tr("Stop sharing"));
+        dialog.set_response_appearance("stop", adw::ResponseAppearance::Destructive);
+        dialog.set_default_response(Some("cancel"));
+        dialog.set_close_response("cancel");
+        let sender = self.sender.clone();
+        let asked = RefCell::new(Some(Box::new((root, place, album))));
+        dialog.connect_response(Some("stop"), move |_, _| {
+            if let Some(about) = asked.take() {
+                post(&sender, Message::StopSharingAgreed(about));
+            }
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    fn stop_sharing(&self, root: PathBuf, place: SharedPlace, album: SharedAlbum) {
+        if !self.starts_sharing() {
+            return;
+        }
+        let title = format!("{} — {}", tr("Stop sharing"), album.title);
+        let (task, _) = self.add_task(&title, None, false);
+        tasks::spawn_stop_sharing(self.sender.clone(), task, root, place, album);
+    }
+
+    /// Lists in the settings the albums that are shared.
+    fn fill_shared_albums(&self) {
+        let albums: Vec<SharedAlbum> = (self.shared_albums.borrow().iter())
+            .filter(|album| !album.stopped)
+            .cloned()
+            .collect();
+        let places = self.settings.shared_places();
+        let connected = |album: &SharedAlbum| tasks::place_of(album, &places).is_some();
+        shared_albums::fill_list(&self.shared_list, &albums, connected, &self.sender);
+    }
+
     /// What is proposed of the licence and the marks for these photos.
     fn proposed_rights(
         &self,
@@ -17764,10 +18054,7 @@ impl Ui {
     /// Publishes photos to Immich as a task; one at a time.
     fn publish(&self, to_publish: tasks::ToPublish) {
         let photos: usize = to_publish.wanted.iter().map(|(_, stems)| stems.len()).sum();
-        if std::mem::replace(&mut self.state.borrow_mut().publishing, true) {
-            self.say(&tr(
-                "Photos are being shared already: see the Tasks, where that can be stopped",
-            ));
+        if !self.starts_sharing() {
             return;
         }
         let title = format!(
@@ -19444,11 +19731,19 @@ impl Ui {
         self.show_best_pictures();
     }
 
-    /// Tells in the panel how the album shown stands on each copy and each
-    /// storage, and lets that be changed.
+    /// Tells in the panel whether the album shown is shared by a link, how it
+    /// stands on each copy and each storage, and lets that be changed.
     fn fill_album_backups(&self) {
         clear(&self.info_backups);
         if let Some(album) = self.album_shown() {
+            if let Some(shared) = self.shared_whole(&album) {
+                let title = left_label(&tr("Shared by a link"), Some("caption"));
+                title.add_css_class("dim-label");
+                self.info_backups.append(&title);
+                let connected = tasks::place_of(&shared, &self.settings.shared_places()).is_some();
+                let lines = shared_albums::lines(&shared, false, connected, &self.sender);
+                self.info_backups.append(&lines);
+            }
             let title = left_label(&safety::title(), Some("caption"));
             title.add_css_class("dim-label");
             self.info_backups.append(&title);
@@ -19716,6 +20011,13 @@ impl Ui {
                         .add_css_class("dim-label");
                     for place in places.iter() {
                         let text = published_text(place, places);
+                        // The link of an album shows nothing once it is no
+                        // longer shared.
+                        if !rangee_core::link::still_shown(place, &self.shared_albums.borrow()) {
+                            let text = format!("{text} — {}", tr("no longer shared"));
+                            line.append(&left_label(&text, None));
+                            continue;
+                        }
                         let link = gtk::LinkButton::with_label(&place.link, &text);
                         link.set_halign(gtk::Align::Start);
                         line.append(&link);
@@ -23313,7 +23615,7 @@ impl Ui {
 
     /// What the library in use tells; nothing without one, or when it
     /// cannot be read, which is then said.
-    fn of_library<T: Default>(&self, read: fn(&Library) -> rangee_core::Result<T>) -> T {
+    fn of_library<T: Default>(&self, read: impl FnOnce(&Library) -> rangee_core::Result<T>) -> T {
         match &self.state.borrow().library {
             Some(library) => self.checked(read(library)),
             None => T::default(),

@@ -569,6 +569,7 @@ impl Library {
             self.forget_album(&old.relative_path())?;
             self.refresh_album(new)?;
         }
+        crate::link::follow_rename(self.root(), name, new_name)?;
         Ok(renamed)
     }
 

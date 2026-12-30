@@ -17,9 +17,12 @@ use common::{card, import_card, jpeg_at, picture, target};
 use rangee_core::albums::Change;
 use rangee_core::folder_db::FolderDb;
 use rangee_core::library_db::Library;
-use rangee_core::link::{Chosen, NAME, Report, SharedAlbum, check, read, share, stop};
+use rangee_core::link::{
+    Chosen, NAME, Report, SharedAlbum, check, read, share, still_shown, stop, weight,
+};
 use rangee_core::marks::{Corner, Marks};
 use rangee_core::places::PlaceName;
+use rangee_core::publish::Published;
 use rangee_core::rights::{Licence, Rights};
 use rangee_core::s3::{Access, Bucket};
 use rangee_core::sync::{start_copy, sync};
@@ -433,6 +436,17 @@ fn an_album_taken_away_leaves_nothing_but_what_the_photos_remember() {
         known.iter().find(|album| album.id == id).unwrap().stopped
     };
     assert!(stopped(&gone.id) && !stopped(&stays.id));
+    let shown = |album: &SharedAlbum, service: &str| {
+        let place = Published {
+            service: service.to_string(),
+            at: album.made.clone(),
+            link: album.link.clone(),
+            code: None,
+        };
+        still_shown(&place, &read(root).unwrap())
+    };
+    assert!(shown(&stays, "link") && !shown(&gone, "link"));
+    assert!(shown(&gone, "immich"));
     let folder = FolderDb::open_read_only(&root.join(ALBUM)).unwrap();
     assert_eq!(folder.published().unwrap().len(), 3);
 }
@@ -633,4 +647,41 @@ fn a_container_is_tested_by_a_file_that_does_not_stay() {
     let server = server.lock().unwrap();
     assert_eq!(server.sent.len(), 2);
     assert!(server.objects.is_empty());
+}
+
+#[test]
+fn what_the_copies_weigh_is_told_from_a_few_of_them() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let root = library.root();
+    let photos = chosen(&[1, 2, 3]);
+    let all = weight(root, &photos, None).unwrap();
+    assert!(all > 0);
+    assert!(weight(root, &photos[..1], None).unwrap() < all);
+    assert_eq!(weight(root, &[], None).unwrap(), 0);
+}
+
+#[test]
+fn an_album_renamed_since_is_still_the_one_that_is_shared() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut library = library(dir.path());
+    let root = library.root().to_path_buf();
+    let (bucket, _server) = stand_in();
+    let chosen_alone = SharedAlbum {
+        whole: None,
+        ..an_album(&bucket)
+    };
+    let album = an_album(&bucket);
+    send(&root, &bucket, &album, &[1]);
+    send(&root, &bucket, &chosen_alone, &[2]);
+
+    library.rename_album("Shoot", "Portraits").unwrap();
+
+    let whole = |id: &str| {
+        let known = read(&root).unwrap();
+        let album = known.into_iter().find(|album| album.id == id);
+        album.unwrap().whole
+    };
+    assert_eq!(whole(&album.id).as_deref(), Some("Portraits"));
+    assert_eq!(whole(&chosen_alone.id), None);
 }

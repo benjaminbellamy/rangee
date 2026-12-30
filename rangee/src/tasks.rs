@@ -50,7 +50,7 @@ use rangee_core::import::{
 use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::keyword_tree;
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library, PhotoRow};
-use rangee_core::link;
+use rangee_core::link::{self, Host, SharedAlbum};
 use rangee_core::marks::Marks;
 use rangee_core::memories::Subject;
 use rangee_core::metadata::{Details, Thumbnail, read_thumbnail};
@@ -79,6 +79,7 @@ use crate::album_places::Reach;
 use crate::albums_page::{AlbumRow, Summed};
 use crate::commons::{Known, Sought};
 use crate::kept;
+use crate::link_window::ToShare;
 use crate::local_copies::{LocalCopy, Seen};
 use crate::message::{Compared, Message, PostTexts, ToBackUp, Waiting, post};
 use crate::online_backup::{self, Checked, trouble};
@@ -2377,14 +2378,181 @@ fn try_web_space(access: &WebAccess) -> rangee_core::Result<Tried> {
     space.check().map(|()| Tried::Works)
 }
 
-fn try_container(place: &SharedPlace, keys: &str) -> rangee_core::Result<Tried> {
+/// The container of a place for shared albums, with its two keys.
+fn shared_container(place: &SharedPlace, keys: &str) -> Bucket {
     let (key_id, secret) = keys.split_once('\n').unwrap_or((keys, ""));
-    let bucket = Bucket::new(&Access {
+    Bucket::new(&Access {
         address: place.address.clone(),
         bucket: place.bucket.clone(),
         key_id: key_id.to_string(),
         secret: secret.to_string(),
+    })
+}
+
+fn host_of(place: &SharedPlace, secret: String) -> rangee_core::Result<Box<dyn Host>> {
+    Ok(match place.way {
+        None => Box::new(shared_container(place, &secret)),
+        Some(way) => Box::new(WebSpace::new(&web_access(place, way, secret))?),
+    })
+}
+
+/// The place of the settings an album was shared from, if it is still there.
+/// Nothing is asked of it.
+pub fn place_of(album: &SharedAlbum, places: &[SharedPlace]) -> Option<SharedPlace> {
+    let has_it = |place: &SharedPlace| {
+        place.is_named()
+            && host_of(place, String::new()).is_ok_and(|host| album.is_at(host.as_ref()))
+    };
+    places.iter().find(|place| has_it(place)).cloned()
+}
+
+/// Reaches a place for shared albums, with what the keyring holds.
+fn shared_host(place: &SharedPlace) -> Result<Box<dyn Host>, String> {
+    let lacking = match place.way {
+        None => tr("Its keys are lacking"),
+        Some(_) => tr("Its password is lacking"),
+    };
+    let secret = backup_secret(&shared_place_kept_under(place.id), &lacking)?;
+    host_of(place, secret).map_err(|error| shared_places::trouble(&error, place))
+}
+
+/// Shares an album by a link as a task, or brings it up to date.
+pub fn spawn_share_by_link(
+    sender: Sender<Message>,
+    task: u64,
+    place: SharedPlace,
+    to_share: ToShare,
+    language: String,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let wanted = to_share.wanted;
+        let (root, count) = (wanted.root.as_path(), wanted.photos.len());
+        let first = wanted.before.as_ref().is_none_or(|before| !before.complete);
+        let trouble = |error| shared_places::trouble(&error, &place);
+        let ran = shared_host(&place).and_then(|host| {
+            let album = match wanted.before {
+                Some(before) => before,
+                None => SharedAlbum::new(host.as_ref(), &to_share.title).map_err(trouble)?,
+            };
+            let album = SharedAlbum {
+                title: to_share.title,
+                text: to_share.text,
+                whole: wanted.whole,
+                rights: to_share.rights,
+                marks: to_share.asked.to_text(),
+                largest: to_share.largest,
+                download: to_share.download,
+                dates: to_share.dates,
+                texts: to_share.texts,
+                places: to_share.places,
+                language,
+                ..album
+            };
+            let report = link::share(
+                root,
+                host.as_ref(),
+                &album,
+                &wanted.photos,
+                to_share.marks.as_ref(),
+                &cancel,
+                &mut |done| {
+                    let fraction = (done as f64 / count as f64).min(1.0);
+                    let text = format!("{done} / {count}");
+                    post(
+                        &sender,
+                        Message::Progress {
+                            task,
+                            fraction,
+                            text,
+                        },
+                    );
+                },
+            );
+            // Also after a failure: the photos that went keep the link.
+            let refreshed = (|| -> rangee_core::Result<()> {
+                if report.as_ref().is_ok_and(|report| report.stopped) {
+                    return Ok(());
+                }
+                let mut library = Library::open_or_create(root)?;
+                let folders: BTreeSet<&str> = wanted
+                    .photos
+                    .iter()
+                    .map(|one| one.folder.as_str())
+                    .collect();
+                for folder in folders {
+                    library.refresh_album(&folder_named(folder)?)?;
+                }
+                Ok(())
+            })();
+            let report = report.map_err(trouble)?;
+            refreshed.map_err(|error| error.to_string())?;
+            Ok((album, report))
+        });
+        let not_run = ran.is_err();
+        let summary = match ran {
+            Ok((album, report)) => {
+                for photo in &report.left_out {
+                    let told = format!("{}: {} ({})", photo.name, tr("not shared"), photo.reason);
+                    post(&sender, Message::Log(told));
+                }
+                let title = album.title.clone();
+                if report.stopped {
+                    format!("{title}: {}", tr("stopped, nothing changed online"))
+                } else {
+                    if first {
+                        post(&sender, Message::AlbumShared(album));
+                    }
+                    format!(
+                        "{title}: {} {}, {} {}, {} {}",
+                        report.sent,
+                        tr("sent"),
+                        report.kept,
+                        tr("already there"),
+                        report.left_out.len(),
+                        tr("not taken (see the Log)"),
+                    )
+                }
+            }
+            Err(reason) => format!("{}: {reason}", tr("Album not shared")),
+        };
+        post(&sender, Message::Published);
+        finish(&sender, task, summary, not_run);
     });
+}
+
+/// Takes away from its place an album that was shared by a link, as a task.
+pub fn spawn_stop_sharing(
+    sender: Sender<Message>,
+    task: u64,
+    root: PathBuf,
+    place: SharedPlace,
+    album: SharedAlbum,
+) {
+    thread::spawn(move || {
+        let stopped = shared_host(&place).and_then(|host| {
+            link::stop(&root, host.as_ref(), &album)
+                .map_err(|error| shared_places::trouble(&error, &place))
+        });
+        let (summary, failed) = match stopped {
+            Ok(()) => (tr("“{}” is no longer shared"), false),
+            Err(why) => (format!("{}: {why}", tr("“{}” is still shared")), true),
+        };
+        post(&sender, Message::Published);
+        finish(&sender, task, summary.replace("{}", &album.title), failed);
+    });
+}
+
+/// Reads which albums of a drive were shared by a link.
+pub fn spawn_read_shared_albums(sender: Sender<Message>, root: PathBuf) {
+    thread::spawn(move || {
+        let albums = link::read(&root).map_err(|error| error.to_string());
+        post(&sender, Message::SharedAlbumsRead { root, albums });
+    });
+}
+
+fn try_container(place: &SharedPlace, keys: &str) -> rangee_core::Result<Tried> {
+    let bucket = shared_container(place, keys);
     link::check(&bucket)?;
     Ok(match bucket.keeps_versions()? {
         Some(true) => Tried::KeepsVersions,

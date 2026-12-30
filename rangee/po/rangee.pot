@@ -1481,6 +1481,75 @@ msgstr ""
 msgid "The more photos a word has, the larger it is. The heaviest letters are the branches, the lighter ones their groups, the thinnest the keywords. Click one to see its photos. The colours are those of the branches."
 msgstr ""
 
+msgid "Working out how heavy the copies are…"
+msgstr ""
+
+msgid "About {} of copies in all. Your own files are not sent."
+msgstr ""
+
+msgid "The photo could not be read"
+msgstr ""
+
+msgid "The link stays the same."
+msgstr ""
+
+msgid "Whoever has the link sees these photos, with no account, until you stop sharing them. They can also pass the link on, and save the photos."
+msgstr ""
+
+msgid "The title of the page. The link begins with it when the album is first shared"
+msgstr ""
+
+msgid "A line of text, if you like"
+msgstr ""
+
+msgid "Shown under the title of the page"
+msgstr ""
+
+msgid "The page shows:"
+msgstr ""
+
+msgid "When each photo was taken"
+msgstr ""
+
+msgid "Titles and captions"
+msgstr ""
+
+msgid "What you or a model wrote about each photo"
+msgstr ""
+
+msgid "Where each photo was taken, with a link to a map"
+msgstr ""
+
+msgid "Places can show where you live."
+msgstr ""
+
+msgid "A download button"
+msgstr ""
+
+msgid "Lets visitors save a photo with one click"
+msgstr ""
+
+msgid "It goes to:"
+msgstr ""
+
+msgid "Written in the copies, and shown at the bottom of the page."
+msgstr ""
+
+msgid "Update"
+msgstr ""
+
+msgid "Type a title."
+msgstr ""
+
+msgid "“{}” is shared"
+msgstr ""
+
+msgid "Send this link to whom you want. You find it again in Settings, under Sharing, where you can also stop sharing the album."
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
 msgid "Copied"
 msgstr ""
 
@@ -2345,9 +2414,6 @@ msgstr ""
 msgid "Some files did not come back"
 msgstr ""
 
-msgid "Close"
-msgstr ""
-
 msgid "Make it the working drive"
 msgstr ""
 
@@ -2457,9 +2523,6 @@ msgid "Largest size"
 msgstr ""
 
 msgid "This photo holds no picture to show"
-msgstr ""
-
-msgid "The photo could not be read"
 msgstr ""
 
 msgid "Type your name, to write it on the photo."
@@ -2577,6 +2640,39 @@ msgid "Run the programs"
 msgstr ""
 
 msgid "Change the photos"
+msgstr ""
+
+msgid "Copy the link"
+msgstr ""
+
+msgid "Open the shared album in your browser"
+msgstr ""
+
+msgid "Not finished: press Update to go on"
+msgstr ""
+
+msgid "Not finished: stop sharing it, then share these photos again"
+msgstr ""
+
+msgid "Shared:"
+msgstr ""
+
+msgid "Updated:"
+msgstr ""
+
+msgid "Its connection is no longer in the settings: add it again to update the album or stop sharing it"
+msgstr ""
+
+msgid "Update…"
+msgstr ""
+
+msgid "Send what changed since: new photos, other titles. The link stays the same"
+msgstr ""
+
+msgid "Stop sharing…"
+msgstr ""
+
+msgid "Delete the page and the copies online: the link then shows nothing"
 msgstr ""
 
 msgid "FTP with encryption"
@@ -2984,6 +3080,30 @@ msgstr ""
 msgid "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH."
 msgstr ""
 
+msgid "not shared"
+msgstr ""
+
+msgid "stopped, nothing changed online"
+msgstr ""
+
+msgid "sent"
+msgstr ""
+
+msgid "already there"
+msgstr ""
+
+msgid "not taken (see the Log)"
+msgstr ""
+
+msgid "Album not shared"
+msgstr ""
+
+msgid "“{}” is no longer shared"
+msgstr ""
+
+msgid "“{}” is still shared"
+msgstr ""
+
 msgid "The passphrase is no longer in the keyring of this computer"
 msgstr ""
 
@@ -3074,19 +3194,7 @@ msgstr ""
 msgid "the key is accepted"
 msgstr ""
 
-msgid "not shared"
-msgstr ""
-
 msgid "Sharing on Immich"
-msgstr ""
-
-msgid "sent"
-msgstr ""
-
-msgid "already there"
-msgstr ""
-
-msgid "not taken (see the Log)"
 msgstr ""
 
 msgid "The import to resume could not be read again"
@@ -3362,6 +3470,9 @@ msgstr ""
 msgid "Open folder"
 msgstr ""
 
+msgid "Share by a link…"
+msgstr ""
+
 msgid "Analyse"
 msgstr ""
 
@@ -3440,7 +3551,7 @@ msgstr ""
 msgid "On Pixelfed…"
 msgstr ""
 
-msgid "Album by a link"
+msgid "By a link…"
 msgstr ""
 
 msgid "Image to clipboard"
@@ -3761,6 +3872,9 @@ msgstr ""
 msgid "Test site of Wikimedia Commons"
 msgstr ""
 
+msgid "By a link"
+msgstr ""
+
 msgid "Exported copy:"
 msgstr ""
 
@@ -3980,7 +4094,7 @@ msgstr ""
 msgid "Quality and look-alikes, people, descriptions: of the selected photos, or of all those shown when none is selected (A)"
 msgstr ""
 
-msgid "Send photos to a server, for others to see them: those selected or, on Immich, all those shown when none is selected"
+msgid "Send photos to a server, for others to see them: those selected or, on Immich and by a link, all those shown when none is selected"
 msgstr ""
 
 msgid "Put the image, or the files, of the selected photos on the clipboard"
@@ -4356,6 +4470,9 @@ msgid "Albums shared by a link"
 msgstr ""
 
 msgid "Connection that new shared albums go to"
+msgstr ""
+
+msgid "Albums shared now, from the drive in use"
 msgstr ""
 
 msgid "A connection is a place online that rangée sends to. It is either for your backup, which nobody else can read, or for the albums you share by a link, which others see: never for both."
@@ -5450,6 +5567,27 @@ msgstr ""
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr ""
 
+msgid "Set up a connection first"
+msgstr ""
+
+msgid "A shared album needs a place online: an S3 container only for shared albums, or your web hosting. Add one in the settings, under S3/FTP connections, and press its Test."
+msgstr ""
+
+msgid "Open the settings"
+msgstr ""
+
+msgid "Sharing by a link"
+msgstr ""
+
+msgid "Stop sharing “{}”?"
+msgstr ""
+
+msgid "The page and the copies are deleted online: the link then shows nothing, and never works again. Your own photos are not touched. Copies that visitors saved stay with them."
+msgstr ""
+
+msgid "Stop sharing"
+msgstr ""
+
 msgid "{} is not installed. Type this in a terminal, then press the button beside the address of Ollama:"
 msgstr ""
 
@@ -5570,6 +5708,9 @@ msgstr ""
 msgid "photos or fewer."
 msgstr ""
 
+msgid "Shared by a link"
+msgstr ""
+
 msgid "For the photos of this album, a model prepares the title, the texts, the categories and the subjects. You read them in the Share window. Nothing is shared by itself."
 msgstr ""
 
@@ -5589,6 +5730,9 @@ msgid "Face"
 msgstr ""
 
 msgid "Shared"
+msgstr ""
+
+msgid "no longer shared"
 msgstr ""
 
 msgid "Title, caption or keywords written by the model"
@@ -6238,6 +6382,21 @@ msgstr[1] ""
 
 msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Update the shared album: {} photo"
+msgid_plural "Update the shared album: {} photos"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Share {} photo by a link"
+msgid_plural "Share {} photos by a link"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} video is left out."
+msgid_plural "{} videos are left out."
 msgstr[0] ""
 msgstr[1] ""
 

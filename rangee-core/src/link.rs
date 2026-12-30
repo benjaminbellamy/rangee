@@ -43,6 +43,8 @@ const LETTERS: &[u8] = b"23456789abcdefghjkmnpqrstuvwxyz";
 /// How many: a website would be asked for thousands of years before one is
 /// found.
 const DRAWN: usize = 10;
+/// How many photos are made ready to tell what all of them weigh.
+const WEIGHED: usize = 4;
 /// The most letters of the title a link takes.
 const TITLED: usize = 40;
 
@@ -216,6 +218,11 @@ impl SharedAlbum {
         })
     }
 
+    /// Whether this is where it was shared.
+    pub fn is_at(&self, host: &dyn Host) -> bool {
+        host.address_of(&self.key(PAGE)) == self.link
+    }
+
     fn key(&self, name: &str) -> String {
         format!("{}/{name}", self.id)
     }
@@ -225,7 +232,7 @@ impl SharedAlbum {
     fn check_place(&self, host: &dyn Host) -> Result<()> {
         let plain = |byte: u8| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-';
         let named = self.id.len() >= DRAWN && self.id.bytes().all(plain);
-        if !named || host.address_of(&self.key(PAGE)) != self.link {
+        if !named || !self.is_at(host) {
             return Err(refused(format!(
                 "{} is not in the place the settings give",
                 self.link
@@ -327,6 +334,29 @@ fn write(root: &Path, albums: &[SharedAlbum]) -> Result<()> {
         .map(|album| format!("{}\n", album.written()))
         .collect();
     write_atomically(&file(root), &lines)
+}
+
+/// Whether what a photo was shared as is still there to be seen: the photo
+/// keeps the link of an album that was taken away.
+pub fn still_shown(place: &Published, albums: &[SharedAlbum]) -> bool {
+    let shown = |album: &SharedAlbum| album.link == place.link && album.complete && !album.stopped;
+    place.service != NAME || albums.iter().any(shown)
+}
+
+/// Follows an album of the library that was given another name.
+pub(crate) fn follow_rename(root: &Path, from: &str, to: &str) -> Result<()> {
+    let mut albums = read(root)?;
+    let mut renamed = false;
+    for album in &mut albums {
+        if album.whole.as_deref() == Some(from) {
+            album.whole = Some(to.to_string());
+            renamed = true;
+        }
+    }
+    if renamed {
+        write(root, &albums)?;
+    }
+    Ok(())
 }
 
 /// Remembers an album in place of what was known of it.
@@ -499,6 +529,28 @@ impl Sending<'_> {
         }
         Ok(())
     }
+}
+
+/// About how many bytes the copies of these photos take, from a few of them.
+pub fn weight(root: &Path, photos: &[Chosen], largest: Option<u32>) -> Result<u64> {
+    let (mut weighed, mut bytes) = (0, 0);
+    let step = photos.len().div_ceil(WEIGHED).max(1);
+    for chosen in photos.iter().step_by(step) {
+        let dir = root.join(&chosen.folder);
+        let files = FolderDb::open_read_only(&dir)?.files_by_photo()?;
+        let Some(photo) = files.iter().find(|files| files[0].stem == chosen.stem) else {
+            continue;
+        };
+        let files = files_to_send(&dir, photo, &listed_exports(&dir)?, Files::BestOnly)?;
+        let Some(file) = files.first() else { continue };
+        if let Some(copy) = two_sizes_of(&file.path, largest, None)? {
+            weighed += 1;
+            bytes += copy.large.len() as u64 + copy.small.len() as u64;
+        }
+    }
+    Ok((bytes * photos.len() as u64)
+        .checked_div(weighed)
+        .unwrap_or(0))
 }
 
 /// Puts a small file in a container, looks at it as anyone does, and takes it

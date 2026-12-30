@@ -16,7 +16,7 @@ use rangee_core::rights::{Licence, Rights};
 
 use crate::heading;
 use crate::message::{Message, post};
-use crate::window::setting_note;
+use crate::window::{left_label, setting_note};
 
 /// The code shown where none is given yet.
 const EXAMPLE: &str = "R7K2";
@@ -314,6 +314,34 @@ pub struct Proposed {
     pub author: String,
     /// The photos to share, each by the folder that holds it and its name.
     pub photos: Vec<(PathBuf, String)>,
+}
+
+/// How wide each of the two columns of a window that shares is.
+const COLUMN: i32 = 350;
+/// Left empty beside what scrolls: the scrollbar lies over it.
+const SCROLLBAR_ROOM: i32 = 16;
+
+/// What a window that shares holds: its own fields, the licence and the marks
+/// beside them, for it not to be too tall for some screens, and under both
+/// the line that says why it cannot share.
+pub fn beside(own: &gtk::Box, rights: &Fields) -> (gtk::Box, gtk::Label) {
+    own.set_size_request(COLUMN, -1);
+    let scroller = gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .propagate_natural_height(true)
+        .max_content_height(600)
+        .child(&rights.root)
+        .build();
+    rights.root.set_margin_end(SCROLLBAR_ROOM);
+    rights.root.set_size_request(COLUMN, -1);
+    let columns = gtk::Box::new(gtk::Orientation::Horizontal, 24);
+    columns.append(own);
+    columns.append(&scroller);
+    let whole = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    whole.append(&columns);
+    let why_not = left_label("", Some("error"));
+    whole.append(&why_not);
+    (whole, why_not)
 }
 
 /// The licence, the name and the marks, in a window that shares.

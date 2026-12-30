@@ -9847,7 +9847,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         AccountKind::Pixelfed,
         AccountKind::Commons,
     ]
-    .map(|kind| (kind, accounts::Shown::new(&sender, Some(kind))));
+    .map(|kind| {
+        let shown = accounts::Shown::new(&sender, Some(kind));
+        let known = settings.accounts();
+        shown.show(known.iter().find(|account| account.kind == kind));
+        (kind, shown)
+    });
     let [(_, immich), (_, pixelfed), (_, commons)] = &services;
     let (table, sharing_pages) = tab_of_pages(setting_pages::SHARING, tr("Sharing"));
     let back_to_sharing = || (tr("Sharing"), setting_pages::SHARING);

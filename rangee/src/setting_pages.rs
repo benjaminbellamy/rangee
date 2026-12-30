@@ -1,0 +1,257 @@
+//! The tabs of the settings that have pages of their own: a page for each
+//! way to share, for each copy and for each online storage.
+
+use async_channel::Sender;
+use gettextrs::gettext as tr;
+use gtk::prelude::*;
+
+use crate::button_face::dress_in_full;
+use crate::message::{Message, post};
+use crate::online_backup::button;
+use crate::settings::Settings;
+use crate::shared_places;
+
+/// The tabs, each also the name of its first page.
+pub const SHARING: &str = "sharing";
+pub const BACKUP: &str = "backup";
+/// The pages of a tab begin with its name.
+pub const LINK: &str = "sharing-link";
+pub const PLACE: &str = "sharing-place";
+pub const IMMICH: &str = "sharing-immich";
+pub const PIXELFED: &str = "sharing-pixelfed";
+pub const COMMONS: &str = "sharing-commons";
+pub const COPY: &str = "backup-copy";
+pub const STORAGE: &str = "backup-storage";
+
+/// The tab a page is in.
+pub fn tab_of(page: &str) -> &str {
+    page.split_once('-').map_or(page, |(tab, _)| tab)
+}
+
+/// The title of a page.
+pub fn title(text: &str) -> gtk::Label {
+    let title = gtk::Label::new(Some(text));
+    title.set_xalign(0.0);
+    title.set_wrap(true);
+    title.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+    title.add_css_class("title-2");
+    title
+}
+
+/// The top of a page: the way back to the one it was opened from, and what
+/// it is about.
+pub fn top(
+    sender: &Sender<Message>,
+    title: &gtk::Label,
+    back: &str,
+    back_to: &'static str,
+) -> gtk::Box {
+    let button = gtk::Button::new();
+    dress_in_full(&button, "go-previous-symbolic", back);
+    button.set_tooltip_text(Some(&tr("Back to “{}”").replace("{}", back)));
+    button.set_halign(gtk::Align::Start);
+    let sender = sender.clone();
+    button.connect_clicked(move |_| post(&sender, Message::ShowSettings(back_to)));
+    let top = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    top.set_margin_top(18);
+    top.append(&button);
+    top.append(title);
+    top
+}
+
+/// How a way to share stands.
+struct Stands {
+    ready: bool,
+    said: String,
+}
+
+impl Stands {
+    fn not_set_up() -> Stands {
+        Stands {
+            ready: false,
+            said: tr("Not set up"),
+        }
+    }
+
+    fn connected(name: &str) -> Stands {
+        if name.is_empty() {
+            return Stands::not_set_up();
+        }
+        Stands {
+            ready: true,
+            said: tr("Connected as {}").replace("{}", name),
+        }
+    }
+}
+
+fn by_a_link(settings: &Settings) -> Stands {
+    let Some(place) = settings.shared_albums_go_to() else {
+        return Stands::not_set_up();
+    };
+    match shared_places::lacks(&place, settings.is_backup(&place)) {
+        Some(lacking) => Stands {
+            ready: false,
+            said: format!("{}: {lacking}", shared_places::called(&place)),
+        },
+        None => Stands {
+            ready: true,
+            said: tr("Ready. New shared albums go to {}")
+                .replace("{}", &shared_places::called(&place)),
+        },
+    }
+}
+
+fn immich(settings: &Settings) -> Stands {
+    let address = settings.immich_address();
+    match (address.is_empty(), settings.immich_key_saved()) {
+        (true, _) => Stands::not_set_up(),
+        (false, false) => Stands {
+            ready: false,
+            said: tr("Its key is lacking"),
+        },
+        (false, true) => Stands {
+            ready: true,
+            said: format!("{} {address}", tr("Ready:")),
+        },
+    }
+}
+
+fn commons(settings: &Settings) -> Stands {
+    let mut stands = Stands::connected(&settings.commons_account());
+    if stands.ready && !settings.commons_live() {
+        stands.said = format!("{}. {}", stands.said, tr("Your photos go to the test site"));
+    }
+    stands
+}
+
+type Way = (&'static str, fn(&Settings) -> Stands);
+
+/// The ways to share, in the order of the tab.
+const WAYS: [Way; 4] = [
+    (LINK, by_a_link),
+    (IMMICH, immich),
+    (PIXELFED, |settings| {
+        Stands::connected(&settings.pixelfed_account().1)
+    }),
+    (COMMONS, commons),
+];
+
+/// The list of the ways to share: whether each is ready, and its page.
+pub struct Ways {
+    pub list: gtk::ListBox,
+    lines: Vec<(gtk::Label, gtk::Button)>,
+}
+
+impl Ways {
+    pub fn new(sender: &Sender<Message>, settings: &Settings) -> Ways {
+        let list = gtk::ListBox::new();
+        list.set_selection_mode(gtk::SelectionMode::None);
+        list.add_css_class("boxed-list");
+        let names = [
+            (
+                tr("By a link"),
+                tr("An album on a web page: whoever has the link sees it, without an account"),
+            ),
+            (
+                tr("Immich"),
+                tr("Photos on your own server, for those who have an account there"),
+            ),
+            (
+                tr("Pixelfed"),
+                tr("A few photos in a post, on a social network"),
+            ),
+            (
+                tr("Wikimedia Commons"),
+                tr("Photos that everyone can see and reuse, for Wikipedia"),
+            ),
+        ];
+        let mut lines = Vec::new();
+        for ((page, _), (name, about)) in WAYS.into_iter().zip(names) {
+            let texts = gtk::Box::new(gtk::Orientation::Vertical, 2);
+            texts.set_hexpand(true);
+            let label = |text: &str, classes: &[&str]| {
+                let label = gtk::Label::new(Some(text));
+                label.set_xalign(0.0);
+                label.set_wrap(true);
+                label.set_css_classes(classes);
+                texts.append(&label);
+                label
+            };
+            label(&name, &["heading"]);
+            label(&about, &["caption", "dim-label"]);
+            let said = label("", &["caption"]);
+            let open = button("", &tr("Open the page of “{}”").replace("{}", &name));
+            open.set_valign(gtk::Align::Center);
+            let asked = sender.clone();
+            open.connect_clicked(move |_| post(&asked, Message::ShowSettings(page)));
+            let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+            line.set_margin_top(8);
+            line.set_margin_bottom(8);
+            line.set_margin_start(12);
+            line.set_margin_end(12);
+            line.append(&texts);
+            line.append(&open);
+            let row = gtk::ListBoxRow::new();
+            row.set_activatable(false);
+            row.set_child(Some(&line));
+            list.append(&row);
+            lines.push((said, open));
+        }
+        // What was changed on a page is told when the list is come back to.
+        let asked = sender.clone();
+        list.connect_map(move |_| post(&asked, Message::ReadWaysToShare));
+        let ways = Ways { list, lines };
+        ways.show(settings);
+        ways
+    }
+
+    pub fn show(&self, settings: &Settings) {
+        for ((said, open), (_, stands)) in self.lines.iter().zip(WAYS) {
+            let stands = stands(settings);
+            said.set_text(&stands.said);
+            open.set_label(&match stands.ready {
+                true => tr("Settings"),
+                false => tr("Set up"),
+            });
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::settings::tests::settings_with;
+
+    #[test]
+    fn a_page_is_in_the_tab_its_name_begins_with() {
+        for page in [LINK, PLACE, IMMICH, PIXELFED, COMMONS, SHARING] {
+            assert_eq!(tab_of(page), SHARING);
+        }
+        for page in [COPY, STORAGE, BACKUP] {
+            assert_eq!(tab_of(page), BACKUP);
+        }
+    }
+
+    #[test]
+    fn a_way_to_share_says_what_it_lacks() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with("", dir.path());
+        for (_, stands) in WAYS {
+            let stands = stands(&settings);
+            assert!(!stands.ready);
+            assert_eq!(stands.said, "Not set up");
+        }
+        settings
+            .set_immich_address("https://photos.example")
+            .unwrap();
+        assert_eq!(immich(&settings).said, "Its key is lacking");
+        settings.set_immich_key_saved(true).unwrap();
+        assert!(immich(&settings).ready);
+        settings.add_shared_place().unwrap();
+        let link = by_a_link(&settings);
+        assert!(!link.ready && link.said.contains("lacking"));
+        settings.set_commons_account("Someone").unwrap();
+        settings.set_commons_live(false).unwrap();
+        assert!(commons(&settings).said.contains("test site"));
+    }
+}

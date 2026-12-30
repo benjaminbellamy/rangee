@@ -12,6 +12,7 @@ use rangee_core::web_space::{Refusal, Way};
 
 use crate::message::{Message, post};
 use crate::online_backup::{self, DOTS, FIELD_WIDTH, button, column, note, say, secret_field};
+use crate::setting_pages;
 use crate::settings::{Settings, SharedPlace};
 
 /// What a place is reached by, in the order of the list.
@@ -30,7 +31,7 @@ pub fn called(place: &SharedPlace) -> String {
     let bare = |address: &str| address.trim_start_matches("https://").to_string();
     let Some(way) = place.way else {
         return match (place.bucket.as_str(), bare(&place.address)) {
-            ("", address) if address.is_empty() => tr("New connection"),
+            ("", address) if address.is_empty() => tr("New place"),
             ("", address) => address,
             (bucket, address) if address.is_empty() => {
                 format!("{bucket} ({})", tr("no endpoint yet"))
@@ -41,7 +42,7 @@ pub fn called(place: &SharedPlace) -> String {
     let name = [bare(&place.site), place.server.clone()]
         .into_iter()
         .find(|name| !name.is_empty())
-        .unwrap_or_else(|| tr("New connection"));
+        .unwrap_or_else(|| tr("New place"));
     format!("{name} ({})", way_name(Some(way)))
 }
 
@@ -67,6 +68,17 @@ pub fn lacks(place: &SharedPlace, for_backup: bool) -> Option<String> {
     } else {
         None
     }
+}
+
+/// How a place stands, `used` being the one new shared albums go to.
+fn state_of(place: &SharedPlace, settings: &Settings, used: Option<u32>) -> String {
+    lacks(place, settings.is_backup(place)).unwrap_or_else(|| {
+        if used == Some(place.id) {
+            tr("Ready. New shared albums go there")
+        } else {
+            tr("Ready")
+        }
+    })
 }
 
 /// What is left on a server, said so.
@@ -117,13 +129,12 @@ pub fn trouble(error: &Error, place: &SharedPlace) -> String {
 pub struct Setup {
     pub list: gtk::ListBox,
     pub add: gtk::Button,
-    /// Which place new shared albums go to, and what is shown while there is
-    /// none to choose.
+    /// Which place new shared albums go to.
     pub choice: gtk::DropDown,
-    pub set_up: gtk::Button,
-    /// Hold the fields of one place: those of all, then those of S3 or of a
-    /// web space.
-    pub fields: gtk::Box,
+    /// What the page of a place is about, and how that place stands.
+    pub title: gtk::Label,
+    pub stands: gtk::Label,
+    /// Hold the fields of S3, and those of a web space.
     pub fields_of_s3: gtk::Box,
     pub fields_of_web: gtk::Box,
     pub way: gtk::DropDown,
@@ -195,7 +206,7 @@ impl Setup {
         list.set_selection_mode(gtk::SelectionMode::None);
         list.add_css_class("boxed-list");
         let add = button(
-            &tr("Add a connection for shared albums"),
+            &tr("Add a place for shared albums"),
             &tr("Add an S3 container only for shared albums, or your web hosting"),
         );
         let asked = sender.clone();
@@ -298,7 +309,7 @@ impl Setup {
         let choice = gtk::DropDown::from_strings(&[]);
         choice.set_valign(gtk::Align::Center);
         choice.set_tooltip_text(Some(&tr(
-            "The connection used for the albums you share by a link from now on",
+            "The place used for the albums you share by a link from now on",
         )));
         let (asked, being_filled) = (sender.clone(), filling.clone());
         choice.connect_selected_notify(move |choice| {
@@ -309,12 +320,9 @@ impl Setup {
                 );
             }
         });
-        let set_up = button(
-            &tr("Set up"),
-            &tr("Open the S3/FTP connections, to add one for shared albums"),
-        );
-        let asked = sender.clone();
-        set_up.connect_clicked(move |_| post(&asked, Message::ShowSettings(online_backup::TAB)));
+        let stands = note();
+        stands.set_visible(true);
+        stands.add_css_class("heading");
 
         let entries = [&address, &bucket, &server, &user, &folder, &site].map(gtk::Entry::clone);
         let typed = {
@@ -352,8 +360,8 @@ impl Setup {
             list,
             add,
             choice,
-            set_up,
-            fields: column(),
+            title: setting_pages::title(""),
+            stands,
             fields_of_s3: column(),
             fields_of_web: column(),
             way,
@@ -382,11 +390,12 @@ impl Setup {
         self.edited.get()
     }
 
-    /// Fills the fields with this place, or leaves them for a storage of the
-    /// backup.
-    pub fn fill(&self, place: Option<&SharedPlace>) {
-        self.edited.set(place.map(|place| place.id));
-        let place = place.cloned().unwrap_or_default();
+    /// Fills the page with this place.
+    pub fn edit(&self, id: u32, settings: &Settings) {
+        let Some(place) = settings.shared_place(id) else {
+            return;
+        };
+        self.edited.set(Some(id));
         self.filling.set(true);
         let way = WAYS.iter().position(|way| *way == place.way);
         self.way.set_selected(way.unwrap_or(0) as u32);
@@ -405,6 +414,8 @@ impl Setup {
         }
         self.filling.set(false);
         self.say("");
+        self.show(settings);
+        self.way.grab_focus();
     }
 
     pub fn say(&self, said: &str) {
@@ -441,10 +452,11 @@ impl Setup {
         }
         self.filling.set(false);
         self.choice.set_visible(!places.is_empty());
-        self.set_up.set_visible(places.is_empty());
 
         let edited = places.iter().find(|place| Some(place.id) == self.edited());
         let Some(place) = edited else { return };
+        self.title.set_text(&called(place));
+        self.stands.set_text(&state_of(place, settings, used));
         self.fields_of_s3.set_visible(place.way.is_none());
         self.fields_of_web.set_visible(place.way.is_some());
         for secret in &self.secrets {
@@ -463,10 +475,7 @@ impl Setup {
         line.set_margin_end(12);
         let texts = gtk::Box::new(gtk::Orientation::Vertical, 2);
         texts.set_hexpand(true);
-        let state = lacks(place, settings.is_backup(place)).unwrap_or_else(|| match used {
-            Some(used) if used == id => tr("Ready. New shared albums go there"),
-            _ => tr("Ready"),
-        });
+        let state = state_of(place, settings, used);
         for (at, text) in [called(place), state].into_iter().enumerate() {
             let label = gtk::Label::new(Some(&text));
             label.set_xalign(0.0);
@@ -480,14 +489,14 @@ impl Setup {
         line.append(&texts);
         let edit = button(
             &tr("Edit"),
-            &tr("Show the details of this connection below"),
+            &tr("Open the page of this place: its address, and its keys or its password"),
         );
         let sender = self.sender.clone();
-        edit.connect_clicked(move |_| post(&sender, Message::EditSharedPlace(id)));
+        edit.connect_clicked(move |_| post(&sender, Message::ShowSharedPlace(id)));
         line.append(&edit);
         let remove = button(
             &tr("Remove"),
-            &tr("Take this connection off the list. The albums shared there stay online"),
+            &tr("Take this place off the list. The albums shared there stay online"),
         );
         let sender = self.sender.clone();
         remove.connect_clicked(move |_| post(&sender, Message::RemoveSharedPlace(id)));
@@ -527,7 +536,7 @@ mod tests {
             ..SharedPlace::default()
         };
         assert_eq!(called(&s3), "shared (s3.example)");
-        assert_eq!(called(&SharedPlace::default()), "New connection");
+        assert_eq!(called(&SharedPlace::default()), "New place");
     }
 
     #[test]

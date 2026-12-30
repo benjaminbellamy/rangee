@@ -80,7 +80,7 @@ fn state(album: &SharedAlbum, place: Option<&str>) -> Vec<String> {
     said.push(match place {
         Some(place) => format!("{} {place}", tr("From:")),
         None => tr(
-            "Its connection is no longer in the settings: add it again to update the album or stop sharing it",
+            "Its place is no longer in the settings: add it again to update the album or stop sharing it",
         ),
     });
     said

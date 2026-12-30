@@ -2189,8 +2189,7 @@ fn backup_secret(service: &str, lacking: &str) -> Result<String, String> {
 
 /// How to reach the storage, with the keys the keyring holds.
 fn backup_access(storage: &Storage) -> Result<Access, String> {
-    let lacking =
-        tr("No key of the storage is saved: give both in the settings, under S3/FTP connections");
+    let lacking = tr("No key of the storage is saved: give both in the settings, under Backup");
     let kept = backup_secret(&kept_under(BACKUP_KEYS, storage.id), &lacking)?;
     // Both are in one entry, a line each.
     let (key_id, secret) = kept.split_once('\n').ok_or(lacking)?;
@@ -3148,7 +3147,7 @@ pub fn spawn_rename_on_copies(
 /// Opens the backup a storage holds, with what the keyring keeps.
 fn open_backup(storage: &Storage) -> Result<Backup, String> {
     let access = backup_access(storage)?;
-    let lacking = tr("No passphrase is saved: give it in the settings, under S3/FTP connections");
+    let lacking = tr("No passphrase is saved: give it in the settings, under Backup");
     let passphrase = backup_secret(&kept_under(BACKUP_PASSPHRASE, storage.id), &lacking)?;
     // Never begun here: were this container to be filled by another one, the
     // key begun would not be the one that comes later.

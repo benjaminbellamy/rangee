@@ -37,7 +37,7 @@ impl Reach {
     fn kept_on(&self, album: &str) -> Result<PathBuf, String> {
         if self.whole {
             return Err(tr(
-                "This drive only: not possible, because this drive keeps all the albums. You can change that in the settings, under Local copies.",
+                "This drive only: not possible, because this drive keeps all the albums. You can change that in the settings, under Backup.",
             ));
         }
         let holders = self.elsewhere.get(album).map(Vec::as_slice);

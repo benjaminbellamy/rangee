@@ -62,6 +62,7 @@ mod rights;
 mod ruler;
 mod safety;
 mod scripts;
+mod setting_pages;
 mod settings;
 mod shared_albums;
 mod shared_page;

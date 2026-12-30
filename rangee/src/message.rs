@@ -972,7 +972,6 @@ pub enum Message {
     /// fields are shown, if any, the one backups are sent to, and one to take off, which is
     /// asked first.
     AddStorage,
-    EditStorage(u32),
     DuplicateStorage(u32),
     /// Whether the backups are to go to a storage.
     ReceiveBackups(u32, bool),
@@ -982,7 +981,6 @@ pub enum Message {
     /// The same for the places albums are shared from: what was typed of one,
     /// and its keys or its password, on their way to the keyring.
     AddSharedPlace,
-    EditSharedPlace(u32),
     SharedPlaceTyped(SharedPlace),
     SharedPlaceSecret {
         id: u32,
@@ -1114,9 +1112,10 @@ pub enum Message {
     /// Nothing was changed of an album after all: what is chosen is to be
     /// shown again.
     AlbumAsBefore(Option<String>),
-    ShowBackupSettings,
-    /// The settings, at this tab.
+    /// The settings, at this tab or page.
     ShowSettings(&'static str),
+    /// The list of the ways to share is to say how each stands now.
+    ReadWaysToShare,
     /// The documentation, at this heading.
     ShowManual(String),
     AskInAddressBarChosen(bool),
@@ -1392,7 +1391,6 @@ pub enum Message {
         everything: bool,
     },
     /// The settings of a copy are to be shown, on their page or from anywhere.
-    EditCopy(PathBuf),
     ShowCopy(PathBuf),
     /// Whether a copy is synced with the others, and shown with the albums.
     CopyTicked(PathBuf, bool),

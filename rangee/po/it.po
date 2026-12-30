@@ -77,8 +77,8 @@ msgstr "Ordina gli album"
 msgid "Sort the dates"
 msgstr "Ordina le date"
 
-msgid "This drive only: not possible, because this drive keeps all the albums. You can change that in the settings, under Local copies."
-msgstr "Solo questa unità: non è possibile, perché questa unità conserva tutti gli album. Puoi cambiarlo nelle impostazioni, in Copie locali."
+msgid "This drive only: not possible, because this drive keeps all the albums. You can change that in the settings, under Backup."
+msgstr "Solo su questa unità: non è possibile, perché questa unità tiene tutti gli album. Puoi cambiarlo nelle impostazioni, sotto Backup."
 
 msgid "This drive only: not possible now. First plug in another drive that holds this album."
 msgstr "Solo questa unità: ora non è possibile. Collega prima un'altra unità che contiene questo album."
@@ -293,11 +293,8 @@ msgstr "Luoghi"
 msgid "Analysis"
 msgstr "Analisi"
 
-msgid "Local copies"
-msgstr "Copie locali"
-
-msgid "S3/FTP connections"
-msgstr "Connessioni S3/FTP"
+msgid "Backup"
+msgstr "Backup"
 
 msgid "AI"
 msgstr "IA"
@@ -944,8 +941,8 @@ msgstr "Sincronizza questa copia con le altre, e mostrala con gli album"
 msgid "Edit"
 msgstr "Modifica"
 
-msgid "Show the details of this copy below: its folder, its albums and its room"
-msgstr "Mostra qui sotto i dettagli di questa copia: la sua cartella, i suoi album e il suo spazio"
+msgid "Open the page of this copy: its folder, its albums and its room"
+msgstr "Apri la pagina di questa copia: la sua cartella, i suoi album e il suo spazio"
 
 msgid "Take this copy off the list. What it holds stays on its disk"
 msgstr "Togli questa copia dall'elenco. Ciò che contiene resta sul suo disco"
@@ -1042,6 +1039,24 @@ msgstr "nessuna foto conosciuta per ora"
 
 msgid "all your photos"
 msgstr "tutte le tue foto"
+
+msgid "For three copies: have two copies or storages ticked below, then sync and back up."
+msgstr "Per tre copie: spunta qui sotto due copie o spazi online, poi sincronizza e fai il backup."
+
+msgid "For two kinds of disk: sync a copy on another disk or a NAS, or back up online."
+msgstr "Per due tipi di disco: sincronizza una copia su un altro disco o un NAS, oppure fai un backup online."
+
+msgid "For one somewhere else: back up online, or keep a copy away from home and say so under More, on its card of the home page."
+msgstr "Per una altrove: fai un backup online, oppure tieni una copia fuori casa e dillo sotto Altro, sulla sua scheda della pagina iniziale."
+
+msgid "Nothing is missing: all your photos follow the rule."
+msgstr "Non manca nulla: tutte le tue foto seguono la regola."
+
+msgid "Details…"
+msgstr "Dettagli…"
+
+msgid "How many photos have one copy, two or three, and what counts as a copy"
+msgstr "Quante foto hanno una copia, due o tre, e che cosa conta come copia"
 
 msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
 msgstr "La regola 3-2-1: tre copie, su due tipi di unità, una conservata altrove"
@@ -1787,8 +1802,8 @@ msgstr "4. Sotto “User”, premi “Create a user”. OVH mostra una “Access
 msgid "5. Once the container is created, press its name. In the “Overview” tab, under “Connection details”, copy the “Endpoint” and type it above."
 msgstr "5. Una volta creato il contenitore, premi il suo nome. Nella scheda “Overview”, sotto “Connection details”, copia l'“Endpoint” e scrivilo qui sopra."
 
-msgid "6. OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” above, then type the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
-msgstr "6. OVH può copiare da solo il tuo contenitore in un'altra regione, cosa che chiama replica. Una volta attivata, premi “Duplica” qui sopra, poi scrivi l'endpoint e il nome di quell'altro contenitore: tutto il resto è uguale. Se il primo si guasta, togli la spunta nell'elenco e metti la spunta all'altro."
+msgid "6. OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate” beside this storage in the list, then type the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
+msgstr "6. OVH può copiare da solo il tuo contenitore in un'altra regione, cosa che chiama replica. Una volta attivata, premi “Duplica” accanto a questo spazio nell'elenco, poi scrivi l'endpoint e il nome di quell'altro contenitore: tutto il resto è uguale. Se il primo si guasta, togli la spunta nell'elenco e metti la spunta all'altro."
 
 msgid "The storage does not answer. Check its endpoint, and your Internet connection."
 msgstr "Lo spazio online non risponde. Controlla il suo endpoint e la connessione a Internet."
@@ -1811,8 +1826,8 @@ msgstr "Non c'è nessun contenitore con questo nome a questo endpoint. Controlla
 msgid "These keys may not use this container. At OVH, let their user read and write in it."
 msgstr "Queste chiavi non possono usare questo contenitore. Su OVH, permetti al loro utente di leggere e scrivere."
 
-msgid "This region does not offer the kind of storage you chose. Choose another one in the settings, under S3/FTP connections."
-msgstr "Questa regione non offre il tipo di spazio che hai scelto. Scegline un altro nelle impostazioni, in Connessioni S3/FTP."
+msgid "This region does not offer the kind of storage you chose. Choose another one in the settings, under Backup."
+msgstr "Questa regione non offre il tipo di spazio online che hai scelto. Scegline un altro nelle impostazioni, sotto Backup."
 
 msgid "The clock of this computer is wrong. Set it right, then try again."
 msgstr "L'orologio di questo computer non è giusto. Regolalo, poi riprova."
@@ -1820,8 +1835,8 @@ msgstr "L'orologio di questo computer non è giusto. Regolalo, poi riprova."
 msgid "This container is in another region. Copy its endpoint again."
 msgstr "Questo contenitore è in un'altra regione. Copia di nuovo il suo endpoint."
 
-msgid "Add a connection for the backup"
-msgstr "Aggiungi una connessione per il backup"
+msgid "Add an online storage"
+msgstr "Aggiungi uno spazio online"
 
 msgid "Add another container to the list, at OVH or elsewhere"
 msgstr "Aggiungi un altro contenitore all'elenco, su OVH o altrove"
@@ -1907,8 +1922,8 @@ msgstr "Lo stesso posto di un altro: cambia l'endpoint e il nome"
 msgid "Send the backups to this storage"
 msgstr "Invia i backup a questo spazio online"
 
-msgid "Show the details of this storage below: its endpoint, keys, passphrase, albums and price"
-msgstr "Mostra sotto i dettagli di questo spazio online: endpoint, chiavi, passphrase, album e prezzo"
+msgid "Open the page of this storage: its endpoint, keys, passphrase, albums and price"
+msgstr "Apri la pagina di questo spazio online: endpoint, chiavi, passphrase, album e prezzo"
 
 msgid "Duplicate"
 msgstr "Duplica"
@@ -1921,9 +1936,6 @@ msgstr "Togli questo spazio online dall'elenco. Ciò che contiene resta online"
 
 msgid "All your storages together:"
 msgstr "Tutti i tuoi spazi online insieme:"
-
-msgid "This connection is only for shared albums."
-msgstr "Questa connessione è solo per gli album condivisi."
 
 msgid "Forget the keys and the passphrase of “{}” on this computer. The backup stays online, but rangée cannot use it until you type them again"
 msgstr "Dimentica le chiavi e la passphrase di “{}” su questo computer. Il backup resta online, ma rangée non può usarlo finché non le digiti di nuovo"
@@ -2375,8 +2387,8 @@ msgstr "• tutte le tue impostazioni"
 msgid "• the list of your drives"
 msgstr "• l'elenco delle tue unità"
 
-msgid "• your S3/FTP connections, with their keys, passwords and passphrases"
-msgstr "• le tue connessioni S3/FTP, con le loro chiavi, password e passphrase"
+msgid "• your online storages and places for shared albums, with their keys, passwords and passphrases"
+msgstr "• i tuoi spazi online e i posti per gli album condivisi, con le loro chiavi, password e passphrase"
 
 msgid "• your Immich, Wikimedia Commons and Pixelfed accounts"
 msgstr "• i tuoi account Immich, Wikimedia Commons e Pixelfed"
@@ -2711,6 +2723,54 @@ msgstr "Esegui i programmi"
 msgid "Change the photos"
 msgstr "Modifica le foto"
 
+msgid "Back to “{}”"
+msgstr "Torna a «{}»"
+
+msgid "Not set up"
+msgstr "Non ancora configurato"
+
+msgid "Ready. New shared albums go to {}"
+msgstr "Pronto. I nuovi album condivisi vanno su {}"
+
+msgid "Its key is lacking"
+msgstr "Manca la sua chiave"
+
+msgid "Ready:"
+msgstr "Pronto:"
+
+msgid "Your photos go to the test site"
+msgstr "Le tue foto vanno sul sito di prova"
+
+msgid "By a link"
+msgstr "Con un link"
+
+msgid "An album on a web page: whoever has the link sees it, without an account"
+msgstr "Un album su una pagina web: chi ha il link lo vede, senza account"
+
+msgid "Immich"
+msgstr "Immich"
+
+msgid "Photos on your own server, for those who have an account there"
+msgstr "Foto sul tuo server, per chi vi ha un account"
+
+msgid "Pixelfed"
+msgstr "Pixelfed"
+
+msgid "A few photos in a post, on a social network"
+msgstr "Alcune foto in un post, su un social network"
+
+msgid "Wikimedia Commons"
+msgstr "Wikimedia Commons"
+
+msgid "Photos that everyone can see and reuse, for Wikipedia"
+msgstr "Foto che tutti possono vedere e riutilizzare, per Wikipedia"
+
+msgid "Open the page of “{}”"
+msgstr "Apri la pagina di «{}»"
+
+msgid "Set up"
+msgstr "Configura"
+
 msgid "Copy the link"
 msgstr "Copia il link"
 
@@ -2735,8 +2795,8 @@ msgstr "Aggiornato:"
 msgid "From:"
 msgstr "Da:"
 
-msgid "Its connection is no longer in the settings: add it again to update the album or stop sharing it"
-msgstr "La sua connessione non è più nelle impostazioni: aggiungila di nuovo per aggiornare l'album o smettere di condividerlo"
+msgid "Its place is no longer in the settings: add it again to update the album or stop sharing it"
+msgstr "Il suo posto non è più nelle impostazioni: aggiungilo di nuovo per aggiornare l'album o smettere di condividerlo"
 
 msgid "Open it in your browser: the first photo, when each has a page of its own"
 msgstr "Apri nel browser: la prima foto, quando ognuna ha una pagina propria"
@@ -2765,14 +2825,14 @@ msgstr "Smetti di condividere…"
 msgid "Delete the page and the copies online: the link then shows nothing"
 msgstr "Elimina la pagina e le copie online: il link non mostra più nulla"
 
-msgid "This connection is no longer in the settings."
-msgstr "Questa connessione non è più nelle impostazioni."
+msgid "This place is no longer in the settings."
+msgstr "Questo posto non è più nelle impostazioni."
 
 msgid "The albums you share from here by a link, whatever drive holds their photos."
 msgstr "Gli album che condividi da qui con un link, qualunque sia l'unità che contiene le loro foto."
 
-msgid "Open the settings of this connection"
-msgstr "Apri le impostazioni di questa connessione"
+msgid "Open the settings of this place"
+msgstr "Apri le impostazioni di questo posto"
 
 msgid "Reading…"
 msgstr "Lettura…"
@@ -2783,8 +2843,8 @@ msgstr "Nessun album è condiviso da qui."
 msgid "FTP with encryption"
 msgstr "FTP con cifratura"
 
-msgid "New connection"
-msgstr "Nuova connessione"
+msgid "New place"
+msgstr "Nuovo posto"
 
 msgid "This container is for the backup: shared albums need another one, only for them"
 msgstr "Questo contenitore è per il backup: gli album condivisi ne richiedono un altro, solo per loro"
@@ -2797,6 +2857,12 @@ msgstr "Manca la password"
 
 msgid "You did not accept its server yet: press Test"
 msgstr "Non hai ancora accettato il suo server: premi Prova"
+
+msgid "Ready. New shared albums go there"
+msgstr "Pronta. I nuovi album condivisi vanno lì"
+
+msgid "Ready"
+msgstr "Pronta"
 
 msgid "{} left on the server"
 msgstr "{} liberi sul server"
@@ -2831,8 +2897,8 @@ msgstr "Il server dice:"
 msgid "The server or the website does not answer. Check their names, and your Internet connection."
 msgstr "Il server o il sito non risponde. Controlla i loro nomi e la tua connessione a Internet."
 
-msgid "Add a connection for shared albums"
-msgstr "Aggiungi una connessione per gli album condivisi"
+msgid "Add a place for shared albums"
+msgstr "Aggiungi un posto per gli album condivisi"
 
 msgid "Add an S3 container only for shared albums, or your web hosting"
 msgstr "Aggiungi un contenitore S3 solo per gli album condivisi, oppure il tuo hosting"
@@ -2873,29 +2939,17 @@ msgstr "Accetta questo server"
 msgid "Send the password to this server from now on, and to no other"
 msgstr "Da ora in poi invia la password a questo server, e a nessun altro"
 
-msgid "The connection used for the albums you share by a link from now on"
-msgstr "La connessione usata da ora in poi per gli album che condividi con un link"
-
-msgid "Set up"
-msgstr "Configura"
-
-msgid "Open the S3/FTP connections, to add one for shared albums"
-msgstr "Apri le connessioni S3/FTP, per aggiungerne una per gli album condivisi"
+msgid "The place used for the albums you share by a link from now on"
+msgstr "Il posto in cui vanno d'ora in poi gli album che condividi con un link"
 
 msgid "This server shows the key below. If your hosting company gives the key of its server, compare them: they must be the same. No password is sent before you accept."
 msgstr "Questo server mostra la chiave qui sotto. Se il tuo fornitore di hosting dà la chiave del suo server, confrontale: devono essere uguali. Nessuna password viene inviata prima che tu accetti."
 
-msgid "Ready. New shared albums go there"
-msgstr "Pronta. I nuovi album condivisi vanno lì"
+msgid "Open the page of this place: its address, and its keys or its password"
+msgstr "Apri la pagina di questo posto: il suo indirizzo, e le sue chiavi o la sua password"
 
-msgid "Ready"
-msgstr "Pronta"
-
-msgid "Show the details of this connection below"
-msgstr "Mostra qui sotto i dettagli di questa connessione"
-
-msgid "Take this connection off the list. The albums shared there stay online"
-msgstr "Togli questa connessione dall'elenco. Gli album condivisi lì restano online"
+msgid "Take this place off the list. The albums shared there stay online"
+msgstr "Togli questo posto dalla lista. Gli album condivisi lì restano online"
 
 msgid "Moving photos"
 msgstr "Foto in movimento"
@@ -3170,8 +3224,8 @@ msgstr "La chiave è stata dimenticata"
 msgid "The key is saved in the keyring of this computer"
 msgstr "La chiave è salvata nel portachiavi di questo computer"
 
-msgid "No key of the storage is saved: give both in the settings, under S3/FTP connections"
-msgstr "Nessuna chiave dello spazio online è salvata: scrivile entrambe nelle impostazioni, in Connessioni S3/FTP"
+msgid "No key of the storage is saved: give both in the settings, under Backup"
+msgstr "Nessuna chiave dello spazio online è salvata: indicale entrambe nelle impostazioni, sotto Backup"
 
 msgid "The storage accepts the keys."
 msgstr "Lo spazio online accetta le chiavi."
@@ -3248,8 +3302,8 @@ msgstr "Scrittura delle righe dei ricordi"
 msgid "Album deleted:"
 msgstr "Album eliminato:"
 
-msgid "No passphrase is saved: give it in the settings, under S3/FTP connections"
-msgstr "Nessuna passphrase è salvata: scrivila nelle impostazioni, in Connessioni S3/FTP"
+msgid "No passphrase is saved: give it in the settings, under Backup"
+msgstr "Nessuna passphrase è salvata: indicala nelle impostazioni, sotto Backup"
 
 msgid "No working drive is active"
 msgstr "Nessuna unità di lavoro è attiva"
@@ -3596,6 +3650,9 @@ msgstr "Condividi con un link…"
 msgid "Analyse"
 msgstr "Analizza"
 
+msgid "Local copies"
+msgstr "Copie locali"
+
 msgid "Copy to another drive"
 msgstr "Copia su un'altra unità"
 
@@ -3766,6 +3823,15 @@ msgstr "Spento, perché gli LLM non possono scrivere testi."
 
 msgid "Change it in the AI settings"
 msgstr "Cambia nelle impostazioni dell'IA"
+
+msgid "At OVH"
+msgstr "Su OVH"
+
+msgid "Open the guide of OVH"
+msgstr "Apri la guida di OVH"
+
+msgid "Read these steps in the documentation of OVH, in your browser"
+msgstr "Leggere questi passi nella documentazione di OVH, nel browser"
 
 msgid "Licence proposed for your photos"
 msgstr "Licenza proposta per le tue foto"
@@ -3991,9 +4057,6 @@ msgstr "Le foto scattate subito prima o dopo sono di un altro obiettivo"
 
 msgid "Test site of Wikimedia Commons"
 msgstr "Sito di prova di Wikimedia Commons"
-
-msgid "By a link"
-msgstr "Con un link"
 
 msgid "Exported copy:"
 msgstr "Copia esportata:"
@@ -4499,8 +4562,14 @@ msgstr "Riprodurre un suono quando un'attività incontra un problema"
 msgid "A sound tells a task needs to be looked at"
 msgstr "Un suono segnala che un'attività richiede attenzione"
 
-msgid "Immich"
-msgstr "Immich"
+msgid "Ways to share"
+msgstr "Modi di condividere"
+
+msgid "Nothing is shared by itself: select photos or open an album, then press Share."
+msgstr "Niente viene condiviso da solo: seleziona delle foto o apri un album, poi premi Condividi."
+
+msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
+msgstr "Accompagna la licenza nelle copie condivise. Le tue foto sull'unità non vengono mai modificate."
 
 msgid "The address of your Immich server"
 msgstr "L'indirizzo del proprio server Immich"
@@ -4528,9 +4597,6 @@ msgstr "Se questa casella è inizialmente spuntata quando condividi su Immich"
 
 msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring."
 msgstr "Il pulsante Condividi sopra le foto invia le foto selezionate al proprio server Immich, con didascalia, stelle, parole chiave e i nomi delle persone che vi compaiono; una foto che il server possiede già non viene inviata di nuovo. Creare la chiave in Immich, nelle impostazioni del proprio account, con questi permessi e nessun altro: asset.upload, album.read, album.create, albumAsset.create, stack.create. Salva mette la chiave nel portachiavi di questo computer, mai sull'unità delle foto; il campo mostra allora dei puntini, e mai la chiave. Prova chiede al server se accetta la chiave salvata. Dimentica la rimuove dal portachiavi."
-
-msgid "Wikimedia Commons"
-msgstr "Wikimedia Commons"
 
 msgid "Your Wikimedia account"
 msgstr "Il tuo account Wikimedia"
@@ -4565,9 +4631,6 @@ msgstr "Scatto foto per WikiPortraits"
 msgid "WikiPortraits is a group of volunteers who photograph people at events for Wikipedia. The Share window then asks for the event, under Categories, and adds its banner and its category to the page of the photo."
 msgstr "WikiPortraits è un gruppo di volontari che fotografano persone durante eventi per Wikipedia. La finestra di condivisione chiede allora l'evento, sotto Categorie, e aggiunge il suo banner e la sua categoria alla pagina della foto."
 
-msgid "Pixelfed"
-msgstr "Pixelfed"
-
 msgid "Address of your Pixelfed server"
 msgstr "Indirizzo del tuo server Pixelfed"
 
@@ -4583,41 +4646,26 @@ msgstr "Lingua dei tuoi post"
 msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
 msgstr "Quando non è la lingua delle tue didascalie, un modello le traduce per il post. Scrive anche il testo del post, a partire dalle didascalie e dal nome dell'album. Il modello si sceglie in IA. Leggi e correggi i testi prima dell'invio. Le tue foto conservano le loro didascalie."
 
-msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
-msgstr "Accompagna la licenza nelle copie condivise. Le tue foto sull'unità non vengono mai modificate."
+msgid "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it."
+msgstr "Un album diventa una pagina web. Chi ha il suo link lo vede, senza account, finché non smetti di condividerlo."
 
-msgid "Albums shared by a link"
-msgstr "Album condivisi con un link"
-
-msgid "Connection that new shared albums go to"
-msgstr "Connessione in cui vanno i nuovi album condivisi"
-
-msgid "Albums shared now, from the drive in use"
-msgstr "Album condivisi ora, dall'unità in uso"
-
-msgid "A connection is a place online that rangée sends to. It is either for your backup, which nobody else can read, or for the albums you share by a link, which others see: never for both."
-msgstr "Una connessione è un posto online a cui rangée invia. È o per il tuo backup, che nessun altro può leggere, o per gli album che condividi con un link, che altri vedono: mai per entrambi."
-
-msgid "Connections for the backup"
-msgstr "Connessioni per il backup"
-
-msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too."
-msgstr "rangée invia una copia degli album che scegli, e di ciò che dici delle tue foto, a uno spazio online che affitti. Tutto viene chiuso a chiave su questo computer prima di partire: l'azienda che lo conserva non vede né le tue foto né i loro nomi. I passi da seguire su OVH sono in fondo a questa pagina. Va bene anche qualsiasi altro spazio S3."
-
-msgid "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums."
-msgstr "I backup vanno in ogni spazio online spuntato. Ognuno ha le sue chiavi, la sua passphrase e i suoi album."
-
-msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
-msgstr "Invia a ogni spazio online spuntato ciò che non contiene ancora. Puoi interromperlo: il prossimo riprenderà da lì"
-
-msgid "Connections for shared albums"
-msgstr "Connessioni per gli album condivisi"
+msgid "Your places for shared albums"
+msgstr "I tuoi posti per gli album condivisi"
 
 msgid "Use an S3 container kept only for this, or the web hosting you already have. Most hosting companies give SFTP, or FTP with encryption: links then begin with the address of your own website. FTP without encryption would show your password to others: rangée does not use it."
 msgstr "Usa un contenitore S3 solo per questo, o l'hosting che hai già. La maggior parte dei fornitori di hosting dà SFTP, o FTP con cifratura: i link cominciano allora con l'indirizzo del tuo sito. FTP senza cifratura mostrerebbe la tua password ad altri: rangée non lo usa."
 
-msgid "The storage"
-msgstr "Lo spazio online"
+msgid "Place that new shared albums go to"
+msgstr "Posto in cui vanno i nuovi album condivisi"
+
+msgid "On the shared photos"
+msgstr "Sulle foto condivise"
+
+msgid "Albums shared now, from the drive in use"
+msgstr "Album condivisi ora, dall'unità in uso"
+
+msgid "Kind"
+msgstr "Tipo"
 
 msgid "Endpoint"
 msgstr "Endpoint"
@@ -4627,6 +4675,78 @@ msgstr "Nome del contenitore"
 
 msgid "The two keys. They are kept in the keyring of this computer, never on the drive"
 msgstr "Le due chiavi. Sono conservate nel portachiavi di questo computer, mai sull'unità"
+
+msgid "Create the container as the steps at the bottom say, but leave “Versioning” off: what you stop sharing is then really deleted. The name of the container shows in the links: choose one that says nothing private."
+msgstr "Crea il contenitore come dicono i passi in basso, ma lascia «Versioning» disattivato: ciò che smetti di condividere viene allora eliminato davvero. Il nome del contenitore si vede nei link: scegline uno che non dica nulla di privato."
+
+msgid "Server"
+msgstr "Server"
+
+msgid "User"
+msgstr "Utente"
+
+msgid "The password. It is kept in the keyring of this computer, never on the drive"
+msgstr "La password. È conservata nel portachiavi di questo computer, mai sull'unità"
+
+msgid "Folder on the server"
+msgstr "Cartella sul server"
+
+msgid "Address of the website that shows this folder"
+msgstr "Indirizzo del sito che mostra questa cartella"
+
+msgid "Your hosting company gives the server, the user and the password, often under “FTP access”. Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
+msgstr "Il tuo fornitore di hosting dà il server, l'utente e la password, spesso in «Accesso FTP». Esempio: quando i file di www.example.org sono nella cartella «www», scrivi la cartella «www/photos» e l'indirizzo «https://www.example.org/photos»."
+
+msgid "Check that rangée can put an album there, and that others can see it"
+msgstr "Controlla che rangée possa metterci un album e che altri possano vederlo"
+
+msgid "The 3-2-1 rule"
+msgstr "La regola 3-2-1"
+
+msgid "On my disks"
+msgstr "Sui miei dischi"
+
+msgid "A copy holds the photos of the active working drive, all of them or only the albums you choose, on another disk or a network folder. Its photos are ordinary files: any program opens them. Nothing is copied nor deleted until you press Sync."
+msgstr "Una copia contiene le foto dell'unità di lavoro attiva, tutte o solo gli album che scegli, su un altro disco o in una cartella di rete. Le sue foto sono file normali: qualsiasi programma le apre. Nulla viene copiato né eliminato finché non premi Sincronizza."
+
+msgid "Sync every ticked copy that is connected, one after the other. You can stop it: the next one goes on from there"
+msgstr "Sincronizza ogni copia spuntata e collegata, una dopo l'altra. Puoi fermarla: la volta dopo riprende da lì"
+
+msgid "Keep all the albums on the active working drive"
+msgstr "Tieni tutti gli album sull'unità di lavoro attiva"
+
+msgid "Online, encrypted"
+msgstr "Online, cifrato"
+
+msgid "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent, at OVH or at another company that offers S3. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names."
+msgstr "rangée invia una copia degli album che scegli, e di ciò che dici delle tue foto, a uno spazio online che affitti, presso OVH o un'altra azienda che offre S3. Tutto viene cifrato su questo computer prima di partire: l'azienda che lo conserva non vede né le tue foto né i loro nomi."
+
+msgid "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums."
+msgstr "I backup vanno in ogni spazio online spuntato. Ognuno ha le sue chiavi, la sua passphrase e i suoi album."
+
+msgid "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there"
+msgstr "Invia a ogni spazio online spuntato ciò che non contiene ancora. Puoi interromperlo: il prossimo riprenderà da lì"
+
+msgid "Its folder"
+msgstr "La sua cartella"
+
+msgid "What the next sync does"
+msgstr "Cosa farà la prossima sincronizzazione"
+
+msgid "What is copied"
+msgstr "Cosa viene copiato"
+
+msgid "Copy all the albums by default"
+msgstr "Copia tutti gli album in modo predefinito"
+
+msgid "An album is copied whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first."
+msgstr "Un album viene copiato intero o non viene copiato affatto: mai solo una parte delle sue foto. Il valore predefinito vale per gli album di cui non dici nulla; ciò che dici di un album viene prima."
+
+msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online."
+msgstr "«Non copiare» elimina l'album da questa copia alla prossima sincronizzazione, una volta ritrovata ogni sua foto sull'unità di lavoro attiva. Il backup online è diverso: un album che non va più nel backup resta online."
+
+msgid "The storage"
+msgstr "Lo spazio online"
 
 msgid "The passphrase"
 msgstr "La passphrase"
@@ -4660,45 +4780,6 @@ msgstr "Per OVH, rangée usa i suoi prezzi pubblici di dicembre 2026, tasse escl
 
 msgid "See which photos are in this container"
 msgstr "Vedi quali foto sono in questo contenitore"
-
-msgid "The connection"
-msgstr "La connessione"
-
-msgid "Kind"
-msgstr "Tipo"
-
-msgid "Create the container as the steps at the bottom say, but leave “Versioning” off: what you stop sharing is then really deleted. The name of the container shows in the links: choose one that says nothing private."
-msgstr "Crea il contenitore come dicono i passi in basso, ma lascia «Versioning» disattivato: ciò che smetti di condividere viene allora eliminato davvero. Il nome del contenitore si vede nei link: scegline uno che non dica nulla di privato."
-
-msgid "Server"
-msgstr "Server"
-
-msgid "User"
-msgstr "Utente"
-
-msgid "The password. It is kept in the keyring of this computer, never on the drive"
-msgstr "La password. È conservata nel portachiavi di questo computer, mai sull'unità"
-
-msgid "Folder on the server"
-msgstr "Cartella sul server"
-
-msgid "Address of the website that shows this folder"
-msgstr "Indirizzo del sito che mostra questa cartella"
-
-msgid "Your hosting company gives the server, the user and the password, often under “FTP access”. Example: when the files of www.example.org are in the folder “www”, type the folder “www/photos” and the address “https://www.example.org/photos”."
-msgstr "Il tuo fornitore di hosting dà il server, l'utente e la password, spesso in «Accesso FTP». Esempio: quando i file di www.example.org sono nella cartella «www», scrivi la cartella «www/photos» e l'indirizzo «https://www.example.org/photos»."
-
-msgid "Check that rangée can put an album there, and that others can see it"
-msgstr "Controlla che rangée possa metterci un album e che altri possano vederlo"
-
-msgid "At OVH"
-msgstr "Su OVH"
-
-msgid "Open the guide of OVH"
-msgstr "Apri la guida di OVH"
-
-msgid "Read these steps in the documentation of OVH, in your browser"
-msgstr "Leggere questi passi nella documentazione di OVH, nel browser"
 
 msgid "Place names"
 msgstr "Nomi dei luoghi"
@@ -4837,45 +4918,6 @@ msgstr "Non c'è nulla di nascosto in questa unità di lavoro."
 
 msgid "To hide a memory, or a person, use the button with three dots on its card. The photos of a hidden person come back in no memory."
 msgstr "Per nascondere un ricordo, o una persona, usa il pulsante con tre puntini sulla sua scheda. Le foto di una persona nascosta non tornano in nessun ricordo."
-
-msgid "Copies on your disks"
-msgstr "Copie sui tuoi dischi"
-
-msgid "A copy holds the photos of the active working drive, all of them or only the albums you choose, on another disk or a network folder. Its photos are ordinary files: any program opens them. Nothing is copied nor deleted until you press Sync."
-msgstr "Una copia contiene le foto dell'unità di lavoro attiva, tutte o solo gli album che scegli, su un altro disco o in una cartella di rete. Le sue foto sono file normali: qualsiasi programma le apre. Nulla viene copiato né eliminato finché non premi Sincronizza."
-
-msgid "The active working drive"
-msgstr "L'unità di lavoro attiva"
-
-msgid "Keep all the albums on this drive"
-msgstr "Conserva tutti gli album su questa unità"
-
-msgid "Your copies"
-msgstr "Le tue copie"
-
-msgid "Sync every ticked copy that is connected, one after the other. You can stop it: the next one goes on from there"
-msgstr "Sincronizza ogni copia spuntata e collegata, una dopo l'altra. Puoi fermarla: la volta dopo riprende da lì"
-
-msgid "The copy"
-msgstr "La copia"
-
-msgid "Its folder"
-msgstr "La sua cartella"
-
-msgid "What the next sync does"
-msgstr "Cosa farà la prossima sincronizzazione"
-
-msgid "What is copied"
-msgstr "Cosa viene copiato"
-
-msgid "Copy all the albums by default"
-msgstr "Copia tutti gli album in modo predefinito"
-
-msgid "An album is copied whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first."
-msgstr "Un album viene copiato intero o non viene copiato affatto: mai solo una parte delle sue foto. Il valore predefinito vale per gli album di cui non dici nulla; ciò che dici di un album viene prima."
-
-msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online."
-msgstr "«Non copiare» elimina l'album da questa copia alla prossima sincronizzazione, una volta ritrovata ogni sua foto sull'unità di lavoro attiva. Il backup online è diverso: un album che non va più nel backup resta online."
 
 msgid "Scripts in Lua"
 msgstr "Script in Lua"
@@ -5348,8 +5390,8 @@ msgstr "Non connesso: sul server è stato rifiutato."
 msgid "The password is saved in the keyring of this computer."
 msgstr "La password è salvata nel portachiavi di questo computer."
 
-msgid "Trying the connection…"
-msgstr "Prova della connessione…"
+msgid "Trying this place…"
+msgstr "Prova di questo posto…"
 
 msgid "Select the working drive first."
 msgstr "Scegli prima l'unità di lavoro."
@@ -5479,9 +5521,6 @@ msgstr "Lettura della data e del luogo di scatto di ogni file:"
 
 msgid "Reading the files:"
 msgstr "Lettura dei file:"
-
-msgid "The 3-2-1 rule"
-msgstr "La regola 3-2-1"
 
 msgid "The room of all your drives"
 msgstr "Lo spazio di tutte le tue unità"
@@ -5648,11 +5687,11 @@ msgstr "Ciò che contiene resta online. Per usarlo di nuovo dovrai digitare le s
 msgid "Make sure the passphrase is written on paper: rangée will not know it any more, and nobody can open the backup without it."
 msgstr "Controlla che la passphrase sia scritta su carta: rangée non la conoscerà più, e senza di essa nessuno può aprire il backup."
 
-msgid "Remove “{}” from your connections?"
-msgstr "Rimuovere «{}» dalle tue connessioni?"
+msgid "Remove “{}” from your places for shared albums?"
+msgstr "Rimuovere «{}» dai tuoi posti per gli album condivisi?"
 
-msgid "The albums already shared there stay online: whoever has their link still sees them. rangée can change them or stop sharing them only once you add this connection again."
-msgstr "Gli album già condivisi lì restano online: chi ha il loro link li vede ancora. rangée potrà cambiarli o smettere di condividerli solo quando aggiungerai di nuovo questa connessione."
+msgid "The albums already shared there stay online: whoever has their link still sees them. rangée can change them or stop sharing them only once you add this place again."
+msgstr "Gli album già condivisi lì restano online: chi ha il loro link li vede ancora. rangée potrà cambiarli o smettere di condividerli solo quando aggiungerai di nuovo questo posto."
 
 msgid "This copy is being synced: wait for the end."
 msgstr "Questa copia è in corso di sincronizzazione: attendi la fine."
@@ -5693,11 +5732,11 @@ msgstr "Sincronizza, poi fai backup"
 msgid "No Immich server is named yet: give its address and a key in the settings, under Sharing"
 msgstr "Nessun server Immich è ancora indicato: fornire il suo indirizzo e una chiave nelle impostazioni, sotto Condivisione"
 
-msgid "Set up a connection first"
-msgstr "Prima configura una connessione"
+msgid "Set up a place for shared albums first"
+msgstr "Configura prima un posto per gli album condivisi"
 
-msgid "A shared album needs a place online: an S3 container only for shared albums, or your web hosting. Add one in the settings, under S3/FTP connections, and press its Test."
-msgstr "Un album condiviso ha bisogno di un posto online: un contenitore S3 solo per gli album condivisi, o il tuo hosting web. Aggiungine uno nelle impostazioni, sotto Connessioni S3/FTP, e premi il suo pulsante Prova."
+msgid "A shared album needs a place online: an S3 container only for shared albums, or your web hosting. Add one in the settings, under Sharing, and press its Test."
+msgstr "Un album condiviso ha bisogno di un posto online: un contenitore S3 solo per gli album condivisi, o il tuo hosting web. Aggiungine uno nelle impostazioni, sotto Condivisione, e premi il suo pulsante Prova."
 
 msgid "Open the settings"
 msgstr "Apri le impostazioni"
@@ -6086,8 +6125,8 @@ msgstr "Apre le impostazioni di condivisione"
 msgid "Holds only some albums"
 msgstr "Contiene solo alcuni album"
 
-msgid "This drive keeps only the albums you choose, and those you import on it. You can change that in the settings, under Local copies."
-msgstr "Questa unità conserva solo gli album che scegli e quelli che vi importi. Puoi cambiarlo nelle impostazioni, in Copie locali."
+msgid "This drive keeps only the albums you choose, and those you import on it. You can change that in the settings, under Backup."
+msgstr "Questa unità tiene solo gli album che scegli, e quelli che vi importi. Puoi cambiarlo nelle impostazioni, sotto Backup."
 
 msgid "This drive keeps only the albums you choose. Choose them on the page of the albums."
 msgstr "Questa unità conserva solo gli album che scegli. Sceglili nella pagina degli album."

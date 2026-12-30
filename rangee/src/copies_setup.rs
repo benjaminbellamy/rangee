@@ -13,11 +13,9 @@ use gtk::prelude::*;
 use crate::backup_status::Standing;
 use crate::local_copies::{Copies, LocalCopy, Seen, icon_told};
 use crate::message::{Message, post};
-use crate::online_backup::{button, column, note, sends_told};
+use crate::online_backup::{button, note, sends_told};
 use crate::place::Place;
-
-/// The name of the tab of the settings about it.
-pub const TAB: &str = "copies";
+use crate::setting_pages;
 
 /// How a copy stands, a line for each fact.
 fn state_of(copy: &LocalCopy, running: bool) -> Vec<String> {
@@ -70,12 +68,9 @@ pub struct Setup {
     pub sync: gtk::Button,
     /// Why there is no copy to show.
     pub none: gtk::Label,
-    /// The tabs above the details, one for each copy. Its pages are empty: the
-    /// details are the same for all.
-    tabs: gtk::Stack,
-    /// Holds the details, shown for one copy at a time.
-    pub details: gtk::Box,
-    stands: gtk::Label,
+    /// What the page of a copy is about, and how that copy stands.
+    pub title: gtk::Label,
+    pub stands: gtk::Label,
     pub folder: gtk::Label,
     pub by_default: gtk::Switch,
     pub chosen: gtk::Label,
@@ -83,7 +78,8 @@ pub struct Setup {
     pub room: gtk::Label,
     sender: Sender<Message>,
     copies: Rc<Copies>,
-    edited: RefCell<Option<PathBuf>>,
+    /// The copy its page is about.
+    edited: Rc<RefCell<Option<PathBuf>>>,
     /// Set while the details are filled by rangée, not by the user.
     filling: Rc<Cell<bool>>,
 }
@@ -133,26 +129,9 @@ impl Setup {
         let asked = sender.clone();
         choose.connect_clicked(move |_| post(&asked, Message::Go(Place::Albums)));
 
-        let tabs = gtk::Stack::new();
-        let (asked, being_filled) = (sender.clone(), filling.clone());
-        tabs.connect_visible_child_name_notify(move |tabs| {
-            if !being_filled.get()
-                && let Some(copy) = tabs.visible_child_name()
-            {
-                post(&asked, Message::EditCopy(PathBuf::from(copy.as_str())));
-            }
-        });
-        let tab_bar = gtk::StackSwitcher::new();
-        tab_bar.set_stack(Some(&tabs));
-        tab_bar.set_halign(gtk::Align::Center);
-        tab_bar.set_margin_top(18);
         let stands = note();
         stands.set_visible(true);
         stands.add_css_class("heading");
-        stands.set_margin_top(12);
-        let details = column();
-        details.append(&tab_bar);
-        details.append(&stands);
         let folder = note();
         folder.set_visible(true);
         folder.set_selectable(true);
@@ -162,14 +141,14 @@ impl Setup {
         let chosen = note();
         chosen.set_visible(true);
 
+        let edited: Rc<RefCell<Option<PathBuf>>> = Rc::default();
         let setup = Setup {
             list,
             keep_all,
             add,
             sync,
             none: note(),
-            tabs,
-            details,
+            title: setting_pages::title(""),
             stands,
             folder,
             by_default,
@@ -178,16 +157,14 @@ impl Setup {
             room,
             sender: sender.clone(),
             copies,
-            edited: RefCell::default(),
+            edited: edited.clone(),
             filling,
         };
         let (asked, being_filled) = (sender.clone(), setup.filling.clone());
-        let tabs = setup.tabs.clone();
         setup.by_default.connect_active_notify(move |switch| {
             if !being_filled.get()
-                && let Some(copy) = tabs.visible_child_name()
+                && let Some(copy) = edited.borrow().clone()
             {
-                let copy = PathBuf::from(copy.as_str());
                 post(&asked, Message::CopyByDefault(copy, switch.is_active()));
             }
         });
@@ -209,8 +186,6 @@ impl Setup {
         let edited = copies
             .iter()
             .find(|copy| Some(&copy.root) == edited.as_ref());
-        let edited = edited.or(copies.first());
-        self.edited.replace(edited.map(|copy| copy.root.clone()));
         self.none.set_text(none);
         self.none.set_visible(copies.is_empty() && !none.is_empty());
         self.fill_list(&copies);
@@ -221,12 +196,11 @@ impl Setup {
         let ready =
             |copy: &LocalCopy| copy.used && copy.answers() && self.copies.is_free(&copy.root);
         self.sync.set_sensitive(copies.iter().any(ready));
-        self.details.set_visible(edited.is_some());
         let Some(copy) = edited else {
             return;
         };
         self.filling.set(true);
-        self.fill_tabs(&copies, copy);
+        self.title.set_text(&copy.called());
         self.stands.set_text(&match copy.used {
             true => tr("This copy is synced with the others."),
             false => tr("This copy is NOT synced with the others: it is not ticked."),
@@ -296,10 +270,10 @@ impl Setup {
             }
             let edit = button(
                 &tr("Edit"),
-                &tr("Show the details of this copy below: its folder, its albums and its room"),
+                &tr("Open the page of this copy: its folder, its albums and its room"),
             );
             let (sender, root) = (self.sender.clone(), copy.root.clone());
-            edit.connect_clicked(move |_| post(&sender, Message::EditCopy(root.clone())));
+            edit.connect_clicked(move |_| post(&sender, Message::ShowCopy(root.clone())));
             line.append(&edit);
             let remove = button(
                 &tr("Remove"),
@@ -313,21 +287,6 @@ impl Setup {
             row.set_activatable(false);
             row.set_child(Some(&line));
             self.list.append(&row);
-        }
-    }
-
-    /// One tab for each copy, `shown` being the one of the details.
-    fn fill_tabs(&self, copies: &[LocalCopy], shown: &LocalCopy) {
-        while let Some(page) = self.tabs.first_child() {
-            self.tabs.remove(&page);
-        }
-        for copy in copies {
-            let name = copy.root.display().to_string();
-            let page = gtk::Box::new(gtk::Orientation::Vertical, 0);
-            self.tabs.add_titled(&page, Some(&name), &copy.called());
-            if copy.root == shown.root {
-                self.tabs.set_visible_child_name(&name);
-            }
         }
     }
 }

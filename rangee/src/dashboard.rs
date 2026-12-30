@@ -290,6 +290,108 @@ impl Rule {
     }
 }
 
+/// The three parts of the rule, a line for each.
+fn rule_lines() -> (gtk::Box, [Rule; 3]) {
+    let lines = gtk::Box::new(gtk::Orientation::Vertical, 7);
+    lines.set_valign(gtk::Align::Center);
+    let rules = rule().map(|(name, meaning)| {
+        let icon = round_icon("content-loading-symbolic", "dash-none");
+        let said = label("", &["caption", "dim-label"]);
+        let words = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        words.set_valign(gtk::Align::Center);
+        words.append(&label(&name, &["heading"]));
+        words.append(&said);
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        line.append(&icon);
+        line.append(&words);
+        lines.append(&line);
+        Rule {
+            icon,
+            said,
+            line,
+            meaning,
+        }
+    });
+    (lines, rules)
+}
+
+/// What to do for each part of the rule that is not followed.
+fn missing(tally: &Tally) -> Vec<String> {
+    if tally.photos == 0 {
+        return Vec::new();
+    }
+    let parts = [
+        (
+            tally.three_copies,
+            tr(
+                "For three copies: have two copies or storages ticked below, then sync and back up.",
+            ),
+        ),
+        (
+            tally.two_kinds,
+            tr("For two kinds of disk: sync a copy on another disk or a NAS, or back up online."),
+        ),
+        (
+            tally.one_elsewhere,
+            tr(
+                "For one somewhere else: back up online, or keep a copy away from home and say so under More, on its card of the home page.",
+            ),
+        ),
+    ];
+    let mut told: Vec<String> = parts
+        .into_iter()
+        .filter(|(followed, _)| followed.lacking > 0)
+        .map(|(_, what)| what)
+        .collect();
+    if told.is_empty() {
+        told.push(tr("Nothing is missing: all your photos follow the rule."));
+    }
+    told
+}
+
+/// How far the rule is followed, and what is missing, in the settings.
+pub struct Safe {
+    pub root: gtk::Box,
+    rules: [Rule; 3],
+    missing: gtk::Label,
+}
+
+impl Safe {
+    pub fn new(sender: &Sender<Message>) -> Safe {
+        let (lines, rules) = rule_lines();
+        lines.set_hexpand(true);
+        let details = gtk::Button::with_label(&tr("Details…"));
+        details.set_tooltip_text(Some(&tr(
+            "How many photos have one copy, two or three, and what counts as a copy",
+        )));
+        details.set_valign(gtk::Align::Center);
+        let asked = sender.clone();
+        details.connect_clicked(move |_| post(&asked, Message::ShowRule));
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+        line.append(&lines);
+        line.append(&details);
+        let missing = gtk::Label::new(None);
+        missing.set_xalign(0.0);
+        missing.set_wrap(true);
+        let root = gtk::Box::new(gtk::Orientation::Vertical, 12);
+        root.append(&line);
+        root.append(&missing);
+        Safe {
+            root,
+            rules,
+            missing,
+        }
+    }
+
+    pub fn show(&self, tally: &Tally) {
+        let parts = [tally.three_copies, tally.two_kinds, tally.one_elsewhere];
+        for (rule, followed) in self.rules.iter().zip(parts) {
+            rule.show(followed, tally);
+        }
+        self.missing.set_text(&missing(tally).join("\n"));
+    }
+}
+
 /// The numbers on their way from what was shown to what is.
 struct Roll {
     from: Numbers,
@@ -331,26 +433,7 @@ impl Dashboard {
             &tr("The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"),
             || Message::ShowRule,
         );
-        let lines = gtk::Box::new(gtk::Orientation::Vertical, 7);
-        lines.set_valign(gtk::Align::Center);
-        let rules = rule().map(|(name, meaning)| {
-            let icon = round_icon("content-loading-symbolic", "dash-none");
-            let said = label("", &["caption", "dim-label"]);
-            let words = gtk::Box::new(gtk::Orientation::Vertical, 0);
-            words.set_valign(gtk::Align::Center);
-            words.append(&label(&name, &["heading"]));
-            words.append(&said);
-            let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-            line.append(&icon);
-            line.append(&words);
-            lines.append(&line);
-            Rule {
-                icon,
-                said,
-                line,
-                meaning,
-            }
-        });
+        let (lines, rules) = rule_lines();
         safe.set_child(Some(&lines));
         safe.set_size_request(LARGE_WIDTH, -1);
 
@@ -686,6 +769,27 @@ mod tests {
         assert_eq!(said(5, 3), told("dash-yellow", "5 photos without"));
         let nothing = tally(&[], &[]);
         assert_eq!(standing(nothing.two_kinds, &nothing).0, "dash-none");
+    }
+
+    #[test]
+    fn what_is_missing_is_told_for_each_part_of_the_rule() {
+        let mut tally = tally(&[], &[]);
+        assert!(missing(&tally).is_empty());
+        (tally.photos, tally.albums) = (100, 3);
+        let whole = Followed {
+            lacking: 0,
+            albums: 3,
+        };
+        (tally.three_copies, tally.two_kinds) = (whole, whole);
+        tally.one_elsewhere = whole;
+        assert!(missing(&tally)[0].starts_with("Nothing is missing"));
+        tally.one_elsewhere = Followed {
+            lacking: 1,
+            albums: 2,
+        };
+        let told = missing(&tally);
+        assert_eq!(told.len(), 1);
+        assert!(told[0].starts_with("For one somewhere else"));
     }
 
     #[test]

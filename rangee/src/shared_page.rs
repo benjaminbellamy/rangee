@@ -84,7 +84,7 @@ impl SharedPage {
         let dim = |words: &str| left_label(words, Some("dim-label"));
         let Some(place) = place else {
             page.append(&left_label(&tr("Shared albums"), Some("title-1")));
-            page.append(&dim(&tr("This connection is no longer in the settings.")));
+            page.append(&dim(&tr("This place is no longer in the settings.")));
             return;
         };
         page.append(&left_label(&shared_places::called(place), Some("title-1")));
@@ -96,7 +96,7 @@ impl SharedPage {
             &self.sender,
             "rangee-settings-symbolic",
             tr("Settings"),
-            tr("Open the settings of this connection"),
+            tr("Open the settings of this place"),
             move || Message::ShowSharedPlace(id),
         );
         settings.set_halign(gtk::Align::Start);

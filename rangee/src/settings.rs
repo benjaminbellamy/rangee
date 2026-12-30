@@ -2159,7 +2159,7 @@ fn text_or(held: Option<&str>, usual: &str) -> String {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
 
     #[test]
@@ -2215,7 +2215,7 @@ mod tests {
         assert_eq!(text_or(Some(" French "), "English"), "French");
     }
 
-    fn settings_with(text: &str, dir: &Path) -> Settings {
+    pub fn settings_with(text: &str, dir: &Path) -> Settings {
         let file = glib::KeyFile::new();
         file.load_from_data(text, glib::KeyFileFlags::NONE).unwrap();
         Settings {

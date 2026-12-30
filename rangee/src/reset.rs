@@ -46,7 +46,7 @@ pub fn ask(window: &adw::ApplicationWindow, sender: &async_channel::Sender<Messa
         tr("Erased from this computer:"),
         tr("• all your settings"),
         tr("• the list of your drives"),
-        tr("• your S3/FTP connections, with their keys, passwords and passphrases"),
+        tr("• your online storages and places for shared albums, with their keys, passwords and passphrases"),
         tr("• your Immich, Wikimedia Commons and Pixelfed accounts"),
         String::new(),
         tr("Not touched:"),

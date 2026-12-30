@@ -120,8 +120,8 @@ pub fn features() -> Vec<Feature> {
         }),
         setting(
             tr("Sharing"),
-            "set up Immich, Wikimedia Commons and Pixelfed",
-            || Message::ShowSettings("sharing"),
+            "set up Immich, Wikimedia Commons, Pixelfed, and web hosting for albums shared by a link",
+            || Message::ShowSettings(crate::setting_pages::SHARING),
         ),
         setting(tr("Places"), "names of the places of the photos", || {
             Message::ShowSettings("places")
@@ -137,14 +137,9 @@ pub fn features() -> Vec<Feature> {
             || Message::ShowSettings("memories"),
         ),
         setting(
-            tr("Local copies"),
-            "copies of the photos on another disk or a NAS",
-            || Message::ShowSettings(crate::copies_setup::TAB),
-        ),
-        setting(
-            tr("S3/FTP connections"),
-            "backup of the photos online, web hosting for shared albums",
-            || Message::ShowSettings(crate::online_backup::TAB),
+            tr("Backup"),
+            "copies of the photos on another disk or a NAS, encrypted backup of the photos online",
+            || Message::ShowSettings(crate::setting_pages::BACKUP),
         ),
         setting(
             tr("AI"),

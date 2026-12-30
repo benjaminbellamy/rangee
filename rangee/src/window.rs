@@ -103,6 +103,7 @@ use crate::rights;
 use crate::ruler::Ruler;
 use crate::safety;
 use crate::scripts;
+use crate::setting_pages;
 use crate::settings::{
     self, Ai, Assistant, IN_ENGLISH, Kinds, LANGUAGES, MAX_BORROW_MINUTES, OpenWith, Settings,
     SharedPlace, ShownQuality, Sound, Storage, TEXT_LANGUAGES, THEMES, THUMB_WIDTHS, WhyUnfinished,
@@ -2229,7 +2230,8 @@ fn offer_backups(
     if menu.n_items() == 0 {
         let set_up = gio::SimpleAction::new("backup-settings", None);
         let to = sender.clone();
-        set_up.connect_activate(move |_, _| post(&to, Message::ShowBackupSettings));
+        set_up
+            .connect_activate(move |_, _| post(&to, Message::ShowSettings(setting_pages::BACKUP)));
         actions.add_action(&set_up);
         menu.append(Some(&tr("Set up…")), Some("album.backup-settings"));
     }
@@ -3515,6 +3517,11 @@ pub struct Ui {
     commons_drafts: RefCell<HashMap<(String, String), rangee_core::commons::Page>>,
     connecting: RefCell<Arc<AtomicBool>>,
     settings_tabs: gtk::Stack,
+    /// The pages of the tabs that have some.
+    pages_of_tabs: [gtk::Stack; 2],
+    settings_scroller: gtk::ScrolledWindow,
+    ways: setting_pages::Ways,
+    safety: dashboard::Safe,
     script_panel: scripts::Panel,
     /// Those of the menu of the photos.
     script_menu: gio::Menu,
@@ -4387,6 +4394,24 @@ fn setting_line(
 fn setting_span(table: &SettingRows, widget: &impl IsA<gtk::Widget>) {
     table.column.append(widget);
     table.card.replace(None);
+}
+
+/// The steps to follow at OVH, and its own guide.
+fn ovh_steps(table: &SettingRows, sender: &Sender<Message>, steps: &[String]) {
+    table.heading(&tr("At OVH"));
+    for step in steps {
+        let step = left_label(step, None);
+        step.set_max_width_chars(80);
+        setting_span(table, &step);
+    }
+    let guide = text_button(sender, tr("Open the guide of OVH"), || {
+        Message::OpenLink(online_backup::GUIDE.to_string())
+    });
+    guide.set_tooltip_text(Some(&tr(
+        "Read these steps in the documentation of OVH, in your browser",
+    )));
+    guide.set_halign(gtk::Align::Start);
+    setting_span(table, &guide);
 }
 
 /// The licence proposed on a service, in the settings.
@@ -9327,6 +9352,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     // control on the right, and every list as wide as the widest, whatever
     // its tab.
     let tabs = gtk::Stack::new();
+    tabs.set_vhomogeneous(false);
     let tab_bar = gtk::StackSwitcher::new();
     tab_bar.set_stack(Some(&tabs));
     tab_bar.set_halign(gtk::Align::Center);
@@ -9341,6 +9367,29 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         tabs.add_titled(&middle, Some(name), &title);
         table
     };
+    // A tab with pages of its own, the first one having its name.
+    let tab_of_pages = |name: &str, title: String| {
+        let table = SettingRows::new();
+        let pages = gtk::Stack::new();
+        pages.set_vhomogeneous(false);
+        pages.add_named(&table.column, Some(name));
+        let middle = adw::Clamp::new();
+        middle.set_maximum_size(820);
+        middle.set_child(Some(&pages));
+        tabs.add_titled(&middle, Some(name), &title);
+        // It is left on its first page.
+        let (first, left) = (table.column.clone(), pages.clone());
+        tabs.connect_visible_child_notify(move |_| left.set_visible_child(&first));
+        (table, pages)
+    };
+    let page =
+        |pages: &gtk::Stack, name: &str, title: &gtk::Label, back: (String, &'static str)| {
+            let table = SettingRows::new();
+            let top = setting_pages::top(&sender, title, &back.0, back.1);
+            table.column.append(&top);
+            pages.add_named(&table.column, Some(name));
+            table
+        };
     let lists = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
     let table = tab("general", tr("General"));
 
@@ -9773,8 +9822,43 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     // What is grey while the AI it needs is turned off.
     let mut needs_ai: Vec<NeedsAi> = Vec::new();
-    let table = tab(SHARING_TAB, tr("Sharing"));
-    table.heading(&tr("Immich"));
+    let (table, sharing_pages) = tab_of_pages(setting_pages::SHARING, tr("Sharing"));
+    let back_to_sharing = || (tr("Sharing"), setting_pages::SHARING);
+    table.heading(&tr("Ways to share"));
+    let ways_to_share = setting_pages::Ways::new(&sender, &settings);
+    setting_span(&table, &ways_to_share.list);
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "Nothing is shared by itself: select photos or open an album, then press Share.",
+        )),
+    );
+    table.heading(&tr("Your name"));
+    let author = gtk::Entry::new();
+    author.set_text(&settings.author());
+    author.set_width_chars(30);
+    author.set_tooltip_text(Some(&tr("The name the shared photos give as their author")));
+    let typed = sender.clone();
+    author.connect_changed(move |entry| {
+        post(
+            &typed,
+            Message::AuthorTyped(entry.text().trim().to_string()),
+        );
+    });
+    setting_line(&table, &left_label(&tr("Your name"), None), &author);
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed.",
+        )),
+    );
+    let title = setting_pages::title(&tr("Immich"));
+    let table = page(
+        &sharing_pages,
+        setting_pages::IMMICH,
+        &title,
+        back_to_sharing(),
+    );
     let immich_address = gtk::Entry::new();
     immich_address.set_text(&settings.immich_address());
     immich_address.set_tooltip_text(Some(&tr("The address of your Immich server")));
@@ -9858,7 +9942,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again. Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create. Save puts the key in the keyring of this computer, never on the drive of the photos; the field then shows dots, and never the key. Test asks the server whether it takes the key that is saved. Forget takes it out of the keyring.",
         )),
     );
-    table.heading(&tr("Wikimedia Commons"));
+    let title = setting_pages::title(&tr("Wikimedia Commons"));
+    let table = page(
+        &sharing_pages,
+        setting_pages::COMMONS,
+        &title,
+        back_to_sharing(),
+    );
     let commons = commons::Account::new(&sender);
     commons.show(&settings.commons_account());
     setting_line(
@@ -9970,7 +10060,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "WikiPortraits is a group of volunteers who photograph people at events for Wikipedia. The Share window then asks for the event, under Categories, and adds its banner and its category to the page of the photo.",
         )),
     );
-    table.heading(&tr("Pixelfed"));
+    let title = setting_pages::title(&tr("Pixelfed"));
+    let table = page(
+        &sharing_pages,
+        setting_pages::PIXELFED,
+        &title,
+        back_to_sharing(),
+    );
     let pixelfed = pixelfed::Account::new(&sender);
     let (address, name) = settings.pixelfed_account();
     pixelfed.show(&address, &name);
@@ -10014,81 +10110,22 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         )),
     );
     setting_licence(&table, &sender, &settings, rangee_core::pixelfed::NAME);
-    table.heading(&tr("Your name"));
-    let author = gtk::Entry::new();
-    author.set_text(&settings.author());
-    author.set_width_chars(30);
-    author.set_tooltip_text(Some(&tr("The name the shared photos give as their author")));
-    let typed = sender.clone();
-    author.connect_changed(move |entry| {
-        post(
-            &typed,
-            Message::AuthorTyped(entry.text().trim().to_string()),
-        );
-    });
-    setting_line(&table, &left_label(&tr("Your name"), None), &author);
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed.",
-        )),
-    );
     let backup = online_backup::Setup::new(&sender, &settings, underway.clone());
-    table.heading(&tr("Albums shared by a link"));
-    let where_to = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    where_to.append(&backup.shared.choice);
-    where_to.append(&backup.shared.set_up);
-    setting_line(
-        &table,
-        &left_label(&tr("Connection that new shared albums go to"), None),
-        &where_to,
-    );
-    let shared_list = gtk::ListBox::new();
-    shared_list.set_selection_mode(gtk::SelectionMode::None);
-    shared_list.add_css_class("boxed-list");
-    shared_list.set_visible(false);
-    setting_licence(&table, &sender, &settings, rangee_core::link::NAME);
-    let what = left_label(&tr("Albums shared now, from the drive in use"), None);
-    shared_list
-        .bind_property("visible", &what, "visible")
-        .sync_create()
-        .build();
-    setting_span(&table, &what);
-    setting_span(&table, &shared_list);
-    let table = tab(online_backup::TAB, tr("S3/FTP connections"));
-    let two_kinds = setting_note(&tr(
-        "A connection is a place online that rangée sends to. It is either for your backup, which nobody else can read, or for the albums you share by a link, which others see: never for both.",
-    ));
-    two_kinds.set_margin_top(18);
-    setting_span(&table, &two_kinds);
-    table.heading(&tr("Connections for the backup"));
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names. The steps to follow at OVH are at the bottom of this page. Any other S3 storage works too.",
-        )),
-    );
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums.",
-        )),
-    );
-    setting_span(&table, &backup.list);
-    setting_span(&table, &backup.total);
-    setting_span(&table, &backup.add);
-    setting_line(
-        &table,
-        &left_label(
-            &tr(
-                "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there",
-            ),
-            None,
-        ),
-        &backup.back_up,
-    );
     let shared = &backup.shared;
-    table.heading(&tr("Connections for shared albums"));
+    let title = setting_pages::title(&tr("By a link"));
+    let table = page(
+        &sharing_pages,
+        setting_pages::LINK,
+        &title,
+        back_to_sharing(),
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it.",
+        )),
+    );
+    table.heading(&tr("Your places for shared albums"));
     setting_span(
         &table,
         &setting_note(&tr(
@@ -10097,97 +10134,42 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     setting_span(&table, &shared.list);
     setting_span(&table, &shared.add);
-    // The fields of one storage.
-    let details = SettingRows::new();
-    details.heading(&tr("The storage"));
-    setting_line(
-        &details,
-        &left_label(&tr("Endpoint"), None),
-        &backup.address,
+    let where_to = left_label(&tr("Place that new shared albums go to"), None);
+    setting_line(&table, &where_to, &shared.choice);
+    // Nothing to choose from without a place.
+    if let Some(card) = where_to.ancestor(gtk::ListBox::static_type()) {
+        shared
+            .choice
+            .bind_property("visible", &card, "visible")
+            .sync_create()
+            .build();
+    }
+    table.heading(&tr("On the shared photos"));
+    setting_licence(&table, &sender, &settings, rangee_core::link::NAME);
+    let shared_list = gtk::ListBox::new();
+    shared_list.set_selection_mode(gtk::SelectionMode::None);
+    shared_list.add_css_class("boxed-list");
+    shared_list.set_visible(false);
+    let what = left_label(
+        &tr("Albums shared now, from the drive in use"),
+        Some("heading"),
     );
-    setting_line(
-        &details,
-        &left_label(&tr("Name of the container"), None),
-        &backup.bucket,
+    what.set_margin_top(18);
+    shared_list
+        .bind_property("visible", &what, "visible")
+        .sync_create()
+        .build();
+    setting_span(&table, &what);
+    setting_span(&table, &shared_list);
+    let back_to_link = (tr("By a link"), setting_pages::LINK);
+    let table = page(
+        &sharing_pages,
+        setting_pages::PLACE,
+        &shared.title,
+        back_to_link,
     );
-    setting_line(
-        &details,
-        &left_label(
-            &tr("The two keys. They are kept in the keyring of this computer, never on the drive"),
-            None,
-        ),
-        &backup.keys,
-    );
-    setting_span(&details, &backup.said_of_keys);
-    details.heading(&tr("The passphrase"));
-    setting_line(
-        &details,
-        &left_label(
-            &tr("You choose it and type it twice, or have it generated. It locks the backup"),
-            None,
-        ),
-        &backup.passphrase,
-    );
-    setting_span(&details, &backup.said_of_passphrase);
-    let warning = left_label(
-        &tr(
-            "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it.",
-        ),
-        Some("warning"),
-    );
-    warning.set_max_width_chars(80);
-    setting_span(&details, &warning);
-    details.heading(&tr("What is sent"));
-    setting_line(
-        &details,
-        &left_label(&tr("Back up all the albums by default"), None),
-        &backup.by_default,
-    );
-    setting_line(&details, &backup.chosen, &backup.choose);
-    setting_span(
-        &details,
-        &setting_note(&tr(
-            "An album is backed up whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first.",
-        )),
-    );
-    setting_line(
-        &details,
-        &left_label(
-            &tr("The kind of storage, for the photos sent from now on"),
-            None,
-        ),
-        &backup.class,
-    );
-    setting_span(
-        &details,
-        &setting_note(&tr(
-            "Infrequent Access and Active Archive are meant for what is seldom read. OVH then charges for getting photos back, and for at least 30 or 90 days. Not every region offers them: Active Archive is only in Paris and Milan. Compare the prices at OVH first.",
-        )),
-    );
-    setting_line(
-        &details,
-        &left_label(&tr("Price of 1 GiB for a month, in euros"), None),
-        &backup.price,
-    );
-    setting_span(
-        &details,
-        &setting_note(&tr(
-            "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted.",
-        )),
-    );
-    setting_line(
-        &details,
-        &left_label(&tr("See which photos are in this container"), None),
-        &backup.check,
-    );
-    setting_span(&details, &backup.said_of_check);
-    setting_line(&details, &backup.about_forget, &backup.forget);
-    backup.fields.append(&details.column);
-    // The fields of one place for shared albums.
-    let details = SettingRows::new();
-    details.heading(&tr("The connection"));
-    setting_line(&details, &left_label(&tr("Kind"), None), &shared.way);
-    shared.fields.append(&details.column);
+    setting_span(&table, &shared.stands);
+    setting_line(&table, &left_label(&tr("Kind"), None), &shared.way);
     let details = SettingRows::new();
     setting_line(
         &details,
@@ -10214,7 +10196,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         )),
     );
     shared.fields_of_s3.append(&details.column);
-    shared.fields.append(&shared.fields_of_s3);
+    setting_span(&table, &shared.fields_of_s3);
     let details = SettingRows::new();
     setting_line(&details, &left_label(&tr("Server"), None), &shared.server);
     setting_line(&details, &left_label(&tr("User"), None), &shared.user);
@@ -10243,34 +10225,215 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         )),
     );
     shared.fields_of_web.append(&details.column);
-    shared.fields.append(&shared.fields_of_web);
-    let details = SettingRows::new();
+    setting_span(&table, &shared.fields_of_web);
     setting_line(
-        &details,
+        &table,
         &left_label(
             &tr("Check that rangée can put an album there, and that others can see it"),
             None,
         ),
         &shared.test,
     );
-    setting_span(&details, &shared.said);
-    setting_span(&details, &shared.key);
-    shared.fields.append(&details.column);
-    setting_span(&table, &backup.details);
-    table.heading(&tr("At OVH"));
-    for step in online_backup::steps() {
-        let step = left_label(&step, None);
-        step.set_max_width_chars(80);
-        setting_span(&table, &step);
-    }
-    let guide = text_button(&sender, tr("Open the guide of OVH"), || {
-        Message::OpenLink(online_backup::GUIDE.to_string())
-    });
-    guide.set_tooltip_text(Some(&tr(
-        "Read these steps in the documentation of OVH, in your browser",
-    )));
-    guide.set_halign(gtk::Align::Start);
-    setting_span(&table, &guide);
+    setting_span(&table, &shared.said);
+    setting_span(&table, &shared.key);
+    // Only for S3, and without the last one: a container for shared albums
+    // is not to be copied to another region.
+    let at_ovh = SettingRows::new();
+    ovh_steps(&at_ovh, &sender, &online_backup::steps()[..5]);
+    shared
+        .fields_of_s3
+        .bind_property("visible", &at_ovh.column, "visible")
+        .sync_create()
+        .build();
+    setting_span(&table, &at_ovh.column);
+
+    let (table, backup_pages) = tab_of_pages(setting_pages::BACKUP, tr("Backup"));
+    let back_to_backup = || (tr("Backup"), setting_pages::BACKUP);
+    table.heading(&tr("The 3-2-1 rule"));
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "Three copies of each photo, on two kinds of disk, one of them kept somewhere else.",
+        )),
+    );
+    let safety = dashboard::Safe::new(&sender);
+    setting_span(&table, &safety.root);
+    let copies_setup = copies_setup::Setup::new(&sender, copies.clone());
+    table.heading(&tr("On my disks"));
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "A copy holds the photos of the active working drive, all of them or only the albums you choose, on another disk or a network folder. Its photos are ordinary files: any program opens them. Nothing is copied nor deleted until you press Sync.",
+        )),
+    );
+    setting_span(&table, &copies_setup.none);
+    setting_span(&table, &copies_setup.list);
+    setting_span(&table, &copies_setup.add);
+    setting_line(
+        &table,
+        &left_label(
+            &tr(
+                "Sync every ticked copy that is connected, one after the other. You can stop it: the next one goes on from there",
+            ),
+            None,
+        ),
+        &copies_setup.sync,
+    );
+    setting_line(
+        &table,
+        &left_label(&tr("Keep all the albums on the active working drive"), None),
+        &copies_setup.keep_all,
+    );
+    table.heading(&tr("Online, encrypted"));
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "rangée sends a copy of the albums you choose, and of what you say of your photos, to storage you rent, at OVH or at another company that offers S3. Everything is locked on this computer before it leaves: the company that keeps it sees neither your photos nor their names.",
+        )),
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "The backups go to every storage that is ticked. Each has its own keys, its own passphrase and its own albums.",
+        )),
+    );
+    setting_span(&table, &backup.list);
+    setting_span(&table, &backup.total);
+    setting_span(&table, &backup.add);
+    setting_line(
+        &table,
+        &left_label(
+            &tr(
+                "Send to every ticked storage what it does not hold yet. You can stop it: the next one goes on from there",
+            ),
+            None,
+        ),
+        &backup.back_up,
+    );
+    let table = page(
+        &backup_pages,
+        setting_pages::COPY,
+        &copies_setup.title,
+        back_to_backup(),
+    );
+    setting_span(&table, &copies_setup.stands);
+    setting_line(
+        &table,
+        &left_label(&tr("Its folder"), None),
+        &copies_setup.folder,
+    );
+    setting_line(
+        &table,
+        &left_label(&tr("What the next sync does"), None),
+        &copies_setup.room,
+    );
+    table.heading(&tr("What is copied"));
+    setting_line(
+        &table,
+        &left_label(&tr("Copy all the albums by default"), None),
+        &copies_setup.by_default,
+    );
+    setting_line(&table, &copies_setup.chosen, &copies_setup.choose);
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "An album is copied whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first.",
+        )),
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online.",
+        )),
+    );
+    let table = page(
+        &backup_pages,
+        setting_pages::STORAGE,
+        &backup.title,
+        back_to_backup(),
+    );
+    setting_span(&table, &backup.stands);
+    table.heading(&tr("The storage"));
+    setting_line(&table, &left_label(&tr("Endpoint"), None), &backup.address);
+    setting_line(
+        &table,
+        &left_label(&tr("Name of the container"), None),
+        &backup.bucket,
+    );
+    setting_line(
+        &table,
+        &left_label(
+            &tr("The two keys. They are kept in the keyring of this computer, never on the drive"),
+            None,
+        ),
+        &backup.keys,
+    );
+    setting_span(&table, &backup.said_of_keys);
+    table.heading(&tr("The passphrase"));
+    setting_line(
+        &table,
+        &left_label(
+            &tr("You choose it and type it twice, or have it generated. It locks the backup"),
+            None,
+        ),
+        &backup.passphrase,
+    );
+    setting_span(&table, &backup.said_of_passphrase);
+    let warning = left_label(
+        &tr(
+            "Write it on paper and keep it away from this computer. Without it nobody can open the backup, not even you: nothing can replace it.",
+        ),
+        Some("warning"),
+    );
+    warning.set_max_width_chars(80);
+    setting_span(&table, &warning);
+    table.heading(&tr("What is sent"));
+    setting_line(
+        &table,
+        &left_label(&tr("Back up all the albums by default"), None),
+        &backup.by_default,
+    );
+    setting_line(&table, &backup.chosen, &backup.choose);
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "An album is backed up whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first.",
+        )),
+    );
+    setting_line(
+        &table,
+        &left_label(
+            &tr("The kind of storage, for the photos sent from now on"),
+            None,
+        ),
+        &backup.class,
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "Infrequent Access and Active Archive are meant for what is seldom read. OVH then charges for getting photos back, and for at least 30 or 90 days. Not every region offers them: Active Archive is only in Paris and Milan. Compare the prices at OVH first.",
+        )),
+    );
+    setting_line(
+        &table,
+        &left_label(&tr("Price of 1 GiB for a month, in euros"), None),
+        &backup.price,
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted.",
+        )),
+    );
+    setting_line(
+        &table,
+        &left_label(&tr("See which photos are in this container"), None),
+        &backup.check,
+    );
+    setting_span(&table, &backup.said_of_check);
+    setting_line(&table, &backup.about_forget, &backup.forget);
+    ovh_steps(&table, &sender, &online_backup::steps());
+
     let table = tab("places", tr("Places"));
     table.heading(&tr("Place names"));
     let place_service = gtk::Entry::new();
@@ -10587,69 +10750,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         )),
     );
 
-    let table = tab(copies_setup::TAB, tr("Local copies"));
-    let copies_setup = copies_setup::Setup::new(&sender, copies.clone());
-    table.heading(&tr("Copies on your disks"));
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "A copy holds the photos of the active working drive, all of them or only the albums you choose, on another disk or a network folder. Its photos are ordinary files: any program opens them. Nothing is copied nor deleted until you press Sync.",
-        )),
-    );
-    table.heading(&tr("The active working drive"));
-    setting_line(
-        &table,
-        &left_label(&tr("Keep all the albums on this drive"), None),
-        &copies_setup.keep_all,
-    );
-    table.heading(&tr("Your copies"));
-    setting_span(&table, &copies_setup.none);
-    setting_span(&table, &copies_setup.list);
-    setting_span(&table, &copies_setup.add);
-    setting_line(
-        &table,
-        &left_label(
-            &tr(
-                "Sync every ticked copy that is connected, one after the other. You can stop it: the next one goes on from there",
-            ),
-            None,
-        ),
-        &copies_setup.sync,
-    );
-    // What is set for one copy.
-    let details = SettingRows::new();
-    details.heading(&tr("The copy"));
-    setting_line(
-        &details,
-        &left_label(&tr("Its folder"), None),
-        &copies_setup.folder,
-    );
-    setting_line(
-        &details,
-        &left_label(&tr("What the next sync does"), None),
-        &copies_setup.room,
-    );
-    details.heading(&tr("What is copied"));
-    setting_line(
-        &details,
-        &left_label(&tr("Copy all the albums by default"), None),
-        &copies_setup.by_default,
-    );
-    setting_line(&details, &copies_setup.chosen, &copies_setup.choose);
-    setting_span(
-        &details,
-        &setting_note(&tr(
-            "An album is copied whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first.",
-        )),
-    );
-    setting_span(
-        &details,
-        &setting_note(&tr(
-            "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online.",
-        )),
-    );
-    copies_setup.details.append(&details.column);
-    setting_span(&table, &copies_setup.details);
     let table = tab(scripts::TAB, tr("Scripts"));
     table.heading(&tr("Scripts in Lua"));
     setting_span(
@@ -10958,7 +11058,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         });
     }
     post(&sender, Message::ListDescribeModels);
-    stack.add_named(&scrolled(&settings_page), Some("settings"));
+    let settings_scroller = scrolled(&settings_page);
+    stack.add_named(&settings_scroller, Some("settings"));
 
     // The line between the panel and the page can be dragged.
     let body = gtk::Paned::new(gtk::Orientation::Horizontal);
@@ -11416,6 +11517,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         connecting: RefCell::default(),
         writing: RefCell::default(),
         settings_tabs: tabs,
+        pages_of_tabs: [sharing_pages, backup_pages],
+        settings_scroller,
+        ways: ways_to_share,
+        safety,
         script_panel,
         script_menu,
         scripts: RefCell::default(),
@@ -12011,8 +12116,6 @@ fn clear(container: &gtk::Box) {
     }
 }
 
-/// The tab of the settings that has the accounts.
-const SHARING_TAB: &str = "sharing";
 const AI_TAB: &str = "ai";
 
 /// What the lists call each of [`LANGUAGES`].
@@ -13706,17 +13809,15 @@ impl Ui {
             }
             Message::AddStorage => {
                 if let Some(storage) = self.new_storage() {
-                    self.backup.edit(storage.id, &self.settings);
+                    self.handle(Message::ShowStorage(storage.id));
                 }
             }
-            Message::EditStorage(id) => self.backup.edit(id, &self.settings),
             Message::AddSharedPlace => match self.settings.add_shared_place() {
-                Ok(id) => self.backup.edit_shared(id, &self.settings),
+                Ok(id) => self.handle(Message::ShowSharedPlace(id)),
                 Err(error) => {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             },
-            Message::EditSharedPlace(id) => self.backup.edit_shared(id, &self.settings),
             Message::SharedPlaceTyped(place) => {
                 self.backup.shared.say("");
                 self.shared_places_kept(self.settings.retype_shared_place(place));
@@ -13740,7 +13841,7 @@ impl Ui {
             Message::TestSharedPlace(id) => {
                 let place = self.settings.shared_place(id);
                 if let Some(place) = place.filter(|place| !self.settings.is_backup(place)) {
-                    self.handle(Message::SharedPlaceSaid(id, tr("Trying the connection…")));
+                    self.handle(Message::SharedPlaceSaid(id, tr("Trying this place…")));
                     tasks::spawn_test_shared_place(self.sender.clone(), place);
                 }
             }
@@ -13782,7 +13883,7 @@ impl Ui {
             Message::DuplicateStorage(id) => match self.settings.duplicate_storage(id) {
                 Ok(new) => {
                     if let (Some(from), Some(new)) = (self.settings.storage(id), new) {
-                        self.backup.edit(new, &self.settings);
+                        self.handle(Message::ShowStorage(new));
                         tasks::spawn_duplicate_secrets(self.sender.clone(), from, new);
                     }
                 }
@@ -14048,12 +14149,12 @@ impl Ui {
                 self.show_backups_again();
             }
             Message::ShowStorage(id) => {
-                self.handle(Message::ShowBackupSettings);
+                self.handle(Message::ShowSettings(setting_pages::STORAGE));
                 self.backup.edit(id, &self.settings);
             }
             Message::ShowSharedPlace(id) => {
-                self.handle(Message::ShowBackupSettings);
-                self.backup.edit_shared(id, &self.settings);
+                self.handle(Message::ShowSettings(setting_pages::PLACE));
+                self.backup.shared.edit(id, &self.settings);
             }
             Message::SharedCovers(id, covers) => {
                 if let Some((_, come)) = self.shared_covers.borrow_mut().get_mut(&id) {
@@ -14070,10 +14171,18 @@ impl Ui {
                     self.fill_home();
                 }
             }
-            Message::ShowSettings(tab) => {
+            Message::ShowSettings(page) => {
                 self.handle(Message::Go(Place::Settings));
-                self.settings_tabs.set_visible_child_name(tab);
+                self.settings_tabs
+                    .set_visible_child_name(setting_pages::tab_of(page));
+                for pages in &self.pages_of_tabs {
+                    if let Some(shown) = pages.child_by_name(page) {
+                        pages.set_visible_child(&shown);
+                    }
+                }
+                self.settings_scroller.vadjustment().set_value(0.0);
             }
+            Message::ReadWaysToShare => self.ways.show(&self.settings),
             Message::ShowManual(heading) => {
                 self.handle(Message::Go(Place::Help));
                 if let Some(manual) = self.manual.get() {
@@ -14130,11 +14239,6 @@ impl Ui {
                 if let Some(window) = &*self.asked.borrow() {
                     window.tell(told);
                 }
-            }
-            Message::ShowBackupSettings => {
-                self.handle(Message::Go(Place::Settings));
-                self.settings_tabs
-                    .set_visible_child_name(online_backup::TAB);
             }
             Message::Restore(id) => {
                 let Some(storage) = self.settings.storage(id).filter(Storage::is_ready) else {
@@ -15599,6 +15703,7 @@ impl Ui {
             } => {
                 if question == self.tally_question.get() {
                     self.dashboard.show(&tally, counts.as_ref());
+                    self.safety.show(&tally);
                     self.tally.replace(Some(tally));
                     self.tallied.replace(self.tally_asked_of.borrow().clone());
                     if self.underway.to_send.replace(to_back_up.clone()) != to_back_up {
@@ -15736,10 +15841,8 @@ impl Ui {
                     ));
                 }
             }
-            Message::EditCopy(copy) => self.copies_setup.edit(&copy, &self.why_no_copy()),
             Message::ShowCopy(copy) => {
-                self.handle(Message::Go(Place::Settings));
-                self.settings_tabs.set_visible_child_name(copies_setup::TAB);
+                self.handle(Message::ShowSettings(setting_pages::COPY));
                 self.copies_setup.edit(&copy, &self.why_no_copy());
             }
             Message::CopyTicked(root, used) => {
@@ -16513,7 +16616,7 @@ impl Ui {
             return;
         }
         if let (bell::Kind::Shared, Some(what)) = (told.kind, &told.reminds_of) {
-            self.handle(Message::ShowSettings(SHARING_TAB));
+            self.handle(Message::ShowSettings(setting_pages::LINK));
             shared_albums::show_reminded(&self.shared_list, what);
             return;
         }
@@ -17145,8 +17248,7 @@ impl Ui {
     /// once it is read when and where they were taken.
     fn ask_about_commons(self: &Rc<Self>) {
         if self.settings.commons_account().is_empty() {
-            self.handle(Message::Go(Place::Settings));
-            self.settings_tabs.set_visible_child_name(SHARING_TAB);
+            self.handle(Message::ShowSettings(setting_pages::COMMONS));
             self.commons.ask();
             return;
         }
@@ -17352,8 +17454,7 @@ impl Ui {
     fn ask_what_to_post(self: &Rc<Self>) {
         let (address, name) = self.settings.pixelfed_account();
         if name.is_empty() {
-            self.handle(Message::Go(Place::Settings));
-            self.settings_tabs.set_visible_child_name(SHARING_TAB);
+            self.handle(Message::ShowSettings(setting_pages::PIXELFED));
             self.pixelfed.ask_address();
             return;
         }
@@ -17559,10 +17660,10 @@ impl Ui {
         let Some(place) = self.settings.shared_place(id) else {
             return;
         };
-        let heading = tr("Remove “{}” from your connections?");
+        let heading = tr("Remove “{}” from your places for shared albums?");
         let heading = heading.replace("{}", &shared_places::called(&place));
         let body = tr(
-            "The albums already shared there stay online: whoever has their link still sees them. rangée can change them or stop sharing them only once you add this connection again.",
+            "The albums already shared there stay online: whoever has their link still sees them. rangée can change them or stop sharing them only once you add this place again.",
         );
         let dialog = adw::AlertDialog::new(Some(&heading), Some(&body));
         dialog.add_response("cancel", &tr("Cancel"));
@@ -17776,7 +17877,7 @@ impl Ui {
             .filter(|backup| ready(backup.storage).is_some())
             .collect();
         if wanted.is_empty() {
-            self.handle(Message::ShowBackupSettings);
+            self.handle(Message::ShowSettings(setting_pages::BACKUP));
             return;
         }
         wanted.retain(|backup| {
@@ -18140,9 +18241,9 @@ impl Ui {
     /// Says that a connection is needed before an album is shared.
     fn ask_for_a_place_to_share(&self) {
         let dialog = adw::AlertDialog::new(
-            Some(&tr("Set up a connection first")),
+            Some(&tr("Set up a place for shared albums first")),
             Some(&tr(
-                "A shared album needs a place online: an S3 container only for shared albums, or your web hosting. Add one in the settings, under S3/FTP connections, and press its Test.",
+                "A shared album needs a place online: an S3 container only for shared albums, or your web hosting. Add one in the settings, under Sharing, and press its Test.",
             )),
         );
         dialog.add_response("cancel", &tr("Cancel"));
@@ -18151,7 +18252,7 @@ impl Ui {
         dialog.set_close_response("cancel");
         let sender = self.sender.clone();
         dialog.connect_response(Some("open"), move |_, _| {
-            post(&sender, Message::ShowBackupSettings);
+            post(&sender, Message::ShowSettings(setting_pages::LINK));
         });
         dialog.present(Some(&self.window));
     }
@@ -22953,7 +23054,7 @@ impl Ui {
                 None,
             );
             line.set_tooltip_text(Some(&tr(
-                "This drive keeps only the albums you choose, and those you import on it. You can change that in the settings, under Local copies.",
+                "This drive keeps only the albums you choose, and those you import on it. You can change that in the settings, under Backup.",
             )));
             words.append(&line);
         }

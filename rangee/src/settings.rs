@@ -7,6 +7,7 @@ use crate::button_face::FACES;
 use crate::reminders::{DELAYS, USUAL_DELAY};
 use crate::rights::{Asked, TYPED_PIXELS};
 use crate::slideshow;
+use rangee_core::billing::ovh;
 use rangee_core::commons::Licence;
 use rangee_core::memories;
 use rangee_core::photo_challenge;
@@ -106,6 +107,7 @@ const STORAGE_PASSPHRASE_SAVED: &str = "passphrase-saved";
 const STORAGE_LIBRARY: &str = "library";
 /// Where messages are read, when not on the website of rangée; for trials.
 const NEWS_ADDRESS: &str = "news-address";
+const BILLING_KEY_SAVED: &str = "billing-key-saved";
 const CHALLENGE_ADDRESS: &str = "challenge-address";
 const ON_DESKTOP: &str = "tell-on-desktop";
 const MEMORIES: &str = "memories";
@@ -1724,6 +1726,15 @@ impl Settings {
                 });
             }
         }
+        if taken(GROUP, BILLING_KEY_SAVED) == "true" {
+            self.write_account(Account {
+                kind: Kind::Ovh,
+                address: ovh::ADDRESS.to_string(),
+                secret_saved: true,
+                kept_under: "ovh-costs".to_string(),
+                ..Account::default()
+            });
+        }
         if self.numbers(ACCOUNT_GROUP).len() == before && !has_moved {
             return Ok(());
         }
@@ -2780,7 +2791,7 @@ pub mod tests {
             &format!(
                 "[{GROUP}]\nimmich-address=https://immich.example\nimmich-key-saved=true\n\
                  pixelfed-address=https://pixelfed.example\npixelfed-account=ada\n\
-                 commons-account=Ada\n\
+                 commons-account=Ada\nbilling-key-saved=true\n\
                  [storage-1]\naddress=https://s3.example\nbucket=photos\nkeys-saved=true\n\
                  passphrase-saved=true\n\
                  [storage-3]\naddress=https://s3.example\nbucket=copy\nkeys-saved=true\n\
@@ -2811,6 +2822,7 @@ pub mod tests {
                 (Kind::Immich, "https://immich.example", "immich"),
                 (Kind::Pixelfed, "https://pixelfed.example", "pixelfed"),
                 (Kind::Commons, "", "commons"),
+                (Kind::Ovh, ovh::ADDRESS, "ovh-costs"),
             ]
         );
         assert!(gathered.iter().all(|account| account.secret_saved));
@@ -2826,7 +2838,7 @@ pub mod tests {
         // Once only: an account removed later does not come back.
         settings.remove_account(gathered[3].id).unwrap();
         settings.gather_accounts().unwrap();
-        assert_eq!(settings.accounts().len(), 5);
+        assert_eq!(settings.accounts().len(), 6);
     }
 
     #[test]

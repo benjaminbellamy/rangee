@@ -28,13 +28,16 @@ fn at_ovh(class: StorageClass, three_centres: bool) -> f64 {
     }
 }
 
+/// The region of OVH behind an endpoint; `None` when it is not of OVH.
+pub fn ovh_region(endpoint: &str) -> Option<&str> {
+    endpoint
+        .strip_prefix("https://s3.")?
+        .strip_suffix(".io.cloud.ovh.net")
+}
+
 /// The price of a GiB for a month that needs not be typed, in euros.
 pub fn known_price(storage: &Storage) -> Option<f64> {
-    let region = storage
-        .account
-        .address
-        .strip_prefix("https://s3.")?
-        .strip_suffix(".io.cloud.ovh.net")?;
+    let region = ovh_region(&storage.account.address)?;
     let three_centres = THREE_CENTRES.contains(&region);
     Some(at_ovh(storage.class, three_centres) * HOURS)
 }

@@ -20,6 +20,7 @@ mod compare;
 mod copies_setup;
 mod copy_window;
 mod cost;
+mod costs_window;
 mod darktable;
 mod dashboard;
 mod edit_window;

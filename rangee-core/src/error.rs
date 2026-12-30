@@ -132,6 +132,9 @@ pub enum Error {
     #[error("place names: {0}")]
     PlaceService(String),
 
+    #[error("reading what the storages cost: {0}")]
+    Billing(String),
+
     #[error("messages from the website: {0}")]
     News(String),
 

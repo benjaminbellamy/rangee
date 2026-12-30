@@ -12,6 +12,7 @@ use std::time::{Duration, Instant};
 
 use crate::asked_window::{self, Reply};
 use crate::copy_window::Clue;
+use crate::costs_window;
 use crate::hold_window::stays_told;
 use crate::manual::Section;
 use crate::memories;
@@ -23,6 +24,8 @@ use rangee_core::album_memory::{
 };
 use rangee_core::asked::{self, Meaning};
 use rangee_core::backup::{Albums, Backup, BackupEvent, can_restore_in};
+use rangee_core::billing::ovh::{self, Ovh};
+use rangee_core::billing::{Company, Cost};
 use rangee_core::card_cleanup::{
     KeepReason, could_be_deleted, delete_verified_from_card, delete_verified_from_device,
 };
@@ -2201,9 +2204,10 @@ fn secret_lacking(kind: accounts::Kind) -> String {
         accounts::Kind::Sftp | accounts::Kind::Ftps | accounts::Kind::Ftp => {
             tr("Its password is lacking")
         }
-        accounts::Kind::Immich | accounts::Kind::Pixelfed | accounts::Kind::Commons => {
-            tr("Its key is lacking")
-        }
+        accounts::Kind::Immich
+        | accounts::Kind::Pixelfed
+        | accounts::Kind::Commons
+        | accounts::Kind::Ovh => tr("Its key is lacking"),
     }
 }
 
@@ -2221,6 +2225,7 @@ pub fn try_account(typed: &Typed) -> Tested {
                 .list("lists/")
                 .map(|_| ())
                 .map_err(|error| trouble(&error)),
+            accounts::Kind::Ovh => costs_told(account, &secret).map(|_| ()),
             _ => Immich::new(&account.address, &secret)
                 .check()
                 .map(|_| ())
@@ -2267,6 +2272,13 @@ pub fn test_account(typed: &Typed, wikimedia: Site) -> Tested {
         accounts::Kind::Pixelfed => pixelfed_account(account)
             .and_then(|opened| opened.check().map_err(|error| error.to_string()))
             .map(|name| connected(&name)),
+        accounts::Kind::Ovh => secret_of(typed.secret.clone(), account)
+            .and_then(|secret| costs_told(account, &secret))
+            .map(|costs| match costs.last() {
+                Some(last) => tr("It works: OVH tells what your storages cost. Latest month: {}.")
+                    .replace("{}", &costs_window::in_letters(last.month)),
+                None => tr("The key works, but OVH has counted nothing yet."),
+            }),
         kind => match try_account(typed) {
             Tested::Works => match kind.way() {
                 Some(way) if !account.site.is_empty() => test_website(typed, way),
@@ -2282,6 +2294,35 @@ pub fn test_account(typed: &Typed, wikimedia: Site) -> Tested {
         },
     };
     told.map_or_else(Tested::Fails, Tested::Tells)
+}
+
+/// What a company says its containers cost, with the key of this account.
+fn costs_told(account: &Account, secret: &str) -> Result<Vec<Cost>, String> {
+    let keys = ovh::Keys::parse(secret).ok_or_else(|| secret_lacking(account.kind))?;
+    Ovh::connect(&account.address, keys, "rangee")
+        .and_then(|ovh| ovh.costs())
+        .map_err(|error| match error {
+            rangee_core::Error::Billing(why) => why,
+            other => other.to_string(),
+        })
+}
+
+/// Reads what the storages cost, from all the accounts that tell it.
+pub fn spawn_read_costs(sender: Sender<Message>, accounts: Vec<Account>) {
+    thread::spawn(move || {
+        let told = accounts.iter().map(|account| {
+            secret_kept(&account.kept_under, account)
+                .and_then(|secret| costs_told(account, &secret))
+                .map_err(|why| format!("{}: {why}", account.called()))
+        });
+        let told: Result<Vec<Vec<Cost>>, String> = told.collect();
+        let costs = told.map(|told| {
+            let mut costs = told.concat();
+            costs.sort_by_key(|cost| cost.month);
+            costs
+        });
+        post(&sender, Message::CostsRead(costs));
+    });
 }
 
 fn test_website(typed: &Typed, way: Way) -> Result<String, String> {

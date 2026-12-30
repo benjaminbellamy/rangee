@@ -119,7 +119,7 @@ use crate::shared_page::{self, SharedPage};
 use crate::shared_places;
 use crate::slideshow::{self, Slideshow};
 use crate::tasks::{self, SaidToCopy};
-use crate::{backup_blocks, backup_window};
+use crate::{backup_blocks, backup_window, costs_window};
 use rangee_core::album_memory::AlbumAway;
 use rangee_core::memories::{Memory, Subject};
 
@@ -3520,6 +3520,7 @@ pub struct Ui {
     /// The accounts in the settings, the lines that name the one of each
     /// service, and the window that adds or changes one.
     accounts: accounts::List,
+    costs: costs_window::CostsWindow,
     services: [(AccountKind, accounts::Shown); 3],
     account_window: RefCell<std::rc::Weak<AccountWindow>>,
     /// The window that asks what the page of a photo on Commons is to say,
@@ -11361,6 +11362,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         move |path, result| post(&loaded, Message::PhotoLoaded { path, result }),
     );
     let picture_wishes = tasks::spawn_small_pictures_worker(sender.clone(), photo_round.clone());
+    let costs = costs_window::CostsWindow::new(&window, &sender, &settings);
     let ui = Rc::new(Ui {
         quitting,
         used,
@@ -11467,6 +11469,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         described_by: RefCell::default(),
         published: RefCell::default(),
         accounts,
+        costs,
         services,
         account_window: RefCell::default(),
         commons_window: RefCell::new(None),
@@ -11669,6 +11672,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         }
         Err(error) => ui.bell_kept(Err(error)),
     }
+    ui.look_for_costs();
     ui.show_current();
     let handler = ui.clone();
     let clock = ui.sender.clone();
@@ -12112,7 +12116,7 @@ pub fn text_language_names() -> [String; TEXT_LANGUAGES.len()] {
 
 /// The month in letters, as the system writes it, with a capital: it stands
 /// alone on its line.
-fn month_name(year: i32, month: u32) -> String {
+pub fn month_name(year: i32, month: u32) -> String {
     let named = glib::DateTime::from_local(year, month as i32, 1, 0, 0, 0.0)
         .and_then(|first| first.format("%OB"));
     let Ok(name) = named else {
@@ -12678,6 +12682,7 @@ impl Ui {
                 self.remind();
                 self.look_for_news();
                 self.look_for_challenge();
+                self.look_for_costs();
                 if let Some(root) = self.library_root() {
                     tasks::spawn_health(self.sender.clone(), root);
                 }
@@ -13807,11 +13812,15 @@ impl Ui {
             Message::AccountTyped(typed) => self.keep_account(*typed),
             Message::AccountSecretSaved { id, saved } => {
                 if let Some(account) = self.settings.account(id) {
+                    let kind = account.kind;
                     let kept = self.settings.keep_account(&Account {
                         secret_saved: saved,
                         ..account
                     });
                     self.accounts_kept(kept.map(|_| ()));
+                    if saved && kind == AccountKind::Ovh {
+                        self.handle(Message::ReadCosts);
+                    }
                 }
             }
             Message::AccountNotKept(why) => self.say(&why),
@@ -13822,6 +13831,20 @@ impl Ui {
                 self.accounts.point_at(id, &self.settings);
             }
             Message::ReadAccounts => self.accounts.show(&self.settings),
+            Message::ShowCosts => {
+                self.costs.open();
+                self.look_for_costs();
+            }
+            Message::ReadCosts => {
+                let accounts = self.settings.accounts_of(AccountKind::Ovh);
+                if !accounts.is_empty() && self.costs.wait() {
+                    tasks::spawn_read_costs(self.sender.clone(), accounts);
+                }
+            }
+            Message::CostsRead(told) => {
+                self.costs.tell(told, &self.settings);
+                self.dashboard.show_costs(self.costs.two_months());
+            }
             Message::BackUpTo(id) => {
                 let Some(account) = self.settings.account(id) else {
                     return;
@@ -16293,6 +16316,15 @@ impl Ui {
         self.settings.on_desktop() && self.used.get() && !in_use
     }
 
+    /// Asks what the storages cost, once a day. Until the answer is there,
+    /// what was told before is shown.
+    fn look_for_costs(self: &Rc<Self>) {
+        self.dashboard.show_costs(self.costs.two_months());
+        if self.costs.is_due() {
+            self.handle(Message::ReadCosts);
+        }
+    }
+
     /// Looks for messages on the website, once a day.
     fn look_for_news(&self) {
         let now = chrono::Utc::now();
@@ -17684,6 +17716,7 @@ impl Ui {
             }
             self.forget_immich();
         }
+        let is_new = before.is_none();
         let is_moved = before.is_some_and(|before| !before.is_same_place(&account));
         if is_moved {
             for storage in self.settings.uses_of(account.id).0 {
@@ -17699,12 +17732,66 @@ impl Ui {
         }
         self.accounts_kept(Ok(()));
         self.count_again();
+        if is_new
+            && self
+                .settings
+                .accounts()
+                .iter()
+                .all(|known| known.kind != AccountKind::Ovh)
+            && accounts::has_a_real_cost(&account)
+        {
+            self.offer_the_costs(account, then);
+        } else {
+            self.use_account(&account, then);
+        }
+    }
+
+    /// Offers to add the account that tells what the storage just added
+    /// costs; it is then used for what it was added for.
+    fn offer_the_costs(self: &Rc<Self>, added: Account, then: Then) {
+        let dialog = adw::AlertDialog::new(
+            Some(&tr("See what this storage really costs?")),
+            Some(&tr(
+                "OVH can tell it month by month, but it asks for another key. You can add it now as an account: the window says what to do, step by step. You can also do it later, under Accounts.",
+            )),
+        );
+        dialog.add_response("later", &tr("Later"));
+        dialog.add_response("add", &tr("Add this account"));
+        dialog.set_close_response("later");
+        let this = Rc::downgrade(self);
+        dialog.connect_response(None, move |_, answer| {
+            let Some(this) = this.upgrade() else {
+                return;
+            };
+            if answer != "add" {
+                this.use_account(&added, then);
+                return;
+            }
+            this.open_account_window(Account::default(), Some(AccountKind::Ovh), Then::Nothing);
+            if then == Then::Nothing {
+                return;
+            }
+            // Saved or not, what the storage was added for comes next.
+            let (next, added) = (Rc::downgrade(&this), added.clone());
+            if let Some(window) = this.account_window.borrow().upgrade() {
+                window.when_closed(move || {
+                    if let Some(this) = next.upgrade() {
+                        this.use_account(&added, then);
+                    }
+                });
+            }
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    /// Does what an account was added for.
+    fn use_account(self: &Rc<Self>, account: &Account, then: Then) {
         match then {
             Then::Nothing => self.handle(Message::ShowAccount(account.id)),
             Then::BackUp => self.handle(Message::BackUpTo(account.id)),
             Then::Share => self.handle(Message::SharedAlbumsGoTo(account.id)),
             Then::Duplicate(from) => {
-                let added = self.settings.duplicate_storage(from, &account);
+                let added = self.settings.duplicate_storage(from, account);
                 if let Some(to) = self.storage_added(added) {
                     tasks::spawn_duplicate_passphrase(self.sender.clone(), from, to);
                 }
@@ -17734,6 +17821,8 @@ impl Ui {
     fn accounts_kept(&self, saved: Result<(), glib::Error>) {
         self.backup_kept(saved);
         self.accounts.show(&self.settings);
+        self.costs.show_accounts(&self.settings);
+        self.dashboard.show_costs(self.costs.two_months());
         self.show_services();
         self.fill_shared_albums();
     }
@@ -17767,7 +17856,11 @@ impl Ui {
                 "Shared albums use it: those already shared stay online, and whoever has their link still sees them. rangée can no longer change them nor stop sharing them.",
             ));
         }
-        if !account.kind.holds_files() {
+        if account.kind == AccountKind::Ovh {
+            told.push(tr(
+                "The home page will no longer tell what your storages really cost.",
+            ));
+        } else if !account.kind.holds_files() {
             told.push(tr(
                 "Sharing uses it: you will no longer be able to share there. What you shared stays online.",
             ));

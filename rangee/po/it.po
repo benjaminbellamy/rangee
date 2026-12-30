@@ -8,6 +8,48 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "The keys of a storage cannot read what it costs: OVH asks for another key. It can only read your projects and their use. It cannot order, change or delete anything."
+msgstr "Le chiavi di uno spazio online non possono leggere quanto costa: OVH chiede un'altra chiave. Può solo leggere i tuoi progetti e il loro uso. Non può ordinare, modificare o eliminare nulla."
+
+msgid "1. Open the page of OVH, and sign in with the account that holds your containers."
+msgstr "1. Apri la pagina di OVH e accedi con l'account che contiene i tuoi container."
+
+msgid "2. Give the key a name, and choose how long it is valid. Leave the two lines that begin with GET as they are."
+msgstr "2. Dai un nome alla chiave e scegli per quanto tempo è valida. Lascia come sono le due righe che iniziano con GET."
+
+msgid "3. If the Internet address of your home never changes, you can allow this address only: the key is then useless to anybody elsewhere. rangée cannot read the costs elsewhere either, for example on a trip."
+msgstr "3. Se l'indirizzo Internet di casa tua non cambia mai, puoi permettere solo quell'indirizzo: altrove la chiave non serve allora a nessuno. Neanche rangée può leggere i costi altrove, per esempio in viaggio."
+
+msgid "4. Press “Create keys”, and copy the three codes here. OVH shows them only once."
+msgstr "4. Premi «Create keys» e copia qui i tre codici. OVH li mostra una sola volta."
+
+msgid "Open the page of OVH"
+msgstr "Apri la pagina di OVH"
+
+msgid "Open the page that makes the key, in your browser"
+msgstr "Apri nel browser la pagina che crea la chiave"
+
+msgid "Application key"
+msgstr "Chiave dell'applicazione (application key)"
+
+msgid "The first of the three codes OVH gives"
+msgstr "Il primo dei tre codici che dà OVH"
+
+msgid "Application secret"
+msgstr "Segreto dell'applicazione (application secret)"
+
+msgid "The second of the three codes OVH gives"
+msgstr "Il secondo dei tre codici che dà OVH"
+
+msgid "Consumer key"
+msgstr "Chiave utente (consumer key)"
+
+msgid "The third of the three codes OVH gives"
+msgstr "Il terzo dei tre codici che dà OVH"
+
+msgid "The three codes are kept in the keyring of your computer, never on the drive."
+msgstr "I tre codici sono conservati nel portachiavi del tuo computer, mai sull'unità."
+
 msgid "At OVH"
 msgstr "Su OVH"
 
@@ -296,11 +338,17 @@ msgstr "Indicare prima l'indirizzo di Immich"
 msgid "Type the key first."
 msgstr "Scrivi prima la chiave."
 
+msgid "Type the three codes first."
+msgstr "Scrivi prima i tre codici."
+
 msgid "Type the address of your server first."
 msgstr "Scrivi prima l'indirizzo del tuo server."
 
 msgid "You have an account on this server already: give this one another name."
 msgstr "Hai già un account su questo server: dai un altro nome a questo."
+
+msgid "You have such an account already: give this one another name."
+msgstr "Hai già un account di questo tipo: dai un altro nome a questo."
 
 msgid "You changed the address: press Save first, to connect there."
 msgstr "Hai cambiato l'indirizzo: premi prima Salva, per connetterti lì."
@@ -331,6 +379,9 @@ msgstr "Una rete sociale per le foto"
 
 msgid "Free photos, for Wikipedia"
 msgstr "Foto libere, per Wikipedia"
+
+msgid "What your storages at OVH really cost, month by month"
+msgstr "Quanto costano davvero i tuoi spazi online presso OVH, mese per mese"
 
 msgid "New account"
 msgstr "Nuovo account"
@@ -367,6 +418,9 @@ msgstr "Apri la finestra che chiede di che tipo di account si tratta, poi ciò c
 
 msgid "Backup"
 msgstr "Backup"
+
+msgid "Costs"
+msgstr "Costi"
 
 msgid "Sharing"
 msgstr "Condivisione"
@@ -1442,6 +1496,33 @@ msgstr "meno di {} € al mese"
 msgid "about {} € a month"
 msgstr "circa {} € al mese"
 
+msgid "Asking OVH…"
+msgstr "Richiesta a OVH…"
+
+msgid "Read the costs"
+msgstr "Leggi i costi"
+
+msgid "Ask OVH again what your storages cost"
+msgstr "Chiedi di nuovo a OVH quanto costano i tuoi spazi online"
+
+msgid "What OVH really counts for each of your storages, month by month."
+msgstr "Quanto OVH conta davvero per ciascuno dei tuoi spazi online, mese per mese."
+
+msgid "What your storages cost"
+msgstr "Quanto costano i tuoi spazi online"
+
+msgid "OVH answered, but it counts nothing for the containers rangée uses."
+msgstr "OVH ha risposto, ma non conta nulla per i container che rangée usa."
+
+msgid "(so far)"
+msgstr "(finora)"
+
+msgid "Total"
+msgstr "Totale"
+
+msgid "These are the amounts as OVH counts them. They may differ from your invoice, for example by the tax."
+msgstr "Questi sono gli importi come li conta OVH. Possono essere diversi dalla tua fattura, per esempio per le imposte."
+
 msgid "3 copies"
 msgstr "3 copie"
 
@@ -1487,6 +1568,12 @@ msgstr "Quante foto hanno una copia, due o tre, che cosa conta come copia, e che
 msgid "The 3-2-1 rule"
 msgstr "La regola 3-2-1"
 
+msgid "What your storages really cost, all together, as OVH counts it. See each of them, month by month"
+msgstr "Quanto costano davvero i tuoi spazi online, tutti insieme, come li conta OVH. Vedi ciascuno, mese per mese"
+
+msgid "online storage"
+msgstr "spazio online"
+
 msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
 msgstr "La regola 3-2-1: tre copie, su due tipi di unità, una conservata altrove"
 
@@ -1522,6 +1609,9 @@ msgstr "Vedi le persone delle tue foto"
 
 msgid "See the keywords in the left panel"
 msgstr "Vedi le parole chiave nel pannello sinistro"
+
+msgid "{}, so far"
+msgstr "{}, finora"
 
 msgid "within reach now"
 msgstr "raggiungibili ora"
@@ -4058,6 +4148,12 @@ msgstr "Condiviso su Pixelfed"
 msgid "It works: rangée is connected as {}."
 msgstr "Funziona: rangée è connesso come {}."
 
+msgid "It works: OVH tells what your storages cost. Latest month: {}."
+msgstr "Funziona: OVH dice quanto costano i tuoi spazi online. Ultimo mese: {}."
+
+msgid "The key works, but OVH has counted nothing yet."
+msgstr "La chiave funziona, ma OVH non ha ancora contato nulla."
+
 msgid "It works: rangée can sign in. No web address is typed, so albums cannot be shared from there."
 msgstr "Funziona: rangée può accedere. Non è scritto alcun indirizzo web, quindi da lì non si possono condividere album."
 
@@ -6413,6 +6509,18 @@ msgstr "Un post contiene poche foto: selezionane al massimo {}"
 msgid "Sharing on Pixelfed"
 msgstr "Condivisione su Pixelfed"
 
+msgid "See what this storage really costs?"
+msgstr "Vedere quanto costa davvero questo spazio online?"
+
+msgid "OVH can tell it month by month, but it asks for another key. You can add it now as an account: the window says what to do, step by step. You can also do it later, under Accounts."
+msgstr "OVH può dirlo mese per mese, ma chiede un'altra chiave. Puoi aggiungerla ora come account: la finestra dice che cosa fare, passo per passo. Puoi anche farlo più tardi, sotto Account."
+
+msgid "Later"
+msgstr "Più tardi"
+
+msgid "Add this account"
+msgstr "Aggiungi questo account"
+
 msgid "The backup uses it: nothing more will be backed up there. What is there stays online."
 msgstr "Il backup lo usa: lì non verrà più salvato nulla. Ciò che c'è resta online."
 
@@ -6421,6 +6529,9 @@ msgstr "Controlla che la passphrase sia scritta su carta: rangée non la conosce
 
 msgid "Shared albums use it: those already shared stay online, and whoever has their link still sees them. rangée can no longer change them nor stop sharing them."
 msgstr "Gli album condivisi lo usano: quelli già condivisi restano online, e chi ha il loro link li vede ancora. rangée non potrà più cambiarli né smettere di condividerli."
+
+msgid "The home page will no longer tell what your storages really cost."
+msgstr "La pagina iniziale non dirà più quanto costano davvero i tuoi spazi online."
 
 msgid "Sharing uses it: you will no longer be able to share there. What you shared stays online."
 msgstr "La condivisione lo usa: non potrai più condividere lì. Ciò che hai condiviso resta online."

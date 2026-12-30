@@ -1,6 +1,7 @@
 //! The numbers at the top of the home page: whether the photos are safe,
 //! how many the active drive holds, how many can be reached and how many
-//! there are, the room of the disks, and what the active working drive holds.
+//! there are, the room of the disks, what the online storages cost, and what
+//! the active working drive holds.
 
 use std::cell::{Cell, RefCell};
 use std::f64::consts::PI;
@@ -13,6 +14,7 @@ use gettextrs::{gettext as tr, ngettext};
 use gtk::glib;
 use rangee_core::tally::{Counts, Followed, Room, Tally};
 
+use crate::costs_window::Month;
 use crate::message::{Message, post};
 use crate::place::{Place, Section};
 
@@ -406,8 +408,57 @@ struct Tiles {
     first: Cell<bool>,
 }
 
+/// What the online storages really cost, all together.
+struct Cost {
+    tile: gtk::Button,
+    now: gtk::Label,
+    this_month: gtk::Label,
+    before: gtk::Label,
+    last_month: gtk::Label,
+}
+
+impl Cost {
+    fn new(sender: &Sender<Message>) -> Cost {
+        let tile = tile(
+            sender,
+            &tr(
+                "What your storages really cost, all together, as OVH counts it. See each of them, month by month",
+            ),
+            || Message::ShowCosts,
+        );
+        tile.set_size_request(LARGE_WIDTH, -1);
+        let now = label("", &["dash-number"]);
+        let what = label(&tr("online storage"), &["heading", "dim-label"]);
+        what.set_wrap(true);
+        what.set_lines(2);
+        what.set_max_width_chars(10);
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        line.append(&now);
+        line.append(&what);
+        let this_month = label("", &["caption", "dim-label"]);
+        let before = label("", &["dash-count"]);
+        before.set_margin_top(6);
+        let last_month = label("", &["caption", "dim-label"]);
+        let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        content.set_valign(gtk::Align::Center);
+        content.append(&line);
+        content.append(&this_month);
+        content.append(&before);
+        content.append(&last_month);
+        tile.set_child(Some(&content));
+        Cost {
+            tile,
+            now,
+            this_month,
+            before,
+            last_month,
+        }
+    }
+}
+
 pub struct Dashboard {
     pub root: adw::WrapBox,
+    cost: Cost,
     tiles: Rc<Tiles>,
 }
 
@@ -542,11 +593,13 @@ impl Dashboard {
             counts.push((button, number, name));
         }
 
-        // Three of the same width, so that in a narrow window, where the six
+        let cost = Cost::new(sender);
+
+        // All of the same width, so that in a narrow window, where the six
         // small ones go under them in rows of three, all are in line.
         let large = gtk::Box::new(gtk::Orientation::Horizontal, GAP);
         large.set_homogeneous(true);
-        for tile in [&safe, &photos_tile, &room_tile] {
+        for tile in [&safe, &photos_tile, &room_tile, &cost.tile] {
             tile.set_hexpand(true);
             large.append(tile);
         }
@@ -571,7 +624,25 @@ impl Dashboard {
             }),
             first: Cell::new(true),
         });
-        Dashboard { root, tiles }
+        let dashboard = Dashboard { root, cost, tiles };
+        dashboard.show_costs(None);
+        dashboard
+    }
+
+    /// Shows what the storages cost this month and the one before; the tile
+    /// is not there when nobody tells it.
+    pub fn show_costs(&self, months: Option<[Month; 2]>) {
+        let cost = &self.cost;
+        cost.tile.set_visible(months.is_some());
+        let Some([now, before]) = months else {
+            return;
+        };
+        let told = |month: &Month| month.total.clone().unwrap_or_else(|| "—".to_string());
+        cost.now.set_label(&told(&now));
+        cost.this_month
+            .set_label(&tr("{}, so far").replace("{}", &now.name));
+        cost.before.set_label(&told(&before));
+        cost.last_month.set_label(&before.name);
     }
 
     /// Shows what the drives hold, and what the active one does: `None`

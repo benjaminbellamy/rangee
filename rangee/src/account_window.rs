@@ -8,6 +8,7 @@ use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::gettext as tr;
 use gtk::{gio, glib};
+use rangee_core::billing::ovh::{self, Keys};
 use rangee_core::commons::Site;
 use rangee_core::web_space::Way;
 
@@ -22,6 +23,10 @@ const WIDTH: i32 = 860;
 const HEIGHT: i32 = 700;
 const STEPS_WIDTH: i32 = 40;
 const KINDS: &str = "kinds";
+/// The page of OVH that makes the key of the costs, with what it may read
+/// filled in.
+const OVH_KEY_PAGE: &str =
+    "https://auth.eu.ovhcloud.com/api/createToken?GET=/cloud/project&GET=/cloud/project/*/usage/*";
 
 /// What is done with the account once it is there.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -125,6 +130,53 @@ fn server_at(server: &str, port: &str, usual: Option<u16>) -> String {
     }
 }
 
+/// How to get the key that reads the costs at OVH, and the fields for it.
+fn ovh_fields(column: &gtk::Box, sender: &Sender<Message>) -> [gtk::PasswordEntry; 3] {
+    for step in [
+        tr(
+            "The keys of a storage cannot read what it costs: OVH asks for another key. It can only read your projects and their use. It cannot order, change or delete anything.",
+        ),
+        tr("1. Open the page of OVH, and sign in with the account that holds your containers."),
+        tr(
+            "2. Give the key a name, and choose how long it is valid. Leave the two lines that begin with GET as they are.",
+        ),
+        tr(
+            "3. If the Internet address of your home never changes, you can allow this address only: the key is then useless to anybody elsewhere. rangée cannot read the costs elsewhere either, for example on a trip.",
+        ),
+        tr("4. Press “Create keys”, and copy the three codes here. OVH shows them only once."),
+    ] {
+        column.append(&left_label(&step, None));
+    }
+    let page = gtk::Button::new();
+    dress_in_full(&page, "web-browser-symbolic", &tr("Open the page of OVH"));
+    page.set_tooltip_text(Some(&tr(
+        "Open the page that makes the key, in your browser",
+    )));
+    page.set_halign(gtk::Align::Start);
+    let sender = sender.clone();
+    page.connect_clicked(move |_| post(&sender, Message::OpenLink(OVH_KEY_PAGE.to_string())));
+    column.append(&page);
+    let fields = [
+        (
+            tr("Application key"),
+            tr("The first of the three codes OVH gives"),
+        ),
+        (
+            tr("Application secret"),
+            tr("The second of the three codes OVH gives"),
+        ),
+        (
+            tr("Consumer key"),
+            tr("The third of the three codes OVH gives"),
+        ),
+    ]
+    .map(|(name, tooltip)| secret_field(column, &name, &tooltip));
+    column.append(&setting_note(&tr(
+        "The three codes are kept in the keyring of your computer, never on the drive.",
+    )));
+    fields
+}
+
 /// How to make a container at OVH, beside the fields it is for.
 fn at_ovh(sender: &Sender<Message>) -> gtk::Box {
     let side = gtk::Box::new(gtk::Orientation::Vertical, 8);
@@ -191,6 +243,8 @@ struct Fields {
     immich: gtk::Entry,
     immich_key: gtk::PasswordEntry,
     pixelfed: gtk::Entry,
+    /// The three codes OVH gives.
+    ovh: [gtk::PasswordEntry; 3],
 }
 
 pub struct AccountWindow {
@@ -429,6 +483,9 @@ pub fn open(
     let (column, _) = page(Kind::Commons.code());
     column.append(&setting_note(&browser));
 
+    let (column, _) = page(Kind::Ovh.code());
+    let ovh = ovh_fields(&column, sender);
+
     let title = left_label("", Some("title-3"));
     let about = left_label("", None);
     let name = field(
@@ -575,6 +632,7 @@ pub fn open(
             immich,
             immich_key,
             pixelfed,
+            ovh,
         },
         trouble,
         said,
@@ -650,7 +708,7 @@ impl AccountWindow {
             Kind::S3 => &fields.endpoint,
             Kind::Sftp | Kind::Ftps | Kind::Ftp => &fields.server,
             Kind::Immich => &fields.immich,
-            Kind::Pixelfed | Kind::Commons => &fields.pixelfed,
+            Kind::Pixelfed | Kind::Commons | Kind::Ovh => &fields.pixelfed,
         };
         address.set_text(&first.address);
         if first.kind.way().is_some() {
@@ -675,7 +733,10 @@ impl AccountWindow {
                 &fields.secret,
                 of_server,
                 &fields.immich_key,
-            ] {
+            ]
+            .into_iter()
+            .chain(&fields.ovh)
+            {
                 secret.set_placeholder_text(Some(DOTS));
             }
         }
@@ -705,7 +766,10 @@ impl AccountWindow {
             &fields.password,
             &fields.passphrase,
             &fields.immich_key,
-        ] {
+        ]
+        .into_iter()
+        .chain(&fields.ovh)
+        {
             entry.set_property("activates-default", true);
         }
         let when = |button: &gtk::Button, does: fn(&Rc<AccountWindow>)| {
@@ -973,6 +1037,7 @@ impl AccountWindow {
                 Some(tr("Give the address of Immich first"))
             }
             Kind::Immich if hidden(&[&fields.immich_key]) => Some(tr("Type the key first.")),
+            Kind::Ovh if hidden(&fields.ovh.each_ref()) => Some(tr("Type the three codes first.")),
             Kind::Pixelfed if empty(&[&fields.pixelfed]) => {
                 Some(tr("Type the address of your server first."))
             }
@@ -982,6 +1047,9 @@ impl AccountWindow {
                     Kind::Immich => tr(
                         "You have an account on this server already: give this one another name.",
                     ),
+                    Kind::Ovh => {
+                        tr("You have such an account already: give this one another name.")
+                    }
                     _ => there_already(there),
                 })
             }
@@ -1115,6 +1183,28 @@ impl AccountWindow {
                 self.first.user.clone(),
                 String::new(),
             ),
+            Kind::Ovh => {
+                let codes = fields.ovh.each_ref();
+                let [application, secret, consumer] =
+                    codes.map(|code| code.text().trim().to_string());
+                let keys = Keys {
+                    application,
+                    secret,
+                    consumer,
+                };
+                (
+                    match self.first.address.is_empty() {
+                        true => ovh::ADDRESS.to_string(),
+                        false => self.first.address.clone(),
+                    },
+                    String::new(),
+                    String::new(),
+                    match keys.application.is_empty() {
+                        true => String::new(),
+                        false => keys.to_text(),
+                    },
+                )
+            }
             Kind::Immich => (
                 address_typed(&fields.immich.text()),
                 String::new(),
@@ -1210,6 +1300,14 @@ impl AccountWindow {
                 self.anyway.set_visible(!self.only_tests.get());
             }
         }
+    }
+
+    /// Has this done once the window is closed, whatever was done there.
+    pub fn when_closed(&self, then: impl Fn() + 'static) {
+        self.window.connect_close_request(move |_| {
+            then();
+            glib::Propagation::Proceed
+        });
     }
 
     /// Says how the connection of an account goes, or why it failed.

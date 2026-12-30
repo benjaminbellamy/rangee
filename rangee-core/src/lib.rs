@@ -8,6 +8,7 @@ pub mod alike;
 pub mod asked;
 pub mod assistant;
 pub mod backup;
+pub mod billing;
 mod brought_home;
 pub mod card_cleanup;
 pub mod choose;

@@ -10,6 +10,7 @@ use rangee_core::web_space::Way;
 
 use crate::account_window::Then;
 use crate::button_face::dress_in_full;
+use crate::cost::ovh_region;
 use crate::message::{Message, post};
 use crate::setting_pages::{COMMONS, IMMICH, PIXELFED};
 use crate::settings::Settings;
@@ -25,10 +26,12 @@ pub enum Kind {
     Immich,
     Pixelfed,
     Commons,
+    /// Tells what the storages at OVH cost: no photo goes there.
+    Ovh,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 7] = [
+    pub const ALL: [Kind; 8] = [
         Kind::S3,
         Kind::Sftp,
         Kind::Ftps,
@@ -36,6 +39,7 @@ impl Kind {
         Kind::Immich,
         Kind::Pixelfed,
         Kind::Commons,
+        Kind::Ovh,
     ];
 
     pub fn code(self) -> &'static str {
@@ -47,6 +51,7 @@ impl Kind {
             Kind::Immich => rangee_core::immich::NAME,
             Kind::Pixelfed => rangee_core::pixelfed::NAME,
             Kind::Commons => rangee_core::commons::NAME,
+            Kind::Ovh => "ovh",
         }
     }
 
@@ -64,6 +69,7 @@ impl Kind {
             Kind::Immich => "Immich",
             Kind::Pixelfed => "Pixelfed",
             Kind::Commons => "Wikimedia Commons",
+            Kind::Ovh => "OVH API",
         }
     }
 
@@ -78,6 +84,7 @@ impl Kind {
             Kind::Immich => tr("Your own photo server"),
             Kind::Pixelfed => tr("A social network for photos"),
             Kind::Commons => tr("Free photos, for Wikipedia"),
+            Kind::Ovh => tr("What your storages at OVH really cost, month by month"),
         }
     }
 
@@ -93,13 +100,13 @@ impl Kind {
 
     /// Whether files can be put there, as shared albums are.
     pub fn holds_files(self) -> bool {
-        self.page().is_none()
+        self == Kind::S3 || self.way().is_some()
     }
 
     /// The page of the settings that tells how photos are shared there.
     fn page(self) -> Option<&'static str> {
         match self {
-            Kind::S3 | Kind::Sftp | Kind::Ftps | Kind::Ftp => None,
+            Kind::S3 | Kind::Sftp | Kind::Ftps | Kind::Ftp | Kind::Ovh => None,
             Kind::Immich => Some(IMMICH),
             Kind::Pixelfed => Some(PIXELFED),
             Kind::Commons => Some(COMMONS),
@@ -148,6 +155,7 @@ impl Account {
             }
             Kind::Immich => !self.address.is_empty(),
             Kind::Pixelfed | Kind::Commons => !self.user.is_empty(),
+            Kind::Ovh => true,
         }
     }
 
@@ -161,13 +169,13 @@ impl Account {
         }
     }
 
-    /// Whether another account leads to the same place. Immich does not say
-    /// whose key it is: its accounts on one server are told by their names.
+    /// Whether another account leads to the same place. Immich and OVH do
+    /// not say whose key it is: their accounts are told by their names.
     pub fn is_same_place(&self, other: &Account) -> bool {
         self.kind == other.kind
             && self.address.eq_ignore_ascii_case(&other.address)
             && (&self.bucket, &self.user) == (&other.bucket, &other.user)
-            && (self.kind != Kind::Immich || self.name == other.name)
+            && (!matches!(self.kind, Kind::Immich | Kind::Ovh) || self.name == other.name)
     }
 
     pub fn called(&self) -> String {
@@ -181,6 +189,7 @@ impl Account {
             },
             ("", Kind::Pixelfed) => format!("{} ({address})", self.user),
             ("", Kind::Commons) => self.user.clone(),
+            ("", Kind::Ovh) => self.kind.name().to_string(),
             ("", _) => address.to_string(),
             (name, _) => name.to_string(),
         }
@@ -316,12 +325,15 @@ enum Use {
     Link(u32),
     /// The photos shared as this page of the settings tells.
     Service(&'static str),
+    /// The window of what the storages cost.
+    Costs,
 }
 
 impl Use {
     fn name(self) -> String {
         match self {
             Use::Backup(_) => tr("Backup"),
+            Use::Costs => tr("Costs"),
             Use::Link(_) | Use::Service(_) => tr("Sharing"),
         }
     }
@@ -331,11 +343,20 @@ impl Use {
             Use::Backup(id) => Message::ShowStorage(id),
             Use::Link(id) => Message::ShowSharedPlace(id),
             Use::Service(page) => Message::ShowSettings(page),
+            Use::Costs => Message::ShowCosts,
         }
     }
 }
 
+/// Whether an account of the kind Ovh can tell what this one costs.
+pub fn has_a_real_cost(account: &Account) -> bool {
+    account.kind == Kind::S3 && ovh_region(&account.address).is_some()
+}
+
 fn uses(account: &Account, settings: &Settings) -> Vec<Use> {
+    if account.kind == Kind::Ovh {
+        return vec![Use::Costs];
+    }
     if let Some(page) = account.kind.page() {
         return vec![Use::Service(page)];
     }
@@ -504,6 +525,20 @@ mod tests {
             bucket: bucket.to_string(),
             ..Account::default()
         }
+    }
+
+    #[test]
+    fn only_a_storage_at_ovh_has_its_cost_told_there() {
+        let at = |kind: Kind, address: &str| {
+            has_a_real_cost(&Account {
+                kind,
+                address: address.to_string(),
+                ..Account::default()
+            })
+        };
+        assert!(at(Kind::S3, "https://s3.gra.io.cloud.ovh.net"));
+        assert!(!at(Kind::S3, "https://s3.example.org"));
+        assert!(!at(Kind::Ftps, "https://s3.gra.io.cloud.ovh.net"));
     }
 
     #[test]

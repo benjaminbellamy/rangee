@@ -5,6 +5,7 @@ use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 
 use async_channel::Sender;
+use rangee_core::billing::Cost;
 use rangee_core::choose::ToHold;
 use rangee_core::filter::Filter;
 use rangee_core::glance::Glance;
@@ -1011,6 +1012,12 @@ pub enum Message {
     ShowAccount(u32),
     /// Tells again what uses each account.
     ReadAccounts,
+    /// Opens the window of what the storages cost.
+    ShowCosts,
+    /// Asks the companies what the storages cost.
+    ReadCosts,
+    /// What they told, or why one did not.
+    CostsRead(Result<Vec<Cost>, String>),
     /// Opens the window that adds a backup.
     AddBackup,
     /// The same, for this account: its passphrase is asked.

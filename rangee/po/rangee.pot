@@ -2,6 +2,48 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
+msgid "The keys of a storage cannot read what it costs: OVH asks for another key. It can only read your projects and their use. It cannot order, change or delete anything."
+msgstr ""
+
+msgid "1. Open the page of OVH, and sign in with the account that holds your containers."
+msgstr ""
+
+msgid "2. Give the key a name, and choose how long it is valid. Leave the two lines that begin with GET as they are."
+msgstr ""
+
+msgid "3. If the Internet address of your home never changes, you can allow this address only: the key is then useless to anybody elsewhere. rangée cannot read the costs elsewhere either, for example on a trip."
+msgstr ""
+
+msgid "4. Press “Create keys”, and copy the three codes here. OVH shows them only once."
+msgstr ""
+
+msgid "Open the page of OVH"
+msgstr ""
+
+msgid "Open the page that makes the key, in your browser"
+msgstr ""
+
+msgid "Application key"
+msgstr ""
+
+msgid "The first of the three codes OVH gives"
+msgstr ""
+
+msgid "Application secret"
+msgstr ""
+
+msgid "The second of the three codes OVH gives"
+msgstr ""
+
+msgid "Consumer key"
+msgstr ""
+
+msgid "The third of the three codes OVH gives"
+msgstr ""
+
+msgid "The three codes are kept in the keyring of your computer, never on the drive."
+msgstr ""
+
 msgid "At OVH"
 msgstr ""
 
@@ -290,10 +332,16 @@ msgstr ""
 msgid "Type the key first."
 msgstr ""
 
+msgid "Type the three codes first."
+msgstr ""
+
 msgid "Type the address of your server first."
 msgstr ""
 
 msgid "You have an account on this server already: give this one another name."
+msgstr ""
+
+msgid "You have such an account already: give this one another name."
 msgstr ""
 
 msgid "You changed the address: press Save first, to connect there."
@@ -324,6 +372,9 @@ msgid "A social network for photos"
 msgstr ""
 
 msgid "Free photos, for Wikipedia"
+msgstr ""
+
+msgid "What your storages at OVH really cost, month by month"
 msgstr ""
 
 msgid "New account"
@@ -360,6 +411,9 @@ msgid "Open the window that asks what kind of account it is, then what this kind
 msgstr ""
 
 msgid "Backup"
+msgstr ""
+
+msgid "Costs"
 msgstr ""
 
 msgid "Sharing"
@@ -1436,6 +1490,33 @@ msgstr ""
 msgid "about {} € a month"
 msgstr ""
 
+msgid "Asking OVH…"
+msgstr ""
+
+msgid "Read the costs"
+msgstr ""
+
+msgid "Ask OVH again what your storages cost"
+msgstr ""
+
+msgid "What OVH really counts for each of your storages, month by month."
+msgstr ""
+
+msgid "What your storages cost"
+msgstr ""
+
+msgid "OVH answered, but it counts nothing for the containers rangée uses."
+msgstr ""
+
+msgid "(so far)"
+msgstr ""
+
+msgid "Total"
+msgstr ""
+
+msgid "These are the amounts as OVH counts them. They may differ from your invoice, for example by the tax."
+msgstr ""
+
 msgid "3 copies"
 msgstr ""
 
@@ -1481,6 +1562,12 @@ msgstr ""
 msgid "The 3-2-1 rule"
 msgstr ""
 
+msgid "What your storages really cost, all together, as OVH counts it. See each of them, month by month"
+msgstr ""
+
+msgid "online storage"
+msgstr ""
+
 msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
 msgstr ""
 
@@ -1515,6 +1602,9 @@ msgid "See the people of your photos"
 msgstr ""
 
 msgid "See the keywords in the left panel"
+msgstr ""
+
+msgid "{}, so far"
 msgstr ""
 
 msgid "within reach now"
@@ -4052,6 +4142,12 @@ msgstr ""
 msgid "It works: rangée is connected as {}."
 msgstr ""
 
+msgid "It works: OVH tells what your storages cost. Latest month: {}."
+msgstr ""
+
+msgid "The key works, but OVH has counted nothing yet."
+msgstr ""
+
 msgid "It works: rangée can sign in. No web address is typed, so albums cannot be shared from there."
 msgstr ""
 
@@ -6407,6 +6503,18 @@ msgstr ""
 msgid "Sharing on Pixelfed"
 msgstr ""
 
+msgid "See what this storage really costs?"
+msgstr ""
+
+msgid "OVH can tell it month by month, but it asks for another key. You can add it now as an account: the window says what to do, step by step. You can also do it later, under Accounts."
+msgstr ""
+
+msgid "Later"
+msgstr ""
+
+msgid "Add this account"
+msgstr ""
+
 msgid "The backup uses it: nothing more will be backed up there. What is there stays online."
 msgstr ""
 
@@ -6414,6 +6522,9 @@ msgid "Make sure the passphrase is written on paper: rangée will not know it an
 msgstr ""
 
 msgid "Shared albums use it: those already shared stay online, and whoever has their link still sees them. rangée can no longer change them nor stop sharing them."
+msgstr ""
+
+msgid "The home page will no longer tell what your storages really cost."
 msgstr ""
 
 msgid "Sharing uses it: you will no longer be able to share there. What you shared stays online."

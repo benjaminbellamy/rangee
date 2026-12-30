@@ -2705,11 +2705,11 @@ msgstr "• alle Ihre Einstellungen"
 msgid "• the list of your drives"
 msgstr "• die Liste Ihrer Laufwerke"
 
-msgid "• your online storages and places for shared albums, with their keys, passwords and passphrases"
-msgstr "• Ihre Online-Speicher und Orte für geteilte Alben, mit ihren Schlüsseln, Passwörtern und Passphrasen"
+msgid "• your accounts, with their keys and passwords"
+msgstr "• Ihre Konten, mit ihren Schlüsseln und Passwörtern"
 
-msgid "• your Immich, Wikimedia Commons and Pixelfed accounts"
-msgstr "• Ihre Konten bei Immich, Wikimedia Commons und Pixelfed"
+msgid "• the list of your backups, with their passphrases"
+msgstr "• die Liste Ihrer Sicherungen, mit ihren Passphrasen"
 
 msgid "Not touched:"
 msgstr "Bleibt unberührt:"
@@ -5630,38 +5630,41 @@ msgstr "Den Ordner der Skripte öffnen, um welche hinzuzufügen oder zu löschen
 msgid "What AI may do"
 msgstr "Was KI darf"
 
-msgid "AI does three things in rangée. You choose which ones it may do."
-msgstr "KI tut in rangée drei Dinge. Sie wählen, welche sie tun darf."
+msgid "AI does four things in rangée. You choose which ones it may do."
+msgstr "KI tut in rangée vier Dinge. Sie wählen, welche sie tun darf."
 
 msgid "Recognising faces: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of rangée: there is nothing to install."
 msgstr "Gesichter erkennen: Sie findet die Gesichter in Ihren Fotos, fasst die Fotos derselben Person zusammen und erkennt Lächeln und offene Augen. Das ist Teil von rangée: Es ist nichts zu installieren."
 
-msgid "Understanding: it looks at a photo and finds its keywords, sorts the keywords you typed, and understands the sentences you type in the address bar."
-msgstr "Verstehen: Sie sieht ein Foto an und findet seine Stichwörter, ordnet die Stichwörter, die Sie eingegeben haben, und versteht die Sätze, die Sie in die Adressleiste eingeben."
+msgid "Reading: it reads what is written on your photos, such as a sign or a menu, so that you find them by it. This too is part of rangée."
+msgstr "Lesen: Sie liest, was auf Ihren Fotos geschrieben steht, etwa auf einem Schild oder einer Speisekarte, damit Sie die Fotos darüber wiederfinden. Auch das ist Teil von rangée."
+
+msgid "Understanding: it looks at a photo and finds its keywords, sorts the keywords you typed, understands the sentences you type in the address bar, and helps you write scripts."
+msgstr "Verstehen: Sie sieht ein Foto an und findet seine Stichwörter, ordnet die Stichwörter, die Sie eingegeben haben, versteht die Sätze, die Sie in die Adressleiste eingeben, und hilft Ihnen, Skripte zu schreiben."
 
 msgid "Writing texts: it writes captions, titles and the text of your posts, translates them, and can write a line about your memories. An AI that understands and writes is called an LLM. It runs in Ollama, a separate program that you install."
 msgstr "Texte schreiben: Sie schreibt Bildunterschriften, Titel und den Text Ihrer Beiträge, übersetzt sie, und kann eine Zeile zu Ihren Rückblicken schreiben. Eine KI, die versteht und schreibt, heißt LLM. Sie läuft in Ollama, einem eigenen Programm, das Sie installieren."
 
-msgid "In all four cases, the AI runs on your computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama."
-msgstr "In allen vier Fällen läuft die KI nur auf Ihrem Rechner. Kein Foto und kein Text wird an eine KI im Internet gesendet. Nur Sie können das ändern, indem Sie unter Ollama die Adresse eines anderen Rechners eingeben."
+msgid "In all four cases, the AI runs on your computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama, or by letting an AI assistant of yours look at your photos."
+msgstr "In allen vier Fällen läuft die KI nur auf Ihrem Rechner. Kein Foto und kein Text wird an eine KI im Internet gesendet. Nur Sie können das ändern, indem Sie unter Ollama die Adresse eines anderen Rechners eingeben oder einen eigenen KI-Assistenten Ihre Fotos ansehen lassen."
 
 msgid "Disable all AI"
 msgstr "Alle KI ausschalten"
 
-msgid "AI recognises no faces and writes nothing. You write captions, keywords and posts yourself."
-msgstr "KI erkennt keine Gesichter und schreibt nichts. Sie schreiben Bildunterschriften, Stichwörter und Beiträge selbst."
+msgid "AI recognises no faces, reads no text on photos and writes nothing. You write captions, keywords and posts yourself."
+msgstr "KI erkennt keine Gesichter, liest keinen Text auf Fotos und schreibt nichts. Sie schreiben Bildunterschriften, Stichwörter und Beiträge selbst."
 
 msgid "Disable LLM"
 msgstr "LLM ausschalten"
 
-msgid "AI recognises faces, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
-msgstr "KI erkennt Gesichter, schreibt aber nichts. Sie schreiben Bildunterschriften, Stichwörter und Beiträge selbst. Ollama wird nicht verwendet."
+msgid "AI recognises faces and reads the text on photos, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
+msgstr "KI erkennt Gesichter und liest den Text auf Fotos, schreibt aber nichts. Sie schreiben Bildunterschriften, Stichwörter und Beiträge selbst. Ollama wird nicht verwendet."
 
 msgid "Enable LLM, but not to write texts"
 msgstr "LLM einschalten, aber nicht zum Schreiben von Texten"
 
-msgid "AI recognises faces. The LLM finds and sorts keywords, and understands what you type in the address bar. You write captions, titles and posts yourself. Ollama must be installed."
-msgstr "KI erkennt Gesichter. Das LLM findet und ordnet Stichwörter und versteht, was Sie in die Adressleiste eingeben. Sie schreiben Bildunterschriften, Titel und Beiträge selbst. Ollama muss installiert sein."
+msgid "AI recognises faces and reads the text on photos. The LLM finds and sorts keywords, understands what you type in the address bar, and helps with scripts. You write captions, titles and posts yourself. Ollama must be installed."
+msgstr "KI erkennt Gesichter und liest den Text auf Fotos. Das LLM findet und ordnet Stichwörter, versteht, was Sie in die Adressleiste eingeben, und hilft bei Skripten. Sie schreiben Bildunterschriften, Titel und Beiträge selbst. Ollama muss installiert sein."
 
 msgid "Enable LLM for everything"
 msgstr "LLM für alles einschalten"

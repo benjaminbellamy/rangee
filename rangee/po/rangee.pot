@@ -2699,10 +2699,10 @@ msgstr ""
 msgid "• the list of your drives"
 msgstr ""
 
-msgid "• your online storages and places for shared albums, with their keys, passwords and passphrases"
+msgid "• your accounts, with their keys and passwords"
 msgstr ""
 
-msgid "• your Immich, Wikimedia Commons and Pixelfed accounts"
+msgid "• the list of your backups, with their passphrases"
 msgstr ""
 
 msgid "Not touched:"
@@ -5624,37 +5624,40 @@ msgstr ""
 msgid "What AI may do"
 msgstr ""
 
-msgid "AI does three things in rangée. You choose which ones it may do."
+msgid "AI does four things in rangée. You choose which ones it may do."
 msgstr ""
 
 msgid "Recognising faces: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of rangée: there is nothing to install."
 msgstr ""
 
-msgid "Understanding: it looks at a photo and finds its keywords, sorts the keywords you typed, and understands the sentences you type in the address bar."
+msgid "Reading: it reads what is written on your photos, such as a sign or a menu, so that you find them by it. This too is part of rangée."
+msgstr ""
+
+msgid "Understanding: it looks at a photo and finds its keywords, sorts the keywords you typed, understands the sentences you type in the address bar, and helps you write scripts."
 msgstr ""
 
 msgid "Writing texts: it writes captions, titles and the text of your posts, translates them, and can write a line about your memories. An AI that understands and writes is called an LLM. It runs in Ollama, a separate program that you install."
 msgstr ""
 
-msgid "In all four cases, the AI runs on your computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama."
+msgid "In all four cases, the AI runs on your computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama, or by letting an AI assistant of yours look at your photos."
 msgstr ""
 
 msgid "Disable all AI"
 msgstr ""
 
-msgid "AI recognises no faces and writes nothing. You write captions, keywords and posts yourself."
+msgid "AI recognises no faces, reads no text on photos and writes nothing. You write captions, keywords and posts yourself."
 msgstr ""
 
 msgid "Disable LLM"
 msgstr ""
 
-msgid "AI recognises faces, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
+msgid "AI recognises faces and reads the text on photos, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
 msgstr ""
 
 msgid "Enable LLM, but not to write texts"
 msgstr ""
 
-msgid "AI recognises faces. The LLM finds and sorts keywords, and understands what you type in the address bar. You write captions, titles and posts yourself. Ollama must be installed."
+msgid "AI recognises faces and reads the text on photos. The LLM finds and sorts keywords, understands what you type in the address bar, and helps with scripts. You write captions, titles and posts yourself. Ollama must be installed."
 msgstr ""
 
 msgid "Enable LLM for everything"

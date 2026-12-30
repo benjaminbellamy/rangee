@@ -2705,11 +2705,11 @@ msgstr "• tutte le tue impostazioni"
 msgid "• the list of your drives"
 msgstr "• l'elenco delle tue unità"
 
-msgid "• your online storages and places for shared albums, with their keys, passwords and passphrases"
-msgstr "• i tuoi spazi online e i posti per gli album condivisi, con le loro chiavi, password e passphrase"
+msgid "• your accounts, with their keys and passwords"
+msgstr "• i tuoi account, con le loro chiavi e password"
 
-msgid "• your Immich, Wikimedia Commons and Pixelfed accounts"
-msgstr "• i tuoi account Immich, Wikimedia Commons e Pixelfed"
+msgid "• the list of your backups, with their passphrases"
+msgstr "• l'elenco dei tuoi backup, con le loro passphrase"
 
 msgid "Not touched:"
 msgstr "Non viene toccato:"
@@ -2997,13 +2997,13 @@ msgid "The script could not be tried"
 msgstr "Non è stato possibile provare lo script"
 
 msgid "The script is too long for the LLM"
-msgstr "Lo script è troppo lungo per i LLM"
+msgstr "Lo script è troppo lungo per gli LLM"
 
 msgid "{} wrote a script that cannot be used, twice. Say it in other words, or choose a larger model in the AI settings."
 msgstr "{} ha scritto due volte uno script che non si può usare. Dillo con altre parole, o scegli un modello più grande nelle impostazioni IA."
 
 msgid "The LLM could not be asked"
-msgstr "Non è stato possibile interrogare i LLM"
+msgstr "Non è stato possibile interrogare gli LLM"
 
 msgid "There is nothing to change in the script"
 msgstr "Non c'è niente da cambiare nello script"
@@ -3036,28 +3036,28 @@ msgid "What should the script do?"
 msgstr "Che cosa deve fare lo script?"
 
 msgid "Say it in your own words, or what to change in the script. Enter asks the LLM"
-msgstr "Dillo con parole tue, o di' che cosa cambiare nello script. Invio interroga i LLM"
+msgstr "Dillo con parole tue, o di' che cosa cambiare nello script. Invio interroga gli LLM"
 
 msgid "Ask"
 msgstr "Chiedi"
 
 msgid "Have the LLM write the script. You see the changes before you accept them"
-msgstr "Fai scrivere lo script ai LLM. Vedi le modifiche prima di accettarle"
+msgstr "Fai scrivere lo script agli LLM. Vedi le modifiche prima di accettarle"
 
 msgid "Correct"
 msgstr "Correggi"
 
 msgid "Have the LLM put the mistake of the last try right"
-msgstr "Fai correggere ai LLM l'errore dell'ultima prova"
+msgstr "Fai correggere agli LLM l'errore dell'ultima prova"
 
 msgid "Explain"
 msgstr "Spiega"
 
 msgid "Have the LLM say in plain words what the script does"
-msgstr "Fai dire ai LLM, con parole semplici, che cosa fa lo script"
+msgstr "Fai dire agli LLM, con parole semplici, che cosa fa lo script"
 
 msgid "Stop waiting for the LLM"
-msgstr "Non aspettare più i LLM"
+msgstr "Non aspettare più gli LLM"
 
 msgid "Refuse"
 msgstr "Rifiuta"
@@ -5630,38 +5630,41 @@ msgstr "Apri la cartella degli script, per aggiungerne o eliminarne"
 msgid "What AI may do"
 msgstr "Cosa può fare l'IA"
 
-msgid "AI does three things in rangée. You choose which ones it may do."
-msgstr "L'IA fa tre cose in rangée. Scegli tu quali."
+msgid "AI does four things in rangée. You choose which ones it may do."
+msgstr "L'IA fa quattro cose in rangée. Scegli tu quali."
 
 msgid "Recognising faces: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of rangée: there is nothing to install."
 msgstr "Riconoscere i volti: trova i volti nelle foto, raggruppa le foto della stessa persona, e vede i sorrisi e gli occhi aperti. Fa parte di rangée: non c'è nulla da installare."
 
-msgid "Understanding: it looks at a photo and finds its keywords, sorts the keywords you typed, and understands the sentences you type in the address bar."
-msgstr "Capire: guarda una foto e ne trova le parole chiave, ordina le parole chiave digitate a mano, e capisce le frasi scritte nella barra degli indirizzi."
+msgid "Reading: it reads what is written on your photos, such as a sign or a menu, so that you find them by it. This too is part of rangée."
+msgstr "Leggere: legge ciò che è scritto sulle foto, come un'insegna o un menù, per ritrovarle con quel testo. Anche questo fa parte di rangée."
+
+msgid "Understanding: it looks at a photo and finds its keywords, sorts the keywords you typed, understands the sentences you type in the address bar, and helps you write scripts."
+msgstr "Capire: guarda una foto e ne trova le parole chiave, ordina le parole chiave digitate a mano, capisce le frasi scritte nella barra degli indirizzi, e aiuta a scrivere script."
 
 msgid "Writing texts: it writes captions, titles and the text of your posts, translates them, and can write a line about your memories. An AI that understands and writes is called an LLM. It runs in Ollama, a separate program that you install."
 msgstr "Scrivere testi: scrive didascalie, titoli e il testo dei post, li traduce, e può scrivere una riga sui ricordi. Un'IA che capisce e scrive si chiama LLM. Funziona in Ollama, un programma separato da installare."
 
-msgid "In all four cases, the AI runs on your computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama."
-msgstr "In tutti e quattro i casi, l'IA funziona solo sul tuo computer. Nessuna foto e nessun testo viene inviato a un'IA online. Solo tu puoi cambiarlo, scrivendo sotto Ollama l'indirizzo di un altro computer."
+msgid "In all four cases, the AI runs on your computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama, or by letting an AI assistant of yours look at your photos."
+msgstr "In tutti e quattro i casi, l'IA funziona solo sul tuo computer. Nessuna foto e nessun testo viene inviato a un'IA online. Solo tu puoi cambiarlo, scrivendo sotto Ollama l'indirizzo di un altro computer, o lasciando che un tuo assistente IA guardi le tue foto."
 
 msgid "Disable all AI"
 msgstr "Disattiva tutta l'IA"
 
-msgid "AI recognises no faces and writes nothing. You write captions, keywords and posts yourself."
-msgstr "L'IA non riconosce i volti e non scrive nulla. Didascalie, parole chiave e post si scrivono a mano."
+msgid "AI recognises no faces, reads no text on photos and writes nothing. You write captions, keywords and posts yourself."
+msgstr "L'IA non riconosce i volti, non legge il testo sulle foto e non scrive nulla. Didascalie, parole chiave e post si scrivono a mano."
 
 msgid "Disable LLM"
 msgstr "Disattiva gli LLM"
 
-msgid "AI recognises faces, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
-msgstr "L'IA riconosce i volti, ma non scrive nulla. Didascalie, parole chiave e post si scrivono a mano. Ollama non viene usato."
+msgid "AI recognises faces and reads the text on photos, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
+msgstr "L'IA riconosce i volti e legge il testo sulle foto, ma non scrive nulla. Didascalie, parole chiave e post si scrivono a mano. Ollama non viene usato."
 
 msgid "Enable LLM, but not to write texts"
 msgstr "Attiva gli LLM, ma non per scrivere testi"
 
-msgid "AI recognises faces. The LLM finds and sorts keywords, and understands what you type in the address bar. You write captions, titles and posts yourself. Ollama must be installed."
-msgstr "L'IA riconosce i volti. L'LLM trova e ordina le parole chiave, e capisce ciò che si scrive nella barra degli indirizzi. Didascalie, titoli e post si scrivono a mano. Ollama deve essere installato."
+msgid "AI recognises faces and reads the text on photos. The LLM finds and sorts keywords, understands what you type in the address bar, and helps with scripts. You write captions, titles and posts yourself. Ollama must be installed."
+msgstr "L'IA riconosce i volti e legge il testo sulle foto. L'LLM trova e ordina le parole chiave, capisce ciò che si scrive nella barra degli indirizzi, e aiuta con gli script. Didascalie, titoli e post si scrivono a mano. Ollama deve essere installato."
 
 msgid "Enable LLM for everything"
 msgstr "Attiva gli LLM per tutto"

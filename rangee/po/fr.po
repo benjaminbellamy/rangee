@@ -2705,11 +2705,11 @@ msgstr "• tous vos réglages"
 msgid "• the list of your drives"
 msgstr "• la liste de vos disques"
 
-msgid "• your online storages and places for shared albums, with their keys, passwords and passphrases"
-msgstr "• vos stockages en ligne et endroits pour les albums partagés, avec leurs clés, mots de passe et phrases secrètes"
+msgid "• your accounts, with their keys and passwords"
+msgstr "• vos comptes, avec leurs clés et leurs mots de passe"
 
-msgid "• your Immich, Wikimedia Commons and Pixelfed accounts"
-msgstr "• vos comptes Immich, Wikimedia Commons et Pixelfed"
+msgid "• the list of your backups, with their passphrases"
+msgstr "• la liste de vos sauvegardes, avec leurs phrases secrètes"
 
 msgid "Not touched:"
 msgstr "Conservé :"
@@ -5630,38 +5630,41 @@ msgstr "Ouvrir le dossier des scripts, pour en ajouter ou en supprimer"
 msgid "What AI may do"
 msgstr "Ce que l’IA peut faire"
 
-msgid "AI does three things in rangée. You choose which ones it may do."
-msgstr "L’IA fait trois choses dans rangée. Vous choisissez lesquelles."
+msgid "AI does four things in rangée. You choose which ones it may do."
+msgstr "L’IA fait quatre choses dans rangée. Vous choisissez lesquelles."
 
 msgid "Recognising faces: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of rangée: there is nothing to install."
 msgstr "Reconnaître les visages : elle trouve les visages dans vos photos, regroupe les photos d’une même personne, et voit les sourires et les yeux ouverts. Cela fait partie de rangée : il n’y a rien à installer."
 
-msgid "Understanding: it looks at a photo and finds its keywords, sorts the keywords you typed, and understands the sentences you type in the address bar."
-msgstr "Comprendre : elle regarde une photo et trouve ses mots-clés, range les mots-clés que vous avez tapés, et comprend les phrases que vous tapez dans la barre d’adresse."
+msgid "Reading: it reads what is written on your photos, such as a sign or a menu, so that you find them by it. This too is part of rangée."
+msgstr "Lire : elle lit ce qui est écrit sur vos photos, comme un panneau ou un menu, pour que vous les retrouviez par ce texte. Cela aussi fait partie de rangée."
+
+msgid "Understanding: it looks at a photo and finds its keywords, sorts the keywords you typed, understands the sentences you type in the address bar, and helps you write scripts."
+msgstr "Comprendre : elle regarde une photo et trouve ses mots-clés, range les mots-clés que vous avez tapés, comprend les phrases que vous tapez dans la barre d’adresse, et vous aide à écrire des scripts."
 
 msgid "Writing texts: it writes captions, titles and the text of your posts, translates them, and can write a line about your memories. An AI that understands and writes is called an LLM. It runs in Ollama, a separate program that you install."
 msgstr "Écrire des textes : elle écrit des légendes, des titres et le texte de vos publications, les traduit, et peut écrire une ligne sur vos souvenirs. Une IA qui comprend et écrit s’appelle un LLM. Elle tourne dans Ollama, un programme à part que vous installez."
 
-msgid "In all four cases, the AI runs on your computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama."
-msgstr "Dans les quatre cas, l’IA tourne sur votre ordinateur seulement. Aucune photo et aucun texte n’est envoyé à une IA en ligne. Cela ne change que si vous tapez l’adresse d’un autre ordinateur sous Ollama."
+msgid "In all four cases, the AI runs on your computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama, or by letting an AI assistant of yours look at your photos."
+msgstr "Dans les quatre cas, l’IA tourne sur votre ordinateur seulement. Aucune photo et aucun texte n’est envoyé à une IA en ligne. Cela ne change que si vous tapez l’adresse d’un autre ordinateur sous Ollama, ou si vous laissez un assistant IA à vous regarder vos photos."
 
 msgid "Disable all AI"
 msgstr "Désactiver toute IA"
 
-msgid "AI recognises no faces and writes nothing. You write captions, keywords and posts yourself."
-msgstr "L’IA ne reconnaît pas les visages et n’écrit rien. Vous écrivez vous-même légendes, mots-clés et publications."
+msgid "AI recognises no faces, reads no text on photos and writes nothing. You write captions, keywords and posts yourself."
+msgstr "L’IA ne reconnaît pas les visages, ne lit pas le texte des photos et n’écrit rien. Vous écrivez vous-même légendes, mots-clés et publications."
 
 msgid "Disable LLM"
 msgstr "Désactiver les LLM"
 
-msgid "AI recognises faces, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
-msgstr "L’IA reconnaît les visages, mais n’écrit rien. Vous écrivez vous-même légendes, mots-clés et publications. Ollama ne sert pas."
+msgid "AI recognises faces and reads the text on photos, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
+msgstr "L’IA reconnaît les visages et lit le texte des photos, mais n’écrit rien. Vous écrivez vous-même légendes, mots-clés et publications. Ollama ne sert pas."
 
 msgid "Enable LLM, but not to write texts"
 msgstr "Activer les LLM, mais pas pour écrire des textes"
 
-msgid "AI recognises faces. The LLM finds and sorts keywords, and understands what you type in the address bar. You write captions, titles and posts yourself. Ollama must be installed."
-msgstr "L’IA reconnaît les visages. Le LLM trouve et range les mots-clés, et comprend ce que vous tapez dans la barre d’adresse. Vous écrivez vous-même légendes, titres et publications. Ollama doit être installé."
+msgid "AI recognises faces and reads the text on photos. The LLM finds and sorts keywords, understands what you type in the address bar, and helps with scripts. You write captions, titles and posts yourself. Ollama must be installed."
+msgstr "L’IA reconnaît les visages et lit le texte des photos. Le LLM trouve et range les mots-clés, comprend ce que vous tapez dans la barre d’adresse, et aide pour les scripts. Vous écrivez vous-même légendes, titres et publications. Ollama doit être installé."
 
 msgid "Enable LLM for everything"
 msgstr "Activer les LLM pour tout"

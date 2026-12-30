@@ -2705,11 +2705,11 @@ msgstr "• al uw instellingen"
 msgid "• the list of your drives"
 msgstr "• de lijst van uw schijven"
 
-msgid "• your online storages and places for shared albums, with their keys, passwords and passphrases"
-msgstr "• uw online opslagen en plaatsen voor gedeelde albums, met hun sleutels, wachtwoorden en wachtwoordzinnen"
+msgid "• your accounts, with their keys and passwords"
+msgstr "• uw accounts, met hun sleutels en wachtwoorden"
 
-msgid "• your Immich, Wikimedia Commons and Pixelfed accounts"
-msgstr "• uw accounts bij Immich, Wikimedia Commons en Pixelfed"
+msgid "• the list of your backups, with their passphrases"
+msgstr "• de lijst van uw back-ups, met hun wachtwoordzinnen"
 
 msgid "Not touched:"
 msgstr "Blijft onaangeroerd:"
@@ -5630,38 +5630,41 @@ msgstr "De map met scripts openen, om er toe te voegen of te verwijderen"
 msgid "What AI may do"
 msgstr "Wat AI mag doen"
 
-msgid "AI does three things in rangée. You choose which ones it may do."
-msgstr "AI doet drie dingen in rangée. U kiest welke."
+msgid "AI does four things in rangée. You choose which ones it may do."
+msgstr "AI doet vier dingen in rangée. U kiest welke."
 
 msgid "Recognising faces: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of rangée: there is nothing to install."
 msgstr "Gezichten herkennen: ze vindt de gezichten in uw foto’s, groepeert de foto’s van dezelfde persoon, en ziet een glimlach en open ogen. Dit hoort bij rangée: er is niets te installeren."
 
-msgid "Understanding: it looks at a photo and finds its keywords, sorts the keywords you typed, and understands the sentences you type in the address bar."
-msgstr "Begrijpen: ze bekijkt een foto en vindt de trefwoorden, sorteert de trefwoorden die u hebt getypt, en begrijpt de zinnen die u in de adresbalk typt."
+msgid "Reading: it reads what is written on your photos, such as a sign or a menu, so that you find them by it. This too is part of rangée."
+msgstr "Lezen: ze leest wat er op uw foto’s geschreven staat, zoals een bord of een menukaart, zodat u ze daarmee terugvindt. Ook dit hoort bij rangée."
+
+msgid "Understanding: it looks at a photo and finds its keywords, sorts the keywords you typed, understands the sentences you type in the address bar, and helps you write scripts."
+msgstr "Begrijpen: ze bekijkt een foto en vindt de trefwoorden, sorteert de trefwoorden die u hebt getypt, begrijpt de zinnen die u in de adresbalk typt, en helpt u scripts te schrijven."
 
 msgid "Writing texts: it writes captions, titles and the text of your posts, translates them, and can write a line about your memories. An AI that understands and writes is called an LLM. It runs in Ollama, a separate program that you install."
 msgstr "Teksten schrijven: ze schrijft bijschriften, titels en de tekst van uw berichten, vertaalt ze, en kan een regel over uw terugblikken schrijven. Een AI die begrijpt en schrijft heet een LLM. Ze draait in Ollama, een apart programma dat u installeert."
 
-msgid "In all four cases, the AI runs on your computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama."
-msgstr "In alle vier de gevallen draait de AI alleen op uw computer. Geen foto en geen tekst wordt naar een AI op internet gestuurd. Alleen u kunt dat veranderen, door onder Ollama het adres van een andere computer te typen."
+msgid "In all four cases, the AI runs on your computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama, or by letting an AI assistant of yours look at your photos."
+msgstr "In alle vier de gevallen draait de AI alleen op uw computer. Geen foto en geen tekst wordt naar een AI op internet gestuurd. Alleen u kunt dat veranderen, door onder Ollama het adres van een andere computer te typen, of door een eigen AI-assistent uw foto’s te laten bekijken."
 
 msgid "Disable all AI"
 msgstr "Alle AI uitschakelen"
 
-msgid "AI recognises no faces and writes nothing. You write captions, keywords and posts yourself."
-msgstr "AI herkent geen gezichten en schrijft niets. U schrijft bijschriften, trefwoorden en berichten zelf."
+msgid "AI recognises no faces, reads no text on photos and writes nothing. You write captions, keywords and posts yourself."
+msgstr "AI herkent geen gezichten, leest geen tekst op foto’s en schrijft niets. U schrijft bijschriften, trefwoorden en berichten zelf."
 
 msgid "Disable LLM"
 msgstr "LLM uitschakelen"
 
-msgid "AI recognises faces, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
-msgstr "AI herkent gezichten, maar schrijft niets. U schrijft bijschriften, trefwoorden en berichten zelf. Ollama wordt niet gebruikt."
+msgid "AI recognises faces and reads the text on photos, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
+msgstr "AI herkent gezichten en leest de tekst op foto’s, maar schrijft niets. U schrijft bijschriften, trefwoorden en berichten zelf. Ollama wordt niet gebruikt."
 
 msgid "Enable LLM, but not to write texts"
 msgstr "LLM inschakelen, maar niet om teksten te schrijven"
 
-msgid "AI recognises faces. The LLM finds and sorts keywords, and understands what you type in the address bar. You write captions, titles and posts yourself. Ollama must be installed."
-msgstr "AI herkent gezichten. Het LLM vindt en sorteert trefwoorden, en begrijpt wat u in de adresbalk typt. U schrijft bijschriften, titels en berichten zelf. Ollama moet geïnstalleerd zijn."
+msgid "AI recognises faces and reads the text on photos. The LLM finds and sorts keywords, understands what you type in the address bar, and helps with scripts. You write captions, titles and posts yourself. Ollama must be installed."
+msgstr "AI herkent gezichten en leest de tekst op foto’s. Het LLM vindt en sorteert trefwoorden, begrijpt wat u in de adresbalk typt, en helpt met scripts. U schrijft bijschriften, titels en berichten zelf. Ollama moet geïnstalleerd zijn."
 
 msgid "Enable LLM for everything"
 msgstr "LLM voor alles inschakelen"

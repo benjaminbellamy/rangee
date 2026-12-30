@@ -10732,12 +10732,15 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let table = tab(AI_TAB, tr("AI"));
     table.heading(&tr("What AI may do"));
     for explained in [
-        tr("AI does three things in rangée. You choose which ones it may do."),
+        tr("AI does four things in rangée. You choose which ones it may do."),
         tr(
             "Recognising faces: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of rangée: there is nothing to install.",
         ),
         tr(
-            "Understanding: it looks at a photo and finds its keywords, sorts the keywords you typed, and understands the sentences you type in the address bar.",
+            "Reading: it reads what is written on your photos, such as a sign or a menu, so that you find them by it. This too is part of rangée.",
+        ),
+        tr(
+            "Understanding: it looks at a photo and finds its keywords, sorts the keywords you typed, understands the sentences you type in the address bar, and helps you write scripts.",
         ),
         tr(
             "Writing texts: it writes captions, titles and the text of your posts, translates them, and can write a line about your memories. An AI that understands and writes is called an LLM. It runs in Ollama, a separate program that you install.",
@@ -10747,7 +10750,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     }
     let local = left_label(
         &tr(
-            "In all four cases, the AI runs on your computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama.",
+            "In all four cases, the AI runs on your computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama, or by letting an AI assistant of yours look at your photos.",
         ),
         None,
     );
@@ -10760,21 +10763,21 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             Ai::Off,
             tr("Disable all AI"),
             tr(
-                "AI recognises no faces and writes nothing. You write captions, keywords and posts yourself.",
+                "AI recognises no faces, reads no text on photos and writes nothing. You write captions, keywords and posts yourself.",
             ),
         ),
         (
             Ai::BuiltIn,
             tr("Disable LLM"),
             tr(
-                "AI recognises faces, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used.",
+                "AI recognises faces and reads the text on photos, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used.",
             ),
         ),
         (
             Ai::NoTexts,
             tr("Enable LLM, but not to write texts"),
             tr(
-                "AI recognises faces. The LLM finds and sorts keywords, and understands what you type in the address bar. You write captions, titles and posts yourself. Ollama must be installed.",
+                "AI recognises faces and reads the text on photos. The LLM finds and sorts keywords, understands what you type in the address bar, and helps with scripts. You write captions, titles and posts yourself. Ollama must be installed.",
             ),
         ),
         (

@@ -224,7 +224,7 @@ msgstr ""
 msgid "Send the password to this server from now on, and to no other"
 msgstr ""
 
-msgid "Cancel"
+msgid "Close"
 msgstr ""
 
 msgid "Close this window. Nothing you typed is kept"
@@ -540,6 +540,9 @@ msgid "Forget the album “{}”?"
 msgstr ""
 
 msgid "Forget the unplugged drives that hold “{}”?"
+msgstr ""
+
+msgid "Cancel"
 msgstr ""
 
 msgid "Forget"
@@ -2133,9 +2136,6 @@ msgid "“{}” is shared"
 msgstr ""
 
 msgid "Send this link to whom you want. You find it again in Settings, under Sharing, where you can also stop sharing the album."
-msgstr ""
-
-msgid "Close"
 msgstr ""
 
 msgid "Copied"

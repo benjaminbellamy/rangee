@@ -519,7 +519,7 @@ pub fn open(
     accept.set_visible(false);
     let cancel = pressed(
         "window-close-symbolic",
-        &tr("Cancel"),
+        &tr("Close"),
         &tr("Close this window. Nothing you typed is kept"),
     );
     let back = pressed(

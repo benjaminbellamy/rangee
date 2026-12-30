@@ -230,8 +230,8 @@ msgstr "Deze server aanvaarden"
 msgid "Send the password to this server from now on, and to no other"
 msgstr "Het wachtwoord voortaan naar deze server verzenden, en naar geen andere"
 
-msgid "Cancel"
-msgstr "Annuleren"
+msgid "Close"
+msgstr "Sluiten"
 
 msgid "Close this window. Nothing you typed is kept"
 msgstr "Dit venster sluiten. Niets van wat u hebt getypt, wordt bewaard"
@@ -547,6 +547,9 @@ msgstr "Het album “{}” vergeten?"
 
 msgid "Forget the unplugged drives that hold “{}”?"
 msgstr "De losgekoppelde schijven met “{}” vergeten?"
+
+msgid "Cancel"
+msgstr "Annuleren"
 
 msgid "Forget"
 msgstr "Vergeten"
@@ -2140,9 +2143,6 @@ msgstr "“{}” is gedeeld"
 
 msgid "Send this link to whom you want. You find it again in Settings, under Sharing, where you can also stop sharing the album."
 msgstr "Stuur deze link naar wie u wilt. U vindt hem terug in de Instellingen, onder Delen, waar u het delen van het album ook kunt stoppen."
-
-msgid "Close"
-msgstr "Sluiten"
 
 msgid "Copied"
 msgstr "Gekopieerd"

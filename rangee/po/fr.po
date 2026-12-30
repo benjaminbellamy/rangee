@@ -230,8 +230,8 @@ msgstr "Accepter ce serveur"
 msgid "Send the password to this server from now on, and to no other"
 msgstr "Envoyer désormais le mot de passe à ce serveur, et à aucun autre"
 
-msgid "Cancel"
-msgstr "Annuler"
+msgid "Close"
+msgstr "Fermer"
 
 msgid "Close this window. Nothing you typed is kept"
 msgstr "Fermer cette fenêtre. Rien de ce que vous avez tapé n’est gardé"
@@ -547,6 +547,9 @@ msgstr "Oublier l’album « {} » ?"
 
 msgid "Forget the unplugged drives that hold “{}”?"
 msgstr "Oublier les disques débranchés qui contiennent « {} » ?"
+
+msgid "Cancel"
+msgstr "Annuler"
 
 msgid "Forget"
 msgstr "Oublier"
@@ -2140,9 +2143,6 @@ msgstr "« {} » est partagé"
 
 msgid "Send this link to whom you want. You find it again in Settings, under Sharing, where you can also stop sharing the album."
 msgstr "Envoyez ce lien à qui vous voulez. Vous le retrouvez dans les Paramètres, sous Partage, où vous pouvez aussi cesser de partager l’album."
-
-msgid "Close"
-msgstr "Fermer"
 
 msgid "Copied"
 msgstr "Copié"

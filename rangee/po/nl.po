@@ -8,6 +8,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Address of the page"
+msgstr "Adres van de pagina"
+
+msgid "The words the link is made of, without spaces nor accents"
+msgstr "De woorden waaruit de link bestaat, zonder spaties of accenten"
+
+msgid "Add random letters"
+msgstr "Willekeurige letters toevoegen"
+
+msgid "Ten letters at the end of the link, so that nobody finds it by chance"
+msgstr "Tien letters aan het einde van de link, zodat niemand hem bij toeval vindt"
+
+msgid "Without them, anybody can guess the link and see the photos."
+msgstr "Zonder die letters kan iedereen de link raden en de foto’s zien."
+
+msgid "Type an address with a letter or a digit."
+msgstr "Typ een adres met een letter of een cijfer."
+
 msgid "Date"
 msgstr "Datum"
 
@@ -328,6 +346,9 @@ msgstr "rangée kent dit album niet meer op een andere schijf."
 
 msgid "This album is not on the drive you use now."
 msgstr "Dit album staat niet op de schijf die u nu gebruikt."
+
+msgid "Shared"
+msgstr "Gedeeld"
 
 msgid "Drives that hold it"
 msgstr "Schijven waar het op staat"
@@ -1103,6 +1124,75 @@ msgstr "Andere bestanden:"
 msgid "Free:"
 msgstr "Vrij:"
 
+msgid "The pictures cannot be shown:"
+msgstr "De afbeeldingen kunnen niet worden getoond:"
+
+msgid "Keep this photo in the page"
+msgstr "Deze foto op de pagina houden"
+
+msgid "Take this photo out of the page"
+msgstr "Deze foto van de pagina halen"
+
+msgid "Edit “{}”"
+msgstr "“{}” bewerken"
+
+msgid "This changes the page online. Your own photos are not touched, and their drive is not needed."
+msgstr "Dit wijzigt de pagina online. Uw eigen foto’s blijven onaangeroerd, en hun schijf is niet nodig."
+
+msgid "The title of the page"
+msgstr "De titel van de pagina"
+
+msgid "A line of text, if you like"
+msgstr "Een regel tekst, als u wilt"
+
+msgid "Shown under the title of the page"
+msgstr "Staat onder de titel van de pagina"
+
+msgid "The page shows:"
+msgstr "De pagina toont:"
+
+msgid "When each photo was taken"
+msgstr "Wanneer elke foto is genomen"
+
+msgid "Titles and captions"
+msgstr "Titels en bijschriften"
+
+msgid "What you or a model wrote about each photo"
+msgstr "Wat u of een model over elke foto schreef"
+
+msgid "Where each photo was taken, with a link to a map"
+msgstr "Waar elke foto is genomen, met een link naar een kaart"
+
+msgid "Places can show where you live."
+msgstr "Plaatsen kunnen tonen waar u woont."
+
+msgid "A download button"
+msgstr "Een knop om te downloaden"
+
+msgid "Lets visitors save a photo with one click"
+msgstr "Laat bezoekers een foto met één klik opslaan"
+
+msgid "Send the old link to the new one"
+msgstr "De oude link naar de nieuwe laten leiden"
+
+msgid "Whoever has the old link finds the album at its new address"
+msgstr "Wie de oude link heeft, vindt het album op het nieuwe adres"
+
+msgid "Else the old link shows nothing any more."
+msgstr "Anders toont de oude link niets meer."
+
+msgid "To add photos, or to change the licence, the marks or the size, press Update… while you use the drive of these photos."
+msgstr "Om foto’s toe te voegen, of de licentie, de tekens of de grootte te wijzigen, klikt u op Bijwerken… terwijl u de schijf van deze foto’s gebruikt."
+
+msgid "Save"
+msgstr "Opslaan"
+
+msgid "Type a title."
+msgstr "Typ een titel."
+
+msgid "No photo would be left: stop sharing the album instead."
+msgstr "Er zou geen foto overblijven: stop liever met het delen van het album."
+
 msgid "Empty “{}” for the next trip?"
 msgstr "‘{}’ leegmaken voor de volgende reis?"
 
@@ -1505,39 +1595,6 @@ msgstr "De link blijft dezelfde."
 msgid "Whoever has the link sees these photos, with no account, until you stop sharing them. They can also pass the link on, and save the photos."
 msgstr "Wie de link heeft, ziet deze foto’s, zonder account, tot u ze niet meer deelt. Men kan de link ook doorgeven en de foto’s opslaan."
 
-msgid "The title of the page. The link begins with it when the album is first shared"
-msgstr "De titel van de pagina. De link begint ermee wanneer het album voor het eerst wordt gedeeld"
-
-msgid "A line of text, if you like"
-msgstr "Een regel tekst, als u wilt"
-
-msgid "Shown under the title of the page"
-msgstr "Staat onder de titel van de pagina"
-
-msgid "The page shows:"
-msgstr "De pagina toont:"
-
-msgid "When each photo was taken"
-msgstr "Wanneer elke foto is genomen"
-
-msgid "Titles and captions"
-msgstr "Titels en bijschriften"
-
-msgid "What you or a model wrote about each photo"
-msgstr "Wat u of een model over elke foto schreef"
-
-msgid "Where each photo was taken, with a link to a map"
-msgstr "Waar elke foto is genomen, met een link naar een kaart"
-
-msgid "Places can show where you live."
-msgstr "Plaatsen kunnen tonen waar u woont."
-
-msgid "A download button"
-msgstr "Een knop om te downloaden"
-
-msgid "Lets visitors save a photo with one click"
-msgstr "Laat bezoekers een foto met één klik opslaan"
-
 msgid "It goes to:"
 msgstr "Bestemming:"
 
@@ -1546,9 +1603,6 @@ msgstr "Staat in de kopieën en onder aan de pagina."
 
 msgid "Update"
 msgstr "Bijwerken"
-
-msgid "Type a title."
-msgstr "Typ een titel."
 
 msgid "“{}” is shared"
 msgstr "“{}” is gedeeld"
@@ -1795,9 +1849,6 @@ msgstr "Geheime sleutel (Secret key)"
 
 msgid "The secret key of the user you created at OVH"
 msgstr "De geheime sleutel van de gebruiker die u bij OVH hebt gemaakt"
-
-msgid "Save"
-msgstr "Opslaan"
 
 msgid "Keep both keys in the keyring of the system, and ask the storage whether they work"
 msgstr "Beide sleutels in de sleutelbos van het systeem bewaren en de opslag vragen of ze werken"
@@ -2663,6 +2714,9 @@ msgstr "De link kopiëren"
 msgid "Open the shared album in your browser"
 msgstr "Het gedeelde album in uw browser openen"
 
+msgid "The whole album:"
+msgstr "Het hele album:"
+
 msgid "Not finished: press Update to go on"
 msgstr "Niet klaar: druk op Bijwerken om verder te gaan"
 
@@ -2675,14 +2729,32 @@ msgstr "Gedeeld:"
 msgid "Updated:"
 msgstr "Bijgewerkt:"
 
+msgid "From:"
+msgstr "Vanaf:"
+
 msgid "Its connection is no longer in the settings: add it again to update the album or stop sharing it"
 msgstr "De verbinding staat niet meer in de instellingen: voeg ze opnieuw toe om het album bij te werken of niet meer te delen"
+
+msgid "Open it in your browser: the first photo, when each has a page of its own"
+msgstr "In uw browser openen: de eerste foto, als elke foto een eigen pagina heeft"
+
+msgid "Send what changed since: new photos, other titles. The link stays the same"
+msgstr "Versturen wat sindsdien is veranderd: nieuwe foto’s, andere titels. De link blijft dezelfde"
+
+msgid "Needs the drive that holds these photos: switch to it first"
+msgstr "Heeft de schijf met deze foto’s nodig: schakel daar eerst naar over"
 
 msgid "Update…"
 msgstr "Bijwerken…"
 
-msgid "Send what changed since: new photos, other titles. The link stays the same"
-msgstr "Versturen wat sindsdien is veranderd: nieuwe foto’s, andere titels. De link blijft dezelfde"
+msgid "Change the title, the address or what the page shows, or take photos out"
+msgstr "De titel, het adres of wat de pagina toont wijzigen, of foto’s weghalen"
+
+msgid "Press Update… once first"
+msgstr "Klik eerst eenmaal op Bijwerken…"
+
+msgid "Edit…"
+msgstr "Bewerken…"
 
 msgid "Stop sharing…"
 msgstr "Niet meer delen…"
@@ -3124,6 +3196,15 @@ msgstr "“{}” wordt niet meer gedeeld"
 
 msgid "“{}” is still shared"
 msgstr "“{}” wordt nog gedeeld"
+
+msgid "What is at the old address could not be changed:"
+msgstr "Wat op het oude adres staat, kon niet worden gewijzigd:"
+
+msgid "“{}” is changed online"
+msgstr "“{}” is online gewijzigd"
+
+msgid "“{}” could not be changed"
+msgstr "“{}” kon niet worden gewijzigd"
 
 msgid "The passphrase is no longer in the keyring of this computer"
 msgstr "De wachtwoordzin staat niet meer in de sleutelbos van deze computer"
@@ -5228,6 +5309,9 @@ msgstr "geen map met foto’s"
 msgid "There is no photo to share here"
 msgstr "Er is hier geen foto om te delen"
 
+msgid "Shared album"
+msgstr "Gedeeld album"
+
 msgid "This album has no photo to share"
 msgstr "Dit album heeft geen foto om te delen"
 
@@ -5732,9 +5816,6 @@ msgstr "Camera, objectief en belichting worden getoond voor"
 msgid "photos or fewer."
 msgstr "foto’s of minder."
 
-msgid "Shared by a link"
-msgstr "Gedeeld via een link"
-
 msgid "For the photos of this album, a model prepares the title, the texts, the categories and the subjects. You read them in the Share window. Nothing is shared by itself."
 msgstr "Voor de foto’s van dit album bereidt een model de titel, de teksten, de categorieën en de onderwerpen voor. U leest ze na in het venster Delen. Niets wordt vanzelf gedeeld."
 
@@ -5752,9 +5833,6 @@ msgstr "Nog niet gemeten"
 
 msgid "Face"
 msgstr "Gezicht"
-
-msgid "Shared"
-msgstr "Gedeeld"
 
 msgid "no longer shared"
 msgstr "niet meer gedeeld"
@@ -6338,6 +6416,11 @@ msgid "photo"
 msgid_plural "photos"
 msgstr[0] "foto"
 msgstr[1] "foto’s"
+
+msgid "{} photo is taken out: it is deleted online, and stays in your album."
+msgid_plural "{} photos are taken out: they are deleted online, and stay in your album."
+msgstr[0] "{} foto wordt weggehaald: die wordt online verwijderd en blijft in uw album."
+msgstr[1] "{} foto’s worden weggehaald: ze worden online verwijderd en blijven in uw album."
 
 msgid "{} photo stays: the active drive no longer holds it whole."
 msgid_plural "{} photos stay: the active drive no longer holds them whole."

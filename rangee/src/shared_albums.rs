@@ -8,6 +8,7 @@ use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::glib;
 use rangee_core::link::SharedAlbum;
+use rangee_core::publish::SharedTogether;
 
 use crate::button_face::dress;
 use crate::message::Message;
@@ -41,13 +42,28 @@ pub fn link_buttons(link: &str, sender: &Sender<Message>) -> [gtk::Button; 2] {
     [copy, open]
 }
 
-/// What is said of a shared album. `connected` tells whether its connection
-/// is still in the settings.
-fn state(album: &SharedAlbum, connected: bool) -> Vec<String> {
+/// What is known around a shared album.
+pub struct Around {
+    /// What it is called where nothing else says it.
+    pub heading: Option<String>,
+    /// The connection it is shared from, as it is called; `None` when it is
+    /// no longer in the settings.
+    pub place: Option<String>,
+    /// Whether the drive in use holds its photos.
+    pub drive_here: bool,
+}
+
+/// What is said of a shared album. `place` is its connection, if that is
+/// still in the settings.
+fn state(album: &SharedAlbum, place: Option<&str>) -> Vec<String> {
     let when = |at: &str| local_time(at).unwrap_or_default();
     let mut said = vec![if album.complete {
         let photos = ngettext("{} photo", "{} photos", album.photos as u32);
-        photos.replace("{}", &album.photos.to_string())
+        let photos = photos.replace("{}", &album.photos.to_string());
+        match album.whole {
+            Some(_) => format!("{} {photos}", tr("The whole album:")),
+            None => photos,
+        }
     } else if album.whole.is_some() {
         tr("Not finished: press Update to go on")
     } else {
@@ -61,53 +77,102 @@ fn state(album: &SharedAlbum, connected: bool) -> Vec<String> {
     if updated {
         said.push(format!("{} {changed}", tr("Updated:")));
     }
-    if !connected {
-        said.push(tr(
+    said.push(match place {
+        Some(place) => format!("{} {place}", tr("From:")),
+        None => tr(
             "Its connection is no longer in the settings: add it again to update the album or stop sharing it",
-        ));
-    }
+        ),
+    });
     said
 }
 
-/// A shared album, with what can be done of it. `titled` where nothing else
-/// says which one it is.
-pub fn lines(
-    album: &SharedAlbum,
-    titled: bool,
-    connected: bool,
-    sender: &Sender<Message>,
-) -> gtk::Box {
+/// What was shared: its heading, a fact a line, and its buttons.
+fn told(heading: Option<&str>, facts: &[String]) -> (gtk::Box, adw::WrapBox) {
     let lines = gtk::Box::new(gtk::Orientation::Vertical, 2);
-    if titled {
-        lines.append(&left_label(&album.title, None));
+    if let Some(heading) = heading {
+        lines.append(&left_label(heading, None));
     }
-    for said in state(album, connected) {
-        let said = left_label(&said, Some("caption"));
-        said.add_css_class("dim-label");
-        lines.append(&said);
+    for fact in facts {
+        let fact = left_label(fact, Some("caption"));
+        fact.add_css_class("dim-label");
+        lines.append(&fact);
     }
     let buttons = adw::WrapBox::new();
     buttons.set_child_spacing(6);
     buttons.set_line_spacing(6);
     buttons.set_margin_top(6);
+    lines.append(&buttons);
+    (lines, buttons)
+}
+
+/// Photos of an album shared elsewhere than by a link: they can only be seen
+/// there.
+pub fn elsewhere(service: &str, share: &SharedTogether, sender: &Sender<Message>) -> gtk::Box {
+    let photos = ngettext("{} photo", "{} photos", share.photos as u32);
+    let at = local_time(&share.at).unwrap_or_default();
+    let facts = [
+        photos.replace("{}", &share.photos.to_string()),
+        format!("{} {at}", tr("Shared:")),
+    ];
+    let (lines, buttons) = told(Some(service), &facts);
+    let link = share.link.clone();
+    buttons.append(&labelled_button(
+        sender,
+        "web-browser-symbolic",
+        tr("Open"),
+        tr("Open it in your browser: the first photo, when each has a page of its own"),
+        move || Message::OpenLink(link.clone()),
+    ));
+    lines
+}
+
+/// A shared album, with what can be done of it.
+pub fn lines(album: &SharedAlbum, around: &Around, sender: &Sender<Message>) -> gtk::Box {
+    let connected = around.place.is_some();
+    let facts = state(album, around.place.as_deref());
+    let (lines, buttons) = told(around.heading.as_deref(), &facts);
     if album.complete {
         for button in link_buttons(&album.link, sender) {
             buttons.append(&button);
         }
     }
     if album.complete || album.whole.is_some() {
-        let id = album.id.clone();
+        let id = album.uid.clone();
+        let tooltip = match around.drive_here {
+            true => {
+                tr("Send what changed since: new photos, other titles. The link stays the same")
+            }
+            false => tr("Needs the drive that holds these photos: switch to it first"),
+        };
         let update = labelled_button(
             sender,
             "view-refresh-symbolic",
             tr("Update…"),
-            tr("Send what changed since: new photos, other titles. The link stays the same"),
+            tooltip,
             move || Message::UpdateSharedAlbum(id.clone()),
         );
-        update.set_sensitive(connected);
+        update.set_sensitive(connected && around.drive_here);
         buttons.append(&update);
     }
-    let id = album.id.clone();
+    if album.complete {
+        let id = album.uid.clone();
+        // Shared before a page could be written again without its drive.
+        let known = !album.on_page.is_empty();
+        let tooltip = match known {
+            true => tr("Change the title, the address or what the page shows, or take photos out"),
+            false => tr("Press Update… once first"),
+        };
+        let edit = labelled_button(
+            sender,
+            "document-edit-symbolic",
+            tr("Edit…"),
+            tooltip,
+            move || Message::EditSharedAlbum(id.clone()),
+        );
+        edit.set_sensitive(connected && known);
+        buttons.append(&edit);
+    }
+    let id = album.uid.clone();
     let stop = labelled_button(
         sender,
         "process-stop-symbolic",
@@ -117,13 +182,12 @@ pub fn lines(
     );
     stop.set_sensitive(connected);
     buttons.append(&stop);
-    lines.append(&buttons);
     lines
 }
 
 /// What the reminder of this album is known by.
 pub fn reminder_of(album: &SharedAlbum) -> String {
-    format!("link {}", album.id)
+    format!("link {}", album.uid)
 }
 
 /// Goes to the album this reminder is about, in the list of the settings.
@@ -145,12 +209,12 @@ pub fn show_reminded(list: &gtk::ListBox, reminds_of: &str) {
 pub fn fill_list(
     list: &gtk::ListBox,
     albums: &[SharedAlbum],
-    connected: impl Fn(&SharedAlbum) -> bool,
+    around: impl Fn(&SharedAlbum) -> Around,
     sender: &Sender<Message>,
 ) {
     list.remove_all();
     for album in albums {
-        let lines = lines(album, true, connected(album), sender);
+        let lines = lines(album, &around(album), sender);
         lines.set_margin_top(8);
         lines.set_margin_bottom(8);
         lines.set_margin_start(12);
@@ -187,15 +251,19 @@ mod tests {
     #[test]
     fn a_shared_album_says_how_it_stands() {
         let mut album = album();
-        let said = state(&album, true);
+        let there = Some("photos (OVH)");
+        let said = state(&album, there);
         assert_eq!(said[0], "12 photos");
-        assert_eq!(said.len(), 2);
+        assert_eq!(said[2], "From: photos (OVH)");
+        assert_eq!(said.len(), 3);
         album.changed = "2027-01-02T10:00:00Z".to_string();
-        assert_eq!(state(&album, true).len(), 3);
-        assert!(state(&album, false)[3].contains("add it again"));
-        album.complete = false;
-        assert!(state(&album, true)[0].contains("stop sharing it"));
+        assert_eq!(state(&album, there).len(), 4);
+        assert!(state(&album, None)[3].contains("add it again"));
         album.whole = Some("Summer".to_string());
-        assert!(state(&album, true)[0].contains("press Update"));
+        assert_eq!(state(&album, there)[0], "The whole album: 12 photos");
+        (album.complete, album.whole) = (false, None);
+        assert!(state(&album, there)[0].contains("stop sharing it"));
+        album.whole = Some("Summer".to_string());
+        assert!(state(&album, there)[0].contains("press Update"));
     }
 }

@@ -50,7 +50,14 @@ impl AwayPage {
     }
 
     /// Shows the album called `name`, or that it is `away` no longer.
-    pub fn show(&self, name: &str, away: Option<&AlbumAway>, storages: &[Storage]) {
+    /// `shares` is the list of where its photos are shared, if any is.
+    pub fn show(
+        &self,
+        name: &str,
+        away: Option<&AlbumAway>,
+        shares: Option<gtk::Box>,
+        storages: &[Storage],
+    ) {
         let page = gtk::Box::new(gtk::Orientation::Vertical, 12);
         page.append(&left_label(name, Some("title-1")));
         self.holder.set_child(Some(&page));
@@ -67,6 +74,10 @@ impl AwayPage {
         ));
         page.append(&self.pictures(away));
         page.append(&about(away));
+        if let Some(shares) = shares {
+            page.append(&heading(&tr("Shared")));
+            page.append(&shares);
+        }
         page.append(&heading(&tr("Drives that hold it")));
         for holder in &away.holders {
             page.append(&self.drive(holder));

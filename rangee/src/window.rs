@@ -41,7 +41,7 @@ use rangee_core::names::validate_album_name;
 use rangee_core::news::{Kind as NewsKind, News};
 use rangee_core::photo_challenge::{self, Challenge};
 use rangee_core::places::{ATTRIBUTION, PlaceKey, PlaceName, parse_position};
-use rangee_core::publish::{Files, Published};
+use rangee_core::publish::{Files, Published, SharedTogether, shared_together};
 use rangee_core::queue::{self, Job, Queue};
 use rangee_core::scan::{DCIM, Kind, SourceFile, Takes};
 use rangee_core::search::{Search, Term};
@@ -65,6 +65,7 @@ use crate::copies_setup;
 use crate::copy_window::{Clue, CopyWindow};
 use crate::cost;
 use crate::dashboard::{self, Dashboard};
+use crate::edit_window;
 use crate::empty_window;
 use crate::face_fields::FaceFields;
 use crate::filter_panel::{Branching, FilterPanel, Offered};
@@ -3527,6 +3528,9 @@ pub struct Ui {
     /// The albums of the drive in use shared by a link, those stopped too,
     /// and their list in the settings.
     shared_albums: RefCell<Vec<SharedAlbum>>,
+    /// Those of the libraries the active drive is no copy of, with where this
+    /// computer remembers them.
+    shared_away: RefCell<Vec<(PathBuf, SharedAlbum)>>,
     /// The drive they were read from.
     shared_from: RefCell<Option<PathBuf>>,
     shared_list: gtk::ListBox,
@@ -6864,7 +6868,11 @@ fn left_unmarked(
 
 /// The name of the service a photo was shared on, as it is shown.
 pub fn service_name(published: &Published) -> String {
-    let mut service = match published.service.as_str() {
+    service_called(&published.service)
+}
+
+fn service_called(service: &str) -> String {
+    let mut service = match service {
         rangee_core::commons::NAME => "Wikimedia Commons".to_string(),
         rangee_core::commons::TEST_NAME => tr("Test site of Wikimedia Commons"),
         rangee_core::link::NAME => tr("By a link"),
@@ -11387,6 +11395,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         proposals_seen: RefCell::default(),
         immich_window: RefCell::default(),
         shared_albums: RefCell::default(),
+        shared_away: RefCell::default(),
         shared_from: RefCell::default(),
         shared_list,
         post_window: RefCell::default(),
@@ -13344,19 +13353,35 @@ impl Ui {
                 let (root, place, album) = *about;
                 self.stop_sharing(root, place, album);
             }
-            Message::SharedAlbumsRead { root, albums } => {
-                if self.library_root().as_ref() != Some(&root) {
+            Message::EditSharedAlbum(uid) => self.ask_what_to_edit(&uid),
+            Message::SharedAlbumEdited(edited) => {
+                if self.starts_sharing() {
+                    let title = format!("{} — {}", tr("Shared album"), edited.wanted.title);
+                    let (task, _) = self.add_task(&title, None, false);
+                    tasks::spawn_change_shared_album(self.sender.clone(), task, *edited);
+                }
+            }
+            Message::SharedAlbumsRead {
+                root,
+                albums,
+                others,
+            } => {
+                if self.library_root() != root {
                     return;
                 }
                 let albums = albums.unwrap_or_else(|error| {
                     self.say(&error);
                     Vec::new()
                 });
-                self.shared_from.replace(Some(root));
-                if *self.shared_albums.borrow() != albums {
+                self.shared_from.replace(root);
+                let same =
+                    *self.shared_albums.borrow() == albums && *self.shared_away.borrow() == others;
+                if !same {
                     self.shared_albums.replace(albums);
+                    self.shared_away.replace(others);
                     self.fill_shared_albums();
                     self.fill_info();
+                    self.fill_away_page();
                 }
                 self.remind();
             }
@@ -13423,6 +13448,10 @@ impl Ui {
             Message::Published => {
                 self.state.borrow_mut().publishing = false;
                 self.forget_immich();
+                // The page of an album whose drive is away tells it.
+                if let Some(root) = self.library_root() {
+                    tasks::spawn_remember_albums(self.sender.clone(), root);
+                }
             }
             Message::AskPost => self.ask_what_to_post(),
             Message::PostLimits(limits) => {
@@ -14606,7 +14635,7 @@ impl Ui {
                         let renamed = library.rename_album(old, &name)?;
                         tasks::spawn_read_shared_albums(
                             self.sender.clone(),
-                            library.root().to_path_buf(),
+                            Some(library.root().to_path_buf()),
                         );
                         let copies = self.copies.list.borrow();
                         let there = copies.iter().filter(|copy| copy.connected);
@@ -15924,9 +15953,7 @@ impl Ui {
             }
             Message::LibraryChanged => {
                 self.forget_glances();
-                if let Some(root) = self.library_root() {
-                    tasks::spawn_read_shared_albums(self.sender.clone(), root);
-                }
+                tasks::spawn_read_shared_albums(self.sender.clone(), self.library_root());
                 self.show_current();
                 self.fill_trash_window();
                 self.name_places();
@@ -17862,10 +17889,71 @@ impl Ui {
         tasks::spawn_immich_albums(self.sender.clone(), self.settings.immich_address());
     }
 
-    /// An album shared by a link, by the name of its folder online.
-    fn shared_album(&self, id: &str) -> Option<SharedAlbum> {
+    /// An album of the active drive shared by a link, by what tells it from
+    /// the others.
+    fn shared_album(&self, uid: &str) -> Option<SharedAlbum> {
         let albums = self.shared_albums.borrow();
-        albums.iter().find(|album| album.id == id).cloned()
+        albums.iter().find(|album| album.uid == uid).cloned()
+    }
+
+    /// The same among those of all libraries, with where it is remembered.
+    fn shared_anywhere(&self, uid: &str) -> Option<(PathBuf, SharedAlbum)> {
+        let here = self.library_root().zip(self.shared_album(uid));
+        here.or_else(|| {
+            let others = self.shared_away.borrow();
+            others.iter().find(|(_, album)| album.uid == uid).cloned()
+        })
+    }
+
+    /// What is told around an album shared by a link.
+    fn around_shared(&self, album: &SharedAlbum, heading: String) -> shared_albums::Around {
+        let place = tasks::place_of(album, &self.settings.shared_places());
+        shared_albums::Around {
+            heading: Some(heading),
+            place: place.as_ref().map(shared_places::called),
+            drive_here: self.shared_album(&album.uid).is_some(),
+        }
+    }
+
+    /// Lists where an album is shared, from where its photos were; `whole`
+    /// is its name on the active drive. `None` when it is not.
+    fn shares_of(&self, whole: Option<&str>, together: &[SharedTogether]) -> Option<gtk::Box> {
+        let list = gtk::Box::new(gtk::Orientation::Vertical, 12);
+        let mut listed: HashSet<String> = HashSet::new();
+        let by_link = |album: &SharedAlbum, listed: &mut HashSet<String>| {
+            if !album.stopped && listed.insert(album.uid.clone()) {
+                let heading = format!("{} — {}", tr("By a link"), album.title);
+                let around = self.around_shared(album, heading);
+                list.append(&shared_albums::lines(album, &around, &self.sender));
+            }
+        };
+        if let Some(shared) = whole.and_then(|name| self.shared_whole(name)) {
+            by_link(&shared, &mut listed);
+        }
+        let here = self.shared_albums.borrow();
+        let others = self.shared_away.borrow();
+        let known = || here.iter().chain(others.iter().map(|(_, album)| album));
+        for share in together {
+            if share.service == rangee_core::link::NAME {
+                for album in known().filter(|album| album.had(&share.link)) {
+                    by_link(album, &mut listed);
+                }
+            } else {
+                let service = service_called(&share.service);
+                list.append(&shared_albums::elsewhere(&service, share, &self.sender));
+            }
+        }
+        list.first_child().is_some().then_some(list)
+    }
+
+    /// Asks what is to change of an album shared by a link.
+    fn ask_what_to_edit(&self, uid: &str) {
+        let Some((root, album)) = self.shared_anywhere(uid) else {
+            return;
+        };
+        if let Some(place) = tasks::place_of(&album, &self.settings.shared_places()) {
+            edit_window::ask(&self.window, &self.sender, root, place, album);
+        }
     }
 
     /// The album shared now that shows all of this album of the library.
@@ -18035,8 +18123,8 @@ impl Ui {
     }
 
     /// Asks before an album shared by a link is taken away.
-    fn ask_to_stop_sharing(&self, id: &str) {
-        let Some((root, album)) = self.library_root().zip(self.shared_album(id)) else {
+    fn ask_to_stop_sharing(&self, uid: &str) {
+        let Some((root, album)) = self.shared_anywhere(uid) else {
             return;
         };
         let Some(place) = tasks::place_of(&album, &self.settings.shared_places()) else {
@@ -18077,9 +18165,8 @@ impl Ui {
             .filter(|album| !album.stopped)
             .cloned()
             .collect();
-        let places = self.settings.shared_places();
-        let connected = |album: &SharedAlbum| tasks::place_of(album, &places).is_some();
-        shared_albums::fill_list(&self.shared_list, &albums, connected, &self.sender);
+        let around = |album: &SharedAlbum| self.around_shared(album, album.title.clone());
+        shared_albums::fill_list(&self.shared_list, &albums, around, &self.sender);
     }
 
     /// What is proposed of the licence and the marks for these photos.
@@ -19787,13 +19874,19 @@ impl Ui {
     fn fill_album_backups(&self) {
         clear(&self.info_backups);
         if let Some(album) = self.album_shown() {
-            if let Some(shared) = self.shared_whole(&album) {
-                let title = left_label(&tr("Shared by a link"), Some("caption"));
+            let together = {
+                let folders: HashSet<String> = self.places_of_album(&album).into_iter().collect();
+                let published = self.published.borrow();
+                let held = published
+                    .iter()
+                    .filter(|((folder, _), _)| folders.contains(folder));
+                shared_together(held.flat_map(|(_, places)| places))
+            };
+            if let Some(shares) = self.shares_of(Some(&album), &together) {
+                let title = left_label(&tr("Shared"), Some("caption"));
                 title.add_css_class("dim-label");
                 self.info_backups.append(&title);
-                let connected = tasks::place_of(&shared, &self.settings.shared_places()).is_some();
-                let lines = shared_albums::lines(&shared, false, connected, &self.sender);
-                self.info_backups.append(&lines);
+                self.info_backups.append(&shares);
             }
             let title = left_label(&safety::title(), Some("caption"));
             title.add_css_class("dim-label");
@@ -23855,8 +23948,9 @@ impl Ui {
                 .iter()
                 .find(|one| albums_away::is_of(one, &copy, &album));
             let storages = self.settings.storages();
+            let shares = found.and_then(|away| self.shares_of(None, &away.album.shares));
             self.away_page
-                .show(&album, found.map(Arc::as_ref), &storages);
+                .show(&album, found.map(Arc::as_ref), shares, &storages);
         }
     }
 
@@ -28092,6 +28186,7 @@ mod tests {
                     given: Stars::default(),
                     photos: (0..photos).map(|id| Seen { id, day }).collect(),
                     pictures: Vec::new(),
+                    shares: Vec::new(),
                 },
                 holders: vec![Holder {
                     copy: "b".to_string(),

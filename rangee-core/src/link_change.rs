@@ -6,13 +6,18 @@
 
 use std::collections::BTreeSet;
 use std::path::Path;
+use std::time::Duration;
 
-use crate::Result;
 use crate::link::{
     ASK_AGAIN, Former, HTML, Host, PAGE, SharedAlbum, empty, folder_name, held, is_ours,
     later_than, read, refused, remember,
 };
-use crate::link_page::{page, way_to};
+use crate::link_page::{OnPage, page, way_to};
+use crate::{Error, Result};
+
+const PICTURE_TIMEOUT: Duration = Duration::from_secs(20);
+/// Far more than a small copy weighs.
+const LARGEST_PICTURE: u64 = 8 * 1024 * 1024;
 
 /// The address an album is to have.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -23,6 +28,49 @@ pub struct Address {
     /// Whether the addresses it had lead to the new one. Else they show
     /// nothing.
     pub leads: bool,
+}
+
+/// Stands for the letters not drawn yet, in an address that is only shown.
+const TO_DRAW: &str = "0000000000";
+
+impl Address {
+    /// What the address of an album shared there would look like; `None` when
+    /// it lacks words.
+    pub fn shown(&self, host: &dyn Host) -> Option<String> {
+        let words = folder_name(&self.words, false);
+        let id = match (self.letters, words) {
+            (false, Ok(words)) => words,
+            (false, Err(_)) => return None,
+            (true, Ok(words)) => format!("{words}-{TO_DRAW}"),
+            (true, Err(_)) => TO_DRAW.to_string(),
+        };
+        let link = host.address_of(&format!("{id}/{PAGE}"));
+        let shown = id.replace(TO_DRAW, "…");
+        Some(link.replace(&format!("/{id}/"), &format!("/{shown}/")))
+    }
+
+    /// Whether the album is there already.
+    pub fn is_of(&self, album: &SharedAlbum) -> bool {
+        let words = folder_name(&self.words, false).unwrap_or_default();
+        self.letters == album.letters && words == album.words()
+    }
+}
+
+/// The small picture of a photo the page of an album shows, asked for as
+/// anyone would.
+pub fn small_picture(album: &SharedAlbum, photo: &OnPage) -> Result<Vec<u8>> {
+    let folder = album.link.rsplit_once('/').map_or("", |(folder, _)| folder);
+    let unreachable = |error: ureq::Error| Error::Unreachable(error.to_string());
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .timeout_global(Some(PICTURE_TIMEOUT))
+        .build()
+        .into();
+    let mut answer = agent
+        .get(format!("{folder}/{}", photo.small))
+        .call()
+        .map_err(unreachable)?;
+    let read = answer.body_mut().with_config().limit(LARGEST_PICTURE);
+    read.read_to_vec().map_err(unreachable)
 }
 
 impl SharedAlbum {
@@ -125,7 +173,7 @@ pub fn rename(
 ) -> Result<(SharedAlbum, Result<()>)> {
     let mut album = current(root, host, album)?;
     let id = folder_name(&address.words, address.letters)?;
-    if id == album.id {
+    if address.is_of(&album) {
         return Ok((album, Ok(())));
     }
     // Going back to an address that leads here: it is no longer in the way.
@@ -183,6 +231,7 @@ pub fn rename(
         leads: address.leads,
         settled: false,
     });
+    album.letters = address.letters;
     album.changed = later_than(&going_changed);
     remember(root, &album)?;
     let after = host.keep_unlisted(&album.id);

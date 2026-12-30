@@ -3,6 +3,7 @@
 //! all is here: which files of a photo go, and what the albums keep of
 //! where their photos went.
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -26,6 +27,47 @@ pub struct Published {
     pub link: String,
     /// The code the copy bears, if it bears one.
     pub code: Option<String>,
+}
+
+/// Photos of an album that were shared together.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SharedTogether {
+    pub service: String,
+    /// Where they are shown, or the first of them when each has an address of
+    /// its own.
+    pub link: String,
+    /// When, for the last of them, as [`now_utc`] writes it.
+    pub at: String,
+    pub photos: usize,
+}
+
+/// What was shared of an album, from where each of its photos was, the
+/// latest first. Services that show each photo at an address of its own give
+/// one of these a day.
+pub fn shared_together<'a>(places: impl IntoIterator<Item = &'a Published>) -> Vec<SharedTogether> {
+    let mut together: BTreeMap<(&str, &str), SharedTogether> = BTreeMap::new();
+    for place in places {
+        let by = match place.service.as_str() {
+            crate::immich::NAME | crate::commons::NAME | crate::commons::TEST_NAME => {
+                place.at.get(..10).unwrap_or(&place.at)
+            }
+            _ => &place.link,
+        };
+        let known = together.entry((&place.service, by));
+        let known = known.or_insert_with(|| SharedTogether {
+            service: place.service.clone(),
+            link: place.link.clone(),
+            at: place.at.clone(),
+            photos: 0,
+        });
+        known.photos += 1;
+        if place.at > known.at {
+            known.at = place.at.clone();
+        }
+    }
+    let mut together: Vec<SharedTogether> = together.into_values().collect();
+    together.sort_by(|a, b| b.at.cmp(&a.at));
+    together
 }
 
 /// Which files of a photo are sent.

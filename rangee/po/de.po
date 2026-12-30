@@ -8,6 +8,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Address of the page"
+msgstr "Adresse der Seite"
+
+msgid "The words the link is made of, without spaces nor accents"
+msgstr "Die Wörter, aus denen der Link besteht, ohne Leerzeichen und Akzente"
+
+msgid "Add random letters"
+msgstr "Zufällige Buchstaben anhängen"
+
+msgid "Ten letters at the end of the link, so that nobody finds it by chance"
+msgstr "Zehn Buchstaben am Ende des Links, damit ihn niemand zufällig findet"
+
+msgid "Without them, anybody can guess the link and see the photos."
+msgstr "Ohne sie kann jeder den Link erraten und die Fotos sehen."
+
+msgid "Type an address with a letter or a digit."
+msgstr "Geben Sie eine Adresse mit einem Buchstaben oder einer Ziffer ein."
+
 msgid "Date"
 msgstr "Datum"
 
@@ -328,6 +346,9 @@ msgstr "rangée kennt dieses Album auf keinem anderen Laufwerk mehr."
 
 msgid "This album is not on the drive you use now."
 msgstr "Dieses Album ist nicht auf dem Laufwerk, das Sie gerade verwenden."
+
+msgid "Shared"
+msgstr "Geteilt"
 
 msgid "Drives that hold it"
 msgstr "Laufwerke, auf denen es ist"
@@ -1103,6 +1124,75 @@ msgstr "Andere Dateien:"
 msgid "Free:"
 msgstr "Frei:"
 
+msgid "The pictures cannot be shown:"
+msgstr "Die Bilder können nicht gezeigt werden:"
+
+msgid "Keep this photo in the page"
+msgstr "Dieses Foto auf der Seite behalten"
+
+msgid "Take this photo out of the page"
+msgstr "Dieses Foto von der Seite nehmen"
+
+msgid "Edit “{}”"
+msgstr "„{}“ bearbeiten"
+
+msgid "This changes the page online. Your own photos are not touched, and their drive is not needed."
+msgstr "Dies ändert die Seite online. Ihre eigenen Fotos bleiben unberührt, und ihr Laufwerk wird nicht gebraucht."
+
+msgid "The title of the page"
+msgstr "Der Titel der Seite"
+
+msgid "A line of text, if you like"
+msgstr "Eine Zeile Text, wenn Sie möchten"
+
+msgid "Shown under the title of the page"
+msgstr "Steht unter dem Titel der Seite"
+
+msgid "The page shows:"
+msgstr "Die Seite zeigt:"
+
+msgid "When each photo was taken"
+msgstr "Wann jedes Foto aufgenommen wurde"
+
+msgid "Titles and captions"
+msgstr "Titel und Bildunterschriften"
+
+msgid "What you or a model wrote about each photo"
+msgstr "Was Sie oder ein Modell zu jedem Foto geschrieben haben"
+
+msgid "Where each photo was taken, with a link to a map"
+msgstr "Wo jedes Foto aufgenommen wurde, mit einem Link zu einer Karte"
+
+msgid "Places can show where you live."
+msgstr "Orte können zeigen, wo Sie wohnen."
+
+msgid "A download button"
+msgstr "Eine Schaltfläche zum Herunterladen"
+
+msgid "Lets visitors save a photo with one click"
+msgstr "Lässt Besucher ein Foto mit einem Klick speichern"
+
+msgid "Send the old link to the new one"
+msgstr "Den alten Link zum neuen weiterleiten"
+
+msgid "Whoever has the old link finds the album at its new address"
+msgstr "Wer den alten Link hat, findet das Album unter der neuen Adresse"
+
+msgid "Else the old link shows nothing any more."
+msgstr "Sonst zeigt der alte Link nichts mehr."
+
+msgid "To add photos, or to change the licence, the marks or the size, press Update… while you use the drive of these photos."
+msgstr "Um Fotos hinzuzufügen oder Lizenz, Kennzeichen oder Größe zu ändern, klicken Sie auf Aktualisieren…, während Sie das Laufwerk dieser Fotos verwenden."
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Type a title."
+msgstr "Geben Sie einen Titel ein."
+
+msgid "No photo would be left: stop sharing the album instead."
+msgstr "Es bliebe kein Foto übrig: Teilen Sie das Album stattdessen nicht mehr."
+
 msgid "Empty “{}” for the next trip?"
 msgstr "„{}“ für die nächste Reise leeren?"
 
@@ -1505,39 +1595,6 @@ msgstr "Der Link bleibt derselbe."
 msgid "Whoever has the link sees these photos, with no account, until you stop sharing them. They can also pass the link on, and save the photos."
 msgstr "Wer den Link hat, sieht diese Fotos, ohne Konto, bis Sie sie nicht mehr teilen. Man kann den Link auch weitergeben und die Fotos speichern."
 
-msgid "The title of the page. The link begins with it when the album is first shared"
-msgstr "Der Titel der Seite. Der Link beginnt mit ihm, wenn das Album zum ersten Mal geteilt wird"
-
-msgid "A line of text, if you like"
-msgstr "Eine Zeile Text, wenn Sie möchten"
-
-msgid "Shown under the title of the page"
-msgstr "Steht unter dem Titel der Seite"
-
-msgid "The page shows:"
-msgstr "Die Seite zeigt:"
-
-msgid "When each photo was taken"
-msgstr "Wann jedes Foto aufgenommen wurde"
-
-msgid "Titles and captions"
-msgstr "Titel und Bildunterschriften"
-
-msgid "What you or a model wrote about each photo"
-msgstr "Was Sie oder ein Modell zu jedem Foto geschrieben haben"
-
-msgid "Where each photo was taken, with a link to a map"
-msgstr "Wo jedes Foto aufgenommen wurde, mit einem Link zu einer Karte"
-
-msgid "Places can show where you live."
-msgstr "Orte können zeigen, wo Sie wohnen."
-
-msgid "A download button"
-msgstr "Eine Schaltfläche zum Herunterladen"
-
-msgid "Lets visitors save a photo with one click"
-msgstr "Lässt Besucher ein Foto mit einem Klick speichern"
-
 msgid "It goes to:"
 msgstr "Ziel:"
 
@@ -1546,9 +1603,6 @@ msgstr "Steht in den Kopien und unten auf der Seite."
 
 msgid "Update"
 msgstr "Aktualisieren"
-
-msgid "Type a title."
-msgstr "Geben Sie einen Titel ein."
 
 msgid "“{}” is shared"
 msgstr "„{}“ ist geteilt"
@@ -1795,9 +1849,6 @@ msgstr "Geheimer Schlüssel (Secret key)"
 
 msgid "The secret key of the user you created at OVH"
 msgstr "Der geheime Schlüssel des bei OVH angelegten Benutzers"
-
-msgid "Save"
-msgstr "Speichern"
 
 msgid "Keep both keys in the keyring of the system, and ask the storage whether they work"
 msgstr "Beide Schlüssel im Schlüsselbund des Systems aufbewahren und den Speicher fragen, ob sie gehen"
@@ -2663,6 +2714,9 @@ msgstr "Den Link kopieren"
 msgid "Open the shared album in your browser"
 msgstr "Das geteilte Album in Ihrem Browser öffnen"
 
+msgid "The whole album:"
+msgstr "Das ganze Album:"
+
 msgid "Not finished: press Update to go on"
 msgstr "Nicht fertig: Drücken Sie Aktualisieren, um fortzufahren"
 
@@ -2675,14 +2729,32 @@ msgstr "Geteilt:"
 msgid "Updated:"
 msgstr "Aktualisiert:"
 
+msgid "From:"
+msgstr "Von:"
+
 msgid "Its connection is no longer in the settings: add it again to update the album or stop sharing it"
 msgstr "Seine Verbindung ist nicht mehr in den Einstellungen: Fügen Sie sie wieder hinzu, um das Album zu aktualisieren oder nicht mehr zu teilen"
+
+msgid "Open it in your browser: the first photo, when each has a page of its own"
+msgstr "Im Browser öffnen: das erste Foto, wenn jedes eine eigene Seite hat"
+
+msgid "Send what changed since: new photos, other titles. The link stays the same"
+msgstr "Senden, was sich seitdem geändert hat: neue Fotos, andere Titel. Der Link bleibt derselbe"
+
+msgid "Needs the drive that holds these photos: switch to it first"
+msgstr "Braucht das Laufwerk mit diesen Fotos: Wechseln Sie zuerst dorthin"
 
 msgid "Update…"
 msgstr "Aktualisieren…"
 
-msgid "Send what changed since: new photos, other titles. The link stays the same"
-msgstr "Senden, was sich seitdem geändert hat: neue Fotos, andere Titel. Der Link bleibt derselbe"
+msgid "Change the title, the address or what the page shows, or take photos out"
+msgstr "Titel, Adresse oder Inhalt der Seite ändern oder Fotos herausnehmen"
+
+msgid "Press Update… once first"
+msgstr "Klicken Sie zuerst einmal auf Aktualisieren…"
+
+msgid "Edit…"
+msgstr "Bearbeiten…"
 
 msgid "Stop sharing…"
 msgstr "Nicht mehr teilen…"
@@ -3124,6 +3196,15 @@ msgstr "„{}“ wird nicht mehr geteilt"
 
 msgid "“{}” is still shared"
 msgstr "„{}“ wird noch geteilt"
+
+msgid "What is at the old address could not be changed:"
+msgstr "Was unter der alten Adresse steht, konnte nicht geändert werden:"
+
+msgid "“{}” is changed online"
+msgstr "„{}“ ist online geändert"
+
+msgid "“{}” could not be changed"
+msgstr "„{}“ konnte nicht geändert werden"
 
 msgid "The passphrase is no longer in the keyring of this computer"
 msgstr "Die Passphrase ist nicht mehr im Schlüsselbund dieses Rechners"
@@ -5228,6 +5309,9 @@ msgstr "kein Fotoordner"
 msgid "There is no photo to share here"
 msgstr "Hier gibt es kein Foto zum Teilen"
 
+msgid "Shared album"
+msgstr "Geteiltes Album"
+
 msgid "This album has no photo to share"
 msgstr "Dieses Album hat kein Foto zum Teilen"
 
@@ -5732,9 +5816,6 @@ msgstr "Kamera, Objektiv und Belichtung werden angezeigt für"
 msgid "photos or fewer."
 msgstr "Fotos oder weniger."
 
-msgid "Shared by a link"
-msgstr "Über einen Link geteilt"
-
 msgid "For the photos of this album, a model prepares the title, the texts, the categories and the subjects. You read them in the Share window. Nothing is shared by itself."
 msgstr "Für die Fotos dieses Albums bereitet ein Modell den Titel, die Texte, die Kategorien und die Motive vor. Sie lesen sie im Fenster „Teilen“ durch. Nichts wird von selbst geteilt."
 
@@ -5752,9 +5833,6 @@ msgstr "Noch nicht gemessen"
 
 msgid "Face"
 msgstr "Gesicht"
-
-msgid "Shared"
-msgstr "Geteilt"
 
 msgid "no longer shared"
 msgstr "nicht mehr geteilt"
@@ -6338,6 +6416,11 @@ msgid "photo"
 msgid_plural "photos"
 msgstr[0] "Foto"
 msgstr[1] "Fotos"
+
+msgid "{} photo is taken out: it is deleted online, and stays in your album."
+msgid_plural "{} photos are taken out: they are deleted online, and stay in your album."
+msgstr[0] "{} Foto wird herausgenommen: Es wird online gelöscht und bleibt in Ihrem Album."
+msgstr[1] "{} Fotos werden herausgenommen: Sie werden online gelöscht und bleiben in Ihrem Album."
 
 msgid "{} photo stays: the active drive no longer holds it whole."
 msgid_plural "{} photos stay: the active drive no longer holds them whole."

@@ -1,3 +1,4 @@
+mod address;
 mod album_order;
 mod album_places;
 mod albums_away;
@@ -17,6 +18,7 @@ mod copy_window;
 mod cost;
 mod darktable;
 mod dashboard;
+mod edit_window;
 mod empty_window;
 mod face_fields;
 mod faces_page;

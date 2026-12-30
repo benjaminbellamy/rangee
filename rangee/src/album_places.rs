@@ -313,6 +313,7 @@ mod tests {
                 given: Stars::default(),
                 photos: vec![],
                 pictures: vec![],
+                shares: vec![],
             },
             holders: holders.collect(),
             online: vec![],

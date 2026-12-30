@@ -139,6 +139,8 @@ pub struct SharedAlbum {
     /// The name of its folder.
     pub id: String,
     pub link: String,
+    /// Whether its address ends with letters drawn at random.
+    pub letters: bool,
     pub title: String,
     pub text: String,
     /// The album of the library it shows whole; `None` for photos chosen
@@ -256,6 +258,7 @@ impl SharedAlbum {
             uid: folder_name("", true)?,
             link: host.address_of(&format!("{id}/{PAGE}")),
             id,
+            letters,
             title: title.to_string(),
             text: String::new(),
             whole: None,
@@ -282,6 +285,15 @@ impl SharedAlbum {
     /// Whether this is where it was shared.
     pub fn is_at(&self, host: &dyn Host) -> bool {
         host.address_of(&self.key(PAGE)) == self.link
+    }
+
+    /// The words its address is made of.
+    pub fn words(&self) -> &str {
+        let end = self.id.len().saturating_sub(DRAWN);
+        match self.letters {
+            true => self.id.get(..end).unwrap_or(&self.id).trim_end_matches('-'),
+            false => &self.id,
+        }
     }
 
     /// Whether this link is its own, or was.
@@ -321,6 +333,7 @@ impl SharedAlbum {
             "uid": self.uid,
             "id": self.id,
             "link": self.link,
+            "letters": self.letters,
             "title": self.title,
             "text": self.text,
             "whole": self.whole,
@@ -361,6 +374,7 @@ impl SharedAlbum {
             uid: text("uid").or_else(|| text("id"))?,
             id: text("id")?,
             link: text("link")?,
+            letters: written["letters"].as_bool().unwrap_or(true),
             title: text("title")?,
             text: text("text")?,
             whole: text("whole"),

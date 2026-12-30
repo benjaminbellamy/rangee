@@ -11,6 +11,7 @@ use crate::disk::{DiskKind, disk_of};
 use crate::glance::COVERS;
 use crate::library_db::{Library, Stars};
 use crate::metadata::{Thumbnail, read_thumbnail};
+use crate::publish::{Published, SharedTogether, shared_together};
 use crate::sync::album_of;
 use crate::tally::{
     AlbumSum, Drive, DriveSeen, Safety, Seen, Whereabouts, kind_name, kind_named, seen_id,
@@ -32,6 +33,8 @@ pub struct AlbumSeen {
     pub photos: Vec<Seen>,
     /// The photos the pictures kept of it are of.
     pub pictures: Vec<u64>,
+    /// Where some of its photos were shared.
+    pub shares: Vec<SharedTogether>,
 }
 
 /// The albums of a drive when it was last read.
@@ -124,6 +127,12 @@ impl DriveAlbums {
             .flat_map(|drive| &drive.albums)
             .map(|album| (album.name.as_str(), album))
             .collect();
+        let mut published: HashMap<String, Vec<Published>> = HashMap::new();
+        for (folder, _, place) in library.published()? {
+            if let Some(name) = album_of(&folder) {
+                published.entry(name).or_default().push(place);
+            }
+        }
         let albums = library.album_sums()?.into_iter().filter_map(|sum| {
             let name = sum.name?;
             let mut album = AlbumSeen {
@@ -132,6 +141,7 @@ impl DriveAlbums {
                 bytes: sum.bytes,
                 photos: sum.seen,
                 pictures: Vec::new(),
+                shares: shared_together(published.get(&name).into_iter().flatten()),
                 name,
             };
             if let Some(before) = known.get(album.name.as_str())
@@ -182,6 +192,9 @@ impl DriveAlbums {
                 "given": [album.given.photos, album.given.sum],
                 "photos": photos,
                 "pictures": album.pictures,
+                "shares": (album.shares.iter())
+                    .map(|share| json!([share.service, share.link, share.at, share.photos]))
+                    .collect::<Vec<Value>>(),
             })
         };
         json!({
@@ -209,6 +222,15 @@ impl DriveAlbums {
                     day: photo.get(1)?.as_i64()?.try_into().ok()?,
                 })
             };
+            let share = |share: &Value| {
+                let text = |at: usize| Some(share.get(at)?.as_str()?.to_string());
+                Some(SharedTogether {
+                    service: text(0)?,
+                    link: text(1)?,
+                    at: text(2)?,
+                    photos: share.get(3)?.as_u64()?.try_into().ok()?,
+                })
+            };
             Some(AlbumSeen {
                 name: said(album, "name")?,
                 folder: said(album, "folder")?,
@@ -222,6 +244,11 @@ impl DriveAlbums {
                     .collect::<Option<_>>()?,
                 pictures: (album.get("pictures")?.as_array()?.iter())
                     .map(Value::as_u64)
+                    .collect::<Option<_>>()?,
+                // Not told by what was kept before shares were.
+                shares: (album.get("shares").and_then(Value::as_array).into_iter())
+                    .flatten()
+                    .map(share)
                     .collect::<Option<_>>()?,
             })
         };
@@ -442,6 +469,12 @@ mod tests {
             given: Stars { photos: 2, sum: 9 },
             photos: photos.map(|id| Seen { id, day: 739_000 }).collect(),
             pictures: vec![],
+            shares: vec![SharedTogether {
+                service: "link".to_string(),
+                link: "https://a.example/summer/".to_string(),
+                at: "2026-12-29T10:00:00Z".to_string(),
+                photos: 3,
+            }],
         }
     }
 

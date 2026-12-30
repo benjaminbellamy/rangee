@@ -171,6 +171,15 @@ pub fn shares_folder() -> PathBuf {
     glib::user_data_dir().join("rangee").join("shares")
 }
 
+/// Each of the folders they are remembered in; none before any was shared.
+pub fn shares(folder: &Path) -> Vec<io::Result<PathBuf>> {
+    match fs::read_dir(folder) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Vec::new(),
+        Err(error) => vec![Err(error)],
+        Ok(entries) => (entries.map(|entry| entry.map(|entry| entry.path()))).collect(),
+    }
+}
+
 /// Where the pictures of those albums are. Not in the cache: while a drive is
 /// away, nothing can make them again.
 pub fn pictures_folder() -> PathBuf {
@@ -442,6 +451,7 @@ mod tests {
             given: Default::default(),
             photos: vec![],
             pictures: vec![],
+            shares: vec![],
         };
         let drive = |copy: &str, root: &str| DriveAlbums {
             library: "library".to_string(),
@@ -500,6 +510,7 @@ mod tests {
             given: Default::default(),
             photos: vec![photo(id)],
             pictures: vec![],
+            shares: vec![],
         };
         let drive_albums = DriveAlbums {
             library: "ours".to_string(),

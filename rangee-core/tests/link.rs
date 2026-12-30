@@ -21,10 +21,10 @@ use rangee_core::link::{
     Chosen, NAME, Report, SharedAlbum, check, keep_on_computer, link_now, read, share, still_shown,
     stop, weight,
 };
-use rangee_core::link_change::{Address, edit, rename};
+use rangee_core::link_change::{Address, edit, rename, small_picture};
 use rangee_core::marks::{Corner, Marks};
 use rangee_core::places::PlaceName;
-use rangee_core::publish::Published;
+use rangee_core::publish::{Published, shared_together};
 use rangee_core::rights::{Licence, Rights};
 use rangee_core::s3::{Access, Bucket};
 use rangee_core::sync::{start_copy, sync};
@@ -779,6 +779,8 @@ fn an_album_takes_another_address_and_the_old_one_shows_nothing() {
 
     left.unwrap();
     assert_eq!(moved.id, "ete-2026");
+    assert_eq!((moved.words(), moved.letters), ("ete-2026", false));
+    assert!(to("ÉTÉ 2026", false, false).is_of(&moved));
     assert_eq!(keys(&server).len(), 5);
     assert!(keys(&server).iter().all(|key| key.starts_with("ete-2026/")));
     assert_eq!(server.lock().unwrap().page(&moved).1.len(), 2);
@@ -909,5 +911,60 @@ fn an_album_shared_before_addresses_could_change_is_still_read() {
     let known = read(dir.path()).unwrap().remove(0);
 
     assert_eq!(known.uid, known.id);
+    assert_eq!((known.words(), known.letters), ("summer", true));
     assert!(known.on_page.is_empty() && known.former.is_empty());
+}
+
+#[test]
+fn an_address_is_shown_before_it_is_given() {
+    let (bucket, _server) = stand_in();
+    let shown = |words: &str, letters| to(words, letters, false).shown(&bucket);
+    let of = |id: &str| bucket.address_of("ID/index.html").replace("ID", id);
+    assert_eq!(shown("Été !", false), Some(of("ete")));
+    assert_eq!(shown("Été !", true), Some(of("ete-…")));
+    assert_eq!(shown("", true), Some(of("…")));
+    assert_eq!(shown("!", false), None);
+}
+
+#[test]
+fn the_pictures_of_a_page_are_seen_without_the_drive() {
+    let dir = tempfile::tempdir().unwrap();
+    let (bucket, _server) = stand_in();
+    let (_library, _kept, album) = shared_and_away(dir.path(), &bucket);
+    let picture = small_picture(&album, &album.on_page[0]).unwrap();
+    let mut decoder = jpeg_decoder::Decoder::new(picture.as_slice());
+    decoder.decode().unwrap();
+    assert_eq!(decoder.info().unwrap().width, 640);
+}
+
+#[test]
+fn what_was_shared_of_an_album_is_told_by_place() {
+    let place = |service: &str, link: &str, at: &str| Published {
+        service: service.to_string(),
+        at: at.to_string(),
+        link: link.to_string(),
+        code: None,
+    };
+    let places = [
+        place("immich", "https://i.example/1", "2026-12-01T10:00:00Z"),
+        place("immich", "https://i.example/2", "2026-12-01T10:00:05Z"),
+        place("immich", "https://i.example/3", "2026-12-02T10:00:00Z"),
+        place("pixelfed", "https://p.example/a", "2026-12-03T10:00:00Z"),
+        place("pixelfed", "https://p.example/b", "2026-12-03T11:00:00Z"),
+        place("pixelfed", "https://p.example/a", "2026-12-03T10:00:00Z"),
+    ];
+    let told: Vec<(String, usize)> = shared_together(&places)
+        .into_iter()
+        .map(|share| (share.link, share.photos))
+        .collect();
+    let link = |link: &str, photos| (format!("https://{link}"), photos);
+    assert_eq!(
+        told,
+        [
+            link("p.example/b", 1),
+            link("p.example/a", 2),
+            link("i.example/3", 1),
+            link("i.example/1", 2),
+        ]
+    );
 }

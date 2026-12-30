@@ -13,6 +13,7 @@ use gettextrs::{gettext as tr, ngettext};
 use gtk::{gio, glib};
 use rangee_core::link::{Chosen, SharedAlbum, weight};
 
+use crate::address::AddressFields;
 use crate::message::{Message, post};
 use crate::rights::{self, Asked};
 use crate::settings::SharedPlace;
@@ -53,6 +54,9 @@ pub struct ToShare {
     pub marks: Option<rangee_core::marks::Marks>,
     pub largest: Option<u32>,
     pub quality: u8,
+    /// The words of its address, and whether random letters follow, when it
+    /// is first shared.
+    pub address: (String, bool),
 }
 
 /// Works out what the copies weigh, and tells it: only the last asked for.
@@ -144,17 +148,16 @@ pub fn ask(
     };
     let title = gtk::Entry::new();
     title.set_text(&wanted.proposed_title);
-    named(
-        &tr("Title"),
-        &title,
-        &tr("The title of the page. The link begins with it when the album is first shared"),
-    );
+    named(&tr("Title"), &title, &tr("The title of the page"));
     let text = gtk::Entry::new();
     named(
         &tr("A line of text, if you like"),
         &text,
         &tr("Shown under the title of the page"),
     );
+    let address = AddressFields::new(&wanted.place, &wanted.proposed_title, true);
+    address.root.set_visible(!again);
+    fields.append(&address.root);
     let shows = gtk::Label::new(Some(&tr("The page shows:")));
     shows.set_xalign(0.0);
     shows.set_margin_top(12);
@@ -242,6 +245,7 @@ pub fn ask(
         let (asking, told) = (dialog.downgrade(), Rc::downgrade(&rights));
         // The title holds this, which must not hold the title.
         let title = title.downgrade();
+        let address = address.clone();
         let weighed = Cell::new((rights.largest(), rights.quality()));
         Rc::new(move || {
             let (Some(dialog), Some(rights), Some(title)) =
@@ -253,9 +257,10 @@ pub fn ask(
             if weighed.replace(made) != made {
                 weigh(made);
             }
+            let wrong_address = address.show().filter(|_| !again);
             let why = match title.text().trim().is_empty() {
                 true => Some(tr("Type a title.")),
-                false => rights.why_not(),
+                false => wrong_address.or_else(|| rights.why_not()),
             };
             dialog.set_response_enabled("share", why.is_none());
             why_not.set_visible(why.is_some());
@@ -265,9 +270,30 @@ pub fn ask(
     look();
     let changed = look.clone();
     rights.connect_changed(move || changed());
-    title.connect_changed(move |_| look());
+    // The address is held by what looks at it.
+    let changed = Rc::downgrade(&look);
+    address.connect_changed(move || {
+        if let Some(look) = changed.upgrade() {
+            look();
+        }
+    });
+    // The address follows the title until it is typed itself.
+    let (words, follows) = (address.words.clone(), Rc::new(Cell::new(true)));
+    let typed = follows.clone();
+    title.connect_changed(move |title| {
+        if follows.get() {
+            words.set_text(&title.text());
+            follows.set(true);
+        }
+        look();
+    });
+    let named = title.downgrade();
+    address.words.connect_changed(move |words| {
+        let title = named.upgrade().map(|title| title.text());
+        typed.set(title.as_ref() == Some(&words.text()));
+    });
     // Enter in a field shares, as it does elsewhere in the window.
-    for entry in [&title, &text] {
+    for entry in [&title, &text, &address.words] {
         let asking = dialog.downgrade();
         entry.connect_activate(move |_| {
             let dialog = asking.upgrade();
@@ -301,6 +327,10 @@ pub fn ask(
                 marks,
                 largest: rights.largest(),
                 quality: rights.quality(),
+                address: {
+                    let chosen = address.chosen();
+                    (chosen.words, chosen.letters)
+                },
             })),
         );
     });

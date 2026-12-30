@@ -51,6 +51,7 @@ use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::keyword_tree;
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library, PhotoRow};
 use rangee_core::link::{self, Host, SharedAlbum};
+use rangee_core::link_change;
 use rangee_core::marks::Marks;
 use rangee_core::memories::Subject;
 use rangee_core::metadata::{Details, Thumbnail, read_thumbnail};
@@ -78,6 +79,7 @@ use rangee_core::xmp::Annotations;
 use crate::album_places::Reach;
 use crate::albums_page::{AlbumRow, Summed};
 use crate::commons::{Known, Sought};
+use crate::edit_window::Edited;
 use crate::kept;
 use crate::link_window::ToShare;
 use crate::local_copies::{LocalCopy, Seen};
@@ -2410,7 +2412,9 @@ fn shared_container(place: &SharedPlace, keys: &str) -> Bucket {
     })
 }
 
-fn host_of(place: &SharedPlace, secret: String) -> rangee_core::Result<Box<dyn Host>> {
+/// A place for shared albums, to be reached with this secret. Nothing is asked
+/// of it.
+pub fn host_of(place: &SharedPlace, secret: String) -> rangee_core::Result<Box<dyn Host>> {
     Ok(match place.way {
         None => Box::new(shared_container(place, &secret)),
         Some(way) => Box::new(WebSpace::new(&web_access(place, way, secret))?),
@@ -2454,7 +2458,11 @@ pub fn spawn_share_by_link(
         let ran = shared_host(&place).and_then(|host| {
             let album = match wanted.before {
                 Some(before) => before,
-                None => SharedAlbum::new(host.as_ref(), &to_share.title).map_err(trouble)?,
+                None => {
+                    let (words, letters) = &to_share.address;
+                    SharedAlbum::at(host.as_ref(), &to_share.title, words, *letters)
+                        .map_err(trouble)?
+                }
             };
             let album = SharedAlbum {
                 title: to_share.title,
@@ -2565,14 +2573,80 @@ pub fn spawn_stop_sharing(
     });
 }
 
-/// Reads which albums of a drive were shared by a link, once this computer
-/// and the drive know the same.
-pub fn spawn_read_shared_albums(sender: Sender<Message>, root: PathBuf) {
+/// Reads which albums were shared by a link: those of the drive at `root`, if
+/// any is active, once this computer and the drive know the same, and those
+/// of the other libraries, as this computer remembers them.
+pub fn spawn_read_shared_albums(sender: Sender<Message>, root: Option<PathBuf>) {
     thread::spawn(move || {
-        let albums = link::keep_on_computer(&root, &kept::shares_folder())
-            .and_then(|_| link::read(&root))
-            .map_err(|error| error.to_string());
-        post(&sender, Message::SharedAlbumsRead { root, albums });
+        let kept = kept::shares_folder();
+        let mut here = None;
+        let albums = root.as_deref().map_or(Ok(Vec::new()), |root| {
+            here = Some(link::keep_on_computer(root, &kept)?);
+            link::read(root)
+        });
+        let mut others = Vec::new();
+        for library in kept::shares(&kept) {
+            let read = library.map_err(|error| error.to_string()).and_then(|root| {
+                if here.as_ref() == Some(&root) {
+                    return Ok(());
+                }
+                let albums = link::read(&root).map_err(|error| error.to_string())?;
+                others.extend(albums.into_iter().map(|album| (root.clone(), album)));
+                Ok(())
+            });
+            if let Err(error) = read {
+                post(&sender, Message::Log(error));
+            }
+        }
+        let albums = albums.map_err(|error: rangee_core::Error| error.to_string());
+        let read = Message::SharedAlbumsRead {
+            root,
+            albums,
+            others,
+        };
+        post(&sender, read);
+    });
+}
+
+/// Changes an album shared by a link where it is, as a task.
+pub fn spawn_change_shared_album(sender: Sender<Message>, task: u64, edited: Edited) {
+    thread::spawn(move || {
+        let Edited {
+            root,
+            place,
+            wanted,
+            out,
+            address,
+        } = edited;
+        let title = wanted.title.clone();
+        let trouble = |error| shared_places::trouble(&error, &place);
+        let changed = shared_host(&place).and_then(|host| {
+            let host = host.as_ref();
+            let album = link_change::edit(&root, host, &wanted, &out).map_err(trouble)?;
+            let Some(address) = address else {
+                return Ok(());
+            };
+            let renamed = link_change::rename(&root, host, &album, &address);
+            let (album, left) = renamed.map_err(trouble)?;
+            if let Err(error) = left {
+                let why = trouble(error);
+                post(
+                    &sender,
+                    Message::Log(format!(
+                        "{} {why}",
+                        tr("What is at the old address could not be changed:")
+                    )),
+                );
+            }
+            post(&sender, Message::AlbumShared(album));
+            Ok(())
+        });
+        let (summary, failed) = match changed {
+            Ok(()) => (tr("“{}” is changed online"), false),
+            Err(why) => (format!("{}: {why}", tr("“{}” could not be changed")), true),
+        };
+        post(&sender, Message::Published);
+        finish(&sender, task, summary.replace("{}", &title), failed);
     });
 }
 
@@ -4599,16 +4673,22 @@ pub fn spawn_glance(sender: Sender<Message>, root: PathBuf, card: bool, round: u
         );
         // After its card is shown, which does not wait for it.
         if let Some(drive) = drive {
-            let untold = remember_albums(&drive).unwrap_or_else(|error| vec![error]);
-            for error in untold {
-                post(
-                    &sender,
-                    Message::Log(format!("{}: {error}", drive.display())),
-                );
-            }
-            post(&sender, Message::AlbumsRemembered);
+            tell_albums(&sender, &drive);
         }
     });
+}
+
+/// Remembers the albums of a drive again, where they are shared included.
+pub fn spawn_remember_albums(sender: Sender<Message>, root: PathBuf) {
+    thread::spawn(move || tell_albums(&sender, &root));
+}
+
+fn tell_albums(sender: &Sender<Message>, drive: &Path) {
+    for error in remember_albums(drive).unwrap_or_else(|error| vec![error]) {
+        let error = format!("{}: {error}", drive.display());
+        post(sender, Message::Log(error));
+    }
+    post(sender, Message::AlbumsRemembered);
 }
 
 fn describe(file: &ImportedFile) -> String {

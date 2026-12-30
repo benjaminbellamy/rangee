@@ -2,6 +2,24 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
+msgid "Address of the page"
+msgstr ""
+
+msgid "The words the link is made of, without spaces nor accents"
+msgstr ""
+
+msgid "Add random letters"
+msgstr ""
+
+msgid "Ten letters at the end of the link, so that nobody finds it by chance"
+msgstr ""
+
+msgid "Without them, anybody can guess the link and see the photos."
+msgstr ""
+
+msgid "Type an address with a letter or a digit."
+msgstr ""
+
 msgid "Date"
 msgstr ""
 
@@ -321,6 +339,9 @@ msgid "rangée does not remember this album on another drive any more."
 msgstr ""
 
 msgid "This album is not on the drive you use now."
+msgstr ""
+
+msgid "Shared"
 msgstr ""
 
 msgid "Drives that hold it"
@@ -1097,6 +1118,75 @@ msgstr ""
 msgid "Free:"
 msgstr ""
 
+msgid "The pictures cannot be shown:"
+msgstr ""
+
+msgid "Keep this photo in the page"
+msgstr ""
+
+msgid "Take this photo out of the page"
+msgstr ""
+
+msgid "Edit “{}”"
+msgstr ""
+
+msgid "This changes the page online. Your own photos are not touched, and their drive is not needed."
+msgstr ""
+
+msgid "The title of the page"
+msgstr ""
+
+msgid "A line of text, if you like"
+msgstr ""
+
+msgid "Shown under the title of the page"
+msgstr ""
+
+msgid "The page shows:"
+msgstr ""
+
+msgid "When each photo was taken"
+msgstr ""
+
+msgid "Titles and captions"
+msgstr ""
+
+msgid "What you or a model wrote about each photo"
+msgstr ""
+
+msgid "Where each photo was taken, with a link to a map"
+msgstr ""
+
+msgid "Places can show where you live."
+msgstr ""
+
+msgid "A download button"
+msgstr ""
+
+msgid "Lets visitors save a photo with one click"
+msgstr ""
+
+msgid "Send the old link to the new one"
+msgstr ""
+
+msgid "Whoever has the old link finds the album at its new address"
+msgstr ""
+
+msgid "Else the old link shows nothing any more."
+msgstr ""
+
+msgid "To add photos, or to change the licence, the marks or the size, press Update… while you use the drive of these photos."
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Type a title."
+msgstr ""
+
+msgid "No photo would be left: stop sharing the album instead."
+msgstr ""
+
 msgid "Empty “{}” for the next trip?"
 msgstr ""
 
@@ -1499,39 +1589,6 @@ msgstr ""
 msgid "Whoever has the link sees these photos, with no account, until you stop sharing them. They can also pass the link on, and save the photos."
 msgstr ""
 
-msgid "The title of the page. The link begins with it when the album is first shared"
-msgstr ""
-
-msgid "A line of text, if you like"
-msgstr ""
-
-msgid "Shown under the title of the page"
-msgstr ""
-
-msgid "The page shows:"
-msgstr ""
-
-msgid "When each photo was taken"
-msgstr ""
-
-msgid "Titles and captions"
-msgstr ""
-
-msgid "What you or a model wrote about each photo"
-msgstr ""
-
-msgid "Where each photo was taken, with a link to a map"
-msgstr ""
-
-msgid "Places can show where you live."
-msgstr ""
-
-msgid "A download button"
-msgstr ""
-
-msgid "Lets visitors save a photo with one click"
-msgstr ""
-
 msgid "It goes to:"
 msgstr ""
 
@@ -1539,9 +1596,6 @@ msgid "Written in the copies, and shown at the bottom of the page."
 msgstr ""
 
 msgid "Update"
-msgstr ""
-
-msgid "Type a title."
 msgstr ""
 
 msgid "“{}” is shared"
@@ -1788,9 +1842,6 @@ msgid "Secret key"
 msgstr ""
 
 msgid "The secret key of the user you created at OVH"
-msgstr ""
-
-msgid "Save"
 msgstr ""
 
 msgid "Keep both keys in the keyring of the system, and ask the storage whether they work"
@@ -2657,6 +2708,9 @@ msgstr ""
 msgid "Open the shared album in your browser"
 msgstr ""
 
+msgid "The whole album:"
+msgstr ""
+
 msgid "Not finished: press Update to go on"
 msgstr ""
 
@@ -2669,13 +2723,31 @@ msgstr ""
 msgid "Updated:"
 msgstr ""
 
+msgid "From:"
+msgstr ""
+
 msgid "Its connection is no longer in the settings: add it again to update the album or stop sharing it"
+msgstr ""
+
+msgid "Open it in your browser: the first photo, when each has a page of its own"
+msgstr ""
+
+msgid "Send what changed since: new photos, other titles. The link stays the same"
+msgstr ""
+
+msgid "Needs the drive that holds these photos: switch to it first"
 msgstr ""
 
 msgid "Update…"
 msgstr ""
 
-msgid "Send what changed since: new photos, other titles. The link stays the same"
+msgid "Change the title, the address or what the page shows, or take photos out"
+msgstr ""
+
+msgid "Press Update… once first"
+msgstr ""
+
+msgid "Edit…"
 msgstr ""
 
 msgid "Stop sharing…"
@@ -3117,6 +3189,15 @@ msgid "“{}” is no longer shared"
 msgstr ""
 
 msgid "“{}” is still shared"
+msgstr ""
+
+msgid "What is at the old address could not be changed:"
+msgstr ""
+
+msgid "“{}” is changed online"
+msgstr ""
+
+msgid "“{}” could not be changed"
 msgstr ""
 
 msgid "The passphrase is no longer in the keyring of this computer"
@@ -5222,6 +5303,9 @@ msgstr ""
 msgid "There is no photo to share here"
 msgstr ""
 
+msgid "Shared album"
+msgstr ""
+
 msgid "This album has no photo to share"
 msgstr ""
 
@@ -5726,9 +5810,6 @@ msgstr ""
 msgid "photos or fewer."
 msgstr ""
 
-msgid "Shared by a link"
-msgstr ""
-
 msgid "For the photos of this album, a model prepares the title, the texts, the categories and the subjects. You read them in the Share window. Nothing is shared by itself."
 msgstr ""
 
@@ -5745,9 +5826,6 @@ msgid "Not measured yet"
 msgstr ""
 
 msgid "Face"
-msgstr ""
-
-msgid "Shared"
 msgstr ""
 
 msgid "no longer shared"
@@ -6330,6 +6408,11 @@ msgstr[1] ""
 
 msgid "photo"
 msgid_plural "photos"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo is taken out: it is deleted online, and stays in your album."
+msgid_plural "{} photos are taken out: they are deleted online, and stay in your album."
 msgstr[0] ""
 msgstr[1] ""
 

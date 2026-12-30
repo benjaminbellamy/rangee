@@ -820,13 +820,18 @@ pub enum Message {
     ShareByLinkConfirmed(Box<crate::link_window::ToShare>),
     /// An album is shared by its link for the first time.
     AlbumShared(rangee_core::link::SharedAlbum),
+    /// Asks what is to change of this one, then what it is to become.
+    EditSharedAlbum(String),
+    SharedAlbumEdited(Box<crate::edit_window::Edited>),
     /// Asks whether to stop sharing this one.
     StopSharingAlbum(String),
     StopSharingAgreed(Box<(PathBuf, SharedPlace, rangee_core::link::SharedAlbum)>),
     /// The albums a drive knows were shared by a link.
     SharedAlbumsRead {
-        root: PathBuf,
+        root: Option<PathBuf>,
         albums: Result<Vec<rangee_core::link::SharedAlbum>, String>,
+        /// Those of other libraries, with where this computer remembers them.
+        others: Vec<(PathBuf, rangee_core::link::SharedAlbum)>,
     },
     /// How to publish photos was said: each by its album and its name,
     /// the album of the service they go into, if any, and whether

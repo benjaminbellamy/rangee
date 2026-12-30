@@ -62,8 +62,7 @@ impl Said {
         said
     }
 
-    /// As it stands under the photo. A map is only a link: nothing of it is
-    /// loaded.
+    /// As it stands under the photo.
     fn written(&self) -> String {
         let mut told = String::new();
         if !self.title.trim().is_empty() {
@@ -80,15 +79,10 @@ impl Said {
             );
         }
         if let Some(((latitude, longitude), name)) = &self.place {
-            let (at, to) = (format!("{latitude:.5}"), format!("{longitude:.5}"));
-            let name = match name.as_str() {
-                "" => format!("{at}, {to}"),
-                name => escaped(name),
+            told += &match name.as_str() {
+                "" => format!("<span>{latitude:.5}, {longitude:.5}</span>"),
+                name => format!("<span>{}</span>", escaped(name)),
             };
-            told += &format!(
-                "<a target=\"_blank\" rel=\"noopener noreferrer\" \
-                 href=\"https://www.openstreetmap.org/?mlat={at}&amp;mlon={to}#map=15/{at}/{to}\">{name}</a>"
-            );
         }
         told
     }
@@ -174,7 +168,7 @@ pub(crate) fn page(album: &SharedAlbum, photos: &[OnPage]) -> String {
     };
     let shown: String = photos.iter().map(|photo| figure(album, photo)).collect();
     let rights = match &album.rights {
-        Some(rights) => format!("<footer>{}</footer>\n", escaped(&rights.line())),
+        Some(rights) => format!("<p>{}</p>\n", escaped(&rights.line())),
         None => String::new(),
     };
     let does = format!("const WORDS = {WORDS};\n{DOES}");
@@ -195,7 +189,8 @@ pub(crate) fn page(album: &SharedAlbum, photos: &[OnPage]) -> String {
          <title>{title}</title>\n<style>{LOOK}</style>\n</head>\n<body>\n\
          <header>\n<h1>{title}</h1>\n{text}<div class=\"about\"><span id=\"when\" hidden></span><span id=\"total\"></span>\
          <button id=\"start\" hidden>{}<span id=\"start-word\"></span></button></div>\n\
-         </header>\n<main>\n{shown}</main>\n{rights}{}<script>{does}</script>\n\
+         </header>\n<main>\n{shown}</main>\n<footer>\n{rights}\
+         <p id=\"cookies\">🍪 This website has no cookies.</p>\n</footer>\n{}<script>{does}</script>\n\
          </body>\n</html>\n",
         icon("", PLAY),
         viewer(album.download),
@@ -219,5 +214,45 @@ mod tests {
         for language in ["fr", "de", "es", "it", "nl"] {
             assert_eq!(known(language), known("en"));
         }
+    }
+
+    /// Every file a visitor loads comes from the website of the album.
+    #[test]
+    fn the_page_loads_nothing_from_elsewhere_and_keeps_nothing() {
+        let said = Said {
+            title: "One".to_string(),
+            caption: "Two".to_string(),
+            taken: "2026-08-14T10:00:00".to_string(),
+            place: Some(((43.5, 5.4), "Aix".to_string())),
+        };
+        let photo = OnPage {
+            name: "1.jpg".to_string(),
+            small: "1s.jpg".to_string(),
+            of: String::new(),
+            size: (3, 2),
+            small_size: (3, 2),
+            said,
+        };
+        let album = SharedAlbum {
+            download: true,
+            dates: true,
+            texts: true,
+            places: true,
+            ..SharedAlbum::default()
+        };
+        let page = page(&album, &[photo]);
+        for outside in ["://", "src=\"//", "@import", "<link", "<iframe"] {
+            assert!(!page.contains(outside), "{outside}");
+        }
+        assert!(page.contains("default-src 'none'; img-src 'self';"));
+        for kept in [
+            "document.cookie",
+            "localStorage",
+            "sessionStorage",
+            "indexedDB",
+        ] {
+            assert!(!page.contains(kept), "{kept}");
+        }
+        assert!(page.contains("🍪 This website has no cookies."));
     }
 }

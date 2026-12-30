@@ -134,6 +134,7 @@ pub struct Former {
 
 /// An album shared by a link, as the drive remembers it.
 #[derive(Debug, Clone, PartialEq)]
+#[cfg_attr(test, derive(Default))]
 pub struct SharedAlbum {
     /// What tells it from the others, whatever its address becomes.
     pub uid: String,

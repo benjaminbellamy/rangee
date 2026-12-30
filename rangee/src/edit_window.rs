@@ -189,7 +189,7 @@ pub fn ask(
     let places = tick(
         &tr("Places"),
         album.places,
-        &tr("Where each photo was taken, with a link to a map"),
+        &tr("Where each photo was taken"),
     );
     let warning = left_label(&tr("Places can show where you live."), Some("warning"));
     warning.set_margin_start(28);

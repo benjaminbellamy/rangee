@@ -51,6 +51,7 @@
   at("total").textContent =
     `${photos.length} ${photos.length === 1 ? words.photo : words.photos}`;
   at("start-word").textContent = words.slideshow;
+  at("cookies").textContent = words.cookies;
   name("close", words.close, "Esc");
   name("previous", words.previous, "←");
   name("next", words.next, "→");

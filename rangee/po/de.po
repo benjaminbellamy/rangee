@@ -1436,8 +1436,8 @@ msgstr "Titel und Bildunterschriften"
 msgid "What you or a model wrote about each photo"
 msgstr "Was Sie oder ein Modell zu jedem Foto geschrieben haben"
 
-msgid "Where each photo was taken, with a link to a map"
-msgstr "Wo jedes Foto aufgenommen wurde, mit einem Link zu einer Karte"
+msgid "Where each photo was taken"
+msgstr "Wo jedes Foto aufgenommen wurde"
 
 msgid "Places can show where you live."
 msgstr "Orte können zeigen, wo Sie wohnen."

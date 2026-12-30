@@ -1436,8 +1436,8 @@ msgstr "Titels en bijschriften"
 msgid "What you or a model wrote about each photo"
 msgstr "Wat u of een model over elke foto schreef"
 
-msgid "Where each photo was taken, with a link to a map"
-msgstr "Waar elke foto is genomen, met een link naar een kaart"
+msgid "Where each photo was taken"
+msgstr "Waar elke foto is genomen"
 
 msgid "Places can show where you live."
 msgstr "Plaatsen kunnen tonen waar u woont."

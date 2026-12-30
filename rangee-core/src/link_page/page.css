@@ -90,6 +90,7 @@ figure img {
 }
 figcaption { display: none; }
 footer { padding: 32px clamp(16px, 4vw, 48px); color: var(--quiet); }
+footer p { margin: 0; }
 
 dialog {
   width: 100vw;
@@ -136,8 +137,7 @@ dialog img.on { opacity: 1; }
 #caption { max-width: 70ch; text-align: center; overflow-wrap: anywhere; }
 #caption strong { display: block; font-size: 20px; }
 #caption p { margin: 2px 0 6px; white-space: pre-line; }
-#caption time, #caption a { margin: 0 8px; color: #ddd; font-size: 15px; }
-#caption a { pointer-events: auto; }
+#caption time, #caption span { margin: 0 8px; color: #ddd; font-size: 15px; }
 .side {
   position: absolute;
   top: calc(50% - 28px);

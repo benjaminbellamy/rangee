@@ -1430,7 +1430,7 @@ msgstr ""
 msgid "What you or a model wrote about each photo"
 msgstr ""
 
-msgid "Where each photo was taken, with a link to a map"
+msgid "Where each photo was taken"
 msgstr ""
 
 msgid "Places can show where you live."

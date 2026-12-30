@@ -9,7 +9,8 @@
     "play": "Play",
     "pause": "Pause",
     "full": "Full screen",
-    "download": "Download this photo"
+    "download": "Download this photo",
+    "cookies": "🍪 This website has no cookies."
   },
   "fr": {
     "photo": "photo",
@@ -21,7 +22,8 @@
     "play": "Lecture",
     "pause": "Pause",
     "full": "Plein écran",
-    "download": "Télécharger cette photo"
+    "download": "Télécharger cette photo",
+    "cookies": "🍪 Ce site n’a pas de cookies."
   },
   "de": {
     "photo": "Foto",
@@ -33,7 +35,8 @@
     "play": "Abspielen",
     "pause": "Pause",
     "full": "Vollbild",
-    "download": "Dieses Foto herunterladen"
+    "download": "Dieses Foto herunterladen",
+    "cookies": "🍪 Diese Website hat keine Cookies."
   },
   "es": {
     "photo": "foto",
@@ -45,7 +48,8 @@
     "play": "Reproducir",
     "pause": "Pausa",
     "full": "Pantalla completa",
-    "download": "Descargar esta foto"
+    "download": "Descargar esta foto",
+    "cookies": "🍪 Este sitio web no tiene cookies."
   },
   "it": {
     "photo": "foto",
@@ -57,7 +61,8 @@
     "play": "Avvia",
     "pause": "Pausa",
     "full": "Schermo intero",
-    "download": "Scarica questa foto"
+    "download": "Scarica questa foto",
+    "cookies": "🍪 Questo sito non ha cookie."
   },
   "nl": {
     "photo": "foto",
@@ -69,6 +74,7 @@
     "play": "Afspelen",
     "pause": "Pauze",
     "full": "Volledig scherm",
-    "download": "Deze foto downloaden"
+    "download": "Deze foto downloaden",
+    "cookies": "🍪 Deze website heeft geen cookies."
   }
 }

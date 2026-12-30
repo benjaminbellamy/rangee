@@ -342,9 +342,8 @@ fn the_page_says_when_and_where_photos_were_taken_only_if_asked() {
     let page = page_of(&album);
     assert!(page.contains("<strong>&lt;Paris&gt;</strong>"));
     assert!(page.contains("<time datetime=\"2026-08-12T20:22:40\">"));
-    assert!(page.contains("?mlat=48.85000&amp;mlon=2.35000#"));
     // No name is known for the place yet.
-    assert!(page.contains(">48.85000, 2.35000</a>"));
+    assert!(page.contains("<span>48.85000, 2.35000</span>"));
 
     // The name of the place comes in place of the numbers once it is known.
     let place = library.places_to_name("en").unwrap()[0];
@@ -354,7 +353,7 @@ fn the_page_says_when_and_where_photos_were_taken_only_if_asked() {
         district: String::new(),
     };
     library.remember_place(place, "en", &name).unwrap();
-    assert!(page_of(&album).contains(">Paris</a>"));
+    assert!(page_of(&album).contains("<span>Paris</span>"));
 
     let silent = SharedAlbum {
         dates: false,

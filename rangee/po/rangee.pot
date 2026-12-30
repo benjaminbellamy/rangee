@@ -2912,6 +2912,18 @@ msgstr ""
 msgid "The script could not be tried"
 msgstr ""
 
+msgid "The script is too long for the LLM"
+msgstr ""
+
+msgid "{} wrote a script that cannot be used, twice. Say it in other words, or choose a larger model in the AI settings."
+msgstr ""
+
+msgid "The LLM could not be asked"
+msgstr ""
+
+msgid "There is nothing to change in the script"
+msgstr ""
+
 msgid "What the script says"
 msgstr ""
 
@@ -2934,6 +2946,51 @@ msgid "Search the script"
 msgstr ""
 
 msgid "Enter goes to the next one, Shift+Enter to the one before"
+msgstr ""
+
+msgid "What should the script do?"
+msgstr ""
+
+msgid "Say it in your own words, or what to change in the script. Enter asks the LLM"
+msgstr ""
+
+msgid "Ask"
+msgstr ""
+
+msgid "Have the LLM write the script. You see the changes before you accept them"
+msgstr ""
+
+msgid "Correct"
+msgstr ""
+
+msgid "Have the LLM put the mistake of the last try right"
+msgstr ""
+
+msgid "Explain"
+msgstr ""
+
+msgid "Have the LLM say in plain words what the script does"
+msgstr ""
+
+msgid "Stop waiting for the LLM"
+msgstr ""
+
+msgid "Refuse"
+msgstr ""
+
+msgid "Keep the script as it was"
+msgstr ""
+
+msgid "Accept"
+msgstr ""
+
+msgid "Take these changes. They are not saved yet, and can be undone"
+msgstr ""
+
+msgid "{} is working on your script…"
+msgstr ""
+
+msgid "{} wrote this. It makes mistakes: once accepted, try the script."
 msgstr ""
 
 msgid "The photo"
@@ -4967,13 +5024,7 @@ msgstr ""
 msgid "Every photo of the list takes the position shown in its line"
 msgstr ""
 
-msgid "Accept"
-msgstr ""
-
 msgid "The selected photo takes the position shown in its line"
-msgstr ""
-
-msgid "Refuse"
 msgstr ""
 
 msgid "The selected photo keeps no position and is not offered one again"
@@ -5628,6 +5679,12 @@ msgid "The model that writes and translates your posts, sorts keywords and write
 msgstr ""
 
 msgid "Model for posts and translations"
+msgstr ""
+
+msgid "The model that writes, corrects and explains your scripts, among those installed. It is the one for posts until you choose another"
+msgstr ""
+
+msgid "Model for scripts"
 msgstr ""
 
 msgid "Texts"

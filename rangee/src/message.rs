@@ -415,6 +415,8 @@ pub enum Message {
     OpenScriptElsewhere(String),
     /// The editor of this script asks for the selected photos, to try it.
     TryScript(String),
+    /// Asks a model about the script of this file, being written.
+    AskAboutScript(String, rangee_core::script_help::Wanted),
     EditorClosed(String),
     NewScript,
     OpenScripts,
@@ -939,6 +941,7 @@ pub enum Message {
     PostLanguage(&'static str),
     /// The model that writes: posts, translations, and where keywords go.
     PostModelChosen(String),
+    ScriptModelChosen(String),
     /// The user does not wait for the model that writes a post any longer.
     StopWritingPost,
     /// The model is to write another text of the post.

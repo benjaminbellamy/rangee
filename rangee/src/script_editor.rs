@@ -5,7 +5,7 @@ use std::cell::{Cell, RefCell};
 use std::fs;
 use std::io::ErrorKind;
 use std::path::PathBuf;
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -14,17 +14,24 @@ use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::gettext as tr;
 use gtk::{gdk, gio, glib};
+use rangee_core::describe::Describer;
 use rangee_core::library_db::PhotoRow;
 use rangee_core::script::{Header, line_of};
+use rangee_core::script_help::{About, Helped, LONGEST_SCRIPT, Wanted, help};
 use sourceview5::prelude::*;
 
 use crate::button_face::{dress, tooltip_with_key};
 use crate::message::{Message, post};
-use crate::script_tree::{Entry, Word, tree};
+use crate::script_help::{Act, HelpLine, Wish, are_alike, changes_view};
+use crate::script_tree::{Entry, Word, in_words, tree};
 use crate::scripts::{asked_words, changes_list, told};
+use crate::settings::Ai;
 use crate::tasks::{Proposal, Text, try_script};
 use crate::window::{block_spinner, close_on_escape};
 
+/// The two pages of the script.
+const SCRIPT: &str = "script";
+const CHANGES: &str = "changes";
 const TREE_WIDTH: i32 = 330;
 /// The lines a script printed that are shown: a longer list is not read.
 const MOST_PRINTED: usize = 200;
@@ -59,6 +66,17 @@ pub struct Editor {
     kept: RefCell<String>,
     /// Stops the try that runs.
     trying: RefCell<Option<Arc<AtomicBool>>>,
+    /// The mistake of the last try, until the script changes.
+    mistake: RefCell<Option<String>>,
+    line: HelpLine,
+    /// Over the script; not to be used while a model works on it.
+    tools: gtk::Box,
+    /// The script, or what a model would change in it.
+    pages: gtk::Stack,
+    /// Stops the model that is asked.
+    asking: RefCell<Option<Arc<AtomicBool>>>,
+    /// The script a model wrote, until it is accepted or refused.
+    offered: RefCell<Option<String>>,
     /// Whether the user agreed to close it.
     closing: Cell<bool>,
     sender: Sender<Message>,
@@ -140,7 +158,9 @@ impl Editor {
         let script = gtk::Box::new(gtk::Orientation::Vertical, 0);
         let (tools, field) = tools(&buffer, &view);
         script.append(&tools);
-        script.append(&scrolled(&view));
+        let pages = gtk::Stack::new();
+        pages.add_named(&scrolled(&view), Some(SCRIPT));
+        script.append(&pages);
         let halves = gtk::Paned::new(gtk::Orientation::Vertical);
         halves.set_start_child(Some(&script));
         halves.set_end_child(Some(&scrolled(&result)));
@@ -157,22 +177,37 @@ impl Editor {
             .default_width(1080)
             .default_height(740)
             .build();
-        let editor = Rc::new(Editor {
-            window,
-            file,
-            path,
-            title,
-            buffer,
-            view,
-            save,
-            try_it,
-            stop,
-            result,
-            mistakes,
-            kept: RefCell::default(),
-            trying: RefCell::default(),
-            closing: Cell::default(),
-            sender: sender.clone(),
+        let editor = Rc::new_cyclic(|of: &Weak<Editor>| {
+            let of = of.clone();
+            let line = HelpLine::new(sender, move |act| {
+                if let Some(editor) = of.upgrade() {
+                    editor.act(act);
+                }
+            });
+            script.append(&line.widget);
+            Editor {
+                window,
+                file,
+                path,
+                title,
+                buffer,
+                view,
+                save,
+                try_it,
+                stop,
+                result,
+                mistakes,
+                kept: RefCell::default(),
+                trying: RefCell::default(),
+                mistake: RefCell::default(),
+                line,
+                tools,
+                pages,
+                asking: RefCell::default(),
+                offered: RefCell::default(),
+                closing: Cell::default(),
+                sender: sender.clone(),
+            }
         });
         sides.set_start_child(Some(&editor.words()));
         sides.set_end_child(Some(&halves));
@@ -209,7 +244,7 @@ impl Editor {
             glib::spawn_future_local(async move { editor.save().await });
         };
         let tries = |editor: &Rc<Editor>| {
-            if editor.trying.borrow().is_none() {
+            if editor.trying.borrow().is_none() && !editor.is_helped() {
                 post(&editor.sender, Message::TryScript(editor.file.clone()));
             }
         };
@@ -232,8 +267,11 @@ impl Editor {
         let act = on(|editor| editor.show_title());
         self.buffer.connect_modified_changed(move |_| act());
         // What was said of a line may not hold any more.
-        let mistakes = self.mistakes.clone();
-        self.buffer.connect_changed(move |_| mistakes.remove_all());
+        let act = on(|editor| {
+            editor.mistakes.remove_all();
+            editor.know_mistake(None);
+        });
+        self.buffer.connect_changed(move |_| act());
         let act = on(|editor| {
             if editor.window.is_active() {
                 editor.read_again();
@@ -250,8 +288,10 @@ impl Editor {
         let keys = gtk::ShortcutController::new();
         // Before the text, where Ctrl+Enter begins a line.
         keys.set_propagation_phase(gtk::PropagationPhase::Capture);
-        type Act = Box<dyn Fn()>;
-        let acts: [(&str, Act); 4] = [
+        type Run = Box<dyn Fn()>;
+        let asks = on(|editor| editor.line.take_focus());
+        let acts: [(&str, Run); 5] = [
+            ("<Control>l", Box::new(asks)),
             ("<Control>s", Box::new(on(saves))),
             ("<Control>Return", Box::new(on(tries))),
             ("<Control>KP_Enter", Box::new(on(tries))),
@@ -278,6 +318,7 @@ impl Editor {
                 return glib::Propagation::Stop;
             }
             editor.stop_trying();
+            editor.stop_asking();
             post(&editor.sender, Message::EditorClosed(editor.file.clone()));
             glib::Propagation::Proceed
         });
@@ -319,13 +360,14 @@ impl Editor {
             false => name.clone(),
         });
         self.window.set_title(Some(&name));
-        self.save.set_sensitive(changed);
+        self.save.set_sensitive(changed && !self.is_helped());
     }
 
     /// Takes what another editor wrote in the file, unless changes made
     /// here would be lost: saving asks about these.
     fn read_again(&self) {
         if !self.is_changed()
+            && !self.is_helped()
             && let Ok(text) = fs::read_to_string(&self.path)
             && text != *self.kept.borrow()
         {
@@ -544,6 +586,9 @@ impl Editor {
     /// Writes this where the cursor is, in one step to undo, each line as
     /// far from the edge as the first.
     fn write(&self, words: &str) {
+        if self.is_helped() {
+            return;
+        }
         let buffer = &self.buffer;
         buffer.begin_user_action();
         buffer.delete_selection(true, true);
@@ -570,6 +615,7 @@ impl Editor {
         self.trying.replace(Some(cancel.clone()));
         // Else the button hidden hands the keyboard to the one that follows.
         self.view.grab_focus();
+        self.know_mistake(None);
         self.try_it.set_visible(false);
         self.stop.set_visible(true);
         self.mistakes.remove_all();
@@ -599,10 +645,169 @@ impl Editor {
                     // The line is no longer the same once more was typed.
                     let same = tried == editor.text();
                     editor.show_mistake(&error, same);
+                    editor.know_mistake(same.then_some(error));
                 }
                 Err(_) => editor.say(&tr("The script could not be tried")),
             }
         });
+    }
+
+    fn know_mistake(&self, mistake: Option<String>) {
+        self.line.can_correct(mistake.is_some());
+        self.mistake.replace(mistake);
+    }
+
+    pub fn allow(&self, ai: Ai) {
+        self.line.allow(ai);
+    }
+
+    /// Whether a model works on the script, or waits for its changes to be
+    /// accepted: it is not to change meanwhile.
+    fn is_helped(&self) -> bool {
+        self.asking.borrow().is_some() || self.offered.borrow().is_some()
+    }
+
+    fn act(&self, act: Act) {
+        match act {
+            Act::Ask(wish) => {
+                let wanted = match wish {
+                    Wish::Write(words) => Wanted::Written(words),
+                    Wish::Explain => Wanted::Explained,
+                    Wish::Correct => match self.mistake.borrow().clone() {
+                        Some(mistake) => Wanted::Corrected(mistake),
+                        None => return,
+                    },
+                };
+                if self.trying.borrow().is_none() && !self.is_helped() {
+                    post(
+                        &self.sender,
+                        Message::AskAboutScript(self.file.clone(), wanted),
+                    );
+                }
+            }
+            Act::Stop => {
+                self.stop_asking();
+                self.say(&tr("Stopped"));
+            }
+            Act::Accept => {
+                if let Some(text) = self.offered.take() {
+                    self.replace_with(&text);
+                    self.line.forget_wish();
+                }
+                self.show_script();
+            }
+            Act::Refuse => {
+                self.offered.replace(None);
+                self.show_script();
+            }
+        }
+    }
+
+    /// Has a model write, correct or explain the script. It changes only
+    /// once the user accepts.
+    pub fn have_helped(self: &Rc<Self>, wanted: Wanted, model: Describer, language: &'static str) {
+        if self.text().chars().count() > LONGEST_SCRIPT {
+            return self.say(&tr("The script is too long for the LLM"));
+        }
+        let cancel: Arc<AtomicBool> = Arc::default();
+        self.asking.replace(Some(cancel.clone()));
+        let name = model.model().to_string();
+        self.line.wait_for(&name);
+        self.lock(true);
+        self.empty_result();
+        let (text, file) = (self.text(), self.file.clone());
+        let words = in_words();
+        let editor = self.clone();
+        glib::spawn_future_local(async move {
+            let stopped = cancel.clone();
+            let helped = gio::spawn_blocking(move || {
+                let script = About {
+                    file: &file,
+                    text: &text,
+                    words: &words,
+                    language,
+                };
+                help(&model, &wanted, &script, &cancel)
+            })
+            .await;
+            // Its answer is no longer waited for, and another may be.
+            if stopped.load(Ordering::Relaxed) {
+                return;
+            }
+            editor.asking.replace(None);
+            match helped {
+                Ok(Ok(Some(Helped::Script { text, about }))) => editor.offer(text, &about, &name),
+                Ok(Ok(Some(Helped::Words(words)))) => editor.hear(&words, &name),
+                Ok(Ok(Some(Helped::Wrong(mistake)))) => {
+                    editor.hear(
+                        &tr("{} wrote a script that cannot be used, twice. Say it in other words, or choose a larger model in the AI settings.")
+                            .replace("{}", &name),
+                        &name,
+                    );
+                    editor.result.append(&line(&mistake));
+                }
+                Ok(Ok(None)) => editor.show_script(),
+                Ok(Err(error)) => editor.hear(&error.to_string(), &name),
+                Err(_) => editor.hear(&tr("The LLM could not be asked"), &name),
+            }
+        });
+    }
+
+    fn stop_asking(&self) {
+        if let Some(asking) = self.asking.take() {
+            asking.store(true, Ordering::Relaxed);
+            self.show_script();
+        }
+    }
+
+    /// Shows words of a model under the script, which stays as it is.
+    fn hear(&self, words: &str, model: &str) {
+        self.show_script();
+        self.say(model);
+        if let Some(heading) = self.result.first_child() {
+            heading.add_css_class("heading");
+        }
+        self.result.append(&line(words));
+    }
+
+    fn offer(&self, text: String, about: &str, model: &str) {
+        let before = self.text();
+        if are_alike(&before, &text) {
+            return self.hear(&tr("There is nothing to change in the script"), model);
+        }
+        if let Some(old) = self.pages.child_by_name(CHANGES) {
+            self.pages.remove(&old);
+        }
+        let changes = scrolled(&changes_view(&before, &text));
+        self.pages.add_named(&changes, Some(CHANGES));
+        self.pages.set_visible_child_name(CHANGES);
+        self.offered.replace(Some(text));
+        self.line.offer(about, model);
+    }
+
+    fn show_script(&self) {
+        self.pages.set_visible_child_name(SCRIPT);
+        self.line.ask();
+        self.lock(false);
+        self.view.grab_focus();
+    }
+
+    fn lock(&self, locked: bool) {
+        self.view.set_editable(!locked);
+        self.tools.set_sensitive(!locked);
+        self.try_it.set_sensitive(!locked);
+        self.show_title();
+    }
+
+    /// In one step to undo.
+    fn replace_with(&self, text: &str) {
+        let buffer = &self.buffer;
+        buffer.begin_user_action();
+        let (mut start, mut end) = buffer.bounds();
+        buffer.delete(&mut start, &mut end);
+        buffer.insert(&mut start, text);
+        buffer.end_user_action();
+        buffer.place_cursor(&buffer.start_iter());
     }
 
     fn empty_result(&self) {

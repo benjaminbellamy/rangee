@@ -2918,6 +2918,18 @@ msgstr "Gestopt"
 msgid "The script could not be tried"
 msgstr "Het script kon niet worden geprobeerd"
 
+msgid "The script is too long for the LLM"
+msgstr "Het script is te lang voor het LLM"
+
+msgid "{} wrote a script that cannot be used, twice. Say it in other words, or choose a larger model in the AI settings."
+msgstr "{} heeft twee keer een script geschreven dat niet bruikbaar is. Zeg het met andere woorden, of kies een groter model in de AI-instellingen."
+
+msgid "The LLM could not be asked"
+msgstr "Het LLM kon niet worden gevraagd"
+
+msgid "There is nothing to change in the script"
+msgstr "Er hoeft niets aan het script te veranderen"
+
 msgid "What the script says"
 msgstr "Wat het script zegt"
 
@@ -2941,6 +2953,51 @@ msgstr "In het script zoeken"
 
 msgid "Enter goes to the next one, Shift+Enter to the one before"
 msgstr "Enter gaat naar het volgende, Shift+Enter naar het vorige"
+
+msgid "What should the script do?"
+msgstr "Wat moet het script doen?"
+
+msgid "Say it in your own words, or what to change in the script. Enter asks the LLM"
+msgstr "Zeg het in uw eigen woorden, of wat er aan het script moet veranderen. Enter vraagt het LLM"
+
+msgid "Ask"
+msgstr "Vragen"
+
+msgid "Have the LLM write the script. You see the changes before you accept them"
+msgstr "Het script door het LLM laten schrijven. U ziet de wijzigingen voordat u ze accepteert"
+
+msgid "Correct"
+msgstr "Verbeteren"
+
+msgid "Have the LLM put the mistake of the last try right"
+msgstr "De fout van de laatste poging door het LLM laten verbeteren"
+
+msgid "Explain"
+msgstr "Uitleggen"
+
+msgid "Have the LLM say in plain words what the script does"
+msgstr "Het LLM in eenvoudige woorden laten zeggen wat het script doet"
+
+msgid "Stop waiting for the LLM"
+msgstr "Niet langer op het LLM wachten"
+
+msgid "Refuse"
+msgstr "Weigeren"
+
+msgid "Keep the script as it was"
+msgstr "Het script laten zoals het was"
+
+msgid "Accept"
+msgstr "Accepteren"
+
+msgid "Take these changes. They are not saved yet, and can be undone"
+msgstr "Deze wijzigingen overnemen. Ze zijn nog niet opgeslagen en kunnen ongedaan worden gemaakt"
+
+msgid "{} is working on your script…"
+msgstr "{} werkt aan uw script…"
+
+msgid "{} wrote this. It makes mistakes: once accepted, try the script."
+msgstr "{} heeft dit geschreven en maakt fouten: probeer het script zodra u het accepteert."
 
 msgid "The photo"
 msgstr "De foto"
@@ -4973,14 +5030,8 @@ msgstr "Ze allemaal een positie geven"
 msgid "Every photo of the list takes the position shown in its line"
 msgstr "Elke foto in de lijst krijgt de positie die in zijn regel staat"
 
-msgid "Accept"
-msgstr "Accepteren"
-
 msgid "The selected photo takes the position shown in its line"
 msgstr "De geselecteerde foto krijgt de positie die in zijn regel staat"
-
-msgid "Refuse"
-msgstr "Weigeren"
 
 msgid "The selected photo keeps no position and is not offered one again"
 msgstr "De geselecteerde foto blijft zonder positie en krijgt er geen meer aangeboden"
@@ -5635,6 +5686,12 @@ msgstr "Het model dat uw berichten schrijft en vertaalt, trefwoorden sorteert en
 
 msgid "Model for posts and translations"
 msgstr "Model voor berichten en vertalingen"
+
+msgid "The model that writes, corrects and explains your scripts, among those installed. It is the one for posts until you choose another"
+msgstr "Het model dat uw scripts schrijft, verbetert en uitlegt, van de geïnstalleerde. Het is dat voor berichten tot u een ander kiest"
+
+msgid "Model for scripts"
+msgstr "Model voor scripts"
 
 msgid "Texts"
 msgstr "Teksten"

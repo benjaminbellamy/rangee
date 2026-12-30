@@ -15,6 +15,7 @@ use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::{gdk, gdk_pixbuf, gio, glib};
 use rangee_core::backup::NewerThere;
+use rangee_core::describe::Describer;
 use rangee_core::device::{
     DeviceFile, PictureFolder, Plugged, Usb, Who, described, is_screenshots,
 };
@@ -44,6 +45,7 @@ use rangee_core::places::{ATTRIBUTION, PlaceKey, PlaceName, parse_position};
 use rangee_core::publish::{Files, Published, SharedTogether, shared_together};
 use rangee_core::queue::{self, Job, Queue};
 use rangee_core::scan::{DCIM, Kind, SourceFile, Takes};
+use rangee_core::script_help::Wanted;
 use rangee_core::search::{Search, Term};
 use rangee_core::tally::Tally;
 use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
@@ -3612,6 +3614,8 @@ pub struct Ui {
     describe_model_names: gtk::StringList,
     post_models: gtk::DropDown,
     post_model_names: gtk::StringList,
+    script_models: gtk::DropDown,
+    script_model_names: gtk::StringList,
     models_note: gtk::Label,
     filling_models: Rc<Cell<bool>>,
     /// What is grey while the AI it needs is turned off.
@@ -4328,7 +4332,7 @@ fn assistant_settings(
 
 /// A small text that tells why something is off, with a link to the choice
 /// that turned it off. Hidden until [`tell_why_off`] has a reason.
-fn why_off_label(sender: &Sender<Message>) -> gtk::Label {
+pub fn why_off_label(sender: &Sender<Message>) -> gtk::Label {
     let label = left_label("", Some("caption"));
     label.add_css_class("dim-label");
     label.set_wrap(true);
@@ -4342,7 +4346,7 @@ fn why_off_label(sender: &Sender<Message>) -> gtk::Label {
     label
 }
 
-fn tell_why_off(label: &gtk::Label, ai: Ai, can: bool) {
+pub fn tell_why_off(label: &gtk::Label, ai: Ai, can: bool) {
     let why = match ai {
         Ai::Off => tr("Off, because all AI is disabled."),
         Ai::BuiltIn => tr("Off, because the LLM is disabled."),
@@ -10902,6 +10906,19 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &left_label(&tr("Model for posts and translations"), None),
         &post_models,
     );
+    let (script_models, script_model_names) = model_list(
+        &sender,
+        &filling_models,
+        &tr(
+            "The model that writes, corrects and explains your scripts, among those installed. It is the one for posts until you choose another",
+        ),
+        Message::ScriptModelChosen,
+    );
+    setting_line(
+        &table,
+        &left_label(&tr("Model for scripts"), None),
+        &script_models,
+    );
     let models_note = setting_note("");
     // The command it tells is to be copied.
     models_note.set_selectable(true);
@@ -11017,6 +11034,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         address_line.upcast_ref::<gtk::Widget>(),
         describe_models.upcast_ref(),
         post_models.upcast_ref(),
+        script_models.upcast_ref(),
     ] {
         needs_ai.push(NeedsAi {
             needs: Ai::asks_llm,
@@ -11537,6 +11555,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         describe_model_names,
         post_models,
         post_model_names,
+        script_models,
+        script_model_names,
         models_note,
         filling_models,
         needs_ai,
@@ -13588,6 +13608,13 @@ impl Ui {
                 if let Err(error) = self.settings.set_post_model(&model) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
+                // The model for scripts follows, until it is chosen.
+                post(&self.sender, Message::ListDescribeModels);
+            }
+            Message::ScriptModelChosen(model) => {
+                if let Err(error) = self.settings.set_script_model(&model) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
             }
             Message::StopWritingPost => {
                 self.writing.borrow().store(true, Ordering::Relaxed);
@@ -14935,6 +14962,7 @@ impl Ui {
                 self.open_script(&scripts::folder().join(file));
             }
             Message::TryScript(file) => self.try_script(&file),
+            Message::AskAboutScript(file, wanted) => self.ask_about_script(&file, wanted),
             Message::EditorClosed(file) => {
                 self.editors
                     .borrow_mut()
@@ -17198,6 +17226,9 @@ impl Ui {
         for needing in &self.needs_ai {
             needing.arrange(&self.settings);
         }
+        for editor in self.editors.borrow().iter() {
+            editor.allow(ai);
+        }
         for (job, action) in &self.actions_need_ai {
             action.set_enabled(ai.does(*job));
         }
@@ -18392,10 +18423,15 @@ impl Ui {
     fn show_models(&self, listed: Result<rangee_core::describe::Installed, String>) {
         let sees = self.settings.describe_model();
         let writes = self.settings.post_model();
+        let scripts = self.settings.script_model();
         let (held, note) = match listed {
             Ok(held) => {
                 let mut missing = Vec::new();
-                for (model, among) in [(&sees, &held.seeing), (&writes, &held.writing)] {
+                for (model, among) in [
+                    (&sees, &held.seeing),
+                    (&writes, &held.writing),
+                    (&scripts, &held.writing),
+                ] {
                     if !among.contains(model) && !missing.contains(model) {
                         missing.push(model.clone());
                     }
@@ -18427,8 +18463,14 @@ impl Ui {
             (
                 &self.post_models,
                 &self.post_model_names,
-                held.writing,
+                held.writing.clone(),
                 writes,
+            ),
+            (
+                &self.script_models,
+                &self.script_model_names,
+                held.writing,
+                scripts,
             ),
         ] {
             let place = models
@@ -19660,6 +19702,7 @@ impl Ui {
         drop(known);
         match Editor::open(&self.window, &self.sender, scripts::folder().join(file)) {
             Ok(editor) => {
+                editor.allow(self.settings.ai());
                 editor.present();
                 self.editors.borrow_mut().push(editor);
             }
@@ -19682,6 +19725,20 @@ impl Ui {
                 language: self.place_language(),
             }),
             _ => editor.say(&tr("Select a photo in rangée first")),
+        }
+    }
+
+    /// Asks a model about a script being written.
+    fn ask_about_script(&self, file: &str, wanted: Wanted) {
+        let editors = self.editors.borrow();
+        let editor = editors.iter().find(|editor| editor.file == file);
+        if let Some(editor) = editor
+            && self.settings.ai().asks_llm()
+        {
+            let language = in_english(&interface_language());
+            let address = self.settings.describe_address();
+            let model = Describer::new(&address, &self.settings.script_model(), language);
+            editor.have_helped(wanted, model, language);
         }
     }
 

@@ -63,6 +63,7 @@ mod rights;
 mod ruler;
 mod safety;
 mod script_editor;
+mod script_help;
 mod script_tree;
 mod scripts;
 mod setting_pages;

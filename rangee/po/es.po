@@ -2918,6 +2918,18 @@ msgstr "Detenido"
 msgid "The script could not be tried"
 msgstr "No se pudo probar el script"
 
+msgid "The script is too long for the LLM"
+msgstr "El script es demasiado largo para los LLM"
+
+msgid "{} wrote a script that cannot be used, twice. Say it in other words, or choose a larger model in the AI settings."
+msgstr "{} ha escrito dos veces un script que no se puede usar. Dilo con otras palabras o elige un modelo más grande en la configuración de IA."
+
+msgid "The LLM could not be asked"
+msgstr "No se pudo preguntar a los LLM"
+
+msgid "There is nothing to change in the script"
+msgstr "No hay nada que cambiar en el script"
+
 msgid "What the script says"
 msgstr "Lo que dice el script"
 
@@ -2941,6 +2953,51 @@ msgstr "Buscar en el script"
 
 msgid "Enter goes to the next one, Shift+Enter to the one before"
 msgstr "Intro va al siguiente, Mayús+Intro al anterior"
+
+msgid "What should the script do?"
+msgstr "¿Qué debe hacer el script?"
+
+msgid "Say it in your own words, or what to change in the script. Enter asks the LLM"
+msgstr "Dilo con tus palabras, o di qué hay que cambiar en el script. Intro pregunta a los LLM"
+
+msgid "Ask"
+msgstr "Preguntar"
+
+msgid "Have the LLM write the script. You see the changes before you accept them"
+msgstr "Hacer que los LLM escriban el script. Ves los cambios antes de aceptarlos"
+
+msgid "Correct"
+msgstr "Corregir"
+
+msgid "Have the LLM put the mistake of the last try right"
+msgstr "Hacer que los LLM corrijan el error de la última prueba"
+
+msgid "Explain"
+msgstr "Explicar"
+
+msgid "Have the LLM say in plain words what the script does"
+msgstr "Hacer que los LLM digan con palabras sencillas qué hace el script"
+
+msgid "Stop waiting for the LLM"
+msgstr "Dejar de esperar a los LLM"
+
+msgid "Refuse"
+msgstr "Rechazar"
+
+msgid "Keep the script as it was"
+msgstr "Dejar el script como estaba"
+
+msgid "Accept"
+msgstr "Aceptar"
+
+msgid "Take these changes. They are not saved yet, and can be undone"
+msgstr "Tomar estos cambios. Aún no están guardados y se pueden deshacer"
+
+msgid "{} is working on your script…"
+msgstr "{} está trabajando en tu script…"
+
+msgid "{} wrote this. It makes mistakes: once accepted, try the script."
+msgstr "{} ha escrito esto y comete errores: una vez aceptado, prueba el script."
 
 msgid "The photo"
 msgstr "La foto"
@@ -4973,14 +5030,8 @@ msgstr "Dar una posición a todas"
 msgid "Every photo of the list takes the position shown in its line"
 msgstr "Cada foto de la lista toma la posición indicada en su línea"
 
-msgid "Accept"
-msgstr "Aceptar"
-
 msgid "The selected photo takes the position shown in its line"
 msgstr "La foto seleccionada toma la posición indicada en su línea"
-
-msgid "Refuse"
-msgstr "Rechazar"
 
 msgid "The selected photo keeps no position and is not offered one again"
 msgstr "La foto seleccionada se queda sin posición y no se le volverá a proponer ninguna"
@@ -5635,6 +5686,12 @@ msgstr "El modelo que escribe y traduce tus publicaciones, ordena las palabras c
 
 msgid "Model for posts and translations"
 msgstr "Modelo para las publicaciones y las traducciones"
+
+msgid "The model that writes, corrects and explains your scripts, among those installed. It is the one for posts until you choose another"
+msgstr "El modelo que escribe, corrige y explica tus scripts, entre los instalados. Es el de las publicaciones hasta que elijas otro"
+
+msgid "Model for scripts"
+msgstr "Modelo para los scripts"
 
 msgid "Texts"
 msgstr "Textos"

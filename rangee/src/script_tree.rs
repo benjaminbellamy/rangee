@@ -765,6 +765,33 @@ pub fn tree() -> Vec<Entry> {
     ]
 }
 
+/// The same for a model: what the photo gives with its explanation and an
+/// example, and of Lua, which models know, the names alone.
+pub fn in_words() -> String {
+    fn words_of(entries: Vec<Entry>, words: &mut Vec<Word>) {
+        for entry in entries {
+            match entry {
+                Entry::Group { under, .. } => words_of(under, words),
+                Entry::Word(word) => words.push(word),
+            }
+        }
+    }
+    let mut words = Vec::new();
+    words_of(tree(), &mut words);
+    let (own, lua): (Vec<Word>, Vec<Word>) = words
+        .into_iter()
+        .partition(|word| word.name.starts_with("image"));
+    let mut told = String::new();
+    for word in own {
+        told += &format!(
+            "{}: {}. Example:\n{}\n\n",
+            word.name, word.about, word.example
+        );
+    }
+    let lua: Vec<&str> = lua.iter().map(|word| word.name).collect();
+    told + "Of Lua: " + &lua.join(", ")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -895,6 +922,15 @@ mod tests {
                     word.name
                 );
             }
+        }
+    }
+
+    #[test]
+    fn a_model_is_told_all_that_a_photo_gives() {
+        let told = in_words();
+        for name in names_of_an_image() {
+            let name = name.trim_end_matches(" =").replace(':', ".");
+            assert!(told.replace(':', ".").contains(&name), "{name} is not told");
         }
     }
 }

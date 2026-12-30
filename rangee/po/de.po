@@ -2918,6 +2918,18 @@ msgstr "Angehalten"
 msgid "The script could not be tried"
 msgstr "Das Skript konnte nicht ausprobiert werden"
 
+msgid "The script is too long for the LLM"
+msgstr "Das Skript ist zu lang für das LLM"
+
+msgid "{} wrote a script that cannot be used, twice. Say it in other words, or choose a larger model in the AI settings."
+msgstr "{} hat zweimal ein Skript geschrieben, das nicht verwendbar ist. Sagen Sie es mit anderen Worten, oder wählen Sie in den KI-Einstellungen ein größeres Modell."
+
+msgid "The LLM could not be asked"
+msgstr "Das LLM konnte nicht gefragt werden"
+
+msgid "There is nothing to change in the script"
+msgstr "Am Skript ist nichts zu ändern"
+
 msgid "What the script says"
 msgstr "Was das Skript sagt"
 
@@ -2941,6 +2953,51 @@ msgstr "Im Skript suchen"
 
 msgid "Enter goes to the next one, Shift+Enter to the one before"
 msgstr "Eingabe geht zum nächsten, Umschalt+Eingabe zum vorigen"
+
+msgid "What should the script do?"
+msgstr "Was soll das Skript tun?"
+
+msgid "Say it in your own words, or what to change in the script. Enter asks the LLM"
+msgstr "Sagen Sie es in Ihren Worten, oder was am Skript geändert werden soll. Eingabe fragt das LLM"
+
+msgid "Ask"
+msgstr "Fragen"
+
+msgid "Have the LLM write the script. You see the changes before you accept them"
+msgstr "Das Skript vom LLM schreiben lassen. Sie sehen die Änderungen, bevor Sie sie annehmen"
+
+msgid "Correct"
+msgstr "Korrigieren"
+
+msgid "Have the LLM put the mistake of the last try right"
+msgstr "Den Fehler des letzten Versuchs vom LLM beheben lassen"
+
+msgid "Explain"
+msgstr "Erklären"
+
+msgid "Have the LLM say in plain words what the script does"
+msgstr "Das LLM in einfachen Worten sagen lassen, was das Skript tut"
+
+msgid "Stop waiting for the LLM"
+msgstr "Nicht länger auf das LLM warten"
+
+msgid "Refuse"
+msgstr "Ablehnen"
+
+msgid "Keep the script as it was"
+msgstr "Das Skript so lassen, wie es war"
+
+msgid "Accept"
+msgstr "Annehmen"
+
+msgid "Take these changes. They are not saved yet, and can be undone"
+msgstr "Diese Änderungen übernehmen. Sie sind noch nicht gespeichert und können rückgängig gemacht werden"
+
+msgid "{} is working on your script…"
+msgstr "{} arbeitet an Ihrem Skript …"
+
+msgid "{} wrote this. It makes mistakes: once accepted, try the script."
+msgstr "{} hat das geschrieben und macht Fehler: Probieren Sie das Skript nach dem Annehmen aus."
 
 msgid "The photo"
 msgstr "Das Foto"
@@ -4973,14 +5030,8 @@ msgstr "Allen eine Position geben"
 msgid "Every photo of the list takes the position shown in its line"
 msgstr "Jedes Foto der Liste erhält die in seiner Zeile angezeigte Position"
 
-msgid "Accept"
-msgstr "Annehmen"
-
 msgid "The selected photo takes the position shown in its line"
 msgstr "Das ausgewählte Foto erhält die in seiner Zeile angezeigte Position"
-
-msgid "Refuse"
-msgstr "Ablehnen"
 
 msgid "The selected photo keeps no position and is not offered one again"
 msgstr "Das ausgewählte Foto bleibt ohne Position und bekommt keine mehr angeboten"
@@ -5635,6 +5686,12 @@ msgstr "Das Modell, das Ihre Beiträge schreibt und übersetzt, Stichwörter ord
 
 msgid "Model for posts and translations"
 msgstr "Modell für Beiträge und Übersetzungen"
+
+msgid "The model that writes, corrects and explains your scripts, among those installed. It is the one for posts until you choose another"
+msgstr "Das Modell, das Ihre Skripte schreibt, korrigiert und erklärt, unter den installierten. Es ist das für Beiträge, bis Sie ein anderes wählen"
+
+msgid "Model for scripts"
+msgstr "Modell für Skripte"
 
 msgid "Texts"
 msgstr "Texte"

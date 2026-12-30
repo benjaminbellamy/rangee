@@ -69,6 +69,7 @@ const MEASURE_AT_IMPORT: &str = "measure-at-import";
 const PEOPLE_AT_IMPORT: &str = "people-at-import";
 const TEXT_AT_IMPORT: &str = "text-at-import";
 const POST_MODEL: &str = "post-model";
+const SCRIPT_MODEL: &str = "script-model";
 const POST_LANGUAGE: &str = "post-language";
 const LAST_ALBUM: &str = "last-album";
 const COMMONS_ACCOUNT: &str = "commons-account";
@@ -1444,6 +1445,20 @@ impl Settings {
         self.save()
     }
 
+    /// The model that helps with scripts: the one that writes posts until
+    /// another is chosen.
+    pub fn script_model(&self) -> String {
+        text_or(
+            self.file.string(GROUP, SCRIPT_MODEL).ok().as_deref(),
+            &self.post_model(),
+        )
+    }
+
+    pub fn set_script_model(&self, model: &str) -> Result<(), glib::Error> {
+        self.file.set_string(GROUP, SCRIPT_MODEL, model);
+        self.save()
+    }
+
     /// The code of the language a post is in, and the English name of the
     /// one to translate the captions to, if they are in another.
     pub fn language_of_post(&self) -> (&'static str, Option<&'static str>) {
@@ -2564,5 +2579,15 @@ pub mod tests {
             PathBuf::from(format!("/drive{}", MAX_RECENT_DRIVES + 2))
         );
         assert!(!drives.contains(&PathBuf::from("/drive0")));
+    }
+
+    #[test]
+    fn scripts_are_helped_by_the_model_of_posts_until_another_is_chosen() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with("[rangee]\npost-model=a\n", dir.path());
+        assert_eq!(settings.script_model(), "a");
+        settings.set_script_model("b").unwrap();
+        settings.set_post_model("c").unwrap();
+        assert_eq!(settings.script_model(), "b");
     }
 }

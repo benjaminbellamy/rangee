@@ -5,6 +5,7 @@
 //! wrote, to tell it from what they typed and to write it again with
 //! another model.
 
+use std::io::{BufRead, BufReader};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::sync_channel;
@@ -308,6 +309,10 @@ pub fn proposal_in(answer: &Value) -> std::result::Result<Proposal, String> {
 }
 
 fn failed(error: ureq::Error) -> Error {
+    broken(error)
+}
+
+fn broken(error: impl std::fmt::Display) -> Error {
     Error::Describing(error.to_string())
 }
 
@@ -774,19 +779,40 @@ impl Describer {
     }
 
     /// Asks the model something, and waits for its whole answer.
-    pub(crate) fn ask(&self, mut question: Value) -> Result<Value> {
+    pub(crate) fn ask(&self, question: Value) -> Result<Value> {
+        self.send(question, false)?.read_json().map_err(failed)
+    }
+
+    /// Asks the model for a text, read as it is written: `None` once
+    /// `cancel` is set, which stops the model too.
+    pub(crate) fn ask_until(&self, question: Value, cancel: &AtomicBool) -> Result<Option<String>> {
+        let written = self.send(question, true)?;
+        let mut text = String::new();
+        for line in BufReader::new(written.into_reader()).lines() {
+            if cancel.load(Ordering::Relaxed) {
+                return Ok(None);
+            }
+            let part: Value = serde_json::from_str(&line.map_err(broken)?).map_err(broken)?;
+            if let Some(error) = part["error"].as_str() {
+                return Err(Error::Describing(error.to_string()));
+            }
+            text.push_str(part["response"].as_str().unwrap_or_default());
+        }
+        Ok(Some(text))
+    }
+
+    fn send(&self, mut question: Value, in_parts: bool) -> Result<ureq::Body> {
         question["model"] = json!(self.model);
-        question["stream"] = json!(false);
+        question["stream"] = json!(in_parts);
         // A model that can think first would take its answer's room.
         question["think"] = json!(false);
         question["keep_alive"] = json!(KEPT_READY);
-        self.agent
+        let answer = self
+            .agent
             .post(format!("{}/api/generate", self.address))
             .send_json(question)
-            .map_err(failed)?
-            .body_mut()
-            .read_json()
-            .map_err(failed)
+            .map_err(failed)?;
+        Ok(answer.into_body())
     }
 }
 

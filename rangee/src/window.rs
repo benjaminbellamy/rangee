@@ -13885,6 +13885,7 @@ impl Ui {
                     }
                 }
                 self.count_again();
+                self.count_in_settings();
             }
             Message::BackupPassphraseTyped(passphrase) => {
                 if let Some(storage) = self.storage_with_place() {
@@ -17778,6 +17779,7 @@ impl Ui {
         if *self.state.borrow().history.current() == Place::Home {
             self.fill_home();
         }
+        self.count_in_settings();
     }
 
     /// Shows the backups anew on the pages that tell of them.
@@ -17787,6 +17789,32 @@ impl Ui {
             Place::Home => self.fill_home(),
             _ => self.sum_albums(),
         }
+        self.count_in_settings();
+    }
+
+    /// Has what was asked to be counted again counted now when the settings
+    /// are shown, which tell how each backup stands. The other pages wait for
+    /// the home page.
+    fn count_in_settings(&self) {
+        if *self.state.borrow().history.current() == Place::Settings
+            && self.tally_wanted.replace(false)
+        {
+            self.ask_tally(self.drives_to_count(), self.library_root());
+        }
+    }
+
+    fn ask_tally(&self, drives: Vec<tasks::ToCount>, open: Option<PathBuf>) {
+        let question = self.tally_question.get() + 1;
+        self.tally_question.set(question);
+        self.tally_asked_of.replace(open.clone());
+        tasks::spawn_tally(
+            self.sender.clone(),
+            drives,
+            open,
+            self.settings.storages(),
+            self.place_language(),
+            question,
+        );
     }
 
     fn sum_albums(&self) {
@@ -22261,17 +22289,7 @@ impl Ui {
         self.dashboard.root.set_visible(!counted.is_empty());
         if self.tally_wanted.replace(false) {
             self.sum_albums();
-            let question = self.tally_question.get() + 1;
-            self.tally_question.set(question);
-            self.tally_asked_of.replace(open.clone());
-            tasks::spawn_tally(
-                self.sender.clone(),
-                counted,
-                open.clone(),
-                self.settings.storages(),
-                self.place_language(),
-                question,
-            );
+            self.ask_tally(counted, open.clone());
         }
         if let Some(here) = open {
             let mut state = self.state.borrow_mut();

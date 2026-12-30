@@ -243,6 +243,11 @@ Drücken Sie auf eine, um mehr zu erfahren.
   **Mehr**. Ein Klick auf die Karte zeigt alle Fotos im Papierkorb.
 - Ein Klick auf das aktive Arbeitslaufwerk öffnet das Album, das Sie zuletzt
   angesehen haben.
+- Eine Karte **Geteilte Alben** steht für jeden Ort, von dem Sie Alben über
+  einen Link teilen. Sie zeigt vier ihrer Fotos und sagt, wie viele Alben
+  und Fotos dort sind. Ein Klick darauf listet sie auf.
+- Ein Ort, der nichts enthält, sagt es. Ein Fragezeichen bedeutet, dass
+  rangée seine Fotos nicht kennt, und die Karte sagt, warum.
 
 Für Laufwerke, die nicht verbunden sind, gelten die Zahlen vom letzten Mal,
 als sie es waren. rangée bewahrt sie auf diesem Rechner auf und löscht sie,
@@ -258,8 +263,8 @@ stoßen jede Synchronisierung an.
 - **Synchronisierte Kopie anlegen…** auf der Startseite fragt nach einem
   leeren Ordner. **Alles kopieren** kopiert sofort alle Alben und bei jeder
   Synchronisierung die, die Sie später anlegen. **Alben auswählen** kopiert
-  noch nichts: Sie sagen zuerst, welche. **Kopie hinzufügen** im Reiter
-  **Lokale Kopien** der Einstellungen tut dasselbe.
+  noch nichts: Sie sagen zuerst, welche. **Kopie hinzufügen** in den
+  Einstellungen unter Sicherung tut dasselbe.
 - Auf der Karte einer Kopie steht **Synchronisierte Kopie**. Sie sagt, was
   eine Synchronisierung täte: Dateien zu übertragen, Dateien in den
   Papierkorb zu verschieben, Angaben zu Fotos zu übernehmen; oder dass sie
@@ -308,16 +313,16 @@ seiner Fotos.
 
 Kein Laufwerk steht über den anderen: Jedes behält alle Alben oder nur
 einige. Möchten Sie eines, das alles hat, arbeiten Sie darauf und schalten
-Sie **Alle Alben auf diesem Laufwerk behalten** ein, im Reiter **Lokale
-Kopien** der Einstellungen. Am Anfang ist es eingeschaltet. Ausgeschaltet
+Sie **Alle Alben auf dem aktiven Arbeitslaufwerk behalten** ein, in den
+Einstellungen unter Sicherung. Am Anfang ist es eingeschaltet. Ausgeschaltet
 behält das Laufwerk die Alben, die es enthält, und bekommt nur die, die Sie
 auswählen.
 
 Jedes Album hat für jede Kopie einen Status, wie für jeden Online-Speicher:
 
 - **Standard**: Es richtet sich nach der Kopie. **Standardmäßig alle Alben
-  kopieren**, in den Einzelheiten der Kopie, ist ja oder nein und gilt auch
-  für Alben, die Sie später anlegen.
+  kopieren**, auf der Seite der Kopie, ist ja oder nein und gilt auch für
+  Alben, die Sie später anlegen.
 - **Kopieren**: Es kommt dorthin, was auch immer der Standard ist.
 - **Nicht kopieren**: Es bleibt nicht dort, was auch immer der Standard ist.
 
@@ -344,14 +349,14 @@ ist anders: Dort bleibt ein Album online, das Sie nicht mehr sichern.
   wenn dieses alle Alben behält, und bleibt auf der Kopie.
 - Ein Album, das beide Laufwerke verlassen soll, bleibt auf einem von ihnen.
 
-Der Reiter **Lokale Kopien** der Einstellungen listet Ihre Kopien auf. Eine
-angekreuzte wird von **Jetzt synchronisieren** synchronisiert und bei den
-Alben gezeigt. Unter der Liste hat jede Kopie einen Reiter mit ihrem Ordner,
-ihrem Platz und dem, was die nächste Synchronisierung tut; diese beginnt
-nicht, wenn der Platz nicht reicht. **Entfernen** nimmt eine Kopie aus der
-Liste, und was sie enthält, bleibt auf ihrem Laufwerk. Ist eine Kopie nicht
-verbunden, zeigen die Alben, was zuletzt auf ihr gesehen wurde, mit dem
-Datum, und für sie lässt sich nichts auswählen.
+Die Einstellungen führen unter Sicherung Ihre Kopien auf. Eine angekreuzte
+wird von **Jetzt synchronisieren** synchronisiert und bei den Alben gezeigt.
+**Bearbeiten** öffnet die Seite einer Kopie, mit ihrem Ordner, ihrem Platz
+und dem, was die nächste Synchronisierung tut; diese beginnt nicht, wenn der
+Platz nicht reicht. **Entfernen** nimmt eine Kopie aus der Liste, und was
+sie enthält, bleibt auf ihrem Laufwerk. Ist eine Kopie nicht verbunden,
+zeigen die Alben, was zuletzt auf ihr gesehen wurde, mit dem Datum, und für
+sie lässt sich nichts auswählen.
 
 Noch nicht übernommen: der Inhalt des Papierkorbs, die Dateien, die andere
 Software neben die Fotos schreibt, und bearbeitete Kopien.
@@ -427,27 +432,40 @@ Verlassen Sie sich bis dahin nicht auf sie als einzige Kopie.
 
 ### Die Sicherung einrichten
 
-Öffnen Sie die Einstellungen, unter S3/FTP-Verbindungen. Die Schritte bei
-OVH stehen dort; jeder andere S3-kompatible Speicher geht auch. Dann:
+Öffnen Sie die Einstellungen, unter Sicherung, und drücken Sie **Einen
+Online-Speicher hinzufügen**. Eine Anleitung stellt eine Frage nach der
+anderen:
 
-1. Drücken Sie **Verbindung für die Sicherung hinzufügen** und geben Sie den
-   Endpoint und den Namen des Containers ein, den andere Bucket nennen. Der
-   Endpoint ist die Adresse, die der Anbieter für den Speicher angibt. Ein
-   Container enthält die Sicherung einer einzigen Fotosammlung.
-2. Geben Sie die beiden Schlüssel ein und drücken Sie **Speichern**. rangée
-   fragt den Speicher, ob sie gehen, und sagt, was nicht stimmt. **Testen**
-   fragt noch einmal.
-3. Wählen Sie eine Passphrase mit 12 Zeichen oder mehr, geben Sie sie
-   zweimal ein und drücken Sie **Speichern**. Oder drücken Sie **Erzeugen**:
-   rangée zieht sechs englische Wörter zufällig und zeigt sie, bis Sie die
-   Seite verlassen.
-4. Sagen Sie, welche Alben dorthin gehen: Vorher geht keines.
-   **Standardmäßig alle Alben sichern** nimmt alle; mit **Alben ansehen**
-   wählen Sie sie einzeln.
+1. Das Unternehmen: OVH oder ein anderes, das S3 anbietet. Für OVH sagt die
+   Anleitung neben den Feldern, was dort zu tun ist.
+2. Der Name des Containers, den andere Bucket nennen, und sein Endpoint: die
+   Adresse, die das Unternehmen für den Speicher angibt. Ein Container
+   enthält die Sicherung einer einzigen Fotosammlung und sonst nichts.
+   rangée lehnt einen ab, den es für geteilte Alben verwendet: Andere können
+   sehen, was darin ist.
+3. Die beiden Schlüssel, die das Unternehmen gibt.
+4. Die Passphrase mit 12 Zeichen oder mehr, zweimal eingegeben. Oder drücken
+   Sie **Erzeugen**: rangée zieht sechs englische Wörter zufällig und zeigt
+   sie.
+5. Die Alben: alle, auch die künftigen, oder nur die, die Sie ankreuzen.
+6. Der Test. rangée probiert den Speicher aus, beginnt dort die Sicherung
+   und nimmt den Speicher in Ihre Liste auf. Noch wird kein Foto gesendet:
+   Drücken Sie dafür **Jetzt sichern**.
+
+Schlägt der Test fehl, sagt rangée, warum. Gehen Sie zurück und korrigieren
+Sie Ihre Eingaben, versuchen Sie es noch einmal, oder drücken Sie **Trotzdem
+hinzufügen**, um es später zu korrigieren. Verlassen Sie die Anleitung
+vorher, wird nichts von Ihren Eingaben behalten.
 
 Schreiben Sie die Passphrase auf Papier und bewahren Sie sie getrennt vom
 Rechner auf. Niemand kann die Sicherung ohne sie öffnen, auch Sie nicht, und
 nichts kann sie ersetzen.
+
+**Kopieren** und **Als Text speichern…** bringen die Passphrase anderswohin:
+in einen Passwortmanager, zum Drucker, auf einen USB-Stick. Sie stehen bei
+ihr in der Anleitung und auf der Seite des Speichers, solange der
+Schlüsselbund sie aufbewahrt. Jeder kann die Textdatei lesen: Lassen Sie sie
+nicht auf dem Rechner.
 
 Die Schlüssel und die Passphrase liegen im Schlüsselbund des Rechners, nie
 auf dem Laufwerk. **Vergessen** nimmt sie heraus. Die Sicherung bleibt
@@ -459,12 +477,12 @@ eingeben.
 Die Einstellungen führen Ihre Speicher auf. Die Sicherungen gehen an jeden
 angekreuzten, einen nach dem anderen. Ein günstiger Speicher kann alles
 enthalten und ein schnellerer nur einige Alben: Jeder hat eigene Schlüssel,
-eine eigene Passphrase und eigene Alben. **Verbindung für die Sicherung
-hinzufügen** fügt einen hinzu.
+eine eigene Passphrase und eigene Alben. **Einen Online-Speicher
+hinzufügen** nimmt einen weiteren auf.
 
-Die Einzelheiten der Speicher stehen unter der Liste, mit einem Reiter für
-jeden. Sie sagen zuerst, ob die Sicherungen an diesen Speicher gehen.
-**Bearbeiten** öffnet seinen Reiter.
+**Bearbeiten** öffnet die Seite eines Speichers. Sie sagt zuerst, ob die
+Sicherungen dorthin gehen; Sie können dort alles ändern, was die Anleitung
+gefragt hat.
 
 **Entfernen** nimmt einen Speicher aus der Liste, mit seinen Schlüsseln und
 seiner Passphrase. Was er enthält, bleibt online. In der 3-2-1-Regel zählen
@@ -481,9 +499,8 @@ Jedes Album hat für jeden angekreuzten Speicher einen Status. Ein nicht
 angekreuzter wird bei den Alben nicht gezeigt.
 
 - **Standard**: Es richtet sich nach dem Speicher. **Standardmäßig alle
-  Alben sichern**, in den Einzelheiten des Speichers, ist ja oder nein und
-  gilt auch für die Alben, die Sie später anlegen. Es ist nein, bis Sie es
-  ändern.
+  Alben sichern**, auf der Seite des Speichers, ist ja oder nein und gilt
+  auch für die Alben, die Sie später anlegen. Die Anleitung stellt es ein.
 - **Sichern**: Es geht dorthin, was auch immer der Standard ist.
 - **Nicht sichern**: Es geht nicht dorthin, was auch immer der Standard ist.
 
@@ -507,7 +524,7 @@ davon fehlt.
 
 ### Die Speicherart
 
-Die Einstellungen bieten drei an, für die ab dann gesendeten Fotos.
+Die Seite eines Speichers bietet drei an, für die ab dann gesendeten Fotos.
 **Standard** hat keine Bedingungen. **Infrequent Access** und **Active
 Archive** sind für das gedacht, was selten gelesen wird: OVH berechnet das
 Zurückholen der Fotos und mindestens 30 oder 90 Tage. Nicht jede Region hat
@@ -1806,10 +1823,10 @@ rangée holt Ihre Fotos nie von dort zurück.
 
 ### Einrichten
 
-Geben Sie in den Einstellungen unter Teilen die Adresse des
-Servers und einen Schlüssel an, den Sie in Immich in Ihren
-Kontoeinstellungen erstellt haben. Geben Sie dem Schlüssel diese
-Berechtigungen und keine anderen:
+Drücken Sie in den Einstellungen unter Teilen in der Zeile von Immich auf
+**Einrichten**. Geben Sie die Adresse des Servers und einen Schlüssel an,
+den Sie in Immich in Ihren Kontoeinstellungen erstellt haben. Geben Sie dem
+Schlüssel diese Berechtigungen und keine anderen:
 
 - `asset.upload`: fragt den Server, welche Dateien er bereits hat, und
   sendet die anderen.
@@ -1863,12 +1880,13 @@ und bestätigen. Nur der Name des Ortes geht hinaus, wenn das Fenster sich
 
 ### Ihr Konto verbinden
 
-Geben Sie in den Einstellungen unter Teilen die Adresse Ihres
-Pixelfed-Servers ein, zum Beispiel `https://pixelfed.social`, und drücken
-Sie **Verbinden**. Ihr Browser öffnet diesen Server. Stimmen Sie dort zu:
-rangée verbindet sich dann von selbst. rangée sieht nie Ihr Passwort. Der
-Schlüssel, den der Server gibt, bleibt im Schlüsselbund des Computers.
-**Trennen** entfernt ihn daraus.
+Drücken Sie in den Einstellungen unter Teilen in der Zeile von Pixelfed auf
+**Einrichten**. Geben Sie die Adresse Ihres Pixelfed-Servers ein, zum
+Beispiel `https://pixelfed.social`, und drücken Sie **Verbinden**. Ihr
+Browser öffnet diesen Server. Stimmen Sie dort zu: rangée verbindet sich
+dann von selbst. rangée sieht nie Ihr Passwort. Der Schlüssel, den der
+Server gibt, bleibt im Schlüsselbund des Computers. **Trennen** entfernt ihn
+daraus.
 
 ### Fotos in einem Beitrag teilen
 
@@ -1936,8 +1954,8 @@ und gibt Ihnen einen Link zum Verschicken. Wer ihn öffnet, sieht die Fotos
 in einem Browser, ohne Konto und ohne App.
 
 - **Wer den Link hat, sieht die Fotos.** Es gibt kein Passwort. Der Link
-  lässt sich nicht erraten, aber wer ihn hat, kann ihn weitergeben und die
-  Fotos speichern.
+  lässt sich nicht erraten, außer wenn Sie seine zufälligen Buchstaben
+  weglassen. Aber wer ihn hat, kann ihn weitergeben und die Fotos speichern.
 - **Diese Fotos sind nicht verschlüsselt**, anders als die Sicherung: Die
   Firma, bei der sie liegen, könnte sie ansehen.
 - **Der Link gilt, bis Sie das Teilen beenden.** Dann werden die Kopien
@@ -1950,11 +1968,13 @@ ausprobiert.
 ### Wählen, wohin geteilte Alben gehen
 
 Geteilte Alben brauchen einen eigenen Ort online, getrennt von der
-Sicherung. Drücken Sie in den Einstellungen, unter S3/FTP-Verbindungen,
-**Verbindung für geteilte Alben hinzufügen** und wählen Sie, was Sie haben:
+Sicherung. Drücken Sie in den Einstellungen unter Teilen in der Zeile **Über
+einen Link** auf **Einrichten**, dann auf **Einen Ort für geteilte Alben
+hinzufügen**. Eine Anleitung stellt eine Frage nach der anderen. Wählen Sie
+zuerst, was Sie haben:
 
-- Einen S3-Container, nur dafür. Erstellen Sie ihn wie für die Sicherung,
-  aber lassen Sie Versioning ausgeschaltet: Was Sie nicht mehr teilen, wird
+- Einen S3-Container, nur dafür. Für OVH sagt die Anleitung, was dort zu tun
+  ist. Lassen Sie Versioning ausgeschaltet: Was Sie nicht mehr teilen, wird
   dann wirklich gelöscht. Lassen Sie bei OVH den Benutzer Ihrer Schlüssel
   den Container verwalten: Sonst kann niemand die Fotos öffnen. Der Name des
   Containers steht in den Links: Wählen Sie einen, der nichts Privates
@@ -1968,9 +1988,12 @@ Sicherung. Drücken Sie in den Einstellungen, unter S3/FTP-Verbindungen,
   ohne Verschlüsselung, das Ihr Passwort anderen zeigen würde.
 
 Die Schlüssel und das Passwort liegen im Schlüsselbund des Rechners, nie auf
-dem Laufwerk. **Testen** sendet eine winzige Seite, sieht sie an wie jeder
-andere und nimmt sie wieder weg. Haben Sie mehrere Verbindungen, sagen die
-Einstellungen, unter Teilen, an welche neue Alben gehen.
+dem Laufwerk. Die Anleitung endet mit einem Test: rangée sendet eine winzige
+Seite, sieht sie an wie jeder andere und nimmt sie wieder weg. **Testen**
+auf der Seite des Ortes wiederholt das. Viele SFTP-Server sagen auch, wie
+viel Platz frei ist; das kann der einer ganzen Festplatte sein, die Sie mit
+anderen Kunden teilen. Haben Sie mehrere Orte, sagt die Seite **Über einen
+Link**, an welchen neue Alben gehen.
 
 ### Ein Album oder einige Fotos teilen
 
@@ -1978,23 +2001,27 @@ Wählen Sie **Über einen Link teilen…** im Menü eines Albums. Oder wählen S
 Fotos aus, dann **Teilen**, **Über einen Link…**: Ist kein Foto ausgewählt,
 werden alle angezeigten Fotos genommen. Ein Fenster fragt nach:
 
-- Dem Titel der Seite, mit dem der Link beginnt, und einer Zeile Text, wenn
-  Sie möchten.
+- Dem Titel der Seite und einer Zeile Text, wenn Sie möchten.
+- Der Adresse der Seite: den Wörtern, aus denen der Link besteht.
+  **Zufällige Buchstaben anhängen** setzt zehn Buchstaben dahinter und ist
+  anfangs angekreuzt. Ohne diese Buchstaben kann jeder den Link erraten und
+  die Fotos sehen.
 - Dem, was die Seite zeigt: die Daten, die Titel und Bildunterschriften und
   die Orte. Alles ist anfangs angekreuzt. Orte können zeigen, wo Sie wohnen:
   Nehmen Sie das Häkchen weg, wenn Ihnen das lieber ist.
 - Einer Schaltfläche zum Herunterladen jedes Fotos. Sie ist anfangs nicht
   angekreuzt.
-- Der Lizenz, Ihrem Namen, den Codes und der maximalen Größe: siehe [Lizenz,
-  Name und Codes auf geteilten
+- Der Lizenz, Ihrem Namen, den Codes, der maximalen Größe und der
+  JPEG-Qualität: siehe [Lizenz, Name und Codes auf geteilten
   Fotos](#lizenz-name-und-codes-auf-geteilten-fotos). Die Lizenz steht auch
   unten auf der Seite.
 
-Das Fenster sagt, wie groß die Kopien sind, bevor Sie **Teilen** drücken.
-rangée sendet sie dann und zeigt den Link, mit einer Schaltfläche zum
-Kopieren und einer zum Öffnen. Nur JPEG-Kopien werden gesendet. Die Dateien
-sagen weder wo noch wann sie aufgenommen wurden, noch mit welcher Kamera:
-Nur die Seite sagt es, wenn Sie es möchten.
+Das Fenster sagt, wie groß die Kopien sind und, wenn der Server es sagt, wie
+viel Platz frei ist, bevor Sie **Teilen** drücken. rangée sendet sie dann
+und zeigt den Link, mit einer Schaltfläche zum Kopieren und einer zum
+Öffnen. Nur JPEG-Kopien werden gesendet. Die Dateien sagen weder wo noch
+wann sie aufgenommen wurden, noch mit welcher Kamera: Nur die Seite sagt es,
+wenn Sie es möchten.
 
 Auf der Seite lässt sich ein Foto groß öffnen und eine Diaschau abspielen.
 Sie erscheint in der Sprache der Person, die sie ansieht, wenn es eine der
@@ -2007,18 +2034,32 @@ Papierkorb markiert oder darin sind, werden nie geteilt.
 
 ### Ein Album aktualisieren, und das Teilen beenden
 
-Die Einstellungen, unter Teilen, führen die Alben auf, die vom benutzten
-Laufwerk geteilt sind. Die rechte Seitenleiste eines ganz geteilten Albums
-sagt es auch.
+Ihre geteilten Alben finden Sie an drei Stellen:
 
-- **Aktualisieren…** sendet, was sich seitdem geändert hat, etwa neue Fotos
-  oder andere Titel. Der Link bleibt derselbe. Nichts wird von selbst
+- Auf der Startseite hat jeder Ort für geteilte Alben eine Karte mit vier
+  seiner Fotos. Ein Klick darauf listet alle dort geteilten Alben auf, egal
+  welches Laufwerk ihre Fotos enthält.
+- Die rechte Seitenleiste eines Albums sagt, wo es geteilt ist, auch wenn
+  sein Laufwerk nicht verbunden ist.
+- Die Einstellungen führen unter Teilen, auf der Seite **Über einen Link**,
+  die Alben auf, die vom benutzten Laufwerk geteilt sind.
+
+Ein anderer Rechner kennt diese Alben, sobald er ein Laufwerk gelesen hat,
+auf dem sie vermerkt sind. Es gibt drei Schaltflächen:
+
+- **Bearbeiten…** ändert den Titel, den Text, die Adresse und was die Seite
+  zeigt, oder nimmt Fotos heraus. Das Laufwerk der Fotos ist dafür nicht
+  nötig. Nach einer Änderung der Adresse zeigt der alte Link nichts mehr,
+  außer wenn Sie **Den alten Link zum neuen weiterleiten** ankreuzen.
+- **Aktualisieren…** sendet, was sich seitdem geändert hat, etwa neue Fotos,
+  und lässt Sie die Lizenz, die Codes und die Größe ändern. Das Laufwerk der
+  Fotos ist dafür nötig. Der Link bleibt derselbe. Nichts wird von selbst
   aktualisiert.
 - **Nicht mehr teilen…** löscht die Seite und die Kopien online. Der Link
   zeigt dann nichts mehr.
 
-Für beides muss rangée den Ort erreichen, an dem das Album liegt. Haben Sie
-Ihre Schlüssel oder Ihr Passwort verloren, löschen Sie die Fotos dort
+Für alle drei muss rangée den Ort erreichen, an dem das Album liegt. Haben
+Sie Ihre Schlüssel oder Ihr Passwort verloren, löschen Sie die Fotos dort
 selbst, auf der Website der Firma.
 
 ## Lizenz, Name und Codes auf geteilten Fotos
@@ -2026,11 +2067,11 @@ selbst, auf der Website der Firma.
 Die Fotos, die Sie auf Immich, auf Pixelfed oder über einen Link teilen,
 können sagen, wer sie aufgenommen hat, was andere damit tun dürfen und wo
 jede Kopie geteilt wurde. In den Einstellungen, unter Teilen, gibt es diese
-Möglichkeiten für jeden Ort. Alle sind anfangs ausgeschaltet, außer der
-maximalen Größe der über einen Link geteilten Alben: 2048 Pixel. Das Fenster
-zum Teilen beginnt damit, lässt Sie sie für dieses Mal ändern und zeigt das
-Foto, wie es geteilt wird. Die Fotos Ihres Laufwerks werden nie
-gekennzeichnet.
+Möglichkeiten für jeden Ort. Die Lizenz, der Name und die Codes sind anfangs
+ausgeschaltet. Die Fotos behalten ihre volle Größe, außer in den über einen
+Link geteilten Alben: 2048 Pixel. Das Fenster zum Teilen beginnt damit,
+lässt Sie sie für dieses Mal ändern und zeigt das Foto, wie es geteilt wird.
+Die Fotos Ihres Laufwerks werden nie gekennzeichnet.
 
 - **Lizenz**: alle Rechte vorbehalten, CC0 oder eine der sechs Lizenzen von
   Creative Commons, mit Ihrem Namen. Sie steht in den gesendeten
@@ -2047,6 +2088,11 @@ gekennzeichnet.
 - **Maximale Größe**: die Höchstzahl der Pixel an der längeren Seite. Wählen
   Sie aus der Liste oder **Anderes**, um Ihre Zahl einzugeben. Ein kleineres
   Foto wird nie vergrößert.
+- **JPEG-Qualität**, in Prozent: Eine niedrigere braucht weniger Platz und
+  zeigt mehr Fehler. Anfangs ist sie 95 auf Immich, 90 auf Pixelfed und 88
+  über einen Link. Auf Immich zählt sie nur, wenn Kopien an Stelle Ihrer
+  Dateien gesendet werden. Nach einer Änderung sendet die nächste
+  Aktualisierung eines geteilten Albums alle seine Fotos noch einmal.
 
 Mit einem Namen, einem Code oder einer kleineren Größe erhält Immich
 JPEG-Kopien statt Ihrer Dateien, ohne die Raw-Dateien. Mit einem Code wird
@@ -2298,14 +2344,18 @@ oder eine Karte zu zeichnen.
 - **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.
-- **Teilen**: die Adresse von Immich und sein Schlüssel; Ihr Pixelfed-Konto;
-  die Verbindung für die über einen Link geteilten Alben und die Liste
-  dieser Alben; für jeden Ort die Lizenz, Ihr Name, die Codes und die
-  maximale Größe der geteilten Fotos.
-- **S3/FTP-Verbindungen**: Ihre Speicher für die Sicherung; für jeden seine
-  Schlüssel, seine Passphrase, ob standardmäßig alle Alben dorthin gehen,
-  die Art des Speichers und sein Preis; und Ihre Verbindungen für geteilte
-  Alben.
+- **Teilen**: eine Zeile für jede Art zu teilen, die sagt, ob sie bereit
+  ist, und ihre Seite öffnet. Dort: die Adresse von Immich und sein
+  Schlüssel; Ihr Pixelfed-Konto; Ihre Orte für geteilte Alben und die Liste
+  dieser Alben; für jede Art die Lizenz, Ihr Name, die Codes, die maximale
+  Größe und die JPEG-Qualität der geteilten Fotos.
+- **Sicherung**: ob Ihre Alben der 3-2-1-Regel folgen, und was dafür zu tun
+  ist; Ihre Kopien auf anderen Laufwerken oder einem NAS; Ihre
+  Online-Speicher. Jeder und jede hat eine Seite. Für eine Kopie: ob
+  standardmäßig alle Alben dorthin gehen, ihr Platz und was die nächste
+  Synchronisierung tut. Für einen Speicher: seine Schlüssel, seine
+  Passphrase, ob standardmäßig alle Alben dorthin gehen, die Art des
+  Speichers und sein Preis.
 - **Orte**: der Ortsnamendienst, mit einer Schaltfläche, die den üblichen
   wieder einträgt; ob Fotos ohne Position eine übernehmen, und innerhalb
   von wie vielen Minuten.
@@ -2315,9 +2365,6 @@ oder eine Karte zu zeichnen.
 - **Rückblicke**: ob alte Fotos zurückkommen, welche Arten, wie sich ein
   Rückblick öffnet, und ob die Glocke sie meldet; ob ein Modell ihre kleine
   Zeile schreibt; was Sie ausgeblendet haben.
-- **Lokale Kopien**: Ihre Kopien auf anderen Laufwerken oder einem NAS; für
-  jede, ob standardmäßig alle Alben dorthin gehen, ihr Platz und was die
-  nächste Synchronisierung tut.
 - **Skripte**: Ihre Skripte; für jedes, ob es nach jedem Import läuft, seine
   Taste und ob es andere Programme starten darf.
 - **KI**: was KI darf; die Adresse von Ollama, seine zwei Modelle, die
@@ -2328,10 +2375,11 @@ oder eine Karte zu zeichnen.
 
 **rangée zurücksetzen…**, unten in **Allgemein**, löscht alles, was rangée
 auf diesem Rechner aufbewahrt: Ihre Einstellungen, Ihre Mitteilungen, die
-Liste Ihrer Laufwerke, Ihre S3/FTP-Verbindungen mit ihren Schlüsseln,
-Passwörtern und Passphrasen und Ihre Konten bei Immich und Pixelfed. Es wird
-zweimal gefragt, und beim zweiten Mal tippen Sie `RESET`. rangée schließt
-sich danach und öffnet sich wieder wie am ersten Tag.
+Liste Ihrer Laufwerke, Ihre Online-Speicher und Ihre Orte für geteilte Alben
+mit ihren Schlüsseln, Passwörtern und Passphrasen und Ihre Konten bei Immich
+und Pixelfed. Es wird zweimal gefragt, und beim zweiten Mal tippen Sie
+`RESET`. rangée schließt sich danach und öffnet sich wieder wie am ersten
+Tag.
 
 Kein Laufwerk wird angerührt: Ihre Fotos, Alben, Herzen, Stichwörter und
 Namen bleiben. Ihre Online-Sicherung und was Sie geteilt haben, bleiben

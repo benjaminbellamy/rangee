@@ -226,6 +226,11 @@ Premine uno per saperne di più.
   chiede. **Rimuovi tutti i contrassegni** e **Ripristina tutte** sono in
   **Altro**. Un clic sulla scheda mostra tutte le foto nel cestino.
 - Un clic sull'unità di lavoro attiva apre l'ultimo album guardato.
+- Una scheda **Album condivisi** rappresenta ogni posto da cui si
+  condividono album con un link. Mostra quattro delle loro foto e dice
+  quanti album e quante foto ci sono. Premendola si vede l'elenco.
+- Un posto che non contiene nulla lo dice. Un punto interrogativo significa
+  che rangée non conosce le sue foto, e la scheda dice perché.
 
 Per le unità non connesse, i numeri sono quelli dell'ultima volta che lo
 erano. rangée li conserva su questo computer, e li elimina quando rimuovi
@@ -241,8 +246,8 @@ chiedere ogni sincronizzazione.
 - **Fai una copia sincronizzata…**, nella pagina iniziale, chiede una
   cartella vuota. **Copia tutto** copia subito tutti gli album e, a ogni
   sincronizzazione, quelli che farai dopo. **Scegli gli album** non copia
-  ancora nulla: prima dici quali. **Aggiungi una copia**, nella scheda
-  **Copie locali** delle impostazioni, fa la stessa cosa.
+  ancora nulla: prima dici quali. **Aggiungi una copia**, nelle
+  impostazioni, sotto Backup, fa la stessa cosa.
 - La scheda di una copia porta la dicitura **Copia sincronizzata**. Dice che
   cosa farebbe una sincronizzazione: file da portare, file da spostare nel
   cestino, cose dette delle foto da riportare; oppure che è uguale all'unità
@@ -290,14 +295,14 @@ sue foto.
 
 Nessuna unità è al di sopra delle altre: ognuna conserva tutti gli album, o
 solo alcuni. Se ne vuoi una che abbia tutto, lavora su quella e attiva
-**Conserva tutti gli album su questa unità**, nella scheda **Copie locali**
-delle impostazioni. All'inizio è attivo. Se lo disattivi, l'unità conserva
-gli album che contiene e riceve solo quelli che scegli.
+**Tieni tutti gli album sull'unità di lavoro attiva**, nelle impostazioni,
+sotto Backup. All'inizio è attivo. Se lo disattivi, l'unità conserva gli
+album che contiene e riceve solo quelli che scegli.
 
 Ogni album ha uno stato per ogni copia, come per ogni spazio online:
 
 - **Predefinito**: fa quello che dice la copia. **Copia tutti gli album in
-  modo predefinito**, nei dettagli della copia, è sì o no, e vale anche per
+  modo predefinito**, nella pagina della copia, è sì o no, e vale anche per
   gli album che farai dopo.
 - **Copia**: ci va, qualunque sia la scelta predefinita.
 - **Non copiare**: non viene tenuto lì, qualunque sia la scelta predefinita.
@@ -325,14 +330,14 @@ lì un album di cui non fai più il backup resta online.
   conserva tutti gli album, e resta sulla copia.
 - Un album che deve lasciare entrambe le unità resta su una di esse.
 
-La scheda **Copie locali** delle impostazioni elenca le tue copie. Una copia
-spuntata viene sincronizzata da **Sincronizza ora** e mostrata con gli
-album. Sotto l'elenco, ogni copia ha una scheda con la sua cartella, il suo
-spazio e che cosa farà la prossima sincronizzazione; questa non parte se lo
-spazio non basta. **Rimuovi** toglie una copia dall'elenco, e ciò che
-contiene resta sul suo disco. Quando una copia non è collegata, gli album
-mostrano che cosa vi è stato visto l'ultima volta, con la data, e per quella
-copia non si può scegliere nulla.
+Le impostazioni, sotto Backup, elencano le tue copie. Una copia spuntata
+viene sincronizzata da **Sincronizza ora** e mostrata con gli album.
+**Modifica** apre la pagina di una copia, con la sua cartella, il suo spazio
+e che cosa farà la prossima sincronizzazione; questa non parte se lo spazio
+non basta. **Rimuovi** toglie una copia dall'elenco, e ciò che contiene
+resta sul suo disco. Quando una copia non è collegata, gli album mostrano
+che cosa vi è stato visto l'ultima volta, con la data, e per quella copia
+non si può scegliere nulla.
 
 Non ancora riportato: il contenuto del cestino, i file che altri programmi
 scrivono accanto alle foto, e le copie modificate.
@@ -406,26 +411,37 @@ considerarlo l'unica copia.
 
 ### Configurare il backup
 
-Aprire le impostazioni, sotto Connessioni S3/FTP. I passi da seguire su OVH
-sono scritti lì; va bene anche qualsiasi altro spazio compatibile S3. Poi:
+Aprire le impostazioni, sotto Backup, e premere **Aggiungi uno spazio
+online**. Una guida fa una domanda alla volta:
 
-1. Premere **Aggiungi una connessione per il backup**, poi scrivere
-   l'endpoint e il nome del contenitore, che altri chiamano bucket.
-   L'endpoint è l'indirizzo che l'azienda dà per lo spazio. Un contenitore
-   ha il backup di una sola raccolta di foto.
-2. Scrivere le due chiavi e premere **Salva**. rangée chiede allo spazio
-   online se funzionano, e dice che cosa non va se non è così. **Prova** lo
-   chiede di nuovo.
-3. Scegliere una passphrase di 12 caratteri o più, scriverla due volte e
-   premere **Salva**. Oppure premere **Genera**: rangée estrae a caso sei
-   parole inglesi e le mostra finché non si lascia la pagina.
-4. Dire quali album vanno lì: nessuno ci va finché non lo si dice. **Fai il
-   backup di tutti gli album per impostazione predefinita** li prende tutti;
-   **Vedi gli album** permette di sceglierli uno per uno.
+1. L'azienda: OVH, o un'altra che offre S3. Per OVH, la guida dice che cosa
+   fare lì, accanto ai campi.
+2. Il nome del contenitore, che altri chiamano bucket, e il suo endpoint,
+   cioè l'indirizzo che l'azienda dà per lo spazio. Un contenitore ha il
+   backup di una sola raccolta di foto, e nient'altro. rangée rifiuta un
+   contenitore che usa per gli album condivisi: altri possono vedere che
+   cosa contiene.
+3. Le due chiavi che dà l'azienda.
+4. La passphrase, di 12 caratteri o più, scritta due volte. Oppure premere
+   **Genera**: rangée estrae a caso sei parole inglesi e le mostra.
+5. Gli album: tutti, compresi quelli futuri, o solo quelli spuntati.
+6. La prova. rangée prova lo spazio, vi comincia il backup e aggiunge lo
+   spazio all'elenco. Non invia ancora nessuna foto: per questo, premere
+   **Fai backup**.
+
+Se la prova fallisce, rangée dice perché. Tornare indietro per correggere
+ciò che si è scritto, riprovare, o premere **Aggiungi comunque** per
+correggerlo più tardi. Se si lascia la guida prima, nulla di ciò che si è
+scritto viene conservato.
 
 Scrivere la passphrase su carta e conservarla lontano dal computer. Nessuno
 può aprire il backup senza di essa, nemmeno chi l'ha scelta, e niente può
 sostituirla.
+
+**Copia** e **Salva come testo…** portano la passphrase altrove: in un
+gestore di password, alla stampante, su una chiavetta USB. Sono accanto a
+essa nella guida e nella pagina dello spazio, finché il portachiavi la
+conserva. Chiunque può leggere il file di testo: non lasciarlo sul computer.
 
 Le chiavi e la passphrase sono conservate nel portachiavi del computer, mai
 sull'unità. **Dimentica** le toglie da lì. Il backup resta online, ma rangée
@@ -436,12 +452,10 @@ non può usarlo finché non vengono scritte di nuovo.
 Le impostazioni elencano gli spazi online. I backup vanno in ognuno di
 quelli spuntati, uno dopo l'altro. Uno spazio che costa poco può contenere
 tutto, e uno più veloce solo alcuni album: ognuno ha le sue chiavi, la sua
-passphrase e i suoi album. **Aggiungi una connessione per il backup** ne
-aggiunge uno.
+passphrase e i suoi album. **Aggiungi uno spazio online** ne aggiunge uno.
 
-I dettagli degli spazi sono sotto l'elenco, con una scheda per ognuno.
-Dicono per prima cosa se i backup vanno in quello spazio. **Modifica** apre
-la sua scheda.
+**Modifica** apre la pagina di uno spazio. Dice per prima cosa se i backup
+vanno lì; vi si può cambiare tutto ciò che la guida ha chiesto.
 
 **Rimuovi** toglie uno spazio dall'elenco, con le sue chiavi e la sua
 passphrase. Ciò che contiene resta online. Nella regola 3-2-1 contano le
@@ -458,9 +472,8 @@ Ogni album ha uno stato per ogni spazio spuntato. Uno non spuntato non è
 mostrato con gli album.
 
 - **Predefinito**: fa come dice lo spazio. **Fai il backup di tutti gli
-  album per impostazione predefinita**, nei dettagli dello spazio, è sì o
-  no, e vale anche per gli album creati in seguito. È no finché non lo si
-  cambia.
+  album per impostazione predefinita**, nella pagina dello spazio, è sì o
+  no, e vale anche per gli album creati in seguito. Lo imposta la guida.
 - **Fai il backup**: va lì, qualunque sia il valore predefinito.
 - **Non fare il backup**: non va lì, qualunque sia il valore predefinito.
 
@@ -482,7 +495,7 @@ interrotto a metà di un album, il successivo invia ciò che ne manca.
 
 ### Il tipo di spazio
 
-Le impostazioni ne offrono tre, per le foto inviate da quel momento.
+La pagina di uno spazio ne offre tre, per le foto inviate da quel momento.
 **Standard** non ha condizioni. **Infrequent Access** e **Active Archive**
 sono pensati per ciò che si legge di rado: OVH fa pagare il recupero delle
 foto, e almeno 30 o 90 giorni. Non tutte le regioni li hanno. Confrontare
@@ -1726,9 +1739,10 @@ un backup, e rangée non riprende mai le foto da lì.
 
 ### Configurazione
 
-Nelle impostazioni, sotto Condivisione, indicare l'indirizzo del server e
-una chiave creata in Immich, nelle impostazioni del proprio account. Dare
-alla chiave questi permessi e nessun altro:
+Nelle impostazioni, sotto Condivisione, premere **Configura** nella riga di
+Immich. Indicare l'indirizzo del server e una chiave creata in Immich, nelle
+impostazioni del proprio account. Dare alla chiave questi permessi e nessun
+altro:
 
 - `asset.upload`: chiede al server quali file possiede già, e invia gli
   altri.
@@ -1779,11 +1793,12 @@ cercarla sul server.
 
 ### Connettere il proprio account
 
-Nelle impostazioni, in Condivisione, scrivere l'indirizzo del proprio server
-Pixelfed, come `https://pixelfed.social`, e premere **Connetti**. Il browser
-si apre su quel server. Accettare: rangée si connette allora da solo. rangée
-non vede mai la password. La chiave data dal server è tenuta nel portachiavi
-del computer. **Disconnetti** la toglie.
+Nelle impostazioni, in Condivisione, premere **Configura** nella riga di
+Pixelfed. Scrivere l'indirizzo del proprio server Pixelfed, come
+`https://pixelfed.social`, e premere **Connetti**. Il browser si apre su
+quel server. Accettare: rangée si connette allora da solo. rangée non vede
+mai la password. La chiave data dal server è tenuta nel portachiavi del
+computer. **Disconnetti** la toglie.
 
 ### Condividere foto in un post
 
@@ -1848,7 +1863,8 @@ un link da inviare. Chi lo apre vede le foto in un browser, senza account e
 senza app.
 
 - **Chi ha il link vede le foto.** Non c'è una password. Il link non si può
-  indovinare, ma chi lo ha può passarlo ad altri e salvare le foto.
+  indovinare, a meno di togliere le sue lettere a caso. Ma chi lo ha può
+  passarlo ad altri e salvare le foto.
 - **Queste foto non sono cifrate**, a differenza del backup: l'azienda che
   le conserva potrebbe guardarle.
 - **Il link funziona finché non viene fermato.** Allora vengono eliminate le
@@ -1860,12 +1876,14 @@ di hosting reali.
 ### Scegliere dove vanno gli album condivisi
 
 Gli album condivisi hanno bisogno di un posto online tutto loro, separato
-dal backup. Nelle impostazioni, sotto Connessioni S3/FTP, premere **Aggiungi
-una connessione per gli album condivisi** e scegliere che cosa si ha:
+dal backup. Nelle impostazioni, sotto Condivisione, premere **Configura**
+nella riga **Con un link**, poi **Aggiungi un posto per gli album
+condivisi**. Una guida fa una domanda alla volta. Scegliere prima che cosa
+si ha:
 
-- Un contenitore S3, usato solo per questo. Crearlo come per il backup, ma
-  lasciare Versioning disattivato: ciò che si smette di condividere viene
-  allora eliminato davvero. Su OVH, lasciare che l'utente delle chiavi
+- Un contenitore S3, usato solo per questo. Per OVH, la guida dice che cosa
+  fare lì. Lasciare Versioning disattivato: ciò che si smette di condividere
+  viene allora eliminato davvero. Su OVH, lasciare che l'utente delle chiavi
   amministri il contenitore: altrimenti nessuno può aprire le foto. Il nome
   del contenitore si vede nei link: sceglierne uno che non dica nulla di
   privato.
@@ -1878,9 +1896,12 @@ una connessione per gli album condivisi** e scegliere che cosa si ha:
   ad altri.
 
 Le chiavi e la password sono conservate nel portachiavi del computer, mai
-sull'unità. **Prova** invia una pagina minuscola, la guarda come farebbe
-chiunque, poi la toglie. Se ci sono più connessioni, le impostazioni, sotto
-Condivisione, dicono in quale vanno i nuovi album.
+sull'unità. La guida finisce con una prova: rangée invia una pagina
+minuscola, la guarda come farebbe chiunque, poi la toglie. **Prova**, nella
+pagina del posto, la ripete. Molti server SFTP dicono anche quanto spazio
+resta; può essere quello di un intero disco condiviso con altri clienti. Se
+ci sono più posti, la pagina **Con un link** dice in quale vanno i nuovi
+album.
 
 ### Condividere un album o alcune foto
 
@@ -1888,23 +1909,25 @@ Scegliere **Condividi con un link…** nel menù di un album. Oppure
 selezionare delle foto, poi **Condividi**, **Con un link…**: se nessuna foto
 è selezionata, vengono prese tutte le foto mostrate. Una finestra chiede:
 
-- Il titolo della pagina, con cui inizia il link, e una riga di testo se si
-  vuole.
+- Il titolo della pagina, e una riga di testo se si vuole.
+- L'indirizzo della pagina: le parole di cui è fatto il link. **Aggiungi
+  lettere a caso** mette dieci lettere in fondo, ed è spuntato all'inizio.
+  Senza queste lettere, chiunque può indovinare il link e vedere le foto.
 - Che cosa mostra la pagina: le date, i titoli e le didascalie, e i luoghi.
   All'inizio è tutto spuntato. I luoghi possono mostrare dove si abita:
   togliere la spunta se si preferisce.
 - Se la pagina ha un pulsante per scaricare ogni foto. All'inizio non è
   spuntato.
-- La licenza, il proprio nome, i codici e la dimensione massima: vedere
-  [Licenza, nome e codici sulle foto
+- La licenza, il proprio nome, i codici, la dimensione massima e la qualità
+  del JPEG: vedere [Licenza, nome e codici sulle foto
   condivise](#licenza-nome-e-codici-sulle-foto-condivise). La licenza appare
   anche in fondo alla pagina.
 
-La finestra dice quanto pesano le copie prima che si prema **Condividi**.
-Poi rangée le invia e mostra il link, con un pulsante per copiarlo e uno per
-aprirlo. Vengono inviate solo copie JPEG. I file non dicono né dove né
-quando sono stati scattati, né con quale fotocamera: lo dice solo la pagina,
-se richiesto.
+La finestra dice quanto pesano le copie, e quanto spazio resta quando il
+server lo dice, prima che si prema **Condividi**. Poi rangée le invia e
+mostra il link, con un pulsante per copiarlo e uno per aprirlo. Vengono
+inviate solo copie JPEG. I file non dicono né dove né quando sono stati
+scattati, né con quale fotocamera: lo dice solo la pagina, se richiesto.
 
 Nella pagina si può aprire una foto in grande e avviare una presentazione. È
 nella lingua di chi la guarda se è una delle sei di rangée, altrimenti in
@@ -1916,27 +1939,43 @@ il cestino, o che vi si trovano, non vengono mai condivise.
 
 ### Aggiornare un album, e smettere di condividerlo
 
-Le impostazioni, sotto Condivisione, elencano gli album condivisi dall'unità
-in uso. Lo dice anche il pannello destro di un album condiviso per intero.
+Gli album condivisi si trovano in tre posti:
 
-- **Aggiorna…** invia ciò che è cambiato da allora, come nuove foto o altri
-  titoli. Il link resta lo stesso. Nulla si aggiorna da solo.
+- Nella pagina iniziale, ogni posto per gli album condivisi ha una scheda,
+  con quattro delle sue foto. Premendola si vede l'elenco di tutti gli album
+  condivisi lì, qualunque sia l'unità che ha le loro foto.
+- Il pannello destro di un album dice dove è condiviso, anche quando la sua
+  unità non è collegata.
+- Le impostazioni, sotto Condivisione, nella pagina **Con un link**,
+  elencano gli album condivisi dall'unità in uso.
+
+Un altro computer conosce questi album dopo aver letto un'unità su cui sono
+annotati. Ci sono tre pulsanti:
+
+- **Modifica…** cambia il titolo, il testo, l'indirizzo e ciò che la pagina
+  mostra, o toglie delle foto. Non serve l'unità delle foto. Dopo un cambio
+  di indirizzo, il vecchio link non mostra più nulla, a meno di spuntare
+  **Porta dal vecchio link al nuovo**.
+- **Aggiorna…** invia ciò che è cambiato da allora, come nuove foto, e
+  permette di cambiare la licenza, i codici e la dimensione. Serve l'unità
+  delle foto. Il link resta lo stesso. Nulla si aggiorna da solo.
 - **Smetti di condividere…** elimina la pagina e le copie online. Il link
   non mostra più nulla.
 
-Per entrambe le cose, rangée deve poter raggiungere il posto in cui si trova
-l'album. Se le chiavi o la password sono andate perse, eliminare le foto
-direttamente lì, sul sito dell'azienda.
+Per tutte e tre le cose, rangée deve poter raggiungere il posto in cui si
+trova l'album. Se le chiavi o la password sono andate perse, eliminare le
+foto direttamente lì, sul sito dell'azienda.
 
 ## Licenza, nome e codici sulle foto condivise
 
 Le foto condivise su Immich, su Pixelfed o con un link possono dire chi le
 ha scattate, che cosa gli altri possono farne e dove ogni copia è stata
 condivisa. Le impostazioni, in Condivisione, hanno queste scelte per ogni
-posto. All'inizio sono tutte disattivate, tranne la dimensione massima degli
-album condivisi con un link: 2048 pixel. La finestra di condivisione parte
-da queste, permette di cambiarle per quella volta e mostra la foto come sarà
-condivisa. Le foto dell'unità non vengono mai segnate.
+posto. All'inizio la licenza, il nome e i codici sono disattivati. Le foto
+mantengono la loro dimensione, tranne negli album condivisi con un link:
+2048 pixel. La finestra di condivisione parte da queste, permette di
+cambiarle per quella volta e mostra la foto come sarà condivisa. Le foto
+dell'unità non vengono mai segnate.
 
 - **Licenza**: tutti i diritti riservati, CC0 o una delle sei licenze
   Creative Commons, con il proprio nome. È scritta nei file JPEG inviati e,
@@ -1953,6 +1992,11 @@ condivisa. Le foto dell'unità non vengono mai segnate.
 - **Dimensione massima**: il numero massimo di pixel del lato più lungo. Si
   sceglie dall'elenco, oppure **Altro** per scrivere il proprio. Una foto
   più piccola non viene mai ingrandita.
+- **Qualità del JPEG**, in percentuale: una più bassa pesa meno e mostra più
+  difetti. All'inizio è 95 su Immich, 90 su Pixelfed e 88 con un link. Su
+  Immich conta solo quando vengono inviate copie al posto dei file. Dopo un
+  cambiamento, il prossimo aggiornamento di un album condiviso invia di
+  nuovo tutte le sue foto.
 
 Con un nome, un codice o una dimensione ridotta, Immich riceve copie JPEG al
 posto dei file, senza i file raw. Con un codice, una foto condivisa di nuovo
@@ -2203,14 +2247,17 @@ una mappa.
 - **Importa**: se un'importazione inizia conservando o eliminando i file
   della sorgente; i suoni quando un'importazione è terminata o quando
   un'attività incontra un problema.
-- **Condivisione**: l'indirizzo di Immich e la sua chiave; l'account
-  Pixelfed; la connessione per gli album condivisi con un link, e l'elenco
-  di questi album; per ogni posto, la licenza, il proprio nome, i codici e
-  la dimensione massima delle foto condivise.
-- **Connessioni S3/FTP**: gli spazi online per il backup; per ognuno, le
-  chiavi, la passphrase, se tutti gli album ci vanno per impostazione
-  predefinita, il tipo di spazio e il suo prezzo; e le connessioni per gli
-  album condivisi.
+- **Condivisione**: una riga per ogni modo di condividere, che dice se è
+  pronto e apre la sua pagina. Lì: l'indirizzo di Immich e la sua chiave;
+  l'account Pixelfed; i posti per gli album condivisi, e l'elenco di questi
+  album; per ogni modo, la licenza, il proprio nome, i codici, la dimensione
+  massima e la qualità del JPEG delle foto condivise.
+- **Backup**: se gli album seguono la regola 3-2-1, e che cosa fare per
+  questo; le copie su altri dischi o su un NAS; gli spazi online. Ognuno ha
+  una pagina. Per una copia: se tutti gli album ci vanno per impostazione
+  predefinita, il suo spazio e che cosa farà la prossima sincronizzazione.
+  Per uno spazio online: le chiavi, la passphrase, se tutti gli album ci
+  vanno per impostazione predefinita, il tipo di spazio e il suo prezzo.
 - **Luoghi**: il servizio di nomi dei luoghi, con un pulsante che
   ripristina quello abituale; se le foto senza posizione ne prendono una
   in prestito, ed entro quanti minuti.
@@ -2220,9 +2267,6 @@ una mappa.
 - **Ricordi**: se le vecchie foto ritornano, di quali tipi, come si apre un
   ricordo, e se la campana le segnala; se un modello scrive la loro piccola
   riga; ciò che è stato nascosto.
-- **Copie locali**: le tue copie su altri dischi o su un NAS; per ognuna, se
-  tutti gli album ci vanno in modo predefinito, il suo spazio e che cosa
-  farà la prossima sincronizzazione.
 - **Script**: gli script; per ciascuno, se viene eseguito dopo ogni
   importazione, il suo tasto e se può eseguire altri programmi.
 - **IA**: che cosa può fare l'IA; l'indirizzo di Ollama, i suoi due modelli,
@@ -2233,10 +2277,10 @@ una mappa.
 
 **Reimposta rangée…**, in fondo a **Generale**, cancella tutto ciò che
 rangée conserva su questo computer: le impostazioni, i messaggi, l'elenco
-delle unità, le connessioni S3/FTP con le loro chiavi, password e
-passphrase, e gli account Immich e Pixelfed. La domanda viene posta due
-volte, e la seconda volta bisogna scrivere `RESET`. Poi rangée si chiude, e
-si riapre come il primo giorno.
+delle unità, gli spazi online e i posti per gli album condivisi con le loro
+chiavi, password e passphrase, e gli account Immich e Pixelfed. La domanda
+viene posta due volte, e la seconda volta bisogna scrivere `RESET`. Poi
+rangée si chiude, e si riapre come il primo giorno.
 
 Nessuna unità viene toccata: le foto, gli album, i cuori, le parole chiave e
 i nomi restano. Restano anche il backup online e ciò che è stato condiviso.

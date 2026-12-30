@@ -216,6 +216,11 @@ one to see more.
   all** and **Restore all** are under **More**. A press on the card shows
   all the photos in the trash.
 - A press on the active working drive opens the album you last looked at.
+- A card **Shared albums** stands for each place you share albums from by a
+  link. It shows four of their photos, and tells how many albums and photos
+  are there. A press on it lists them.
+- A place that holds nothing says so. A question mark means that rangée does
+  not know its photos, and the card tells why.
 
 For the drives that are not connected, the numbers are those of the last
 time they were. rangée keeps them on this computer, and removes them when
@@ -230,8 +235,7 @@ first. Nothing moves between the two by itself: you ask for each sync.
 - **Make a synced copy…**, on the home page, asks for an empty folder.
   **Copy everything** copies all the albums at once, and at each sync those
   you make later. **Choose the albums** copies nothing yet: you say first
-  which ones. **Add a copy**, in the **Local copies** tab of the settings,
-  does the same.
+  which ones. **Add a copy**, in the settings, under Backup, does the same.
 - The card of a copy says **Synced copy**. It tells what a sync would do:
   files to bring, files to move to the trash, things said of photos to
   carry; or that it is the same as the active working drive.
@@ -275,15 +279,15 @@ copied whole or not at all**, never only some of its photos.
 
 No drive is above the others: each keeps all the albums, or only some. If
 you want one that has everything, work on it and turn on **Keep all the
-albums on this drive**, in the **Local copies** tab of the settings. It is
+albums on the active working drive**, in the settings, under Backup. It is
 on at first. Turned off, the drive keeps the albums it holds, and gets only
 those you choose.
 
 Each album has a status for each copy, as it has for each online storage:
 
 - **Default**: it does as the copy says. **Copy all the albums by default**,
-  in the details of the copy, is yes or no, and holds for the albums you
-  make later too.
+  on the page of the copy, is yes or no, and holds for the albums you make
+  later too.
 - **Copy**: it goes there, whatever the default is.
 - **Do not copy**: it is not kept there, whatever the default is.
 
@@ -308,13 +312,12 @@ different: there, an album you no longer back up stays online.
   keeps all the albums, and stays on the copy.
 - An album that is to leave both drives stays on one of them.
 
-The **Local copies** tab of the settings lists your copies. A ticked one is
-synced by **Sync now** and shown with the albums. Under the list, each copy
-has a tab with its folder, its room and what the next sync does; a sync does
-not start when there is not enough room. **Remove** takes a copy off the
-list, and what it holds stays on its disk. While a copy is away, the albums
-show what was last seen on it, with the date, and nothing can be chosen for
-it.
+The settings, under Backup, list your copies. A ticked one is synced by
+**Sync now** and shown with the albums. **Edit** opens the page of a copy,
+with its folder, its room and what the next sync does; a sync does not start
+when there is not enough room. **Remove** takes a copy off the list, and
+what it holds stays on its disk. While a copy is away, the albums show what
+was last seen on it, with the date, and nothing can be chosen for it.
 
 Not carried yet: what is in the trash, the files other software writes
 beside the photos, and edited copies.
@@ -387,24 +390,34 @@ only copy.
 
 ### Setting up the backup
 
-Open the settings, under S3/FTP connections. The steps to follow at OVH are
-written there; any other S3-compatible storage works too. Then:
+Open the settings, under Backup, and press **Add an online storage**. A
+guide asks one question at a time:
 
-1. Press **Add a connection for the backup**, then type the endpoint and the
-   name of the container, which others call a bucket. The endpoint is the
-   address the company gives for the storage. One container holds the backup
-   of one library.
-2. Type the two keys and press **Save**. rangée asks the storage whether
-   they work, and says what is wrong when they do not. **Test** asks again.
-3. Choose a passphrase of 12 characters or more, type it twice and press
-   **Save**. Or press **Generate**: rangée draws six English words at random
-   and shows them until you leave the page.
-4. Say which albums go there: none does until you do. **Back up all the
-   albums by default** takes them all; **See the albums** lets you choose
-   them one by one.
+1. The company: OVH, or another one that offers S3. For OVH, the guide says
+   what to do there, beside the fields.
+2. The name of the container, which others call a bucket, and its endpoint,
+   which is the address the company gives for the storage. One container
+   holds the backup of one library, and nothing else. rangée refuses one
+   that it uses for shared albums: others can see what is in it.
+3. The two keys the company gives.
+4. The passphrase, of 12 characters or more, typed twice. Or press
+   **Generate**: rangée draws six English words at random and shows them.
+5. The albums: all of them, those to come included, or only those you tick.
+6. The test. rangée tries the storage, begins the backup there and adds the
+   storage to your list. It sends no photo yet: press **Back up now** for
+   that.
+
+When the test fails, rangée says why. Go back and correct what you typed,
+try again, or press **Add it anyway** to correct it later. If you leave the
+guide before that, nothing you typed is kept.
 
 Write the passphrase on paper and keep it away from the computer. Nobody can
 open the backup without it, not even you, and nothing can replace it.
+
+**Copy** and **Save as text…** take the passphrase elsewhere: to a password
+manager, to a printer, to a USB stick. They are beside it in the guide and
+on the page of the storage, as long as the keyring keeps it. Anybody can
+read the text file: do not leave it on the computer.
 
 The keys and the passphrase are kept in the keyring of the computer, never
 on the drive. **Forget** takes them out. The backup stays online, but rangée
@@ -415,10 +428,10 @@ cannot use it until you type them again.
 The settings list your storages. The backups go to every one that is ticked,
 one after the other. A storage that costs little can hold everything, and a
 faster one only a few albums: each has its own keys, its own passphrase and
-its own albums. **Add a connection for the backup** adds one.
+its own albums. **Add an online storage** adds one.
 
-The details of the storages are under the list, with a tab for each. They
-say first whether the backups go to that storage. **Edit** opens its tab.
+**Edit** opens the page of a storage. It says first whether the backups go
+there; you can change there all that the guide asked.
 
 **Remove** takes a storage off the list, with its keys and its passphrase.
 What it holds stays online. In the 3-2-1 rule, the photos sent to each
@@ -434,8 +447,8 @@ Each album has a status for each storage that is ticked. One that is not
 ticked is not shown with the albums.
 
 - **Default**: it does as the storage says. **Back up all the albums by
-  default**, in the details of the storage, is yes or no, and holds for the
-  albums you make later too. It is no until you change it.
+  default**, on the page of the storage, is yes or no, and holds for the
+  albums you make later too. The guide sets it.
 - **Back up**: it goes there, whatever the default is.
 - **Do not back up**: it does not go there, whatever the default is.
 
@@ -456,7 +469,7 @@ middle of an album, the next one sends what is left of it.
 
 ### The kind of storage
 
-The settings offer three kinds, for the photos sent from then on.
+The page of a storage offers three kinds, for the photos sent from then on.
 **Standard** has no conditions. **Infrequent Access** and **Active Archive**
 are meant for what is seldom read: OVH charges for getting photos back, and
 for at least 30 or 90 days. Not every region has them. Compare the prices
@@ -1630,9 +1643,9 @@ reads your library back from it.
 
 ### Setting it up
 
-In the settings, under Sharing, give the address of the server and a
-key made in Immich, in your account settings. Give the key these
-permissions and no other:
+In the settings, under Sharing, press **Set up** on the line of Immich. Give
+the address of the server and a key made in Immich, in your account
+settings. Give the key these permissions and no other:
 
 - `asset.upload`: asks the server which files it holds already, and sends
   the others.
@@ -1680,11 +1693,12 @@ name of the town goes when the window opens, to look for it on your server.
 
 ### Connecting your account
 
-In the settings, under Sharing, type the address of your Pixelfed server,
-such as `https://pixelfed.social`, and press **Connect**. Your browser opens
-on that server. Say yes there: rangée is then connected by itself. rangée
-never sees your password. The key the server gives is kept in the keyring of
-the computer. **Disconnect** takes it out.
+In the settings, under Sharing, press **Set up** on the line of Pixelfed.
+Type the address of your Pixelfed server, such as `https://pixelfed.social`,
+and press **Connect**. Your browser opens on that server. Say yes there:
+rangée is then connected by itself. rangée never sees your password. The key
+the server gives is kept in the keyring of the computer. **Disconnect**
+takes it out.
 
 ### Sharing photos in a post
 
@@ -1746,8 +1760,8 @@ you a link to send. Whoever opens it sees the photos in a browser, with no
 account and no app.
 
 - **Anyone who has the link sees the photos.** There is no password. The
-  link cannot be guessed, but whoever has it can pass it on, and save the
-  photos.
+  link cannot be guessed, unless you take its random letters away. But
+  whoever has it can pass it on, and save the photos.
 - **These photos are not encrypted**, unlike the backup: the company that
   keeps them could look at them.
 - **The link works until you stop it.** Stopping deletes the copies that
@@ -1758,12 +1772,13 @@ This has not been tried yet with a real storage or hosting company.
 ### Choosing where shared albums go
 
 Shared albums need a place online of their own, apart from the backup. In
-the settings, under S3/FTP connections, press **Add a connection for shared
-albums** and choose what you have:
+the settings, under Sharing, press **Set up** on the line **By a link**,
+then **Add a place for shared albums**. A guide asks one question at a time.
+Choose first what you have:
 
-- An S3 container, kept only for this. Create it as for the backup, but
-  leave Versioning off: what you stop sharing is then really deleted. At
-  OVH, let the user of your keys administer the container: without that,
+- An S3 container, kept only for this. For OVH, the guide says what to do
+  there. Leave Versioning off: what you stop sharing is then really deleted.
+  At OVH, let the user of your keys administer the container: without that,
   nobody can open the photos. The name of the container shows in the links:
   choose one that says nothing private.
 - Your web hosting, by SFTP, or by FTP with encryption. Type the server, the
@@ -1774,9 +1789,11 @@ albums** and choose what you have:
   not use FTP without encryption, which would show your password to others.
 
 The keys and the password are kept in the keyring of the computer, never on
-the drive. **Test** sends a tiny page, looks at it as anyone would, then
-takes it away. If you have several connections, the settings, under Sharing,
-say which one new albums go to.
+the drive. The guide ends with a test: rangée sends a tiny page, looks at it
+as anyone would, then takes it away. **Test**, on the page of the place,
+does it again. Many SFTP servers also tell how much space is left; it can be
+that of a whole disk you share with other customers. If you have several
+places, the page **By a link** says which one new albums go to.
 
 ### Sharing an album or some photos
 
@@ -1784,22 +1801,25 @@ Choose **Share by a link…** in the menu of an album. Or select photos, then
 **Share**, **By a link…**: with no photo selected, all the photos shown are
 taken. A window asks:
 
-- The title of the page, which the link begins with, and a line of text if
-  you like.
+- The title of the page, and a line of text if you like.
+- The address of the page: the words the link is made of. **Add random
+  letters** puts ten letters after them, and is ticked at first. Without
+  these letters, anybody can guess the link and see the photos.
 - What the page shows: the dates, the titles and captions, and the places.
   All are ticked at first. Places can show where you live: untick them if
   you prefer.
 - Whether visitors get a button to download each photo. It is not ticked at
   first.
-- The licence, your name, the codes and the largest size: see [Licence, name
-  and codes on shared photos](#licence-name-and-codes-on-shared-photos). The
-  licence is also shown at the bottom of the page.
+- The licence, your name, the codes, the largest size and the JPEG quality:
+  see [Licence, name and codes on shared
+  photos](#licence-name-and-codes-on-shared-photos). The licence is also
+  shown at the bottom of the page.
 
-The window tells how heavy the copies are before you press **Share**. rangée
-then sends them, and shows the link, with a button to copy it and one to
-open it. Only JPEG copies are sent. The files say neither where nor when
-they were taken, nor with which camera: only the page does, if you ask for
-it.
+The window tells how heavy the copies are, and how much space is left when
+the server tells it, before you press **Share**. rangée then sends them, and
+shows the link, with a button to copy it and one to open it. Only JPEG
+copies are sent. The files say neither where nor when they were taken, nor
+with which camera: only the page does, if you ask for it.
 
 On the page, visitors can open a photo large and play a slideshow. It is in
 their language when it is one of the six of rangée, in English otherwise. It
@@ -1811,26 +1831,42 @@ in it, are never shared.
 
 ### Updating an album, and stopping
 
-The settings, under Sharing, list the albums shared from the drive in use.
-The right panel of an album shared whole tells it too.
+You find your shared albums at three places:
 
-- **Update…** sends what changed since, such as new photos or other titles.
-  The link stays the same. Nothing is updated by itself.
+- On the home page, each place for shared albums has a card, with four of
+  its photos. A press on it lists all the albums shared there, whatever
+  drive holds their photos.
+- The right panel of an album lists where it is shared, even while its drive
+  is away.
+- The settings, under Sharing, on the page **By a link**, list the albums
+  shared from the drive in use.
+
+Another computer knows of these albums once it has read a drive they are
+written on. There are three buttons:
+
+- **Edit…** changes the title, the text, the address and what the page
+  shows, or takes photos out. It does not need the drive of the photos.
+  After a change of address, the old link shows nothing any more, unless you
+  tick **Send the old link to the new one**.
+- **Update…** sends what changed since, such as new photos, and lets you
+  change the licence, the codes and the size. It needs the drive of the
+  photos. The link stays the same. Nothing is updated by itself.
 - **Stop sharing…** deletes the page and the copies online. The link then
   shows nothing.
 
-For both, rangée must reach the place where the album is. If you lost your
-keys or your password, delete the photos there yourself, on the website of
-the company.
+For all three, rangée must reach the place where the album is. If you lost
+your keys or your password, delete the photos there yourself, on the website
+of the company.
 
 ## Licence, name and codes on shared photos
 
 The photos you share on Immich, on Pixelfed or by a link can say who took
 them, what others may do with them, and where each copy was shared. The
-settings, under Sharing, have these choices for each place. All are off at
-first, but the largest size of albums shared by a link: 2048 pixels. The
-Share window starts with them, lets you change them for that time, and shows
-the photo as it will be shared. The photos of your drive are never marked.
+settings, under Sharing, have these choices for each place. The licence, the
+name and the codes are off at first. Photos keep their full size, but in
+albums shared by a link: 2048 pixels. The Share window starts with them,
+lets you change them for that time, and shows the photo as it will be
+shared. The photos of your drive are never marked.
 
 - **Licence**: all rights reserved, CC0, or one of the six Creative Commons
   licences, with your name. It is written in the JPEG files that are sent
@@ -1845,6 +1881,10 @@ the photo as it will be shared. The photos of your drive are never marked.
   there in most copies made smaller, cut, or taken as a screenshot.
 - **Largest size**: the most pixels of the longer side. Choose one of the
   list, or **Other** to type yours. A smaller photo is never made larger.
+- **JPEG quality**, in percent: a lower one weighs less and shows more
+  flaws. At first it is 95 on Immich, 90 on Pixelfed and 88 by a link. On
+  Immich it only counts when copies are sent in place of your files. After a
+  change, the next update of a shared album sends all its photos again.
 
 With a name, a code or a smaller size, Immich gets JPEG copies in place of
 your files, without the raw files. With a code, a photo shared again is sent
@@ -2082,13 +2122,16 @@ place or draw a map.
   them too; and a button that rebuilds the index of the working drive.
 - **Import**: whether an import starts by keeping or deleting the files of
   the source; sounds when an import is done or a task meets a problem.
-- **Sharing**: the address of Immich and its key; your Pixelfed account; the
-  connection used for albums shared by a link, and the list of these albums;
-  for each place, the licence, your name, the codes and the largest size of
-  the shared photos.
-- **S3/FTP connections**: your storages for the backup; for each, its keys,
-  its passphrase, whether all the albums go there by default, the kind of
-  storage and its price; and your connections for shared albums.
+- **Sharing**: a line for each way to share, which tells whether it is ready
+  and opens its page. There: the address of Immich and its key; your
+  Pixelfed account; your places for shared albums, and the list of these
+  albums; for each, the licence, your name, the codes, the largest size and
+  the JPEG quality of the shared photos.
+- **Backup**: how your albums follow the 3-2-1 rule, and what to do for it;
+  your copies on other disks or a NAS; your online storages. Each has a
+  page. For a copy: whether all the albums go there by default, its room and
+  what the next sync does. For a storage: its keys, its passphrase, whether
+  all the albums go there by default, the kind of storage and its price.
 - **Places**: the place-name service, with a button that puts back the
   usual one; whether photos without a position borrow one, and within how
   many minutes.
@@ -2097,8 +2140,6 @@ place or draw a map.
 - **Memories**: whether old photos come back, which kinds, how a memory
   opens, and whether the bell tells of them; whether a model writes their
   small line; what you hid.
-- **Local copies**: your copies on other disks or a NAS; for each, whether
-  all the albums go there by default, its room and what the next sync does.
 - **Scripts**: your scripts; for each, whether it runs after each import,
   its key, and whether it may run other programs.
 - **AI**: what AI may do; the address of Ollama, its two models, the
@@ -2109,9 +2150,10 @@ place or draw a map.
 
 **Reset rangée…**, at the bottom of **General**, erases all that rangée
 keeps on this computer: your settings, your messages, the list of your
-drives, your S3/FTP connections with their keys, passwords and passphrases,
-and your Immich and Pixelfed accounts. It asks twice, and the second time
-you type `RESET`. rangée then closes, and opens again as on the first day.
+drives, your online storages and your places for shared albums with their
+keys, passwords and passphrases, and your Immich and Pixelfed accounts. It
+asks twice, and the second time you type `RESET`. rangée then closes, and
+opens again as on the first day.
 
 No drive is touched: your photos, albums, hearts, keywords and names stay.
 Your online backup and what you shared stay too. Write down your keys and

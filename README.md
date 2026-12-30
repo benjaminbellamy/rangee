@@ -177,10 +177,12 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Copies photos to the clipboard, as files or as a smaller JPEG, with or
   without its metadata.
 - Shares chosen photos on an Immich server, or in a post on Pixelfed, at the
-  size you choose.
+  size and the JPEG quality you choose.
 - Shares an album by a link, which opens in any browser without an account,
   until you stop it. The photos go to an S3 container kept for that, or to the
   web hosting of your own site (SFTP, or FTP with encryption).
+- Changes an album already shared by a link, its title, its address or its
+  photos, even while the drive that holds them is away.
 - Writes a licence, your name and a code on the shared copies, if you ask for
   it. The code can be hidden in the photo, where no one sees it.
 - Tells where a copy of your photo found on a website comes from: which photo
@@ -196,6 +198,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Backs up the albums you choose, encrypted, to one or more S3-compatible
   storages. Each album has its own choice for each storage, and an icon
   shows how its backup stands.
+- Sets up a backup, or a place for shared albums, with a guide: one question
+  at a time, then a test.
 - Estimates what each storage, and each album on it, costs in a month.
 - Sorts the albums of the left panel by date, by name, by number of photos
   or by the average of your hearts, up or down.

@@ -64,7 +64,7 @@ steps = [["Import", "from a card,", "a folder or a phone"], ["Analyse", "quality
 for i, s in enumerate(steps):
     d.box(30 + i * 210, 40, 170, 80, s)
     if i: d.arrow(30 + i * 210 - 40, 80, 30 + i * 210 - 3, 80)
-steps2 = [["Share", "the chosen photos", "Immich, Pixelfed or a link"], ["Develop", "in darktable", "or another program"]]
+steps2 = [["Share", "the chosen photos", "Immich, Pixelfed or a web page"], ["Develop", "in darktable", "or another program"]]
 for i, s in enumerate(steps2):
     d.box(240 + i * 210, 180, 170, 80, s)
 d.arrow(745, 120, 745, 220); d.arrow(745, 220, 623, 220)

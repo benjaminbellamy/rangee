@@ -47,7 +47,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <rect x="240" y="180" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="325.0" y="207.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Partager</text>
   <text x="325.0" y="225.0" text-anchor="middle" fill="#1f2328" font-size="12">les photos choisies</text>
-  <text x="325.0" y="243.0" text-anchor="middle" fill="#1f2328" font-size="12">Immich, Pixelfed ou un lien</text>
+  <text x="325.0" y="243.0" text-anchor="middle" fill="#1f2328" font-size="12">Immich, Pixelfed ou page web</text>
   <rect x="450" y="180" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="535.0" y="207.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Développer</text>
   <text x="535.0" y="225.0" text-anchor="middle" fill="#1f2328" font-size="12">dans darktable</text>

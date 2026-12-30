@@ -51,6 +51,8 @@ rangée è pensato per sostituire i servizi di foto online con qualcosa di tuo: 
 programma che importa, ordina, condivide e salva, e che funziona sul tuo
 computer, senza account e senza abbonamento.
 
+![Una nuvola delle funzioni di rangée](features.svg)
+
 Il backup cifrato va su uno spazio compatibile S3 che affitti o gestisci tu,
 o su un server via SFTP, FTPS o FTP, come quello del tuo sito. Un album si
 può condividere come pagina web tramite gli stessi posti. Con l'unità di lavoro,

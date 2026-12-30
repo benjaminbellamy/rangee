@@ -51,9 +51,11 @@ rangée is bedoeld om online fotodiensten te vervangen door iets van uzelf: éé
 programma dat importeert, sorteert, deelt en back-upt, en dat op uw eigen
 computer draait, zonder account en zonder abonnement.
 
+![Een wolk van de functies van rangée](features.svg)
+
 De versleutelde back-up gaat naar S3-compatibele opslag die u huurt of zelf
 beheert, of naar een server via SFTP, FTPS of FTP, zoals die van uw website.
-Een album kan via dezelfde plaatsen met een link worden gedeeld. Met de
+Een album kan via dezelfde plaatsen als webpagina worden gedeeld. Met de
 werkschijf, een tweede schijf of een NAS, en die back-up elders, volgen uw
 foto’s de
 [3-2-1-regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drie

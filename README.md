@@ -148,6 +148,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 
 ## ✨ What it does
 
+![A cloud of the features of rangée](docs/en/features.svg)
+
 - Imports from a memory card, a folder, or a phone or camera plugged by
   USB, and verifies every copy by checksum.
 - Shows what is left to import as one line per event: what was taken at

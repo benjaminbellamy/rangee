@@ -51,6 +51,8 @@ rangée está pensado para sustituir a los servicios de fotos en línea por algo
 solo programa que importa, clasifica, comparte y respalda, y que funciona en
 tu propio ordenador, sin cuenta ni suscripción.
 
+![Una nube de las funciones de rangée](features.svg)
+
 La copia de seguridad cifrada va a un almacenamiento compatible con S3 que
 alquilas o gestionas tú, o a un servidor por SFTP, FTPS o FTP, como el de tu
 sitio web. Un álbum se puede compartir como página web desde esos mismos

@@ -51,10 +51,12 @@ rangée soll Online-Fotodienste durch etwas ersetzen, das Ihnen gehört: ein
 einziges Programm, das importiert, sortiert, teilt und sichert und auf Ihrem
 eigenen Rechner läuft, ohne Konto und ohne Abonnement.
 
+![Eine Wolke der Funktionen von rangée](features.svg)
+
 Die verschlüsselte Sicherung geht an S3-kompatiblen Speicher, den Sie mieten
 oder selbst betreiben, oder über SFTP, FTPS oder FTP an einen Server, etwa
-den Ihrer Website. Ein Album lässt sich über dieselben Orte per Link teilen.
-Mit dem Arbeitslaufwerk, einer zweiten Platte oder einem NAS und dieser
+den Ihrer Website. Ein Album lässt sich über dieselben Orte als Webseite
+teilen. Mit dem Arbeitslaufwerk, einer zweiten Platte oder einem NAS und dieser
 Sicherung anderswo folgen Ihre Fotos der
 [3-2-1-Regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drei
 Kopien, auf zwei Arten von Speicher, eine davon außer Haus.

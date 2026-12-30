@@ -54,6 +54,8 @@ rangée est fait pour remplacer les services de photos en ligne par quelque chos
 appartient : un seul programme qui importe, trie, partage et sauvegarde, et
 qui tourne sur votre propre ordinateur, sans compte ni abonnement.
 
+![Un nuage des fonctions de rangée](features.svg)
+
 La sauvegarde chiffrée va sur un stockage compatible S3 que vous louez ou
 hébergez vous-même, ou sur un serveur par SFTP, FTPS ou FTP, comme celui de
 votre site web. Un album peut être partagé en page web aux mêmes endroits.

@@ -51,6 +51,8 @@ rangée is meant to replace online photo services with something you own: one
 program that imports, sorts, shares and backs up, and that runs on your own
 computer, with no account and no subscription.
 
+![A cloud of the features of rangée](features.svg)
+
 The encrypted backup goes to S3-compatible storage that you rent or run
 yourself, or to a server by SFTP, FTPS or FTP, such as the one of your
 website. An album can be shared as a web page through the same places. With the

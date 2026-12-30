@@ -27,6 +27,7 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [Een AI-assistent binnenlaten](#een-ai-assistent-binnenlaten)
 - [Delen op Immich](#delen-op-immich)
 - [Delen op Pixelfed](#delen-op-pixelfed)
+- [Een album delen via een link](#een-album-delen-via-een-link)
 - [Licentie, naam en codes op gedeelde foto’s](#licentie-naam-en-codes-op-gedeelde-fotos)
 - [Verifiëren, en de gezondheid van schijven](#verifiëren-en-de-gezondheid-van-schijven)
 - [Hoe foto’s op de schijf worden opgeborgen](#hoe-fotos-op-de-schijf-worden-opgeborgen)
@@ -45,8 +46,8 @@ programma dat importeert, sorteert, deelt en back-upt, en dat op uw eigen
 computer draait, zonder account en zonder abonnement.
 
 De versleutelde back-up gaat naar S3-compatibele opslag die u huurt of zelf
-beheert; een album delen via een link, met dezelfde opslag of de webhosting
-van uw eigen website, is gepland. Met de werkschijf, een tweede schijf of
+beheert. Een album kan via een link worden gedeeld, ook met S3-opslag of met
+de webhosting van uw eigen website. Met de werkschijf, een tweede schijf of
 een NAS, en die opslag elders, volgen uw foto’s de
 [3-2-1-regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drie
 kopieën, op twee soorten opslag, waarvan één buitenshuis.
@@ -152,7 +153,7 @@ recht om:
    Geef de personen een naam.
 7. Ontwikkel de raw-bestanden in darktable of een ander programma; rangée
    toont de bewerkte kopie.
-8. Deel de gekozen foto’s op uw Immich-server, of op Pixelfed.
+8. Deel de gekozen foto’s op uw Immich-server, op Pixelfed, of via een link.
 9. Verifieer de schijf af en toe: elk bestand wordt opnieuw gelezen en
    met zijn controlesom vergeleken.
 
@@ -410,13 +411,13 @@ als uw enige kopie.
 
 ### De back-up instellen
 
-Open de instellingen, onder S3-back-up. De stappen bij OVH staan daar;
-andere S3-compatibele opslag werkt ook. Daarna:
+Open de instellingen, onder S3/FTP-verbindingen. De stappen bij OVH staan
+daar; andere S3-compatibele opslag werkt ook. Daarna:
 
-1. Druk op **Opslag toevoegen** en typ het endpoint en de naam van de
-   container, die anderen een bucket noemen. Het endpoint is het adres dat
-   het bedrijf voor de opslag geeft. Eén container bevat de back-up van één
-   fotoverzameling.
+1. Druk op **Verbinding voor de back-up toevoegen** en typ het endpoint en
+   de naam van de container, die anderen een bucket noemen. Het endpoint is
+   het adres dat het bedrijf voor de opslag geeft. Eén container bevat de
+   back-up van één fotoverzameling.
 2. Typ de twee sleutels en druk op **Opslaan**. rangée vraagt de opslag of
    ze werken, en vertelt wat er mis is als dat niet zo is. **Testen** vraagt
    het opnieuw.
@@ -440,8 +441,8 @@ maar rangée kan hem pas weer gebruiken als u ze opnieuw typt.
 De instellingen tonen de lijst van uw opslagplaatsen. De back-ups gaan naar
 elke aangevinkte, de ene na de andere. Een goedkope opslag kan alles
 bevatten, en een snellere maar enkele albums: elke opslag heeft eigen
-sleutels, een eigen wachtwoordzin en eigen albums. **Opslag toevoegen**
-voegt er een toe.
+sleutels, een eigen wachtwoordzin en eigen albums. **Verbinding voor de
+back-up toevoegen** voegt er een toe.
 
 De details van de opslagplaatsen staan onder de lijst, met een tabblad voor
 elke opslag. Bovenaan staat of de back-ups daarheen gaan. **Bewerken** opent
@@ -714,8 +715,11 @@ erop, of Ctrl+M, opent de lijst, gegroepeerd naar soort:
   uit.
 - **Late kopieën en back-ups**: foto’s wachten al meer dan een maand om naar
   een van uw kopieën of een van uw S3-opslagplaatsen te gaan.
-- **Bijna volle schijven**: er is minder dan 5 % vrij op de werkschijf of op
+- **Bijna volle schijven**: er is minder dan 5 % vrij op de werkschijf of op
   een aangesloten kopie.
+- **Nog gedeelde albums**: een album is meer dan 6 maanden geleden via een
+  link gedeeld of voor het laatst bijgewerkt, en wie de link heeft, ziet het
+  nog. Een klik opent de lijst waar u het delen kunt stoppen.
 - **Voltooide taken**: een taak die u hebt gestart duurde langer dan een
   minuut, en is klaar.
 - **Foto-uitdaging**: de thema’s die Wikimedia Commons, de fotoverzameling
@@ -746,7 +750,9 @@ herinnering: daar hoeft u niets te doen.
 
 Een herinnering verdwijnt vanzelf zodra de back-up of de synchronisatie is
 gedaan, of zodra de schijf weer ruimte heeft. Verwijdert u ze eerder, dan
-komt ze na een maand terug.
+komt ze na een maand terug. De herinnering aan een album dat via een link is
+gedeeld, verdwijnt zodra u het album bijwerkt of niet meer deelt. Eerder
+verwijderd, komt ze na 6 maanden terug.
 
 ### Op het bureaublad
 
@@ -1856,14 +1862,100 @@ rechterpaneel, de nieuwste eerst.
 Grenzen: video’s worden niet verstuurd; rangée verandert of verwijdert geen
 bericht. Dit is tot nu toe op één echte Pixelfed-server geprobeerd.
 
+## Een album delen via een link
+
+rangée kan van een album, of van foto’s die u kiest, een webpagina maken en
+u een link geven om te versturen. Wie de link opent, ziet de foto’s in een
+browser, zonder account en zonder app.
+
+- **Wie de link heeft, ziet de foto’s.** Er is geen wachtwoord. De link is
+  niet te raden, maar wie hem heeft, kan hem doorgeven en de foto’s bewaren.
+- **Deze foto’s zijn niet versleuteld**, anders dan de back-up: het bedrijf
+  dat ze bewaart, zou ze kunnen bekijken.
+- **De link werkt tot u het delen stopt.** Dan worden de kopieën verwijderd
+  die rangée online heeft gezet, niet die welke anderen hebben bewaard.
+
+Dit is nog niet geprobeerd met een echte opslag of een echt hostingbedrijf.
+
+### Kiezen waar gedeelde albums heen gaan
+
+Gedeelde albums hebben een eigen plaats online nodig, los van de back-up.
+Druk in de instellingen, onder S3/FTP-verbindingen, op **Verbinding voor
+gedeelde albums toevoegen** en kies wat u hebt:
+
+- Een S3-container, alleen hiervoor. Maak hem zoals voor de back-up, maar
+  laat Versioning uit: wat u niet meer deelt, wordt dan echt verwijderd.
+  Laat bij OVH de gebruiker van uw sleutels de container beheren: anders kan
+  niemand de foto’s openen. De naam van de container staat in de links: kies
+  er een die niets persoonlijks zegt.
+- Uw webhosting, via SFTP of via FTP met versleuteling. Typ de server, de
+  gebruiker en het wachtwoord die uw hostingbedrijf u heeft gegeven, de map
+  waar de albums in komen, en het adres dat die map in een browser toont.
+  Links beginnen dan met het adres van uw eigen website. Bij SFTP toont de
+  server eerst zijn sleutel, en er wordt geen wachtwoord verstuurd voordat u
+  die aanvaardt. rangée gebruikt geen FTP zonder versleuteling, dat uw
+  wachtwoord aan anderen zou tonen.
+
+De sleutels en het wachtwoord staan in de sleutelbos van de computer, nooit
+op de schijf. **Testen** verstuurt een heel kleine pagina, bekijkt die zoals
+iedereen dat zou doen, en haalt ze weer weg. Hebt u meerdere verbindingen,
+dan zeggen de instellingen, onder Delen, naar welke nieuwe albums gaan.
+
+### Een album of enkele foto’s delen
+
+Kies **Delen via een link…** in het menu van een album. Of selecteer foto’s,
+en dan **Delen**, **Via een link…**: is er geen foto geselecteerd, dan
+worden alle getoonde foto’s genomen. Een venster vraagt:
+
+- De titel van de pagina, waarmee de link begint, en een regel tekst als u
+  wilt.
+- Wat de pagina toont: de datums, de titels en bijschriften, en de plaatsen.
+  In het begin is alles aangevinkt. Plaatsen kunnen tonen waar u woont: haal
+  het vinkje weg als u dat liever hebt.
+- Of de pagina een knop heeft om elke foto te downloaden. Die is in het
+  begin niet aangevinkt.
+- De licentie, uw naam, de codes en de maximale grootte: zie [Licentie, naam
+  en codes op gedeelde foto’s](#licentie-naam-en-codes-op-gedeelde-fotos).
+  De licentie staat ook onderaan de pagina.
+
+Het venster zegt hoe groot de kopieën zijn voordat u op **Delen** drukt.
+Daarna verstuurt rangée ze en toont het de link, met een knop om hem te
+kopiëren en een om hem te openen. Alleen JPEG-kopieën worden verstuurd. De
+bestanden zeggen niet waar of wanneer ze zijn gemaakt, en ook niet met welke
+camera: alleen de pagina zegt het, als u dat vraagt.
+
+Op de pagina kan men een foto groot openen en een diavoorstelling afspelen.
+Ze is in de taal van wie ze bekijkt als dat een van de zes van rangée is,
+anders in het Engels. Ze laadt niets van andere websites en telt haar
+bezoeken niet. Ze vraagt zoekmachines om haar niet op te nemen.
+
+Grenzen: video’s en raw-bestanden worden niet verstuurd. Foto’s die voor de
+prullenbak zijn gemarkeerd, of erin zitten, worden nooit gedeeld.
+
+### Een album bijwerken, en het delen stoppen
+
+De instellingen, onder Delen, tonen de lijst van de albums die vanaf de
+gebruikte schijf zijn gedeeld. Het rechterpaneel van een album dat in zijn
+geheel is gedeeld, zegt het ook.
+
+- **Bijwerken…** verstuurt wat sindsdien is veranderd, zoals nieuwe foto’s
+  of andere titels. De link blijft dezelfde. Niets wordt vanzelf bijgewerkt.
+- **Niet meer delen…** verwijdert de pagina en de kopieën online. De link
+  toont dan niets meer.
+
+Voor beide moet rangée de plaats kunnen bereiken waar het album staat. Bent
+u uw sleutels of uw wachtwoord kwijt, verwijder de foto’s daar dan zelf, op
+de website van het bedrijf.
+
 ## Licentie, naam en codes op gedeelde foto’s
 
-De foto’s die u op Immich en Pixelfed deelt, kunnen zeggen wie ze heeft
-gemaakt, wat anderen ermee mogen doen en waar elke kopie is gedeeld. De
-instellingen, onder Delen, hebben deze keuzes voor elke plaats. In het begin
-staan ze allemaal uit. Het venster om te delen begint ermee, laat u ze voor
-die keer veranderen en toont de foto zoals ze gedeeld wordt. De foto’s van
-uw schijf worden nooit gemerkt.
+De foto’s die u op Immich, op Pixelfed of via een link deelt, kunnen zeggen
+wie ze heeft gemaakt, wat anderen ermee mogen doen en waar elke kopie is
+gedeeld. De instellingen, onder Delen, hebben deze keuzes voor elke plaats.
+In het begin staan ze allemaal uit, behalve de maximale grootte van albums
+die via een link worden gedeeld: 2048 pixels. Het venster om te delen begint
+ermee, laat u ze voor die keer veranderen en toont de foto zoals ze gedeeld
+wordt. De foto’s van uw schijf worden nooit gemerkt.
 
 - **Licentie**: alle rechten voorbehouden, CC0 of een van de zes licenties
   van Creative Commons, met uw naam. Ze staat in de JPEG-bestanden die
@@ -1883,7 +1975,8 @@ uw schijf worden nooit gemerkt.
 
 Met een naam, een code of een kleinere grootte krijgt Immich JPEG-kopieën in
 plaats van uw bestanden, zonder de raw-bestanden. Met een code wordt een
-foto die u opnieuw deelt opnieuw verstuurd, als nieuwe kopie.
+foto die u opnieuw deelt opnieuw verstuurd, als nieuwe kopie. In een album
+dat via een link is gedeeld, houdt elke foto haar code.
 
 ### Waar komt deze kopie vandaan?
 
@@ -2129,11 +2222,12 @@ tekenen.
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.
 - **Delen**: het adres van Immich en de sleutel ervan; uw Pixelfed-account;
-  de licentie, uw naam, de codes en de maximale grootte van de gedeelde
-  foto’s.
-- **S3-back-up**: uw opslagplaatsen; voor elke de sleutels, de
-  wachtwoordzin, of alle albums er standaard heen gaan, het soort opslag en
-  de prijs ervan.
+  de verbinding voor albums die via een link worden gedeeld, en de lijst van
+  die albums; voor elke plaats de licentie, uw naam, de codes en de maximale
+  grootte van de gedeelde foto’s.
+- **S3/FTP-verbindingen**: uw opslagplaatsen voor de back-up; voor elke de
+  sleutels, de wachtwoordzin, of alle albums er standaard heen gaan, het
+  soort opslag en de prijs ervan; en uw verbindingen voor gedeelde albums.
 - **Plaatsen**: de plaatsnamendienst, met een knop die de gebruikelijke
   terugzet; of foto’s zonder positie er een lenen, en binnen hoeveel
   minuten.
@@ -2156,10 +2250,10 @@ tekenen.
 
 **rangée opnieuw instellen…**, onderaan bij **Algemeen**, wist alles wat
 rangée op deze computer bewaart: uw instellingen, uw berichten, de lijst van
-uw schijven, uw S3-opslagplaatsen met hun sleutels en wachtwoordzinnen, en
-uw accounts bij Immich en Pixelfed. Het wordt twee keer gevraagd, en de
-tweede keer typt u `RESET`. Daarna sluit rangée, en opent het weer zoals op
-de eerste dag.
+uw schijven, uw S3/FTP-verbindingen met hun sleutels, wachtwoorden en
+wachtwoordzinnen, en uw accounts bij Immich en Pixelfed. Het wordt twee keer
+gevraagd, en de tweede keer typt u `RESET`. Daarna sluit rangée, en opent
+het weer zoals op de eerste dag.
 
 Geen enkele schijf wordt aangeraakt: uw foto’s, albums, hartjes, trefwoorden
 en namen blijven. Uw online back-up en wat u hebt gedeeld, blijven ook.
@@ -2216,7 +2310,7 @@ het is geïnstalleerd.
 Dit is gepland en nog niet gebouwd:
 
 - Bekijken wat de versleutelde back-up bevat, zonder hem terug te zetten.
-- Delen op Wikimedia Commons, en een album achter een link.
+- Delen op Wikimedia Commons.
 
 ## Uw mening
 

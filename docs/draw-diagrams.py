@@ -64,7 +64,7 @@ steps = [["Import", "from a card,", "a folder or a phone"], ["Analyse", "quality
 for i, s in enumerate(steps):
     d.box(30 + i * 210, 40, 170, 80, s)
     if i: d.arrow(30 + i * 210 - 40, 80, 30 + i * 210 - 3, 80)
-steps2 = [["Share", "the chosen photos", "on Immich or Pixelfed"], ["Develop", "in darktable", "or another program"]]
+steps2 = [["Share", "the chosen photos", "Immich, Pixelfed or a link"], ["Develop", "in darktable", "or another program"]]
 for i, s in enumerate(steps2):
     d.box(240 + i * 210, 180, 170, 80, s)
 d.arrow(745, 120, 745, 220); d.arrow(745, 220, 623, 220)
@@ -128,13 +128,13 @@ d = D(860, 330, "The working drive, its copies and where photos are shared")
 d.box(320, 120, 220, 90, ["Working drive", "every photo, verified,", "the one you work on"], strong=True)
 d.box(30, 30, 200, 80, ["Card, folder,", "phone or camera"])
 d.arrow(230, 85, 317, 140); d.text(285, 96, ["import"], anchor="start", small=True, color=LINE)
-d.box(630, 30, 200, 80, ["Immich, Pixelfed", "the photos you chose"])
+d.box(630, 30, 200, 80, ["Immich, Pixelfed,", "or an album by a link", "the photos you chose"])
 d.arrow(540, 140, 627, 85); d.text(575, 96, ["share"], anchor="end", small=True, color=LINE)
 d.box(30, 220, 200, 80, ["Second drive or NAS", "readable copy,", "synced when you ask"])
 d.arrow(317, 190, 233, 245)
 d.box(630, 220, 200, 80, ["Online storage", "encrypted backup,", "the albums you choose"])
 d.arrow(540, 190, 627, 245)
-d.box(310, 250, 240, 60, ["Wikimedia Commons,", "album behind a link — planned"], dashed=True)
+d.box(310, 250, 240, 60, ["Wikimedia Commons", "planned"], dashed=True)
 d.arrow(430, 210, 430, 247, dashed=True)
 d.save("copies")
 
@@ -160,7 +160,7 @@ link(700, 80, 757, 80, GREEN)
 link(700, 155, 757, 155, GREEN)
 link(700, 230, 757, 230, GREEN)
 # Sharing is its own area: a place photos are shared on keeps no library.
-group(30, 380, 300, YELLOW, "Where photos are shared", [(["Immich, Pixelfed", "the photos you chose"], False), (["Wikimedia Commons", "planned"], True), (["Album behind a link", "through your S3 storage — planned"], True)])
+group(30, 380, 300, YELLOW, "Where photos are shared", [(["Immich, Pixelfed", "the photos you chose"], False), (["Album by a link", "your S3 storage or web hosting"], False), (["Wikimedia Commons", "planned"], True)])
 link(315, 260, 315, 344, YELLOW)
 group(350, 380, 300, PURPLE, "Services it asks", [(["OpenStreetMap", "map and names of places"], False), (["Ollama", "on this computer: captions"], False)])
 link(500, 260, 500, 344, PURPLE)

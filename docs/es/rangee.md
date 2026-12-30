@@ -27,6 +27,7 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 - [Dejar entrar a un asistente de IA](#dejar-entrar-a-un-asistente-de-ia)
 - [Compartir en Immich](#compartir-en-immich)
 - [Compartir en Pixelfed](#compartir-en-pixelfed)
+- [Compartir un álbum con un enlace](#compartir-un-álbum-con-un-enlace)
 - [Licencia, nombre y códigos en las fotos compartidas](#licencia-nombre-y-códigos-en-las-fotos-compartidas)
 - [Verificar, y la salud de las unidades](#verificar-y-la-salud-de-las-unidades)
 - [Cómo se guardan las fotos en la unidad](#cómo-se-guardan-las-fotos-en-la-unidad)
@@ -45,10 +46,10 @@ solo programa que importa, clasifica, comparte y respalda, y que funciona en
 tu propio ordenador, sin cuenta ni suscripción.
 
 La copia de seguridad cifrada va a un almacenamiento compatible con S3 que
-alquilas o gestionas tú; compartir un álbum mediante un enlace, con el mismo
-almacenamiento o el alojamiento de tu propio sitio web, está previsto. Con
-la unidad de trabajo, un segundo disco o un NAS, y ese almacenamiento en
-otro lugar, tus fotos siguen la [regla
+alquilas o gestionas tú. Un álbum se puede compartir con un enlace, también
+con un almacenamiento S3 o con el alojamiento de tu propio sitio web. Con la
+unidad de trabajo, un segundo disco o un NAS, y ese almacenamiento en otro
+lugar, tus fotos siguen la [regla
 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tres copias,
 en dos tipos de soporte, una de ellas fuera de casa.
 
@@ -151,7 +152,8 @@ derecho a:
    clave. Nombra a las personas.
 7. Revela los archivos RAW en darktable o en otro programa; rangée muestra
    la copia editada.
-8. Comparte las fotos elegidas en tu servidor Immich o en Pixelfed.
+8. Comparte las fotos elegidas en tu servidor Immich, en Pixelfed o con un
+   enlace.
 9. De vez en cuando, verifica la unidad: cada archivo se lee de nuevo y se
    compara con su suma de verificación.
 
@@ -404,14 +406,14 @@ pero todavía no con una biblioteca grande. Hasta entonces, no la tengas como
 
 ### Configurar la copia de seguridad
 
-Abre la configuración, en Copia de seguridad S3. Los pasos que hay que
-seguir en OVH están escritos ahí; cualquier otro almacenamiento compatible
-con S3 también sirve. Después:
+Abre la configuración, en Conexiones S3/FTP. Los pasos que hay que seguir en
+OVH están escritos ahí; cualquier otro almacenamiento compatible con S3
+también sirve. Después:
 
-1. Pulsa **Añadir un almacenamiento** y escribe el endpoint y el nombre del
-   contenedor, que otros llaman bucket. El endpoint es la dirección que la
-   empresa da para el almacenamiento. Un contenedor tiene la copia de
-   seguridad de una sola fototeca.
+1. Pulsa **Añadir una conexión para la copia de seguridad** y escribe el
+   endpoint y el nombre del contenedor, que otros llaman bucket. El endpoint
+   es la dirección que la empresa da para el almacenamiento. Un contenedor
+   tiene la copia de seguridad de una sola fototeca.
 2. Escribe las dos claves y pulsa **Guardar**. rangée pregunta al
    almacenamiento si funcionan, y dice qué falla si no. **Probar** lo
    pregunta de nuevo.
@@ -437,7 +439,7 @@ La configuración muestra la lista de tus almacenamientos. Las copias de
 seguridad van a cada uno de los marcados, uno tras otro. Un almacenamiento
 barato puede contenerlo todo, y uno más rápido solo algunos álbumes: cada
 uno tiene sus propias claves, su propia frase de contraseña y sus propios
-álbumes. **Añadir un almacenamiento** añade uno.
+álbumes. **Añadir una conexión para la copia de seguridad** añade uno.
 
 Los detalles de los almacenamientos están debajo de la lista, con una
 pestaña para cada uno. Dicen primero si las copias van a ese almacenamiento.
@@ -705,8 +707,11 @@ sin leer. Un clic en ella, o Ctrl+M, abre la lista, agrupada por tipo:
 - **Copias y copias de seguridad atrasadas**: hay fotos que esperan desde
   hace más de un mes para ir a una de tus copias o a uno de tus
   almacenamientos S3.
-- **Unidades casi llenas**: queda menos del 5 % libre en la unidad de
+- **Unidades casi llenas**: queda menos del 5 % libre en la unidad de
   trabajo o en una copia conectada.
+- **Álbumes aún compartidos**: un álbum se compartió con un enlace, o se
+  actualizó, hace más de 6 meses, y quien tiene el enlace todavía lo ve. Un
+  clic abre la lista donde puedes dejar de compartirlo.
 - **Tareas terminadas**: una tarea que has iniciado ha durado más de un
   minuto, y ha terminado.
 - **Desafío fotográfico**: los temas que Wikimedia Commons, la fototeca de
@@ -737,7 +742,9 @@ allí.
 
 Un recordatorio desaparece solo cuando se ha hecho la copia de seguridad o
 la sincronización, o cuando la unidad vuelve a tener espacio. Si lo quitas
-antes, vuelve pasado un mes.
+antes, vuelve pasado un mes. El recordatorio de un álbum compartido con un
+enlace desaparece cuando actualizas el álbum o dejas de compartirlo. Si lo
+quitas antes, vuelve pasados 6 meses.
 
 ### En el escritorio
 
@@ -1840,14 +1847,104 @@ el más reciente primero.
 Límites: los vídeos no se envían; rangée no cambia ni borra una publicación.
 Por ahora solo se ha probado en un servidor Pixelfed real.
 
+## Compartir un álbum con un enlace
+
+rangée puede hacer una página web de un álbum, o de las fotos que elijas, y
+darte un enlace para enviar. Quien lo abre ve las fotos en un navegador, sin
+cuenta ni aplicación.
+
+- **Quien tiene el enlace ve las fotos.** No hay contraseña. El enlace no se
+  puede adivinar, pero quien lo tiene puede pasarlo a otros y guardar las
+  fotos.
+- **Estas fotos no están cifradas**, a diferencia de la copia de seguridad:
+  la empresa que las guarda podría mirarlas.
+- **El enlace funciona hasta que lo detienes.** Entonces se eliminan las
+  copias que rangée puso en línea, no las que otros guardaron.
+
+Esto aún no se ha probado con un almacenamiento ni una empresa de
+alojamiento reales.
+
+### Elegir adónde van los álbumes compartidos
+
+Los álbumes compartidos necesitan un lugar en línea propio, aparte de la
+copia de seguridad. En la configuración, en Conexiones S3/FTP, pulsa
+**Añadir una conexión para los álbumes compartidos** y elige lo que tienes:
+
+- Un contenedor S3, solo para esto. Créalo como para la copia de seguridad,
+  pero deja Versioning desactivado: lo que dejas de compartir se elimina
+  entonces de verdad. En OVH, deja que el usuario de tus claves administre
+  el contenedor: sin eso, nadie puede abrir las fotos. El nombre del
+  contenedor se ve en los enlaces: elige uno que no diga nada privado.
+- Tu alojamiento web, por SFTP o por FTP con cifrado. Escribe el servidor,
+  el usuario y la contraseña que te dio tu empresa de alojamiento, la
+  carpeta donde van los álbumes, y la dirección que muestra esa carpeta en
+  un navegador. Los enlaces empiezan entonces con la dirección de tu propio
+  sitio web. Con SFTP, el servidor muestra primero su clave, y no se envía
+  ninguna contraseña antes de que la aceptes. rangée no usa FTP sin cifrado,
+  que mostraría tu contraseña a otros.
+
+Las claves y la contraseña se guardan en el depósito de claves del
+ordenador, nunca en la unidad. **Probar** envía una página diminuta, la mira
+como lo haría cualquiera y luego la quita. Si tienes varias conexiones, la
+configuración, en Compartir, dice a cuál van los álbumes nuevos.
+
+### Compartir un álbum o algunas fotos
+
+Elige **Compartir con un enlace…** en el menú de un álbum. O selecciona
+fotos, y luego **Compartir**, **Con un enlace…**: si no hay ninguna foto
+seleccionada, se toman todas las fotos mostradas. Una ventana pregunta:
+
+- El título de la página, con el que empieza el enlace, y una línea de texto
+  si quieres.
+- Lo que muestra la página: las fechas, los títulos y pies de foto, y los
+  lugares. Todo está marcado al principio. Los lugares pueden mostrar dónde
+  vives: quita la marca si lo prefieres.
+- Si la página tiene un botón para descargar cada foto. No está marcado al
+  principio.
+- La licencia, tu nombre, los códigos y el tamaño máximo: mira [Licencia,
+  nombre y códigos en las fotos
+  compartidas](#licencia-nombre-y-códigos-en-las-fotos-compartidas). La
+  licencia también aparece al final de la página.
+
+La ventana dice cuánto ocupan las copias antes de que pulses **Compartir**.
+Después rangée las envía y muestra el enlace, con un botón para copiarlo y
+otro para abrirlo. Solo se envían copias JPEG. Los archivos no dicen ni
+dónde ni cuándo se hicieron, ni con qué cámara: solo lo dice la página, si
+lo pides.
+
+En la página se puede abrir una foto en grande y reproducir un pase de
+diapositivas. Está en el idioma de quien la mira si es uno de los seis de
+rangée, y si no en inglés. No carga nada de otros sitios web y no cuenta sus
+visitas. Pide a los buscadores que no la incluyan.
+
+Límites: los vídeos y los archivos raw no se envían. Las fotos marcadas para
+la papelera, o que están en ella, nunca se comparten.
+
+### Actualizar un álbum, y dejar de compartirlo
+
+La configuración, en Compartir, muestra la lista de los álbumes compartidos
+desde la unidad en uso. El panel derecho de un álbum compartido entero
+también lo dice.
+
+- **Actualizar…** envía lo que ha cambiado desde entonces, como fotos nuevas
+  u otros títulos. El enlace sigue siendo el mismo. Nada se actualiza por sí
+  solo.
+- **Dejar de compartir…** elimina la página y las copias en línea. El enlace
+  ya no muestra nada.
+
+Para ambas cosas, rangée tiene que poder llegar al lugar donde está el
+álbum. Si has perdido tus claves o tu contraseña, elimina tú las fotos allí,
+en el sitio web de la empresa.
+
 ## Licencia, nombre y códigos en las fotos compartidas
 
-Las fotos que compartes en Immich y Pixelfed pueden decir quién las hizo,
-qué pueden hacer los demás con ellas y dónde se compartió cada copia. La
-configuración, en Compartir, tiene estas opciones para cada sitio. Todas
-están desactivadas al principio. La ventana para compartir empieza con
-ellas, te deja cambiarlas para esa vez y muestra la foto tal como se
-compartirá. Las fotos de tu unidad nunca se marcan.
+Las fotos que compartes en Immich, en Pixelfed o con un enlace pueden decir
+quién las hizo, qué pueden hacer los demás con ellas y dónde se compartió
+cada copia. La configuración, en Compartir, tiene estas opciones para cada
+sitio. Todas están desactivadas al principio, salvo el tamaño máximo de los
+álbumes compartidos con un enlace: 2048 píxeles. La ventana para compartir
+empieza con ellas, te deja cambiarlas para esa vez y muestra la foto tal
+como se compartirá. Las fotos de tu unidad nunca se marcan.
 
 - **Licencia**: todos los derechos reservados, CC0 o una de las seis
   licencias Creative Commons, con tu nombre. Se escribe en los archivos JPEG
@@ -1867,7 +1964,8 @@ compartirá. Las fotos de tu unidad nunca se marcan.
 
 Con un nombre, un código o un tamaño menor, Immich recibe copias JPEG en
 lugar de tus archivos, sin los archivos raw. Con un código, una foto que se
-comparte otra vez se envía otra vez, como una copia nueva.
+comparte otra vez se envía otra vez, como una copia nueva. En un álbum
+compartido con un enlace, cada foto conserva su código.
 
 ### ¿De dónde viene esta copia?
 
@@ -2110,11 +2208,13 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
   archivos del origen; sonidos cuando termina una importación o una tarea
   encuentra un problema.
 - **Compartir**: la dirección de Immich y su clave; tu cuenta de Pixelfed;
-  la licencia, tu nombre, los códigos y el tamaño máximo de las fotos
-  compartidas.
-- **Copia de seguridad S3**: tus almacenamientos; de cada uno, sus claves,
-  su frase de contraseña, si todos los álbumes van allí por defecto, el tipo
-  de almacenamiento y su precio.
+  la conexión para los álbumes compartidos con un enlace, y la lista de esos
+  álbumes; para cada sitio, la licencia, tu nombre, los códigos y el tamaño
+  máximo de las fotos compartidas.
+- **Conexiones S3/FTP**: tus almacenamientos para la copia de seguridad; de
+  cada uno, sus claves, su frase de contraseña, si todos los álbumes van
+  allí por defecto, el tipo de almacenamiento y su precio; y tus conexiones
+  para los álbumes compartidos.
 - **Lugares**: el servicio de nombres de lugares, con un botón que vuelve
   a poner el habitual; si las fotos sin posición toman una prestada, y
   dentro de cuántos minutos.
@@ -2137,10 +2237,10 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 
 **Restablecer rangée…**, al final de **General**, borra todo lo que rangée
 guarda en este ordenador: tus ajustes, tus mensajes, la lista de tus
-unidades, tus almacenamientos S3 con sus claves y sus frases de contraseña,
-y tus cuentas de Immich y Pixelfed. Pregunta dos veces, y la segunda vez hay
-que escribir `RESET`. rangée se cierra después, y vuelve a abrirse como el
-primer día.
+unidades, tus conexiones S3/FTP con sus claves, sus contraseñas y sus frases
+de contraseña, y tus cuentas de Immich y Pixelfed. Pregunta dos veces, y la
+segunda vez hay que escribir `RESET`. rangée se cierra después, y vuelve a
+abrirse como el primer día.
 
 No se toca ninguna unidad: tus fotos, álbumes, corazones, palabras clave y
 nombres se quedan. Tu copia de seguridad en línea y lo que has compartido
@@ -2196,7 +2296,7 @@ instalado.
 Esto está previsto y no está hecho:
 
 - Ver lo que contiene la copia de seguridad cifrada sin restaurarla.
-- Compartir en Wikimedia Commons, y un álbum tras un enlace.
+- Compartir en Wikimedia Commons.
 
 ## Tu opinión
 

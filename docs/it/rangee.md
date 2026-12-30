@@ -27,6 +27,7 @@ Un solo programma di foto per importare, ordinare, condividere e salvare. Funzio
 - [Far entrare un assistente IA](#far-entrare-un-assistente-ia)
 - [Condividere su Immich](#condividere-su-immich)
 - [Condividere su Pixelfed](#condividere-su-pixelfed)
+- [Condividere un album con un link](#condividere-un-album-con-un-link)
 - [Licenza, nome e codici sulle foto condivise](#licenza-nome-e-codici-sulle-foto-condivise)
 - [La verifica, e la salute delle unità](#la-verifica-e-la-salute-delle-unità)
 - [Come sono archiviate le foto sull'unità](#come-sono-archiviate-le-foto-sullunità)
@@ -44,10 +45,10 @@ rangée è pensato per sostituire i servizi di foto online con qualcosa di tuo: 
 programma che importa, ordina, condivide e salva, e che funziona sul tuo
 computer, senza account e senza abbonamento.
 
-Il backup cifrato va su uno spazio compatibile S3 che affitti o gestisci tu;
-la condivisione di un album tramite un link, con lo stesso spazio o con
-l'hosting del tuo sito, è prevista. Con l'unità di lavoro, un secondo disco
-o un NAS, e quello spazio altrove, le tue foto seguono la [regola
+Il backup cifrato va su uno spazio compatibile S3 che affitti o gestisci tu.
+Un album si può condividere con un link, anche in questo caso con uno spazio
+S3 o con l'hosting del tuo sito. Con l'unità di lavoro, un secondo disco o
+un NAS, e quello spazio altrove, le tue foto seguono la [regola
 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tre copie,
 su due tipi di supporto, una delle quali fuori casa.
 
@@ -152,7 +153,8 @@ il diritto di:
    chiave. Dare un nome alle persone.
 7. Sviluppare i file raw in darktable o in un altro programma; rangée
    mostra la copia modificata.
-8. Condividere le foto scelte sul proprio server Immich, o su Pixelfed.
+8. Condividere le foto scelte sul proprio server Immich, su Pixelfed o con
+   un link.
 9. Di tanto in tanto, verificare l'unità: ogni file viene riletto e
    confrontato con la sua somma di controllo.
 
@@ -404,13 +406,13 @@ considerarlo l'unica copia.
 
 ### Configurare il backup
 
-Aprire le impostazioni, sotto Backup S3. I passi da seguire su OVH sono
-scritti lì; va bene anche qualsiasi altro spazio compatibile S3. Poi:
+Aprire le impostazioni, sotto Connessioni S3/FTP. I passi da seguire su OVH
+sono scritti lì; va bene anche qualsiasi altro spazio compatibile S3. Poi:
 
-1. Premere **Aggiungi uno spazio online**, poi scrivere l'endpoint e il nome
-   del contenitore, che altri chiamano bucket. L'endpoint è l'indirizzo che
-   l'azienda dà per lo spazio. Un contenitore ha il backup di una sola
-   raccolta di foto.
+1. Premere **Aggiungi una connessione per il backup**, poi scrivere
+   l'endpoint e il nome del contenitore, che altri chiamano bucket.
+   L'endpoint è l'indirizzo che l'azienda dà per lo spazio. Un contenitore
+   ha il backup di una sola raccolta di foto.
 2. Scrivere le due chiavi e premere **Salva**. rangée chiede allo spazio
    online se funzionano, e dice che cosa non va se non è così. **Prova** lo
    chiede di nuovo.
@@ -434,7 +436,8 @@ non può usarlo finché non vengono scritte di nuovo.
 Le impostazioni elencano gli spazi online. I backup vanno in ognuno di
 quelli spuntati, uno dopo l'altro. Uno spazio che costa poco può contenere
 tutto, e uno più veloce solo alcuni album: ognuno ha le sue chiavi, la sua
-passphrase e i suoi album. **Aggiungi uno spazio online** ne aggiunge uno.
+passphrase e i suoi album. **Aggiungi una connessione per il backup** ne
+aggiunge uno.
 
 I dettagli degli spazi sono sotto l'elenco, con una scheda per ognuno.
 Dicono per prima cosa se i backup vanno in quello spazio. **Modifica** apre
@@ -703,8 +706,11 @@ tipo:
   disattiva.
 - **Copie e backup in ritardo**: alcune foto aspettano da più di un mese di
   andare in una delle copie o in uno degli spazi online S3.
-- **Unità quasi piene**: resta meno del 5 % libero sull'unità di lavoro o su
+- **Unità quasi piene**: resta meno del 5 % libero sull'unità di lavoro o su
   una copia collegata.
+- **Album ancora condivisi**: un album è stato condiviso con un link, o
+  aggiornato, più di 6 mesi fa, e chi ha il link lo vede ancora. Un clic
+  apre l'elenco in cui si può smettere di condividerlo.
 - **Attività terminate**: un'attività avviata a mano è durata più di un
   minuto, ed è finita.
 - **Sfida fotografica**: i temi che Wikimedia Commons, la raccolta di foto
@@ -735,7 +741,9 @@ c'è nulla da fare.
 
 Un promemoria sparisce da solo una volta fatto il backup o la
 sincronizzazione, o quando l'unità ha di nuovo spazio. Se viene rimosso
-prima, torna dopo un mese.
+prima, torna dopo un mese. Il promemoria di un album condiviso con un link
+sparisce quando l'album viene aggiornato o non è più condiviso. Rimosso
+prima, torna dopo 6 mesi.
 
 ### Sulla scrivania
 
@@ -1833,13 +1841,101 @@ nello stesso, li mostra tutti nel pannello destro, il più recente per primo.
 Limiti: i video non vengono inviati; rangée non modifica né elimina un post.
 Finora è stato provato su un solo vero server Pixelfed.
 
+## Condividere un album con un link
+
+rangée può fare una pagina web di un album, o di alcune foto scelte, e dare
+un link da inviare. Chi lo apre vede le foto in un browser, senza account e
+senza app.
+
+- **Chi ha il link vede le foto.** Non c'è una password. Il link non si può
+  indovinare, ma chi lo ha può passarlo ad altri e salvare le foto.
+- **Queste foto non sono cifrate**, a differenza del backup: l'azienda che
+  le conserva potrebbe guardarle.
+- **Il link funziona finché non viene fermato.** Allora vengono eliminate le
+  copie che rangée ha messo online, non quelle salvate da altri.
+
+Tutto questo non è ancora stato provato con uno spazio online o un fornitore
+di hosting reali.
+
+### Scegliere dove vanno gli album condivisi
+
+Gli album condivisi hanno bisogno di un posto online tutto loro, separato
+dal backup. Nelle impostazioni, sotto Connessioni S3/FTP, premere **Aggiungi
+una connessione per gli album condivisi** e scegliere che cosa si ha:
+
+- Un contenitore S3, usato solo per questo. Crearlo come per il backup, ma
+  lasciare Versioning disattivato: ciò che si smette di condividere viene
+  allora eliminato davvero. Su OVH, lasciare che l'utente delle chiavi
+  amministri il contenitore: altrimenti nessuno può aprire le foto. Il nome
+  del contenitore si vede nei link: sceglierne uno che non dica nulla di
+  privato.
+- Il proprio hosting web, con SFTP o con FTP cifrato. Scrivere il server,
+  l'utente e la password dati dal fornitore di hosting, la cartella in cui
+  vanno gli album, e l'indirizzo che mostra quella cartella in un browser. I
+  link iniziano allora con l'indirizzo del proprio sito. Con SFTP, il server
+  mostra prima la sua chiave, e nessuna password viene inviata prima che sia
+  accettata. rangée non usa FTP senza cifratura, che mostrerebbe la password
+  ad altri.
+
+Le chiavi e la password sono conservate nel portachiavi del computer, mai
+sull'unità. **Prova** invia una pagina minuscola, la guarda come farebbe
+chiunque, poi la toglie. Se ci sono più connessioni, le impostazioni, sotto
+Condivisione, dicono in quale vanno i nuovi album.
+
+### Condividere un album o alcune foto
+
+Scegliere **Condividi con un link…** nel menù di un album. Oppure
+selezionare delle foto, poi **Condividi**, **Con un link…**: se nessuna foto
+è selezionata, vengono prese tutte le foto mostrate. Una finestra chiede:
+
+- Il titolo della pagina, con cui inizia il link, e una riga di testo se si
+  vuole.
+- Che cosa mostra la pagina: le date, i titoli e le didascalie, e i luoghi.
+  All'inizio è tutto spuntato. I luoghi possono mostrare dove si abita:
+  togliere la spunta se si preferisce.
+- Se la pagina ha un pulsante per scaricare ogni foto. All'inizio non è
+  spuntato.
+- La licenza, il proprio nome, i codici e la dimensione massima: vedere
+  [Licenza, nome e codici sulle foto
+  condivise](#licenza-nome-e-codici-sulle-foto-condivise). La licenza appare
+  anche in fondo alla pagina.
+
+La finestra dice quanto pesano le copie prima che si prema **Condividi**.
+Poi rangée le invia e mostra il link, con un pulsante per copiarlo e uno per
+aprirlo. Vengono inviate solo copie JPEG. I file non dicono né dove né
+quando sono stati scattati, né con quale fotocamera: lo dice solo la pagina,
+se richiesto.
+
+Nella pagina si può aprire una foto in grande e avviare una presentazione. È
+nella lingua di chi la guarda se è una delle sei di rangée, altrimenti in
+inglese. Non carica nulla da altri siti e non conta le visite. Chiede ai
+motori di ricerca di non elencarla.
+
+Limiti: i video e i file raw non vengono inviati. Le foto contrassegnate per
+il cestino, o che vi si trovano, non vengono mai condivise.
+
+### Aggiornare un album, e smettere di condividerlo
+
+Le impostazioni, sotto Condivisione, elencano gli album condivisi dall'unità
+in uso. Lo dice anche il pannello destro di un album condiviso per intero.
+
+- **Aggiorna…** invia ciò che è cambiato da allora, come nuove foto o altri
+  titoli. Il link resta lo stesso. Nulla si aggiorna da solo.
+- **Smetti di condividere…** elimina la pagina e le copie online. Il link
+  non mostra più nulla.
+
+Per entrambe le cose, rangée deve poter raggiungere il posto in cui si trova
+l'album. Se le chiavi o la password sono andate perse, eliminare le foto
+direttamente lì, sul sito dell'azienda.
+
 ## Licenza, nome e codici sulle foto condivise
 
-Le foto condivise su Immich e Pixelfed possono dire chi le ha scattate, che
-cosa gli altri possono farne e dove ogni copia è stata condivisa. Le
-impostazioni, in Condivisione, hanno queste scelte per ogni posto.
-All'inizio sono tutte disattivate. La finestra di condivisione parte da
-queste, permette di cambiarle per quella volta e mostra la foto come sarà
+Le foto condivise su Immich, su Pixelfed o con un link possono dire chi le
+ha scattate, che cosa gli altri possono farne e dove ogni copia è stata
+condivisa. Le impostazioni, in Condivisione, hanno queste scelte per ogni
+posto. All'inizio sono tutte disattivate, tranne la dimensione massima degli
+album condivisi con un link: 2048 pixel. La finestra di condivisione parte
+da queste, permette di cambiarle per quella volta e mostra la foto come sarà
 condivisa. Le foto dell'unità non vengono mai segnate.
 
 - **Licenza**: tutti i diritti riservati, CC0 o una delle sei licenze
@@ -1860,7 +1956,8 @@ condivisa. Le foto dell'unità non vengono mai segnate.
 
 Con un nome, un codice o una dimensione ridotta, Immich riceve copie JPEG al
 posto dei file, senza i file raw. Con un codice, una foto condivisa di nuovo
-viene inviata di nuovo, come una nuova copia.
+viene inviata di nuovo, come una nuova copia. In un album condiviso con un
+link, ogni foto conserva il suo codice.
 
 ### Da dove viene questa copia?
 
@@ -2107,11 +2204,13 @@ una mappa.
   della sorgente; i suoni quando un'importazione è terminata o quando
   un'attività incontra un problema.
 - **Condivisione**: l'indirizzo di Immich e la sua chiave; l'account
-  Pixelfed; la licenza, il proprio nome, i codici e la dimensione massima
-  delle foto condivise.
-- **Backup S3**: gli spazi online; per ognuno, le chiavi, la passphrase, se
-  tutti gli album ci vanno per impostazione predefinita, il tipo di spazio e
-  il suo prezzo.
+  Pixelfed; la connessione per gli album condivisi con un link, e l'elenco
+  di questi album; per ogni posto, la licenza, il proprio nome, i codici e
+  la dimensione massima delle foto condivise.
+- **Connessioni S3/FTP**: gli spazi online per il backup; per ognuno, le
+  chiavi, la passphrase, se tutti gli album ci vanno per impostazione
+  predefinita, il tipo di spazio e il suo prezzo; e le connessioni per gli
+  album condivisi.
 - **Luoghi**: il servizio di nomi dei luoghi, con un pulsante che
   ripristina quello abituale; se le foto senza posizione ne prendono una
   in prestito, ed entro quanti minuti.
@@ -2134,10 +2233,10 @@ una mappa.
 
 **Reimposta rangée…**, in fondo a **Generale**, cancella tutto ciò che
 rangée conserva su questo computer: le impostazioni, i messaggi, l'elenco
-delle unità, gli spazi online S3 con le loro chiavi e passphrase, e gli
-account Immich e Pixelfed. La domanda viene posta due volte, e la seconda
-volta bisogna scrivere `RESET`. Poi rangée si chiude, e si riapre come il
-primo giorno.
+delle unità, le connessioni S3/FTP con le loro chiavi, password e
+passphrase, e gli account Immich e Pixelfed. La domanda viene posta due
+volte, e la seconda volta bisogna scrivere `RESET`. Poi rangée si chiude, e
+si riapre come il primo giorno.
 
 Nessuna unità viene toccata: le foto, gli album, i cuori, le parole chiave e
 i nomi restano. Restano anche il backup online e ciò che è stato condiviso.
@@ -2193,7 +2292,7 @@ Queste funzioni sono previste e non ancora realizzate:
 
 - La consultazione di ciò che contiene il backup cifrato, senza
   ripristinarlo.
-- La condivisione su Wikimedia Commons, e un album dietro un collegamento.
+- La condivisione su Wikimedia Commons.
 
 ## Opinioni e idee
 

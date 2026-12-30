@@ -35,8 +35,9 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <line x1="230" y1="85" x2="317" y2="140" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
   <text x="285" y="96" text-anchor="start" fill="#57606a" font-size="12">importieren</text>
   <rect x="630" y="30" width="200" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
-  <text x="730.0" y="66.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Immich, Pixelfed</text>
-  <text x="730.0" y="84.0" text-anchor="middle" fill="#1f2328" font-size="12">die gewählten Fotos</text>
+  <text x="730.0" y="57.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Immich, Pixelfed,</text>
+  <text x="730.0" y="75.0" text-anchor="middle" fill="#1f2328" font-size="12">oder ein Album über einen Link</text>
+  <text x="730.0" y="93.0" text-anchor="middle" fill="#1f2328" font-size="12">die gewählten Fotos</text>
   <line x1="540" y1="140" x2="627" y2="85" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
   <text x="575" y="96" text-anchor="end" fill="#57606a" font-size="12">teilen</text>
   <rect x="30" y="220" width="200" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
@@ -50,7 +51,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="730.0" y="283.0" text-anchor="middle" fill="#1f2328" font-size="12">die gewählten Alben</text>
   <line x1="540" y1="190" x2="627" y2="245" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
   <rect x="310" y="250" width="240" height="60" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2" stroke-dasharray="6 4"/>
-  <text x="430.0" y="276.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Wikimedia Commons,</text>
-  <text x="430.0" y="294.0" text-anchor="middle" fill="#1f2328" font-size="12">Album hinter einem Link — geplant</text>
+  <text x="430.0" y="276.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Wikimedia Commons</text>
+  <text x="430.0" y="294.0" text-anchor="middle" fill="#1f2328" font-size="12">geplant</text>
   <line x1="430" y1="210" x2="430" y2="247" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)" stroke-dasharray="6 4"/>
 </svg>

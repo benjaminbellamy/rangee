@@ -37,9 +37,9 @@ and share them.
   to date when you ask. A backup is restored to an empty folder, all of it
   or some albums, each file checked.
 - **Sharing is apart from storage.** Chosen photos are sent to places where
-  others see them: an Immich server or Pixelfed today; Wikimedia Commons and
-  an album behind a link are planned. Such a place holds copies to show,
-  never your library: it is neither a working drive nor a backup.
+  others see them: an Immich server, Pixelfed, or a web page anyone can open
+  with its link; Wikimedia Commons is planned. Such a place holds copies to
+  show, never your library: it is neither a working drive nor a backup.
 - **Local AI.** Rating, look-alikes, faces and captions are worked out on
   this computer. No photo is sent to an AI service, unless you let an AI
   assistant of your own look at them.
@@ -178,6 +178,9 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   without its metadata.
 - Shares chosen photos on an Immich server, or in a post on Pixelfed, at the
   size you choose.
+- Shares an album by a link, which opens in any browser without an account,
+  until you stop it. The photos go to an S3 container kept for that, or to the
+  web hosting of your own site (SFTP, or FTP with encryption).
 - Writes a licence, your name and a code on the shared copies, if you ask for
   it. The code can be hidden in the photo, where no one sees it.
 - Tells where a copy of your photo found on a website comes from: which photo
@@ -206,7 +209,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Tests how fast a drive or a memory card is, and tells when it has become much
   slower.
 - Tells you, behind a bell, what went wrong, which copies and backups are
-  late, which drives are nearly full, and which long tasks are done.
+  late, which drives are nearly full, which albums have long been shared by a
+  link, and which long tasks are done.
 - Shows there too the messages of its website: a new version, something
   important. They are read once a day, nothing is sent about you, and a
   switch turns this off. The photo challenge of Wikimedia Commons is told
@@ -228,8 +232,6 @@ What is planned and not built yet, roughly in this order:
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.
-- **Sharing an album** by a link, through S3-compatible storage or the web
-  hosting of your own site (SFTP, or FTP with encryption).
 - **A Lua editor in rangée**, with a tree of all that a script can use, and
   the LLM to help write scripts.
 - **What the online backup really cost**, month by month, as invoiced: only the
@@ -300,7 +302,8 @@ For some features only:
 - A keyring service, such as GNOME Keyring, to keep the keys of the places
   you share on.
 - An [Immich](https://immich.app) server or a
-  [Pixelfed](https://pixelfed.org) account, to share photos.
+  [Pixelfed](https://pixelfed.org) account, an S3-compatible storage or the web
+  hosting of your site, to share photos.
 - The network, for the map (OpenStreetMap tiles) and the names of places
   (Nominatim). The documentation lists all that goes over the network.
 

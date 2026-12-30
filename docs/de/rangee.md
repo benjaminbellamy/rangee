@@ -27,6 +27,7 @@ Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie l�
 - [Einen KI-Assistenten hereinlassen](#einen-ki-assistenten-hereinlassen)
 - [Auf Immich teilen](#auf-immich-teilen)
 - [Auf Pixelfed teilen](#auf-pixelfed-teilen)
+- [Ein Album über einen Link teilen](#ein-album-über-einen-link-teilen)
 - [Lizenz, Name und Codes auf geteilten Fotos](#lizenz-name-und-codes-auf-geteilten-fotos)
 - [Überprüfen, und der Zustand der Laufwerke](#überprüfen-und-der-zustand-der-laufwerke)
 - [Wie Fotos auf dem Laufwerk abgelegt werden](#wie-fotos-auf-dem-laufwerk-abgelegt-werden)
@@ -45,10 +46,10 @@ einziges Programm, das importiert, sortiert, teilt und sichert und auf Ihrem
 eigenen Rechner läuft, ohne Konto und ohne Abonnement.
 
 Die verschlüsselte Sicherung geht an S3-kompatiblen Speicher, den Sie mieten
-oder selbst betreiben; das Teilen eines Albums per Link über denselben
-Speicher oder den Webspace Ihrer eigenen Website ist geplant. Mit dem
-Arbeitslaufwerk, einer zweiten Platte oder einem NAS und diesem Speicher
-anderswo folgen Ihre Fotos der
+oder selbst betreiben. Ein Album lässt sich über einen Link teilen,
+ebenfalls über einen S3-Speicher oder über den Webspace Ihrer eigenen
+Website. Mit dem Arbeitslaufwerk, einer zweiten Platte oder einem NAS und
+diesem Speicher anderswo folgen Ihre Fotos der
 [3-2-1-Regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drei
 Kopien, auf zwei Arten von Speicher, eine davon außer Haus.
 
@@ -162,7 +163,8 @@ haben das Recht:
    Bildunterschrift und Stichwörter. Benennen Sie die Personen.
 7. Entwickeln Sie die Rohdateien in darktable oder einem anderen Programm;
    rangée zeigt die bearbeitete Kopie.
-8. Teilen Sie die gewählten Fotos auf Ihrem Immich-Server oder auf Pixelfed.
+8. Teilen Sie die gewählten Fotos auf Ihrem Immich-Server, auf Pixelfed oder
+   über einen Link.
 9. Überprüfen Sie das Laufwerk von Zeit zu Zeit: Jede Datei wird erneut
    gelesen und mit ihrer Prüfsumme verglichen.
 
@@ -425,13 +427,13 @@ Verlassen Sie sich bis dahin nicht auf sie als einzige Kopie.
 
 ### Die Sicherung einrichten
 
-Öffnen Sie die Einstellungen, unter S3-Sicherung. Die Schritte bei OVH
-stehen dort; jeder andere S3-kompatible Speicher geht auch. Dann:
+Öffnen Sie die Einstellungen, unter S3/FTP-Verbindungen. Die Schritte bei
+OVH stehen dort; jeder andere S3-kompatible Speicher geht auch. Dann:
 
-1. Drücken Sie **Speicher hinzufügen** und geben Sie den Endpoint und den
-   Namen des Containers ein, den andere Bucket nennen. Der Endpoint ist die
-   Adresse, die der Anbieter für den Speicher angibt. Ein Container enthält
-   die Sicherung einer einzigen Fotosammlung.
+1. Drücken Sie **Verbindung für die Sicherung hinzufügen** und geben Sie den
+   Endpoint und den Namen des Containers ein, den andere Bucket nennen. Der
+   Endpoint ist die Adresse, die der Anbieter für den Speicher angibt. Ein
+   Container enthält die Sicherung einer einzigen Fotosammlung.
 2. Geben Sie die beiden Schlüssel ein und drücken Sie **Speichern**. rangée
    fragt den Speicher, ob sie gehen, und sagt, was nicht stimmt. **Testen**
    fragt noch einmal.
@@ -457,8 +459,8 @@ eingeben.
 Die Einstellungen führen Ihre Speicher auf. Die Sicherungen gehen an jeden
 angekreuzten, einen nach dem anderen. Ein günstiger Speicher kann alles
 enthalten und ein schnellerer nur einige Alben: Jeder hat eigene Schlüssel,
-eine eigene Passphrase und eigene Alben. **Speicher hinzufügen** fügt einen
-hinzu.
+eine eigene Passphrase und eigene Alben. **Verbindung für die Sicherung
+hinzufügen** fügt einen hinzu.
 
 Die Einzelheiten der Speicher stehen unter der Liste, mit einem Reiter für
 jeden. Sie sagen zuerst, ob die Sicherungen an diesen Speicher gehen.
@@ -738,7 +740,10 @@ geordnet:
   Monat darauf, auf eine Ihrer Kopien oder in einen Ihrer S3-Speicher zu
   kommen.
 - **Fast volle Laufwerke**: Auf dem Arbeitslaufwerk oder auf einer
-  angeschlossenen Kopie sind weniger als 5 % frei.
+  angeschlossenen Kopie sind weniger als 5 % frei.
+- **Noch geteilte Alben**: Ein Album wurde vor mehr als 6 Monaten über einen
+  Link geteilt oder zuletzt aktualisiert, und wer den Link hat, sieht es
+  noch. Ein Klick öffnet die Liste, in der Sie das Teilen beenden können.
 - **Erledigte Aufgaben**: Eine Aufgabe, die Sie gestartet haben, hat mehr
   als eine Minute gedauert und ist fertig.
 - **Foto-Wettbewerb**: die Themen, die Wikimedia Commons, die Fotosammlung
@@ -770,7 +775,10 @@ Erinnerung: Für Sie gibt es dort nichts zu tun.
 
 Eine Erinnerung verschwindet von selbst, sobald die Sicherung oder die
 Synchronisierung erledigt ist oder das Laufwerk wieder Platz hat. Entfernen
-Sie sie vorher, kommt sie nach einem Monat wieder.
+Sie sie vorher, kommt sie nach einem Monat wieder. Die Erinnerung an ein
+über einen Link geteiltes Album verschwindet, sobald Sie das Album
+aktualisieren oder nicht mehr teilen. Vorher entfernt, kommt sie nach 6
+Monaten wieder.
 
 ### Auf dem Desktop
 
@@ -1921,14 +1929,108 @@ Grenzen: Videos werden nicht gesendet; rangée ändert oder löscht keinen
 Beitrag. Dies wurde bisher auf einem einzigen echten Pixelfed-Server
 ausprobiert.
 
+## Ein Album über einen Link teilen
+
+rangée kann aus einem Album, oder aus Fotos Ihrer Wahl, eine Webseite machen
+und gibt Ihnen einen Link zum Verschicken. Wer ihn öffnet, sieht die Fotos
+in einem Browser, ohne Konto und ohne App.
+
+- **Wer den Link hat, sieht die Fotos.** Es gibt kein Passwort. Der Link
+  lässt sich nicht erraten, aber wer ihn hat, kann ihn weitergeben und die
+  Fotos speichern.
+- **Diese Fotos sind nicht verschlüsselt**, anders als die Sicherung: Die
+  Firma, bei der sie liegen, könnte sie ansehen.
+- **Der Link gilt, bis Sie das Teilen beenden.** Dann werden die Kopien
+  gelöscht, die rangée online gestellt hat, nicht die, die andere
+  gespeichert haben.
+
+Das wurde noch nicht mit einem echten Speicher oder Hosting-Anbieter
+ausprobiert.
+
+### Wählen, wohin geteilte Alben gehen
+
+Geteilte Alben brauchen einen eigenen Ort online, getrennt von der
+Sicherung. Drücken Sie in den Einstellungen, unter S3/FTP-Verbindungen,
+**Verbindung für geteilte Alben hinzufügen** und wählen Sie, was Sie haben:
+
+- Einen S3-Container, nur dafür. Erstellen Sie ihn wie für die Sicherung,
+  aber lassen Sie Versioning ausgeschaltet: Was Sie nicht mehr teilen, wird
+  dann wirklich gelöscht. Lassen Sie bei OVH den Benutzer Ihrer Schlüssel
+  den Container verwalten: Sonst kann niemand die Fotos öffnen. Der Name des
+  Containers steht in den Links: Wählen Sie einen, der nichts Privates
+  verrät.
+- Ihren Webspace, über SFTP oder über FTP mit Verschlüsselung. Geben Sie den
+  Server, den Benutzer und das Passwort ein, die Ihr Hosting-Anbieter Ihnen
+  gegeben hat, den Ordner für die Alben und die Adresse, die diesen Ordner
+  in einem Browser zeigt. Links beginnen dann mit der Adresse Ihrer eigenen
+  Website. Bei SFTP zeigt der Server zuerst seinen Schlüssel, und kein
+  Passwort wird gesendet, bevor Sie ihn akzeptieren. rangée nutzt kein FTP
+  ohne Verschlüsselung, das Ihr Passwort anderen zeigen würde.
+
+Die Schlüssel und das Passwort liegen im Schlüsselbund des Rechners, nie auf
+dem Laufwerk. **Testen** sendet eine winzige Seite, sieht sie an wie jeder
+andere und nimmt sie wieder weg. Haben Sie mehrere Verbindungen, sagen die
+Einstellungen, unter Teilen, an welche neue Alben gehen.
+
+### Ein Album oder einige Fotos teilen
+
+Wählen Sie **Über einen Link teilen…** im Menü eines Albums. Oder wählen Sie
+Fotos aus, dann **Teilen**, **Über einen Link…**: Ist kein Foto ausgewählt,
+werden alle angezeigten Fotos genommen. Ein Fenster fragt nach:
+
+- Dem Titel der Seite, mit dem der Link beginnt, und einer Zeile Text, wenn
+  Sie möchten.
+- Dem, was die Seite zeigt: die Daten, die Titel und Bildunterschriften und
+  die Orte. Alles ist anfangs angekreuzt. Orte können zeigen, wo Sie wohnen:
+  Nehmen Sie das Häkchen weg, wenn Ihnen das lieber ist.
+- Einer Schaltfläche zum Herunterladen jedes Fotos. Sie ist anfangs nicht
+  angekreuzt.
+- Der Lizenz, Ihrem Namen, den Codes und der maximalen Größe: siehe [Lizenz,
+  Name und Codes auf geteilten
+  Fotos](#lizenz-name-und-codes-auf-geteilten-fotos). Die Lizenz steht auch
+  unten auf der Seite.
+
+Das Fenster sagt, wie groß die Kopien sind, bevor Sie **Teilen** drücken.
+rangée sendet sie dann und zeigt den Link, mit einer Schaltfläche zum
+Kopieren und einer zum Öffnen. Nur JPEG-Kopien werden gesendet. Die Dateien
+sagen weder wo noch wann sie aufgenommen wurden, noch mit welcher Kamera:
+Nur die Seite sagt es, wenn Sie es möchten.
+
+Auf der Seite lässt sich ein Foto groß öffnen und eine Diaschau abspielen.
+Sie erscheint in der Sprache der Person, die sie ansieht, wenn es eine der
+sechs von rangée ist, sonst auf Englisch. Sie lädt nichts von anderen
+Websites und zählt ihre Besuche nicht. Sie bittet Suchmaschinen, sie nicht
+aufzuführen.
+
+Grenzen: Videos und Raw-Dateien werden nicht gesendet. Fotos, die für den
+Papierkorb markiert oder darin sind, werden nie geteilt.
+
+### Ein Album aktualisieren, und das Teilen beenden
+
+Die Einstellungen, unter Teilen, führen die Alben auf, die vom benutzten
+Laufwerk geteilt sind. Die rechte Seitenleiste eines ganz geteilten Albums
+sagt es auch.
+
+- **Aktualisieren…** sendet, was sich seitdem geändert hat, etwa neue Fotos
+  oder andere Titel. Der Link bleibt derselbe. Nichts wird von selbst
+  aktualisiert.
+- **Nicht mehr teilen…** löscht die Seite und die Kopien online. Der Link
+  zeigt dann nichts mehr.
+
+Für beides muss rangée den Ort erreichen, an dem das Album liegt. Haben Sie
+Ihre Schlüssel oder Ihr Passwort verloren, löschen Sie die Fotos dort
+selbst, auf der Website der Firma.
+
 ## Lizenz, Name und Codes auf geteilten Fotos
 
-Die Fotos, die Sie auf Immich und Pixelfed teilen, können sagen, wer sie
-aufgenommen hat, was andere damit tun dürfen und wo jede Kopie geteilt
-wurde. In den Einstellungen, unter Teilen, gibt es diese Möglichkeiten für
-jeden Ort. Alle sind anfangs ausgeschaltet. Das Fenster zum Teilen beginnt
-damit, lässt Sie sie für dieses Mal ändern und zeigt das Foto, wie es
-geteilt wird. Die Fotos Ihres Laufwerks werden nie gekennzeichnet.
+Die Fotos, die Sie auf Immich, auf Pixelfed oder über einen Link teilen,
+können sagen, wer sie aufgenommen hat, was andere damit tun dürfen und wo
+jede Kopie geteilt wurde. In den Einstellungen, unter Teilen, gibt es diese
+Möglichkeiten für jeden Ort. Alle sind anfangs ausgeschaltet, außer der
+maximalen Größe der über einen Link geteilten Alben: 2048 Pixel. Das Fenster
+zum Teilen beginnt damit, lässt Sie sie für dieses Mal ändern und zeigt das
+Foto, wie es geteilt wird. Die Fotos Ihres Laufwerks werden nie
+gekennzeichnet.
 
 - **Lizenz**: alle Rechte vorbehalten, CC0 oder eine der sechs Lizenzen von
   Creative Commons, mit Ihrem Namen. Sie steht in den gesendeten
@@ -1948,7 +2050,8 @@ geteilt wird. Die Fotos Ihres Laufwerks werden nie gekennzeichnet.
 
 Mit einem Namen, einem Code oder einer kleineren Größe erhält Immich
 JPEG-Kopien statt Ihrer Dateien, ohne die Raw-Dateien. Mit einem Code wird
-ein erneut geteiltes Foto erneut gesendet, als neue Kopie.
+ein erneut geteiltes Foto erneut gesendet, als neue Kopie. In einem über
+einen Link geteilten Album behält jedes Foto seinen Code.
 
 ### Woher kommt diese Kopie?
 
@@ -2196,11 +2299,13 @@ oder eine Karte zu zeichnen.
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.
 - **Teilen**: die Adresse von Immich und sein Schlüssel; Ihr Pixelfed-Konto;
-  die Lizenz, Ihr Name, die Codes und die maximale Größe der geteilten
-  Fotos.
-- **S3-Sicherung**: Ihre Speicher; für jeden seine Schlüssel, seine
-  Passphrase, ob standardmäßig alle Alben dorthin gehen, die Art des
-  Speichers und sein Preis.
+  die Verbindung für die über einen Link geteilten Alben und die Liste
+  dieser Alben; für jeden Ort die Lizenz, Ihr Name, die Codes und die
+  maximale Größe der geteilten Fotos.
+- **S3/FTP-Verbindungen**: Ihre Speicher für die Sicherung; für jeden seine
+  Schlüssel, seine Passphrase, ob standardmäßig alle Alben dorthin gehen,
+  die Art des Speichers und sein Preis; und Ihre Verbindungen für geteilte
+  Alben.
 - **Orte**: der Ortsnamendienst, mit einer Schaltfläche, die den üblichen
   wieder einträgt; ob Fotos ohne Position eine übernehmen, und innerhalb
   von wie vielen Minuten.
@@ -2223,10 +2328,10 @@ oder eine Karte zu zeichnen.
 
 **rangée zurücksetzen…**, unten in **Allgemein**, löscht alles, was rangée
 auf diesem Rechner aufbewahrt: Ihre Einstellungen, Ihre Mitteilungen, die
-Liste Ihrer Laufwerke, Ihre S3-Speicher mit ihren Schlüsseln und Passphrasen
-und Ihre Konten bei Immich und Pixelfed. Es wird zweimal gefragt, und beim
-zweiten Mal tippen Sie `RESET`. rangée schließt sich danach und öffnet sich
-wieder wie am ersten Tag.
+Liste Ihrer Laufwerke, Ihre S3/FTP-Verbindungen mit ihren Schlüsseln,
+Passwörtern und Passphrasen und Ihre Konten bei Immich und Pixelfed. Es wird
+zweimal gefragt, und beim zweiten Mal tippen Sie `RESET`. rangée schließt
+sich danach und öffnet sich wieder wie am ersten Tag.
 
 Kein Laufwerk wird angerührt: Ihre Fotos, Alben, Herzen, Stichwörter und
 Namen bleiben. Ihre Online-Sicherung und was Sie geteilt haben, bleiben
@@ -2285,7 +2390,7 @@ Das ist geplant und noch nicht gebaut:
 
 - Das Ansehen des Inhalts der verschlüsselten Sicherung, ohne sie
   wiederherzustellen.
-- Teilen auf Wikimedia Commons sowie ein Album hinter einem Link.
+- Teilen auf Wikimedia Commons.
 
 ## Ihre Rückmeldung
 

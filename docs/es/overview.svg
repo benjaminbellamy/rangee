@@ -65,12 +65,12 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <rect x="30" y="380" width="300" height="60" rx="10" fill="#c88800" fill-opacity="0.12" stroke="#c88800" stroke-width="1.5"/>
   <text x="180.0" y="406" text-anchor="middle" fill="#1f2328" font-weight="bold">Immich, Pixelfed</text>
   <text x="180.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">las fotos que elegiste</text>
-  <rect x="30" y="455" width="300" height="60" rx="10" fill="#c88800" fill-opacity="0.04" stroke="#c88800" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="180.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Wikimedia Commons</text>
-  <text x="180.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">previsto</text>
+  <rect x="30" y="455" width="300" height="60" rx="10" fill="#c88800" fill-opacity="0.12" stroke="#c88800" stroke-width="1.5"/>
+  <text x="180.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Álbum con un enlace</text>
+  <text x="180.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">tu almacenamiento S3 o tu alojamiento web</text>
   <rect x="30" y="530" width="300" height="60" rx="10" fill="#c88800" fill-opacity="0.04" stroke="#c88800" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="180.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">Álbum tras un enlace</text>
-  <text x="180.0" y="574" text-anchor="middle" fill="#1f2328" font-size="12">mediante tu almacenamiento S3 — previsto</text>
+  <text x="180.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">Wikimedia Commons</text>
+  <text x="180.0" y="574" text-anchor="middle" fill="#1f2328" font-size="12">previsto</text>
   <defs><marker id="tipc88800" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c88800"/></marker></defs>
   <line x1="315" y1="260" x2="315" y2="344" stroke="#c88800" stroke-width="1.5" marker-end="url(#tipc88800)"/>
   <text x="500.0" y="364" text-anchor="middle" fill="#7764d8">Servicios que consulta</text>

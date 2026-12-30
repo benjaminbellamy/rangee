@@ -1,7 +1,7 @@
 //! Keeps an encrypted copy of a library on an online storage, and brings it
 //! back from there.
 //!
-//! What a bucket holds, all of it age files (<https://age-encryption.org>):
+//! What a storage holds, all of it age files (<https://age-encryption.org>):
 //!
 //! - `key.age`, opened by the passphrase: the key that opens the rest;
 //! - `files/…`, each content once, whatever its names and places;
@@ -38,7 +38,8 @@ use crate::kept_albums::KeptAlbums;
 use crate::library_db::{AlbumTarget, Library, discover_albums};
 use crate::names::{EXPORT_DIRS, RAW_DIR, split_extension};
 use crate::platform::available_space;
-use crate::s3::{Access, Bucket, Upload, keyed_hash};
+use crate::s3::keyed_hash;
+use crate::store::{Arrived, Arriving, Place, Store};
 use crate::sync::album_of;
 use crate::tally::{Seen, seen_id};
 use crate::{Error, Result};
@@ -101,14 +102,14 @@ pub struct Report {
     pub failed: Vec<(String, String)>,
     /// It was stopped before the end: the next time goes on from there.
     pub stopped: bool,
-    /// After a backup, the places of the files of the library the bucket
+    /// After a backup, the places of the files of the library the store
     /// does not hold. `None` when it was stopped too early to know.
     pub lacking: Option<BTreeSet<String>>,
-    /// The photos the bucket holds whole, whichever drive sent them.
+    /// The photos the store holds whole, whichever drive sent them.
     pub photos: Vec<Seen>,
 }
 
-/// What a bucket holds of a library.
+/// What a store holds of a library.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Held {
     /// The places of the files that could not be brought back from it.
@@ -218,7 +219,7 @@ pub struct Restorable {
     pub name: Option<String>,
     /// Its folders, from the root of the drive.
     pub folders: Vec<String>,
-    /// How many photos and videos the bucket holds with all their files.
+    /// How many photos and videos the store holds with all their files.
     pub photos: usize,
     /// How many others it was told of, but was not sent whole.
     pub lacking: usize,
@@ -468,9 +469,19 @@ enum One {
     Stopped,
 }
 
+impl From<Arrived> for One {
+    fn from(arrived: Arrived) -> One {
+        match arrived {
+            Arrived::Whole => One::Sent,
+            Arrived::Damaged => One::Failed(NOT_AS_SENT.to_string()),
+            Arrived::Stopped => One::Stopped,
+        }
+    }
+}
+
 /// The backup of a library, opened.
 pub struct Backup {
-    bucket: Bucket,
+    store: Box<dyn Store>,
     identity: age::pq::Identity,
     recipient: age::pq::Recipient,
     /// What the names of contents are made with: the storage cannot tell
@@ -484,14 +495,14 @@ fn unreadable(what: &str) -> Error {
 }
 
 impl Backup {
-    /// Opens the backup of a bucket; `None` when the bucket holds none yet.
-    pub fn open(access: &Access, passphrase: &str) -> Result<Option<Backup>> {
-        let bucket = Bucket::new(access);
-        let Some(encrypted) = whole(&bucket, KEY)? else {
+    /// Opens the backup of a store; `None` when the store holds none yet.
+    pub fn open(place: &dyn Place, passphrase: &str) -> Result<Option<Backup>> {
+        let store = place.store()?;
+        let Some(encrypted) = whole(store.as_ref(), KEY)? else {
             // Another key would make unreadable all that is there.
-            if !bucket.list(FILES)?.is_empty() || !bucket.list(LISTS)?.is_empty() {
+            if !store.keys_in(LISTS)?.is_empty() || !store.keys_in(FILES)?.is_empty() {
                 return Err(Error::Backup(format!(
-                    "the bucket holds a backup, but its {KEY} is gone"
+                    "the storage holds a backup, but its {KEY} is gone"
                 )));
             }
             return Ok(None);
@@ -508,36 +519,36 @@ impl Backup {
             .ok()
             .and_then(|text| text.trim().parse().ok())
             .ok_or_else(|| unreadable(KEY))?;
-        Ok(Some(Backup::with(bucket, identity)))
+        Ok(Some(Backup::with(store, identity)))
     }
 
-    /// Opens the backup of a bucket, begun now when it holds none.
-    pub fn open_or_start(access: &Access, passphrase: &str) -> Result<Backup> {
-        if let Some(backup) = Backup::open(access, passphrase)? {
+    /// Opens the backup of a store, begun now when it holds none.
+    pub fn open_or_start(place: &dyn Place, passphrase: &str) -> Result<Backup> {
+        if let Some(backup) = Backup::open(place, passphrase)? {
             return Ok(backup);
         }
         let key = locked(&age::pq::Identity::generate(), passphrase)?;
-        Bucket::new(access).put_new(KEY, &key)?;
-        // Read again: what counts is the key the bucket holds, and that
+        place.store()?.put_new(KEY, &key)?;
+        // Read again: what counts is the key the store holds, and that
         // this passphrase opens it.
-        Backup::open(access, passphrase)?.ok_or_else(|| unreadable(KEY))
+        Backup::open(place, passphrase)?.ok_or_else(|| unreadable(KEY))
     }
 
     /// Makes `new` open the backup in place of `old`; one is begun when the
-    /// bucket holds none. Only the key is sent again: a bucket that keeps
+    /// store holds none. Only the key is sent again: a store that keeps
     /// versions still has the one `old` opens.
-    pub fn change_passphrase(access: &Access, old: &str, new: &str) -> Result<Backup> {
-        let Some(backup) = Backup::open(access, old)? else {
-            return Backup::open_or_start(access, new);
+    pub fn change_passphrase(place: &dyn Place, old: &str, new: &str) -> Result<Backup> {
+        let Some(backup) = Backup::open(place, old)? else {
+            return Backup::open_or_start(place, new);
         };
-        backup.bucket.put(KEY, &locked(&backup.identity, new)?)?;
-        Backup::open(access, new)?.ok_or_else(|| unreadable(KEY))
+        backup.store.put(KEY, &locked(&backup.identity, new)?)?;
+        Backup::open(place, new)?.ok_or_else(|| unreadable(KEY))
     }
 
-    fn with(bucket: Bucket, identity: age::pq::Identity) -> Backup {
+    fn with(store: Box<dyn Store>, identity: age::pq::Identity) -> Backup {
         let secret = identity.to_string();
         Backup {
-            bucket,
+            store,
             recipient: identity.to_public(),
             naming: keyed_hash(secret.expose_secret().as_bytes(), b"names of contents"),
             identity,
@@ -559,10 +570,10 @@ impl Backup {
     /// When each backup was made, the last one at the end.
     pub fn lists(&self) -> Result<Vec<String>> {
         Ok(self
-            .bucket
-            .list(LISTS)?
+            .store
+            .keys_in(LISTS)?
             .iter()
-            .filter_map(|object| object.key.strip_prefix(LISTS)?.strip_suffix(".age"))
+            .filter_map(|key| key.strip_prefix(LISTS)?.strip_suffix(".age"))
             .map(str::to_string)
             .collect())
     }
@@ -570,7 +581,7 @@ impl Backup {
     /// The list of one of [`Backup::lists`].
     pub fn list(&self, name: &str) -> Result<List> {
         let key = format!("{LISTS}{name}.age");
-        let mut reading = self.bucket.read(&key)?.ok_or_else(|| unreadable(&key))?;
+        let mut reading = self.store.read(&key)?.ok_or_else(|| unreadable(&key))?;
         let mut text = Vec::new();
         let read = self
             .decrypted(&mut reading)
@@ -582,7 +593,7 @@ impl Backup {
     }
 
     /// The albums a list tells of, those filed by day first, and what the
-    /// bucket holds of each now.
+    /// store holds of each now.
     pub fn restorable(&self, list: &List) -> Result<Vec<Restorable>> {
         let held = self.held()?;
         let mut albums: BTreeMap<Option<String>, Restorable> = BTreeMap::new();
@@ -617,13 +628,12 @@ impl Backup {
             .map_err(io::Error::other)
     }
 
-    /// The contents the bucket holds, by the key of their object.
+    /// The contents the store holds, by their key.
     fn held(&self) -> Result<HashSet<String>> {
-        let objects = self.bucket.list(FILES)?;
-        Ok(objects.into_iter().map(|object| object.key).collect())
+        Ok(self.store.keys_in(FILES)?.into_iter().collect())
     }
 
-    /// What could be brought back from this bucket alone, whoever filled it,
+    /// What could be brought back from this store alone, whoever filled it,
     /// of the library at `root` and of the last backup of it: another storage
     /// may copy itself there. `None` when no backup reached it yet.
     pub fn held_of(&self, root: &Path) -> Result<Option<Held>> {
@@ -683,9 +693,9 @@ impl Backup {
         );
         if let Some(upload) = upload {
             if matches!(outcome, Ok(One::Sent)) {
-                self.bucket.finish_upload(upload)?;
+                return upload.finish(cancel).map(One::from);
             } else {
-                let dropped = self.bucket.drop_upload(upload);
+                let dropped = upload.drop_it();
                 // Why it was not sent matters more than the parts left.
                 if outcome.is_ok() {
                     dropped?;
@@ -698,8 +708,8 @@ impl Backup {
     /// Sends a small file whole, a large one in parts: then `upload` is
     /// theirs, to finish or to drop.
     #[allow(clippy::too_many_arguments)]
-    fn send_parts(
-        &self,
+    fn send_parts<'a>(
+        &'a self,
         key: &str,
         class: StorageClass,
         source: &mut dyn Read,
@@ -707,7 +717,7 @@ impl Backup {
         sha256: &str,
         cancel: &AtomicBool,
         on_bytes: &mut dyn FnMut(u64),
-        upload: &mut Option<Upload>,
+        upload: &mut Option<Box<dyn Arriving + 'a>>,
     ) -> Result<One> {
         let part = PART.max((size / MOST_PARTS) as usize);
         let waiting = Waiting::default();
@@ -739,10 +749,10 @@ impl Backup {
                 let rest = waiting.0.borrow_mut().split_off(part);
                 let full = waiting.0.replace(rest);
                 if upload.is_none() {
-                    *upload = Some(self.bucket.start_upload(key, class.code())?);
+                    *upload = Some(self.store.begin(key, class.code())?);
                 }
                 let upload = upload.as_mut().expect("it was just begun");
-                self.bucket.send_part(upload, &full)?;
+                upload.send(&full)?;
                 on_bytes(std::mem::take(&mut read_since));
             }
         }
@@ -753,22 +763,28 @@ impl Backup {
         }
         sealing.finish().map_err(sealed)?;
         let last = waiting.0.take();
-        match upload {
-            Some(upload) => self.bucket.send_part(upload, &last)?,
-            None => self.bucket.put_as(key, &last, class.code())?,
-        }
+        let sent = match upload {
+            Some(upload) => {
+                upload.send(&last)?;
+                One::Sent
+            }
+            None => {
+                let arrived = self.store.send_whole(key, class.code(), &last, cancel)?;
+                One::from(arrived)
+            }
+        };
         on_bytes(read_since);
-        Ok(One::Sent)
+        Ok(sent)
     }
 
-    /// Sends what the library at `root` holds and the bucket lacks, and
+    /// Sends what the library at `root` holds and the store lacks, and
     /// deletes nothing there: a photo that left the library stays. Nothing
     /// is written on the drive.
     ///
     /// The list of the library is sent before its photos: stopped at any
     /// time, what was sent can be restored.
     ///
-    /// Only `albums` are sent; what the bucket holds of the others stays in
+    /// Only `albums` are sent; what the store holds of the others stays in
     /// the list, as it was. So does what another drive sent and this one
     /// lacks, unless it is known to have been deleted here.
     pub fn send_library(
@@ -973,7 +989,7 @@ impl Backup {
         on_event: &mut dyn FnMut(BackupEvent),
     ) -> Result<One> {
         let key = self.object_of(&file.sha256);
-        let mut reading = self.bucket.read(&key)?.ok_or_else(|| unreadable(&key))?;
+        let mut reading = self.store.read(&key)?.ok_or_else(|| unreadable(&key))?;
         let modified = match file.modified >= 0 {
             true => UNIX_EPOCH + Duration::from_nanos(file.modified.unsigned_abs()),
             false => UNIX_EPOCH - Duration::from_nanos(file.modified.unsigned_abs()),
@@ -1042,7 +1058,7 @@ struct Sending<'a> {
     /// What tells the drive apart from the other copies of its library.
     copy: String,
     list: List,
-    /// The files whose album keeps their checksum, that the bucket lacks.
+    /// The files whose album keeps their checksum, that the store lacks.
     to_send: Vec<ToSend>,
     report: Report,
     failures_in_a_row: usize,
@@ -1117,9 +1133,13 @@ impl Sending<'_> {
             self.cancel,
             &mut |_| {},
         )?;
-        if matches!(sent, One::Stopped) {
-            self.report.stopped = true;
-            return Ok(());
+        match sent {
+            One::Sent => {}
+            One::Failed(why) => return Err(Error::Backup(format!("{key}: {why}"))),
+            One::Stopped => {
+                self.report.stopped = true;
+                return Ok(());
+            }
         }
 
         let mut to_send = std::mem::take(&mut self.to_send);
@@ -1252,7 +1272,7 @@ impl Sending<'_> {
         Ok(())
     }
 
-    /// Lists, of the albums left out, what the bucket holds: as the last
+    /// Lists, of the albums left out, what the store holds: as the last
     /// backup told it, then the photos moved there since. Tells the places of
     /// the files it does not hold.
     fn list_what_was_sent(&mut self) -> Result<Vec<String>> {
@@ -1302,7 +1322,7 @@ impl Sending<'_> {
     }
 
     /// Sends a file of the drive that is the content `file` tells; whether
-    /// the bucket holds it now.
+    /// the store holds it now.
     fn send_file(&mut self, place: &str, file: &Listed) -> Result<bool> {
         let key = self.backup.object_of(&file.sha256);
         // The same content may be at several places.
@@ -1417,7 +1437,7 @@ impl Sending<'_> {
                 // below, by what it holds now.
                 Ok(_) if file_stamp(&path)? != (record.size as i64, record.mtime) => continue,
                 Ok(modified) => modified_at(modified),
-                // Lost from the drive: the bucket may hold it.
+                // Lost from the drive: the store may hold it.
                 Err(error) if error.kind() == io::ErrorKind::NotFound => {
                     record.mtime * 1_000_000_000
                 }
@@ -1534,9 +1554,13 @@ impl Sending<'_> {
                 self.cancel,
                 &mut |_| {},
             )?;
-            if matches!(sent, One::Stopped) {
-                self.report.stopped = true;
-                return Ok(());
+            match sent {
+                One::Sent => {}
+                One::Failed(why) => return self.failed(&place, why),
+                One::Stopped => {
+                    self.report.stopped = true;
+                    return Ok(());
+                }
             }
             self.sent(&place, key);
         }
@@ -1572,8 +1596,8 @@ fn entries(dir: &Path) -> Result<Vec<(String, bool)>> {
 }
 
 /// A small object, `None` when there is none of that key.
-fn whole(bucket: &Bucket, key: &str) -> Result<Option<Vec<u8>>> {
-    let Some(mut reading) = bucket.read(key)? else {
+fn whole(store: &dyn Store, key: &str) -> Result<Option<Vec<u8>>> {
+    let Some(mut reading) = store.read(key)? else {
         return Ok(None);
     };
     let mut bytes = Vec::new();

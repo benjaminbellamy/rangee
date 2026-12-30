@@ -124,6 +124,7 @@ const STORAGE_ALBUMS_NOT_SENT: &str = "albums-not-sent";
 const FILED_BY_DAY: &str = "/";
 const STORAGE_CLASS: &str = "class";
 const STORAGE_PRICE: &str = "price";
+const STORAGE_FOLDER: &str = "folder";
 const STORAGE_DONE: &str = "done";
 const PUBLISH_WITH_RAW: &str = "publish-with-raw";
 
@@ -187,6 +188,8 @@ pub struct Storage {
     pub id: u32,
     /// The account the backups go to. It is changed on its own, not here.
     pub account: Account,
+    /// Of a server: the folder that holds the backup.
+    pub folder: String,
     /// Whether the keyring held its passphrase when it was last asked.
     pub passphrase_saved: bool,
     /// Which library was last backed up whole there from this computer, and
@@ -221,12 +224,16 @@ impl Storage {
     /// Whether everything needed to back up was given, as far as is known
     /// without asking the keyring.
     pub fn is_ready(&self) -> bool {
-        self.is_named() && self.account.secret_saved && self.passphrase_saved
+        self.account.lacks().is_none() && self.passphrase_saved
     }
 
     /// What tells it from the others, for what is remembered of it.
     pub fn name(&self) -> String {
-        format!("{}/{}", self.account.address, self.account.bucket)
+        let Account { address, user, .. } = &self.account;
+        match self.account.kind.way() {
+            None => format!("{address}/{}", self.account.bucket),
+            Some(_) => format!("{user}@{address}/{}", self.folder),
+        }
     }
 }
 
@@ -1806,6 +1813,7 @@ impl Settings {
                 Storage {
                     id,
                     account: self.account_in(&group, &accounts),
+                    folder: kept(STORAGE_FOLDER).unwrap_or_default(),
                     passphrase_saved: saved(STORAGE_PASSPHRASE_SAVED),
                     last_backup: kept(STORAGE_LIBRARY).zip(kept(STORAGE_DONE)),
                     lacking: kept(STORAGE_LACKING).and_then(|count| count.parse().ok()),
@@ -1952,6 +1960,8 @@ impl Settings {
         self.file
             .set_string(&group, STORAGE_CLASS, storage.class.code());
         self.file.set_string(&group, STORAGE_PRICE, &storage.price);
+        self.file
+            .set_string(&group, STORAGE_FOLDER, &storage.folder);
     }
 
     /// Follows an album that was given another name: the backups go on
@@ -2479,6 +2489,7 @@ pub mod tests {
         let first = Storage {
             id: settings.add_storage(&account).unwrap(),
             account,
+            folder: String::new(),
             passphrase_saved: true,
             last_backup: Some(("one".to_string(), "2026-12-27T10:00:00Z".to_string())),
             lacking: Some(3),
@@ -2650,6 +2661,35 @@ pub mod tests {
                 ..Account::default()
             })
             .unwrap()
+    }
+
+    #[test]
+    fn a_backup_on_a_server_has_its_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with("", dir.path());
+        let account = server(&settings, "files.example.org");
+        let id = settings.add_storage(&account).unwrap();
+        let storage = Storage {
+            folder: "rangee-backup".to_string(),
+            passphrase_saved: true,
+            ..settings.storage(id).unwrap()
+        };
+        settings.keep_storage(&storage).unwrap();
+        let storage = settings.storage(id).unwrap();
+        assert_eq!(storage.name(), "me@files.example.org/rangee-backup");
+        assert!(storage.is_ready());
+        // Signing in with a key that nothing protects, there is no secret.
+        let with_key = |server_key: Option<&str>| Storage {
+            account: Account {
+                secret_saved: false,
+                key_file: "/keys/one".to_string(),
+                server_key: server_key.map(str::to_string),
+                ..storage.account.clone()
+            },
+            ..storage.clone()
+        };
+        assert!(with_key(Some("SHA256:one")).is_ready());
+        assert!(!with_key(None).is_ready());
     }
 
     #[test]

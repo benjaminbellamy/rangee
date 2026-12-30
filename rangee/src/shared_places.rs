@@ -72,6 +72,7 @@ pub fn trouble(error: &Error, account: &Account) -> String {
             )
             .replace("{}", file)
                 + &format!(" ({why})"),
+            Refusal::Full => tr("No room is left on the server."),
             Refusal::Closed => tr(
                 "The files arrive, but nobody can open them. At OVH, let the user of these keys administer this container.",
             ),

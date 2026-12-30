@@ -740,16 +740,19 @@ msgstr ""
 msgid "An empty folder on another disk or on a NAS"
 msgstr ""
 
-msgid "later"
+msgid "Others on the way can read the password of the server, not your photos"
 msgstr ""
 
 msgid "A new account"
 msgstr ""
 
-msgid "S3 storage you rent, at OVH or elsewhere"
+msgid "S3 storage you rent, or a server by SFTP, FTPS or FTP"
 msgstr ""
 
 msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
+msgstr ""
+
+msgid "Folder on the server"
 msgstr ""
 
 msgid "Close this window. No backup is added"
@@ -2126,7 +2129,7 @@ msgstr ""
 msgid "The two are not the same yet."
 msgstr ""
 
-msgid "This container works. No photo is there yet."
+msgid "This storage works. No photo is there yet."
 msgstr ""
 
 msgid "All the photos to back up are there."
@@ -2135,10 +2138,16 @@ msgstr ""
 msgid "No album is to be backed up yet: there is nothing to look for."
 msgstr ""
 
+msgid "This folder of the server holds no backup. Type a passphrase in the settings to begin one."
+msgstr ""
+
 msgid "This container holds no backup. If another container is to fill it by replication, turn that on at OVH, and ask OVH there to replicate the existing objects. Otherwise type a passphrase in the settings to begin one."
 msgstr ""
 
 msgid "All the albums, and those to come"
+msgstr ""
+
+msgid "A server does not check what it receives. So rangée reads each file back after sending it: this is slower than an S3 storage."
 msgstr ""
 
 msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate”, under More in the block of this backup, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
@@ -2147,10 +2156,10 @@ msgstr ""
 msgid "The storage does not answer. Check its endpoint, and your Internet connection."
 msgstr ""
 
-msgid "This container already holds a backup, made with another passphrase. Type that one."
+msgid "This storage already holds a backup, made with another passphrase. Type that one."
 msgstr ""
 
-msgid "This container holds the backup of another library. Create another container for this one."
+msgid "This storage holds the backup of another library. Use another container, or another folder, for this one."
 msgstr ""
 
 msgid "The storage does not know this access key. Copy it again."
@@ -2172,6 +2181,9 @@ msgid "The clock of your computer is wrong. Set it right, then try again."
 msgstr ""
 
 msgid "This container is in another region. Copy its endpoint again."
+msgstr ""
+
+msgid "The folder of the server the backup goes in. Best is one that no website shows. rangée makes it if it is not there"
 msgstr ""
 
 msgid "Passphrase"
@@ -2219,7 +2231,7 @@ msgstr ""
 msgid "Check"
 msgstr ""
 
-msgid "Look at which photos this container holds, and count them in the 3-2-1 rule"
+msgid "Look at which photos this storage holds, and count them in the 3-2-1 rule"
 msgstr ""
 
 msgid "Open the page of this storage: its passphrase, its albums and its price"
@@ -3662,6 +3674,9 @@ msgstr ""
 msgid "{} is not a private key that rangée can use. Choose the file whose name does not end with “.pub”."
 msgstr ""
 
+msgid "No room is left on the server."
+msgstr ""
+
 msgid "The files arrive, but nobody can open them. At OVH, let the user of these keys administer this container."
 msgstr ""
 
@@ -4467,6 +4482,9 @@ msgid "All again"
 msgstr ""
 
 msgid "Erase the results"
+msgstr ""
+
+msgid "later"
 msgstr ""
 
 msgid "Planned, not built yet"
@@ -5376,9 +5394,6 @@ msgid "On the shared photos"
 msgstr ""
 
 msgid "Albums shared now, from the drive in use"
-msgstr ""
-
-msgid "Folder on the server"
 msgstr ""
 
 msgid "Address of the website that shows this folder"

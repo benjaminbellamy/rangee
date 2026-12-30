@@ -23,7 +23,7 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const TRANSFER_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 const ANSWER_TIMEOUT: Duration = Duration::from_secs(2 * 60);
 /// How long to wait before each new try, when the line or the server fails.
-const WAITS: [Duration; 3] = [
+pub(crate) const WAITS: [Duration; 3] = [
     Duration::from_millis(500),
     Duration::from_secs(3),
     Duration::from_secs(10),

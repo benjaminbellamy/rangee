@@ -746,17 +746,20 @@ msgstr "Un disco o una cartella di rete"
 msgid "An empty folder on another disk or on a NAS"
 msgstr "Una cartella vuota su un altro disco o su un NAS"
 
-msgid "later"
-msgstr "più avanti"
+msgid "Others on the way can read the password of the server, not your photos"
+msgstr "Altri lungo il percorso possono leggere la password del server, non le tue foto"
 
 msgid "A new account"
 msgstr "Un nuovo account"
 
-msgid "S3 storage you rent, at OVH or elsewhere"
-msgstr "Spazio S3 che affitti, da OVH o altrove"
+msgid "S3 storage you rent, or a server by SFTP, FTPS or FTP"
+msgstr "Spazio S3 che noleggi, o un server via SFTP, FTPS o FTP"
 
 msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
 msgstr "Scrivila su carta e conservala lontano dal tuo computer. Senza di essa nessuno può aprire il backup, nemmeno tu: niente può sostituirla."
+
+msgid "Folder on the server"
+msgstr "Cartella sul server"
 
 msgid "Close this window. No backup is added"
 msgstr "Chiudi questa finestra. Nessun backup viene aggiunto"
@@ -2132,8 +2135,8 @@ msgstr "Troppo corta: scrivi almeno 12 caratteri."
 msgid "The two are not the same yet."
 msgstr "Le due non sono ancora uguali."
 
-msgid "This container works. No photo is there yet."
-msgstr "Questo contenitore funziona. Non contiene ancora nessuna foto."
+msgid "This storage works. No photo is there yet."
+msgstr "Questo spazio funziona. Non c'è ancora nessuna foto."
 
 msgid "All the photos to back up are there."
 msgstr "Tutte le foto del backup sono lì."
@@ -2141,11 +2144,17 @@ msgstr "Tutte le foto del backup sono lì."
 msgid "No album is to be backed up yet: there is nothing to look for."
 msgstr "Non c'è ancora nessun album per il backup: non c'è nulla da cercare."
 
+msgid "This folder of the server holds no backup. Type a passphrase in the settings to begin one."
+msgstr "Questa cartella del server non contiene nessun backup. Scrivi una passphrase nelle impostazioni per iniziarne uno."
+
 msgid "This container holds no backup. If another container is to fill it by replication, turn that on at OVH, and ask OVH there to replicate the existing objects. Otherwise type a passphrase in the settings to begin one."
 msgstr "Questo contenitore non contiene nessun backup. Se un altro contenitore deve riempirlo tramite replica, attivala su OVH e chiedi lì di replicare gli oggetti esistenti. Altrimenti scrivi una passphrase nelle impostazioni per iniziarne uno."
 
 msgid "All the albums, and those to come"
 msgstr "Tutti gli album, e quelli futuri"
+
+msgid "A server does not check what it receives. So rangée reads each file back after sending it: this is slower than an S3 storage."
+msgstr "Un server non verifica ciò che riceve. Perciò rangée rilegge ogni file dopo averlo inviato: è più lento di uno spazio S3."
 
 msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate”, under More in the block of this backup, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
 msgstr "OVH può copiare da solo il tuo contenitore in un'altra regione, cosa che chiama replica. Una volta attivata, premi «Duplica», sotto Altro nel blocco di questo backup, poi indica l'endpoint e il nome di quell'altro contenitore: tutto il resto è uguale. Se il primo si guasta, togli la spunta nell'elenco e metti la spunta all'altro."
@@ -2153,11 +2162,11 @@ msgstr "OVH può copiare da solo il tuo contenitore in un'altra regione, cosa ch
 msgid "The storage does not answer. Check its endpoint, and your Internet connection."
 msgstr "Lo spazio online non risponde. Controlla il suo endpoint e la connessione a Internet."
 
-msgid "This container already holds a backup, made with another passphrase. Type that one."
-msgstr "Questo contenitore ha già un backup, fatto con un'altra passphrase. Scrivi quella."
+msgid "This storage already holds a backup, made with another passphrase. Type that one."
+msgstr "Questo spazio contiene già un backup, fatto con un'altra passphrase. Scrivi quella."
 
-msgid "This container holds the backup of another library. Create another container for this one."
-msgstr "Questo contenitore ha il backup di un'altra raccolta di foto. Crea un altro contenitore per questa."
+msgid "This storage holds the backup of another library. Use another container, or another folder, for this one."
+msgstr "Questo spazio contiene il backup di un'altra raccolta di foto. Usa un altro contenitore, o un'altra cartella, per questa."
 
 msgid "The storage does not know this access key. Copy it again."
 msgstr "Lo spazio online non conosce questa chiave di accesso. Copiala di nuovo."
@@ -2179,6 +2188,9 @@ msgstr "L'orologio del tuo computer non è giusto. Regolalo, poi riprova."
 
 msgid "This container is in another region. Copy its endpoint again."
 msgstr "Questo contenitore è in un'altra regione. Copia di nuovo il suo endpoint."
+
+msgid "The folder of the server the backup goes in. Best is one that no website shows. rangée makes it if it is not there"
+msgstr "La cartella del server in cui va il backup. Meglio una che nessun sito web mostra. rangée la crea se non esiste"
 
 msgid "Passphrase"
 msgstr "Passphrase"
@@ -2225,8 +2237,8 @@ msgstr "Inviare online, cifrato, quello che il backup non ha ancora"
 msgid "Check"
 msgstr "Controlla"
 
-msgid "Look at which photos this container holds, and count them in the 3-2-1 rule"
-msgstr "Guarda quali foto contiene questo contenitore e contale nella regola 3-2-1"
+msgid "Look at which photos this storage holds, and count them in the 3-2-1 rule"
+msgstr "Guardare quali foto contiene questo spazio, e contarle nella regola 3-2-1"
 
 msgid "Open the page of this storage: its passphrase, its albums and its price"
 msgstr "Apri la pagina di questo spazio: la sua passphrase, i suoi album e il suo prezzo"
@@ -3668,6 +3680,9 @@ msgstr "Una passphrase protegge questa chiave, e quella che hai dato non la apre
 msgid "{} is not a private key that rangée can use. Choose the file whose name does not end with “.pub”."
 msgstr "{} non è una chiave privata che rangée può usare. Scegli il file il cui nome non finisce con «.pub»."
 
+msgid "No room is left on the server."
+msgstr "Non c'è più posto sul server."
+
 msgid "The files arrive, but nobody can open them. At OVH, let the user of these keys administer this container."
 msgstr "I file arrivano, ma nessuno può aprirli. Su OVH, lascia che l'utente di queste chiavi amministri questo contenitore."
 
@@ -4474,6 +4489,9 @@ msgstr "Tutto di nuovo"
 
 msgid "Erase the results"
 msgstr "Cancella i risultati"
+
+msgid "later"
+msgstr "più avanti"
 
 msgid "Planned, not built yet"
 msgstr "Previsto, non ancora realizzato"
@@ -5383,9 +5401,6 @@ msgstr "Sulle foto condivise"
 
 msgid "Albums shared now, from the drive in use"
 msgstr "Album condivisi ora, dall'unità in uso"
-
-msgid "Folder on the server"
-msgstr "Cartella sul server"
 
 msgid "Address of the website that shows this folder"
 msgstr "Indirizzo del sito che mostra questa cartella"

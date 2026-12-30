@@ -1009,6 +1009,8 @@ pub enum Message {
     /// passphrase.
     AddStorage {
         account: u32,
+        /// Of a server.
+        folder: String,
         passphrase: String,
     },
     /// The storages of the settings: one more like this one, whether the
@@ -1043,6 +1045,8 @@ pub enum Message {
     StorageChecked {
         storage: Storage,
         held: Checked,
+        /// How many bytes its server says are left.
+        left: Option<u64>,
         again: u8,
     },
     /// What to say in the settings of the passphrase.
@@ -1051,6 +1055,8 @@ pub enum Message {
     ForgetBackup,
     /// How the storage the settings show keeps the photos.
     StorageClassChosen(StorageClass),
+    /// The folder of the server that is to hold the backup, as typed.
+    StorageFolder(String),
     /// What a GiB costs for a month in the storage of the fields, as typed.
     StoragePrice(String),
     /// Sends what is new to a storage, or to all those that receive the

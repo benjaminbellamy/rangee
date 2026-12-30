@@ -4,6 +4,7 @@
 
 use std::cell::RefCell;
 use std::collections::HashSet;
+use std::io::{Read, SeekFrom, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -15,11 +16,12 @@ use russh::keys::{
 };
 use russh_sftp::client::SftpSession;
 use russh_sftp::client::error::Error as SftpError;
-use russh_sftp::protocol::StatusCode;
+use russh_sftp::client::fs::File as SftpFile;
+use russh_sftp::protocol::{OpenFlags, StatusCode};
 use suppaftp::rustls::{ClientConfig, RootCertStore, crypto};
 use suppaftp::types::FileType;
-use suppaftp::{FtpError, RustlsConnector, RustlsFtpStream, Status};
-use tokio::io::AsyncWriteExt;
+use suppaftp::{FtpError, RustlsConnector, RustlsFtpStream, Status, TlsStream, TransferStream};
+use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
 use tokio::runtime::Runtime;
 
 use crate::hash::to_hex;
@@ -126,6 +128,8 @@ pub enum Refusal {
     /// With its path, and why.
     #[error("{0} holds no key that can be used: {1}")]
     NoKey(String, String),
+    #[error("no room is left on the server")]
+    Full,
     #[error("the page is there, but others cannot open it")]
     Closed,
     /// With the address of the website.
@@ -168,15 +172,44 @@ impl client::Handler for Expects {
     }
 }
 
+/// A file of the server that is open, to be read or written piece by piece.
+struct Open<F> {
+    path: String,
+    /// Where the next piece starts.
+    at: u64,
+    file: F,
+}
+
+/// Hands over the open file when it is the one to go on with; another one is
+/// closed.
+fn to_go_on<F>(open: &mut Option<Open<F>>, path: &str, at: u64) -> Option<Open<F>> {
+    open.take()
+        .filter(|open| (open.path.as_str(), open.at) == (path, at))
+}
+
+/// A file on its way by FTP. The server says whether all is well only once
+/// it is finished.
+trait Transfer: Read + Write {
+    fn finish(self: Box<Self>) -> std::result::Result<(), FtpError>;
+}
+
+impl<T: TlsStream> Transfer for TransferStream<T> {
+    fn finish(self: Box<Self>) -> std::result::Result<(), FtpError> {
+        TransferStream::finish(*self)
+    }
+}
+
 /// An open line to the server.
 enum Line {
     Sftp {
+        open: Option<Open<Box<SftpFile>>>,
         runtime: Runtime,
         /// The line lives as long as this does.
         _session: Box<Handle<Expects>>,
         files: SftpSession,
     },
     Ftp {
+        open: Option<Open<Box<dyn Transfer>>>,
         /// The folder the server opens on.
         home: String,
         files: RustlsFtpStream,
@@ -193,6 +226,20 @@ fn of_sftp(error: SftpError) -> Failed {
             code => Failed::Refused(format!("{code}: {}", status.error_message)),
         },
         other => Failed::Lost(other.to_string()),
+    }
+}
+
+/// What went wrong with an open file: what a server says of it comes as bare
+/// words, unlike a line that is cut.
+fn of_file(error: std::io::Error) -> SftpError {
+    match error.downcast::<SftpError>() {
+        Ok(error) => error,
+        Err(said) => SftpError::Status(russh_sftp::protocol::Status {
+            id: 0,
+            status_code: StatusCode::Failure,
+            error_message: said.to_string(),
+            language_tag: String::new(),
+        }),
     }
 }
 
@@ -236,7 +283,7 @@ impl Line {
                 let held = Line::within(runtime, files.read_dir(folder))?;
                 Ok(held.map(|entry| entry.file_name().to_string()).collect())
             }
-            Line::Ftp { home, files } => {
+            Line::Ftp { home, files, .. } => {
                 // Servers list an empty folder and one that is not there in
                 // the same words, but only go into one that is there.
                 files.cwd(folder).map_err(of_ftp)?;
@@ -288,6 +335,143 @@ impl Line {
         }
     }
 
+    /// Reads a piece of a file; one that is not full is the last.
+    fn read_at(&mut self, path: &str, at: u64, most: usize) -> Done<Vec<u8>> {
+        let mut piece = Vec::new();
+        match self {
+            Line::Sftp {
+                open,
+                runtime,
+                files,
+                ..
+            } => {
+                let mut going = match to_go_on(open, path, at) {
+                    Some(going) => going,
+                    None => {
+                        let mut file = Box::new(Line::within(runtime, files.open(path))?);
+                        Line::within(runtime, async {
+                            file.seek(SeekFrom::Start(at)).await.map_err(of_file)
+                        })?;
+                        let path = path.to_string();
+                        Open { path, at, file }
+                    }
+                };
+                Line::within(runtime, async {
+                    let mut rest = (&mut going.file).take(most as u64);
+                    rest.read_to_end(&mut piece).await.map_err(of_file)
+                })?;
+                going.at += piece.len() as u64;
+                if piece.len() == most {
+                    *open = Some(going);
+                }
+            }
+            Line::Ftp { open, files, .. } => {
+                let mut going = match to_go_on(open, path, at) {
+                    Some(going) => going,
+                    None => {
+                        files.resume_transfer(at as usize).map_err(of_ftp)?;
+                        let file: Box<dyn Transfer> =
+                            Box::new(files.retr_as_stream(path).map_err(of_ftp)?);
+                        let path = path.to_string();
+                        Open { path, at, file }
+                    }
+                };
+                (&mut going.file)
+                    .take(most as u64)
+                    .read_to_end(&mut piece)
+                    .map_err(|error| Failed::Lost(error.to_string()))?;
+                going.at += piece.len() as u64;
+                if piece.len() == most {
+                    *open = Some(going);
+                } else {
+                    // A line that is cut looks like the end of the file.
+                    let ended = going.file.finish();
+                    ended.map_err(|error| Failed::Lost(error.to_string()))?;
+                }
+            }
+        }
+        Ok(piece)
+    }
+
+    /// Writes a piece of a file, which stays open for the next one; the first
+    /// replaces what was there.
+    fn write_at(&mut self, path: &str, at: u64, piece: &[u8]) -> Done<()> {
+        match self {
+            Line::Sftp {
+                open,
+                runtime,
+                files,
+                ..
+            } => {
+                let mut going = match to_go_on(open, path, at) {
+                    Some(going) => going,
+                    None => {
+                        let mut how = OpenFlags::CREATE | OpenFlags::WRITE;
+                        if at == 0 {
+                            how |= OpenFlags::TRUNCATE;
+                        }
+                        let file = Line::within(runtime, files.open_with_flags(path, how))?;
+                        let mut file = Box::new(file);
+                        Line::within(runtime, async {
+                            file.seek(SeekFrom::Start(at)).await.map_err(of_file)
+                        })?;
+                        let path = path.to_string();
+                        Open { path, at, file }
+                    }
+                };
+                Line::within(runtime, async {
+                    going.file.write_all(piece).await.map_err(of_file)
+                })?;
+                going.at += piece.len() as u64;
+                *open = Some(going);
+            }
+            Line::Ftp { open, files, .. } => {
+                let mut going = match to_go_on(open, path, at) {
+                    Some(going) => going,
+                    None => {
+                        files.resume_transfer(at as usize).map_err(of_ftp)?;
+                        let file: Box<dyn Transfer> =
+                            Box::new(files.put_with_stream(path).map_err(of_ftp)?);
+                        let path = path.to_string();
+                        Open { path, at, file }
+                    }
+                };
+                let written = going.file.write_all(piece);
+                written.map_err(|error| Failed::Lost(error.to_string()))?;
+                going.at += piece.len() as u64;
+                *open = Some(going);
+            }
+        }
+        Ok(())
+    }
+
+    /// Closes the file being written, if there is one.
+    fn end_writing(&mut self) -> Done<()> {
+        match self {
+            Line::Sftp { open, runtime, .. } => match open.take() {
+                Some(open) => {
+                    Line::within(runtime, async { open.file.close().await.map_err(of_file) })
+                }
+                None => Ok(()),
+            },
+            Line::Ftp { open, .. } => match open.take() {
+                Some(open) => open.file.finish().map_err(of_ftp),
+                None => Ok(()),
+            },
+        }
+    }
+
+    /// Gives a file its name, in place of the one that had it if the server
+    /// does that.
+    fn rename_over(&mut self, from: &str, to: &str) -> Done<()> {
+        if let Line::Sftp { runtime, files, .. } = self
+            && Line::within(runtime, files.posix_rename(from, to))?
+        {
+            return Ok(());
+        }
+        self.rename_plainly(from, to)
+    }
+
     /// Gives a file its name, in place of the one that had it.
     fn rename(&mut self, from: &str, to: &str) -> Done<()> {
         match self {
@@ -308,8 +492,8 @@ impl Line {
         }
     }
 
-    /// Gives a folder another name, which nothing has.
-    fn rename_folder(&mut self, from: &str, to: &str) -> Done<()> {
+    /// Gives a file or a folder another name, which nothing has.
+    fn rename_plainly(&mut self, from: &str, to: &str) -> Done<()> {
         match self {
             Line::Sftp { runtime, files, .. } => Line::within(runtime, files.rename(from, to)),
             Line::Ftp { files, .. } => files.rename(from, to).map_err(of_ftp),
@@ -546,6 +730,7 @@ impl WebSpace {
             Ok(Ok(Some(Ok(files)))) => {
                 files.set_timeout(ANSWER_TIMEOUT.as_secs());
                 Ok(Line::Sftp {
+                    open: None,
                     runtime,
                     _session: Box::new(session),
                     files,
@@ -584,7 +769,11 @@ impl WebSpace {
                 })?;
             files.transfer_type(FileType::Binary).map_err(unreachable)?;
             let home = files.pwd().map_err(unreachable)?;
-            return Ok(Line::Ftp { home, files });
+            return Ok(Line::Ftp {
+                open: None,
+                home,
+                files,
+            });
         }
         Err(last)
     }
@@ -808,7 +997,7 @@ impl Host for WebSpace {
     fn bring(&self, from: &str, to: &str, _: &[String]) -> Result<()> {
         let (old, new) = (self.path(from), self.path(to));
         self.folders.borrow_mut().remove(&old);
-        self.on_line(|line| line.rename_folder(&old, &new))?
+        self.on_line(|line| line.rename_plainly(&old, &new))?
             .ok_or_else(|| refused(format!("the server does not let {old} be renamed")))
     }
 
@@ -839,5 +1028,6 @@ impl Host for WebSpace {
     }
 }
 
+mod store;
 #[cfg(test)]
 mod tests;

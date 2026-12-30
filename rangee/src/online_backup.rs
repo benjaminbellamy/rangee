@@ -8,6 +8,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
+use gtk::{gio, glib};
 use rangee_core::Error;
 use rangee_core::backup::{Albums, StorageClass, random_passphrase};
 
@@ -21,6 +22,7 @@ use crate::setting_pages;
 use crate::settings::{Settings, Storage};
 use crate::shared_places;
 use crate::takeaway::{Source, Takeaway};
+use crate::tasks;
 
 /// How OVH explains what the steps below say shortly.
 pub const GUIDE: &str = "https://docs.ovhcloud.com/en/guides/storage-and-backup/object-storage/s3-getting-started-with-object-storage";
@@ -104,7 +106,7 @@ pub enum Checked {
 impl Checked {
     pub fn told(&self) -> String {
         match self {
-            Checked::Nothing => tr("This container works. No photo is there yet."),
+            Checked::Nothing => tr("This storage works. No photo is there yet."),
             Checked::AllBut(0) => tr("All the photos to back up are there."),
             Checked::AllBut(count) => not_there(*count),
             Checked::NoAlbum => {
@@ -126,7 +128,12 @@ fn not_there(count: usize) -> String {
 }
 
 /// What is told of a container no backup was begun in.
-pub fn empty() -> String {
+pub fn empty(kind: Kind) -> String {
+    if kind.way().is_some() {
+        return tr(
+            "This folder of the server holds no backup. Type a passphrase in the settings to begin one.",
+        );
+    }
     tr(
         "This container holds no backup. If another container is to fill it by replication, turn that on at OVH, and ask OVH there to replicate the existing objects. Otherwise type a passphrase in the settings to begin one.",
     )
@@ -161,6 +168,13 @@ pub fn sends_told(sends: &Albums) -> String {
     .replace("{}", &count.to_string())
 }
 
+/// Why a backup on a server is slow.
+pub fn read_back() -> String {
+    tr(
+        "A server does not check what it receives. So rangée reads each file back after sending it: this is slower than an S3 storage.",
+    )
+}
+
 /// How to have OVH keep a second copy of a container.
 pub fn replication() -> String {
     tr(
@@ -179,10 +193,10 @@ pub fn trouble(error: &Error) -> String {
                 )
             ),
             Error::WrongPassphrase => tr(
-                "This container already holds a backup, made with another passphrase. Type that one.",
+                "This storage already holds a backup, made with another passphrase. Type that one.",
             ),
             Error::OtherBackup => tr(
-                "This container holds the backup of another library. Create another container for this one.",
+                "This storage holds the backup of another library. Use another container, or another folder, for this one.",
             ),
             _ => error.to_string(),
         };
@@ -209,6 +223,17 @@ pub fn trouble(error: &Error) -> String {
     }
 }
 
+/// The field for the folder of a server.
+pub fn folder_field() -> gtk::Entry {
+    let folder = gtk::Entry::new();
+    folder.set_width_chars(FIELD_WIDTH);
+    folder.set_valign(gtk::Align::Center);
+    folder.set_tooltip_text(Some(&tr(
+        "The folder of the server the backup goes in. Best is one that no website shows. rangée makes it if it is not there",
+    )));
+    folder
+}
+
 /// The fields and buttons of the settings.
 pub struct Setup {
     /// The storages, those the backups go to being ticked.
@@ -226,6 +251,14 @@ pub struct Setup {
     /// Set while the fields are filled by rangée, not by the user.
     filling: Rc<Cell<bool>>,
     pub account: accounts::Shown,
+    /// Hold what is asked of a server, what is asked of S3, and what is told
+    /// of it.
+    pub fields_of_server: gtk::Box,
+    pub fields_of_s3: gtk::Box,
+    pub told_of_ovh: gtk::Box,
+    pub folder: gtk::Entry,
+    /// What is left on the server.
+    pub room: gtk::Label,
     /// What came of looking at what is in a storage, by its number.
     checked: RefCell<BTreeMap<u32, String>>,
     /// The passphrase, typed twice.
@@ -481,6 +514,17 @@ impl Setup {
             }
         });
 
+        let folder = folder_field();
+        let (asked, being_filled) = (sender.clone(), filling.clone());
+        folder.connect_changed(move |entry| {
+            if !being_filled.get() {
+                let typed = entry.text().trim().to_string();
+                post(&asked, Message::StorageFolder(typed));
+            }
+        });
+        let room = note();
+        room.set_tooltip_text(Some(&shared_places::space_tooltip()));
+
         let price = gtk::Entry::new();
         price.set_width_chars(8);
         price.set_max_width_chars(8);
@@ -530,7 +574,12 @@ impl Setup {
             edited,
             underway,
             filling,
-            account: accounts::Shown::new(sender, Some(Kind::S3)),
+            account: accounts::Shown::new(sender, None),
+            fields_of_server: column(),
+            fields_of_s3: column(),
+            told_of_ovh: column(),
+            folder,
+            room,
             checked: RefCell::default(),
             passphrase,
             by_default,
@@ -558,8 +607,26 @@ impl Setup {
             return;
         };
         self.edited.set(Some(id));
+        self.show_room(&storage);
         self.fill(storage);
         self.show(settings);
+    }
+
+    /// Asks the server what is left there, and shows it when it says so. The
+    /// passphrase and the backups say why it cannot be reached.
+    fn show_room(&self, storage: &Storage) {
+        say(&self.room, "");
+        let (room, edited) = (self.room.downgrade(), self.edited.clone());
+        let storage = storage.clone();
+        glib::spawn_future_local(async move {
+            let id = storage.id;
+            let left = gio::spawn_blocking(move || tasks::room_left(&storage)).await;
+            if let (Some(room), Ok(Ok(Some(left)))) = (room.upgrade(), left)
+                && edited.get() == Some(id)
+            {
+                say(&room, &shared_places::space_said(left));
+            }
+        });
     }
 
     fn fill(&self, storage: Storage) {
@@ -569,6 +636,7 @@ impl Setup {
             .position(|class| *class == storage.class);
         self.by_default.set_active(storage.sends.by_default);
         self.price.set_text(&storage.price);
+        self.folder.set_text(&storage.folder);
         self.class.set_selected(class.unwrap_or(0) as u32);
         self.passphrase.clear();
         self.filling.set(false);
@@ -582,6 +650,7 @@ impl Setup {
             let id = storage.id;
             let standing = backup_status::of_storage(storage, &self.underway);
             let used = storage.receives;
+            let is_container = storage.account.kind.way().is_none();
             let mut lines = vec![
                 (about_encrypted(), None),
                 (sends_told(&storage.sends), None),
@@ -612,7 +681,7 @@ impl Setup {
                         icon: "object-select-symbolic",
                         words: tr("Check"),
                         tooltip: tr(
-                            "Look at which photos this container holds, and count them in the 3-2-1 rule",
+                            "Look at which photos this storage holds, and count them in the 3-2-1 rule",
                         ),
                         ready: storage.is_ready(),
                         message: Box::new(move || Message::CheckStorage { id, again: 0 }),
@@ -634,8 +703,7 @@ impl Setup {
                         message: Box::new(move || Message::ShowStorage(id)),
                     },
                 ],
-                more: vec![
-                    Action {
+                more: Vec::from_iter(is_container.then(|| Action {
                         icon: "edit-copy-symbolic",
                         words: tr("Duplicate"),
                         tooltip: tr(
@@ -643,8 +711,7 @@ impl Setup {
                         ),
                         ready: true,
                         message: Box::new(move || Message::DuplicateStorage(id)),
-                    },
-                    Action {
+                    })).into_iter().chain([Action {
                         icon: "list-remove-symbolic",
                         words: tr("Remove"),
                         tooltip: tr(
@@ -652,8 +719,8 @@ impl Setup {
                         ),
                         ready: true,
                         message: Box::new(move || Message::RemoveStorage(id)),
-                    },
-                ],
+                    }])
+                    .collect(),
             };
             backup_blocks::block(&self.sender, told, move |receives| {
                 Message::ReceiveBackups(id, receives)
@@ -694,6 +761,12 @@ impl Setup {
             .replace("{}", &called(storage)),
         );
         self.account.show(Some(&storage.account));
+        let is_server = storage.account.kind.way().is_some();
+        self.fields_of_server.set_visible(is_server);
+        self.fields_of_s3.set_visible(!is_server);
+        self.told_of_ovh.set_visible(!is_server);
+        // The backup that is there would not follow.
+        self.folder.set_sensitive(!storage.passphrase_saved);
         let passphrase = storage.passphrase_saved;
         let dots = |fields: [&gtk::PasswordEntry; 2], saved: bool| {
             for field in fields {

@@ -11,8 +11,8 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use russh::keys::PublicKey;
 use russh::server::{Auth, Msg, Session, VerifiedPublicKey};
-use russh::{Channel, ChannelId};
-use russh_sftp::protocol::{Attrs, ExtendedReply, File, FileAttributes, Name, OpenFlags};
+use russh::{Channel, ChannelId, Disconnect};
+use russh_sftp::protocol::{Attrs, Data, ExtendedReply, File, FileAttributes, Name, OpenFlags};
 use russh_sftp::protocol::{Handle as FileHandle, Status as Said};
 use russh_sftp::protocol::{Packet, Version};
 use russh_sftp::protocol::{SftpHandle, SftpString};
@@ -25,6 +25,8 @@ use crate::library_db::{AlbumTarget, Library};
 use crate::link::{Chosen, SharedAlbum, read, share, stop};
 use crate::link_change::{Address, edit, rename};
 use crate::scan::scan_card;
+
+mod store;
 
 /// Made for these tests and good for nothing else.
 const CERTIFICATE: &[u8] = include_bytes!("stand-in.crt");
@@ -83,6 +85,10 @@ struct Server {
     hang_up_in: Arc<AtomicUsize>,
     /// Asks for the password in place of taking it at once.
     only_asks: Arc<AtomicBool>,
+    /// Changes a byte of the next files it receives, that many times.
+    damages: Arc<AtomicUsize>,
+    /// Has no room left.
+    is_full: Arc<AtomicBool>,
     /// The key it lets in.
     knows: Arc<Mutex<Option<PublicKey>>>,
 }
@@ -143,6 +149,8 @@ impl Server {
             root: root.to_path_buf(),
             hang_up_in: Arc::default(),
             only_asks: Arc::default(),
+            damages: Arc::default(),
+            is_full: Arc::default(),
             knows: Arc::default(),
         }
     }
@@ -152,6 +160,23 @@ impl Server {
         self.hang_up_in
             .store(left.saturating_sub(1), Ordering::SeqCst);
         left == 1
+    }
+
+    /// Writes what was received where it goes in a file.
+    fn receive(&self, path: &Path, at: u64, body: &[u8]) -> std::io::Result<()> {
+        use std::os::unix::fs::FileExt;
+        if self.is_full.load(Ordering::SeqCst) {
+            return Err(std::io::Error::other("no room left"));
+        }
+        let mut body = body.to_vec();
+        let damages = self.damages.load(Ordering::SeqCst);
+        if damages > 0 && !body.is_empty() {
+            self.damages.store(damages - 1, Ordering::SeqCst);
+            body[0] ^= 1;
+        }
+        let mut how = fs::OpenOptions::new();
+        let file = how.write(true).create(true).truncate(false).open(path)?;
+        file.write_all_at(&body, at)
     }
 
     /// The names a folder holds.
@@ -238,6 +263,7 @@ impl Server {
         let mut folder = String::new();
         let mut data: Option<TcpListener> = None;
         let mut from = String::new();
+        let mut at = 0;
         loop {
             let mut asked = String::new();
             if line.read_line(&mut asked).unwrap_or(0) == 0 {
@@ -252,7 +278,7 @@ impl Server {
                 Ok(()) => "250 Done",
                 Err(_) => "550 No",
             };
-            if matches!(word, "STOR" | "NLST" | "DELE") && self.hangs_up() {
+            if matches!(word, "STOR" | "RETR" | "NLST" | "DELE" | "RNTO") && self.hangs_up() {
                 return;
             }
             let answer = match word {
@@ -273,14 +299,36 @@ impl Server {
                     // An address of its own, as servers behind a router give.
                     format!("227 At (10,0,0,1,{},{})", port / 256, port % 256)
                 }
-                "STOR" | "NLST" => {
+                "REST" => {
+                    at = of.parse().unwrap();
+                    "350 From there".to_string()
+                }
+                "RETR" if !path.is_file() => "550 No".to_string(),
+                "STOR" | "RETR" | "NLST" => {
                     line.get_mut().write_all(b"150 Now\r\n").unwrap();
                     let (stream, _) = data.take().unwrap().accept().unwrap();
                     let mut data = Spoken::new(stream, config.as_ref());
                     if word == "STOR" {
                         let mut body = Vec::new();
                         data.read_to_end(&mut body).unwrap();
-                        done(fs::write(&path, body)).replace("250", "226")
+                        let from = std::mem::take(&mut at);
+                        if from == 0 {
+                            let _ = fs::write(&path, b"");
+                        }
+                        match self.receive(&path, from, &body) {
+                            Ok(()) => "226 Done".to_string(),
+                            Err(error) => format!("452 {error}"),
+                        }
+                    } else if word == "RETR" {
+                        let held = fs::read(&path).unwrap();
+                        // The visitor may leave before the end.
+                        let sent = data.write_all(&held[std::mem::take(&mut at) as usize..]);
+                        if sent.is_ok() {
+                            data.end();
+                            "226 Done".to_string()
+                        } else {
+                            "426 You left".to_string()
+                        }
                     } else {
                         let names = self.names(&folder).unwrap();
                         let listed: String = names.iter().map(|n| format!("{n}\r\n")).collect();
@@ -292,6 +340,7 @@ impl Server {
                     }
                 }
                 "FEAT" => "211-These:\r\n AVBL\r\n UTF8\r\n211 End".to_string(),
+                "AVBL" if self.is_full.load(Ordering::SeqCst) => "213 0".to_string(),
                 "AVBL" if path.is_dir() => "213 512000".to_string(),
                 "AVBL" => "550 No such folder".to_string(),
                 "MKD" if path.exists() => "550 It is there".to_string(),
@@ -396,6 +445,7 @@ impl russh::server::Handler for SshSession {
         session.channel_success(id)?;
         let files = Files {
             server: self.server.clone(),
+            line: session.handle(),
             listed: HashMap::new(),
         };
         russh_sftp::server::run(channel.into_stream(), files).await;
@@ -406,13 +456,23 @@ impl russh::server::Handler for SshSession {
 /// What the SFTP stand-in does with the files of the folder.
 struct Files {
     server: Server,
+    line: russh::server::Handle,
     listed: HashMap<String, Vec<String>>,
 }
 
 impl Files {
-    fn told(&self, id: u32, done: std::io::Result<()>) -> std::result::Result<Said, StatusCode> {
+    async fn told(
+        &self,
+        id: u32,
+        done: std::io::Result<()>,
+    ) -> std::result::Result<Said, StatusCode> {
         if self.server.hangs_up() {
-            return Err(StatusCode::ConnectionLost);
+            let bye = String::new();
+            let _ = self
+                .line
+                .disconnect(Disconnect::ByApplication, bye.clone(), bye)
+                .await;
+            return std::future::pending().await;
         }
         done.map_err(|error| match error.kind() {
             std::io::ErrorKind::NotFound => StatusCode::NoSuchFile,
@@ -462,7 +522,11 @@ impl russh_sftp::server::Handler for Files {
     ) -> std::result::Result<Packet, StatusCode> {
         assert_eq!(request, "statvfs@openssh.com");
         // Blocks of 512 bytes, 1000 of them free for the user, 4000 in all.
-        let told: [u64; 11] = [4096, 512, 9000, 4000, 1000, 0, 0, 0, 0, 0, 255];
+        let free = match self.server.is_full.load(Ordering::SeqCst) {
+            true => 0,
+            false => 1000,
+        };
+        let told: [u64; 11] = [4096, 512, 9000, 4000, free, 0, 0, 0, 0, 0, 255];
         let data = told.iter().flat_map(|told| told.to_be_bytes()).collect();
         Ok(Packet::ExtendedReply(ExtendedReply { id, data }))
     }
@@ -471,10 +535,16 @@ impl russh_sftp::server::Handler for Files {
         &mut self,
         id: u32,
         name: SftpString,
-        _: OpenFlags,
+        how: OpenFlags,
         _: FileAttributes,
     ) -> std::result::Result<FileHandle, StatusCode> {
-        self.told(id, fs::write(self.at(&name), b""))?;
+        let path = self.at(&name);
+        let opened = if how.contains(OpenFlags::TRUNCATE) {
+            fs::write(path, b"")
+        } else {
+            fs::metadata(path).map(|_| ())
+        };
+        self.told(id, opened).await?;
         Ok(FileHandle {
             id,
             handle: name.to_string().into(),
@@ -488,13 +558,32 @@ impl russh_sftp::server::Handler for Files {
         offset: u64,
         data: Vec<u8>,
     ) -> std::result::Result<Said, StatusCode> {
+        let received = self.server.receive(&self.of(&handle), offset, &data);
+        self.told(id, received).await
+    }
+
+    async fn read(
+        &mut self,
+        id: u32,
+        handle: SftpHandle,
+        offset: u64,
+        most: u32,
+    ) -> std::result::Result<Data, StatusCode> {
         use std::os::unix::fs::FileExt;
-        let file = fs::OpenOptions::new().write(true).open(self.of(&handle));
-        self.told(id, file.and_then(|file| file.write_all_at(&data, offset)))
+        let file = fs::File::open(self.of(&handle)).unwrap();
+        let mut data = vec![0; most as usize];
+        match file.read_at(&mut data, offset).unwrap() {
+            0 => Err(StatusCode::Eof),
+            read => {
+                self.told(id, Ok(())).await?;
+                data.truncate(read);
+                Ok(Data { id, data })
+            }
+        }
     }
 
     async fn close(&mut self, id: u32, _: SftpHandle) -> std::result::Result<Said, StatusCode> {
-        self.told(id, Ok(()))
+        self.told(id, Ok(())).await
     }
 
     async fn stat(&mut self, id: u32, path: SftpString) -> std::result::Result<Attrs, StatusCode> {
@@ -540,15 +629,15 @@ impl russh_sftp::server::Handler for Files {
         path: SftpString,
         _: FileAttributes,
     ) -> std::result::Result<Said, StatusCode> {
-        self.told(id, fs::create_dir(self.at(&path)))
+        self.told(id, fs::create_dir(self.at(&path))).await
     }
 
     async fn rmdir(&mut self, id: u32, path: SftpString) -> std::result::Result<Said, StatusCode> {
-        self.told(id, fs::remove_dir(self.at(&path)))
+        self.told(id, fs::remove_dir(self.at(&path))).await
     }
 
     async fn remove(&mut self, id: u32, path: SftpString) -> std::result::Result<Said, StatusCode> {
-        self.told(id, fs::remove_file(self.at(&path)))
+        self.told(id, fs::remove_file(self.at(&path))).await
     }
 
     async fn rename(
@@ -563,7 +652,7 @@ impl russh_sftp::server::Handler for Files {
             true => Err(std::io::Error::other("it is there")),
             false => fs::rename(self.at(&from), to),
         };
-        self.told(id, done)
+        self.told(id, done).await
     }
 }
 

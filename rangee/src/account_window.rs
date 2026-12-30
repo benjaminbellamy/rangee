@@ -36,8 +36,8 @@ impl Then {
     fn takes(self, kind: Kind) -> bool {
         match self {
             Then::Nothing => true,
-            Then::BackUp | Then::Duplicate(_) => kind == Kind::S3,
-            Then::Share => kind.holds_files(),
+            Then::Duplicate(_) => kind == Kind::S3,
+            Then::BackUp | Then::Share => kind.holds_files(),
         }
     }
 }
@@ -1050,7 +1050,9 @@ mod tests {
     fn only_the_kinds_that_can_do_it_are_offered() {
         let kinds = |then: Then| Kind::ALL.into_iter().filter(move |kind| then.takes(*kind));
         assert_eq!(kinds(Then::Nothing).count(), Kind::ALL.len());
-        assert!(kinds(Then::BackUp).eq([Kind::S3]));
-        assert!(kinds(Then::Share).eq([Kind::S3, Kind::Sftp, Kind::Ftps, Kind::Ftp]));
+        assert!(kinds(Then::Duplicate(1)).eq([Kind::S3]));
+        for then in [Then::BackUp, Then::Share] {
+            assert!(kinds(then).eq([Kind::S3, Kind::Sftp, Kind::Ftps, Kind::Ftp]));
+        }
     }
 }

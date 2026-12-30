@@ -14,13 +14,15 @@ use crate::accounts::{Account, Kind};
 use crate::backup_blocks::{about_encrypted, about_files};
 use crate::button_face::dress_in_full;
 use crate::message::{Message, post};
-use crate::online_backup::PassphraseFields;
+use crate::online_backup::{PassphraseFields, folder_field, read_back};
 use crate::window::{close_on_escape, left_label};
 
 const WIDTH: i32 = 720;
 const HEIGHT: i32 = 560;
 const WHERE: &str = "where";
 const PASSPHRASE: &str = "passphrase";
+/// The folder of a server, until the user types another one.
+const USUAL_FOLDER: &str = "rangee-backup";
 
 /// Where a backup can go.
 #[derive(Clone)]
@@ -31,21 +33,21 @@ enum Goes {
     ToNewAccount,
 }
 
-/// The places that are offered, each with whether it can be chosen: the
-/// accounts of `used` have the backups already.
-fn offered(accounts: &[Account], used: &[u32]) -> Vec<(Goes, bool)> {
+/// The places that are offered: the accounts of `used` have the backups
+/// already.
+fn offered(accounts: &[Account], used: &[u32]) -> Vec<Goes> {
     let accounts = accounts
         .iter()
         .filter(|account| account.kind.holds_files() && !used.contains(&account.id))
-        .map(|account| (Goes::To(account.clone()), account.kind == Kind::S3));
-    let mut all = vec![(Goes::Folder, true)];
+        .map(|account| Goes::To(account.clone()));
+    let mut all = vec![Goes::Folder];
     all.extend(accounts);
-    all.push((Goes::ToNewAccount, true));
+    all.push(Goes::ToNewAccount);
     all
 }
 
 /// Its name, and what is said of it.
-fn words(goes: &Goes, ready: bool) -> (String, String) {
+fn words(goes: &Goes) -> (String, String) {
     match goes {
         Goes::Folder => (
             tr("A disk or a network folder"),
@@ -56,26 +58,28 @@ fn words(goes: &Goes, ready: bool) -> (String, String) {
             ),
         ),
         Goes::To(account) => {
-            let kind = account.kind.name();
-            let about = match ready {
-                true => format!("{kind}. {}", about_encrypted()),
-                false => format!("{kind} — {}", tr("later")),
-            };
+            let mut about = format!("{}. {}", account.kind.name(), about_encrypted());
+            if account.kind == Kind::Ftp {
+                about = format!(
+                    "{about}. {}",
+                    tr("Others on the way can read the password of the server, not your photos")
+                );
+            }
             (account.called(), about)
         }
         Goes::ToNewAccount => (
             tr("A new account"),
             format!(
                 "{}. {}",
-                tr("S3 storage you rent, at OVH or elsewhere"),
+                tr("S3 storage you rent, or a server by SFTP, FTPS or FTP"),
                 about_encrypted()
             ),
         ),
     }
 }
 
-fn row(goes: &Goes, ready: bool) -> gtk::ListBoxRow {
-    let (name, about) = words(goes, ready);
+fn row(goes: &Goes) -> gtk::ListBoxRow {
+    let (name, about) = words(goes);
     let texts = gtk::Box::new(gtk::Orientation::Vertical, 3);
     texts.set_margin_top(10);
     texts.set_margin_bottom(10);
@@ -85,7 +89,6 @@ fn row(goes: &Goes, ready: bool) -> gtk::ListBoxRow {
     texts.append(&left_label(&about, None));
     let row = gtk::ListBoxRow::new();
     row.set_child(Some(&texts));
-    row.set_sensitive(ready);
     row.update_property(&[gtk::accessible::Property::Label(&name)]);
     row
 }
@@ -95,9 +98,12 @@ struct BackupWindow {
     sender: Sender<Message>,
     pages: gtk::Stack,
     list: gtk::ListBox,
-    offered: Vec<(Goes, bool)>,
+    offered: Vec<Goes>,
     title: gtk::Label,
     about: gtk::Label,
+    /// Asked of a server only.
+    of_server: gtk::Box,
+    folder: gtk::Entry,
     passphrase: PassphraseFields,
     back: gtk::Button,
     next: gtk::Button,
@@ -120,8 +126,8 @@ pub fn open(
     list.set_activate_on_single_click(false);
     list.set_valign(gtk::Align::Start);
     list.add_css_class("boxed-list");
-    for (goes, ready) in &offered {
-        list.append(&row(goes, *ready));
+    for goes in &offered {
+        list.append(&row(goes));
     }
     let passphrase = PassphraseFields::new();
     let warning = left_label(
@@ -130,7 +136,14 @@ pub fn open(
         ),
         Some("warning"),
     );
+    let folder = folder_field();
+    folder.set_text(USUAL_FOLDER);
+    let of_server = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    of_server.append(&left_label(&tr("Folder on the server"), Some("caption")));
+    of_server.append(&folder);
+    of_server.append(&left_label(&read_back(), None));
     let asked = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    asked.append(&of_server);
     asked.append(&passphrase.root);
     asked.append(&warning);
     let pages = gtk::Stack::new();
@@ -206,6 +219,8 @@ pub fn open(
         offered,
         title,
         about,
+        of_server,
+        folder,
         passphrase,
         back,
         next,
@@ -245,6 +260,12 @@ impl BackupWindow {
                 this.allow_next();
             }
         });
+        let this = Rc::downgrade(self);
+        self.folder.connect_changed(move |_| {
+            if let Some(this) = this.upgrade() {
+                this.allow_next();
+            }
+        });
         // The buttons only know the window weakly: this keeps it until it is
         // closed.
         let kept = RefCell::new(Some(self.clone()));
@@ -254,8 +275,20 @@ impl BackupWindow {
         });
     }
 
+    fn folder(&self) -> String {
+        match self.of_server.get_visible() {
+            true => self.folder.text().trim().to_string(),
+            false => String::new(),
+        }
+    }
+
+    fn is_filled(&self) -> bool {
+        let has_folder = !self.of_server.get_visible() || !self.folder().is_empty();
+        has_folder && self.passphrase.wrong().is_none()
+    }
+
     fn allow_next(&self) {
-        let waits = self.account.get().is_some() && self.passphrase.wrong().is_some();
+        let waits = self.account.get().is_some() && !self.is_filled();
         self.next.set_sensitive(!waits);
     }
 
@@ -294,6 +327,7 @@ impl BackupWindow {
         self.about.set_text(&tr(
             "Choose a passphrase and type it twice, or have it generated. It locks the backup. If this account already holds a backup of these photos, type the passphrase of that one.",
         ));
+        self.of_server.set_visible(account.kind.way().is_some());
         self.passphrase.is_for(&account.called(), None);
         self.back.set_visible(true);
         self.pages.set_visible_child_name(PASSPHRASE);
@@ -308,13 +342,15 @@ impl BackupWindow {
 
     fn go_on(&self) {
         if let Some(account) = self.account.get() {
-            if self.passphrase.wrong().is_none() {
+            if self.is_filled() {
+                let folder = self.folder();
                 let passphrase = self.passphrase.first.text().to_string();
                 self.window.close();
                 post(
                     &self.sender,
                     Message::AddStorage {
                         account,
+                        folder,
                         passphrase,
                     },
                 );
@@ -322,7 +358,7 @@ impl BackupWindow {
             return;
         }
         let chosen = self.list.selected_row().map(|row| row.index() as usize);
-        let Some((goes, true)) = chosen.and_then(|at| self.offered.get(at)) else {
+        let Some(goes) = chosen.and_then(|at| self.offered.get(at)) else {
             return;
         };
         match goes {
@@ -363,18 +399,17 @@ mod tests {
             account(3, Kind::Sftp),
             account(4, Kind::Immich),
         ];
-        let told: Vec<(String, bool)> = offered(&accounts, &[1])
+        let told: Vec<String> = offered(&accounts, &[1])
             .iter()
-            .map(|(goes, ready)| (words(goes, *ready).0, *ready))
+            .map(|goes| words(goes).0)
             .collect();
-        let named = |name: &str, ready| (name.to_string(), ready);
         assert_eq!(
             told,
             [
-                named("A disk or a network folder", true),
-                named(&accounts[1].called(), true),
-                named("place-3", false),
-                named("A new account", true),
+                "A disk or a network folder",
+                &accounts[1].called(),
+                "place-3",
+                "A new account",
             ]
         );
     }

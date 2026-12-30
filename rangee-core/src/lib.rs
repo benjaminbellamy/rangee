@@ -67,6 +67,7 @@ pub mod script_help;
 pub mod search;
 pub mod sign_in;
 pub mod speed;
+pub mod store;
 pub mod sync;
 pub mod synced;
 pub mod taken;

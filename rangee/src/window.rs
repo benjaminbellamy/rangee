@@ -10260,6 +10260,16 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &left_label(&tr("Account"), None),
         &backup.account.root,
     );
+    let details = SettingRows::new();
+    setting_line(
+        &details,
+        &left_label(&tr("Folder on the server"), None),
+        &backup.folder,
+    );
+    setting_span(&details, &backup.room);
+    setting_span(&details, &setting_note(&online_backup::read_back()));
+    backup.fields_of_server.append(&details.column);
+    setting_span(&table, &backup.fields_of_server);
     table.heading(&tr("The passphrase"));
     setting_line(
         &table,
@@ -10291,8 +10301,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "An album is backed up whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first.",
         )),
     );
+    let details = SettingRows::new();
     setting_line(
-        &table,
+        &details,
         &left_label(
             &tr("The kind of storage, for the photos sent from now on"),
             None,
@@ -10300,27 +10311,32 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &backup.class,
     );
     setting_span(
-        &table,
+        &details,
         &setting_note(&tr(
             "Infrequent Access and Active Archive are meant for what is seldom read. OVH then charges for getting photos back, and for at least 30 or 90 days. Not every region offers them: Active Archive is only in Paris and Milan. Compare the prices at OVH first.",
         )),
     );
     setting_line(
-        &table,
+        &details,
         &left_label(&tr("Price of 1 GiB for a month, in euros"), None),
         &backup.price,
     );
     setting_span(
-        &table,
+        &details,
         &setting_note(&tr(
             "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted.",
         )),
     );
+    backup.fields_of_s3.append(&details.column);
+    setting_span(&table, &backup.fields_of_s3);
     setting_line(&table, &backup.about_forget, &backup.forget);
-    table.heading(&tr("At OVH"));
+    let details = SettingRows::new();
+    details.heading(&tr("At OVH"));
     let replication = left_label(&online_backup::replication(), None);
     replication.set_max_width_chars(80);
-    setting_span(&table, &replication);
+    setting_span(&details, &replication);
+    backup.told_of_ovh.append(&details.column);
+    setting_span(&table, &backup.told_of_ovh);
 
     let table = tab("places", tr("Places"));
     table.heading(&tr("Place names"));
@@ -13751,12 +13767,17 @@ impl Ui {
             Message::AddBackup => self.open_backup_window(None),
             Message::AddStorage {
                 account,
+                folder,
                 passphrase,
             } => {
                 let Some(account) = self.settings.account(account) else {
                     return;
                 };
-                let added = self.settings.add_storage(&account);
+                let added = self.settings.add_storage(&account).and_then(|id| {
+                    let storage = self.settings.storage(id).unwrap_or_default();
+                    self.settings.keep_storage(&Storage { folder, ..storage })?;
+                    Ok(id)
+                });
                 if self.storage_added(added.map(Some)).is_some() {
                     self.handle(Message::BackupPassphraseTyped(passphrase));
                 }
@@ -13856,13 +13877,16 @@ impl Ui {
             Message::StorageChecked {
                 storage: of,
                 held,
+                left,
                 again,
             } => {
                 // How many it lacks is said by how it stands.
-                let said = match held {
-                    Checked::AllBut(_) => String::new(),
-                    _ => held.told(),
+                let mut said = match held {
+                    Checked::AllBut(_) => Vec::new(),
+                    _ => vec![held.told()],
                 };
+                said.extend(left.map(shared_places::space_said));
+                let said = said.join(" ");
                 self.backup.say_of_check(of.id, &said);
                 if matches!(held, Checked::Failed(_)) {
                     self.log_line(&format!("{}: {said}", of.name()));
@@ -14006,6 +14030,11 @@ impl Ui {
             Message::StorageClassChosen(class) => {
                 if let Some(storage) = self.edited_storage() {
                     self.backup_kept(self.settings.keep_storage(&Storage { class, ..storage }));
+                }
+            }
+            Message::StorageFolder(folder) => {
+                if let Some(storage) = self.edited_storage() {
+                    self.backup_kept(self.settings.keep_storage(&Storage { folder, ..storage }));
                 }
             }
             Message::StoragePrice(price) => {
@@ -22612,8 +22641,12 @@ impl Ui {
         name.append(&picture);
         let identity = gtk::Box::new(gtk::Orientation::Vertical, 2);
         identity.set_valign(gtk::Align::Center);
-        identity.append(&card_line(&storage.account.bucket, Some("heading")));
-        let path = card_line(&storage.account.address, Some("caption"));
+        let (name_of, place) = match storage.account.kind.way() {
+            None => (&storage.account.bucket, storage.account.address.clone()),
+            Some(_) => (&storage.account.called(), storage.name()),
+        };
+        identity.append(&card_line(name_of, Some("heading")));
+        let path = card_line(&place, Some("caption"));
         path.add_css_class("dim-label");
         identity.append(&path);
         name.append(&identity);
@@ -22665,7 +22698,7 @@ impl Ui {
             )
         } else {
             let tooltip =
-                tr("Look at which photos this container holds, and count them in the 3-2-1 rule");
+                tr("Look at which photos this storage holds, and count them in the 3-2-1 rule");
             (
                 vec![check, restore, albums, settings],
                 vec![("view-refresh-symbolic", tooltip), bring_back],

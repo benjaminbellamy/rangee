@@ -68,6 +68,7 @@ use rangee_core::s3::{Access, Bucket};
 use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
 use rangee_core::script;
 use rangee_core::sign_in::Said;
+use rangee_core::store::Place;
 use rangee_core::tally::{AlbumSum, Drive, DriveSeen, Whereabouts, tally};
 use rangee_core::thumbs::{ThumbStore, fill_thumbnails, missing_thumbnails};
 use rangee_core::traced;
@@ -2302,11 +2303,40 @@ fn secret_found(kept: Result<Option<String>, String>, lacking: &str) -> Result<S
     }
 }
 
-/// How to reach the storage, with the keys the keyring holds.
-fn backup_access(storage: &Storage) -> Result<Access, String> {
+/// How to reach the storage, with what the keyring holds.
+fn backup_place(storage: &Storage) -> Result<Box<dyn Place>, String> {
+    if let Some(server) = backup_server(storage)? {
+        return Ok(Box::new(server));
+    }
     let lacking = tr("No key of the storage is saved: give both in the settings, under Accounts");
     let keys = backup_secret(&storage.account.kept_under, &lacking)?;
-    Ok(container_access(&storage.account, &keys))
+    Ok(Box::new(container_access(&storage.account, &keys)))
+}
+
+/// The server that holds a backup; `None` for a container.
+fn backup_server(storage: &Storage) -> Result<Option<WebAccess>, String> {
+    let account = &storage.account;
+    let Some(way) = account.kind.way() else {
+        return Ok(None);
+    };
+    let password = secret_kept(&account.kept_under, account)?;
+    let place = SharedPlace {
+        account: account.clone(),
+        folder: storage.folder.clone(),
+        ..SharedPlace::default()
+    };
+    Ok(Some(web_access(&place, way, password)))
+}
+
+/// How many bytes are left on the server of a backup, if there is one and it
+/// tells.
+pub fn room_left(storage: &Storage) -> Result<Option<u64>, String> {
+    let Some(server) = backup_server(storage)? else {
+        return Ok(None);
+    };
+    WebSpace::server_only(&server)
+        .and_then(|server| server.space_left())
+        .map_err(|error| shared_places::trouble(&error, &storage.account))
 }
 
 /// How to reach a web space, with the password the keyring holds.
@@ -2644,16 +2674,23 @@ fn try_container(account: &Account, keys: &str) -> rangee_core::Result<Tried> {
     })
 }
 
+fn keeps_versions(storage: &Storage) -> Option<bool> {
+    let keys = secret_kept(&storage.account.kept_under, &storage.account).ok()?;
+    let bucket = Bucket::new(&container_access(&storage.account, &keys));
+    bucket.keeps_versions().ok()?
+}
+
 /// Opens the backup with this passphrase, or begins it, then keeps the
 /// passphrase in the keyring: one that does not open it is not kept. When one
 /// is kept already, this one takes its place on the storage too.
 pub fn spawn_keep_passphrase(sender: Sender<Message>, storage: Storage, passphrase: String) {
     thread::spawn(move || {
-        let done = backup_access(&storage).and_then(|access| {
+        let is_container = storage.account.kind.way().is_none();
+        let done = backup_place(&storage).and_then(|place| {
             let changed = if storage.passphrase_saved {
                 let lacking = tr("The passphrase is no longer in the keyring of your computer");
                 let old = backup_secret(&kept_under(BACKUP_PASSPHRASE, storage.id), &lacking)?;
-                Backup::change_passphrase(&access, &old, &passphrase)
+                Backup::change_passphrase(place.as_ref(), &old, &passphrase)
             } else {
                 Err(rangee_core::Error::WrongPassphrase)
             };
@@ -2661,15 +2698,15 @@ pub fn spawn_keep_passphrase(sender: Sender<Message>, storage: Storage, passphra
             // another computer.
             match changed {
                 Err(rangee_core::Error::WrongPassphrase) => {
-                    Backup::open_or_start(&access, &passphrase)
+                    Backup::open_or_start(place.as_ref(), &passphrase)
                 }
                 changed => changed,
             }
-            .map_err(|error| trouble(&error))?;
+            .map_err(|error| shared_places::trouble(&error, &storage.account))?;
             crate::keyring::keep_key(&kept_under(BACKUP_PASSPHRASE, storage.id), &passphrase)
                 .map_err(|error| format!("{}: {error}", tr("The passphrase could not be saved")))?;
             // Not every storage tells; the backup is there all the same.
-            Ok(Bucket::new(&access).keeps_versions().ok().flatten())
+            Ok(is_container.then(|| keeps_versions(&storage)).flatten())
         });
         let said = match done {
             Ok(versions) => {
@@ -2685,7 +2722,7 @@ pub fn spawn_keep_passphrase(sender: Sender<Message>, storage: Storage, passphra
                         )
                     );
                 }
-                if storage.passphrase_saved {
+                if storage.passphrase_saved && is_container {
                     format!(
                         "{opens} {}",
                         tr(
@@ -3104,15 +3141,15 @@ pub fn spawn_rename_on_copies(
 
 /// Opens the backup a storage holds, with what the keyring keeps.
 fn open_backup(storage: &Storage) -> Result<Backup, String> {
-    let access = backup_access(storage)?;
+    let place = backup_place(storage)?;
     let lacking = tr("No passphrase is saved: give it in the settings, under Backup");
     let passphrase = backup_secret(&kept_under(BACKUP_PASSPHRASE, storage.id), &lacking)?;
     // Never begun here: were this container to be filled by another one, the
     // key begun would not be the one that comes later.
-    Backup::open(&access, &passphrase)
-        .map_err(|error| trouble(&error))?
+    Backup::open(place.as_ref(), &passphrase)
+        .map_err(|error| shared_places::trouble(&error, &storage.account))?
         .map(|backup| backup.stored_as(storage.class))
-        .ok_or_else(online_backup::empty)
+        .ok_or_else(|| online_backup::empty(storage.account.kind))
 }
 
 /// Looks at which photos of the active drive, at `root`, a storage holds, and
@@ -3129,7 +3166,10 @@ pub fn spawn_check_storage(
         let look = || {
             let root = root.ok_or_else(|| tr("No working drive is active"))?;
             let backup = open_backup(&storage)?;
-            let Some(held) = backup.held_of(&root).map_err(|error| trouble(&error))? else {
+            let Some(held) = backup
+                .held_of(&root)
+                .map_err(|error| shared_places::trouble(&error, &storage.account))?
+            else {
                 return Ok(Checked::Nothing);
             };
             let library = Library::open_or_create(&root).map_err(|error| error.to_string())?;
@@ -3151,11 +3191,14 @@ pub fn spawn_check_storage(
             Ok(Checked::AllBut(wanted.difference(&there).count()))
         };
         let held = look().unwrap_or_else(Checked::Failed);
+        // Many servers do not tell, and why one is out of reach is in `held`.
+        let left = room_left(&storage).ok().flatten();
         post(
             &sender,
             Message::StorageChecked {
                 storage,
                 held,
+                left,
                 again,
             },
         );
@@ -3245,7 +3288,8 @@ pub fn spawn_backup(
         let mut newer = Vec::new();
         let report = open_backup(&storage).and_then(|online| {
             if !backup.anyway {
-                newer = (online.newer_there(&root, &albums)).map_err(|error| trouble(&error))?;
+                newer = (online.newer_there(&root, &albums))
+                    .map_err(|error| shared_places::trouble(&error, &storage.account))?;
             }
             if !newer.is_empty() {
                 return Ok(None);
@@ -3253,7 +3297,7 @@ pub fn spawn_backup(
             online
                 .send_library(&root, &albums, &when, &cancel, &mut on_event)
                 .map(Some)
-                .map_err(|error| trouble(&error))
+                .map_err(|error| shared_places::trouble(&error, &storage.account))
         });
         let mut whole = None;
         let (summary, failed) = match report {
@@ -3341,7 +3385,7 @@ pub fn spawn_look_at_list(sender: Sender<Message>, storage: Storage, list: Optio
                 }))
             };
             looked()
-                .map_err(|error| trouble(&error))?
+                .map_err(|error| shared_places::trouble(&error, &storage.account))?
                 .ok_or_else(|| Checked::Nothing.told())
         };
         post(&sender, Message::ListLookedAt(storage.id, look()));
@@ -3436,7 +3480,7 @@ pub fn spawn_restore(
                 };
                 Ok((report, photos))
             };
-            restore().map_err(|error| trouble(&error))
+            restore().map_err(|error| shared_places::trouble(&error, &storage.account))
         });
         let again = tr("To go on, restore into the same folder again.");
         let (summary, failed, end) = match restored {

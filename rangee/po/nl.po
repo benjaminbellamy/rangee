@@ -746,17 +746,20 @@ msgstr "Een schijf of een netwerkmap"
 msgid "An empty folder on another disk or on a NAS"
 msgstr "Een lege map op een andere schijf of op een NAS"
 
-msgid "later"
-msgstr "later"
+msgid "Others on the way can read the password of the server, not your photos"
+msgstr "Anderen onderweg kunnen het wachtwoord van de server lezen, niet uw foto's"
 
 msgid "A new account"
 msgstr "Een nieuw account"
 
-msgid "S3 storage you rent, at OVH or elsewhere"
-msgstr "S3-opslag die u huurt, bij OVH of elders"
+msgid "S3 storage you rent, or a server by SFTP, FTPS or FTP"
+msgstr "S3-opslag die u huurt, of een server via SFTP, FTPS of FTP"
 
 msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
 msgstr "Schrijf hem op papier en bewaar hem niet bij uw computer. Zonder die zin kan niemand de back-up openen, ook u niet: niets kan hem vervangen."
+
+msgid "Folder on the server"
+msgstr "Map op de server"
 
 msgid "Close this window. No backup is added"
 msgstr "Dit venster sluiten. Er wordt geen back-up toegevoegd"
@@ -2132,8 +2135,8 @@ msgstr "Te kort: typ minstens 12 tekens."
 msgid "The two are not the same yet."
 msgstr "De twee zijn nog niet gelijk."
 
-msgid "This container works. No photo is there yet."
-msgstr "Deze container werkt. Er staan nog geen foto’s in."
+msgid "This storage works. No photo is there yet."
+msgstr "Deze opslag werkt. Er staat nog geen foto."
 
 msgid "All the photos to back up are there."
 msgstr "Alle foto’s voor de back-up staan er."
@@ -2141,11 +2144,17 @@ msgstr "Alle foto’s voor de back-up staan er."
 msgid "No album is to be backed up yet: there is nothing to look for."
 msgstr "Er is nog geen album om een back-up van te maken: er valt niets te zoeken."
 
+msgid "This folder of the server holds no backup. Type a passphrase in the settings to begin one."
+msgstr "Deze map van de server bevat geen back-up. Typ een wachtwoordzin in de instellingen om er een te beginnen."
+
 msgid "This container holds no backup. If another container is to fill it by replication, turn that on at OVH, and ask OVH there to replicate the existing objects. Otherwise type a passphrase in the settings to begin one."
 msgstr "Deze container bevat geen back-up. Moet een andere container hem via replicatie vullen, zet die dan aan bij OVH en laat daar de bestaande objecten repliceren. Typ anders een wachtwoordzin in de instellingen om er een te beginnen."
 
 msgid "All the albums, and those to come"
 msgstr "Alle albums, ook toekomstige"
+
+msgid "A server does not check what it receives. So rangée reads each file back after sending it: this is slower than an S3 storage."
+msgstr "Een server controleert niet wat hij ontvangt. Daarom leest rangée elk bestand na het verzenden terug: dat is trager dan een S3-opslag."
 
 msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate”, under More in the block of this backup, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
 msgstr "OVH kan uw container vanzelf naar een andere regio kopiëren, wat daar replicatie heet. Staat dat aan, druk dan op “Dupliceren”, onder Meer in het blok van deze back-up, en geef het endpoint en de naam van die andere container op: al het andere is hetzelfde. Valt de eerste uit, vink hem dan uit in de lijst en vink de andere aan."
@@ -2153,11 +2162,11 @@ msgstr "OVH kan uw container vanzelf naar een andere regio kopiëren, wat daar r
 msgid "The storage does not answer. Check its endpoint, and your Internet connection."
 msgstr "De opslag antwoordt niet. Controleer het endpoint en uw internetverbinding."
 
-msgid "This container already holds a backup, made with another passphrase. Type that one."
-msgstr "Deze container bevat al een back-up, gemaakt met een andere wachtwoordzin. Typ die."
+msgid "This storage already holds a backup, made with another passphrase. Type that one."
+msgstr "Deze opslag bevat al een back-up, gemaakt met een andere wachtwoordzin. Typ die."
 
-msgid "This container holds the backup of another library. Create another container for this one."
-msgstr "Deze container bevat de back-up van een andere fotoverzameling. Maak voor deze een andere container."
+msgid "This storage holds the backup of another library. Use another container, or another folder, for this one."
+msgstr "Deze opslag bevat de back-up van een andere fotoverzameling. Gebruik voor deze een andere container of een andere map."
 
 msgid "The storage does not know this access key. Copy it again."
 msgstr "De opslag kent deze toegangssleutel niet. Kopieer hem opnieuw."
@@ -2179,6 +2188,9 @@ msgstr "De klok van uw computer loopt verkeerd. Zet hem goed en probeer het opni
 
 msgid "This container is in another region. Copy its endpoint again."
 msgstr "Deze container staat in een andere regio. Kopieer het endpoint opnieuw."
+
+msgid "The folder of the server the backup goes in. Best is one that no website shows. rangée makes it if it is not there"
+msgstr "De map van de server waarin de back-up komt. Het best een map die geen website toont. rangée maakt hem als hij er niet is"
 
 msgid "Passphrase"
 msgstr "Wachtwoordzin"
@@ -2225,8 +2237,8 @@ msgstr "Versleuteld online versturen wat de back-up nog niet bevat"
 msgid "Check"
 msgstr "Controleren"
 
-msgid "Look at which photos this container holds, and count them in the 3-2-1 rule"
-msgstr "Kijken welke foto’s deze container bevat, en ze meetellen in de 3-2-1-regel"
+msgid "Look at which photos this storage holds, and count them in the 3-2-1 rule"
+msgstr "Bekijken welke foto's deze opslag bevat, en ze meetellen in de 3-2-1-regel"
 
 msgid "Open the page of this storage: its passphrase, its albums and its price"
 msgstr "De pagina van deze opslag openen: de wachtwoordzin, de albums en de prijs"
@@ -3668,6 +3680,9 @@ msgstr "Een wachtwoordzin beschermt deze sleutel, en die u gaf opent hem niet."
 msgid "{} is not a private key that rangée can use. Choose the file whose name does not end with “.pub”."
 msgstr "{} is geen privésleutel die rangée kan gebruiken. Kies het bestand waarvan de naam niet op “.pub” eindigt."
 
+msgid "No room is left on the server."
+msgstr "Er is geen ruimte meer op de server."
+
 msgid "The files arrive, but nobody can open them. At OVH, let the user of these keys administer this container."
 msgstr "De bestanden komen aan, maar niemand kan ze openen. Laat bij OVH de gebruiker van deze sleutels deze container beheren."
 
@@ -4474,6 +4489,9 @@ msgstr "Alles opnieuw"
 
 msgid "Erase the results"
 msgstr "Resultaten wissen"
+
+msgid "later"
+msgstr "later"
 
 msgid "Planned, not built yet"
 msgstr "Gepland, nog niet gemaakt"
@@ -5383,9 +5401,6 @@ msgstr "Op de gedeelde foto’s"
 
 msgid "Albums shared now, from the drive in use"
 msgstr "Nu gedeelde albums, van de schijf in gebruik"
-
-msgid "Folder on the server"
-msgstr "Map op de server"
 
 msgid "Address of the website that shows this folder"
 msgstr "Adres van de website die deze map toont"

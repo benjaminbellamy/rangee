@@ -165,6 +165,12 @@ pub fn albums_folder() -> PathBuf {
     glib::user_data_dir().join("rangee").join("albums")
 }
 
+/// Where the albums shared by a link are remembered, a folder for each
+/// library.
+pub fn shares_folder() -> PathBuf {
+    glib::user_data_dir().join("rangee").join("shares")
+}
+
 /// Where the pictures of those albums are. Not in the cache: while a drive is
 /// away, nothing can make them again.
 pub fn pictures_folder() -> PathBuf {

@@ -20,6 +20,7 @@ use super::*;
 use crate::import::import;
 use crate::library_db::{AlbumTarget, Library};
 use crate::link::{Chosen, SharedAlbum, read, share, stop};
+use crate::link_change::{Address, edit, rename};
 use crate::scan::scan_card;
 
 /// Made for these tests and good for nothing else.
@@ -722,12 +723,34 @@ fn an_album_goes_to_a_web_space_and_leaves_it() {
         let listed = space.shown_at(&stand.access.site).unwrap().unwrap();
         assert!(!listed.contains(&album.id), "{listed}");
 
+        // The folder takes another name, and the page the drive is not
+        // needed for another title.
+        let address = Address {
+            words: "Lac".to_string(),
+            letters: false,
+            leads: true,
+        };
+        let (moved, left) = rename(root, &space, &album, &address).unwrap();
+        left.unwrap();
+        assert_eq!(moved.link, format!("{}/lac/", stand.access.site));
+        assert_eq!(space.names_in("lac").unwrap().len(), 3);
+        let old = space.shown_at(&album.link).unwrap().unwrap();
+        assert!(old.contains(&moved.link));
+        let titled = SharedAlbum {
+            title: "Le lac".to_string(),
+            ..moved
+        };
+        let album = edit(root, &space, &titled, &[]).unwrap();
+        let page = space.shown_at(&album.link).unwrap().unwrap();
+        assert!(page.contains("Le lac"));
+
         // What the user put there is neither counted nor deleted.
         let theirs = stand.folder().join(&album.id).join("notes.txt");
         fs::write(&theirs, "mine").unwrap();
         stop(root, &space, &album).unwrap();
         assert!(theirs.exists());
         assert!(!stand.folder().join(&album.id).join(PAGE).exists());
+        assert_eq!(space.names_in(&album.former[0].id).unwrap().len(), 0);
         assert!(read(root).unwrap()[0].stopped);
     }
 }

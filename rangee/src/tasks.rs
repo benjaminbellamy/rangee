@@ -2543,10 +2543,13 @@ pub fn spawn_stop_sharing(
     });
 }
 
-/// Reads which albums of a drive were shared by a link.
+/// Reads which albums of a drive were shared by a link, once this computer
+/// and the drive know the same.
 pub fn spawn_read_shared_albums(sender: Sender<Message>, root: PathBuf) {
     thread::spawn(move || {
-        let albums = link::read(&root).map_err(|error| error.to_string());
+        let albums = link::keep_on_computer(&root, &kept::shares_folder())
+            .and_then(|_| link::read(&root))
+            .map_err(|error| error.to_string());
         post(&sender, Message::SharedAlbumsRead { root, albums });
     });
 }
@@ -4201,7 +4204,9 @@ fn remember_drive(root: &Path) -> Result<(), String> {
     let seen = DriveSeen::of(&library).map_err(|error| error.to_string())?;
     let copy = &library.identity().copy;
     kept::keep_drive_at(&kept::drives_folder(), root, copy, &seen)
-        .map_err(|error| error.to_string())
+        .map_err(|error| error.to_string())?;
+    link::keep_on_computer(root, &kept::shares_folder()).map_err(|error| error.to_string())?;
+    Ok(())
 }
 
 /// Remembers on this computer the albums of a connected drive, with four

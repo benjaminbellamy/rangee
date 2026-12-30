@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
-use rangee_core::link::{SharedAlbum, still_shown};
+use rangee_core::link::{SharedAlbum, link_now, still_shown};
 use rangee_core::publish::Published;
 use rangee_core::traced::{Search, Traced};
 
@@ -267,12 +267,9 @@ impl CopyWindow {
         let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         buttons.set_halign(gtk::Align::End);
         if let Some(copy) = photo.copy.as_ref().filter(|copy| still_shown(copy, albums)) {
-            let open = button(
-                "web-browser-symbolic",
-                &tr("Open the shared copy"),
-                &copy.link,
-            );
-            let (sender, link) = (self.sender.clone(), copy.link.clone());
+            let link = link_now(copy, albums).to_string();
+            let open = button("web-browser-symbolic", &tr("Open the shared copy"), &link);
+            let sender = self.sender.clone();
             open.connect_clicked(move |_| post(&sender, Message::OpenLink(link.clone())));
             buttons.append(&open);
         }

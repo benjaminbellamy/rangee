@@ -290,6 +290,14 @@ impl Line {
         }
     }
 
+    /// Gives a folder another name, which nothing has.
+    fn rename_folder(&mut self, from: &str, to: &str) -> Done<()> {
+        match self {
+            Line::Sftp { runtime, files, .. } => Line::within(runtime, files.rename(from, to)),
+            Line::Ftps { files, .. } => files.rename(from, to).map_err(of_ftp),
+        }
+    }
+
     fn remove(&mut self, path: &str) -> Done<()> {
         match self {
             Line::Sftp { runtime, files, .. } => Line::within(runtime, files.remove_file(path)),
@@ -657,6 +665,14 @@ impl Host for WebSpace {
         let path = self.path(key);
         self.on_line(|line| unless_missing(line.remove(&path)))?;
         Ok(())
+    }
+
+    /// The folder itself takes the new name, at once and with all it holds.
+    fn bring(&self, from: &str, to: &str, _: &[String]) -> Result<()> {
+        let (old, new) = (self.path(from), self.path(to));
+        self.folders.borrow_mut().remove(&old);
+        self.on_line(|line| line.rename_folder(&old, &new))?
+            .ok_or_else(|| refused(format!("the server does not let {old} be renamed")))
     }
 
     fn drop_folder(&self, folder: &str) -> Result<()> {

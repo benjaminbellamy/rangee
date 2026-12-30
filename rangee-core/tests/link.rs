@@ -7,7 +7,7 @@ mod common;
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -18,8 +18,10 @@ use rangee_core::albums::Change;
 use rangee_core::folder_db::FolderDb;
 use rangee_core::library_db::Library;
 use rangee_core::link::{
-    Chosen, NAME, Report, SharedAlbum, check, read, share, still_shown, stop, weight,
+    Chosen, NAME, Report, SharedAlbum, check, keep_on_computer, link_now, read, share, still_shown,
+    stop, weight,
 };
+use rangee_core::link_change::{Address, edit, rename};
 use rangee_core::marks::{Corner, Marks};
 use rangee_core::places::PlaceName;
 use rangee_core::publish::Published;
@@ -82,6 +84,19 @@ impl Server {
                 if self.full_at.is_some_and(|most| self.sent.len() >= most) {
                     let refusal = "<Error><Code>QuotaExceeded</Code></Error>";
                     return (403, refusal.as_bytes().to_vec());
+                }
+                if let Some(from) = headers.get("x-amz-copy-source") {
+                    let from = from.strip_prefix("/shared/").unwrap();
+                    let copied = &self.objects[from];
+                    let object = Object {
+                        body: copied.body.clone(),
+                        kind: copied.kind.clone(),
+                        open: headers["x-amz-acl"] == "public-read",
+                    };
+                    self.sent.push(key.to_string());
+                    self.objects.insert(key.to_string(), object);
+                    let done = b"<CopyObjectResult></CopyObjectResult>";
+                    return (200, done.to_vec());
                 }
                 self.sent.push(key.to_string());
                 let object = Object {
@@ -284,6 +299,7 @@ fn an_album_is_a_page_anyone_opens_with_photos_that_say_nothing_else() {
             photos: 2,
             complete: true,
             changed: known[0].changed.clone(),
+            on_page: known[0].on_page.clone(),
             ..album.clone()
         }
     );
@@ -684,4 +700,213 @@ fn an_album_renamed_since_is_still_the_one_that_is_shared() {
     };
     assert_eq!(whole(&album.id).as_deref(), Some("Portraits"));
     assert_eq!(whole(&chosen_alone.id), None);
+}
+
+/// Two photos shared, and what the computer remembers of it without the
+/// drive.
+fn shared_and_away(dir: &Path, bucket: &Bucket) -> (Library, PathBuf, SharedAlbum) {
+    let library = library(dir);
+    let album = an_album(bucket);
+    send(library.root(), bucket, &album, &[1, 2]);
+    let kept = keep_on_computer(library.root(), &dir.join("shares")).unwrap();
+    let album = read(&kept).unwrap().remove(0);
+    assert_eq!(album, read(library.root()).unwrap()[0]);
+    (library, kept, album)
+}
+
+fn to(words: &str, letters: bool, leads: bool) -> Address {
+    Address {
+        words: words.to_string(),
+        letters,
+        leads,
+    }
+}
+
+fn keys(server: &Arc<Mutex<Server>>) -> Vec<String> {
+    server.lock().unwrap().objects.keys().cloned().collect()
+}
+
+#[test]
+fn a_page_is_changed_without_the_drive_and_a_photo_taken_out_stays_out() {
+    let dir = tempfile::tempdir().unwrap();
+    let (bucket, server) = stand_in();
+    let (library, kept, album) = shared_and_away(dir.path(), &bucket);
+    let wanted = SharedAlbum {
+        title: "Autumn".to_string(),
+        text: "By the lake".to_string(),
+        texts: false,
+        ..album.clone()
+    };
+
+    let changed = edit(&kept, &bucket, &wanted, &[album.on_page[0].name.clone()]).unwrap();
+
+    assert_eq!((changed.photos, changed.taken_out.len()), (1, 1));
+    {
+        let server = server.lock().unwrap();
+        // The page, and the one photo left in two sizes.
+        assert_eq!(server.objects.len(), 3);
+        let (page, photos) = server.page(&album);
+        assert!(page.contains("<h1>Autumn</h1>") && page.contains("By the lake"));
+        assert!(!page.contains("Ada"));
+        assert_eq!(photos.len(), 1);
+    }
+    // What the page left out is still known: it can be told again.
+    let told = SharedAlbum {
+        texts: true,
+        ..changed.clone()
+    };
+    edit(&kept, &bucket, &told, &[]).unwrap();
+    let last = [changed.on_page[0].name.clone()];
+    assert!(edit(&kept, &bucket, &told, &last).is_err());
+
+    // The drive comes back, and learns of it: its photo is not sent again.
+    keep_on_computer(library.root(), &dir.path().join("shares")).unwrap();
+    let known = read(library.root()).unwrap().remove(0);
+    assert_eq!(known.title, "Autumn");
+    let report = send(library.root(), &bucket, &known, &[1, 2]);
+    assert_eq!((report.sent, report.kept, report.left_out.len()), (0, 1, 1));
+    assert_eq!(server.lock().unwrap().page(&known).1.len(), 1);
+}
+
+#[test]
+fn an_album_takes_another_address_and_the_old_one_shows_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let (bucket, server) = stand_in();
+    let (library, kept, album) = shared_and_away(dir.path(), &bucket);
+
+    let (moved, left) = rename(&kept, &bucket, &album, &to("Été 2026 !", false, false)).unwrap();
+
+    left.unwrap();
+    assert_eq!(moved.id, "ete-2026");
+    assert_eq!(keys(&server).len(), 5);
+    assert!(keys(&server).iter().all(|key| key.starts_with("ete-2026/")));
+    assert_eq!(server.lock().unwrap().page(&moved).1.len(), 2);
+    assert_eq!(ureq::get(&moved.link).call().unwrap().status(), 200);
+    assert!(ureq::get(&album.link).call().is_err());
+    // The photos keep the first link, which tells the one of now.
+    keep_on_computer(library.root(), &dir.path().join("shares")).unwrap();
+    let known = read(library.root()).unwrap();
+    let folder = FolderDb::open_read_only(&library.root().join(ALBUM)).unwrap();
+    let place = folder.published().unwrap().remove(0).1;
+    assert_eq!(place.link, album.link);
+    assert!(still_shown(&place, &known));
+    assert_eq!(link_now(&place, &known), moved.link);
+
+    // Shared again from the drive, it stays where it is.
+    let report = send(library.root(), &bucket, &known[0], &[1, 2]);
+    assert_eq!((report.sent, report.kept), (0, 2));
+    assert_eq!(keys(&server).len(), 5);
+    // As it was known before, it would be sent to the address it left.
+    let never = AtomicBool::new(false);
+    let old = share(
+        library.root(),
+        &bucket,
+        &album,
+        &chosen(&[1]),
+        None,
+        &never,
+        &mut |_| {},
+    );
+    assert!(old.is_err());
+}
+
+#[test]
+fn old_addresses_lead_to_the_album_only_when_asked() {
+    let dir = tempfile::tempdir().unwrap();
+    let (bucket, server) = stand_in();
+    let (_library, kept, first) = shared_and_away(dir.path(), &bucket);
+    let at = |link: &str| {
+        let mut answer = ureq::get(link).call().ok()?;
+        answer.body_mut().read_to_string().ok()
+    };
+
+    let (second, _) = rename(&kept, &bucket, &first, &to("second", true, true)).unwrap();
+    assert!(second.id.starts_with("second-") && second.id.len() == "second-".len() + 10);
+    assert!(at(&first.link).unwrap().contains(&second.link));
+
+    // Both lead straight to the third.
+    let (third, _) = rename(&kept, &bucket, &second, &to("third", false, true)).unwrap();
+    for old in [&first, &second] {
+        assert!(at(&old.link).unwrap().contains(&third.link));
+    }
+    assert_eq!(keys(&server).len(), 5 + 2);
+
+    // Back to the second, which led there.
+    let again = to(&second.id, false, true);
+    let (back, _) = rename(&kept, &bucket, &third, &again).unwrap();
+    assert_eq!(back.link, second.link);
+    assert!(at(&third.link).unwrap().contains(&back.link));
+
+    // An address meant to be left leaves nothing that leads to the new one.
+    let (last, _) = rename(&kept, &bucket, &back, &to("last", true, false)).unwrap();
+    assert_eq!(keys(&server).len(), 5);
+    for old in [&first, &second, &third] {
+        assert!(at(&old.link).is_none());
+    }
+
+    let (led, _) = rename(&kept, &bucket, &last, &to("led", true, true)).unwrap();
+    stop(&kept, &bucket, &led).unwrap();
+    assert!(keys(&server).is_empty());
+}
+
+#[test]
+fn an_address_in_use_is_refused_and_one_left_can_be_taken() {
+    let dir = tempfile::tempdir().unwrap();
+    let (bucket, server) = stand_in();
+    let (library, kept, album) = shared_and_away(dir.path(), &bucket);
+    let plain = |words: &str| {
+        let album = SharedAlbum::at(&bucket, "Shoot", words, false).unwrap();
+        send(library.root(), &bucket, &album, &[3]);
+        keep_on_computer(library.root(), &dir.path().join("shares")).unwrap();
+        album
+    };
+    let other = plain("lake");
+
+    assert!(rename(&kept, &bucket, &album, &to("Lake", false, false)).is_err());
+    assert!(rename(&kept, &bucket, &album, &to("!?", false, false)).is_err());
+    assert_eq!(read(&kept).unwrap().len(), 2);
+    assert_eq!(server.lock().unwrap().page(&album).1.len(), 2);
+
+    stop(&kept, &bucket, &other).unwrap();
+    let (at_lake, _) = rename(&kept, &bucket, &album, &to("lake", false, false)).unwrap();
+    let (left, _) = rename(&kept, &bucket, &at_lake, &to("hill", false, false)).unwrap();
+    keep_on_computer(library.root(), &dir.path().join("shares")).unwrap();
+    let newcomer = plain("lake");
+    // Taking the first one away leaves the one that has its old address.
+    stop(&kept, &bucket, &left).unwrap();
+    assert_eq!(server.lock().unwrap().page(&newcomer).1.len(), 1);
+    assert_eq!(keys(&server).len(), 3);
+}
+
+#[test]
+fn an_address_that_cannot_be_given_leaves_the_album_where_it_was() {
+    let dir = tempfile::tempdir().unwrap();
+    let (bucket, server) = stand_in();
+    let (_library, kept, album) = shared_and_away(dir.path(), &bucket);
+    let before = keys(&server);
+    let sent = server.lock().unwrap().sent.len();
+    server.lock().unwrap().full_at = Some(sent + 2);
+
+    assert!(rename(&kept, &bucket, &album, &to("lake", false, true)).is_err());
+
+    assert_eq!(keys(&server), before);
+    let known = read(&kept).unwrap().remove(0);
+    assert_eq!((&known.link, known.stopped), (&album.link, false));
+    server.lock().unwrap().full_at = None;
+    let (moved, left) = rename(&kept, &bucket, &known, &to("lake", false, false)).unwrap();
+    left.unwrap();
+    assert_eq!(moved.id, "lake");
+}
+
+#[test]
+fn an_album_shared_before_addresses_could_change_is_still_read() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::create_dir(dir.path().join(".rangee")).unwrap();
+    let line = r#"{"id":"summer-abcdefghjk","link":"https://a.example/summer-abcdefghjk/","title":"Summer","text":"","whole":null,"licence":null,"author":null,"marks":"","largest":null,"download":false,"dates":true,"texts":true,"places":true,"language":"en","made":"2026-12-29T10:00:00Z","changed":"2026-12-29T10:00:00Z","photos":3,"complete":true,"stopped":false}"#;
+    std::fs::write(dir.path().join(".rangee/LINKS"), line).unwrap();
+
+    let known = read(dir.path()).unwrap().remove(0);
+
+    assert_eq!(known.uid, known.id);
+    assert!(known.on_page.is_empty() && known.former.is_empty());
 }

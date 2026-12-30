@@ -23,17 +23,22 @@ const PLAY: &str = r#"<path d="M8 5l11 7-11 7z"/>"#;
 const PAUSE: &str = r#"<path d="M9 5v14M15 5v14"/>"#;
 
 /// A photo as the page shows it.
-pub(crate) struct OnPage {
+#[derive(Debug, Clone, PartialEq)]
+pub struct OnPage {
+    /// The names of its two files, beside the page.
     pub name: String,
     pub small: String,
+    /// What tells which photo of the drive it is, whatever its name, its
+    /// album or its marks become.
+    pub of: String,
     pub size: (u32, u32),
     pub small_size: (u32, u32),
     pub said: Said,
 }
 
-/// What the page says of a photo; empty for what it does not.
-#[derive(Default)]
-pub(crate) struct Said {
+/// What can be said of a photo; empty for what is not known.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Said {
     pub title: String,
     pub caption: String,
     /// When it was taken, by the clock of the camera.
@@ -43,6 +48,20 @@ pub(crate) struct Said {
 }
 
 impl Said {
+    /// What the page of this album says of it.
+    fn on(&self, album: &SharedAlbum) -> Said {
+        let mut said = self.clone();
+        if !album.texts {
+            said.title.clear();
+            said.caption.clear();
+        }
+        if !album.dates {
+            said.taken.clear();
+        }
+        said.place = said.place.filter(|_| album.places);
+        said
+    }
+
     /// As it stands under the photo. A map is only a link: nothing of it is
     /// loaded.
     fn written(&self) -> String {
@@ -90,8 +109,8 @@ fn icon(id: &str, drawn: &str) -> String {
     format!("<svg{id} viewBox=\"0 0 24 24\" aria-hidden=\"true\">{drawn}</svg>")
 }
 
-fn figure(photo: &OnPage) -> String {
-    let said = &photo.said;
+fn figure(album: &SharedAlbum, photo: &OnPage) -> String {
+    let said = photo.said.on(album);
     let alt = match said.caption.trim() {
         "" => escaped(said.title.trim()),
         caption => escaped(caption),
@@ -135,13 +154,25 @@ fn named(held: &str) -> String {
     format!("'sha256-{}'", BASE64.encode(Sha256::digest(held)))
 }
 
+/// The page left at an address an album had, which leads to where it is.
+pub(crate) fn way_to(link: &str) -> String {
+    let link = escaped(link);
+    format!(
+        "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n\
+         <meta name=\"robots\" content=\"noindex, nofollow\">\n\
+         <meta name=\"referrer\" content=\"no-referrer\">\n\
+         <meta http-equiv=\"refresh\" content=\"0; url={link}\">\n</head>\n\
+         <body><a href=\"{link}\">{link}</a></body>\n</html>\n"
+    )
+}
+
 pub(crate) fn page(album: &SharedAlbum, photos: &[OnPage]) -> String {
     let title = escaped(album.title.trim());
     let text = match album.text.trim() {
         "" => String::new(),
         text => format!("<p>{}</p>\n", escaped(text)),
     };
-    let shown: String = photos.iter().map(figure).collect();
+    let shown: String = photos.iter().map(|photo| figure(album, photo)).collect();
     let rights = match &album.rights {
         Some(rights) => format!("<footer>{}</footer>\n", escaped(&rights.line())),
         None => String::new(),

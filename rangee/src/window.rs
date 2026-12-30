@@ -17909,7 +17909,7 @@ impl Ui {
         // All its photos may have gone to other albums since.
         let published = self.of_library(Library::published).into_iter();
         let photos: Vec<(String, String)> = published
-            .filter(|(_, _, place)| place.link == album.link)
+            .filter(|(_, _, place)| album.had(&place.link))
             .map(|(folder, stem, _)| (folder, stem))
             .collect();
         self.rows_of(&photos)
@@ -20051,16 +20051,23 @@ impl Ui {
                     line.first_child()
                         .expect("just appended")
                         .add_css_class("dim-label");
+                    let albums = self.shared_albums.borrow();
+                    let mut links = HashSet::new();
                     for place in places.iter() {
+                        // An album that had another address is told of once.
+                        let link = rangee_core::link::link_now(place, &albums);
+                        if !links.insert(link) {
+                            continue;
+                        }
                         let text = published_text(place, places);
                         // The link of an album shows nothing once it is no
                         // longer shared.
-                        if !rangee_core::link::still_shown(place, &self.shared_albums.borrow()) {
+                        if !rangee_core::link::still_shown(place, &albums) {
                             let text = format!("{text} — {}", tr("no longer shared"));
                             line.append(&left_label(&text, None));
                             continue;
                         }
-                        let link = gtk::LinkButton::with_label(&place.link, &text);
+                        let link = gtk::LinkButton::with_label(link, &text);
                         link.set_halign(gtk::Align::Start);
                         line.append(&link);
                     }

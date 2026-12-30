@@ -67,6 +67,7 @@ pub struct Bucket {
     scheme: String,
     host: String,
     base: String,
+    name: String,
     region: String,
     key_id: String,
     secret: String,
@@ -185,6 +186,7 @@ impl Bucket {
             scheme: scheme.to_string(),
             host: full_host,
             base,
+            name: bucket.to_string(),
             region: region_of(host).to_string(),
             key_id: access.key_id.trim().to_string(),
             secret: access.secret.trim().to_string(),
@@ -337,6 +339,21 @@ impl Bucket {
             ("x-amz-acl", "public-read"),
         ];
         self.put_with(key, body, &headers)?.accepted().map(|_| ())
+    }
+
+    /// Has the storage copy an object that anyone can read to another key,
+    /// where anyone can read it too.
+    pub fn copy_open(&self, from: &str, to: &str) -> Result<()> {
+        let source = percent_encoded(&format!("/{}/{from}", self.name), true);
+        self.ask(&Request {
+            method: "PUT",
+            key: to,
+            query: &[],
+            headers: &[("x-amz-acl", "public-read"), ("x-amz-copy-source", &source)],
+            body: &[],
+        })?
+        .accepted()
+        .map(|_| ())
     }
 
     /// The address of an object, for those who can read it.

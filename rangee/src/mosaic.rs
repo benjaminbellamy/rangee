@@ -34,6 +34,9 @@ const AHEAD: usize = 6;
 const BEHIND: usize = 6;
 /// How many other changes there are at least before a photo that came leaves.
 const STAYS: usize = 3;
+/// How many photos may have the same squares one after the other, when they
+/// are several: then the layout changes.
+const TURNS: usize = 2;
 /// How many times photos are laid out by chance before giving up.
 const TRIES: usize = 40;
 /// How many seconds a photo takes to slide into its place.
@@ -60,6 +63,8 @@ struct Tile {
     span: [usize; 2],
     /// The side it slides from, as the way to go across and down.
     from: [f64; 2],
+    /// How many photos had these very squares one after the other, with it.
+    turn: usize,
 }
 
 /// Some squares of the grid, that make a rectangle.
@@ -102,6 +107,11 @@ impl Area {
 }
 
 impl Tile {
+    /// Whether another photo may have the same squares after it.
+    fn may_be_replaced(&self) -> bool {
+        self.span == [1, 1] || self.turn < TURNS
+    }
+
     fn area(&self) -> Area {
         Area {
             at: self.at,
@@ -225,6 +235,7 @@ impl Course {
                     at,
                     span,
                     from,
+                    turn: 1,
                 };
                 let taken = tile.area().squares();
                 free.retain(|square| !taken.contains(square));
@@ -270,6 +281,7 @@ impl Course {
                     at: area.at,
                     span: area.span,
                     from: a_side(chance),
+                    turn: 1,
                 });
                 return Some(tiles);
             }
@@ -342,6 +354,7 @@ impl Course {
                 at: square.at,
                 span: square.span,
                 from: a_side(chance),
+                turn: 1,
             };
             squares.map(tile).collect()
         });
@@ -375,12 +388,16 @@ impl Course {
         let recent = self.recent();
         let any_big = self.tiles.iter().any(|tile| tile.span == BIG);
         if !any_big
-            && chance(2) == 0
+            && chance(3) != 0
             && let Some(come) = self.large(photos, &recent, chance)
         {
             return self.in_place_of(come);
         }
-        for (photo, ratio) in photos {
+        // Most often the layout changes, with the first photo that lets it.
+        let other_layout = (chance(5) != 0).then_some(true);
+        let passes = other_layout.into_iter().chain([false]);
+        let tried = passes.flat_map(|other| photos.iter().map(move |photo| (other, photo)));
+        for (other_layout, (photo, ratio)) in tried {
             let (mut same, mut larger) = (Vec::new(), Vec::new());
             for area in self
                 .spans(*ratio)
@@ -396,9 +413,10 @@ impl Course {
                 {
                     continue;
                 }
-                match self.tiles.iter().any(|tile| tile.area() == area) {
-                    true => same.push(area),
-                    false => larger.push(area),
+                match self.tiles.iter().find(|tile| tile.area() == area) {
+                    Some(tile) if tile.may_be_replaced() => same.push(area),
+                    Some(_) => {}
+                    None => larger.push(area),
                 }
             }
             let apart: Vec<Vec<Tile>> = self
@@ -409,20 +427,19 @@ impl Course {
                 // A large photo stays longer than the others.
                 .filter(|(age, tile)| match tile.span {
                     [1, 1] => false,
-                    BIG => *age == 0,
+                    BIG => *age == 0 || !tile.may_be_replaced(),
                     _ => true,
                 })
                 .map(|(_, tile)| tile)
                 .filter_map(|tile| self.fill(&tile.area().squares(), photos, chance))
                 .collect();
-            // Most often one takes the place of another.
-            let turn = chance(4);
-            let kinds = match turn {
-                0 | 1 => [0, 1, 2],
-                2 => [1, 2, 0],
-                _ => [2, 1, 0],
+            let kinds: &[usize] = match (other_layout, chance(2)) {
+                (true, 0) => &[1, 2],
+                (true, _) => &[2, 1],
+                (false, 0) => &[0, 1, 2],
+                (false, _) => &[0, 2, 1],
             };
-            for kind in kinds {
+            for &kind in kinds {
                 let among = [&same, &larger];
                 let come = match among.get(kind) {
                     Some(areas) => any(areas, chance).map(|area| {
@@ -431,6 +448,7 @@ impl Course {
                             at: area.at,
                             span: area.span,
                             from: a_side(chance),
+                            turn: 1,
                         }]
                     }),
                     None if apart.is_empty() => None,
@@ -442,7 +460,8 @@ impl Course {
             }
         }
         // None suits any place: one takes the oldest, whatever is hidden.
-        let oldest = self.tiles[0];
+        let may = |tile: &&Tile| tile.may_be_replaced();
+        let oldest = *self.tiles.iter().find(may).unwrap_or(&self.tiles[0]);
         self.in_place_of(vec![Tile {
             photo: photos[0].0,
             from: a_side(chance),
@@ -450,7 +469,12 @@ impl Course {
         }])
     }
 
-    fn in_place_of(&self, come: Vec<Tile>) -> Change {
+    fn in_place_of(&self, mut come: Vec<Tile>) -> Change {
+        for tile in &mut come {
+            let mut there = self.tiles.iter();
+            let before = there.find(|before| before.area() == tile.area());
+            tile.turn = before.map_or(1, |before| before.turn + 1);
+        }
         let covered = |tile: &&Tile| come.iter().any(|new| new.area().meets(&tile.area()));
         Change {
             gone: self.tiles.iter().filter(covered).copied().collect(),
@@ -1013,6 +1037,42 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_layout_is_never_kept_for_more_than_two_photos() {
+        for (count, seed) in (0..30).map(|seed| (12 + seed as usize, seed + 50)) {
+            let course = course(&mixed(count), seed);
+            for square in course.places([1, 1]) {
+                // The photos over this square, one after the other.
+                let mut there: Vec<Tile> = Vec::new();
+                for tiles in grids(&course) {
+                    let holds = |tile: &&Tile| tile.area().meets(&square);
+                    let tile = *tiles.iter().find(holds).unwrap();
+                    if there.last() != Some(&tile) {
+                        there.push(tile);
+                    }
+                }
+                let areas: Vec<Area> = there.iter().map(Tile::area).collect();
+                for three in areas.windows(3) {
+                    let same = three.iter().all(|area| *area == three[0]);
+                    assert!(!same || three[0].span == [1, 1], "{three:?}, seed {seed}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_layout_changes_more_often_than_not() {
+        let courses: Vec<Course> = (1..20).map(|seed| course(&mixed(40), seed)).collect();
+        let changes = courses.iter().flat_map(|course| &course.changes);
+        let changes = changes.filter(|one| !one.gone.is_empty());
+        let areas = |tiles: &[Tile]| -> Vec<Area> { tiles.iter().map(Tile::area).collect() };
+        let (all, other) = changes.fold((0, 0), |(all, other), one| {
+            let other_layout = areas(&one.gone) != areas(&one.come);
+            (all + 1, other + usize::from(other_layout))
+        });
+        assert!(other > all / 2, "{other} of {all}");
     }
 
     #[test]

@@ -2315,7 +2315,7 @@ msgstr ""
 msgid "• the list of your drives"
 msgstr ""
 
-msgid "• your S3 storages, with their keys and passphrases"
+msgid "• your S3/FTP connections, with their keys, passwords and passphrases"
 msgstr ""
 
 msgid "• your Immich, Wikimedia Commons and Pixelfed accounts"

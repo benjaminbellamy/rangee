@@ -2321,8 +2321,8 @@ msgstr "• tutte le tue impostazioni"
 msgid "• the list of your drives"
 msgstr "• l'elenco delle tue unità"
 
-msgid "• your S3 storages, with their keys and passphrases"
-msgstr "• i tuoi spazi online S3, con le loro chiavi e passphrase"
+msgid "• your S3/FTP connections, with their keys, passwords and passphrases"
+msgstr "• le tue connessioni S3/FTP, con le loro chiavi, password e passphrase"
 
 msgid "• your Immich, Wikimedia Commons and Pixelfed accounts"
 msgstr "• i tuoi account Immich, Wikimedia Commons e Pixelfed"

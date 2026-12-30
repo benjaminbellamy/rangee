@@ -17,7 +17,7 @@ use crate::tasks;
 use crate::window::{block_spinner, close_on_escape, left_label, setting_note};
 
 const WIDTH: i32 = 860;
-const HEIGHT: i32 = 620;
+const HEIGHT: i32 = 700;
 const STEPS_WIDTH: i32 = 40;
 const KINDS: &str = "kinds";
 
@@ -145,7 +145,15 @@ struct Fields {
     secret: gtk::PasswordEntry,
     server: gtk::Entry,
     user: gtk::Entry,
+    /// Which of the two signs in on an SFTP server, and what each needs.
+    by: gtk::Box,
+    by_key: gtk::CheckButton,
+    of_password: gtk::Box,
+    of_key: gtk::Box,
     password: gtk::PasswordEntry,
+    key_file: gtk::Entry,
+    choose_key: gtk::Button,
+    passphrase: gtk::PasswordEntry,
     immich: gtk::Entry,
     immich_key: gtk::PasswordEntry,
     pixelfed: gtk::Entry,
@@ -164,11 +172,11 @@ pub struct AccountWindow {
     asks_kind: bool,
     pages: gtk::Stack,
     kinds: gtk::ListBox,
-    /// The kinds of the lines, `None` for the one that is not there yet.
-    offered: Vec<Option<Kind>>,
+    /// The kinds of the lines.
+    offered: Vec<Kind>,
     title: gtk::Label,
     about: gtk::Label,
-    /// The name, for the kinds that do not give one by themselves.
+    /// What the user calls it.
     naming: gtk::Box,
     fields: Fields,
     trouble: gtk::Label,
@@ -181,6 +189,8 @@ pub struct AccountWindow {
     cancel: gtk::Button,
     back: gtk::Button,
     next: gtk::Button,
+    /// Says yes in the browser once more, for an account that is there.
+    again: gtk::Button,
     anyway: gtk::Button,
     /// Which test is waited for: the answer to an earlier one is not shown.
     round: Cell<u32>,
@@ -205,7 +215,7 @@ pub fn open(
     kinds.set_selection_mode(gtk::SelectionMode::Browse);
     kinds.set_activate_on_single_click(false);
     kinds.add_css_class("boxed-list");
-    let mut offered: Vec<Option<Kind>> = Vec::new();
+    let mut offered: Vec<Kind> = Vec::new();
     for kind in Kind::ALL.into_iter().filter(|kind| then.takes(*kind)) {
         let there = known.iter().any(|account| account.kind == kind);
         let taken = kind.service().is_some() && there;
@@ -213,19 +223,10 @@ pub fn open(
             true => tr("You have one already. Several will be possible later"),
             false => kind.about(),
         };
-        let row = kind_row(kind.name(), &about);
+        let row = kind_row(kind, &about);
         row.set_sensitive(!taken);
         kinds.append(&row);
-        offered.push(Some(kind));
-        if kind == Kind::Ftps {
-            let row = kind_row(
-                &format!("FTP — {}", tr("later")),
-                &tr("Files on a server, by FTP without encryption"),
-            );
-            row.set_sensitive(false);
-            kinds.append(&row);
-            offered.push(None);
-        }
+        offered.push(kind);
     }
     let asked = gtk::Box::new(gtk::Orientation::Vertical, 12);
     asked.append(&kinds);
@@ -272,16 +273,54 @@ pub fn open(
     let user = field("", &tr("Your name on this server"));
     named(&column, &tr("Server"), &server);
     named(&column, &tr("User"), &user);
+    let by_password = gtk::CheckButton::with_label(&tr("Password"));
+    by_password.set_tooltip_text(Some(&tr("Sign in with the password of this user")));
+    let by_key = gtk::CheckButton::with_label(&tr("SSH key"));
+    by_key.set_tooltip_text(Some(&tr(
+        "Sign in with a private key that is on your computer. No password is sent",
+    )));
+    by_key.set_group(Some(&by_password));
+    by_password.set_active(true);
+    let ways = gtk::Box::new(gtk::Orientation::Horizontal, 18);
+    ways.append(&by_password);
+    ways.append(&by_key);
+    let by = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    named(&by, &tr("Sign in with"), &ways);
+    column.append(&by);
+    let of_password = gtk::Box::new(gtk::Orientation::Vertical, 8);
     let password = secret_field(
-        &column,
+        &of_password,
         &tr("Password"),
         &tr("The password of this user on the server"),
     );
-    column.append(&setting_note(&format!(
+    of_password.append(&setting_note(&format!(
         "{} {}",
         tr("The company that hosts your website gives these three, often under “FTP access”."),
         tr("The password is kept in the keyring of your computer, never on the drive."),
     )));
+    column.append(&of_password);
+    let of_key = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    let key_file = field(
+        "~/.ssh/id_ed25519",
+        &tr("The file of your private key, the one whose name does not end with “.pub”"),
+    );
+    key_file.set_hexpand(true);
+    let choose_key = gtk::Button::new();
+    dress_in_full(&choose_key, "document-open-symbolic", &tr("Choose…"));
+    choose_key.set_tooltip_text(Some(&tr("Choose the file of your private key")));
+    let line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    line.append(&key_file);
+    line.append(&choose_key);
+    named(&of_key, &tr("File of the private key"), &line);
+    let passphrase = secret_field(
+        &of_key,
+        &tr("Passphrase of the key"),
+        &tr("What you type when you use this key. Leave it empty if the key has none"),
+    );
+    of_key.append(&setting_note(&tr(
+        "rangée remembers where this file is, and never copies it. The passphrase is kept in the keyring of your computer, never on the drive.",
+    )));
+    column.append(&of_key);
 
     // The services.
     let (column, _) = page(Kind::Immich.code());
@@ -318,7 +357,7 @@ pub fn open(
     column.append(&setting_note(&browser));
 
     let title = left_label("", Some("title-3"));
-    let about = left_label("", Some("dim-label"));
+    let about = left_label("", None);
     let name = field(
         "",
         &tr("What you call this account. You can leave it empty"),
@@ -359,6 +398,11 @@ pub fn open(
         &tr("Go back to the kinds of account"),
     );
     let next = gtk::Button::new();
+    let again = pressed(
+        "web-browser-symbolic",
+        &tr("Connect again"),
+        &tr("Open it in your browser once more, for example when it no longer lets rangée in"),
+    );
     let anyway = pressed(
         "object-select-symbolic",
         &tr("Keep it anyway"),
@@ -372,6 +416,7 @@ pub fn open(
     buttons.append(&apart);
     buttons.append(&anyway);
     buttons.append(&back);
+    buttons.append(&again);
     buttons.append(&next);
 
     let content = gtk::Box::new(gtk::Orientation::Vertical, 12);
@@ -436,7 +481,14 @@ pub fn open(
             secret,
             server,
             user,
+            by,
+            by_key,
+            of_password,
+            of_key,
             password,
+            key_file,
+            choose_key,
+            passphrase,
             immich,
             immich_key,
             pixelfed,
@@ -456,6 +508,7 @@ pub fn open(
         cancel,
         back,
         next,
+        again,
         anyway,
         round: Cell::new(0),
     });
@@ -472,22 +525,31 @@ pub fn open(
 /// The page of the kinds that are a server.
 const SERVER: &str = "server";
 
-fn kind_row(name: &str, about: &str) -> gtk::ListBoxRow {
+fn kind_row(kind: Kind, about: &str) -> gtk::ListBoxRow {
     let words = gtk::Box::new(gtk::Orientation::Horizontal, 18);
     words.set_margin_top(10);
     words.set_margin_bottom(10);
     words.set_margin_start(12);
     words.set_margin_end(12);
-    let label = left_label(name, Some("heading"));
+    let label = left_label(kind.name(), Some("heading"));
     label.set_width_chars(20);
     words.append(&label);
-    let about = left_label(about, Some("dim-label"));
+    let about = left_label(about, None);
     about.set_hexpand(true);
     words.append(&about);
     let row = gtk::ListBoxRow::new();
     row.set_child(Some(&words));
-    row.update_property(&[gtk::accessible::Property::Label(name)]);
+    row.update_property(&[gtk::accessible::Property::Label(kind.name())]);
     row
+}
+
+/// A file as it is typed: `~` is the folder of the user.
+fn file_typed(text: &str) -> String {
+    let text = text.trim();
+    match text.strip_prefix("~/") {
+        Some(rest) => glib::home_dir().join(rest).to_string_lossy().into_owned(),
+        None => text.to_string(),
+    }
 }
 
 impl AccountWindow {
@@ -496,18 +558,24 @@ impl AccountWindow {
         fields.name.set_text(&first.name);
         let address = match first.kind {
             Kind::S3 => &fields.endpoint,
-            Kind::Sftp | Kind::Ftps => &fields.server,
+            Kind::Sftp | Kind::Ftps | Kind::Ftp => &fields.server,
             Kind::Immich => &fields.immich,
             Kind::Pixelfed | Kind::Commons => &fields.pixelfed,
         };
         address.set_text(&first.address);
         fields.bucket.set_text(&first.bucket);
         fields.user.set_text(&first.user);
+        fields.key_file.set_text(&first.key_file);
+        fields.by_key.set_active(!first.key_file.is_empty());
         if first.secret_saved {
+            let of_server = match first.key_file.is_empty() {
+                true => &fields.password,
+                false => &fields.passphrase,
+            };
             for secret in [
                 &fields.key_id,
                 &fields.secret,
-                &fields.password,
+                of_server,
                 &fields.immich_key,
             ] {
                 secret.set_placeholder_text(Some(DOTS));
@@ -523,6 +591,7 @@ impl AccountWindow {
             &fields.bucket,
             &fields.server,
             &fields.user,
+            &fields.key_file,
             &fields.immich,
             &fields.pixelfed,
         ] {
@@ -532,6 +601,7 @@ impl AccountWindow {
             &fields.key_id,
             &fields.secret,
             &fields.password,
+            &fields.passphrase,
             &fields.immich_key,
         ] {
             entry.set_property("activates-default", true);
@@ -547,6 +617,18 @@ impl AccountWindow {
         when(&self.cancel, |this| this.window.close());
         when(&self.back, |this| this.ask_kind());
         when(&self.next, AccountWindow::go_on);
+        when(&self.fields.choose_key, AccountWindow::choose_key);
+        let this = Rc::downgrade(self);
+        self.fields.by_key.connect_toggled(move |_| {
+            if let Some(this) = this.upgrade() {
+                this.show_way_in();
+            }
+        });
+        when(&self.again, |this| {
+            if let Some(kind) = this.kind.get() {
+                this.connect(kind);
+            }
+        });
         when(&self.anyway, |this| {
             if let Some(kind) = this.kind.get() {
                 this.keep(this.typed(kind));
@@ -583,6 +665,59 @@ impl AccountWindow {
         matches!(self.kind.get(), Some(Kind::Pixelfed | Kind::Commons))
     }
 
+    /// Whether an SSH key signs in, and not a password.
+    fn has_key(&self, kind: Kind) -> bool {
+        kind == Kind::Sftp && self.fields.by_key.is_active()
+    }
+
+    /// Shows what signs in on the server, for the kind that is typed.
+    fn show_way_in(&self) {
+        let Some(kind) = self.kind.get() else {
+            return;
+        };
+        let has_key = self.has_key(kind);
+        self.fields.by.set_visible(kind == Kind::Sftp);
+        self.fields.of_password.set_visible(!has_key);
+        self.fields.of_key.set_visible(has_key);
+    }
+
+    /// Asks for the file of the key, first where these are: that folder is
+    /// hidden.
+    fn choose_key(self: &Rc<Self>) {
+        let dialog = gtk::FileDialog::builder()
+            .title(tr("Choose your private key"))
+            .modal(true)
+            .build();
+        let usual = glib::home_dir().join(".ssh");
+        if usual.is_dir() {
+            dialog.set_initial_folder(Some(&gio::File::for_path(usual)));
+        }
+        let this = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            let Some(asks) = this.upgrade().map(|this| this.window.clone()) else {
+                return;
+            };
+            let chosen = dialog.open_future(Some(&asks)).await;
+            let Some(this) = this.upgrade() else {
+                return;
+            };
+            match chosen.map(|file| (file.path(), file)) {
+                Ok((Some(path), _)) => this.fields.key_file.set_text(&path.to_string_lossy()),
+                Ok((None, file)) => say(
+                    &this.trouble,
+                    &format!(
+                        "{}: {}",
+                        file.uri(),
+                        tr("this file is not on your computer")
+                    ),
+                ),
+                // Closing the dialog without choosing is not a failure.
+                Err(error) if error.kind::<gtk::DialogError>().is_some() => {}
+                Err(error) => say(&this.trouble, &error.to_string()),
+            }
+        });
+    }
+
     fn dress_next(&self, icon: &str, words: &str, tooltip: &str) {
         dress_in_full(&self.next, icon, words);
         self.next.set_tooltip_text(Some(tooltip));
@@ -597,6 +732,7 @@ impl AccountWindow {
             _ => tr("You can add several, also of the same kind."),
         });
         self.naming.set_visible(false);
+        self.again.set_visible(false);
         self.back.set_visible(false);
         self.pages.set_visible_child_name(KINDS);
         self.dress_next(
@@ -620,14 +756,17 @@ impl AccountWindow {
         self.quiet();
         self.title.set_text(kind.name());
         self.about.set_text(&kind.about());
-        self.naming.set_visible(!self.connects());
+        self.show_way_in();
+        self.naming.set_visible(true);
+        self.again
+            .set_visible(self.connects() && self.first.id != 0);
         self.back.set_visible(self.asks_kind);
         self.pages.set_visible_child_name(match kind {
-            Kind::Sftp | Kind::Ftps => SERVER,
+            Kind::Sftp | Kind::Ftps | Kind::Ftp => SERVER,
             kind => kind.code(),
         });
         match (self.connects(), self.first.id) {
-            (true, _) => self.dress_next(
+            (true, 0) => self.dress_next(
                 "web-browser-symbolic",
                 &tr("Connect"),
                 &tr("Open it in your browser, where you say yes to rangée"),
@@ -637,6 +776,11 @@ impl AccountWindow {
                 &tr("Add"),
                 &tr("Try this account, and add it if it works"),
             ),
+            (true, _) => self.dress_next(
+                "object-select-symbolic",
+                &tr("Save"),
+                &tr("Keep what you changed"),
+            ),
             (false, _) => self.dress_next(
                 "object-select-symbolic",
                 &tr("Save"),
@@ -644,8 +788,8 @@ impl AccountWindow {
             ),
         }
         match kind {
-            Kind::Pixelfed => self.fields.pixelfed.grab_focus(),
-            Kind::Commons => self.next.grab_focus(),
+            Kind::Pixelfed if self.first.id == 0 => self.fields.pixelfed.grab_focus(),
+            Kind::Commons if self.first.id == 0 => self.next.grab_focus(),
             _ => self.fields.name.grab_focus(),
         };
     }
@@ -679,10 +823,17 @@ impl AccountWindow {
             Kind::S3 if hidden(&[&fields.key_id, &fields.secret]) => {
                 Some(tr("Type both keys first."))
             }
-            Kind::Sftp | Kind::Ftps if empty(&[&fields.server, &fields.user]) => {
+            Kind::Sftp | Kind::Ftps | Kind::Ftp if empty(&[&fields.server, &fields.user]) => {
                 Some(tr("Type the server and the user first."))
             }
-            Kind::Sftp | Kind::Ftps if hidden(&[&fields.password]) => {
+            kind if self.has_key(kind) && empty(&[&fields.key_file]) => {
+                Some(tr("Choose the file of your key first."))
+            }
+            Kind::Sftp | Kind::Ftps | Kind::Ftp
+                if !self.has_key(kind)
+                    && fields.password.text().is_empty()
+                    && !(self.first.secret_saved && self.first.key_file.is_empty()) =>
+            {
                 Some(tr("Type the password first."))
             }
             Kind::Immich if empty(&[&fields.immich]) => {
@@ -706,7 +857,7 @@ impl AccountWindow {
         let Some(kind) = self.kind.get() else {
             let row = self.kinds.selected_row();
             let at = row.and_then(|row| usize::try_from(row.index()).ok());
-            if let Some(Some(kind)) = at.and_then(|at| self.offered.get(at)) {
+            if let Some(kind) = at.and_then(|at| self.offered.get(at)) {
                 self.ask_for(*kind);
             }
             return;
@@ -716,14 +867,37 @@ impl AccountWindow {
             say(&self.trouble, &why);
             return;
         }
-        match kind {
-            Kind::Pixelfed => post(
-                &self.sender,
-                Message::ConnectPixelfed(address_typed(&self.fields.pixelfed.text())),
-            ),
-            Kind::Commons => post(&self.sender, Message::ConnectCommons),
-            kind => self.test(self.typed(kind)),
+        let typed = self.typed(kind);
+        if !self.connects() {
+            self.test(typed);
+        } else if self.first.id != 0 && typed.account.address == self.first.address {
+            self.keep(typed);
+        } else {
+            self.connect(kind);
         }
+    }
+
+    /// Has the user say yes in the browser.
+    fn connect(&self, kind: Kind) {
+        self.quiet();
+        if let Some(why) = self.lacking(kind) {
+            say(&self.trouble, &why);
+            return;
+        }
+        post(
+            &self.sender,
+            match kind {
+                Kind::Pixelfed => {
+                    Message::ConnectPixelfed(address_typed(&self.fields.pixelfed.text()))
+                }
+                _ => Message::ConnectCommons,
+            },
+        );
+    }
+
+    /// What the user calls the account that is being connected.
+    pub fn name(&self) -> String {
+        self.fields.name.text().trim().to_string()
     }
 
     /// The account as it is typed.
@@ -743,19 +917,40 @@ impl AccountWindow {
                 (endpoint, text(&fields.bucket), String::new(), both)
             }
             // A password may begin or end with a space.
-            Kind::Sftp | Kind::Ftps => (
+            Kind::Sftp | Kind::Ftps | Kind::Ftp => (
                 text(&fields.server),
                 String::new(),
                 text(&fields.user),
-                fields.password.text().to_string(),
+                match self.has_key(kind) {
+                    true => fields.passphrase.text().to_string(),
+                    false => fields.password.text().to_string(),
+                },
             ),
-            _ => (
+            // The browser gives the rest.
+            Kind::Pixelfed | Kind::Commons => (
+                match kind {
+                    Kind::Pixelfed => address_typed(&fields.pixelfed.text()),
+                    _ => self.first.address.clone(),
+                },
+                String::new(),
+                self.first.user.clone(),
+                String::new(),
+            ),
+            Kind::Immich => (
                 address_typed(&fields.immich.text()),
                 String::new(),
                 String::new(),
                 fields.immich_key.text().trim().to_string(),
             ),
         };
+        let key_file = match self.has_key(kind) {
+            true => file_typed(&fields.key_file.text()),
+            false => String::new(),
+        };
+        // What the keyring has opens that key and no other, or is the
+        // password.
+        let is_kept =
+            secret.is_empty() && self.first.secret_saved && self.first.key_file == key_file;
         let accepted = self.server_key.borrow().clone();
         let server_key = accepted
             .filter(|(server, _)| *server == address && kind == Kind::Sftp)
@@ -763,14 +958,15 @@ impl AccountWindow {
         Typed {
             account: Account {
                 kind,
-                name: text(&fields.name),
+                name: self.name(),
                 address,
                 bucket,
                 user,
+                key_file,
                 server_key,
                 ..self.first.clone()
             },
-            secret: match secret.is_empty() {
+            secret: match is_kept {
                 true => Secret::KeptUnder(self.first.kept_under.clone()),
                 false => Secret::Typed(secret),
             },
@@ -844,10 +1040,17 @@ mod tests {
     }
 
     #[test]
+    fn the_folder_of_the_user_may_be_typed_short() {
+        let home = glib::home_dir().join(".ssh/key");
+        assert_eq!(file_typed(" ~/.ssh/key "), home.to_string_lossy());
+        assert_eq!(file_typed("/keys/~/one"), "/keys/~/one");
+    }
+
+    #[test]
     fn only_the_kinds_that_can_do_it_are_offered() {
         let kinds = |then: Then| Kind::ALL.into_iter().filter(move |kind| then.takes(*kind));
         assert_eq!(kinds(Then::Nothing).count(), Kind::ALL.len());
         assert!(kinds(Then::BackUp).eq([Kind::S3]));
-        assert!(kinds(Then::Share).eq([Kind::S3, Kind::Sftp, Kind::Ftps]));
+        assert!(kinds(Then::Share).eq([Kind::S3, Kind::Sftp, Kind::Ftps, Kind::Ftp]));
     }
 }

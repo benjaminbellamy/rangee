@@ -61,6 +61,17 @@ pub fn trouble(error: &Error, account: &Account) -> String {
                 "This server is not the one you accepted. Either your hosting company changed its key, or another server answers in its place. Ask the company before you accept it. Your password was not sent.",
             ),
             Refusal::WrongPassword => tr("The server refuses this user or this password."),
+            Refusal::WrongKey => tr(
+                "The server refuses this user or this key. The company that hosts it is to know the public half of the key: the file whose name ends with “.pub”.",
+            ),
+            Refusal::KeyLocked => tr(
+                "A passphrase protects this key, and the one you gave does not open it.",
+            ),
+            Refusal::NoKey(file, why) => tr(
+                "{} is not a private key that rangée can use. Choose the file whose name does not end with “.pub”.",
+            )
+            .replace("{}", file)
+                + &format!(" ({why})"),
             Refusal::Closed => tr(
                 "The files arrive, but nobody can open them. At OVH, let the user of these keys administer this container.",
             ),

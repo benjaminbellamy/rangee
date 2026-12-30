@@ -2141,14 +2141,18 @@ pub fn spawn_forget_keys(sender: Sender<Message>) {
 /// copied from those of another one.
 pub fn spawn_keep_account_secret(sender: Sender<Message>, account: Account, secret: Secret) {
     thread::spawn(move || {
-        let kept = secret_of(secret, account.kind).and_then(|secret| {
+        let kept = secret_of(secret, &account).and_then(|secret| {
             crate::keyring::keep_key(&account.kept_under, &secret)
+                .map(|()| !secret.is_empty())
                 .map_err(|error| format!("{}: {error}", tr("The keyring does not answer")))
         });
         post(
             &sender,
             match kept {
-                Ok(()) => Message::AccountSecretSaved(account.id),
+                Ok(saved) => Message::AccountSecretSaved {
+                    id: account.id,
+                    saved,
+                },
                 Err(why) => Message::AccountNotKept(why),
             },
         );
@@ -2176,17 +2180,28 @@ pub fn spawn_forget_account(sender: Sender<Message>, account: Account, storages:
 }
 
 /// What an account is opened with, typed or kept, or why there is none.
-fn secret_of(secret: Secret, kind: accounts::Kind) -> Result<String, String> {
+fn secret_of(secret: Secret, account: &Account) -> Result<String, String> {
     match secret {
         Secret::Typed(secret) => Ok(secret),
-        Secret::KeptUnder(name) => backup_secret(&name, &secret_lacking(kind)),
+        Secret::KeptUnder(name) => secret_kept(&name, account),
+    }
+}
+
+/// What the keyring has for an account; nothing for an SSH key that nothing
+/// protects.
+fn secret_kept(name: &str, account: &Account) -> Result<String, String> {
+    match crate::keyring::key_of(name) {
+        Ok(None) if !account.key_file.is_empty() => Ok(String::new()),
+        kept => secret_found(kept, &secret_lacking(account.kind)),
     }
 }
 
 fn secret_lacking(kind: accounts::Kind) -> String {
     match kind {
         accounts::Kind::S3 => tr("Its keys are lacking"),
-        accounts::Kind::Sftp | accounts::Kind::Ftps => tr("Its password is lacking"),
+        accounts::Kind::Sftp | accounts::Kind::Ftps | accounts::Kind::Ftp => {
+            tr("Its password is lacking")
+        }
         accounts::Kind::Immich | accounts::Kind::Pixelfed | accounts::Kind::Commons => {
             tr("Its key is lacking")
         }
@@ -2196,7 +2211,7 @@ fn secret_lacking(kind: accounts::Kind) -> String {
 /// Tries an account as it was typed. Nothing is written there.
 pub fn try_account(typed: &Typed) -> Tested {
     let account = &typed.account;
-    let secret = match secret_of(typed.secret.clone(), account.kind) {
+    let secret = match secret_of(typed.secret.clone(), account) {
         Ok(secret) => secret,
         Err(why) => return Tested::Fails(why),
     };
@@ -2276,7 +2291,11 @@ pub fn passphrase_kept(storage: u32) -> Result<String, String> {
 
 /// A secret of the backup, or why there is none.
 fn backup_secret(service: &str, lacking: &str) -> Result<String, String> {
-    match crate::keyring::key_of(service) {
+    secret_found(crate::keyring::key_of(service), lacking)
+}
+
+fn secret_found(kept: Result<Option<String>, String>, lacking: &str) -> Result<String, String> {
+    match kept {
         Ok(Some(secret)) => Ok(secret),
         Ok(None) => Err(lacking.to_string()),
         Err(error) => Err(format!("{}: {error}", tr("The keyring does not answer"))),
@@ -2297,6 +2316,8 @@ fn web_access(place: &SharedPlace, way: Way, password: String) -> WebAccess {
         server: place.account.address.clone(),
         user: place.account.user.clone(),
         password,
+        key_file: (!place.account.key_file.is_empty())
+            .then(|| PathBuf::from(&place.account.key_file)),
         folder: place.folder.clone(),
         site: place.site.clone(),
         server_key: place.account.server_key.clone(),
@@ -2309,14 +2330,13 @@ fn web_access(place: &SharedPlace, way: Way, password: String) -> WebAccess {
 pub fn spawn_test_shared_place(sender: Sender<Message>, place: SharedPlace, for_backup: bool) {
     thread::spawn(move || {
         let account = &place.account;
-        let tried =
-            backup_secret(&account.kept_under, &secret_lacking(account.kind)).and_then(|secret| {
-                match place.way() {
-                    Some(way) => try_web_space(&web_access(&place, way, secret)),
-                    None => try_container(account, &secret),
-                }
-                .map_err(|error| shared_places::trouble(&error, account))
-            });
+        let tried = secret_kept(&account.kept_under, account).and_then(|secret| {
+            match place.way() {
+                Some(way) => try_web_space(&web_access(&place, way, secret)),
+                None => try_container(account, &secret),
+            }
+            .map_err(|error| shared_places::trouble(&error, account))
+        });
         let works = tr("It works: albums can be shared from there.");
         let said = match tried {
             Ok(Tried::Works(Some(left))) => {
@@ -2354,8 +2374,7 @@ pub fn space_left(place: &SharedPlace) -> Result<Option<u64>, String> {
     let Some(way) = place.way() else {
         return Ok(None);
     };
-    let lacking = tr("Its password is lacking");
-    let password = backup_secret(&place.account.kept_under, &lacking)?;
+    let password = secret_kept(&place.account.kept_under, &place.account)?;
     WebSpace::new(&web_access(place, way, password))
         .and_then(|space| space.space_left())
         .map_err(|error| shared_places::trouble(&error, &place.account))
@@ -2382,8 +2401,7 @@ pub fn place_of(album: &SharedAlbum, places: &[SharedPlace]) -> Option<SharedPla
 
 /// Reaches a place for shared albums, with what the keyring holds.
 fn shared_host(place: &SharedPlace) -> Result<Box<dyn Host>, String> {
-    let lacking = secret_lacking(place.account.kind);
-    let secret = backup_secret(&place.account.kept_under, &lacking)?;
+    let secret = secret_kept(&place.account.kept_under, &place.account)?;
     host_of(place, secret).map_err(|error| shared_places::trouble(&error, &place.account))
 }
 

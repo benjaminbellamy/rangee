@@ -1,14 +1,16 @@
 //! Web spaces that are folders of this computer: servers that answer by SFTP
-//! and by protected FTP, and a website that shows the folder.
+//! and by FTP, protected or not, and a website that shows the folder.
 
 use std::collections::HashMap;
 use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-use russh::server::{Auth, Msg, Session};
+use russh::keys::PublicKey;
+use russh::server::{Auth, Msg, Session, VerifiedPublicKey};
 use russh::{Channel, ChannelId};
 use russh_sftp::protocol::{Attrs, ExtendedReply, File, FileAttributes, Name, OpenFlags};
 use russh_sftp::protocol::{Handle as FileHandle, Status as Said};
@@ -81,6 +83,58 @@ struct Server {
     hang_up_in: Arc<AtomicUsize>,
     /// Asks for the password in place of taking it at once.
     only_asks: Arc<AtomicBool>,
+    /// The key it lets in.
+    knows: Arc<Mutex<Option<PublicKey>>>,
+}
+
+/// A line to a visitor by FTP.
+enum Spoken {
+    Clear(TcpStream),
+    Protected(Box<StreamOwned<ServerConnection, TcpStream>>),
+}
+
+impl Spoken {
+    fn new(stream: TcpStream, config: Option<&Arc<ServerConfig>>) -> Spoken {
+        match config {
+            None => Spoken::Clear(stream),
+            Some(config) => {
+                let line = ServerConnection::new(config.clone()).unwrap();
+                Spoken::Protected(Box::new(StreamOwned::new(line, stream)))
+            }
+        }
+    }
+
+    fn end(&mut self) {
+        if let Spoken::Protected(line) = self {
+            line.conn.send_close_notify();
+        }
+        self.flush().unwrap();
+    }
+}
+
+impl Read for Spoken {
+    fn read(&mut self, into: &mut [u8]) -> std::io::Result<usize> {
+        match self {
+            Spoken::Clear(line) => line.read(into),
+            Spoken::Protected(line) => line.read(into),
+        }
+    }
+}
+
+impl Write for Spoken {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        match self {
+            Spoken::Clear(line) => line.write(bytes),
+            Spoken::Protected(line) => line.write(bytes),
+        }
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        match self {
+            Spoken::Clear(line) => line.flush(),
+            Spoken::Protected(line) => line.flush(),
+        }
+    }
 }
 
 impl Server {
@@ -89,6 +143,7 @@ impl Server {
             root: root.to_path_buf(),
             hang_up_in: Arc::default(),
             only_asks: Arc::default(),
+            knows: Arc::default(),
         }
     }
 
@@ -136,21 +191,21 @@ impl Server {
         address
     }
 
-    fn start_ftps(&self) -> String {
+    fn start_ftp(&self, protected: bool) -> String {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let address = listener.local_addr().unwrap().to_string();
         let server = self.clone();
         std::thread::spawn(move || {
             for stream in listener.incoming() {
                 let (server, stream) = (server.clone(), stream.unwrap());
-                std::thread::spawn(move || server.speak_ftp(stream));
+                std::thread::spawn(move || server.speak_ftp(stream, protected));
             }
         });
         address
     }
 
     /// Answers a visitor by FTP until they leave, or are left.
-    fn speak_ftp(&self, stream: TcpStream) {
+    fn speak_ftp(&self, stream: TcpStream, protected: bool) {
         let provider = Arc::new(crypto::aws_lc_rs::default_provider());
         let config = ServerConfig::builder_with_provider(provider)
             .with_safe_default_protocol_versions()
@@ -161,26 +216,25 @@ impl Server {
                 PrivatePkcs8KeyDer::from(ITS_KEY).into(),
             )
             .unwrap();
-        let config = Arc::new(config);
-        let protected = |stream: TcpStream| {
-            StreamOwned::new(ServerConnection::new(config.clone()).unwrap(), stream)
-        };
+        let config = protected.then(|| Arc::new(config));
 
-        // In clear, only the wish to be protected is heard.
         let mut stream = stream;
         stream.write_all(b"220 Welcome\r\n").unwrap();
-        let mut asked = Vec::new();
-        while !asked.ends_with(b"\n") {
-            let mut byte = [0];
-            if stream.read(&mut byte).unwrap_or(0) == 0 {
-                return;
+        if protected {
+            // In clear, only the wish to be protected is heard.
+            let mut asked = Vec::new();
+            while !asked.ends_with(b"\n") {
+                let mut byte = [0];
+                if stream.read(&mut byte).unwrap_or(0) == 0 {
+                    return;
+                }
+                asked.push(byte[0]);
             }
-            asked.push(byte[0]);
+            assert_eq!(asked, b"AUTH TLS\r\n");
+            stream.write_all(b"234 Go on\r\n").unwrap();
         }
-        assert_eq!(asked, b"AUTH TLS\r\n");
-        stream.write_all(b"234 Go on\r\n").unwrap();
 
-        let mut line = BufReader::new(protected(stream));
+        let mut line = BufReader::new(Spoken::new(stream, config.as_ref()));
         let mut folder = String::new();
         let mut data: Option<TcpListener> = None;
         let mut from = String::new();
@@ -221,7 +275,8 @@ impl Server {
                 }
                 "STOR" | "NLST" => {
                     line.get_mut().write_all(b"150 Now\r\n").unwrap();
-                    let mut data = protected(data.take().unwrap().accept().unwrap().0);
+                    let (stream, _) = data.take().unwrap().accept().unwrap();
+                    let mut data = Spoken::new(stream, config.as_ref());
                     if word == "STOR" {
                         let mut body = Vec::new();
                         data.read_to_end(&mut body).unwrap();
@@ -230,8 +285,7 @@ impl Server {
                         let names = self.names(&folder).unwrap();
                         let listed: String = names.iter().map(|n| format!("{n}\r\n")).collect();
                         data.write_all(listed.as_bytes()).unwrap();
-                        data.conn.send_close_notify();
-                        data.flush().unwrap();
+                        data.end();
                         let empty = names.is_empty();
                         // Some servers say so of an empty folder.
                         if empty { "550 No files" } else { "226 Done" }.to_string()
@@ -281,6 +335,18 @@ impl russh::server::Handler for SshSession {
         Ok(match password == PASSWORD && !asks {
             true => Auth::Accept,
             false => Auth::reject(),
+        })
+    }
+
+    async fn auth_publickey(
+        &mut self,
+        _user: &str,
+        key: VerifiedPublicKey<'_>,
+    ) -> std::result::Result<Auth, russh::Error> {
+        let knows = self.server.knows.lock().unwrap();
+        Ok(match &*knows {
+            Some(known) if known.key_data() == key.public_key.key_data() => Auth::Accept,
+            _ => Auth::reject(),
         })
     }
 
@@ -516,13 +582,15 @@ impl Stand {
         let server = Server::new(dir.path());
         let address = match way {
             Way::Sftp => server.start_sftp(),
-            Way::Ftps => server.start_ftps(),
+            Way::Ftps => server.start_ftp(true),
+            Way::Ftp => server.start_ftp(false),
         };
         let mut access = WebAccess {
             way,
             server: address,
             user: "ann".to_string(),
             password: PASSWORD.to_string(),
+            key_file: None,
             folder: "www/albums".to_string(),
             site: website(dir.path().join("www/albums")),
             server_key: None,
@@ -633,6 +701,69 @@ fn a_server_that_asks_for_the_password_gets_it() {
     stand.server.only_asks.store(true, Ordering::SeqCst);
     stand.space().put("one", b"one", "", "").unwrap();
     assert!(stand.folder().join("one").exists());
+}
+
+/// A key drawn for the test, protected when there is a passphrase, in a file.
+fn key_in(file: &Path, passphrase: &str) -> PublicKey {
+    let mut random = [0; 32];
+    getrandom::fill(&mut random).unwrap();
+    let pair = russh::keys::ssh_key::private::Ed25519Keypair::from_seed(&random);
+    let key = PrivateKey::from(pair);
+    let mut held = Vec::new();
+    match passphrase {
+        "" => russh::keys::encode_pkcs8_pem(&key, &mut held),
+        words => russh::keys::encode_pkcs8_pem_encrypted(&key, words.as_bytes(), 10, &mut held),
+    }
+    .unwrap();
+    fs::write(file, held).unwrap();
+    key.public_key().clone()
+}
+
+#[test]
+fn a_key_opens_a_server_in_place_of_the_password() {
+    let mut stand = Stand::new(Way::Sftp);
+    let file = stand.dir.path().join("key");
+    let public = key_in(&file, "");
+    stand.access.key_file = Some(file.clone());
+    stand.access.password.clear();
+    let told = reason(stand.space().sign_in());
+    assert!(told.contains("the user or the key"), "{told}");
+
+    stand.server.knows.lock().unwrap().replace(public);
+    stand.space().put("one", b"one", "", "").unwrap();
+    assert!(stand.folder().join("one").exists());
+
+    // One that needs a passphrase.
+    let public = key_in(&file, "open");
+    stand.server.knows.lock().unwrap().replace(public);
+    for wrong in ["", "shut"] {
+        stand.access.password = wrong.to_string();
+        let told = reason(stand.space().sign_in());
+        assert!(told.contains("passphrase"), "{told}");
+    }
+    stand.access.password = "open".to_string();
+    stand.space().sign_in().unwrap();
+}
+
+#[test]
+fn a_file_that_is_no_private_key_is_told() {
+    let mut stand = Stand::new(Way::Sftp);
+    let file = stand.dir.path().join("key.pub");
+    stand.access.key_file = Some(file.clone());
+    let told = reason(stand.space().sign_in());
+    assert!(told.contains("key.pub"), "{told}");
+    fs::write(&file, "ssh-ed25519 AAAA ann@example.org\n").unwrap();
+    let told = reason(stand.space().sign_in());
+    assert!(told.contains("no key that can be used"), "{told}");
+}
+
+#[test]
+fn a_protected_line_is_never_given_up_for_one_in_clear() {
+    let mut stand = Stand::new(Way::Ftp);
+    stand.access.way = Way::Ftps;
+    reason(stand.space().sign_in());
+    stand.access.way = Way::Ftp;
+    stand.space().sign_in().unwrap();
 }
 
 #[test]

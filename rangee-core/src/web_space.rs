@@ -1,15 +1,18 @@
 //! The web space a hosting company gives, as a place for shared albums: files
-//! go there by SFTP, or by FTP on a protected line, and are seen through the
-//! website of the user.
+//! go there by SFTP, or by FTP on a protected line or in clear, and are seen
+//! through the website of the user.
 
 use std::cell::RefCell;
 use std::collections::HashSet;
 use std::net::{TcpStream, ToSocketAddrs};
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
 use russh::client::{self, Handle, KeyboardInteractiveAuthResponse};
-use russh::keys::{HashAlg, PublicKeyOrCertificate};
+use russh::keys::{
+    HashAlg, PrivateKey, PrivateKeyWithHashAlg, PublicKeyOrCertificate, decode_secret_key,
+};
 use russh_sftp::client::SftpSession;
 use russh_sftp::client::error::Error as SftpError;
 use russh_sftp::protocol::StatusCode;
@@ -36,18 +39,21 @@ const LARGEST_PAGE: u64 = 1024 * 1024;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Way {
     Sftp,
-    /// FTP on a line protected as that of a website. Without it the password
-    /// would be sent for all to read: that is not offered.
+    /// FTP on a line protected as that of a website.
     Ftps,
+    /// FTP in clear: whoever is on the way can read the password and the
+    /// files. Some servers know no other.
+    Ftp,
 }
 
 impl Way {
-    pub const ALL: [Way; 2] = [Way::Sftp, Way::Ftps];
+    pub const ALL: [Way; 3] = [Way::Sftp, Way::Ftps, Way::Ftp];
 
     pub fn code(self) -> &'static str {
         match self {
             Way::Sftp => "sftp",
             Way::Ftps => "ftps",
+            Way::Ftp => "ftp",
         }
     }
 
@@ -58,7 +64,7 @@ impl Way {
     fn port(self) -> u16 {
         match self {
             Way::Sftp => 22,
-            Way::Ftps => 21,
+            Way::Ftps | Way::Ftp => 21,
         }
     }
 }
@@ -70,7 +76,12 @@ pub struct WebAccess {
     /// Its name, with a port when it is not the usual one.
     pub server: String,
     pub user: String,
+    /// The password of the user, or else what opens `key_file`; empty for a
+    /// key that needs nothing.
     pub password: String,
+    /// The private SSH key to sign in with in place of the password, for
+    /// SFTP.
+    pub key_file: Option<PathBuf>,
     /// The folder of the shared albums, from the one the server opens on.
     pub folder: String,
     /// The address that shows this folder, such as
@@ -108,6 +119,13 @@ pub enum Refusal {
     OtherServer(String),
     #[error("the server refuses the user or the password")]
     WrongPassword,
+    #[error("the server refuses the user or the key")]
+    WrongKey,
+    #[error("the key is protected by another passphrase")]
+    KeyLocked,
+    /// With its path, and why.
+    #[error("{0} holds no key that can be used: {1}")]
+    NoKey(String, String),
     #[error("the page is there, but others cannot open it")]
     Closed,
     /// With the address of the website.
@@ -158,7 +176,7 @@ enum Line {
         _session: Box<Handle<Expects>>,
         files: SftpSession,
     },
-    Ftps {
+    Ftp {
         /// The folder the server opens on.
         home: String,
         files: RustlsFtpStream,
@@ -218,7 +236,7 @@ impl Line {
                 let held = Line::within(runtime, files.read_dir(folder))?;
                 Ok(held.map(|entry| entry.file_name().to_string()).collect())
             }
-            Line::Ftps { home, files } => {
+            Line::Ftp { home, files } => {
                 // Servers list an empty folder and one that is not there in
                 // the same words, but only go into one that is there.
                 files.cwd(folder).map_err(of_ftp)?;
@@ -241,7 +259,7 @@ impl Line {
     fn make_folder(&mut self, folder: &str) -> Done<()> {
         match self {
             Line::Sftp { runtime, files, .. } => Line::within(runtime, files.create_dir(folder)),
-            Line::Ftps { files, .. } => files.mkdir(folder).map_err(of_ftp),
+            Line::Ftp { files, .. } => files.mkdir(folder).map_err(of_ftp),
         }
     }
 
@@ -262,7 +280,7 @@ impl Line {
                     _ => Ok(()),
                 }
             }
-            Line::Ftps { files, .. } => {
+            Line::Ftp { files, .. } => {
                 let mut body = body;
                 files.put_file(path, &mut body).map_err(of_ftp)?;
                 Ok(())
@@ -280,7 +298,7 @@ impl Line {
                 unless_missing(Line::within(runtime, files.remove_file(to)))?;
                 Line::within(runtime, files.rename(from, to))
             }
-            Line::Ftps { files, .. } => match files.rename(from, to).map_err(of_ftp) {
+            Line::Ftp { files, .. } => match files.rename(from, to).map_err(of_ftp) {
                 Err(Failed::Refused(_) | Failed::Missing) => {
                     files.rm(to).map_err(of_ftp)?;
                     files.rename(from, to).map_err(of_ftp)
@@ -294,7 +312,7 @@ impl Line {
     fn rename_folder(&mut self, from: &str, to: &str) -> Done<()> {
         match self {
             Line::Sftp { runtime, files, .. } => Line::within(runtime, files.rename(from, to)),
-            Line::Ftps { files, .. } => files.rename(from, to).map_err(of_ftp),
+            Line::Ftp { files, .. } => files.rename(from, to).map_err(of_ftp),
         }
     }
 
@@ -317,7 +335,7 @@ impl Line {
                     told.blocks_avail.saturating_mul(block)
                 }))
             }
-            Line::Ftps { files, .. } => {
+            Line::Ftp { files, .. } => {
                 let untold = |error: FtpError| match error {
                     FtpError::UnexpectedResponse(_) | FtpError::BadResponse => Ok(None),
                     error => Err(of_ftp(error)),
@@ -341,14 +359,14 @@ impl Line {
     fn remove(&mut self, path: &str) -> Done<()> {
         match self {
             Line::Sftp { runtime, files, .. } => Line::within(runtime, files.remove_file(path)),
-            Line::Ftps { files, .. } => files.rm(path).map_err(of_ftp),
+            Line::Ftp { files, .. } => files.rm(path).map_err(of_ftp),
         }
     }
 
     fn remove_folder(&mut self, folder: &str) -> Done<()> {
         match self {
             Line::Sftp { runtime, files, .. } => Line::within(runtime, files.remove_dir(folder)),
-            Line::Ftps { files, .. } => files.rmdir(folder).map_err(of_ftp),
+            Line::Ftp { files, .. } => files.rmdir(folder).map_err(of_ftp),
         }
     }
 }
@@ -471,22 +489,31 @@ impl WebSpace {
     }
 
     /// The fingerprint of an SFTP server, for the user to accept it: no
-    /// password is sent. `None` for FTP, where certificates tell.
+    /// password is sent. `None` for FTP: certificates tell, or nothing does.
     pub fn server_key(&self) -> Result<Option<String>> {
         match self.access.way {
             Way::Sftp => self.reach(&runtime()?).map(|(key, _)| Some(key)),
-            Way::Ftps => Ok(None),
+            Way::Ftps | Way::Ftp => Ok(None),
         }
     }
 
     fn connect(&self) -> Result<Line> {
         match self.access.way {
             Way::Sftp => self.connect_sftp(),
-            Way::Ftps => self.connect_ftps(),
+            Way::Ftps => self.connect_ftp(true),
+            Way::Ftp => self.connect_ftp(false),
         }
     }
 
     fn connect_sftp(&self) -> Result<Line> {
+        let own_key = match &self.access.key_file {
+            Some(file) => Some(Arc::new(private_key(file, &self.access.password)?)),
+            None => None,
+        };
+        let refusal = match own_key {
+            Some(_) => Refusal::WrongKey,
+            None => Refusal::WrongPassword,
+        };
         let runtime = runtime()?;
         let (key, session) = self.reach(&runtime)?;
         let Some(mut session) = session else {
@@ -498,7 +525,11 @@ impl WebSpace {
         let (user, password) = (&self.access.user, &self.access.password);
         let opened = runtime.block_on(async {
             tokio::time::timeout(CONNECT_TIMEOUT, async {
-                if !signed_in(&mut session, user, password).await? {
+                let signed_in = match own_key {
+                    Some(key) => signed_in_with_key(&mut session, user, key).await?,
+                    None => signed_in(&mut session, user, password).await?,
+                };
+                if !signed_in {
                     return Ok(None);
                 }
                 let channel = session.channel_open_session().await?;
@@ -510,7 +541,7 @@ impl WebSpace {
         match opened {
             Err(_) => Err(unreachable("it does not answer")),
             Ok(Err(error)) => Err(unreachable(error)),
-            Ok(Ok(None)) => Err(Error::WebSpace(Refusal::WrongPassword)),
+            Ok(Ok(None)) => Err(Error::WebSpace(refusal)),
             Ok(Ok(Some(Err(error)))) => Err(unreachable(error)),
             Ok(Ok(Some(Ok(files)))) => {
                 files.set_timeout(ANSWER_TIMEOUT.as_secs());
@@ -523,7 +554,7 @@ impl WebSpace {
         }
     }
 
-    fn connect_ftps(&self) -> Result<Line> {
+    fn connect_ftp(&self, protected: bool) -> Result<Line> {
         let (name, port) = self.server()?;
         let mut last = unreachable("it has no address");
         for address in (name, port).to_socket_addrs().map_err(unreachable)? {
@@ -538,10 +569,11 @@ impl WebSpace {
                 .set_read_timeout(Some(ANSWER_TIMEOUT))
                 .and_then(|()| stream.set_write_timeout(Some(ANSWER_TIMEOUT)))
                 .map_err(unreachable)?;
-            let connector = RustlsConnector::from(self.trusted.clone());
-            let mut files = RustlsFtpStream::connect_with_stream(stream)
-                .and_then(|files| files.into_secure(connector, name))
-                .map_err(unreachable)?;
+            let mut files = RustlsFtpStream::connect_with_stream(stream).map_err(unreachable)?;
+            if protected {
+                let connector = RustlsConnector::from(self.trusted.clone());
+                files = files.into_secure(connector, name).map_err(unreachable)?;
+            }
             // Behind a router, a server may tell an address of its own.
             files.set_passive_nat_workaround(true);
             files
@@ -552,7 +584,7 @@ impl WebSpace {
                 })?;
             files.transfer_type(FileType::Binary).map_err(unreachable)?;
             let home = files.pwd().map_err(unreachable)?;
-            return Ok(Line::Ftps { home, files });
+            return Ok(Line::Ftp { home, files });
         }
         Err(last)
     }
@@ -666,6 +698,43 @@ fn runtime() -> Result<Runtime> {
         .enable_all()
         .build()
         .map_err(|error| refused(error.to_string()))
+}
+
+/// Reads a private key, with the passphrase that protects it if one does.
+fn private_key(file: &Path, passphrase: &str) -> Result<PrivateKey> {
+    let useless = |why: String| Error::WebSpace(Refusal::NoKey(file.display().to_string(), why));
+    let text = std::fs::read_to_string(file).map_err(|error| useless(error.to_string()))?;
+    let bare = match decode_secret_key(&text, None) {
+        Ok(key) => return Ok(key),
+        Err(error) => error,
+    };
+    match decode_secret_key(&text, Some(passphrase)) {
+        Ok(key) => Ok(key),
+        Err(_) if is_protected(&text, &bare) => Err(Error::WebSpace(Refusal::KeyLocked)),
+        Err(_) => Err(useless(bare.to_string())),
+    }
+}
+
+/// Whether a key that cannot be read as it is only lacks its passphrase:
+/// not every kind of file has the error say so.
+fn is_protected(text: &str, error: &russh::keys::Error) -> bool {
+    matches!(error, russh::keys::Error::KeyIsEncrypted)
+        || text.contains("BEGIN ENCRYPTED PRIVATE KEY")
+        || (text.starts_with("PuTTY-User-Key-File-") && !text.contains("\nEncryption: none"))
+}
+
+async fn signed_in_with_key(
+    session: &mut Handle<Expects>,
+    user: &str,
+    key: Arc<PrivateKey>,
+) -> std::result::Result<bool, russh::Error> {
+    // Only the old RSA keys can be signed with in several ways.
+    let hash = match key.algorithm().is_rsa() {
+        true => session.best_supported_rsa_hash().await?.flatten(),
+        false => None,
+    };
+    let key = PrivateKeyWithHashAlg::new(key, hash);
+    Ok(session.authenticate_publickey(user, key).await?.success())
 }
 
 /// Signs in with a password, given at once or as the answer to a question:

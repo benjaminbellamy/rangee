@@ -985,8 +985,12 @@ pub enum Message {
     EditAccount(u32),
     /// What was typed there, to be kept.
     AccountTyped(Box<Typed>),
-    /// The keyring holds its keys or its password.
-    AccountSecretSaved(u32),
+    /// The keyring holds its keys or its password; not `saved` for an SSH key
+    /// that nothing protects.
+    AccountSecretSaved {
+        id: u32,
+        saved: bool,
+    },
     /// Why it does not.
     AccountNotKept(String),
     /// Takes an account off the list, which is asked first.

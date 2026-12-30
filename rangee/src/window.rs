@@ -10070,7 +10070,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "S3, SFTP and FTPS accounts can hold shared albums. With SFTP or FTPS, the links begin with the address of your own website.",
+            "S3, SFTP, FTPS and FTP accounts can hold shared albums. With all but S3, the links begin with the address of your own website.",
         )),
     );
     setting_span(&table, &shared.list);
@@ -13723,10 +13723,10 @@ impl Ui {
                 }
             }
             Message::AccountTyped(typed) => self.keep_account(*typed),
-            Message::AccountSecretSaved(id) => {
+            Message::AccountSecretSaved { id, saved } => {
                 if let Some(account) = self.settings.account(id) {
                     let kept = self.settings.keep_account(&Account {
-                        secret_saved: true,
+                        secret_saved: saved,
                         ..account
                     });
                     self.accounts_kept(kept.map(|_| ()));
@@ -17460,8 +17460,13 @@ impl Ui {
 
     /// The user said yes to a service: its account is in the list.
     fn connected(self: &Rc<Self>, kept: Result<(), glib::Error>, kind: AccountKind) {
-        self.accounts_kept(kept);
-        if let Some(window) = self.account_window.borrow().upgrade() {
+        let window = self.account_window.borrow().upgrade();
+        let name = window.as_ref().map(|window| window.name());
+        self.accounts_kept(kept.and_then(|()| match name {
+            Some(name) => self.settings.name_account_of(kind, name),
+            None => Ok(()),
+        }));
+        if let Some(window) = window {
             window.done();
         }
         let mut accounts = self.settings.accounts().into_iter();
@@ -18248,7 +18253,7 @@ impl Ui {
         let dialog = adw::AlertDialog::new(
             Some(&tr("Choose an account for shared albums first")),
             Some(&tr(
-                "A shared album is a web page: it goes to one of your accounts, of S3, SFTP or FTPS. Choose which one in the settings, under Sharing.",
+                "A shared album is a web page: it goes to one of your accounts, of S3, SFTP, FTPS or FTP. Choose which one in the settings, under Sharing.",
             )),
         );
         dialog.add_response("cancel", &tr("Cancel"));

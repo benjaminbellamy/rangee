@@ -38,12 +38,6 @@ msgstr "Leggere questi passi nella documentazione di OVH, nel browser"
 msgid "You have one already. Several will be possible later"
 msgstr "Ne hai già uno. Più avanti se ne potranno avere diversi"
 
-msgid "later"
-msgstr "più avanti"
-
-msgid "Files on a server, by FTP without encryption"
-msgstr "File su un server, tramite FTP senza cifratura"
-
 msgid "The endpoint of the storage: the address its company gives for it"
 msgstr "L'endpoint dello spazio online: l'indirizzo che dà la sua azienda"
 
@@ -86,6 +80,18 @@ msgstr "Utente"
 msgid "Password"
 msgstr "Password"
 
+msgid "Sign in with the password of this user"
+msgstr "Accedi con la password di questo utente"
+
+msgid "SSH key"
+msgstr "Chiave SSH"
+
+msgid "Sign in with a private key that is on your computer. No password is sent"
+msgstr "Accedi con una chiave privata che è sul tuo computer. Non viene inviata nessuna password"
+
+msgid "Sign in with"
+msgstr "Accedi con"
+
 msgid "The password of this user on the server"
 msgstr "La password di questo utente sul server"
 
@@ -94,6 +100,27 @@ msgstr "L'azienda che ospita il tuo sito web fornisce questi tre dati, spesso so
 
 msgid "The password is kept in the keyring of your computer, never on the drive."
 msgstr "La password è conservata nel portachiavi del tuo computer, mai sull'unità."
+
+msgid "The file of your private key, the one whose name does not end with “.pub”"
+msgstr "Il file della tua chiave privata, quello il cui nome non finisce con «.pub»"
+
+msgid "Choose…"
+msgstr "Scegli…"
+
+msgid "Choose the file of your private key"
+msgstr "Scegli il file della tua chiave privata"
+
+msgid "File of the private key"
+msgstr "File della chiave privata"
+
+msgid "Passphrase of the key"
+msgstr "Passphrase della chiave"
+
+msgid "What you type when you use this key. Leave it empty if the key has none"
+msgstr "Quello che scrivi quando usi questa chiave. Lascia vuoto se la chiave non ne ha"
+
+msgid "rangée remembers where this file is, and never copies it. The passphrase is kept in the keyring of your computer, never on the drive."
+msgstr "rangée ricorda dov'è questo file e non lo copia mai. La passphrase resta nel portachiavi del tuo computer, mai sull'unità."
 
 msgid "The address of your Immich server"
 msgstr "L'indirizzo del proprio server Immich"
@@ -149,6 +176,12 @@ msgstr "Indietro"
 msgid "Go back to the kinds of account"
 msgstr "Torna ai tipi di account"
 
+msgid "Connect again"
+msgstr "Connetti di nuovo"
+
+msgid "Open it in your browser once more, for example when it no longer lets rangée in"
+msgstr "Aprilo ancora una volta nel tuo browser, per esempio quando non lascia più entrare rangée"
+
 msgid "Keep it anyway"
 msgstr "Conserva comunque"
 
@@ -160,6 +193,12 @@ msgstr "Aggiungi un account"
 
 msgid "Change an account"
 msgstr "Modifica un account"
+
+msgid "Choose your private key"
+msgstr "Scegli la tua chiave privata"
+
+msgid "this file is not on your computer"
+msgstr "questo file non è sul tuo computer"
 
 msgid "What kind of account?"
 msgstr "Che tipo di account?"
@@ -191,6 +230,9 @@ msgstr "Prova questo account e aggiungilo se funziona"
 msgid "Save"
 msgstr "Salva"
 
+msgid "Keep what you changed"
+msgstr "Conserva ciò che hai cambiato"
+
 msgid "Try this account, and keep what you changed if it works"
 msgstr "Prova questo account e conserva le tue modifiche se funziona"
 
@@ -202,6 +244,9 @@ msgstr "Scrivi prima le due chiavi."
 
 msgid "Type the server and the user first."
 msgstr "Scrivi prima il server e l'utente."
+
+msgid "Choose the file of your key first."
+msgstr "Scegli prima il file della tua chiave."
 
 msgid "Type the password first."
 msgstr "Scrivi prima la password."
@@ -229,6 +274,9 @@ msgstr "File su un server, cifrati lungo il percorso, tramite SSH"
 
 msgid "Files on a server, by FTP with encryption"
 msgstr "File su un server, tramite FTP con cifratura"
+
+msgid "Files on a server, without encryption: others on the way can read your password and your files"
+msgstr "File su un server, senza cifratura: altri lungo il percorso possono leggere la tua password e i tuoi file"
 
 msgid "Your own photo server"
 msgstr "Il tuo server di foto"
@@ -2135,6 +2183,9 @@ msgstr "Aggiungi uno spazio online uguale tranne l'endpoint e il nome, che scriv
 msgid "Stop backing up there. What it holds stays online, and its account stays in your list"
 msgstr "Smetti di fare il backup lì. Ciò che contiene resta online, e il suo account resta nel tuo elenco"
 
+msgid "later"
+msgstr "più avanti"
+
 msgid "Add an account…"
 msgstr "Aggiungi un account…"
 
@@ -3559,6 +3610,15 @@ msgstr "Questo server non è quello che hai accettato. O il tuo fornitore di hos
 
 msgid "The server refuses this user or this password."
 msgstr "Il server rifiuta questo utente o questa password."
+
+msgid "The server refuses this user or this key. The company that hosts it is to know the public half of the key: the file whose name ends with “.pub”."
+msgstr "Il server rifiuta questo utente o questa chiave. L'azienda che lo ospita deve conoscere la metà pubblica della chiave: il file il cui nome finisce con «.pub»."
+
+msgid "A passphrase protects this key, and the one you gave does not open it."
+msgstr "Una passphrase protegge questa chiave, e quella che hai dato non la apre."
+
+msgid "{} is not a private key that rangée can use. Choose the file whose name does not end with “.pub”."
+msgstr "{} non è una chiave privata che rangée può usare. Scegli il file il cui nome non finisce con «.pub»."
 
 msgid "The files arrive, but nobody can open them. At OVH, let the user of these keys administer this container."
 msgstr "I file arrivano, ma nessuno può aprirli. Su OVH, lascia che l'utente di queste chiavi amministri questo contenitore."
@@ -5267,8 +5327,8 @@ msgstr "Un album diventa una pagina web. Chi ha il suo link lo vede, senza accou
 msgid "Account that new shared albums go to"
 msgstr "Account in cui vanno i nuovi album condivisi"
 
-msgid "S3, SFTP and FTPS accounts can hold shared albums. With SFTP or FTPS, the links begin with the address of your own website."
-msgstr "Gli account S3, SFTP e FTPS possono contenere album condivisi. Con SFTP o FTPS, i link iniziano con l'indirizzo del tuo sito web."
+msgid "S3, SFTP, FTPS and FTP accounts can hold shared albums. With all but S3, the links begin with the address of your own website."
+msgstr "Gli account S3, SFTP, FTPS e FTP possono contenere album condivisi. Con tutti tranne S3, i link iniziano con l'indirizzo del tuo sito web."
 
 msgid "On the shared photos"
 msgstr "Sulle foto condivise"
@@ -6329,8 +6389,8 @@ msgstr "Sincronizza, poi fai backup"
 msgid "Choose an account for shared albums first"
 msgstr "Scegli prima un account per gli album condivisi"
 
-msgid "A shared album is a web page: it goes to one of your accounts, of S3, SFTP or FTPS. Choose which one in the settings, under Sharing."
-msgstr "Un album condiviso è una pagina web: va in uno dei tuoi account S3, SFTP o FTPS. Scegli quale nelle impostazioni, sotto Condivisione."
+msgid "A shared album is a web page: it goes to one of your accounts, of S3, SFTP, FTPS or FTP. Choose which one in the settings, under Sharing."
+msgstr "Un album condiviso è una pagina web: va su uno dei tuoi account, S3, SFTP, FTPS o FTP. Scegli quale nelle impostazioni, in Condivisione."
 
 msgid "Open the settings"
 msgstr "Apri le impostazioni"

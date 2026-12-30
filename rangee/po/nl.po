@@ -38,12 +38,6 @@ msgstr "Deze stappen in de documentatie van OVH lezen, in uw browser"
 msgid "You have one already. Several will be possible later"
 msgstr "U hebt er al een. Later kunnen het er meer zijn"
 
-msgid "later"
-msgstr "later"
-
-msgid "Files on a server, by FTP without encryption"
-msgstr "Bestanden op een server, via FTP zonder versleuteling"
-
 msgid "The endpoint of the storage: the address its company gives for it"
 msgstr "Het endpoint van de opslag: het adres dat het bedrijf ervoor geeft"
 
@@ -86,6 +80,18 @@ msgstr "Gebruiker"
 msgid "Password"
 msgstr "Wachtwoord"
 
+msgid "Sign in with the password of this user"
+msgstr "Aanmelden met het wachtwoord van deze gebruiker"
+
+msgid "SSH key"
+msgstr "SSH-sleutel"
+
+msgid "Sign in with a private key that is on your computer. No password is sent"
+msgstr "Aanmelden met een privésleutel die op uw computer staat. Er wordt geen wachtwoord verstuurd"
+
+msgid "Sign in with"
+msgstr "Aanmelden met"
+
 msgid "The password of this user on the server"
 msgstr "Het wachtwoord van deze gebruiker op de server"
 
@@ -94,6 +100,27 @@ msgstr "Het bedrijf dat uw website host, geeft u deze drie gegevens, vaak onder 
 
 msgid "The password is kept in the keyring of your computer, never on the drive."
 msgstr "Het wachtwoord wordt bewaard in de sleutelbos van uw computer, nooit op de schijf."
+
+msgid "The file of your private key, the one whose name does not end with “.pub”"
+msgstr "Het bestand van uw privésleutel, dat waarvan de naam niet op “.pub” eindigt"
+
+msgid "Choose…"
+msgstr "Kiezen…"
+
+msgid "Choose the file of your private key"
+msgstr "Het bestand van uw privésleutel kiezen"
+
+msgid "File of the private key"
+msgstr "Bestand van de privésleutel"
+
+msgid "Passphrase of the key"
+msgstr "Wachtwoordzin van de sleutel"
+
+msgid "What you type when you use this key. Leave it empty if the key has none"
+msgstr "Wat u typt wanneer u deze sleutel gebruikt. Laat leeg als de sleutel er geen heeft"
+
+msgid "rangée remembers where this file is, and never copies it. The passphrase is kept in the keyring of your computer, never on the drive."
+msgstr "rangée onthoudt waar dit bestand staat en kopieert het nooit. De wachtwoordzin wordt bewaard in de sleutelbos van uw computer, nooit op de schijf."
 
 msgid "The address of your Immich server"
 msgstr "Het adres van uw Immich-server"
@@ -149,6 +176,12 @@ msgstr "Terug"
 msgid "Go back to the kinds of account"
 msgstr "Terug naar de soorten accounts"
 
+msgid "Connect again"
+msgstr "Opnieuw verbinden"
+
+msgid "Open it in your browser once more, for example when it no longer lets rangée in"
+msgstr "Nog een keer in uw browser openen, bijvoorbeeld wanneer rangée er niet meer in mag"
+
 msgid "Keep it anyway"
 msgstr "Toch bewaren"
 
@@ -160,6 +193,12 @@ msgstr "Account toevoegen"
 
 msgid "Change an account"
 msgstr "Account wijzigen"
+
+msgid "Choose your private key"
+msgstr "Kies uw privésleutel"
+
+msgid "this file is not on your computer"
+msgstr "dit bestand staat niet op uw computer"
 
 msgid "What kind of account?"
 msgstr "Wat voor account?"
@@ -191,6 +230,9 @@ msgstr "Dit account proberen en toevoegen als het werkt"
 msgid "Save"
 msgstr "Opslaan"
 
+msgid "Keep what you changed"
+msgstr "Bewaren wat u hebt gewijzigd"
+
 msgid "Try this account, and keep what you changed if it works"
 msgstr "Dit account proberen en uw wijzigingen bewaren als het werkt"
 
@@ -202,6 +244,9 @@ msgstr "Typ eerst beide sleutels."
 
 msgid "Type the server and the user first."
 msgstr "Typ eerst de server en de gebruiker."
+
+msgid "Choose the file of your key first."
+msgstr "Kies eerst het bestand van uw sleutel."
 
 msgid "Type the password first."
 msgstr "Typ eerst het wachtwoord."
@@ -229,6 +274,9 @@ msgstr "Bestanden op een server, onderweg versleuteld, via SSH"
 
 msgid "Files on a server, by FTP with encryption"
 msgstr "Bestanden op een server, via FTP met versleuteling"
+
+msgid "Files on a server, without encryption: others on the way can read your password and your files"
+msgstr "Bestanden op een server, zonder versleuteling: anderen onderweg kunnen uw wachtwoord en uw bestanden lezen"
 
 msgid "Your own photo server"
 msgstr "Uw eigen fotoserver"
@@ -2135,6 +2183,9 @@ msgstr "Een opslag toevoegen die gelijk is op het endpoint en de naam na, die u 
 msgid "Stop backing up there. What it holds stays online, and its account stays in your list"
 msgstr "Daar niet meer back-uppen. Wat er staat, blijft online, en het account blijft in uw lijst"
 
+msgid "later"
+msgstr "later"
+
 msgid "Add an account…"
 msgstr "Account toevoegen…"
 
@@ -3559,6 +3610,15 @@ msgstr "Deze server is niet de server die u hebt aanvaard. Ofwel heeft uw hostin
 
 msgid "The server refuses this user or this password."
 msgstr "De server weigert deze gebruiker of dit wachtwoord."
+
+msgid "The server refuses this user or this key. The company that hosts it is to know the public half of the key: the file whose name ends with “.pub”."
+msgstr "De server weigert deze gebruiker of deze sleutel. Het bedrijf dat hem host, moet de openbare helft van de sleutel kennen: het bestand waarvan de naam op “.pub” eindigt."
+
+msgid "A passphrase protects this key, and the one you gave does not open it."
+msgstr "Een wachtwoordzin beschermt deze sleutel, en die u gaf opent hem niet."
+
+msgid "{} is not a private key that rangée can use. Choose the file whose name does not end with “.pub”."
+msgstr "{} is geen privésleutel die rangée kan gebruiken. Kies het bestand waarvan de naam niet op “.pub” eindigt."
 
 msgid "The files arrive, but nobody can open them. At OVH, let the user of these keys administer this container."
 msgstr "De bestanden komen aan, maar niemand kan ze openen. Laat bij OVH de gebruiker van deze sleutels deze container beheren."
@@ -5267,8 +5327,8 @@ msgstr "Een album wordt een webpagina. Wie de link heeft, ziet het, zonder accou
 msgid "Account that new shared albums go to"
 msgstr "Account waar nieuwe gedeelde albums heen gaan"
 
-msgid "S3, SFTP and FTPS accounts can hold shared albums. With SFTP or FTPS, the links begin with the address of your own website."
-msgstr "S3-, SFTP- en FTPS-accounts kunnen gedeelde albums bevatten. Met SFTP of FTPS beginnen de links met het adres van uw eigen website."
+msgid "S3, SFTP, FTPS and FTP accounts can hold shared albums. With all but S3, the links begin with the address of your own website."
+msgstr "S3-, SFTP-, FTPS- en FTP-accounts kunnen gedeelde albums bevatten. Bij alle behalve S3 beginnen de links met het adres van uw eigen website."
 
 msgid "On the shared photos"
 msgstr "Op de gedeelde foto’s"
@@ -6329,8 +6389,8 @@ msgstr "Synchroniseren, dan back-up maken"
 msgid "Choose an account for shared albums first"
 msgstr "Kies eerst een account voor gedeelde albums"
 
-msgid "A shared album is a web page: it goes to one of your accounts, of S3, SFTP or FTPS. Choose which one in the settings, under Sharing."
-msgstr "Een gedeeld album is een webpagina: het gaat naar een van uw accounts voor S3, SFTP of FTPS. Kies welk in de instellingen, onder Delen."
+msgid "A shared album is a web page: it goes to one of your accounts, of S3, SFTP, FTPS or FTP. Choose which one in the settings, under Sharing."
+msgstr "Een gedeeld album is een webpagina: het gaat naar een van uw accounts, S3, SFTP, FTPS of FTP. Kies welk in de instellingen, onder Delen."
 
 msgid "Open the settings"
 msgstr "De instellingen openen"

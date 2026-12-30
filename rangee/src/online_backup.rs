@@ -705,7 +705,7 @@ impl Setup {
                 Kind::S3 if !used(account.id) => {
                     entry(&account.called(), Some(Message::BackUpTo), account.id);
                 }
-                Kind::Sftp | Kind::Ftps => {
+                Kind::Sftp | Kind::Ftps | Kind::Ftp => {
                     let later = format!("{} — {}", account.called(), tr("later"));
                     entry(&later, None, account.id);
                 }

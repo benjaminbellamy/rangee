@@ -134,6 +134,7 @@ const ACCOUNT_NAME: &str = "name";
 const ACCOUNT_ADDRESS: &str = "address";
 const ACCOUNT_BUCKET: &str = "bucket";
 const ACCOUNT_USER: &str = "user";
+const ACCOUNT_KEY_FILE: &str = "key-file";
 const ACCOUNT_SERVER_KEY: &str = "server-key";
 const ACCOUNT_SECRET_SAVED: &str = "secret-saved";
 const ACCOUNT_KEPT_UNDER: &str = "kept-under";
@@ -1504,6 +1505,7 @@ impl Settings {
                 address: kept(ACCOUNT_ADDRESS),
                 bucket: kept(ACCOUNT_BUCKET),
                 user: kept(ACCOUNT_USER),
+                key_file: kept(ACCOUNT_KEY_FILE),
                 server_key: Some(kept(ACCOUNT_SERVER_KEY)).filter(|key| !key.is_empty()),
                 secret_saved: self
                     .file
@@ -1527,6 +1529,14 @@ impl Settings {
         found.unwrap_or(Account {
             kind,
             ..Account::default()
+        })
+    }
+
+    /// Has the account of a kind there is only one of called so.
+    pub fn name_account_of(&self, kind: Kind, name: String) -> Result<(), glib::Error> {
+        self.set_only_account(Account {
+            name,
+            ..self.account_of(kind)
         })
     }
 
@@ -1566,6 +1576,7 @@ impl Settings {
             (ACCOUNT_ADDRESS, &account.address),
             (ACCOUNT_BUCKET, &account.bucket),
             (ACCOUNT_USER, &account.user),
+            (ACCOUNT_KEY_FILE, &account.key_file),
             (
                 ACCOUNT_SERVER_KEY,
                 account.server_key.as_deref().unwrap_or_default(),
@@ -2663,6 +2674,41 @@ pub mod tests {
         assert_eq!(settings.shared_places(), []);
         assert_eq!(settings.storages().len(), 1);
         assert_eq!(settings.accounts(), [account]);
+    }
+
+    #[test]
+    fn an_account_keeps_its_name_when_it_is_connected_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with("", dir.path());
+        settings
+            .set_pixelfed_account("https://pixelfed.example", "ada")
+            .unwrap();
+        settings
+            .name_account_of(Kind::Pixelfed, "Travels".to_string())
+            .unwrap();
+        settings
+            .set_pixelfed_account("https://pixelfed.example", "ada")
+            .unwrap();
+        let accounts = settings.accounts();
+        assert_eq!(accounts.len(), 1);
+        assert_eq!(accounts[0].called(), "Travels");
+        assert_eq!(accounts[0].user, "ada");
+    }
+
+    #[test]
+    fn where_the_ssh_key_is_survives_the_settings_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with("", dir.path());
+        let kept = settings
+            .keep_account(&Account {
+                kind: Kind::Sftp,
+                address: "sftp.example.org".to_string(),
+                user: "me".to_string(),
+                key_file: "/home/me/.ssh/id_ed25519".to_string(),
+                ..Account::default()
+            })
+            .unwrap();
+        assert_eq!(settings.account(kept.id), Some(kept));
     }
 
     #[test]

@@ -19,16 +19,18 @@ pub enum Kind {
     S3,
     Sftp,
     Ftps,
+    Ftp,
     Immich,
     Pixelfed,
     Commons,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 6] = [
+    pub const ALL: [Kind; 7] = [
         Kind::S3,
         Kind::Sftp,
         Kind::Ftps,
+        Kind::Ftp,
         Kind::Immich,
         Kind::Pixelfed,
         Kind::Commons,
@@ -39,6 +41,7 @@ impl Kind {
             Kind::S3 => "s3",
             Kind::Sftp => "sftp",
             Kind::Ftps => "ftps",
+            Kind::Ftp => "ftp",
             Kind::Immich => rangee_core::immich::NAME,
             Kind::Pixelfed => rangee_core::pixelfed::NAME,
             Kind::Commons => rangee_core::commons::NAME,
@@ -55,6 +58,7 @@ impl Kind {
             Kind::S3 => "S3",
             Kind::Sftp => "SFTP",
             Kind::Ftps => "FTPS",
+            Kind::Ftp => "FTP",
             Kind::Immich => "Immich",
             Kind::Pixelfed => "Pixelfed",
             Kind::Commons => "Wikimedia Commons",
@@ -66,6 +70,9 @@ impl Kind {
             Kind::S3 => tr("Storage you rent, at OVH or elsewhere"),
             Kind::Sftp => tr("Files on a server, encrypted on the way, through SSH"),
             Kind::Ftps => tr("Files on a server, by FTP with encryption"),
+            Kind::Ftp => tr(
+                "Files on a server, without encryption: others on the way can read your password and your files",
+            ),
             Kind::Immich => tr("Your own photo server"),
             Kind::Pixelfed => tr("A social network for photos"),
             Kind::Commons => tr("Free photos, for Wikipedia"),
@@ -77,6 +84,7 @@ impl Kind {
         match self {
             Kind::Sftp => Some(Way::Sftp),
             Kind::Ftps => Some(Way::Ftps),
+            Kind::Ftp => Some(Way::Ftp),
             _ => None,
         }
     }
@@ -90,7 +98,7 @@ impl Kind {
     /// account of each, whose key the keyring has under this name.
     pub fn service(self) -> Option<&'static str> {
         match self {
-            Kind::S3 | Kind::Sftp | Kind::Ftps => None,
+            Kind::S3 | Kind::Sftp | Kind::Ftps | Kind::Ftp => None,
             Kind::Immich | Kind::Pixelfed | Kind::Commons => Some(self.code()),
         }
     }
@@ -98,7 +106,7 @@ impl Kind {
     /// The page of the settings that tells how photos are shared there.
     fn page(self) -> Option<&'static str> {
         match self {
-            Kind::S3 | Kind::Sftp | Kind::Ftps => None,
+            Kind::S3 | Kind::Sftp | Kind::Ftps | Kind::Ftp => None,
             Kind::Immich => Some(IMMICH),
             Kind::Pixelfed => Some(PIXELFED),
             Kind::Commons => Some(COMMONS),
@@ -119,10 +127,14 @@ pub struct Account {
     pub bucket: String,
     /// The user on a server, or the name of the account on a service.
     pub user: String,
+    /// Where the private SSH key is that signs in on a server in place of a
+    /// password; empty for a password. rangée keeps no copy of it.
+    pub key_file: String,
     /// The key of the server the user accepted, for SFTP.
     pub server_key: Option<String>,
     /// Whether the keyring held its keys or its password when it was last
-    /// asked, and under which name.
+    /// asked, and under which name. With an SSH key, it is what opens it,
+    /// if anything does.
     pub secret_saved: bool,
     pub kept_under: String,
 }
@@ -132,7 +144,9 @@ impl Account {
     pub fn is_named(&self) -> bool {
         match self.kind {
             Kind::S3 => !self.address.is_empty() && !self.bucket.is_empty(),
-            Kind::Sftp | Kind::Ftps => !self.address.is_empty() && !self.user.is_empty(),
+            Kind::Sftp | Kind::Ftps | Kind::Ftp => {
+                !self.address.is_empty() && !self.user.is_empty()
+            }
             Kind::Immich => !self.address.is_empty(),
             Kind::Pixelfed | Kind::Commons => !self.user.is_empty(),
         }
@@ -168,10 +182,10 @@ impl Account {
                 Kind::S3 => tr("Its endpoint or its name is lacking"),
                 _ => tr("Its server or its user is lacking"),
             })
-        } else if !self.secret_saved {
+        } else if !self.secret_saved && self.key_file.is_empty() {
             Some(match self.kind {
                 Kind::S3 => tr("Its keys are lacking"),
-                Kind::Sftp | Kind::Ftps => tr("Its password is lacking"),
+                Kind::Sftp | Kind::Ftps | Kind::Ftp => tr("Its password is lacking"),
                 _ => tr("Its key is lacking"),
             })
         } else if self.kind == Kind::Sftp && self.server_key.is_none() {
@@ -466,6 +480,10 @@ mod tests {
         assert!(server.lacks().unwrap().contains("accept"));
         // The certificate of the server answers for it.
         server.kind = Kind::Ftps;
+        assert_eq!(server.lacks(), None);
+        // A key may need nothing to be opened.
+        server.secret_saved = false;
+        server.key_file = "/home/ada/.ssh/id_ed25519".to_string();
         assert_eq!(server.lacks(), None);
         assert!(
             s3("https://s3.example", "photos")

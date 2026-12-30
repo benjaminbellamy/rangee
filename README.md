@@ -23,6 +23,8 @@ a phone or a camera using
 on a drive of yours, proves every copy, and lets you sort, annotate, find
 and share them.
 
+rangée was developed with the help of generative AI.
+
 ![rangée, what it takes in, where it keeps photos and what it works with](docs/en/overview.svg)
 
 ## 🎯 The goal

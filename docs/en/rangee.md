@@ -1519,6 +1519,8 @@ same thing to many photos. It can change their hearts, label, title,
 caption, keywords and album, and mark them for the trash. It never deletes a
 photo and never changes the file of a photo.
 
+![What a script can do in rangée, and how](scripts.svg)
+
 ### Using a script
 
 **Settings**, **Scripts** lists your scripts. Three examples are there to

@@ -1656,6 +1656,8 @@ faire la même chose à beaucoup de photos. Il peut changer leurs cœurs, leur
 marquer pour la corbeille. Il ne supprime jamais de photo et ne modifie
 jamais le fichier d’une photo.
 
+![Ce qu’un script peut faire dans rangée, et comment](scripts.svg)
+
 ### Utiliser un script
 
 **Paramètres**, **Scripts** donne la liste de vos scripts. Trois exemples y

@@ -1622,6 +1622,8 @@ hacer lo mismo con muchas fotos. Puede cambiar sus corazones, su etiqueta,
 su título, su pie de foto, sus palabras clave y su álbum, y marcarlas para
 la papelera. Nunca elimina una foto ni cambia el archivo de una foto.
 
+![Lo que un script puede hacer en rangée, y cómo](scripts.svg)
+
 ### Usar un script
 
 **Configuración**, **Scripts** muestra tus scripts. Hay tres ejemplos para

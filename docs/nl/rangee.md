@@ -1637,6 +1637,8 @@ bijschrift, trefwoorden en album wijzigen, en ze markeren voor de
 prullenbak. Het verwijdert nooit een foto en wijzigt nooit het bestand van
 een foto.
 
+![Wat een script in rangée kan, en hoe](scripts.svg)
+
 ### Een script gebruiken
 
 **Instellingen**, **Scripts** toont uw scripts. Er staan drie voorbeelden om

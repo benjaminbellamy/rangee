@@ -1614,6 +1614,8 @@ fare la stessa cosa a molte foto. Può cambiarne i cuori, l'etichetta, il
 titolo, la didascalia, le parole chiave e l'album, e contrassegnarle per il
 cestino. Non elimina mai una foto e non modifica mai il file di una foto.
 
+![Che cosa può fare uno script in rangée, e come](scripts.svg)
+
 ### Usare uno script
 
 **Impostazioni**, **Script** elenca gli script. Per cominciare ci sono tre

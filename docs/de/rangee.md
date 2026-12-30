@@ -1690,6 +1690,8 @@ ihren Titel, ihre Bildunterschrift, ihre Stichwörter und ihr Album ändern
 und sie für den Papierkorb markieren. Es löscht nie ein Foto und ändert nie
 die Datei eines Fotos.
 
+![Was ein Skript in rangée kann, und wie](scripts.svg)
+
 ### Ein Skript benutzen
 
 **Einstellungen**, **Skripte** führt Ihre Skripte auf. Drei Beispiele sind

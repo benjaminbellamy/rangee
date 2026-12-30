@@ -3,7 +3,7 @@
 
     docs/draw-diagrams.py LANGUAGE
 
-writes the seven pictures in docs/LANGUAGE, and for "en" the one the
+writes the eight pictures in docs/LANGUAGE, and for "en" the one the
 website shows. For a language other than "en",
 docs/LANGUAGE/diagrams.json gives each English text its translation; a text
 it lacks is an error. The pictures have no background, and colours of their
@@ -171,7 +171,37 @@ d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" font-size="26" ')
 d.text(500, 620, ["One photo software to import, sort, share, back up. Running on your laptop only."], small=True, color=LINE)
 d.save("overview")
 
-# 7. What rangée does with AI, and what each choice of the settings lets it do
+# 7. What a script can do, and how
+d = D(1000, 560, "What a script can do in rangée, and how")
+steps = [["You start it", "on the photos you select,", "or after each import"], ["The script runs", "once for each photo,", "which it calls “image”"], ["You see the list", "of what would change:", "nothing is written yet"], ["You agree", "the photos change,", "and you can undo it"]]
+for i, s in enumerate(steps):
+    d.box(20 + i * 247, 30, 219, 86, s, strong=i == 1)
+    if i: d.arrow(20 + i * 247 - 28, 73, 20 + i * 247 - 3, 73)
+d.arrow(376, 116, 376, 147)
+d.b.append(f'  <rect x="20" y="150" width="960" height="390" rx="14" fill="none" stroke="{ACC}" stroke-width="2"/>')
+d.text(40, 178, ["What is written in a script, in the Lua language"], anchor="start", color=ACC)
+d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" ')
+CAN = [
+    (BLUE, "It can read", ["file name and date", "camera and lens", "place, city, country", "album and people", "hearts and label", "title and caption", "keywords"], False),
+    (GREEN, "It can change", ["your hearts", "the label", "the title", "the caption", "the keywords", "the album", "the mark for the trash"], False),
+    (PURPLE, "If you allow it", ["run another program,", "which gets a copy", "of the photo,", "never the photo itself"], True),
+    (LINE, "Never by itself", ["delete a photo", "change the file of a photo", "read your other files", "use the network"], False),
+]
+for i, (color, title, lines, dashed) in enumerate(CAN):
+    x = 40 + i * 233
+    d.b.append(f'  <rect x="{x}" y="196" width="221" height="196" rx="10" fill="{color}" fill-opacity="{0.04 if dashed else 0.12}" stroke="{color}" stroke-width="1.5"{" stroke-dasharray=\"6 4\"" if dashed else ""}/>')
+    d.text(x + 16, 222, [title], anchor="start", color=color)
+    d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" ')
+    d.text(x + 16, 250, lines, anchor="start", small=True)
+# The same words in every language: this is Lua.
+CODE = ["if image.rating == 5 then", "    image.green = true", "    image:move_to(\"Best photos\")", "end"]
+d.b.append(f'  <rect x="40" y="408" width="454" height="114" rx="8" fill="{FILL}" stroke="{LINE}" stroke-width="1.2"/>')
+for i, code in enumerate(CODE):
+    d.b.append(f'  <text x="60" y="{438 + i * 22}" xml:space="preserve" font-family="monospace" fill="{INK}">{html.escape(code)}</text>')
+d.text(518, 447, ["For example:", "the photos you gave five hearts get the green label,", "and move to the album “Best photos”."], anchor="start", bold_first=True)
+d.save("scripts")
+
+# 8. What rangée does with AI, and what each choice of the settings lets it do
 def wrapped(text, width):
     """The words of a text on lines of at most that many letters."""
     lines = [""]

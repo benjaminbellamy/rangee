@@ -229,6 +229,15 @@ The interface is in English, French, Spanish, German, Italian and Dutch.
 Its buttons show icons, text or both, as you prefer. What is planned is
 already shown at its place, greyed and marked "later".
 
+### Your own scripts
+
+A script does the same thing to many photos. It is a few lines in
+[Lua](https://www.lua.org), a small language, and rangée comes with three
+examples. Whatever it asks for, you see the list of the changes before
+anything is written.
+
+![What a script can do in rangée, and how](docs/en/scripts.svg)
+
 ## 🗺️ Roadmap
 
 What is planned and not built yet, roughly in this order:

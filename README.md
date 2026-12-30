@@ -11,10 +11,10 @@
 > 2. Ordered.  
 > 3. Characterized by temperance.
 
-<img src="bowerbird.svg" width="220" alt="Satinée, the mascot of rangée: a black bird with a photo in its beak">
+<img src="bowerbird.svg" width="220" alt="The mascot of rangée: a black bird with a photo in its beak">
 
-Satinée, the mascot of rangée, is a satin bowerbird: a bird that collects
-blue things and arranges them with care.
+The mascot of rangée is a satin bowerbird: a bird that collects blue things
+and arranges them with care.
 
 rangée is meant to replace online photo services with something you own. It
 takes photos (JPEG, HEIF and raw) and videos out of a memory card, a folder,

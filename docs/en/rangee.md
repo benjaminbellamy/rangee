@@ -2,10 +2,10 @@
 
 One photo software to import, sort, share, back up. Running on your laptop only.
 
-![Satinée, the mascot of rangée](../../bowerbird.svg)
+![The mascot of rangée](../../bowerbird.svg)
 
-Satinée, the mascot of rangée, is a satin bowerbird: a bird that collects
-blue things and arranges them with care.
+The mascot of rangée is a satin bowerbird: a bird that collects blue things
+and arranges them with care.
 
 ## Contents
 

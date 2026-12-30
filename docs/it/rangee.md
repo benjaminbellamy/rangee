@@ -2,9 +2,9 @@
 
 Un solo programma di foto per importare, ordinare, condividere e salvare. Funziona solo sul tuo computer.
 
-![Satinée, la mascotte di rangée](../../bowerbird.svg)
+![La mascotte di rangée](../../bowerbird.svg)
 
-Satinée, la mascotte di rangée, è un uccello giardiniere satinato: un
+La mascotte di rangée è un uccello giardiniere satinato: un
 uccello che raccoglie oggetti blu e li dispone con cura.
 
 ## Indice

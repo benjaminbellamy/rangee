@@ -2,9 +2,9 @@
 
 Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie läuft nur auf Ihrem Rechner.
 
-![Satinée, das Maskottchen von rangée](../../bowerbird.svg)
+![Das Maskottchen von rangée](../../bowerbird.svg)
 
-Satinée, das Maskottchen von rangée, ist ein Seidenlaubenvogel: ein Vogel,
+Das Maskottchen von rangée ist ein Seidenlaubenvogel: ein Vogel,
 der blaue Dinge sammelt und sorgfältig anordnet.
 
 ## Inhalt

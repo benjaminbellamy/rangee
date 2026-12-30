@@ -2,9 +2,9 @@
 
 Un solo programa de fotos para importar, clasificar, compartir y respaldar. Funciona solo en tu ordenador.
 
-![Satinée, la mascota de rangée](../../bowerbird.svg)
+![La mascota de rangée](../../bowerbird.svg)
 
-Satinée, la mascota de rangée, es un pergolero satinado: un pájaro que
+La mascota de rangée es un pergolero satinado: un pájaro que
 recoge cosas azules y las coloca con cuidado.
 
 ## Índice

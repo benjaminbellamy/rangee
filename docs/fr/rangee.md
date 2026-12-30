@@ -2,10 +2,10 @@
 
 Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne sur votre ordinateur seulement.
 
-![Satinée, la mascotte de rangée](../../bowerbird.svg)
+![La mascotte de rangée](../../bowerbird.svg)
 
-Satinée, la mascotte de rangée, est un jardinier satiné : un oiseau qui
-ramasse des objets bleus et les dispose avec soin.
+La mascotte de rangée est un jardinier satiné : un oiseau qui ramasse des
+objets bleus et les dispose avec soin.
 
 ## Sommaire
 

@@ -2,9 +2,9 @@
 
 Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait alleen op uw computer.
 
-![Satinée, de mascotte van rangée](../../bowerbird.svg)
+![De mascotte van rangée](../../bowerbird.svg)
 
-Satinée, de mascotte van rangée, is een satijnblauwe prieelvogel: een
+De mascotte van rangée is een satijnblauwe prieelvogel: een
 vogel die blauwe dingen verzamelt en ze zorgvuldig schikt.
 
 ## Inhoud

@@ -349,6 +349,10 @@ What is planned and not built yet, roughly in this order:
 - **People**: learning from your answers. A face you refuse for someone should
   also keep away the faces that look like it.
 - **Search without accents**: “heloise” should find the photos of “Héloïse”.
+- **Mosaic**, next to the slideshow: one picture made of the selected photos, or
+  of the whole album or memory. No eyes nor smile cut off, the title and
+  the caption of the album on a tile or a bar. To copy, export or save in
+  the album; that of a memory, in an album you choose.
 - **The codes on shared photos**, visible or hidden: a simpler way to choose and
   use them.
 - **The main menu**, tidied up or removed: little is left in it.

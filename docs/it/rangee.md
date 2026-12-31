@@ -143,6 +143,8 @@ il diritto di:
 
 ### Copie e backup prendono album, la condivisione prende foto
 
+![Dove sono gli album: unità, copie, backup e foto condivise](places.svg)
+
 - **Una copia su un'altra unità prende album.** Ci vanno tutte le foto di un
   album, o nessuna.
 - **Un backup online prende album.** Ci vanno tutte le foto di un album, o

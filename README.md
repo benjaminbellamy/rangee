@@ -50,6 +50,8 @@ lets you sort, annotate, find and share them.
 
 **Copies and backups work with albums. Sharing works with photos.**
 
+![Where your albums are: drives, copies, backups and shared photos](docs/en/places.svg)
+
 | | What you choose | Part of an album? |
 |---|---|---|
 | **Copy** on another drive, by Sync | an album | Never: all its photos, or none |

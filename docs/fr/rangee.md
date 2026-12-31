@@ -150,6 +150,8 @@ Vous avez le droit de :
 
 ### Les copies et les sauvegardes prennent des albums, le partage prend des photos
 
+![Où sont vos albums : disques, copies, sauvegardes et photos partagées](places.svg)
+
 - **Une copie sur un autre disque prend des albums.** Toutes les photos d’un
   album y vont, ou aucune.
 - **Une sauvegarde en ligne prend des albums.** Toutes les photos d’un album y

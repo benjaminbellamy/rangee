@@ -140,6 +140,8 @@ right to:
 
 ### Copies and backups take albums, sharing takes photos
 
+![Where your albums are: drives, copies, backups and shared photos](places.svg)
+
 - **A copy on another drive takes albums.** All the photos of an album go
   there, or none of them.
 - **An online backup takes albums.** All the photos of an album go there, or

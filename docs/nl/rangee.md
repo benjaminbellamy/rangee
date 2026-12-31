@@ -144,6 +144,8 @@ recht om:
 
 ### Kopieën en back-ups nemen albums, delen neemt foto’s
 
+![Waar uw albums zijn: schijven, kopieën, back-ups en gedeelde foto’s](places.svg)
+
 - **Een kopie op een andere schijf neemt albums.** Alle foto’s van een album
   gaan erheen, of geen enkele.
 - **Een online back-up neemt albums.** Alle foto’s van een album gaan erheen, of

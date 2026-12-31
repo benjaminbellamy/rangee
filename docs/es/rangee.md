@@ -143,6 +143,8 @@ derecho a:
 
 ### Las copias toman álbumes, compartir toma fotos
 
+![Dónde están tus álbumes: unidades, copias, copias de seguridad y fotos compartidas](places.svg)
+
 - **Una copia en otra unidad toma álbumes.** Van todas las fotos de un álbum, o
   ninguna.
 - **Una copia de seguridad en línea toma álbumes.** Van todas las fotos de un

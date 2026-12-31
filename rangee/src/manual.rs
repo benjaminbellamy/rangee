@@ -19,7 +19,7 @@ use crate::window::{close_on_escape, language_names};
 /// A document and its pictures, by the name it gives them.
 struct Manual {
     text: &'static str,
-    pictures: [(&'static str, &'static [u8]); 12],
+    pictures: [(&'static str, &'static [u8]); 13],
     /// All that a script can use: a document of its own, without pictures.
     lua: &'static str,
 }
@@ -65,6 +65,10 @@ macro_rules! manual {
                 (
                     "overview.svg",
                     include_bytes!(concat!("../../docs/", $language, "/overview.svg")),
+                ),
+                (
+                    "places.svg",
+                    include_bytes!(concat!("../../docs/", $language, "/places.svg")),
                 ),
                 (
                     "s3.svg",

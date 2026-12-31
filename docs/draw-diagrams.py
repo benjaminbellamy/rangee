@@ -3,7 +3,7 @@
 
     docs/draw-diagrams.py LANGUAGE
 
-writes the ten pictures in docs/LANGUAGE, and for "en" the one the
+writes the eleven pictures in docs/LANGUAGE, and for "en" the one the
 website shows. For a language other than "en",
 docs/LANGUAGE/diagrams.json gives each English text its translation; a text
 it lacks is an error. The pictures have no background, and colours of their
@@ -328,6 +328,46 @@ for i, (color, title, lines, when) in enumerate(COUNTED):
     d.text(x + 88, 372, [when], color=color)
 d.text(500, 430, ["Each company has its own prices.", "At OVH, with the Standard kind, only the storage is paid."], small=True, color=LINE)
 d.save("s3")
+
+# 11. Every place that holds photos, with albums as examples
+d = D(1000, 716, "Where your albums are: drives, copies, backups and shared photos")
+d.b.append(f'  <rect x="20" y="20" width="960" height="60" rx="14" fill="{RED}"/>')
+d.b.append(f'  <text x="500" y="45" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="20">{html.escape(tr("rangée"))}</text>')
+d.text(500, 67, ["on your computer: it knows what each place holds, even when a drive is unplugged"], small=True, color="#ffffff")
+def chip(x, y, name, color, part=False):
+    """An album, or only some photos of one. Gives where the next one goes."""
+    wide = len(tr(name)) * 7.6 + 20
+    d.b.append(f'  <rect x="{x}" y="{y}" width="{wide:.0f}" height="24" rx="12" fill="{SOFT}" stroke="{color}" stroke-width="1.5"{" stroke-dasharray=\"4 3\"" if part else ""}/>')
+    d.text(round(x + wide / 2), y + 17, [name], small=True)
+    return round(x + wide + 8)
+def places(x, y, w, color, title, about, rows, dashed=False, part=False):
+    h = 66 + len(rows) * 50
+    d.b.append(f'  <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="{color}" fill-opacity="{0.04 if dashed else 0.12}" stroke="{color}" stroke-width="1.5"{" stroke-dasharray=\"6 4\"" if dashed else ""}/>')
+    d.text(x + 16, y + 26, [title], anchor="start", color=color)
+    d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" font-size="16" ')
+    d.text(x + 16, y + 46, [about], anchor="start", small=True)
+    for i, (name, albums) in enumerate(rows):
+        top = y + 60 + i * 50
+        d.b.append(f'  <rect x="{x + 12}" y="{top}" width="{w - 24}" height="42" rx="8" fill="{color}" fill-opacity="0.12"/>')
+        d.text(x + 26, top + 26, [name], anchor="start")
+        at = x + 180
+        for album in albums:
+            at = chip(at, top + 9, album, color, part)
+places(20, 104, 400, BLUE, "Your drives", "You see and change the albums of the drive you open.", [("Laptop", ["Rome"]), ("External hard disk", ["Christmas", "Garden"]), ("NAS", ["Family"])])
+places(20, 350, 400, LINE, "Old drives", "Full, in a drawer: a search tells which one has the album.", [("External hard disk", ["Childhood"])], dashed=True)
+places(560, 104, 420, GREEN, "Copies", "Whole albums, that any program can read.", [("NAS", ["Christmas", "Garden"]), ("External hard disk", ["Rome"])])
+places(560, 290, 420, PURPLE, "Backups", "Whole albums, encrypted: you restore them.", [("S3", ["Christmas", "Garden"]), ("FTP", ["Rome", "Family"])])
+places(560, 476, 420, YELLOW, "Shared", "Any photos you choose, for others to see.", [("Web page on S3", ["Christmas"]), ("Web page on FTP", ["Rome"]), ("Immich, Pixelfed", ["Garden"])], part=True)
+for y, to, color in [(180, 180, GREEN), (240, 366, PURPLE), (300, 560, YELLOW)]:
+    link(420, y, 556, to, color)
+for y, color, label in [(170, GREEN, "Sync"), (262, PURPLE, "Back up"), (394, YELLOW, "Share")]:
+    d.text(554, y, [label], anchor="end", color=color)
+d.b.append(f'  <rect x="20" y="494" width="400" height="198" rx="12" fill="none" stroke="{LINE}" stroke-width="1.2"/>')
+chip(36, 512, "Rome", LINE)
+d.text(36, 558, ["An album is a folder of photos, on one drive.", "Its copies and its backups hold all of it."], anchor="start", small=True)
+chip(36, 602, "Rome", LINE, part=True)
+d.text(36, 648, ["Some photos of an album, or all of them."], anchor="start", small=True)
+d.save("places")
 
 if language == "texts":
     print("\n".join(dict.fromkeys(texts)))

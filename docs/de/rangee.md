@@ -152,6 +152,8 @@ haben das Recht:
 
 ### Kopien und Sicherungen nehmen Alben, das Teilen nimmt Fotos
 
+![Wo Ihre Alben sind: Laufwerke, Kopien, Sicherungen und geteilte Fotos](places.svg)
+
 - **Eine Kopie auf einem anderen Laufwerk nimmt Alben.** Alle Fotos eines
   Albums kommen dorthin oder keines.
 - **Eine Online-Sicherung nimmt Alben.** Alle Fotos eines Albums kommen dorthin

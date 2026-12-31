@@ -2211,8 +2211,9 @@ foto seleccionada, se toman todas las fotos mostradas. Una ventana pregunta:
 - Lo que muestra la página: las fechas, los títulos y pies de foto, y los
   lugares. Todo está marcado al principio. Los lugares pueden mostrar dónde
   vives: quita la marca si lo prefieres.
-- Si la página tiene un botón para descargar cada foto. No está marcado al
-  principio.
+- Si la página tiene botones para descargar una foto, o todas en un archivo
+  ZIP. Ese archivo lo hace el navegador de quien la mira: no ocupa espacio en
+  el sitio web. No está marcado al principio.
 - La licencia, tu nombre, los códigos, el tamaño máximo y la calidad del
   JPEG: mira [Licencia, nombre y códigos en las fotos
   compartidas](#licencia-nombre-y-códigos-en-las-fotos-compartidas). La
@@ -2225,9 +2226,12 @@ Solo se envían copias JPEG. Los archivos no dicen ni dónde ni cuándo se
 hicieron, ni con qué cámara: solo lo dice la página, si lo pides.
 
 En la página se puede abrir una foto en grande y reproducir un pase de
-diapositivas. Está en el idioma de quien la mira si es uno de los seis de
-rangée, y si no en inglés. No carga nada de otros sitios web y no cuenta sus
-visitas. Pide a los buscadores que no la incluyan.
+diapositivas. El título, el pie de foto, la fecha y el lugar de una foto
+están ocultos al principio: el botón **i**, sobre la foto en grande, los
+muestra, al pasar el ratón o con un clic. La página está en el idioma de
+quien la mira si es uno de los seis de rangée, y si no en inglés. No carga
+nada de otros sitios web y no cuenta sus visitas. Pide a los buscadores que
+no la incluyan. Al pie, un enlace lleva al sitio web de rangée.
 
 Límites: los vídeos y los archivos raw no se envían. Las fotos marcadas para
 la papelera, o que están en ella, nunca se comparten.

@@ -12,11 +12,15 @@ const DOES: &str = include_str!("link_page/page.js");
 /// What the page says, in the languages of rangée: it takes that of the
 /// visitor.
 const WORDS: &str = include_str!("link_page/words.json");
+/// Shown in the tab of the browser.
+const LOGO: &str = include_str!("../../rangee.svg");
+const WEBSITE: &str = "https://rangee.benjaminbellamy.fr/";
 
 /// The buttons over a large photo.
 const CLOSE: &str = r#"<path d="M6 6l12 12M18 6L6 18"/>"#;
 const FULL: &str = r#"<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>"#;
 const SAVE: &str = r#"<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>"#;
+const ABOUT: &str = r#"<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.1"/>"#;
 const PREVIOUS: &str = r#"<path d="M15 5l-7 7 7 7"/>"#;
 const NEXT: &str = r#"<path d="M9 5l7 7-7 7"/>"#;
 const PLAY: &str = r#"<path d="M8 5l11 7-11 7z"/>"#;
@@ -132,12 +136,13 @@ fn viewer(download: bool) -> String {
     format!(
         "<dialog id=\"viewer\">\n<img alt=\"\"><img alt=\"\">\n\
          {}{}<div class=\"over top\"><span id=\"count\"></span>\n\
-         <button id=\"play\">{}{}</button>\n{save}{}{}</div>\n\
+         <button id=\"play\">{}{}</button>\n{}{save}{}{}</div>\n\
          <div class=\"over bottom\"><div id=\"caption\"></div></div>\n</dialog>\n",
         button("previous", " class=\"side\"", PREVIOUS),
         button("next", " class=\"side\"", NEXT),
         icon("play-icon", PLAY),
         icon("pause-icon", PAUSE),
+        button("about", "", ABOUT),
         button("full", "", FULL),
         button("close", "", CLOSE),
     )
@@ -171,14 +176,23 @@ pub(crate) fn page(album: &SharedAlbum, photos: &[OnPage]) -> String {
         Some(rights) => format!("<p>{}</p>\n", escaped(&rights.line())),
         None => String::new(),
     };
+    let all = match album.download {
+        true => format!(
+            "<button id=\"all\" hidden>{}<span id=\"all-word\" role=\"status\"></span></button>",
+            icon("", SAVE)
+        ),
+        false => String::new(),
+    };
     let does = format!("const WORDS = {WORDS};\n{DOES}");
     // Whatever a title or a caption holds, nothing else can run.
     let allowed = format!(
-        "default-src 'none'; img-src 'self'; style-src {}; script-src {}; base-uri 'none'; \
+        "default-src 'none'; img-src 'self' data:; connect-src 'self'; style-src {}; script-src {}; base-uri 'none'; \
          form-action 'none'",
         named(LOOK),
         named(&does)
     );
+    // In the page itself: a file beside it would be one more to send.
+    let logo = BASE64.encode(LOGO);
     format!(
         "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n\
          <meta http-equiv=\"Content-Security-Policy\" content=\"{allowed}\">\n\
@@ -186,11 +200,13 @@ pub(crate) fn page(album: &SharedAlbum, photos: &[OnPage]) -> String {
          viewport-fit=cover\">\n\
          <meta name=\"robots\" content=\"noindex, nofollow\">\n\
          <meta name=\"referrer\" content=\"no-referrer\">\n\
+         <link rel=\"icon\" type=\"image/svg+xml\" href=\"data:image/svg+xml;base64,{logo}\">\n\
          <title>{title}</title>\n<style>{LOOK}</style>\n</head>\n<body>\n\
          <header>\n<h1>{title}</h1>\n{text}<div class=\"about\"><span id=\"when\" hidden></span><span id=\"total\"></span>\
-         <button id=\"start\" hidden>{}<span id=\"start-word\"></span></button></div>\n\
+         <button id=\"start\" hidden>{}<span id=\"start-word\"></span></button>{all}</div>\n\
          </header>\n<main>\n{shown}</main>\n<footer>\n{rights}\
-         <p id=\"cookies\">🍪 This website has no cookies.</p>\n</footer>\n{}<script>{does}</script>\n\
+         <p id=\"cookies\">🍪 This website has no cookies.</p>\n\
+         <p><a id=\"made\" href=\"{WEBSITE}\">Made by rangée</a></p>\n</footer>\n{}<script>{does}</script>\n\
          </body>\n</html>\n",
         icon("", PLAY),
         viewer(album.download),
@@ -241,10 +257,16 @@ mod tests {
             ..SharedAlbum::default()
         };
         let page = page(&album, &[photo]);
+        let icon = "<link rel=\"icon\" type=\"image/svg+xml\" href=\"data:image/svg+xml;base64,";
+        let made = format!("<a id=\"made\" href=\"{WEBSITE}\">Made by rangée</a>");
+        assert!(page.contains(icon) && page.contains(&made));
+        // The icon is in the page, and a link loads nothing until it is
+        // followed.
+        let rest = page.replace(icon, "").replace(&made, "");
         for outside in ["://", "src=\"//", "@import", "<link", "<iframe"] {
-            assert!(!page.contains(outside), "{outside}");
+            assert!(!rest.contains(outside), "{outside}");
         }
-        assert!(page.contains("default-src 'none'; img-src 'self';"));
+        assert!(page.contains("default-src 'none'; img-src 'self' data:; connect-src 'self';"));
         for kept in [
             "document.cookie",
             "localStorage",

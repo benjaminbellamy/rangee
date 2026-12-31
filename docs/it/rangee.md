@@ -2207,8 +2207,9 @@ mostrate. Una finestra chiede:
 - Che cosa mostra la pagina: le date, i titoli e le didascalie, e i luoghi.
   All'inizio è tutto spuntato. I luoghi possono mostrare dove si abita:
   togliere la spunta se si preferisce.
-- Se la pagina ha un pulsante per scaricare ogni foto. All'inizio non è
-  spuntato.
+- Se la pagina ha pulsanti per scaricare una foto, o tutte in un file ZIP.
+  Quel file lo fa il browser di chi guarda: non occupa spazio sul sito.
+  All'inizio non è spuntato.
 - La licenza, il proprio nome, i codici, la dimensione massima e la qualità
   del JPEG: vedere [Licenza, nome e codici sulle foto
   condivise](#licenza-nome-e-codici-sulle-foto-condivise). La licenza appare
@@ -2220,10 +2221,13 @@ mostra il link, con un pulsante per copiarlo e uno per aprirlo. Vengono
 inviate solo copie JPEG. I file non dicono né dove né quando sono stati
 scattati, né con quale fotocamera: lo dice solo la pagina, se richiesto.
 
-Nella pagina si può aprire una foto in grande e avviare una presentazione. È
-nella lingua di chi la guarda se è una delle sei di rangée, altrimenti in
-inglese. Non carica nulla da altri siti e non conta le visite. Chiede ai
-motori di ricerca di non elencarla.
+Nella pagina si può aprire una foto in grande e avviare una presentazione. Il
+titolo, la didascalia, la data e il luogo di una foto sono nascosti
+all'inizio: il pulsante **i**, sulla foto in grande, li mostra, al passaggio
+del mouse o con un clic. La pagina è nella lingua di chi la guarda se è una
+delle sei di rangée, altrimenti in inglese. Non carica nulla da altri siti e
+non conta le visite. Chiede ai motori di ricerca di non elencarla. In fondo,
+un link porta al sito di rangée.
 
 Limiti: i video e i file raw non vengono inviati. Le foto contrassegnate per
 il cestino, o che vi si trovano, non vengono mai condivise.

@@ -2093,8 +2093,9 @@ photo selected, all the photos shown are taken. A window asks:
 - What the page shows: the dates, the titles and captions, and the places.
   All are ticked at first. Places can show where you live: untick them if
   you prefer.
-- Whether visitors get a button to download each photo. It is not ticked at
-  first.
+- Whether visitors get buttons to download a photo, or all of them in a ZIP
+  file. That file is made by their browser: it takes no room on the website.
+  It is not ticked at first.
 - The licence, your name, the codes, the largest size and the JPEG quality:
   see [Licence, name and codes on shared
   photos](#licence-name-and-codes-on-shared-photos). The licence is also
@@ -2106,10 +2107,13 @@ shows the link, with a button to copy it and one to open it. Only JPEG
 copies are sent. The files say neither where nor when they were taken, nor
 with which camera: only the page does, if you ask for it.
 
-On the page, visitors can open a photo large and play a slideshow. It is in
-their language when it is one of the six of rangée, in English otherwise. It
-loads nothing from other websites and does not count its visitors. It asks
-search engines not to list it.
+On the page, visitors can open a photo large and play a slideshow. The title,
+the caption, the date and the place of a photo are hidden at first: the **i**
+button, over the large photo, shows them, by hovering or clicking. The page
+is in their language when it is one of the six of rangée, in English
+otherwise. It loads nothing from other websites and does not count its
+visitors. It asks search engines not to list it. At its foot, a link leads to
+the website of rangée.
 
 Limits: videos and raw files are not sent. Photos marked for the trash, or
 in it, are never shared.

@@ -52,11 +52,12 @@ button, .button {
   font: inherit;
   cursor: pointer;
 }
-#start {
+#start, #all {
   padding: 0 20px 0 14px;
   background: var(--button);
   color: var(--ink);
 }
+#all:disabled { cursor: progress; }
 svg {
   width: 24px;
   height: 24px;
@@ -91,6 +92,7 @@ figure img {
 figcaption { display: none; }
 footer { padding: 32px clamp(16px, 4vw, 48px); color: var(--quiet); }
 footer p { margin: 0; }
+footer a { color: inherit; }
 
 dialog {
   width: 100vw;
@@ -133,7 +135,13 @@ dialog img.on { opacity: 1; }
   padding-block: 72px max(16px, env(safe-area-inset-bottom));
   background: linear-gradient(#0000, #000a 45%, #000d);
   pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s, visibility 0.35s;
 }
+/* What is said of a photo hides part of it: only when it is asked for. */
+.told .bottom, .peeked .bottom { opacity: 1; visibility: visible; }
+.told #about { background: #fff3; }
 #caption { max-width: 70ch; text-align: center; overflow-wrap: anywhere; }
 #caption strong { display: block; font-size: 20px; }
 #caption p { margin: 2px 0 6px; white-space: pre-line; }

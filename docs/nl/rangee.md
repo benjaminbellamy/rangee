@@ -2235,8 +2235,9 @@ geselecteerd, dan worden alle getoonde foto’s genomen. Een venster vraagt:
 - Wat de pagina toont: de datums, de titels en bijschriften, en de plaatsen.
   In het begin is alles aangevinkt. Plaatsen kunnen tonen waar u woont: haal
   het vinkje weg als u dat liever hebt.
-- Of de pagina een knop heeft om elke foto te downloaden. Die is in het
-  begin niet aangevinkt.
+- Of de pagina knoppen heeft om een foto te downloaden, of allemaal in een
+  ZIP-bestand. Dat bestand maakt de browser van de bezoeker: het neemt geen
+  ruimte in op de website. Dit is in het begin niet aangevinkt.
 - De licentie, uw naam, de codes, de maximale grootte en de JPEG-kwaliteit:
   zie [Licentie, naam en codes op gedeelde
   foto’s](#licentie-naam-en-codes-op-gedeelde-fotos). De licentie staat ook
@@ -2250,9 +2251,12 @@ of wanneer ze zijn gemaakt, en ook niet met welke camera: alleen de pagina
 zegt het, als u dat vraagt.
 
 Op de pagina kan men een foto groot openen en een diavoorstelling afspelen.
-Ze is in de taal van wie ze bekijkt als dat een van de zes van rangée is,
-anders in het Engels. Ze laadt niets van andere websites en telt haar
-bezoeken niet. Ze vraagt zoekmachines om haar niet op te nemen.
+De titel, het bijschrift, de datum en de plaats van een foto zijn eerst
+verborgen: de knop **i**, op de grote foto, toont ze, bij aanwijzen of met
+een klik. De pagina is in de taal van wie ze bekijkt als dat een van de zes
+van rangée is, anders in het Engels. Ze laadt niets van andere websites en
+telt haar bezoeken niet. Ze vraagt zoekmachines om haar niet op te nemen.
+Onderaan leidt een link naar de website van rangée.
 
 Grenzen: video’s en raw-bestanden worden niet verstuurd. Foto’s die voor de
 prullenbak zijn gemarkeerd, of erin zitten, worden nooit gedeeld.

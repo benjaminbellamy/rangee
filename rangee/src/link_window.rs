@@ -207,7 +207,9 @@ pub fn ask(
     let download = tick(
         &tr("A download button"),
         said(|album| album.download, false),
-        &tr("For family or friends who want to keep or print the photos: one click saves one"),
+        &tr(
+            "For family or friends who want to keep or print the photos: one click saves one, or all of them in a ZIP file",
+        ),
     );
     if let Some(before) = before {
         text.set_text(&before.text);

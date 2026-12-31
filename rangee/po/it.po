@@ -2114,6 +2114,9 @@ msgstr "Il link resta lo stesso."
 msgid "Whoever has the link sees these photos, with no account, until you stop sharing them. They can also pass the link on, and save the photos."
 msgstr "Chi ha il link vede queste foto, senza account, finché non smetti di condividerle. Può anche passare il link e salvare le foto."
 
+msgid "For family or friends who want to keep or print the photos: one click saves one, or all of them in a ZIP file"
+msgstr "Per la famiglia o gli amici che vogliono tenere o stampare le foto: un clic ne salva una, o tutte in un file ZIP"
+
 msgid "Written in the copies, and shown at the bottom of the page."
 msgstr "Scritti nelle copie e mostrati in fondo alla pagina."
 

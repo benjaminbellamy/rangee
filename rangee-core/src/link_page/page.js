@@ -52,10 +52,12 @@
     `${photos.length} ${photos.length === 1 ? words.photo : words.photos}`;
   at("start-word").textContent = words.slideshow;
   at("cookies").textContent = words.cookies;
+  at("made").textContent = words.made;
   name("close", words.close, "Esc");
   name("previous", words.previous, "←");
   name("next", words.next, "→");
   name("full", words.full, "F");
+  name("about", words.about, "I");
   if (save) name("save", words.download, "D");
   at("full").hidden = !document.fullscreenEnabled;
   at("start").hidden = false;
@@ -82,6 +84,10 @@
     at("count").textContent = `${mine + 1} / ${photos.length}`;
     const said = photo.said ? [...photo.said.cloneNode(true).childNodes] : [];
     at("caption").replaceChildren(...said);
+    at("about").hidden = !said.length;
+    // Once the button is gone, the mouse can no longer leave it.
+    if (!said.length) viewer.classList.remove("peeked");
+    viewer.querySelector(".bottom").hidden = !said.length;
     if (save) {
       save.href = photo.large;
       save.download = `${document.title} ${mine + 1}.jpg`;
@@ -109,6 +115,13 @@
     at("pause-icon").toggleAttribute("hidden", !on);
     name("play", on ? words.pause : words.play, "Space");
     wake();
+  };
+
+  // Stays for the next photos, until it is asked for no more.
+  const tell = () => {
+    const told = viewer.classList.toggle("told");
+    at("about").ariaPressed = told;
+    if (!told) viewer.classList.remove("peeked");
   };
 
   const open = (index, step) => {
@@ -164,6 +177,11 @@
   at("next").addEventListener("click", () => show(shown + 1));
   at("play").addEventListener("click", () => play(!playing));
   at("full").addEventListener("click", full);
+  at("about").addEventListener("click", tell);
+  at("about").addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") viewer.classList.add("peeked");
+  });
+  at("about").addEventListener("pointerleave", () => viewer.classList.remove("peeked"));
   viewer.addEventListener("cancel", (event) => {
     event.preventDefault();
     close();
@@ -174,6 +192,81 @@
     else open(index, false);
   });
 
+  // All the photos in one ZIP file, made here: made beforehand, it would
+  // take as much room again on the website. JPEG files do not get smaller:
+  // they are stored as they are.
+  const CRCS = Uint32Array.from({ length: 256 }, (_, crc) => {
+    for (let bit = 0; bit < 8; bit++) crc = crc & 1 ? 0xedb88320 ^ (crc >>> 1) : crc >>> 1;
+    return crc;
+  });
+  const crcOf = (bytes) => {
+    let crc = -1;
+    for (const byte of bytes) crc = CRCS[(crc ^ byte) & 255] ^ (crc >>> 8);
+    return ~crc >>> 0;
+  };
+  // Little-endian numbers, each with how many bytes it takes.
+  const packed = (...fields) =>
+    Uint8Array.from(
+      fields.flatMap(([size, value]) =>
+        Array.from({ length: size }, (_, at) => Math.floor(value / 256 ** at) & 255),
+      ),
+    );
+  const clean = (title) => title.replace(/[\\/:*?"<>|\p{Cc}]/gu, "_").replace(/^\.+/, "").trim() || "photos";
+
+  const zipped = async (each) => {
+    const now = new Date();
+    const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    const day = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    const digits = String(photos.length).length;
+    const [files, index] = [[], []];
+    let [at, indexed] = [0, 0];
+    for (const [place, { large }] of photos.entries()) {
+      each(place);
+      const answer = await fetch(large);
+      if (!answer.ok) throw new Error(`${large}: ${answer.status}`);
+      const body = await answer.blob();
+      const crc = crcOf(new Uint8Array(await body.arrayBuffer()));
+      const called = `${clean(document.title)} ${String(place + 1).padStart(digits, "0")}.jpg`;
+      const name = new TextEncoder().encode(called);
+      // Version 2.0, a name in UTF-8, stored; then what the file is.
+      const said = [[2, 20], [2, 0x800], [2, 0], [2, time], [2, day], [4, crc]];
+      said.push([4, body.size], [4, body.size], [2, name.length], [2, 0]);
+      files.push(packed([4, 0x04034b50], ...said), name, body);
+      index.push(packed([4, 0x02014b50], [2, 20], ...said, [2, 0], [2, 0], [2, 0], [4, 0], [4, at]), name);
+      at += 30 + name.length + body.size;
+      indexed += 46 + name.length;
+      if (at > 0xffffffff) throw new Error("too large for a ZIP file");
+    }
+    const count = photos.length;
+    const end = packed([4, 0x06054b50], [2, 0], [2, 0], [2, count], [2, count], [4, indexed], [4, at], [2, 0]);
+    return new Blob([...files, ...index, end], { type: "application/zip" });
+  };
+
+  const all = at("all");
+  if (all) {
+    all.hidden = false;
+    at("all-word").textContent = words.all;
+    all.addEventListener("click", async () => {
+      all.disabled = true;
+      try {
+        const zip = await zipped((place) => {
+          at("all-word").textContent = `${words.preparing} ${place + 1} / ${photos.length}`;
+        });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(zip);
+        link.download = `${clean(document.title)}.zip`;
+        link.click();
+        // The browser may still be reading it.
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+        at("all-word").textContent = words.all;
+      } catch (error) {
+        console.error(error);
+        at("all-word").textContent = words.failed;
+      }
+      all.disabled = false;
+    });
+  }
+
   const keys = {
     ArrowLeft: () => show(shown - 1),
     ArrowRight: () => show(shown + 1),
@@ -181,6 +274,7 @@
     End: () => show(photos.length - 1),
     " ": () => play(!playing),
     f: full,
+    i: () => at("about").hidden || tell(),
     d: () => save?.click(),
   };
   viewer.addEventListener("keydown", (event) => {

@@ -10,7 +10,12 @@
     "pause": "Pause",
     "full": "Full screen",
     "download": "Download this photo",
-    "cookies": "🍪 This website has no cookies."
+    "about": "About this photo",
+    "all": "Download all",
+    "preparing": "Preparing…",
+    "failed": "A photo could not be downloaded. Try again.",
+    "cookies": "🍪 This website has no cookies.",
+    "made": "Made by rangée"
   },
   "fr": {
     "photo": "photo",
@@ -23,7 +28,12 @@
     "pause": "Pause",
     "full": "Plein écran",
     "download": "Télécharger cette photo",
-    "cookies": "🍪 Ce site n’a pas de cookies."
+    "about": "À propos de cette photo",
+    "all": "Tout télécharger",
+    "preparing": "Préparation…",
+    "failed": "Une photo n’a pas pu être téléchargée. Réessayez.",
+    "cookies": "🍪 Ce site n’a pas de cookies.",
+    "made": "Page créée par rangée"
   },
   "de": {
     "photo": "Foto",
@@ -36,7 +46,12 @@
     "pause": "Pause",
     "full": "Vollbild",
     "download": "Dieses Foto herunterladen",
-    "cookies": "🍪 Diese Website hat keine Cookies."
+    "about": "Über dieses Foto",
+    "all": "Alle herunterladen",
+    "preparing": "Wird vorbereitet …",
+    "failed": "Ein Foto konnte nicht heruntergeladen werden. Versuchen Sie es erneut.",
+    "cookies": "🍪 Diese Website hat keine Cookies.",
+    "made": "Erstellt mit rangée"
   },
   "es": {
     "photo": "foto",
@@ -49,7 +64,12 @@
     "pause": "Pausa",
     "full": "Pantalla completa",
     "download": "Descargar esta foto",
-    "cookies": "🍪 Este sitio web no tiene cookies."
+    "about": "Sobre esta foto",
+    "all": "Descargar todo",
+    "preparing": "Preparando…",
+    "failed": "No se ha podido descargar una foto. Inténtalo de nuevo.",
+    "cookies": "🍪 Este sitio web no tiene cookies.",
+    "made": "Página creada con rangée"
   },
   "it": {
     "photo": "foto",
@@ -62,7 +82,12 @@
     "pause": "Pausa",
     "full": "Schermo intero",
     "download": "Scarica questa foto",
-    "cookies": "🍪 Questo sito non ha cookie."
+    "about": "Informazioni su questa foto",
+    "all": "Scarica tutto",
+    "preparing": "Preparazione…",
+    "failed": "Non è stato possibile scaricare una foto. Riprova.",
+    "cookies": "🍪 Questo sito non ha cookie.",
+    "made": "Pagina creata con rangée"
   },
   "nl": {
     "photo": "foto",
@@ -75,6 +100,11 @@
     "pause": "Pauze",
     "full": "Volledig scherm",
     "download": "Deze foto downloaden",
-    "cookies": "🍪 Deze website heeft geen cookies."
+    "about": "Over deze foto",
+    "all": "Alles downloaden",
+    "preparing": "Voorbereiden…",
+    "failed": "Een foto kon niet worden gedownload. Probeer het opnieuw.",
+    "cookies": "🍪 Deze website heeft geen cookies.",
+    "made": "Gemaakt met rangée"
   }
 }

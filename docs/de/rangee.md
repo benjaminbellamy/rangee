@@ -2310,8 +2310,9 @@ Ein Fenster fragt nach:
 - Dem, was die Seite zeigt: die Daten, die Titel und Bildunterschriften und
   die Orte. Alles ist anfangs angekreuzt. Orte können zeigen, wo Sie wohnen:
   Nehmen Sie das Häkchen weg, wenn Ihnen das lieber ist.
-- Einer Schaltfläche zum Herunterladen jedes Fotos. Sie ist anfangs nicht
-  angekreuzt.
+- Schaltflächen zum Herunterladen eines Fotos, oder aller in einer ZIP-Datei.
+  Diese Datei macht der Browser der Person: Sie braucht keinen Platz auf der
+  Website. Das ist anfangs nicht angekreuzt.
 - Der Lizenz, Ihrem Namen, den Codes, der maximalen Größe und der
   JPEG-Qualität: siehe [Lizenz, Name und Codes auf geteilten
   Fotos](#lizenz-name-und-codes-auf-geteilten-fotos). Die Lizenz steht auch
@@ -2325,10 +2326,12 @@ wann sie aufgenommen wurden, noch mit welcher Kamera: Nur die Seite sagt es,
 wenn Sie es möchten.
 
 Auf der Seite lässt sich ein Foto groß öffnen und eine Diaschau abspielen.
-Sie erscheint in der Sprache der Person, die sie ansieht, wenn es eine der
-sechs von rangée ist, sonst auf Englisch. Sie lädt nichts von anderen
-Websites und zählt ihre Besuche nicht. Sie bittet Suchmaschinen, sie nicht
-aufzuführen.
+Titel, Bildunterschrift, Datum und Ort eines Fotos sind zuerst verborgen: Die
+Schaltfläche **i** über dem großen Foto zeigt sie, beim Überfahren oder per
+Klick. Die Seite erscheint in der Sprache der Person, die sie ansieht, wenn
+es eine der sechs von rangée ist, sonst auf Englisch. Sie lädt nichts von
+anderen Websites und zählt ihre Besuche nicht. Sie bittet Suchmaschinen, sie
+nicht aufzuführen. Ganz unten führt ein Link zur Website von rangée.
 
 Grenzen: Videos und Raw-Dateien werden nicht gesendet. Fotos, die für den
 Papierkorb markiert oder darin sind, werden nie geteilt.

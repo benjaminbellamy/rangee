@@ -2269,8 +2269,9 @@ affichées sont prises. Une fenêtre demande :
 - Ce que montre la page : les dates, les titres et légendes, et les lieux.
   Tout est coché au départ. Les lieux peuvent montrer où vous habitez :
   décochez-les si vous préférez.
-- Si la page a un bouton pour télécharger chaque photo. Il n’est pas coché
-  au départ.
+- Si la page a des boutons pour télécharger une photo, ou toutes dans un
+  fichier ZIP. Ce fichier est fait par le navigateur de la personne : il ne
+  prend pas de place sur le site. Ce n’est pas coché au départ.
 - La licence, votre nom, les codes, la taille maximale et la qualité du
   JPEG : voir [Licence, nom et codes sur les photos
   partagées](#licence-nom-et-codes-sur-les-photos-partagées). La licence est
@@ -2283,11 +2284,13 @@ pour l’ouvrir. Seules des copies JPEG sont envoyées. Les fichiers ne disent
 ni où ni quand ils ont été pris, ni avec quel appareil : seule la page le
 dit, si vous le demandez.
 
-Sur la page, on peut ouvrir une photo en grand et lancer un diaporama. Elle
-est dans la langue de la personne qui la regarde si c’est l’une des six de
-rangée, en anglais sinon. Elle ne charge rien d’autres sites et ne compte
+Sur la page, on peut ouvrir une photo en grand et lancer un diaporama. Le
+titre, la légende, la date et le lieu d’une photo sont cachés au départ : le
+bouton **i**, sur la photo en grand, les montre, au survol ou d’un clic. La
+page est dans la langue de la personne qui la regarde si c’est l’une des six
+de rangée, en anglais sinon. Elle ne charge rien d’autres sites et ne compte
 pas ses visites. Elle demande aux moteurs de recherche de ne pas la
-référencer.
+référencer. En bas, un lien mène au site de rangée.
 
 Limites : les vidéos et les fichiers bruts ne sont pas envoyés. Les photos
 marquées pour la corbeille, ou dedans, ne sont jamais partagées.

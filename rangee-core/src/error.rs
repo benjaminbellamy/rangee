@@ -120,9 +120,6 @@ pub enum Error {
     #[error("backing up: {0}")]
     Backup(String),
 
-    #[error("the bucket holds the backup of another library")]
-    OtherBackup,
-
     #[error("this passphrase does not open the backup")]
     WrongPassphrase,
 

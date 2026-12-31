@@ -923,8 +923,8 @@ msgstr "Opnieuw kiezen: er wordt niets teruggehaald tot u op de knop daarvoor dr
 msgid "Bring back"
 msgstr "Terughalen"
 
-msgid "Use it for photos deleted by mistake: those selected are copied to their album on your working drive, with their raw files, and checked. An album that is gone is made again. The backup does not change"
-msgstr "Voor foto’s die per ongeluk zijn verwijderd: de geselecteerde worden met hun raw-bestanden naar hun album op uw werkschijf gekopieerd en gecontroleerd. Een verdwenen album wordt opnieuw gemaakt. De back-up verandert niet"
+msgid "Use it for photos deleted by mistake: those selected are copied to their album, on the drive they come from when it is open, otherwise on the one that receives your imports. Their raw files come too, and each file is checked. An album that is gone is made again. The backup does not change"
+msgstr "Voor foto’s die per ongeluk zijn verwijderd: de geselecteerde worden naar hun album gekopieerd, op de schijf waar ze vandaan komen als die open is, en anders op de schijf die uw imports ontvangt. Hun raw-bestanden komen mee, en elk bestand wordt gecontroleerd. Een verdwenen album wordt opnieuw gemaakt. De back-up verandert niet"
 
 msgid "Browse the backup"
 msgstr "Door de back-up bladeren"
@@ -2243,6 +2243,9 @@ msgstr "Immich wordt om zijn albums gevraagd…"
 msgid "Immich did not tell its albums: {}"
 msgstr "Immich heeft zijn albums niet genoemd: {}"
 
+msgid "A drive without a name"
+msgstr "Een schijf zonder naam"
+
 msgid "No keyword yet. Type some in the right panel, or let “Analyse” find them."
 msgstr "Nog geen trefwoorden. Typ er enkele in het rechterpaneel, of laat “Analyseren” ze vinden."
 
@@ -2479,9 +2482,6 @@ msgstr "De opslag antwoordt niet. Controleer het endpoint en uw internetverbindi
 
 msgid "This storage already holds a backup, made with another passphrase. Type that one."
 msgstr "Deze opslag bevat al een back-up, gemaakt met een andere wachtwoordzin. Typ die."
-
-msgid "This storage holds the backup of another library. Use another container, or another folder, for this one."
-msgstr "Deze opslag bevat de back-up van een andere fotoverzameling. Gebruik voor deze een andere container of een andere map."
 
 msgid "The storage does not know this access key. Copy it again."
 msgstr "De opslag kent deze toegangssleutel niet. Kopieer hem opnieuw."
@@ -3043,6 +3043,12 @@ msgstr "Terugzetten uit “{}”"
 
 msgid "The photos are downloaded, decrypted and checked one by one. Nothing changes on the working drive, nor online."
 msgstr "De foto’s worden één voor één gedownload, ontsleuteld en gecontroleerd. Er verandert niets op de werkschijf of online."
+
+msgid "This storage holds the backup of several drives. A restore brings back the albums of one of them: for another one, restore again into another folder"
+msgstr "Deze opslag bevat de back-up van meerdere schijven. Bij het terugzetten komen de albums van één schijf terug: voor een andere zet u opnieuw terug, in een andere map"
+
+msgid "Which drive"
+msgstr "Welke schijf"
 
 msgid "Choose an earlier day if something was deleted or changed by mistake since: each backup tells the albums as they were that day"
 msgstr "Kies een eerdere dag als er sindsdien iets per ongeluk is verwijderd of gewijzigd: elke back-up toont de albums zoals ze die dag waren"
@@ -4627,9 +4633,6 @@ msgstr "Uw nieuwe foto’s gaan voortaan daarheen."
 
 msgid "What is open stays open: {}. The albums there stay where they are, and nothing is copied."
 msgstr "Wat open is, blijft open: {}. De albums daar blijven waar ze zijn en er wordt niets gekopieerd."
-
-msgid "Online backup: a container holds the backup of one drive only. The new drive needs a container of its own."
-msgstr "Online back-up: een container bevat de back-up van één schijf. De nieuwe schijf heeft een eigen container nodig."
 
 msgid "Only {} left for your photos."
 msgstr "Nog maar {} over voor uw foto’s."

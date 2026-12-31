@@ -24,7 +24,7 @@ use rangee_core::album_memory::{
 };
 use rangee_core::asked::{self, Meaning};
 use rangee_core::backup::look::{BroughtBack, Look};
-use rangee_core::backup::{Albums, Backup, BackupEvent, can_restore_in};
+use rangee_core::backup::{Albums, Backup, BackupEvent, Day, as_of, can_restore_in};
 use rangee_core::billing::ovh::{self, Ovh};
 use rangee_core::billing::{Company, Cost};
 use rangee_core::card_cleanup::{
@@ -3541,18 +3541,29 @@ pub fn spawn_backup(
 }
 
 /// Looks at the albums a storage holds, in one of its lists or in the last.
-pub fn spawn_look_at_list(sender: Sender<Message>, storage: Storage, list: Option<String>) {
+pub fn spawn_look_at_list(sender: Sender<Message>, storage: Storage, list: Option<Day>) {
     thread::spawn(move || {
         let look = || {
             let backup = open_backup(&storage)?;
             let looked = || -> rangee_core::Result<Option<Looked>> {
                 let lists = backup.lists()?;
-                let Some(list) = list.or_else(|| lists.last().cloned()) else {
+                let Some(last) = lists.last() else {
                     return Ok(None);
                 };
+                let mut drives = Vec::new();
+                // The window has them once a list was looked at.
+                if list.is_none() {
+                    for day in as_of(&lists, &last.when).into_iter().rev() {
+                        let told = backup.list(&day)?.drive;
+                        let name = kept::drive_called(&day.library, told.as_deref());
+                        drives.push((day.library, name));
+                    }
+                }
+                let list = list.unwrap_or_else(|| last.clone());
                 let albums = backup.restorable(&backup.list(&list)?)?;
                 Ok(Some(Looked {
                     lists,
+                    drives,
                     list,
                     albums,
                 }))
@@ -3618,7 +3629,7 @@ pub fn spawn_restore(
     sender: Sender<Message>,
     task: u64,
     storage: Storage,
-    list: String,
+    list: Day,
     folders: Option<BTreeSet<String>>,
     to: PathBuf,
     cancel: Arc<AtomicBool>,
@@ -3715,15 +3726,15 @@ pub fn spawn_restore(
     });
 }
 
-/// Puts photos of a backup back in their albums on the drive at `root`, as a
-/// task.
+/// Puts photos of a backup back in their albums, as a task: on the one of
+/// these open `drives` they were sent from, else on the first.
 pub fn spawn_bring_back(
     sender: Sender<Message>,
     task: u64,
     storage: Storage,
     look: Arc<Look>,
     photos: BTreeMap<String, Vec<String>>,
-    root: PathBuf,
+    drives: Vec<PathBuf>,
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
@@ -3760,7 +3771,14 @@ pub fn spawn_bring_back(
         };
         let back = open_backup(&storage).and_then(|backup| {
             let mut bring = || {
-                let mut library = Library::open_or_create(&root)?;
+                let mut root = &drives[0];
+                for drive in &drives {
+                    if Identity::of(drive)?.library == look.library() {
+                        root = drive;
+                        break;
+                    }
+                }
+                let mut library = Library::open_or_create(root)?;
                 let back =
                     look.bring_back(&backup, &mut library, &photos, &cancel, &mut on_event)?;
                 library.group_people()?;

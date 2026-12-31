@@ -923,8 +923,8 @@ msgstr "Recommencer le choix : rien n’est ramené tant que vous n’appuyez p
 msgid "Bring back"
 msgstr "Ramener"
 
-msgid "Use it for photos deleted by mistake: those selected are copied to their album on your working drive, with their raw files, and checked. An album that is gone is made again. The backup does not change"
-msgstr "Pour les photos supprimées par erreur : celles que vous avez sélectionnées sont copiées dans leur album sur votre disque de travail, avec leurs fichiers bruts, et vérifiées. Un album disparu est recréé. La sauvegarde ne change pas"
+msgid "Use it for photos deleted by mistake: those selected are copied to their album, on the drive they come from when it is open, otherwise on the one that receives your imports. Their raw files come too, and each file is checked. An album that is gone is made again. The backup does not change"
+msgstr "Pour les photos supprimées par erreur : celles que vous avez sélectionnées sont copiées dans leur album, sur le disque d’où elles viennent s’il est ouvert, sinon sur celui qui reçoit vos importations. Leurs fichiers bruts viennent aussi, et chaque fichier est vérifié. Un album disparu est recréé. La sauvegarde ne change pas"
 
 msgid "Browse the backup"
 msgstr "Parcourir la sauvegarde"
@@ -2243,6 +2243,9 @@ msgstr "Demande de ses albums à Immich…"
 msgid "Immich did not tell its albums: {}"
 msgstr "Immich n’a pas donné ses albums : {}"
 
+msgid "A drive without a name"
+msgstr "Un disque sans nom"
+
 msgid "No keyword yet. Type some in the right panel, or let “Analyse” find them."
 msgstr "Aucun mot-clé pour l’instant. Saisissez-en dans le panneau de droite, ou laissez « Analyser » en trouver."
 
@@ -2479,9 +2482,6 @@ msgstr "Le stockage ne répond pas. Vérifiez son endpoint, et votre connexion �
 
 msgid "This storage already holds a backup, made with another passphrase. Type that one."
 msgstr "Ce stockage contient déjà une sauvegarde, faite avec une autre phrase secrète. Tapez celle-là."
-
-msgid "This storage holds the backup of another library. Use another container, or another folder, for this one."
-msgstr "Ce stockage contient la sauvegarde d’une autre photothèque. Utilisez un autre conteneur, ou un autre dossier, pour celle-ci."
 
 msgid "The storage does not know this access key. Copy it again."
 msgstr "Le stockage ne connaît pas cette clé d’accès. Copiez-la de nouveau."
@@ -3043,6 +3043,12 @@ msgstr "Restaurer depuis « {} »"
 
 msgid "The photos are downloaded, decrypted and checked one by one. Nothing changes on the working drive, nor online."
 msgstr "Les photos sont téléchargées, déchiffrées et vérifiées une par une. Rien ne change sur le disque de travail, ni en ligne."
+
+msgid "This storage holds the backup of several drives. A restore brings back the albums of one of them: for another one, restore again into another folder"
+msgstr "Ce stockage contient la sauvegarde de plusieurs disques. Une restauration ramène les albums d’un seul : pour un autre, restaurez encore, dans un autre dossier"
+
+msgid "Which drive"
+msgstr "Quel disque"
 
 msgid "Choose an earlier day if something was deleted or changed by mistake since: each backup tells the albums as they were that day"
 msgstr "Choisissez un jour plus ancien si quelque chose a été supprimé ou changé par erreur depuis : chaque sauvegarde donne les albums tels qu’ils étaient ce jour-là"
@@ -4627,9 +4633,6 @@ msgstr "Vos nouvelles photos y vont désormais."
 
 msgid "What is open stays open: {}. The albums there stay where they are, and nothing is copied."
 msgstr "Ce qui est ouvert le reste : {}. Les albums qui s’y trouvent restent où ils sont, et rien n’est copié."
-
-msgid "Online backup: a container holds the backup of one drive only. The new drive needs a container of its own."
-msgstr "Sauvegarde en ligne : un conteneur ne contient la sauvegarde que d’un seul disque. Il faut au nouveau disque son propre conteneur."
 
 msgid "Only {} left for your photos."
 msgstr "Il ne reste que {} pour vos photos."

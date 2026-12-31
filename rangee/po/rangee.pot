@@ -917,7 +917,7 @@ msgstr ""
 msgid "Bring back"
 msgstr ""
 
-msgid "Use it for photos deleted by mistake: those selected are copied to their album on your working drive, with their raw files, and checked. An album that is gone is made again. The backup does not change"
+msgid "Use it for photos deleted by mistake: those selected are copied to their album, on the drive they come from when it is open, otherwise on the one that receives your imports. Their raw files come too, and each file is checked. An album that is gone is made again. The backup does not change"
 msgstr ""
 
 msgid "Browse the backup"
@@ -2237,6 +2237,9 @@ msgstr ""
 msgid "Immich did not tell its albums: {}"
 msgstr ""
 
+msgid "A drive without a name"
+msgstr ""
+
 msgid "No keyword yet. Type some in the right panel, or let “Analyse” find them."
 msgstr ""
 
@@ -2472,9 +2475,6 @@ msgid "The storage does not answer. Check its endpoint, and your Internet connec
 msgstr ""
 
 msgid "This storage already holds a backup, made with another passphrase. Type that one."
-msgstr ""
-
-msgid "This storage holds the backup of another library. Use another container, or another folder, for this one."
 msgstr ""
 
 msgid "The storage does not know this access key. Copy it again."
@@ -3036,6 +3036,12 @@ msgid "Restore from “{}”"
 msgstr ""
 
 msgid "The photos are downloaded, decrypted and checked one by one. Nothing changes on the working drive, nor online."
+msgstr ""
+
+msgid "This storage holds the backup of several drives. A restore brings back the albums of one of them: for another one, restore again into another folder"
+msgstr ""
+
+msgid "Which drive"
 msgstr ""
 
 msgid "Choose an earlier day if something was deleted or changed by mistake since: each backup tells the albums as they were that day"
@@ -4620,9 +4626,6 @@ msgid "Your new photos go there from now on."
 msgstr ""
 
 msgid "What is open stays open: {}. The albums there stay where they are, and nothing is copied."
-msgstr ""
-
-msgid "Online backup: a container holds the backup of one drive only. The new drive needs a container of its own."
 msgstr ""
 
 msgid "Only {} left for your photos."

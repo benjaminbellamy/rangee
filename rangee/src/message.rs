@@ -69,7 +69,7 @@ use crate::local_copies::Seen;
 use crate::online_backup::Checked;
 use crate::restore_window::{Looked, Restored, Room};
 use crate::settings::{Kinds, OpenWith, SharedPlace, ShownQuality, Storage};
-use rangee_core::backup::{NewerThere, StorageClass};
+use rangee_core::backup::{Day, NewerThere, StorageClass};
 
 /// How much of the tree of folders of a device the Import page shows.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -1166,8 +1166,8 @@ pub enum Message {
     /// Opens the window that shows the photos of a backup.
     BrowseBackup(u32),
     BrowserClosed(u32),
-    /// Puts photos of a backup back in their albums on the working drive:
-    /// their names, by folder of the backup.
+    /// Puts photos of a backup back in their albums: their names, by folder
+    /// of the backup.
     BringBack {
         storage: u32,
         look: std::sync::Arc<rangee_core::backup::look::Look>,
@@ -1178,14 +1178,14 @@ pub enum Message {
     /// Asks what to restore from a storage, and where to.
     Restore(u32),
     /// Looks at a backup a storage holds: the one of this list, or the last.
-    LookAtList(u32, Option<String>),
+    LookAtList(u32, Option<Day>),
     ListLookedAt(u32, Result<Looked, String>),
     ChooseRestoreFolder,
     RestoreFolderChosen(PathBuf),
     RestoreFolderSeen(PathBuf, Result<Room, String>),
     RestoreChosen {
         storage: u32,
-        list: String,
+        list: Day,
         /// `None` for the whole backup.
         folders: Option<BTreeSet<String>>,
         to: PathBuf,

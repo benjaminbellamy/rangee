@@ -18,7 +18,7 @@ use rangee_core::Error;
 use rangee_core::albums::Change;
 use rangee_core::backup::look::{BroughtBack, Look, NAME_TAKEN, days_kept, forget};
 use rangee_core::backup::{
-    Albums, Backup, BackupEvent, List, NOT_AS_SENT, NOT_THERE, Report, StorageClass,
+    Albums, Backup, BackupEvent, Day, List, NOT_AS_SENT, NOT_THERE, Report, StorageClass, as_of,
     can_restore_in, random_passphrase,
 };
 use rangee_core::disk::DiskKind;
@@ -460,10 +460,9 @@ fn what_is_there_is_never_sent_again_even_moved() {
     let held = server.lock().unwrap().files();
     assert_eq!(send(&backup, &root, SECOND).files, 0);
     assert_eq!(server.lock().unwrap().files(), held);
-    assert_eq!(
-        backup.lists().unwrap(),
-        ["2026-12-27T20-00-00Z", "2026-12-28T20-00-00Z"]
-    );
+    let days = backup.lists().unwrap();
+    let whens: Vec<&str> = days.iter().map(|day| day.when.as_str()).collect();
+    assert_eq!(whens, ["2026-12-27T20-00-00Z", "2026-12-28T20-00-00Z"]);
 
     library.rename_album("Shoot", "Portraits").unwrap();
     library
@@ -493,7 +492,7 @@ fn what_is_there_is_never_sent_again_even_moved() {
     assert_eq!(folders, [LUNCH, "2026/2026-08 Portraits"]);
 
     // An earlier backup still tells the library as it was.
-    let first = backup.list("2026-12-27T20-00-00Z").unwrap();
+    let first = backup.list(&days[0]).unwrap();
     let old = dir.path().join("old");
     fs::create_dir(&old).unwrap();
     let report = backup
@@ -504,7 +503,7 @@ fn what_is_there_is_never_sent_again_even_moved() {
 }
 
 #[test]
-fn a_backup_is_refused_where_it_would_lose_something() {
+fn a_backup_is_refused_where_it_could_not_be_opened() {
     let dir = tempfile::tempdir().unwrap();
     let library = library(dir.path());
     let (access, server) = stand_in();
@@ -515,10 +514,6 @@ fn a_backup_is_refused_where_it_would_lose_something() {
         Backup::open_or_start(&access, "other words"),
         Err(Error::WrongPassphrase)
     ));
-    let other = Library::open_or_create(&dir.path().join("other")).unwrap();
-    let refused = backup.send_library(other.root(), &Albums::all(), SECOND, &never(), &mut |_| {});
-    assert!(matches!(refused, Err(Error::OtherBackup)));
-    assert_eq!(backup.lists().unwrap().len(), 1);
 
     // Its key gone, no other one is put there.
     server.lock().unwrap().objects.remove("key.age");
@@ -1251,7 +1246,7 @@ fn a_backup_is_looked_at_without_bringing_its_photos() {
     assert!(days_kept(&kept).unwrap().is_empty());
 
     let day = backup.lists().unwrap().pop().unwrap();
-    let look = Look::at(&backup, &day, &kept).unwrap();
+    let look = look_at(&backup, &day, &kept);
     assert_eq!(look.when(), FIRST);
     let list = last_list(&backup);
     assert_eq!(look.albums(), backup.restorable(&list).unwrap());
@@ -1328,7 +1323,7 @@ fn an_earlier_backup_shows_a_photo_thrown_away_since() {
         photos.map(|photo| photo.files[0].stem.clone()).collect()
     };
     let days = backup.lists().unwrap();
-    let [first, last] = [0, 1].map(|at| Look::at(&backup, &days[at], &kept).unwrap());
+    let [first, last] = [0, 1].map(|at| look_at(&backup, &days[at], &kept));
     assert_eq!(stems(&last), ["DSCF0001"]);
     assert_eq!(stems(&first), ["DSCF0001", "DSCF0002"]);
     // One day of each album is kept: the last looked at.
@@ -1352,12 +1347,13 @@ fn a_look_tells_what_the_storage_lost_and_leaves_nothing_when_stopped() {
         let is_raw = |body: &Vec<u8>| age::decrypt(&key, body).is_ok_and(|open| open == raw);
         server.objects.retain(|_, body| !is_raw(body));
     }
-    let look = Look::at(&backup, &day, &kept).unwrap();
+    let look = look_at(&backup, &day, &kept);
     assert_eq!((look.albums()[1].photos, look.albums()[1].lacking), (1, 1));
     let stopped = AtomicBool::new(true);
     assert!(!look.bring(&backup, SHOOT, &stopped, &mut |_| {}).unwrap());
     assert!(!look.is_kept(SHOOT));
-    assert_eq!(fs::read_dir(kept.join("albums")).unwrap().count(), 0);
+    let albums = kept.join(&library.identity().library).join("albums");
+    assert_eq!(fs::read_dir(albums).unwrap().count(), 0);
 
     assert!(look.bring(&backup, SHOOT, &never(), &mut |_| {}).unwrap());
     let photos = look.photos(SHOOT).unwrap();
@@ -1372,10 +1368,15 @@ fn a_look_tells_what_the_storage_lost_and_leaves_nothing_when_stopped() {
     assert!(ask("DSCF0001.JPG", &never()).unwrap().is_some());
 }
 
+fn look_at(backup: &Backup, day: &Day, kept: &Path) -> Look {
+    let looks = Look::at(backup, std::slice::from_ref(day), kept).unwrap();
+    looks.into_iter().next().unwrap()
+}
+
 /// The last backup, looked at with the photos of these folders brought.
 fn looked(backup: &Backup, dir: &Path, folders: &[&str]) -> Look {
     let day = backup.lists().unwrap().pop().unwrap();
-    let look = Look::at(backup, &day, &dir.join("kept")).unwrap();
+    let look = look_at(backup, &day, &dir.join("kept"));
     for folder in folders {
         assert!(look.bring(backup, folder, &never(), &mut |_| {}).unwrap());
     }
@@ -1779,4 +1780,193 @@ fn a_backup_opens_without_rangee() {
         .filter(|(name, _)| name.starts_with("files/"))
         .any(|(_, object)| age::decrypt(&key, object).unwrap() == photo);
     assert!(found);
+}
+
+/// Puts the lists of the backup where an earlier rangée did, as it wrote them.
+fn as_an_earlier_rangee(server: &mut Server) {
+    let key = key_of(server);
+    let lists: Vec<String> = (server.objects.keys())
+        .filter(|key| key.starts_with("lists/"))
+        .cloned()
+        .collect();
+    for list in lists {
+        let body = server.objects.remove(&list).unwrap();
+        let mut told: serde_json::Value =
+            serde_json::from_slice(&age::decrypt(&key, &body).unwrap()).unwrap();
+        told.as_object_mut().unwrap().remove("drive").unwrap();
+        let body = age::encrypt(&key.to_public(), told.to_string().as_bytes()).unwrap();
+        let (_, when) = list.rsplit_once('/').unwrap();
+        server.objects.insert(format!("lists/{when}"), body);
+    }
+}
+
+fn restore_day(backup: &Backup, day: &Day, to: &Path) {
+    fs::create_dir(to).unwrap();
+    let list = backup.list(day).unwrap();
+    let report = backup.restore(&list, None, to, &never(), &mut |_| {});
+    assert_eq!(report.unwrap().failed, []);
+}
+
+#[test]
+fn a_backup_of_one_drive_takes_in_a_second_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let first = library(dir.path());
+    let own = first.identity().library.clone();
+    let (access, server) = stand_in();
+    send(
+        &Backup::open_or_start(&access, PASSPHRASE).unwrap(),
+        first.root(),
+        FIRST,
+    );
+    as_an_earlier_rangee(&mut server.lock().unwrap());
+    let earlier = server.lock().unwrap().objects.clone();
+
+    let backup = Backup::open(&access, PASSPHRASE).unwrap().unwrap();
+    let days = backup.lists().unwrap();
+    assert_eq!((days.len(), &days[0].library), (1, &own));
+    assert_eq!(backup.list(&days[0]).unwrap().drive, None);
+    let whole = |to: &Path, of: &Library| {
+        for album in of.album_paths().unwrap() {
+            assert_eq!(tree(&to.join(&album)), tree(&of.root().join(&album)));
+        }
+        let library = Identity::read(to).unwrap().unwrap().library;
+        assert_eq!(library, of.identity().library);
+    };
+    let to = dir.path().join("before");
+    restore_day(&backup, &days[0], &to);
+    whole(&to, &first);
+    assert_eq!(
+        backup.held_of(first.root()).unwrap().unwrap().lacking.len(),
+        0
+    );
+
+    // The second drive has an album of a folder of the same name.
+    let second = other_shoot(dir.path());
+    let held = backup.held_of(second.root()).unwrap().unwrap();
+    assert!(!held.lacking.is_empty());
+    assert_eq!(held.photos.len(), 3);
+    let report = send(&backup, second.root(), SECOND);
+    assert!(report.files > 0 && report.failed.is_empty());
+    assert_eq!(report.lacking.unwrap().len(), 0);
+    // The photos of both are there.
+    assert_eq!(report.photos.len(), 4);
+    let held = backup.held_of(first.root()).unwrap().unwrap();
+    assert_eq!((held.lacking.len(), held.photos.len()), (0, 4));
+
+    // What was there did not change, and none of it is sent again.
+    {
+        let server = server.lock().unwrap();
+        for (key, body) in &earlier {
+            assert_eq!(server.objects.get(key), Some(body), "{key}");
+        }
+    }
+    assert_eq!(send(&backup, first.root(), "2026-12-29T20:00:00Z").files, 0);
+
+    let days = backup.lists().unwrap();
+    let of: Vec<&String> = days.iter().map(|day| &day.library).collect();
+    let other = &second.identity().library;
+    assert_eq!(of, [&own, other, &own]);
+    assert_eq!(as_of(&days, &days[0].when), days[..1]);
+    assert_eq!(as_of(&days, &days[1].when), days[..2]);
+    assert_eq!(as_of(&days, &days[2].when), days[1..]);
+    let drive = backup.list(&days[1]).unwrap().drive;
+    assert_eq!(drive.as_deref(), Some("another"));
+    for (at, of) in [&first, &second, &first].into_iter().enumerate() {
+        let to = dir.path().join(format!("after {at}"));
+        restore_day(&backup, &days[at], &to);
+        whole(&to, of);
+    }
+}
+
+#[test]
+fn a_restore_stopped_does_not_go_on_with_another_drive() {
+    let dir = tempfile::tempdir().unwrap();
+    let (first, second) = (library(dir.path()), other_shoot(dir.path()));
+    let (access, _server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    // At the very same time.
+    send(&backup, first.root(), FIRST);
+    send(&backup, second.root(), FIRST);
+    let days = backup.lists().unwrap();
+    let of = |library: &Library| {
+        let day = days
+            .iter()
+            .find(|day| day.library == library.identity().library);
+        day.unwrap()
+    };
+    let to = dir.path().join("to");
+    fs::create_dir(&to).unwrap();
+    let list = backup.list(of(&first)).unwrap();
+    backup
+        .restore(&list, None, &to, &AtomicBool::new(true), &mut |_| {})
+        .unwrap();
+    let begun = can_restore_in(&to).unwrap().unwrap();
+    assert!(begun.is_of(of(&first)) && !begun.is_of(of(&second)));
+    let other = backup.list(of(&second)).unwrap();
+    assert!(matches!(
+        backup.restore(&other, None, &to, &never(), &mut |_| {}),
+        Err(Error::NotEmpty(_))
+    ));
+    // As an earlier rangée noted it.
+    fs::write(to.join(".rangee/RESTORING"), FIRST).unwrap();
+    let begun = can_restore_in(&to).unwrap().unwrap();
+    assert!(begun.is_of(of(&first)));
+    let report = backup.restore(&list, None, &to, &never(), &mut |_| {});
+    assert!(!report.unwrap().stopped);
+}
+
+#[test]
+fn the_albums_of_two_drives_are_looked_at_together() {
+    let dir = tempfile::tempdir().unwrap();
+    let (first, second) = (library(dir.path()), other_shoot(dir.path()));
+    // A photo of the same name, in a folder of the same name.
+    let mut second = second;
+    let photos = card(
+        &dir.path().join("third card"),
+        &[("DSCF0001.JPG", jpeg(AUGUST, b"not the same"))],
+    );
+    import_card(&mut second, &photos, &target(2026, 8, "Shoot"));
+    let (access, _server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, first.root(), FIRST);
+    send(&backup, second.root(), SECOND);
+    let kept = dir.path().join("kept");
+    let days = backup.lists().unwrap();
+    let looks = Look::at(&backup, &days, &kept).unwrap();
+    assert_eq!(looks[1].library(), second.identity().library);
+    assert_eq!(looks[1].drive(), Some("another"));
+    let seen = dir.path().join("seen");
+    for (look, library) in looks.iter().zip([&first, &second]) {
+        assert!(look.bring(&backup, SHOOT, &never(), &mut |_| {}).unwrap());
+        let name = "DSCF0001.JPG";
+        let file = look.file(&backup, SHOOT, name, &seen, &never(), &mut |_| {});
+        let there = fs::read(library.root().join(SHOOT).join(name)).unwrap();
+        assert_eq!(fs::read(file.unwrap().unwrap()).unwrap(), there);
+    }
+    // Neither took the place of the other.
+    assert!(looks.iter().all(|look| look.is_kept(SHOOT)));
+    assert_eq!(days_kept(&kept).unwrap(), days);
+    assert_eq!(
+        Look::at_kept(&days[1], &kept).unwrap().albums(),
+        looks[1].albums()
+    );
+}
+
+#[test]
+fn the_list_of_another_drive_that_is_damaged_is_told_and_stops_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let (first, second) = (library(dir.path()), other_shoot(dir.path()));
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, first.root(), FIRST);
+    {
+        let mut server = server.lock().unwrap();
+        let mut lists = server.objects.iter_mut();
+        let list = lists.find(|(key, _)| key.starts_with("lists/")).unwrap();
+        *list.1 = b"damaged".to_vec();
+    }
+    let report = send(&backup, second.root(), SECOND);
+    assert_eq!(report.failed.len(), 1);
+    assert!(report.failed[0].0.starts_with("lists/"));
+    assert_eq!(report.lacking.unwrap().len(), 0);
 }

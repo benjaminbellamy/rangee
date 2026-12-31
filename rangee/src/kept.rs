@@ -7,6 +7,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use gettextrs::gettext as tr;
 use gtk::glib;
 use rangee_core::album_memory::{AlbumAway, DriveAlbums};
 use rangee_core::metadata::Thumbnail;
@@ -235,6 +236,22 @@ pub fn all_albums(folder: &Path) -> (Vec<DriveAlbums>, Vec<io::Error>) {
         }
     }
     (drives, errors)
+}
+
+/// What a drive is called whose backup is of this `library`: as the backup
+/// tells, else as it was when it was last read here.
+pub fn drive_called(library: &str, told: Option<&str>) -> String {
+    if let Some(told) = told {
+        return told.to_string();
+    }
+    // One that cannot be read is told elsewhere.
+    let (drives, _) = all_albums(&albums_folder());
+    let known = drives.iter().find(|drive| drive.library == library);
+    let name = known.and_then(|drive| drive.root.file_name());
+    name.map_or_else(
+        || tr("A drive without a name"),
+        |name| name.to_string_lossy().into_owned(),
+    )
 }
 
 /// What the pictures of an album of a drive are kept as.

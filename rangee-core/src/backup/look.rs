@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 use super::{
-    Backup, BackupEvent, List, Listed, NOT_THERE, One, Restorable, stays_inside, unreadable,
+    Backup, BackupEvent, Day, List, Listed, NOT_THERE, One, Restorable, stays_inside, unreadable,
 };
 use crate::copy::remove_empty_incoming;
 use crate::elsewhere::refuse_name_elsewhere;
@@ -37,6 +37,8 @@ const PICTURES: &str = ".rangee/thumbs.db";
 /// Which of these an album kept here was made from.
 const MADE_FROM: &str = "MADE_FROM";
 const ALBUMS: &str = "albums";
+/// Ends the name of a day whose list is where an earlier rangée put them.
+const ALONE: &str = " alone";
 
 /// Where photos wait until they are whole, under the `.rangee` folder of
 /// the drive they come back to: an album never holds half of one.
@@ -86,30 +88,54 @@ struct Plan<'a> {
     coming: Vec<(&'a str, Vec<Coming<'a>>)>,
 }
 
-/// A backup as it was made one day.
+/// A backup of a library as it was made one day.
 pub struct Look {
     list: List,
     /// The contents it tells of that the store does not hold.
     lacking: HashSet<String>,
-    /// Where what was brought is kept: a folder for this backup alone.
+    /// Where what was brought is kept: a folder for the backups of this
+    /// library alone.
     kept: PathBuf,
 }
 
 /// The days that can be looked at without the store, the last one at the
-/// end, named as [`Backup::lists`] does.
-pub fn days_kept(kept: &Path) -> Result<Vec<String>> {
+/// end, as [`Backup::lists`] tells them.
+pub fn days_kept(kept: &Path) -> Result<Vec<Day>> {
     let entries = match fs::read_dir(kept) {
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
         entries => entries.map_err(Error::io(kept))?,
     };
     let mut days = Vec::new();
     for entry in entries {
-        let name = entry.map_err(Error::io(kept))?.file_name();
-        let day = name.to_str().and_then(|name| name.strip_suffix(".json"));
-        days.extend(day.map(str::to_string));
+        let folder = entry.map_err(Error::io(kept))?.path();
+        let library = folder.file_name().and_then(|name| name.to_str());
+        let Some(library) = library.filter(|_| folder.is_dir()) else {
+            continue;
+        };
+        for entry in fs::read_dir(&folder).map_err(Error::io(&folder))? {
+            let name = entry.map_err(Error::io(&folder))?.file_name();
+            let stem = name.to_str().and_then(|name| name.strip_suffix(".json"));
+            let Some((when, alone)) = stem.map(|stem| match stem.strip_suffix(ALONE) {
+                Some(when) => (when, true),
+                None => (stem, false),
+            }) else {
+                continue;
+            };
+            days.push(Day {
+                when: when.to_string(),
+                library: library.to_string(),
+                alone,
+            });
+        }
     }
     days.sort();
     Ok(days)
+}
+
+fn kept_as(day: &Day, kept: &Path) -> PathBuf {
+    let alone = if day.alone { ALONE } else { "" };
+    kept.join(&day.library)
+        .join(format!("{}{alone}.json", day.when))
 }
 
 /// Deletes all that was kept of a backup on this computer.
@@ -126,33 +152,36 @@ fn stands_for(folder: &str) -> String {
 }
 
 impl Look {
-    /// Asks the store for the list of one of [`Backup::lists`], and keeps
-    /// it.
-    pub fn at(backup: &Backup, day: &str, kept: &Path) -> Result<Look> {
-        if day.contains('/') || !stays_inside(day) {
-            return Err(unreadable(day));
-        }
-        let list = backup.list(day)?;
+    /// Asks the store for the lists of some of [`Backup::lists`], and keeps
+    /// them.
+    pub fn at(backup: &Backup, days: &[Day], kept: &Path) -> Result<Vec<Look>> {
         let held = backup.held()?;
+        let looks = days.iter().map(|day| Look::of(backup, day, &held, kept));
+        looks.collect()
+    }
+
+    fn of(backup: &Backup, day: &Day, held: &HashSet<String>, kept: &Path) -> Result<Look> {
+        let list = backup.list(day)?;
         let told = list.folders.values().flatten();
         let lacking: HashSet<String> = told
             .filter(|file| !held.contains(&backup.object_of(&file.sha256)))
             .map(|file| file.sha256.clone())
             .collect();
-        fs::create_dir_all(kept).map_err(Error::io(kept))?;
-        let list_text = String::from_utf8(list.write()).map_err(|_| unreadable(day))?;
+        let folder = kept.join(&day.library);
+        fs::create_dir_all(&folder).map_err(Error::io(&folder))?;
+        let list_text = String::from_utf8(list.write()).map_err(|_| unreadable(&day.when))?;
         let text = json!({ "list": list_text, "lacking": lacking }).to_string();
-        write_atomically(&kept.join(format!("{day}.json")), &text)?;
+        write_atomically(&kept_as(day, kept), &text)?;
         Ok(Look {
             list,
             lacking,
-            kept: kept.to_path_buf(),
+            kept: folder,
         })
     }
 
     /// The same without the store, for one of [`days_kept`].
-    pub fn at_kept(day: &str, kept: &Path) -> Result<Look> {
-        let path = kept.join(format!("{day}.json"));
+    pub fn at_kept(day: &Day, kept: &Path) -> Result<Look> {
+        let path = kept_as(day, kept);
         let text = fs::read(&path).map_err(Error::io(&path))?;
         let read = || {
             let value: Value = serde_json::from_slice(&text).ok()?;
@@ -162,15 +191,25 @@ impl Look {
                 lacking: lacking
                     .map(|sha256| sha256.as_str().map(str::to_string))
                     .collect::<Option<_>>()?,
-                kept: kept.to_path_buf(),
+                kept: kept.join(&day.library),
             })
         };
-        read().ok_or_else(|| unreadable(day))
+        read().ok_or_else(|| unreadable(&day.when))
     }
 
     /// When the backup was made.
     pub fn when(&self) -> &str {
         &self.list.when
+    }
+
+    /// The library it is of.
+    pub fn library(&self) -> &str {
+        &self.list.library
+    }
+
+    /// What its drive is called, if the backup tells.
+    pub fn drive(&self) -> Option<&str> {
+        self.list.drive.as_deref()
     }
 
     fn is_there(&self, file: &Listed) -> bool {
@@ -323,8 +362,9 @@ impl Look {
         if !stays_inside(name) {
             return Err(unreadable(name));
         }
-        // Two albums may have a photo of the same name.
-        let dir = to.join(stands_for(folder));
+        // Two albums may have a photo of the same name, and two drives a
+        // folder of the same name.
+        let dir = to.join(&self.list.library).join(stands_for(folder));
         let path = dir.join(name);
         // Only files proven whole are ever at their place.
         if path.exists() {

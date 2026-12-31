@@ -16,7 +16,7 @@ use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::{gdk, gio, glib};
 use rangee_core::backup::look::{Look, days_kept, forget};
-use rangee_core::backup::{Backup, BackupEvent, Restorable, StorageClass};
+use rangee_core::backup::{Backup, BackupEvent, Day, Restorable, StorageClass, as_of};
 use rangee_core::film::is_film;
 
 use crate::button_face::dress_in_full;
@@ -46,6 +46,36 @@ const WAITING: &str = "waiting";
 const SAID: &str = "said";
 const LISTS: &str = "lists";
 const PHOTO: &str = "photo";
+
+/// An album of the list, and the backup of the drive that holds it.
+struct Listed {
+    look: Arc<Look>,
+    /// What the drive is called, told when there are several.
+    drive: Option<String>,
+    album: Restorable,
+}
+
+impl Listed {
+    /// By what it is found again another day.
+    fn key(&self) -> AlbumKey {
+        (self.look.library().to_string(), self.album.name.clone())
+    }
+
+    fn is_same(&self, other: &Listed) -> bool {
+        self.key() == other.key() && self.drive == other.drive && self.album == other.album
+    }
+
+    /// What is said under its name.
+    fn told(&self) -> String {
+        match &self.drive {
+            Some(drive) => format!("{drive}\n{}", told(&self.album)),
+            None => told(&self.album),
+        }
+    }
+}
+
+/// The library of an album and its name.
+type AlbumKey = (String, Option<String>);
 
 /// A photo of the album shown.
 struct Shown {
@@ -81,7 +111,7 @@ impl Shown {
 /// distant server may take a minute to tell its lists, and an album kept
 /// here is not to wait for it.
 enum Wish {
-    /// The backup of one day, or the last one.
+    /// The backups as they were one day, or the last ones.
     Day(Option<String>),
     /// The photos of these folders.
     Album(Arc<Look>, Vec<String>),
@@ -100,9 +130,9 @@ struct Asked {
 enum Answer {
     /// The days that can be shown, the last one at the end.
     Days(Vec<String>),
-    /// A backup, its day, and whether the storage told it: otherwise it is
-    /// as it was kept.
-    Look(Arc<Look>, String, bool),
+    /// The backup of each drive, the day, and whether the storage told it:
+    /// otherwise it is as it was kept.
+    Looks(Vec<Arc<Look>>, String, bool),
     /// The storage did not tell its days, or that one.
     NoLook(String),
     Progress(u64, u64),
@@ -153,29 +183,37 @@ impl Source {
         tell: &dyn Fn(Answer),
     ) -> Result<(), String> {
         let known = days_kept(&self.kept).map_err(|error| error.to_string())?;
-        let at_once = day.clone().or_else(|| known.last().cloned());
-        if let Some(name) = at_once.filter(|name| known.contains(name))
+        let last_of = |days: &[Day]| days.last().map(|last| last.when.clone());
+        let at_once = day.clone().or_else(|| last_of(&known));
+        if let Some(when) = at_once.filter(|when| known.iter().any(|day| day.when == *when)) {
+            let looks = as_of(&known, &when);
+            let looks: Result<Vec<Look>, _> = (looks.iter())
+                .map(|day| Look::at_kept(day, &self.kept))
+                .collect();
             // One that cannot be read is asked for again.
-            && let Ok(look) = Look::at_kept(&name, &self.kept)
-        {
-            if day.is_none() {
-                tell(Answer::Days(known));
+            if let Ok(looks) = looks {
+                if day.is_none() {
+                    tell(Answer::Days(whens(&known)));
+                }
+                let looks = looks.into_iter().map(Arc::new).collect();
+                tell(Answer::Looks(looks, when, false));
             }
-            tell(Answer::Look(Arc::new(look), name, false));
         }
         let backup = self.open(opened)?;
-        let name = match day {
-            Some(name) => name,
+        let days = backup.lists().map_err(|error| self.trouble(error))?;
+        let when = match day {
+            Some(when) => when,
             None => {
-                let days = backup.lists().map_err(|error| self.trouble(error))?;
-                let last = days.last().cloned();
+                let last = last_of(&days);
                 let last = last.ok_or_else(|| tr("This storage holds no backup yet."))?;
-                tell(Answer::Days(days));
+                tell(Answer::Days(whens(&days)));
                 last
             }
         };
-        let look = Look::at(backup, &name, &self.kept).map_err(|error| self.trouble(error))?;
-        tell(Answer::Look(Arc::new(look), name, true));
+        let looks = Look::at(backup, &as_of(&days, &when), &self.kept)
+            .map_err(|error| self.trouble(error))?;
+        let looks = looks.into_iter().map(Arc::new).collect();
+        tell(Answer::Looks(looks, when, true));
         Ok(())
     }
 
@@ -315,6 +353,13 @@ fn progress(tell: &dyn Fn(Answer)) -> impl FnMut(BackupEvent) {
     }
 }
 
+/// When the backups were made, each time once.
+fn whens(days: &[Day]) -> Vec<String> {
+    let mut whens: Vec<String> = days.iter().map(|day| day.when.clone()).collect();
+    whens.dedup();
+    whens
+}
+
 /// The year an album is filed under, from its last folder.
 fn year_of(album: &Restorable) -> &str {
     let last = album.folders.iter().max().map_or("", String::as_str);
@@ -323,8 +368,9 @@ fn year_of(album: &Restorable) -> &str {
 
 /// The albums as the left panel has them: the latest first, and the photos
 /// that are in none at the end.
-fn in_order(mut albums: Vec<Restorable>) -> Vec<Restorable> {
+fn in_order<T>(mut albums: Vec<T>, album: impl Fn(&T) -> &Restorable) -> Vec<T> {
     albums.sort_by(|a, b| {
+        let (a, b) = (album(a), album(b));
         let last = |album: &Restorable| album.folders.iter().max().cloned();
         (b.name.is_some(), last(b)).cmp(&(a.name.is_some(), last(a)))
     });
@@ -390,10 +436,10 @@ pub struct Browser {
     /// Why the storage did not answer.
     note: gtk::Label,
     albums: gtk::ListBox,
-    listed: RefCell<Vec<Restorable>>,
+    listed: RefCell<Vec<Listed>>,
+    /// The backup that holds the album chosen.
     look: RefCell<Option<Arc<Look>>>,
-    /// The album chosen, by its name.
-    chosen: RefCell<Option<Option<String>>>,
+    chosen: RefCell<Option<AlbumKey>>,
     sides: gtk::Stack,
     waited: gtk::Label,
     said: adw::StatusPage,
@@ -561,7 +607,7 @@ impl Browser {
         let bring_back = gtk::Button::new();
         dress_in_full(&bring_back, "document-save-symbolic", &tr("Bring back"));
         bring_back.set_tooltip_text(Some(&tr(
-            "Use it for photos deleted by mistake: those selected are copied to their album on your working drive, with their raw files, and checked. An album that is gone is made again. The backup does not change",
+            "Use it for photos deleted by mistake: those selected are copied to their album, on the drive they come from when it is open, otherwise on the one that receives your imports. Their raw files come too, and each file is checked. An album that is gone is made again. The backup does not change",
         )));
         bring_back.set_sensitive(false);
         bar.append(&bring_back);
@@ -886,7 +932,7 @@ impl Browser {
         let current = match answer {
             // They hold whatever was chosen meanwhile.
             Answer::Days(_) => round,
-            Answer::Look(..) | Answer::NoLook(_) => self.day_round.get(),
+            Answer::Looks(..) | Answer::NoLook(_) => self.day_round.get(),
             _ => self.round.get(),
         };
         if round != current {
@@ -894,15 +940,15 @@ impl Browser {
         }
         match answer {
             Answer::Days(days) => self.show_days(days),
-            Answer::Look(look, day, asked) => {
-                self.show_albums(look, day);
+            Answer::Looks(looks, day, asked) => {
+                self.show_albums(&looks, day);
                 if asked {
                     self.asking.set_visible(false);
                 }
             }
             Answer::NoLook(why) => {
                 self.asking.set_visible(false);
-                let shown = self.look.borrow().is_some();
+                let shown = self.day.borrow().is_some();
                 let note = match shown {
                     true => format!("{} {why}", tr("You see what is kept on your computer.")),
                     false => why,
@@ -952,24 +998,45 @@ impl Browser {
         self.filling.set(false);
     }
 
-    /// Shows the albums of a backup, and keeps the one that was chosen.
-    fn show_albums(&self, look: Arc<Look>, day: String) {
-        let listed = in_order(look.albums());
-        self.look.replace(Some(look));
+    /// Shows the albums of the backups of a day, and keeps the one that was
+    /// chosen.
+    fn show_albums(&self, looks: &[Arc<Look>], day: String) {
+        let mut listed = Vec::new();
+        for look in looks {
+            let drive = (looks.len() > 1).then(|| kept::drive_called(look.library(), look.drive()));
+            listed.extend(look.albums().into_iter().map(|album| Listed {
+                look: look.clone(),
+                drive: drive.clone(),
+                album,
+            }));
+        }
+        let listed = in_order(listed, |one| &one.album);
+        let chosen = self.chosen.borrow().clone();
+        let at = chosen
+            .as_ref()
+            .and_then(|key| listed.iter().position(|one| one.key() == *key));
+        if let Some(at) = at {
+            self.look.replace(Some(listed[at].look.clone()));
+        }
         let before = self.day.replace(Some(day));
         self.select_day();
         // The storage confirmed what is kept.
-        if before == *self.day.borrow() && *self.listed.borrow() == listed {
+        let is_same = {
+            let shown = self.listed.borrow();
+            shown.len() == listed.len() && shown.iter().zip(&listed).all(|(a, b)| a.is_same(b))
+        };
+        if before == *self.day.borrow() && is_same {
+            self.listed.replace(listed);
             return;
         }
         self.filling.set(true);
         self.albums.remove_all();
-        for album in &listed {
+        for one in &listed {
             let texts = gtk::Box::new(gtk::Orientation::Vertical, 0);
             texts.set_margin_top(4);
             texts.set_margin_bottom(4);
-            let name = gtk::Label::new(Some(&name_of(album)));
-            let under = gtk::Label::new(Some(&told(album)));
+            let name = gtk::Label::new(Some(&name_of(&one.album)));
+            let under = gtk::Label::new(Some(&one.told()));
             under.add_css_class("dim-label");
             under.add_css_class("caption");
             for label in [&name, &under] {
@@ -987,8 +1054,8 @@ impl Browser {
         }
         let years: Vec<String> = listed
             .iter()
-            .map(|album| match album.name {
-                Some(_) => year_of(album).to_string(),
+            .map(|one| match one.album.name {
+                Some(_) => year_of(&one.album).to_string(),
                 None => String::new(),
             })
             .collect();
@@ -1006,10 +1073,6 @@ impl Browser {
             row.set_header(Some(&heading));
         });
         self.filling.set(false);
-        let chosen = self.chosen.borrow().clone();
-        let at = chosen
-            .as_ref()
-            .and_then(|name| listed.iter().position(|album| album.name == *name));
         self.listed.replace(listed);
         match at {
             // Not while a photo is looked at: it would be taken away.
@@ -1033,16 +1096,14 @@ impl Browser {
 
     /// Shows an album, which is downloaded unless it is kept.
     fn choose(&self, index: usize) {
-        let folders = match self.listed.borrow().get(index) {
-            Some(album) => {
-                self.chosen.replace(Some(album.name.clone()));
-                album.folders.clone()
+        let (look, folders) = match self.listed.borrow().get(index) {
+            Some(one) => {
+                self.chosen.replace(Some(one.key()));
+                (one.look.clone(), one.album.folders.clone())
             }
             None => return,
         };
-        let Some(look) = self.look.borrow().clone() else {
-            return;
-        };
+        self.look.replace(Some(look.clone()));
         self.stop();
         // They are of another album.
         self.photos.remove_all();
@@ -1294,11 +1355,12 @@ mod tests {
 
     #[test]
     fn the_latest_albums_come_first_and_the_photos_in_none_last() {
-        let albums = in_order(vec![
+        let albums = vec![
             album(None, &["2026/2026-12-27"]),
             album(Some("Lunch"), &["2025/2025-03 Lunch"]),
             album(Some("Trip"), &["2024/2024-12 Trip", "2026/2026-01 Trip"]),
-        ]);
+        ];
+        let albums = in_order(albums, |album| album);
         let names: Vec<_> = albums.iter().map(|album| album.name.as_deref()).collect();
         assert_eq!(names, [Some("Trip"), Some("Lunch"), None]);
         assert_eq!(year_of(&albums[0]), "2026");

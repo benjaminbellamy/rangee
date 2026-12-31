@@ -1,12 +1,13 @@
-//! Keeps an encrypted copy of a library on an online storage, and brings it
+//! Keeps an encrypted copy of libraries on an online storage, and brings them
 //! back from there.
 //!
 //! What a storage holds, all of it age files (<https://age-encryption.org>):
 //!
 //! - `key.age`, opened by the passphrase: the key that opens the rest;
 //! - `files/…`, each content once, whatever its names and places;
-//! - `lists/<when>.age`, one for each backup: every file of the library,
-//!   where it is and what tells its content.
+//! - `lists/<library>/<when>.age`, one for each backup: every file of the
+//!   library, where it is and what tells its content. Those of an earlier
+//!   rangée, `lists/<when>.age`, are all of one library.
 //!
 //! Without rangée, `age -d key.age > key` then `age -d -i key <file>` read
 //! them, with an age that knows its post-quantum keys. Nothing is ever
@@ -19,6 +20,7 @@ use std::io::{self, BufReader, Read, Write};
 use std::iter;
 use std::path::{Component, Path};
 use std::rc::Rc;
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -210,10 +212,49 @@ impl StorageClass {
     }
 }
 
-/// The name of the list of a backup, as [`Backup::lists`] gives it: colons
-/// are awkward in the names of objects.
-pub fn list_name(when: &str) -> String {
+/// When a backup was made, as a [`Day`] has it: colons are awkward in the
+/// names of objects.
+fn list_name(when: &str) -> String {
     when.replace(':', "-")
+}
+
+/// One backup of one library. The latest is the greatest.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Day {
+    /// When it was made, with dashes in place of colons.
+    pub when: String,
+    pub library: String,
+    /// Whether its list is where an earlier rangée put them: a storage was
+    /// then for one library alone.
+    alone: bool,
+}
+
+impl Day {
+    /// The backup made at `when` of a library.
+    pub fn new(library: &str, when: &str) -> Day {
+        Day {
+            when: list_name(when),
+            library: library.to_string(),
+            alone: false,
+        }
+    }
+
+    fn key(&self) -> String {
+        match self.alone {
+            true => format!("{LISTS}{}.age", self.when),
+            false => format!("{LISTS}{}/{}.age", self.library, self.when),
+        }
+    }
+}
+
+/// The last backup of each library as things were at `when`, in the order of
+/// `days`, which are sorted.
+pub fn as_of(days: &[Day], when: &str) -> Vec<Day> {
+    let until = days.iter().filter(|day| day.when.as_str() <= when);
+    let last: BTreeMap<&str, &Day> = until.map(|day| (day.library.as_str(), day)).collect();
+    let mut last: Vec<Day> = last.into_values().cloned().collect();
+    last.sort();
+    last
 }
 
 /// An album a list tells of, as it can be brought back.
@@ -236,6 +277,8 @@ pub struct Restorable {
 pub struct Begun {
     /// Which list it is of.
     pub when: String,
+    /// Not told by an earlier rangée: a storage then held one library.
+    pub library: Option<String>,
     /// The folders asked for; `None` for all.
     pub folders: Option<BTreeSet<String>>,
 }
@@ -250,18 +293,36 @@ impl Begun {
             Err(error) => return Err(Error::io(&mark)(error)),
         };
         let mut lines = text.lines();
-        let when = lines.next().unwrap_or_default().to_string();
+        let list = lines.next().unwrap_or_default();
+        let (when, library) = match list.split_once(' ') {
+            Some((when, library)) => (when, Some(library.to_string())),
+            None => (list, None),
+        };
         let folders: BTreeSet<String> = lines.map(str::to_string).collect();
         Ok(Some(Begun {
-            when,
+            when: when.to_string(),
+            library,
             folders: (!folders.is_empty()).then_some(folders),
         }))
     }
 
     fn write(&self, to: &Path) -> Result<()> {
+        let list = match &self.library {
+            Some(library) => format!("{} {library}", self.when),
+            None => self.when.clone(),
+        };
         let folders = self.folders.iter().flatten().map(String::as_str);
-        let lines: Vec<&str> = iter::once(self.when.as_str()).chain(folders).collect();
+        let lines: Vec<&str> = iter::once(list.as_str()).chain(folders).collect();
         write_atomically(&to.join(RANGEE_DIR).join(RESTORING), &lines.join("\n"))
+    }
+
+    fn is_of_library(&self, library: &str) -> bool {
+        self.library.as_deref().is_none_or(|own| own == library)
+    }
+
+    /// Whether it is of this backup.
+    pub fn is_of(&self, day: &Day) -> bool {
+        list_name(&self.when) == day.when && self.is_of_library(&day.library)
     }
 }
 
@@ -317,8 +378,11 @@ pub struct NewerThere {
 /// Every file a library held when it was backed up.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct List {
-    library: String,
+    pub library: String,
     pub when: String,
+    /// What the drive that was backed up is called. Not told by the lists of
+    /// an earlier rangée.
+    pub drive: Option<String>,
     /// By folder, from the root of the drive with `/`; the root is empty.
     folders: BTreeMap<String, Vec<Listed>>,
     /// Not told by the lists of an earlier rangée.
@@ -408,7 +472,7 @@ impl List {
             .collect();
         json!({
             "version": LIST_VERSION, "library": self.library, "when": self.when,
-            "folders": folders
+            "drive": self.drive, "folders": folders
         })
         .to_string()
         .into_bytes()
@@ -444,6 +508,7 @@ impl List {
         Some(List {
             library: value["library"].as_str()?.to_string(),
             when: value["when"].as_str()?.to_string(),
+            drive: value["drive"].as_str().map(str::to_string),
             folders,
             from,
         })
@@ -496,7 +561,7 @@ impl From<Arrived> for One {
     }
 }
 
-/// The backup of a library, opened.
+/// The backup of some libraries, opened.
 pub struct Backup {
     store: Box<dyn Store>,
     identity: age::pq::Identity,
@@ -505,6 +570,8 @@ pub struct Backup {
     /// from them whether a known picture is there.
     naming: Vec<u8>,
     class: StorageClass,
+    /// Whose the lists an earlier rangée put there are, once it was asked.
+    alone: OnceLock<String>,
 }
 
 fn unreadable(what: &str) -> Error {
@@ -570,6 +637,7 @@ impl Backup {
             naming: keyed_hash(secret.expose_secret().as_bytes(), b"names of contents"),
             identity,
             class: StorageClass::default(),
+            alone: OnceLock::new(),
         }
     }
 
@@ -584,29 +652,85 @@ impl Backup {
         format!("{FILES}{}/{name}.age", &name[..2])
     }
 
-    /// When each backup was made, the last one at the end.
-    pub fn lists(&self) -> Result<Vec<String>> {
-        Ok(self
-            .store
-            .keys_in(LISTS)?
-            .iter()
-            .filter_map(|key| key.strip_prefix(LISTS)?.strip_suffix(".age"))
-            .map(str::to_string)
-            .collect())
+    /// Each backup of each library, the last one at the end.
+    pub fn lists(&self) -> Result<Vec<Day>> {
+        let mut days = Vec::new();
+        let mut alone = Vec::new();
+        for key in self.store.keys_in(LISTS)? {
+            let name = key
+                .strip_prefix(LISTS)
+                .and_then(|key| key.strip_suffix(".age"));
+            let Some(name) = name.filter(|name| stays_inside(name)) else {
+                continue;
+            };
+            match name.split_once('/') {
+                None => alone.push(name.to_string()),
+                Some((library, when)) if !when.contains('/') => days.push(Day {
+                    when: when.to_string(),
+                    library: library.to_string(),
+                    alone: false,
+                }),
+                Some(_) => {}
+            }
+        }
+        if !alone.is_empty() {
+            alone.sort();
+            let library = self.library_of(&alone)?;
+            days.extend(alone.into_iter().map(|when| Day {
+                when,
+                library: library.clone(),
+                alone: true,
+            }));
+        }
+        days.sort();
+        Ok(days)
+    }
+
+    /// Whose the lists an earlier rangée made are: it refused to send two
+    /// libraries to one store, and any of them tells.
+    fn library_of(&self, alone: &[String]) -> Result<String> {
+        if let Some(library) = self.alone.get() {
+            return Ok(library.clone());
+        }
+        let mut told = Err(unreadable(LISTS));
+        for when in alone.iter().rev() {
+            told = self.list_at(&format!("{LISTS}{when}.age"));
+            // Another one may be whole when this one is damaged.
+            if !matches!(told, Err(Error::Backup(_))) {
+                break;
+            }
+        }
+        let library = told?.library;
+        Ok(self.alone.get_or_init(|| library).clone())
+    }
+
+    /// The last backup of a library, if there is one.
+    fn last_of(&self, library: &str) -> Result<Option<List>> {
+        let days = self.lists()?;
+        let last = days.iter().rfind(|day| day.library == library);
+        last.map(|day| self.list(day)).transpose()
     }
 
     /// The list of one of [`Backup::lists`].
-    pub fn list(&self, name: &str) -> Result<List> {
-        let key = format!("{LISTS}{name}.age");
-        let mut reading = self.store.read(&key)?.ok_or_else(|| unreadable(&key))?;
+    pub fn list(&self, day: &Day) -> Result<List> {
+        let key = day.key();
+        let list = self.list_at(&key)?;
+        match list.library == day.library {
+            true => Ok(list),
+            false => Err(unreadable(&key)),
+        }
+    }
+
+    fn list_at(&self, key: &str) -> Result<List> {
+        let mut reading = self.store.read(key)?.ok_or_else(|| unreadable(key))?;
         let mut text = Vec::new();
         let read = self
             .decrypted(&mut reading)
             .and_then(|mut opened| opened.read_to_end(&mut text));
         if read.is_err() {
-            return Err(reading.failure().unwrap_or_else(|| unreadable(&key)));
+            return Err(reading.failure().unwrap_or_else(|| unreadable(key)));
         }
-        List::parse(&text).ok_or_else(|| unreadable(&key))
+        List::parse(&text).ok_or_else(|| unreadable(key))
     }
 
     /// The albums a list tells of, those filed by day first, and what the
@@ -629,18 +753,27 @@ impl Backup {
 
     /// What could be brought back from this store alone, whoever filled it,
     /// of the library at `root` and of the last backup of it: another storage
-    /// may copy itself there. `None` when no backup reached it yet.
+    /// may copy itself there. `None` when no backup of any library reached it
+    /// yet.
     pub fn held_of(&self, root: &Path) -> Result<Option<Held>> {
-        let Some(last) = self.lists()?.pop() else {
+        let days = self.lists()?;
+        let Some(latest) = days.last() else {
             return Ok(None);
         };
-        // Without a list that tells of it, a file cannot be restored.
-        let last = self.list(&last)?;
+        let library = Identity::of(root)?.library;
+        let (mut own, mut others) = (None, Vec::new());
+        for day in as_of(&days, &latest.when) {
+            match day.library == library {
+                true => own = Some(self.list(&day)?),
+                false => others.push(self.list(&day)?),
+            }
+        }
         let held = self.held()?;
+        // Without a list that tells of it, a file cannot be restored.
         let mut told = HashSet::new();
         let mut lacking = BTreeSet::new();
         // What goes with the photos too, such as what was said of them.
-        for (folder, files) in &last.folders {
+        for (folder, files) in own.iter().flat_map(|list| &list.folders) {
             for file in files {
                 if held.contains(&self.object_of(&file.sha256)) {
                     told.insert(&file.sha256);
@@ -657,7 +790,11 @@ impl Backup {
                 }
             }
         }
-        let photos = last.photos(|file| told.contains(&file.sha256));
+        let mut photos = Vec::new();
+        for list in own.iter().chain(&others) {
+            let there = list.photos(|file| held.contains(&self.object_of(&file.sha256)));
+            photos.extend(there);
+        }
         Ok(Some(Held { lacking, photos }))
     }
 
@@ -791,13 +928,10 @@ impl Backup {
     ) -> Result<Report> {
         let Identity { library, copy, .. } =
             Identity::read(root)?.ok_or_else(|| Error::NoIdentity(root.to_path_buf()))?;
-        let before = match self.lists()?.last() {
-            Some(last) => Some(self.list(last)?),
-            None => None,
-        };
-        if before.as_ref().is_some_and(|list| list.library != library) {
-            return Err(Error::OtherBackup);
-        }
+        let before = self.last_of(&library)?;
+        let drive = root
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned());
         let mut sending = Sending {
             backup: self,
             root,
@@ -808,6 +942,7 @@ impl Backup {
             list: List {
                 library,
                 when: when.to_string(),
+                drive,
                 folders: BTreeMap::new(),
                 from: BTreeMap::new(),
             },
@@ -826,11 +961,10 @@ impl Backup {
     /// of their photos since it was last synced with the drive at `root`:
     /// sent from there now, older words would replace them.
     pub fn newer_there(&self, root: &Path, albums: &Albums) -> Result<Vec<NewerThere>> {
-        let Some(last) = self.lists()?.pop() else {
+        let Identity { library, copy: own } = Identity::of(root)?;
+        let Some(last) = self.last_of(&library)? else {
             return Ok(Vec::new());
         };
-        let last = self.list(&last)?;
-        let own = Identity::of(root)?.copy;
         let mut newer = BTreeSet::new();
         for (folder, from) in &last.from {
             let album = album_of(folder);
@@ -870,10 +1004,16 @@ impl Backup {
     ) -> Result<Report> {
         let asked = Begun {
             when: list.when.clone(),
+            library: Some(list.library.clone()),
             folders: folders.cloned(),
         };
         let begun = can_restore_in(to)?;
-        if begun.as_ref().is_some_and(|begun| *begun != asked) {
+        let is_same = |begun: &Begun| {
+            begun.when == asked.when
+                && begun.folders == asked.folders
+                && begun.is_of_library(&list.library)
+        };
+        if begun.as_ref().is_some_and(|begun| !is_same(begun)) {
             return Err(Error::NotEmpty(to.to_path_buf()));
         }
         let held = self.held()?;
@@ -1116,7 +1256,8 @@ impl Sending<'_> {
         let not_sent = self.list_what_was_sent()?;
         let list = self.list.write();
         let sha256 = to_hex(&Sha256::digest(&list));
-        let key = format!("{LISTS}{}.age", list_name(&self.list.when));
+        let day = Day::new(&self.list.library, &self.list.when);
+        let key = day.key();
         let size = list.len() as u64;
         let sent = self.backup.send(
             &key,
@@ -1172,6 +1313,30 @@ impl Sending<'_> {
         self.report.lacking = Some(lacking);
         let is_held = |file: &Listed| self.held.contains(&self.backup.object_of(&file.sha256));
         self.report.photos = self.list.photos(is_held);
+        self.photos_of_others(&day)
+    }
+
+    /// Adds the photos the store holds of the other libraries.
+    fn photos_of_others(&mut self, own: &Day) -> Result<()> {
+        let days = self.backup.lists()?;
+        for day in days
+            .last()
+            .map_or(Vec::new(), |last| as_of(&days, &last.when))
+        {
+            if day.library == own.library {
+                continue;
+            }
+            match self.backup.list(&day) {
+                Ok(list) => {
+                    let is_held =
+                        |file: &Listed| self.held.contains(&self.backup.object_of(&file.sha256));
+                    self.report.photos.extend(list.photos(is_held));
+                }
+                // This library is backed up all the same.
+                Err(Error::Backup(why)) => self.failed(&day.key(), why)?,
+                Err(error) => return Err(error),
+            }
+        }
         Ok(())
     }
 
@@ -1649,6 +1814,7 @@ mod tests {
         let list = List {
             library: "one".to_string(),
             when: "2026-12-27T20:00:00Z".to_string(),
+            drive: Some("Photos".to_string()),
             folders: BTreeMap::from([("2026/2026-08 Été".to_string(), vec![file])]),
             from: BTreeMap::from([("2026/2026-08 Été".to_string(), from)]),
         };

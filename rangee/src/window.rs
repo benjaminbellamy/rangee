@@ -1322,7 +1322,7 @@ fn drives_between(from: &Path, to: &Path) -> Drives {
 
 /// Why one would have a drive receive the imports.
 /// What starting a new drive at `root` does, while those of `open` are open.
-fn new_drive_told(root: &Path, free: u64, open: &[PathBuf], backs_up: bool) -> String {
+fn new_drive_told(root: &Path, free: u64, open: &[PathBuf]) -> String {
     let room = tr("{} free").replace("{}", &glib::format_size(free));
     let mut told = vec![
         format!("{}\n{room}", root.display()),
@@ -1336,11 +1336,6 @@ fn new_drive_told(root: &Path, free: u64, open: &[PathBuf], backs_up: bool) -> S
             tr("What is open stays open: {}. The albums there stay where they are, and nothing is copied.")
                 .replace("{}", &names.join(", ")),
         );
-    }
-    if backs_up {
-        told.push(tr(
-            "Online backup: a container holds the backup of one drive only. The new drive needs a container of its own.",
-        ));
     }
     told.join("\n\n")
 }
@@ -14519,12 +14514,13 @@ impl Ui {
                 let Some(storage) = self.settings.storage(id) else {
                     return;
                 };
-                let Some(root) = self.library_root() else {
+                let drives = self.open_roots();
+                if drives.is_empty() {
                     return self.tell_browser(
                         id,
                         &tr("Select a working drive first: the photos go to their album there."),
                     );
-                };
+                }
                 if self.a_task_runs() {
                     return self.tell_browser(
                         id,
@@ -14546,7 +14542,7 @@ impl Ui {
                     &tr("Bringing the photos back… The Tasks of rangée tell how far it is."),
                 );
                 let sender = self.sender.clone();
-                tasks::spawn_bring_back(sender, task, storage, look, photos, root, cancel);
+                tasks::spawn_bring_back(sender, task, storage, look, photos, drives, cancel);
             }
             Message::BackInAlbums(id, told) => {
                 self.bringing_back.set(false);
@@ -21946,13 +21942,7 @@ impl Ui {
                 return dialog.present(Some(&self.window));
             }
         };
-        let mut storages = self.settings.storages().into_iter();
-        let mut told = new_drive_told(
-            &root,
-            free,
-            &self.open_roots(),
-            storages.any(|storage| storage.is_ready() && storage.receives),
-        );
+        let mut told = new_drive_told(&root, free, &self.open_roots());
         if is_remote(&root) {
             told = format!("{told}\n\n{}", remote_warning());
         }
@@ -30925,15 +30915,13 @@ mod tests {
     }
 
     #[test]
-    fn starting_a_drive_tells_what_stays_open_and_what_the_backup_needs() {
+    fn starting_a_drive_tells_what_stays_open() {
         let (new, old) = (Path::new("/media/New"), [PathBuf::from("/media/Old")]);
-        let told = new_drive_told(new, 1_000_000_000, &old, false);
+        let told = new_drive_told(new, 1_000_000_000, &old);
         assert!(told.starts_with("/media/New\n1.0"), "{told}");
         assert!(told.contains("“Old”"), "{told}");
-        assert!(!told.contains("container"), "{told}");
-        let alone = new_drive_told(new, 1_000_000_000, &[], true);
+        let alone = new_drive_told(new, 1_000_000_000, &[]);
         assert!(!alone.contains("stays open"), "{alone}");
-        assert!(alone.contains("a container of its own"), "{alone}");
     }
 
     #[test]

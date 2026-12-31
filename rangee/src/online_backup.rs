@@ -164,9 +164,6 @@ pub fn trouble(error: &Error) -> String {
             Error::WrongPassphrase => tr(
                 "This storage already holds a backup, made with another passphrase. Type that one.",
             ),
-            Error::OtherBackup => tr(
-                "This storage holds the backup of another library. Use another container, or another folder, for this one.",
-            ),
             _ => album_places::refusal(error),
         };
     };

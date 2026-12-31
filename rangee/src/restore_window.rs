@@ -11,7 +11,7 @@ use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::glib;
 use rangee_core::backup::look::NAME_TAKEN;
-use rangee_core::backup::{Begun, NOT_AS_SENT, NOT_THERE, Restorable, StorageClass, list_name};
+use rangee_core::backup::{Begun, Day, NOT_AS_SENT, NOT_THERE, Restorable, StorageClass};
 
 use crate::message::{Message, post};
 use crate::online_backup::called;
@@ -21,10 +21,13 @@ use crate::window::{block_spinner, local_time};
 /// What a storage holds, as asked for this window.
 #[derive(Debug, Clone)]
 pub struct Looked {
-    /// The names of its lists, the last one at the end.
-    pub lists: Vec<String>,
+    /// Its lists, the last one at the end.
+    pub lists: Vec<Day>,
+    /// The library and the name of each drive they are of, the last one sent
+    /// first; none when a given list was asked for.
+    pub drives: Vec<(String, String)>,
     /// The one looked at, and the albums it tells of.
-    pub list: String,
+    pub list: Day,
     pub albums: Vec<Restorable>,
 }
 
@@ -47,11 +50,11 @@ pub struct Restored {
     pub failed: Vec<(String, String)>,
 }
 
-/// The day and time of a list, from its name.
-pub fn day_of(list: &str) -> String {
-    let when = match list.split_once('T') {
+/// The day and time of a list, from when it was made.
+pub fn day_of(when: &str) -> String {
+    let when = match when.split_once('T') {
         Some((day, time)) => format!("{day}T{}", time.replace('-', ":")),
-        None => list.to_string(),
+        None => when.to_string(),
     };
     local_time(&when).unwrap_or(when)
 }
@@ -99,7 +102,7 @@ fn folders_of(albums: &[Restorable], ticked: &[bool]) -> Option<BTreeSet<String>
 /// Why the restore cannot start yet; empty when it only waits for the user
 /// to choose a folder.
 fn hindered(
-    list: &str,
+    list: &Day,
     folders: &Option<BTreeSet<String>>,
     bytes: u64,
     room: Option<&Room>,
@@ -109,7 +112,7 @@ fn hindered(
     };
     if let Some(begun) = &room.begun {
         // How much of it is there already is not known: the restore looks.
-        return (list_name(&begun.when) != list || begun.folders != *folders).then(|| {
+        return (!begun.is_of(list) || begun.folders != *folders).then(|| {
             tr("The restore stopped in this folder was of other albums, or of another backup. Choose another folder.")
         });
     }
@@ -143,6 +146,9 @@ pub struct RestoreWindow {
     /// The dialog holds this window, not the reverse.
     dialog: glib::WeakRef<adw::AlertDialog>,
     pub storage: u32,
+    /// Which drive, only asked when there are several.
+    drives: gtk::DropDown,
+    which_drive: gtk::Label,
     dates: gtk::DropDown,
     waiting: gtk::Box,
     all: gtk::CheckButton,
@@ -152,6 +158,9 @@ pub struct RestoreWindow {
     said: gtk::Label,
     sum: gtk::Label,
     looked: RefCell<Option<Looked>>,
+    /// All the lists and all the drives, as they were first told.
+    lists: RefCell<Vec<Day>>,
+    libraries: RefCell<Vec<String>>,
     checks: RefCell<Vec<gtk::CheckButton>>,
     room: RefCell<Option<Room>>,
     /// Set while the window ticks and chooses by itself.
@@ -171,6 +180,13 @@ impl RestoreWindow {
                 "The photos are downloaded, decrypted and checked one by one. Nothing changes on the working drive, nor online.",
             )),
         );
+        let drives = gtk::DropDown::from_strings(&[]);
+        drives.set_tooltip_text(Some(&tr(
+            "This storage holds the backup of several drives. A restore brings back the albums of one of them: for another one, restore again into another folder",
+        )));
+        let which_drive = heading(&tr("Which drive"));
+        drives.set_visible(false);
+        which_drive.set_visible(false);
         let dates = gtk::DropDown::from_strings(&[]);
         dates.set_tooltip_text(Some(&tr(
             "Choose an earlier day if something was deleted or changed by mistake since: each backup tells the albums as they were that day",
@@ -206,6 +222,8 @@ impl RestoreWindow {
         place.set_wrap_mode(gtk::pango::WrapMode::WordChar);
 
         let fields = gtk::Box::new(gtk::Orientation::Vertical, 8);
+        fields.append(&which_drive);
+        fields.append(&drives);
         fields.append(&heading(&tr("Which backup")));
         fields.append(&dates);
         fields.append(&waiting);
@@ -238,6 +256,8 @@ impl RestoreWindow {
         let window = Rc::new(RestoreWindow {
             dialog: dialog.downgrade(),
             storage: storage.id,
+            drives,
+            which_drive,
             dates,
             waiting,
             all,
@@ -246,9 +266,18 @@ impl RestoreWindow {
             said,
             sum,
             looked: RefCell::default(),
+            lists: RefCell::default(),
+            libraries: RefCell::default(),
             checks: RefCell::default(),
             room: RefCell::default(),
             filling: Cell::new(false),
+        });
+        let (chosen, asked) = (Rc::downgrade(&window), sender.clone());
+        window.drives.connect_selected_notify(move |_| {
+            if let Some(window) = chosen.upgrade().filter(|window| !window.filling.get()) {
+                window.show_days(0);
+                window.ask_for_date(&asked);
+            }
         });
         let (dated, asked) = (Rc::downgrade(&window), sender.clone());
         window.dates.connect_selected_notify(move |_| {
@@ -315,11 +344,30 @@ impl RestoreWindow {
         self.tell();
     }
 
-    fn list_chosen(&self) -> Option<String> {
-        let looked = self.looked.borrow();
-        // The last one is shown first.
-        let from_end = self.dates.selected() as usize;
-        looked.as_ref()?.lists.iter().rev().nth(from_end).cloned()
+    /// The lists of the drive chosen, the last one first as they are shown.
+    fn days(&self) -> Vec<Day> {
+        let libraries = self.libraries.borrow();
+        let library = libraries.get(self.drives.selected() as usize);
+        let lists = self.lists.borrow();
+        let own = lists.iter().rev();
+        own.filter(|day| Some(&day.library) == library)
+            .cloned()
+            .collect()
+    }
+
+    /// Shows the days of the drive chosen, and chooses one.
+    fn show_days(&self, at: u32) {
+        let days = self.days();
+        let days: Vec<String> = days.iter().map(|day| day_of(&day.when)).collect();
+        let days: Vec<&str> = days.iter().map(String::as_str).collect();
+        let before = self.filling.replace(true);
+        self.dates.set_model(Some(&gtk::StringList::new(&days)));
+        self.dates.set_selected(at);
+        self.filling.set(before);
+    }
+
+    fn list_chosen(&self) -> Option<Day> {
+        self.days().into_iter().nth(self.dates.selected() as usize)
     }
 
     /// Asks for the albums of the backup of the date chosen.
@@ -358,10 +406,14 @@ impl RestoreWindow {
         self.waiting.set_visible(false);
         self.filling.set(true);
         if self.looked.borrow().is_none() {
-            let days: Vec<String> = looked.lists.iter().rev().map(|list| day_of(list)).collect();
-            let days: Vec<&str> = days.iter().map(String::as_str).collect();
-            self.dates.set_model(Some(&gtk::StringList::new(&days)));
-            self.dates.set_selected(0);
+            let names: Vec<&str> = looked.drives.iter().map(|(_, name)| &**name).collect();
+            self.drives.set_model(Some(&gtk::StringList::new(&names)));
+            self.drives.set_visible(names.len() > 1);
+            self.which_drive.set_visible(names.len() > 1);
+            let libraries = looked.drives.iter().map(|(library, _)| library.clone());
+            self.libraries.replace(libraries.collect());
+            self.lists.replace(looked.lists.clone());
+            self.show_days(0);
         }
         self.dates.set_visible(true);
         while let Some(line) = self.list.first_child() {
@@ -426,27 +478,26 @@ impl RestoreWindow {
             .borrow()
             .as_ref()
             .and_then(|room| room.begun.clone());
-        let at = self
-            .looked
-            .borrow()
-            .as_ref()
-            .zip(begun.as_ref())
-            .and_then(|(looked, begun)| {
-                let name = list_name(&begun.when);
-                let at = looked.lists.iter().rev().position(|list| *list == name)?;
-                Some((at as u32, looked.list == name))
-            });
-        match (at, begun) {
-            (Some((_, true)), Some(begun)) => {
+        let of = begun.as_ref().and_then(|begun| {
+            let lists = self.lists.borrow();
+            lists.iter().rfind(|day| begun.is_of(day)).cloned()
+        });
+        let looked = self.looked.borrow().as_ref().map(|it| it.list.clone());
+        match (of, begun) {
+            (Some(day), Some(begun)) if looked.as_ref() == Some(&day) => {
                 self.tick(|album| match &begun.folders {
                     None => true,
                     Some(folders) => album.folders.iter().all(|folder| folders.contains(folder)),
                 });
             }
-            (Some((at, false)), _) => {
+            (Some(day), _) => {
+                let libraries = self.libraries.borrow().clone();
+                let drive = libraries.iter().position(|of| *of == day.library);
                 self.filling.set(true);
-                self.dates.set_selected(at);
+                self.drives.set_selected(drive.unwrap_or(0) as u32);
                 self.filling.set(false);
+                let at = self.days().iter().position(|one| *one == day);
+                self.show_days(at.unwrap_or(0) as u32);
                 self.ask_for_date(sender);
             }
             _ => self.tell(),
@@ -622,7 +673,7 @@ mod tests {
 
     #[test]
     fn a_restore_starts_only_where_it_can_end() {
-        let list = "2026-12-27T20-00-00Z";
+        let list = &Day::new("one", "2026-12-27T20:00:00Z");
         let lunch = Some(BTreeSet::from(["2026/2026-08 Lunch".to_string()]));
         let room = |free, begun| Room {
             folder: PathBuf::from("/new"),
@@ -636,12 +687,16 @@ mod tests {
 
         let begun = Begun {
             when: "2026-12-27T20:00:00Z".to_string(),
+            library: Some("one".to_string()),
             folders: lunch.clone(),
         };
         // Most of it may be there already.
         let stopped = room(1, Some(begun));
         assert_eq!(hindered(list, &lunch, 10, Some(&stopped)), None);
         assert!(hindered(list, &None, 10, Some(&stopped)).is_some());
-        assert!(hindered("2026-12-28T20-00-00Z", &lunch, 10, Some(&stopped)).is_some());
+        let later = Day::new("one", "2026-12-28T20:00:00Z");
+        assert!(hindered(&later, &lunch, 10, Some(&stopped)).is_some());
+        let other_drive = Day::new("other", "2026-12-27T20:00:00Z");
+        assert!(hindered(&other_drive, &lunch, 10, Some(&stopped)).is_some());
     }
 }

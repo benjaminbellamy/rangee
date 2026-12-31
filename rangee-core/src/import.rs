@@ -21,6 +21,7 @@ use crate::folder_db::{
 };
 use crate::hash::{hash_file, hash_file_from_drive, hash_reader};
 use crate::library_db::{AlbumTarget, KnownFile, Library, unix_seconds};
+use crate::lock;
 use crate::metadata::HowTaken;
 use crate::names::{file_part, in_raw_dir, numbered, split_extension, validate_album_name};
 use crate::platform::{available_space, sync_file_system};
@@ -216,6 +217,7 @@ fn batches_from(
     cancel: &AtomicBool,
     on_event: &mut dyn FnMut(ImportEvent<'_>),
 ) -> Result<Vec<ImportReport>> {
+    lock::refuse(library.root())?;
     let batches = one_batch_per_album(batches)?;
     let mut needed = 0;
     for batch in &batches {
@@ -378,6 +380,7 @@ pub fn import(
     cancel: &AtomicBool,
     on_event: &mut dyn FnMut(ImportEvent<'_>),
 ) -> Result<ImportReport> {
+    lock::refuse(library.root())?;
     import_with(library, files, target, cancel, on_event, &|_| {})
 }
 

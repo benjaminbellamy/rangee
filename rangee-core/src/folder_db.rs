@@ -18,6 +18,7 @@ use crate::faces::{
 };
 use crate::hash::to_hex;
 use crate::lens_check::Look;
+use crate::lock;
 use crate::metadata::{HowTaken, read_how_taken};
 use crate::names::{RAW_DIR, in_raw_dir};
 use crate::publish::Published;
@@ -961,8 +962,26 @@ impl FolderDb {
     }
 
     /// Opens the album's database, creating the album folder and an empty
-    /// database when they do not exist yet.
+    /// database when they do not exist yet. On a locked drive it is opened to
+    /// be read, and writing to it fails.
     pub fn open_or_create(album_dir: &Path) -> Result<FolderDb> {
+        let Some(locked) = lock::drive_of(album_dir) else {
+            return FolderDb::open_whatever_the_lock(album_dir);
+        };
+        if !has_folder_db(album_dir) {
+            return Err(Error::DriveLocked(locked.to_path_buf()));
+        }
+        let folder = FolderDb::open_read_only(album_dir)?;
+        // One brought up to date in memory would take what is written, and
+        // lose it.
+        (folder.conn.pragma_update(None, "query_only", true))
+            .map_err(Error::db(&folder.db_path))?;
+        Ok(folder)
+    }
+
+    /// Opens the album's database to write in it where its photos are
+    /// shared, which a lock does not prevent.
+    pub(crate) fn open_whatever_the_lock(album_dir: &Path) -> Result<FolderDb> {
         let rangee_dir = album_dir.join(RANGEE_DIR);
         fs::create_dir_all(&rangee_dir).map_err(Error::io(&rangee_dir))?;
         let db_path = rangee_dir.join(DB_NAME);

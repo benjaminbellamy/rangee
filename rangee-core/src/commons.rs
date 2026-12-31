@@ -1320,7 +1320,7 @@ pub fn share(
         return Ok(None);
     };
     // Recorded before anything else is asked: all can see it from now on.
-    let folder = FolderDb::open_or_create(&dir)?;
+    let folder = FolderDb::open_whatever_the_lock(&dir)?;
     folder.set_published(
         &page.stem,
         &Published {

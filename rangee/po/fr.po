@@ -581,6 +581,9 @@ msgstr "Trier les dates"
 msgid "“{album}” is already the name of another album, on the drive “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
 msgstr "« {album} » est déjà le nom d'un autre album, sur le disque « {drive} ». Deux albums ne peuvent pas avoir le même nom : choisissez-en un autre, ou renommez d'abord l'autre album."
 
+msgid "The drive “{}” is locked: nothing on it can be changed. To unlock it, untick “Locked” in the More menu of its card, on the home page."
+msgstr "Le disque « {} » est verrouillé : rien ne peut y être modifié. Pour le déverrouiller, décochez « Verrouillé » dans le menu Plus de sa carte, sur la page d’accueil."
+
 msgid "The drives “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
 msgstr "Les disques « {first} » et « {second} » ont chacun un album de ce nom, avec d'autres photos. Renommez l'un des deux, pour savoir lequel est lequel."
 
@@ -7012,6 +7015,9 @@ msgstr "Ne plus travailler dessus"
 
 msgid "Remove from this list"
 msgstr "Retirer de cette liste"
+
+msgid "Locked"
+msgstr "Verrouillé"
 
 msgid "Connected, no rangée photos here"
 msgstr "Connecté, sans photos de rangée"

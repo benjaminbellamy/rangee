@@ -937,7 +937,7 @@ pub fn share(
             link: link.clone(),
             code,
         };
-        let folder = FolderDb::open_or_create(&root.join(&shown.folder))?;
+        let folder = FolderDb::open_whatever_the_lock(&root.join(&shown.folder))?;
         folder.set_published(&shown.stem, &published)?;
         folder.write_manifest_and_state()?;
     }

@@ -65,7 +65,7 @@ const MOST_FAILURES: usize = 20;
 const RESTORING: &str = "RESTORING";
 /// What the root of a drive keeps for itself: who it is, what can be made
 /// again from the folders, and what is only true of that drive.
-const NOT_BACKED_UP: [&str; 11] = [
+const NOT_BACKED_UP: [&str; 12] = [
     "library.db",
     "IDENTITY",
     "SYNCED",
@@ -76,6 +76,7 @@ const NOT_BACKED_UP: [&str; 11] = [
     "leaving",
     // Which albums one drive holds: restored whole, a library holds them all.
     crate::kept_albums::FILE_NAME,
+    crate::lock::FILE_NAME,
     crate::speed::FILE,
     RESTORING,
 ];

@@ -57,6 +57,7 @@ use rangee_core::keyword_tree;
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library, PhotoRow};
 use rangee_core::link::{self, Host, SharedAlbum};
 use rangee_core::link_change;
+use rangee_core::lock;
 use rangee_core::marks::Marks;
 use rangee_core::memories::Subject;
 use rangee_core::metadata::{Details, Thumbnail, read_thumbnail};
@@ -284,6 +285,18 @@ fn sync_copies(
     cancel: &AtomicBool,
 ) {
     use rangee_core::sync::{SyncEvent, compare};
+    if let Some(locked) = [&here, &there]
+        .into_iter()
+        .find(|root| lock::is_locked(root))
+    {
+        let told = album_places::locked_told(locked);
+        return finish(
+            sender,
+            task,
+            format!("{}: {told}", tr("Sync not started")),
+            true,
+        );
+    }
     // Each file is written, then read back: twice its size in all. One
     // that leaves is read once.
     let work = compare(&here, &there).and_then(|differences| {
@@ -335,7 +348,11 @@ fn sync_copies(
             total
         }
         Err(error) => {
-            let summary = format!("{}: {error}", tr("Sync not started"));
+            let summary = format!(
+                "{}: {}",
+                tr("Sync not started"),
+                album_places::refusal(&error)
+            );
             return finish(sender, task, summary, true);
         }
     };
@@ -558,7 +575,11 @@ pub fn spawn_empty_brought(
         let done = match done {
             Ok(done) => done,
             Err(error) => {
-                let summary = format!("{}: {error}", tr("The drive was not emptied"));
+                let summary = format!(
+                    "{}: {}",
+                    tr("The drive was not emptied"),
+                    album_places::refusal(&error)
+                );
                 return finish(&sender, task, summary, true);
             }
         };
@@ -1074,8 +1095,11 @@ pub fn spawn_thumbnail_check(sender: Sender<Message>, root: PathBuf) {
             }
             Ok(albums)
         };
+        // Both are written in the albums: that waits for the drive to be
+        // unlocked.
+        let locked = lock::is_locked(&root);
         match lenses_unlooked() {
-            Ok(albums) if albums.is_empty() => {}
+            Ok(albums) if albums.is_empty() || locked => {}
             Ok(albums) => post(
                 &sender,
                 Message::LensLooksWanted {
@@ -1095,7 +1119,7 @@ pub fn spawn_thumbnail_check(sender: Sender<Message>, root: PathBuf) {
             Ok(albums)
         };
         match unasked() {
-            Ok(albums) if albums.is_empty() => {}
+            Ok(albums) if albums.is_empty() || locked => {}
             Ok(albums) => post(
                 &sender,
                 Message::CamerasWanted {
@@ -1648,7 +1672,7 @@ pub fn spawn_sort_keywords(
 fn reason(error: rangee_core::Error) -> String {
     match error {
         rangee_core::Error::Publishing(reason) => reason,
-        error => error.to_string(),
+        error => album_places::refusal(&error),
     }
 }
 
@@ -3181,7 +3205,7 @@ pub fn spawn_say_then_sync(
         };
         match said {
             Ok(()) => post(&sender, Message::SyncCopy(there)),
-            Err(error) => post(&sender, Message::NotDone(error.to_string())),
+            Err(error) => post(&sender, Message::NotDone(album_places::refusal(&error))),
         }
     });
 }
@@ -3213,7 +3237,10 @@ pub fn spawn_trash_on_copies(sender: Sender<Message>, copies: Vec<PathBuf>, albu
                     Message::Log(format!("{} {album} ({place})", tr("Album deleted:"))),
                 ),
                 Ok(false) => {}
-                Err(error) => post(&sender, Message::NotDone(format!("{place}: {error}"))),
+                Err(error) => post(
+                    &sender,
+                    Message::NotDone(format!("{place}: {}", album_places::refusal(&error))),
+                ),
             }
             // Else it would be listed as an album that is on this drive only.
             if let Err(error) = remember_drive(&copy) {
@@ -5553,7 +5580,7 @@ pub fn spawn_move_back(sender: Sender<Message>, task: u64, moved: Moved) {
                 crate::window::put_back_summary(back, &kept),
                 false,
             ),
-            Err(error) => finish(&sender, task, error.to_string(), true),
+            Err(error) => finish(&sender, task, album_places::refusal(&error), true),
         }
     });
 }
@@ -5735,7 +5762,7 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                             false,
                             go,
                         ),
-                        Err(error) => (error.to_string(), true, None),
+                        Err(error) => (album_places::refusal(&error), true, None),
                     };
                     post(&sender, Message::Log(summary.clone()));
                     post(
@@ -5773,13 +5800,13 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                                 task,
                                 summary: match &written {
                                     Ok(()) => format!("{files} {}", tr("photos")),
-                                    Err(error) => error.to_string(),
+                                    Err(error) => album_places::refusal(error),
                                 },
                                 failed: written.is_err(),
                             },
                         );
                     } else if let Err(error) = written {
-                        post(&sender, Message::Notice(error.to_string()));
+                        post(&sender, Message::Notice(album_places::refusal(&error)));
                     }
                 }
                 TrashJob::Mark {
@@ -5795,7 +5822,7 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                     // the mark could not be kept, and shows the drive as it
                     // is.
                     if let Err(error) = written {
-                        post(&sender, Message::Notice(error.to_string()));
+                        post(&sender, Message::Notice(album_places::refusal(&error)));
                         post(&sender, Message::LibraryChanged);
                     }
                 }
@@ -5806,7 +5833,7 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                         })
                     });
                     if let Err(error) = written {
-                        post(&sender, Message::Notice(error.to_string()));
+                        post(&sender, Message::Notice(album_places::refusal(&error)));
                     }
                     post(&sender, Message::LibraryChanged);
                 }
@@ -5868,7 +5895,7 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                                     &mut |_, _| {},
                                 );
                                 if let Err(error) = made {
-                                    post(&sender, Message::Notice(error.to_string()));
+                                    post(&sender, Message::Notice(album_places::refusal(&error)));
                                 }
                                 post(
                                     &sender,
@@ -5881,7 +5908,7 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                         }
                         // As for a mark: the window showed it at once.
                         Err(error) => {
-                            post(&sender, Message::Notice(error.to_string()));
+                            post(&sender, Message::Notice(album_places::refusal(&error)));
                             post(&sender, Message::LibraryChanged);
                         }
                     }
@@ -5965,7 +5992,7 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                             let summary = crate::window::taken_back_summary(back, &kept);
                             finish(&sender, task, summary, false)
                         }
-                        Err(error) => finish(&sender, task, error.to_string(), true),
+                        Err(error) => finish(&sender, task, album_places::refusal(&error), true),
                     }
                     post(&sender, Message::KeywordsWritten);
                 }
@@ -5993,7 +6020,7 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                         Ok((moved, kept)) => {
                             finish(&sender, task, trashed_summary(moved, &kept), false)
                         }
-                        Err(error) => finish(&sender, task, error.to_string(), true),
+                        Err(error) => finish(&sender, task, album_places::refusal(&error), true),
                     }
                 }
                 TrashJob::Restore {
@@ -6016,7 +6043,7 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                         Ok((moved, kept)) => {
                             finish(&sender, task, restored_summary(moved, &kept), false)
                         }
-                        Err(error) => finish(&sender, task, error.to_string(), true),
+                        Err(error) => finish(&sender, task, album_places::refusal(&error), true),
                     }
                 }
                 TrashJob::Empty {
@@ -6041,7 +6068,7 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                             emptied_summary(photos, &gtk::glib::format_size(bytes)),
                             false,
                         ),
-                        Err(error) => finish(&sender, task, error.to_string(), true),
+                        Err(error) => finish(&sender, task, album_places::refusal(&error), true),
                     }
                 }
             }

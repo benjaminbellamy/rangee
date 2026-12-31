@@ -219,6 +219,26 @@ en de plaats om te delen zodra er een is ingesteld.
   sinds wanneer, en vraagt het voordat de schijf toch wordt gebruikt. Zo
   kunnen twee computers niet tegelijk op dezelfde netwerkschijf werken.
 
+### Een schijf vergrendelen
+
+Een vergrendelde schijf wordt alleen bekeken: geen vergissing kan haar
+wijzigen. Vergrendel een oude schijf die vol is, of een schijf die u
+uitleent. Zet daarvoor een vinkje bij **Vergrendeld** in het menu **Meer** van
+haar kaart, op de startpagina; haal het weg om haar te ontgrendelen.
+
+- Niets kan worden toegevoegd, verplaatst, hernoemd, gemarkeerd, in de
+  prullenbak gelegd of verwijderd. Hartjes, bijschriften, trefwoorden, personen
+  en plaatsen blijven zoals ze zijn. *rangée* zegt dat de schijf vergrendeld
+  is wanneer u het probeert.
+- U kunt nog steeds foto’s bekijken, zoeken, de bestanden controleren, een
+  back-up maken en delen. Van een gedeelde foto wordt alleen de link op de
+  schijf geschreven.
+- Synchroniseren wordt geweigerd als een van de twee schijven vergrendeld is.
+- Foto’s die nog geanalyseerd moeten worden, wachten tot de schijf ontgrendeld
+  is.
+- De vergrendeling staat op de schijf: ze geldt op elke computer. Andere
+  programma’s en de bestandsbeheerder houdt ze niet tegen.
+
 ### De cijfers op de startpagina
 
 De tegels boven aan de startpagina vertellen hoe uw foto’s ervoor staan.

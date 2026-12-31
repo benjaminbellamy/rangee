@@ -217,6 +217,23 @@ collegate e il luogo di condivisione, una volta impostato.
   prima di usarla comunque. Così due computer non lavorano sulla stessa
   unità di rete nello stesso momento.
 
+### Bloccare un'unità
+
+Un'unità bloccata si guarda soltanto: nessun errore può modificarla. Conviene
+bloccare una vecchia unità piena, o una che si presta. Per farlo, spuntare
+**Bloccata** nel menu **Altro** della sua scheda, nella pagina iniziale;
+togliere la spunta per sbloccarla.
+
+- Nulla può essere aggiunto, spostato, rinominato, segnato, messo nel cestino
+  o eliminato. Cuori, didascalie, parole chiave, persone e luoghi restano come
+  sono. *rangée* dice che l'unità è bloccata quando si prova.
+- Si può sempre guardare le foto, cercare, verificare i file, fare il backup e
+  condividere. Di una foto condivisa, sull'unità si scrive solo il link.
+- La sincronizzazione viene rifiutata quando una delle due unità è bloccata.
+- Le foto da analizzare aspettano che l'unità venga sbloccata.
+- Il blocco è conservato sull'unità: vale su ogni computer. Non ferma gli
+  altri programmi, né il gestore di file.
+
 ### I numeri della pagina iniziale
 
 I riquadri in cima alla pagina iniziale dicono a che punto sono le tue foto.

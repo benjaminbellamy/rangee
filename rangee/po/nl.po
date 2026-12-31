@@ -581,6 +581,9 @@ msgstr "Datums sorteren"
 msgid "“{album}” is already the name of another album, on the drive “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
 msgstr "“{album}” is al de naam van een ander album, op de schijf “{drive}”. Twee albums kunnen niet dezelfde naam hebben: kies een andere, of hernoem eerst het andere album."
 
+msgid "The drive “{}” is locked: nothing on it can be changed. To unlock it, untick “Locked” in the More menu of its card, on the home page."
+msgstr "De schijf “{}” is vergrendeld: er kan niets op worden gewijzigd. Om haar te ontgrendelen, haalt u het vinkje weg bij “Vergrendeld” in het menu Meer van haar kaart, op de startpagina."
+
 msgid "The drives “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
 msgstr "De schijven “{first}” en “{second}” hebben elk een album met deze naam, met andere foto's. Hernoem een van de twee, zodat u weet welk album welk is."
 
@@ -7012,6 +7015,9 @@ msgstr "Er niet meer op werken"
 
 msgid "Remove from this list"
 msgstr "Uit deze lijst verwijderen"
+
+msgid "Locked"
+msgstr "Vergrendeld"
 
 msgid "Connected, no rangée photos here"
 msgstr "Verbonden, geen foto’s van rangée"

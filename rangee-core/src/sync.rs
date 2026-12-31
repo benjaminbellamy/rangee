@@ -18,6 +18,7 @@ use crate::keyword_tree;
 use crate::lens_ratio;
 use crate::library_db::{AlbumTarget, Library, discover_albums, unix_seconds};
 use crate::link;
+use crate::lock;
 use crate::thumbs::{ThumbStore, make_thumbnail};
 use crate::{Error, Result};
 
@@ -541,6 +542,7 @@ pub fn bring_across(
     cancel: &AtomicBool,
     on_event: &mut dyn FnMut(SyncEvent),
 ) -> Result<Brought> {
+    lock::refuse(to)?;
     let mut by_folder: BTreeMap<&str, Vec<&FileAt>> = BTreeMap::new();
     for file in files {
         by_folder.entry(&file.folder).or_default().push(file);
@@ -828,6 +830,9 @@ pub fn sync(
     cancel: &AtomicBool,
     on_event: &mut dyn FnMut(SyncEvent),
 ) -> Result<Synced> {
+    for root in [here, there] {
+        lock::refuse(root)?;
+    }
     let mut synced = Synced::default();
     let done = sync_steps(here, there, when, cancel, on_event, &mut synced);
     if synced != Synced::default() {

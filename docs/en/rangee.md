@@ -209,6 +209,22 @@ the sharing place once one is set.
   anyway. This keeps two computers from working on the same network drive
   at once.
 
+### Locking a drive
+
+A locked drive is only looked at: no mistake can change it. Lock an old
+drive that is full, or a drive you lend. To lock it, tick **Locked** in the
+**More** menu of its card, on the home page; untick it to unlock it.
+
+- Nothing can be added, moved, renamed, marked, moved to the trash or
+  deleted. Hearts, captions, keywords, people and places stay as they are.
+  *rangée* says that the drive is locked when you try.
+- You can still look at the photos, search, verify the files, back up and
+  share. Of a shared photo, its link alone is written on the drive.
+- Sync is refused when one of the two drives is locked.
+- Photos waiting to be analysed wait until the drive is unlocked.
+- The lock is kept on the drive: it holds on any computer. It does not stop
+  other programs, nor the file manager.
+
 ### The numbers of the home page
 
 The tiles at the top of the home page tell where your photos stand. Press

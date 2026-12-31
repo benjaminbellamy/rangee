@@ -232,6 +232,26 @@ eingerichtet ist.
   verwendet. So arbeiten nie zwei Rechner gleichzeitig auf demselben
   Netzlaufwerk.
 
+### Ein Laufwerk sperren
+
+Ein gesperrtes Laufwerk wird nur angesehen: Kein Versehen kann es ändern.
+Sperren Sie ein altes Laufwerk, das voll ist, oder eines, das Sie verleihen.
+Setzen Sie dazu im Menü **Mehr** seiner Karte auf der Startseite das Häkchen
+bei **Gesperrt**; entfernen Sie es, um das Laufwerk zu entsperren.
+
+- Nichts kann hinzugefügt, verschoben, umbenannt, markiert, in den Papierkorb
+  gelegt oder gelöscht werden. Herzen, Bildunterschriften, Stichwörter,
+  Personen und Orte bleiben, wie sie sind. *rangée* sagt beim Versuch, dass
+  das Laufwerk gesperrt ist.
+- Sie können weiterhin Fotos ansehen, suchen, die Dateien prüfen, sichern und
+  teilen. Von einem geteilten Foto wird nur sein Link auf das Laufwerk
+  geschrieben.
+- Die Synchronisierung wird abgelehnt, wenn eines der beiden Laufwerke
+  gesperrt ist.
+- Fotos, die auf die Analyse warten, warten, bis das Laufwerk entsperrt ist.
+- Die Sperre liegt auf dem Laufwerk: Sie gilt auf jedem Rechner. Andere
+  Programme und die Dateiverwaltung hält sie nicht auf.
+
 ### Die Zahlen der Startseite
 
 Die Kacheln oben auf der Startseite sagen, wie es um Ihre Fotos steht.

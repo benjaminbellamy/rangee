@@ -12,6 +12,7 @@ use crate::brought_home::{self, BroughtHome};
 use crate::folder_db::{self, FileRecord, FolderDb, RANGEE_DIR, Said, listed_exports};
 use crate::hash::hash_file_from_drive;
 use crate::library_db::{AlbumTarget, Library, discover_albums};
+use crate::lock;
 use crate::{Error, Result};
 
 /// Why a photo in the trash of the other library is not to be deleted.
@@ -194,6 +195,7 @@ pub fn empty_brought(
     cancel: &AtomicBool,
     on_bytes: &mut dyn FnMut(u64),
 ) -> Result<Emptying> {
+    lock::refuse(there)?;
     check_other(here, there)?;
     let held = holdings(here)?;
     let brought = brought_home::checksums(there)?;

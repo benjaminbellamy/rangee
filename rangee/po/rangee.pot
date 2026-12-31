@@ -575,6 +575,9 @@ msgstr ""
 msgid "“{album}” is already the name of another album, on the drive “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
 msgstr ""
 
+msgid "The drive “{}” is locked: nothing on it can be changed. To unlock it, untick “Locked” in the More menu of its card, on the home page."
+msgstr ""
+
 msgid "The drives “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
 msgstr ""
 
@@ -7005,6 +7008,9 @@ msgid "Stop working on it"
 msgstr ""
 
 msgid "Remove from this list"
+msgstr ""
+
+msgid "Locked"
 msgstr ""
 
 msgid "Connected, no rangée photos here"

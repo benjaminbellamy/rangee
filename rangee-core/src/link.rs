@@ -764,7 +764,7 @@ impl Sending<'_> {
             photos.push((&chosen.stem, code));
         }
         for (place, photos) in by_folder {
-            let folder = FolderDb::open_or_create(&self.root.join(place))?;
+            let folder = FolderDb::open_whatever_the_lock(&self.root.join(place))?;
             for (stem, code) in photos {
                 folder.set_published(
                     stem,

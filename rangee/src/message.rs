@@ -1409,6 +1409,8 @@ pub enum Message {
     /// Says that a drive is kept somewhere else than the others, or no
     /// longer is.
     KeptElsewhere(PathBuf),
+    /// Locks a drive, or unlocks it.
+    LockDrive(PathBuf),
     /// Asks which empty folder becomes a copy of the active working drive.
     MakeCopy,
     /// An empty folder was picked for the copy: asks what goes there.

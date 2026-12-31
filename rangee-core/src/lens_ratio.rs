@@ -12,6 +12,7 @@ use crate::error::{Error, Result};
 use crate::folder_db::{RANGEE_DIR, has_folder_db, write_atomically};
 use crate::image_copy::{CopyAs, Metadata, jpeg_of};
 use crate::library_db::Library;
+use crate::lock;
 use crate::metadata::read_how_taken;
 use crate::scan::Kind;
 use crate::thumbs::ThumbStore;
@@ -202,6 +203,7 @@ fn write(root: &Path, lenses: &Lenses) -> Result<()> {
 /// Says by how much a lens squeezes; 1 for a lens that does not, whatever
 /// its name tells.
 pub fn give(root: &Path, lens: &str, ratio: f64) -> Result<()> {
+    lock::refuse(root)?;
     let mut lenses = read(root)?;
     // To the hundredth: what is typed, without what floats add to it.
     let ratio = (ratio.clamp(SMALLEST, LARGEST) * 100.0).round() / 100.0;

@@ -46,6 +46,9 @@ pub enum Error {
     )]
     AlbumScattered(String),
 
+    #[error("the drive {0} is locked")]
+    DriveLocked(PathBuf),
+
     #[error("album {0:?} is not on the drive")]
     NoSuchAlbum(String),
 
@@ -154,9 +157,17 @@ impl Error {
     }
 
     pub(crate) fn db(path: &Path) -> impl FnOnce(rusqlite::Error) -> Error + '_ {
-        move |source| Error::Db {
-            path: path.to_path_buf(),
-            source,
+        move |source| {
+            // The databases of a locked drive are opened to be read only.
+            if source.sqlite_error_code() == Some(rusqlite::ErrorCode::ReadOnly)
+                && let Some(drive) = crate::lock::drive_of(path)
+            {
+                return Error::DriveLocked(drive.to_path_buf());
+            }
+            Error::Db {
+                path: path.to_path_buf(),
+                source,
+            }
         }
     }
 }

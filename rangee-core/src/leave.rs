@@ -14,6 +14,7 @@ use crate::folder_db::{FileRecord, FolderDb, RANGEE_DIR, TRASH_DIR, listed_expor
 use crate::hash::{hash_file, hash_file_from_drive};
 use crate::kept_albums::KeptAlbums;
 use crate::library_db::{AlbumTarget, Library, discover_albums};
+use crate::lock;
 use crate::sync::{SyncEvent, Synced, compare, sync};
 use crate::thumbs::ThumbStore;
 use crate::xmp::{is_own, read_sidecar, sidecar_name};
@@ -85,6 +86,9 @@ pub fn free_copy(
     cancel: &AtomicBool,
     on_event: &mut dyn FnMut(SyncEvent),
 ) -> Result<Freed> {
+    for root in [main, copy] {
+        lock::refuse(root)?;
+    }
     // Left by a computer that went off meanwhile.
     end_waiting(main)?;
     end_waiting(copy)?;

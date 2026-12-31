@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::folder_db::{FolderDb, listed_files};
 use crate::hash::hash_file_from_drive;
+use crate::lock;
 use crate::platform::is_device_read_error;
 use crate::xmp::sidecar_name;
 use crate::{Result, now_utc};
@@ -48,6 +49,9 @@ pub fn verify_album(
     on_file: &mut dyn FnMut(&Path),
 ) -> Result<VerifyReport> {
     let mut folder = FolderDb::open_or_create(album_dir)?;
+    // The files of a locked drive are read all the same: only the date is
+    // not written.
+    let locked = lock::drive_of(album_dir).is_some();
     let files = folder.files()?;
     let mut report = VerifyReport::default();
     let mut verified_now = Vec::new();
@@ -73,12 +77,14 @@ pub fn verify_album(
             Ok(_) => report.problems.push((path, Problem::ChecksumMismatch)),
             Err(error) => report.problems.push((path, read_problem(error))),
         }
-        if verified_now.len() >= SAVE_EVERY {
+        if verified_now.len() >= SAVE_EVERY && !locked {
             folder.set_verified(&verified_now, &now_utc())?;
             verified_now.clear();
         }
     }
-    folder.set_verified(&verified_now, &now_utc())?;
+    if !locked {
+        folder.set_verified(&verified_now, &now_utc())?;
+    }
 
     // The XMP files that go with a photo are not photos: its own, and the
     // one darktable writes for a file (`DSCF1234.RAF.xmp`).

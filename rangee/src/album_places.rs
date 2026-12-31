@@ -3,7 +3,7 @@
 //! forgetting where it is.
 
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use adw::prelude::*;
 use async_channel::Sender;
@@ -35,14 +35,23 @@ pub struct Reach {
 }
 
 /// Why something was not done to an album, in the language of the user when
-/// it is the name of another one.
+/// it is the name of another one, or its drive is locked.
 pub fn refusal(error: &rangee_core::Error) -> String {
+    if let rangee_core::Error::DriveLocked(drive) = error {
+        return locked_told(drive);
+    }
     let rangee_core::Error::AlbumNamedElsewhere { name, drive } = error else {
         return error.to_string();
     };
     tr("“{album}” is already the name of another album, on the drive “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first.")
         .replace("{drive}", &folder_name(drive))
         .replace("{album}", name)
+}
+
+/// Why nothing was changed on a locked drive, and how to unlock it.
+pub fn locked_told(drive: &Path) -> String {
+    tr("The drive “{}” is locked: nothing on it can be changed. To unlock it, untick “Locked” in the More menu of its card, on the home page.")
+        .replace("{}", &folder_name(drive))
 }
 
 /// What is told of two albums that have one name. `active` is what the drive

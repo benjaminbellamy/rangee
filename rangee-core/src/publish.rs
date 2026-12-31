@@ -257,7 +257,7 @@ fn publish_album(
         files,
         codes,
     } = sending;
-    let folder = FolderDb::open_or_create(album_dir)?;
+    let folder = FolderDb::open_whatever_the_lock(album_dir)?;
     let photos = folder.files_by_photo()?;
     let exports = listed_exports(album_dir)?;
     let recorded = folder.published()?;

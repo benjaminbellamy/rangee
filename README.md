@@ -230,6 +230,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Remembers the albums of all your drives, even unplugged ones: they stay in
   the list, in grey, with small pictures, the drives that hold them, and
   whether they follow the 3-2-1 rule.
+- Locks a drive, if you ask: its photos can be seen and shared, but nothing on
+  it can be changed or deleted by mistake.
 - Copies an album to another drive, and deletes one from a single drive, once
   its photos were checked on another, or from everywhere.
 - Backs up the albums you choose, encrypted, to one or more S3-compatible

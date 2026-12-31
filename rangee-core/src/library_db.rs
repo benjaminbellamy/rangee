@@ -24,6 +24,7 @@ use crate::folder_db::{
 use crate::identity::Identity;
 use crate::lens_check::{self, Doubt, KnownLens, Look, Shot};
 use crate::lens_ratio;
+use crate::lock;
 use crate::metadata::HowTaken;
 use crate::names::{file_part, in_raw_dir, is_export_of, split_extension, validate_album_name};
 use crate::people::{Known, Standing, sort_out};
@@ -2442,6 +2443,7 @@ impl Library {
     /// photo given by the relative path of its album and its stem. It is
     /// written in the albums' own databases; the photo files are untouched.
     pub fn decide_positions(&mut self, choices: &[(String, String, PositionChoice)]) -> Result<()> {
+        lock::refuse(self.root())?;
         let mut albums: Vec<&String> = choices.iter().map(|(album, ..)| album).collect();
         albums.sort();
         albums.dedup();
@@ -3473,6 +3475,7 @@ impl Library {
         said: &SaidOfFace,
         on_face: &mut dyn FnMut(usize, usize),
     ) -> Result<()> {
+        lock::refuse(self.root())?;
         let mut done = 0;
         let mut albums: Vec<&String> = faces.iter().map(|(album, ..)| album).collect();
         albums.sort_unstable();
@@ -3513,6 +3516,7 @@ impl Library {
         new_name: &str,
         on_face: &mut dyn FnMut(usize, usize),
     ) -> Result<()> {
+        lock::refuse(self.root())?;
         let new_name = new_name.trim();
         // The names a face is refused are kept one per line.
         let refusing: Vec<String> = self
@@ -3684,7 +3688,13 @@ impl Library {
     pub fn sync(&mut self) -> Result<SyncReport> {
         let mut report = SyncReport::default();
         let mut on_drive = discover_albums(&self.root)?;
-        let (gathered, scattered) = self.gather_albums(&on_drive)?;
+        // Nothing is moved on a locked drive, nor read again from the XMP files
+        // of other software: that waits until it is unlocked.
+        let locked = lock::is_locked(&self.root);
+        let (gathered, scattered) = match locked {
+            true => (false, Vec::new()),
+            false => self.gather_albums(&on_drive)?,
+        };
         if gathered {
             on_drive = discover_albums(&self.root)?;
         }
@@ -3707,7 +3717,7 @@ impl Library {
                 (discrepancies, _, others) = self.compare_listing(target)?;
             }
             self.note_other_sidecars(&path, others)?;
-            if !stale.is_empty() {
+            if !stale.is_empty() && !locked {
                 // Other software wrote, or deleted, what is said of these
                 // photos: the album reads it again.
                 let mut folder = FolderDb::open_or_create(&album_dir)?;

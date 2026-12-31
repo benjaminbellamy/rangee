@@ -11,6 +11,7 @@ use std::sync::{LazyLock, Mutex};
 
 use crate::error::{Error, Result};
 use crate::folder_db::{RANGEE_DIR, write_atomically};
+use crate::lock;
 use crate::now_utc;
 
 const FILE_NAME: &str = "KEYWORDS";
@@ -398,6 +399,7 @@ fn write(root: &Path, tree: &KeywordTree) -> Result<()> {
 /// Changes the tree of the drive. The window and a task may both do it: one
 /// waits for the other, so that neither loses what the other changed.
 pub fn change<T>(root: &Path, change: impl FnOnce(&mut KeywordTree) -> T) -> Result<T> {
+    lock::refuse(root)?;
     static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
     // The lock guards no value that a panic could have left half changed.
     let _turn = ONE_AT_A_TIME

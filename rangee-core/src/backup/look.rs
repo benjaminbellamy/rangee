@@ -23,6 +23,7 @@ use crate::folder_db::{
 use crate::hash::to_hex;
 use crate::import::ensure_space;
 use crate::library_db::{AlbumTarget, KnownThere, Library, unix_seconds};
+use crate::lock;
 use crate::names::{EXPORT_DIRS, file_part, is_export_of};
 use crate::platform::available_space;
 use crate::sync::album_of;
@@ -359,6 +360,7 @@ impl Look {
         cancel: &AtomicBool,
         on_event: &mut dyn FnMut(BackupEvent),
     ) -> Result<BroughtBack> {
+        lock::refuse(library.root())?;
         let mut report = BroughtBack::default();
         let plan = self.plan(library, wanted, &mut report)?;
         for (place, why) in &report.failed {

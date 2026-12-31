@@ -8,6 +8,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant, SystemTime};
 
 use crate::folder_db::RANGEE_DIR;
+use crate::lock;
 use crate::platform::{available_space, drop_page_cache};
 use crate::reports::list_folder;
 use crate::{Error, Result};
@@ -111,6 +112,7 @@ pub fn measure(
     cancel: &AtomicBool,
     progress: &mut dyn FnMut(f64, bool),
 ) -> Result<Option<Speed>> {
+    lock::refuse(root)?;
     measure_with(&test_file(root), root, limits, cancel, progress)
 }
 

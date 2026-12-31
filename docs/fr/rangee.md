@@ -226,6 +226,25 @@ et le lieu de partage une fois qu’il est réglé.
   l’utiliser quand même. Cela empêche deux ordinateurs de travailler en même
   temps sur le même disque réseau.
 
+### Verrouiller un disque
+
+Un disque verrouillé se regarde seulement : aucune erreur ne peut le
+modifier. Verrouillez un ancien disque qui est plein, ou un disque que vous
+prêtez. Pour cela, cochez **Verrouillé** dans le menu **Plus** de sa carte,
+sur la page d’accueil ; décochez-le pour le déverrouiller.
+
+- Rien ne peut être ajouté, déplacé, renommé, marqué, mis à la corbeille ni
+  supprimé. Les cœurs, les légendes, les mots-clés, les personnes et les lieux
+  restent tels quels. *rangée* dit que le disque est verrouillé quand vous
+  essayez.
+- Vous pouvez toujours regarder les photos, chercher, vérifier les fichiers,
+  sauvegarder et partager. D’une photo partagée, seul son lien est écrit sur
+  le disque.
+- La synchronisation est refusée quand l’un des deux disques est verrouillé.
+- Les photos à analyser attendent que le disque soit déverrouillé.
+- Le verrou est gardé sur le disque : il vaut sur tout ordinateur. Il
+  n’arrête ni les autres logiciels, ni le gestionnaire de fichiers.
+
 ### Les chiffres de la page d’accueil
 
 Les tuiles en haut de la page d’accueil disent où en sont vos photos.

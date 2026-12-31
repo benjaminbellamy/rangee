@@ -15,6 +15,7 @@ use crate::gone::{self, GoneFile};
 use crate::import::{refuse_case_collision, sort_into_folders};
 use crate::kept_albums::KeptAlbums;
 use crate::library_db::{AlbumTarget, Discrepancy, DiscrepancyKind, KnownThere, Library};
+use crate::lock;
 use crate::names::{file_part, is_export_of, validate_album_name};
 use crate::thumbs::ThumbStore;
 use crate::xmp::{
@@ -496,6 +497,7 @@ impl Library {
 
     /// Creates an empty album filed under a month.
     pub fn create_album(&mut self, year: i32, month: u32, name: &str) -> Result<AlbumTarget> {
+        lock::refuse(self.root())?;
         validate_album_name(name)?;
         let album = AlbumTarget::Album {
             year,
@@ -539,6 +541,7 @@ impl Library {
     /// photos are not touched: only its folder is renamed. Returns its
     /// folders under their new name.
     pub fn rename_album(&mut self, name: &str, new_name: &str) -> Result<Vec<AlbumTarget>> {
+        lock::refuse(self.root())?;
         let files = self.files_of_album_named(name)?.unwrap_or_default();
         refuse_name_elsewhere(self, new_name, &files)?;
         self.follow_rename(name, new_name)
@@ -547,6 +550,7 @@ impl Library {
     /// Renames an album as another copy of the drive did, where the name was
     /// looked at.
     pub(crate) fn follow_rename(&mut self, name: &str, new_name: &str) -> Result<Vec<AlbumTarget>> {
+        lock::refuse(self.root())?;
         validate_album_name(new_name)?;
         let folders = self.existing_folders_of(name)?;
         refuse_case_collision(self, new_name)?;
@@ -598,6 +602,7 @@ impl Library {
     /// and returns where it is now. Nothing is erased: the folder can be
     /// moved back by hand.
     pub fn trash_album(&mut self, name: &str, when: &str) -> Result<PathBuf> {
+        lock::refuse(self.root())?;
         let folders = self.existing_folders_of(name)?;
         let places = Self::places_of(&folders);
         // All of an album goes to the trash as one folder.
@@ -668,6 +673,7 @@ impl Library {
         change: &Change,
         on_photo: &mut dyn FnMut(usize),
     ) -> Result<()> {
+        lock::refuse(self.root())?;
         let album_dir = self.existing_album_dir(album)?;
         let mut folder = FolderDb::open_or_create(&album_dir)?;
         // One write of the database for all the photos: one for each is
@@ -706,6 +712,7 @@ impl Library {
         cancel: &AtomicBool,
         on_photo: &mut dyn FnMut(usize, usize),
     ) -> Result<()> {
+        lock::refuse(self.root())?;
         let mut by_album: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for (album, stem) in self.having_a_keyword(words)? {
             by_album.entry(album).or_default().push(stem);
@@ -750,7 +757,7 @@ impl Library {
         &mut self,
         rule: OtherSidecarRule,
     ) -> Result<(usize, Vec<String>)> {
-        if rule == OtherSidecarRule::ShowOnly {
+        if rule == OtherSidecarRule::ShowOnly || lock::is_locked(self.root()) {
             return Ok((0, Vec::new()));
         }
         let (mut changed, mut unreadable) = (HashSet::new(), Vec::new());
@@ -796,6 +803,7 @@ impl Library {
         stems: &[String],
         marked: bool,
     ) -> Result<()> {
+        lock::refuse(self.root())?;
         let album_dir = self.existing_album_dir(album)?;
         let mut folder = FolderDb::open_or_create(&album_dir)?;
         folder.set_marked(stems, marked)?;
@@ -833,6 +841,7 @@ impl Library {
         when: &str,
         those: &dyn Fn(&FileRecord) -> bool,
     ) -> Result<MoveReport> {
+        lock::refuse(self.root())?;
         let album_dir = self.existing_album_dir(album)?;
         let trash_dir = album_dir.join(RANGEE_DIR).join(folder_db::TRASH_DIR);
         let mut folder = FolderDb::open_or_create(&album_dir)?;
@@ -932,6 +941,7 @@ impl Library {
     /// A photo stays in the trash when the folder now holds a photo or a
     /// file of that name.
     pub fn restore_photos(&mut self, album: &AlbumTarget, stems: &[String]) -> Result<MoveReport> {
+        lock::refuse(self.root())?;
         let album_dir = self.existing_album_dir(album)?;
         let trash_dir = album_dir.join(RANGEE_DIR).join(folder_db::TRASH_DIR);
         let mut folder = FolderDb::open_or_create(&album_dir)?;
@@ -1024,6 +1034,7 @@ impl Library {
         album: &AlbumTarget,
         those: &dyn Fn(&str) -> bool,
     ) -> Result<Emptied> {
+        lock::refuse(self.root())?;
         let album_dir = self.existing_album_dir(album)?;
         let trash_dir = album_dir.join(RANGEE_DIR).join(folder_db::TRASH_DIR);
         let mut folder = FolderDb::open_or_create(&album_dir)?;
@@ -1084,6 +1095,7 @@ impl Library {
         if album.is_some() && from.name() == album {
             return Ok(MoveReport::default());
         }
+        lock::refuse(self.root())?;
         let from_dir = self.existing_album_dir(from)?;
         let mut source = FolderDb::open_or_create(&from_dir)?;
         let report = self.take_photos_of(&from_dir, &mut source, stems, album)?;
@@ -1195,6 +1207,7 @@ impl Library {
         from: &AlbumTarget,
         photos: &[(NaiveDate, String)],
     ) -> Result<MoveReport> {
+        lock::refuse(self.root())?;
         if let Some(name) = from.name() {
             self.existing_folders_of(name)?;
         }

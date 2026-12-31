@@ -847,3 +847,16 @@ fn photos_go_to_the_album_chosen_among_those_held_each_once() {
         json!({ "ids": ["asset-0"] })
     );
 }
+
+#[test]
+fn a_photo_of_a_locked_drive_can_be_shared_and_keeps_its_link() {
+    let (address, server) = stand_in();
+    let dir = tempfile::tempdir().unwrap();
+    let (library, _) = album_of_two(dir.path());
+    rangee_core::lock::set(library.root(), true).unwrap();
+
+    assert_eq!(send_first(&library, &address), (1, 0));
+    // The link kept on the drive tells that it is there already.
+    assert_eq!(send_first(&library, &address), (0, 1));
+    assert_eq!(server.lock().unwrap().assets.len(), 1);
+}

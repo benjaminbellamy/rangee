@@ -216,6 +216,25 @@ conectados, y el lugar donde se comparte una vez configurado.
   todos modos. Así se evita que dos equipos trabajen a la vez en la misma
   unidad de red.
 
+### Bloquear una unidad
+
+Una unidad bloqueada solo se mira: ningún error puede cambiarla. Bloquea una
+unidad antigua que está llena, o una que prestas. Para ello, marca
+**Bloqueada** en el menú **Más** de su ficha, en la página de inicio;
+desmárcala para desbloquearla.
+
+- No se puede añadir, mover, renombrar, marcar, enviar a la papelera ni
+  borrar nada. Los corazones, los pies de foto, las palabras clave, las
+  personas y los lugares se quedan como están. *rangée* dice que la unidad
+  está bloqueada cuando lo intentas.
+- Puedes seguir mirando las fotos, buscar, verificar los archivos, hacer la
+  copia de seguridad y compartir. De una foto compartida, solo se escribe su
+  enlace en la unidad.
+- La sincronización se rechaza cuando una de las dos unidades está bloqueada.
+- Las fotos por analizar esperan a que se desbloquee la unidad.
+- El bloqueo se guarda en la unidad: vale en cualquier equipo. No detiene a
+  otros programas ni al gestor de archivos.
+
 ### Los números de la página de inicio
 
 Las fichas de arriba de la página de inicio dicen cómo están tus fotos.

@@ -46,6 +46,7 @@ pub mod library_db;
 pub mod link;
 pub mod link_change;
 mod link_page;
+pub mod lock;
 pub mod marks;
 pub mod memories;
 pub mod metadata;

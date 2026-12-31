@@ -21,6 +21,7 @@ use crate::folder_db::{
 use crate::identity::Identity;
 use crate::import::{Batch, ImportEvent, ImportReport, Outcome, import, import_batches};
 use crate::library_db::{AlbumTarget, Library, discover_albums};
+use crate::lock;
 use crate::names::{file_part, numbered};
 use crate::scan::SourceFile;
 use crate::xmp::sidecar_name;
@@ -426,6 +427,7 @@ pub fn bring(
     on_event: &mut dyn FnMut(ImportEvent<'_>),
 ) -> Result<Brought> {
     let here = library.root().to_path_buf();
+    lock::refuse(&here)?;
     check_other(&here, there)?;
     let mut brought = Brought::default();
     // Before the photos: their small pictures are made on arrival.

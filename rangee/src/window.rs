@@ -39,6 +39,7 @@ use rangee_core::library_db::{
     Whereabouts,
 };
 use rangee_core::link::SharedAlbum;
+use rangee_core::lock;
 use rangee_core::metadata::{Details, Thumbnail};
 use rangee_core::names::validate_album_name;
 use rangee_core::news::{Kind as NewsKind, News};
@@ -1243,6 +1244,8 @@ struct CardOffer {
     buttons: Vec<(&'static str, String)>,
     /// Whether it is kept somewhere else, when that can be said of it.
     elsewhere: Option<bool>,
+    /// Whether it is locked, when it can be.
+    locked: Option<bool>,
     planned: Vec<String>,
 }
 
@@ -1293,6 +1296,8 @@ struct HomeItem<'a> {
     /// Whether it is said to be kept somewhere else, for a drive that can
     /// be.
     elsewhere: Option<bool>,
+    /// Whether it is locked, for a drive that is connected.
+    locked: Option<bool>,
     /// The control in the item's corner, if it has one.
     corner: Option<Corner>,
     pressed: Message,
@@ -12259,6 +12264,14 @@ fn month_label(year: i32, month: u32) -> String {
 
 impl Ui {
     fn handle(self: &Rc<Self>, message: Message) {
+        if let Some(drive) = self.locked_against(&message) {
+            let told = album_places::locked_told(&drive);
+            self.say(&told);
+            self.import.status.set_text(&told);
+            // A field that was typed in shows again what is so.
+            self.fill_info();
+            return;
+        }
         match message {
             Message::Go(Place::Import) if self.library_root().is_none() => {
                 self.close_prompt();
@@ -15950,6 +15963,23 @@ impl Ui {
                 self.count_again();
                 self.show_current();
             }
+            Message::LockDrive(root) => {
+                let locked = !lock::is_locked(&root);
+                // What is being written to it goes to its end first.
+                if locked && self.busy_with_a_task() {
+                    return;
+                }
+                if let Err(error) = lock::set(&root, locked) {
+                    self.say(&error.to_string());
+                }
+                if self.library_root().as_ref() == Some(&root) {
+                    match (locked, &self.state.borrow().job) {
+                        (true, Some(job)) => job.stop.store(true, Ordering::Relaxed),
+                        _ => post(&self.sender, Message::LibraryChanged),
+                    }
+                }
+                self.show_current();
+            }
             Message::InfoSectionFolded(key, folded) => {
                 if let Err(error) = self.settings.set_info_section_folded(key, folded) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -16503,6 +16533,82 @@ impl Ui {
     }
 
     /// Shows a message in the status strip and keeps it in the log.
+    /// The locked drive that doing this would change, if there is one. The
+    /// drive refuses by itself: this tells before anything is shown as done.
+    fn locked_against(&self, message: &Message) -> Option<PathBuf> {
+        use Message::*;
+        let changes_active = matches!(
+            message,
+            AddLens
+                | AlbumChosen { .. }
+                | AlbumDeletionConfirmed(_)
+                | AlbumForCommons { .. }
+                | AlbumRenamed { .. }
+                | AnalyseAlbum(_)
+                | Annotate { .. }
+                | AskPosition
+                | BringBack { .. }
+                | BringChosen { .. }
+                | BringFrom(_)
+                | DecidePosition(_)
+                | DeleteAlbum(_)
+                | DeleteAlbumHere { .. }
+                | EmptyAllTrashes
+                | EmptyAllTrashesConfirmed
+                | EmptyTrash
+                | EmptyTrashConfirmed
+                | FacesAside(_)
+                | FacesAskName
+                | FacesConfirm
+                | FacesMarkPhotos
+                | FacesName
+                | FacesNamed { .. }
+                | FacesRefuse
+                | FaceRefused { .. }
+                | KeywordMoved { .. }
+                | LensRatioTyped { .. }
+                | MergePeople(_)
+                | MoveKeyword(_)
+                | MoveToAlbum
+                | NamePeople(_)
+                | NewAlbum
+                | NewAlbumNamed(_)
+                | NewLens(_)
+                | PeopleAside(..)
+                | PeopleNamed { .. }
+                | PhotosDropped { .. }
+                | PositionTyped { .. }
+                | Process
+                | ProcessPhoto(..)
+                | RatePhoto(..)
+                | RenameAlbum(_)
+                | RenderWithDarktable
+                | RestoreAllTrashed
+                | RestoreTrashed(_)
+                | RunScript(_)
+                | SayLens { .. }
+                | ScriptAgreed(_)
+                | SetStars(_)
+                | StartImport
+                | StartImportAsItIs
+                | SyncCopy(_)
+                | ToggleLabel(_)
+                | ToggleMark
+                | TrashAllMarked
+                | TrashMarked
+                | Undo
+                | UnmarkAll
+                | UnmarkAllMarked
+        );
+        let active = self.library_root().filter(|_| changes_active);
+        let other = match message {
+            SyncCopy(root) | TestSpeed(root) | EmptyForTrip(root) => Some(root.clone()),
+            _ => None,
+        };
+        let mut changed = active.into_iter().chain(other);
+        changed.find(|root| lock::is_locked(root))
+    }
+
     fn say(&self, text: &str) {
         self.status.set_text(text);
         self.log_line(text);
@@ -17259,7 +17365,7 @@ impl Ui {
     /// that come meanwhile are sorted after. The model that writes, unless it
     /// is turned off, is asked about those that have no place prepared.
     fn sort_keywords(&self) {
-        let Some(root) = self.library_root() else {
+        let Some(root) = self.library_root().filter(|root| !lock::is_locked(root)) else {
             return;
         };
         let asking = self.settings.ai().asks_llm() && !self.state.borrow().sorting_gave_up;
@@ -19488,7 +19594,8 @@ impl Ui {
         };
         {
             let state = self.state.borrow();
-            if state.job.is_some() || state.stopping {
+            // What waits is analysed once the drive is unlocked.
+            if state.job.is_some() || state.stopping || lock::is_locked(&root) {
                 return;
             }
         }
@@ -22486,6 +22593,7 @@ impl Ui {
                     Some(Ok(glance)) if glance.library.as_deref() == active_library
                 );
             let active = open.as_ref() == Some(root);
+            let locked = connected && lock::is_locked(root);
             let kind = drive_kind(root);
             // A network folder that is not connected can be: a disk that is
             // unplugged cannot.
@@ -22544,12 +22652,20 @@ impl Ui {
                 root,
                 icon: drive_icon(kind),
                 title: drive_title(kind),
-                status: drive_status(kind, active, connected, synced),
+                status: match locked {
+                    true => format!(
+                        "{} — {}",
+                        drive_status(kind, active, connected, synced),
+                        tr("Locked")
+                    ),
+                    false => drive_status(kind, active, connected, synced),
+                },
                 hint: (!connected).then(|| away_hint(kind)),
                 glanced: connected,
                 connected,
                 synced: synced && !active,
                 elsewhere: Some(elsewhere.contains(root)),
+                locked: connected.then_some(locked),
                 // Known once it was looked at: until then it may be a copy.
                 other_library: !active
                     && active_library.is_some()
@@ -22583,6 +22699,7 @@ impl Ui {
                 synced: false,
                 other_library: false,
                 elsewhere: None,
+                locked: None,
                 corner: Some(Corner::Unused),
                 pressed: Message::DriveChosen(root.clone()),
                 menu: {
@@ -22625,6 +22742,7 @@ impl Ui {
                 synced: false,
                 other_library: false,
                 elsewhere: None,
+                locked: None,
                 corner: Some(Corner::Source),
                 pressed: Message::ImportFrom(root.clone()),
                 menu: vec![
@@ -22660,6 +22778,7 @@ impl Ui {
             synced: false,
             other_library: false,
             elsewhere: None,
+            locked: None,
             corner: Some(Corner::Source),
             pressed: Message::ImportFrom(name.clone()),
             menu: vec![(tr("Import"), Message::ImportFrom)],
@@ -22947,16 +23066,30 @@ impl Ui {
                 below.append(&button);
             }
         }
-        if let Some(elsewhere) = offered.elsewhere {
-            let action =
-                gio::SimpleAction::new_stateful("elsewhere", None, &elsewhere.to_variant());
+        // What is said of the drive, each ticked or not.
+        let said = gio::Menu::new();
+        for (name, label, ticked, message) in [
+            (
+                "locked",
+                tr("Locked"),
+                offered.locked,
+                Message::LockDrive as fn(PathBuf) -> Message,
+            ),
+            (
+                "elsewhere",
+                tr("Kept somewhere else"),
+                offered.elsewhere,
+                Message::KeptElsewhere,
+            ),
+        ] {
+            let Some(ticked) = ticked else { continue };
+            let action = gio::SimpleAction::new_stateful(name, None, &ticked.to_variant());
             let (sender, root) = (self.sender.clone(), root.to_path_buf());
-            action.connect_activate(move |_, _| {
-                post(&sender, Message::KeptElsewhere(root.clone()));
-            });
+            action.connect_activate(move |_, _| post(&sender, message(root.clone())));
             actions.add_action(&action);
-            let said = gio::Menu::new();
-            said.append(Some(&tr("Kept somewhere else")), Some("item.elsewhere"));
+            said.append(Some(&label), Some(&format!("item.{name}")));
+        }
+        if said.n_items() > 0 {
             entries.append_section(None, &said);
         }
         if !offered.planned.is_empty() {
@@ -23118,6 +23251,7 @@ impl Ui {
                 menu,
                 buttons,
                 elsewhere: None,
+                locked: None,
                 planned: Vec::new(),
             },
         );
@@ -23250,6 +23384,7 @@ impl Ui {
                 menu,
                 buttons,
                 elsewhere: None,
+                locked: None,
                 planned: Vec::new(),
             },
         );
@@ -23385,6 +23520,7 @@ impl Ui {
                     tr("See the albums shared from here, change them or stop sharing them"),
                 )],
                 elsewhere: None,
+                locked: None,
                 planned: Vec::new(),
             },
         );
@@ -23920,6 +24056,7 @@ impl Ui {
                 menu: item.menu,
                 buttons: item.buttons,
                 elsewhere: item.elsewhere,
+                locked: item.locked,
                 planned: item.planned,
             },
         );

@@ -1103,6 +1103,9 @@ msgstr ""
 msgid "its small picture was not decoded"
 msgstr ""
 
+msgid "another album has this name"
+msgstr ""
+
 msgid "nothing new"
 msgstr ""
 
@@ -2355,6 +2358,39 @@ msgid "Around {}"
 msgstr ""
 
 msgid "Each day, a few of your old photos come back here."
+msgstr ""
+
+msgid "An album already has this name."
+msgstr ""
+
+msgid "Two albums are called “{}”"
+msgstr ""
+
+msgid "“{from}” and “{to}” each have an album “{album}”, with other photos. Give the one of “{from}” another name to keep two albums, or merge them to have only one."
+msgstr ""
+
+msgid "To tell the two albums apart later: add a year or a place, for example"
+msgstr ""
+
+msgid "Merge"
+msgstr ""
+
+msgid "Rename"
+msgstr ""
+
+msgid "Merged on “{to}”: {album}"
+msgstr ""
+
+msgid "“{to}” now has the photos of both drives. “{from}” still has only its own. What do you want to do on “{from}”?"
+msgstr ""
+
+msgid "Change nothing"
+msgstr ""
+
+msgid "Move its photos to its trash"
+msgstr ""
+
+msgid "Copy the missing photos to it"
 msgstr ""
 
 msgid "Move the photos to this album"
@@ -4046,13 +4082,13 @@ msgstr ""
 msgid "NOT deleted:"
 msgstr ""
 
-msgid "The photos were not brought"
-msgstr ""
-
 msgid "no small picture"
 msgstr ""
 
 msgid "NOT brought:"
+msgstr ""
+
+msgid "The photos were not brought"
 msgstr ""
 
 msgid "Nothing moved on the drive they come from"
@@ -6239,9 +6275,6 @@ msgstr ""
 msgid "Select a photo first"
 msgstr ""
 
-msgid "Rename"
-msgstr ""
-
 msgid "Giving the name of someone else makes one person of the two."
 msgstr ""
 
@@ -6506,9 +6539,6 @@ msgstr ""
 msgid "Shared as a web page since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
 msgstr ""
 
-msgid "Two albums are called “{}”"
-msgstr ""
-
 msgid "The messages could not be kept on your computer"
 msgstr ""
 
@@ -6531,9 +6561,6 @@ msgid "With a position, the photo shows on the map and is found by its place"
 msgstr ""
 
 msgid "There is nobody else to merge with: name someone first"
-msgstr ""
-
-msgid "Merge"
 msgstr ""
 
 msgid "These faces become faces of the person chosen, under that person's name."

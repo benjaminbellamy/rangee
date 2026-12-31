@@ -61,7 +61,8 @@ use rangee_core::marks::Marks;
 use rangee_core::memories::Subject;
 use rangee_core::metadata::{Details, Thumbnail, read_thumbnail};
 use rangee_core::other_library::{
-    Fate, Stays, bring, count_brought, empty_brought, look_at, look_at_trashes, trash_brought,
+    Brought, Fate, Stays, bring, count_brought, empty_brought, look_at, look_at_trashes,
+    trash_brought,
 };
 use rangee_core::pixelfed::{self, Connecting, Pixelfed, Post};
 use rangee_core::places::{Lookup, PlaceKey};
@@ -93,6 +94,7 @@ use crate::kept;
 use crate::known_drives;
 use crate::link_window::ToShare;
 use crate::local_copies::{LocalCopy, Seen};
+use crate::merge_window::{AfterMerge, Settled};
 use crate::message::{Compared, Message, PostTexts, ToBackUp, Waiting, post};
 use crate::online_backup::{self, Checked, trouble};
 use crate::restore_window::{Looked, Restored, Room};
@@ -588,103 +590,211 @@ pub fn spawn_empty_brought(
     });
 }
 
+/// Renames the albums of the library at `there` that are to be, before
+/// photos are brought from it to the one at `here`.
+pub fn spawn_rename_there(
+    sender: Sender<Message>,
+    here: PathBuf,
+    there: PathBuf,
+    settled: Settled,
+) {
+    thread::spawn(move || {
+        let rename = || {
+            if settled.renamed.is_empty() {
+                return Ok(());
+            }
+            let mut library = Library::open_or_create(&there)?;
+            for (name, new_name) in &settled.renamed {
+                library.rename_album(name, new_name)?;
+            }
+            Ok(())
+        };
+        let message = match rename() {
+            Ok(()) => Message::NamesSettled {
+                here,
+                there,
+                settled,
+            },
+            Err(error) => Message::NotDone(album_places::refusal(&error)),
+        };
+        post(&sender, message);
+    });
+}
+
+/// Brings to a library the photos of these albums of the one at `there`, and
+/// tells how far it is.
+fn bring_telling(
+    sender: &Sender<Message>,
+    task: u64,
+    here: &Path,
+    there: &Path,
+    albums: &[Option<String>],
+    cancel: &AtomicBool,
+) -> rangee_core::Result<Brought> {
+    // Each byte is written once and read back once.
+    let total = look_at(here, there)?
+        .iter()
+        .filter(|album| albums.contains(&album.name))
+        .map(|album| 2 * album.bytes())
+        .sum();
+    let mut pace = Pace::new(total);
+    let mut current = String::new();
+    let mut library = Library::open_or_create(here)?;
+    let brought = bring(
+        &mut library,
+        there,
+        albums,
+        cancel,
+        &mut |event| match event {
+            ImportEvent::FileStarted { name, .. } => current = name.to_string(),
+            ImportEvent::Bytes(bytes) => {
+                if let Some((fraction, text)) = pace.passed(bytes, &current) {
+                    post(
+                        sender,
+                        Message::Progress {
+                            task,
+                            fraction,
+                            text,
+                        },
+                    );
+                }
+            }
+            ImportEvent::FileFinished { file, .. } => {
+                post(sender, Message::Log(describe(file)));
+            }
+            ImportEvent::NoThumbnail { name, reason } => post(
+                sender,
+                Message::Log(format!("{name}: {} ({reason})", tr("no small picture"))),
+            ),
+        },
+    )?;
+    for (place, reason) in &brought.failed {
+        post(
+            sender,
+            Message::Log(format!("{} {place}: {reason}", tr("NOT brought:"))),
+        );
+    }
+    Ok(brought)
+}
+
+/// What bringing photos did, and whether something went wrong.
+fn brought_summary(brought: &Brought) -> (String, bool) {
+    let mut summary = ngettext(
+        "{} new photo brought and verified",
+        "{} new photos brought and verified",
+        brought.photos as u32,
+    )
+    .replace("{}", &brought.photos.to_string());
+    if !brought.failed.is_empty() {
+        summary = format!(
+            "{summary}, {} {}",
+            brought.failed.len(),
+            tr("files not brought (see the Log)")
+        );
+    }
+    if let Some(error) = &brought.stopped_by {
+        summary = format!("{}: {error} — {summary}", tr("Stopped"));
+    } else if brought.stopped {
+        summary = format!("{} — {summary}", tr("Stopped"));
+    }
+    let went_wrong = !brought.failed.is_empty() || brought.stopped_by.is_some();
+    (summary, went_wrong)
+}
+
 /// Brings to the library at `here` the photos of these albums of the one at
 /// `there`, then asks whether those proven to be here go to the trash there.
+/// Of those `merged` with another album, it asks what becomes of them.
 pub fn spawn_bring(
     sender: Sender<Message>,
     task: u64,
     here: PathBuf,
     there: PathBuf,
     albums: Vec<Option<String>>,
+    merged: Vec<String>,
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
-        let not_done = |error: rangee_core::Error| {
-            let summary = format!("{}: {error}", tr("The photos were not brought"));
-            finish(&sender, task, summary, true);
-        };
-        // Each byte is written once and read back once.
-        let total = match look_at(&here, &there) {
-            Ok(found) => {
-                2 * found
-                    .iter()
-                    .filter(|album| albums.contains(&album.name))
-                    .map(|album| album.bytes())
-                    .sum::<u64>()
+        let mut told = Vec::new();
+        let mut went_wrong = false;
+        let mut work = || -> rangee_core::Result<()> {
+            let brought = bring_telling(&sender, task, &here, &there, &albums, &cancel)?;
+            // The pages do not wait for the answers below.
+            post(&sender, Message::LibraryChanged);
+            let (summary, wrong) = brought_summary(&brought);
+            told.push(summary);
+            went_wrong = wrong;
+            if brought.stopped || brought.stopped_by.is_some() {
+                return Ok(());
             }
-            Err(error) => return not_done(error),
-        };
-        let mut pace = Pace::new(total);
-        let mut current = String::new();
-        let brought = Library::open_or_create(&here).and_then(|mut library| {
-            bring(
-                &mut library,
-                &there,
-                &albums,
-                &cancel,
-                &mut |event| match event {
-                    ImportEvent::FileStarted { name, .. } => current = name.to_string(),
-                    ImportEvent::Bytes(bytes) => {
-                        if let Some((fraction, text)) = pace.passed(bytes, &current) {
-                            post(
-                                &sender,
-                                Message::Progress {
-                                    task,
-                                    fraction,
-                                    text,
-                                },
-                            );
-                        }
-                    }
-                    ImportEvent::FileFinished { file, .. } => {
-                        post(&sender, Message::Log(describe(file)));
-                    }
-                    ImportEvent::NoThumbnail { name, reason } => post(
-                        &sender,
-                        Message::Log(format!("{name}: {} ({reason})", tr("no small picture"))),
-                    ),
-                },
-            )
-        });
-        let brought = match brought {
-            Ok(brought) => brought,
-            Err(error) => return not_done(error),
-        };
-        // The pages do not wait for the answer below.
-        post(&sender, Message::LibraryChanged);
-        for (place, reason) in &brought.failed {
+            let (merged, others): (Vec<_>, Vec<_>) = albums
+                .iter()
+                .cloned()
+                .partition(|album| album.as_ref().is_some_and(|name| merged.contains(name)));
+            if !others.is_empty() {
+                told.push(trash_there(&sender, &here, &there, &others)?);
+            }
+            if merged.is_empty() {
+                return Ok(());
+            }
+            let (answer, answered) = mpsc::channel();
             post(
                 &sender,
-                Message::Log(format!("{} {place}: {reason}", tr("NOT brought:"))),
+                Message::AskAfterMerge {
+                    here: here.clone(),
+                    there: there.clone(),
+                    albums: merged.iter().flatten().cloned().collect(),
+                    answer,
+                },
             );
+            // No answer, the window being gone, changes nothing.
+            match answered.recv().unwrap_or(AfterMerge::Leave) {
+                AfterMerge::Leave => told.push(nothing_moved()),
+                AfterMerge::Trash => told.push(moved_there(&here, &there, &merged)?),
+                AfterMerge::Complete => {
+                    let merged = names_here(&here, &merged)?;
+                    let back = bring_telling(&sender, task, &there, &here, &merged, &cancel)?;
+                    let (summary, wrong) = brought_summary(&back);
+                    let drive = there.file_name().unwrap_or(there.as_os_str());
+                    told.push(format!("{}: {summary}", drive.to_string_lossy()));
+                    went_wrong |= wrong;
+                }
+            }
+            Ok(())
+        };
+        if let Err(error) = work() {
+            let error = album_places::refusal(&error);
+            told.push(format!("{}: {error}", tr("The photos were not brought")));
+            went_wrong = true;
         }
-        let mut summary = ngettext(
-            "{} new photo brought and verified",
-            "{} new photos brought and verified",
-            brought.photos as u32,
-        )
-        .replace("{}", &brought.photos.to_string());
-        if !brought.failed.is_empty() {
-            summary = format!(
-                "{summary}, {} {}",
-                brought.failed.len(),
-                tr("files not brought (see the Log)")
-            );
-        }
-        let went_wrong = !brought.failed.is_empty() || brought.stopped_by.is_some();
-        if let Some(error) = brought.stopped_by {
-            summary = format!("{}: {error} — {summary}", tr("Stopped"));
-        } else if brought.stopped {
-            summary = format!("{} — {summary}", tr("Stopped"));
-        } else {
-            let left = match trash_there(&sender, &here, &there, &albums) {
-                Ok(left) => left,
-                Err(error) => return not_done(error),
-            };
-            summary = format!("{summary}. {left}");
-        }
-        finish(&sender, task, summary, went_wrong);
+        finish(&sender, task, told.join(". "), went_wrong);
     });
+}
+
+/// How the library at `here` writes the names of these albums.
+fn names_here(here: &Path, albums: &[Option<String>]) -> rangee_core::Result<Vec<Option<String>>> {
+    let library = Library::open_or_create(here)?;
+    let named = |name: &String| library.album_named(name);
+    albums.iter().flatten().map(named).collect()
+}
+
+fn nothing_moved() -> String {
+    tr("Nothing moved on the drive they come from")
+}
+
+/// Moves to the trash at `there` the photos of these albums that are all at
+/// `here`, and says how many.
+fn moved_there(
+    here: &Path,
+    there: &Path,
+    albums: &[Option<String>],
+) -> rangee_core::Result<String> {
+    let moved = trash_brought(here, there, albums, &rangee_core::now_utc())?;
+    Ok(ngettext(
+        "{} photo moved to the trash of the drive it comes from",
+        "{} photos moved to the trash of the drive they come from",
+        moved as u32,
+    )
+    .replace("{}", &moved.to_string()))
 }
 
 /// Asks whether the photos of these albums that are all at `here` go to the
@@ -709,16 +819,10 @@ fn trash_there(
         // No answer, the window being gone, is a no.
         answered.recv().unwrap_or(false)
     };
-    if !wanted {
-        return Ok(tr("Nothing moved on the drive they come from"));
+    match wanted {
+        false => Ok(nothing_moved()),
+        true => moved_there(here, there, albums),
     }
-    let moved = trash_brought(here, there, albums, &rangee_core::now_utc())?;
-    Ok(ngettext(
-        "{} photo moved to the trash of the drive it comes from",
-        "{} photos moved to the trash of the drive they come from",
-        moved as u32,
-    )
-    .replace("{}", &moved.to_string()))
 }
 
 /// How far a copy is and how fast it goes, told now and then.

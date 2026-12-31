@@ -415,7 +415,11 @@ Was geholt wird, und wie:
   nicht noch einmal kopiert. Eines in seinem Papierkorb wird ausgelassen.
 - Jede Datei wird zurückgelesen und verglichen. Eine auf dem Laptop
   beschädigte Datei wird nicht kopiert, und das **Protokoll** nennt sie.
-- Ein Album gleichen Namens auf beiden Laufwerken ist ein einziges Album.
+- Haben beide Laufwerke ein Album gleichen Namens mit anderen Fotos, fragt ein
+  Fenster: das des Laptops **Umbenennen** oder beide **Zusammenführen**. Das
+  Zusammenführen kopiert die Fotos des Laptops in das Album zu Hause. Danach
+  wählen Sie, was auf dem Laptop geschieht: nichts ändern, seine Fotos in
+  seinen Papierkorb verschieben oder die fehlenden Fotos dorthin kopieren.
 - Ein anderes Foto mit gleichem Namen bekommt eine Nummer, samt seiner
   Raw-Datei.
 - Was über ein Foto gesagt wird und was berechnet wurde, kommt mit. Sagen

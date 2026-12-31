@@ -408,7 +408,11 @@ Ce qui est rapporté, et comment :
   copiée de nouveau. Celle qui est dans sa corbeille est laissée de côté.
 - Chaque fichier est relu et comparé. Un fichier abîmé sur le portable n’est
   pas copié, et le **Journal** le nomme.
-- Un album de même nom sur les deux disques est un seul album.
+- Quand les deux disques ont un album du même nom, avec d’autres photos, une
+  fenêtre vous demande : **Renommer** celui du portable, ou **Fusionner** les
+  deux. La fusion copie les photos du portable dans l’album de la maison.
+  Vous choisissez ensuite ce qui se passe sur le portable : ne rien changer,
+  mettre ses photos dans sa corbeille, ou y copier celles qui lui manquent.
 - Une photo différente qui porte le même nom reçoit un numéro, avec son
   fichier raw.
 - Ce qui est dit d’une photo et ce qui a été calculé viennent avec elle.

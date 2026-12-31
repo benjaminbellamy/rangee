@@ -1054,3 +1054,63 @@ fn photos_thrown_away_are_deleted_when_asked_and_not_offered_again() {
         assert!(library.looks_imported(&file).unwrap(), "{}", file.name);
     }
 }
+
+#[test]
+fn two_albums_of_one_name_are_told_apart_until_they_are_merged() {
+    let dir = tempfile::tempdir().unwrap();
+    let family = target(2026, 8, "Family");
+    let main = drive(
+        dir.path(),
+        "main",
+        &[(&family, &[("A.JPG", jpeg(AUGUST, b"one"))])],
+    );
+    let laptop = drive(
+        dir.path(),
+        "laptop",
+        &[
+            (
+                &target(2026, 8, "family"),
+                &[("B.JPG", jpeg(AUGUST, b"two"))],
+            ),
+            (
+                &target(2026, 8, "Lake"),
+                &[("C.JPG", jpeg(AUGUST, b"three"))],
+            ),
+        ],
+    );
+    let others = |here: &Path, there: &Path| -> Vec<Option<String>> {
+        let albums = look_at(here, there).unwrap().into_iter();
+        albums
+            .filter(|album| album.is_another)
+            .map(|album| album.name)
+            .collect()
+    };
+    assert_eq!(others(&main, &laptop), named("family"));
+
+    bring_all(&main, &laptop);
+
+    assert!(others(&main, &laptop).is_empty());
+    let folder = family.relative_path();
+    assert_eq!(listed(&main, &folder), ["A.JPG", "B.JPG"]);
+    // The photos the other one lacks go there the same way.
+    let mut there = Library::open_or_create(&laptop).unwrap();
+    let never = AtomicBool::new(false);
+    bring(&mut there, &main, &named("Family"), &never, &mut |_| {}).unwrap();
+    assert_eq!(listed(&laptop, "2026/2026-08 family"), ["A.JPG", "B.JPG"]);
+    drop(there);
+
+    // Its photos gone to the trash, then new ones taken: the album goes on.
+    let names = named("family");
+    assert_eq!(
+        trash_brought(&main, &laptop, &names, "2026-08-20T10:00:00Z").unwrap(),
+        2
+    );
+    let mut there = Library::open_or_create(&laptop).unwrap();
+    let more = card(
+        &dir.path().join("more"),
+        &[("D.JPG", jpeg(AUGUST, b"four"))],
+    );
+    import_card(&mut there, &more, &target(2026, 8, "family"));
+    drop(there);
+    assert!(others(&main, &laptop).is_empty());
+}

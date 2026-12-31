@@ -92,6 +92,7 @@ use crate::local_copies::{Copies, LocalCopy};
 use crate::manual::{self, ManualWindow};
 use crate::map::MapPage;
 use crate::memories::{self, MemoriesPage, Remembered};
+use crate::merge_window::{self, Drives, Settled};
 use crate::message::{
     Compared, Decision, FolderView, Message, QueueAsk, Tick, ToBackUp, Waiting, WorkAsk, post,
 };
@@ -1304,6 +1305,13 @@ struct HomeItem<'a> {
 }
 
 /// The entry that brings the photos of another drive; it opens a window.
+fn drives_between(from: &Path, to: &Path) -> Drives {
+    Drives {
+        from: folder_name(from),
+        to: folder_name(to),
+    }
+}
+
 fn bring_label() -> String {
     format!("{}…", tr("Bring its photos to the active drive"))
 }
@@ -16155,7 +16163,43 @@ impl Ui {
                 here,
                 there,
                 albums,
-            } => self.launch_bring(here, there, albums),
+            } => {
+                let others = albums.iter().filter(|album| album.is_another);
+                let others: Vec<String> = others.filter_map(|album| album.name.clone()).collect();
+                let mut taken: HashSet<String> = self
+                    .albums()
+                    .iter()
+                    .filter_map(|album| Some(album.target.name()?.to_lowercase()))
+                    .collect();
+                let brought = albums.iter().filter_map(|album| album.name.as_ref());
+                taken.extend(brought.map(|name| name.to_lowercase()));
+                let settled = Settled {
+                    albums: albums.into_iter().map(|album| album.name).collect(),
+                    ..Settled::default()
+                };
+                let sender = self.sender.clone();
+                let drives = drives_between(&there, &here);
+                merge_window::settle(&self.window, drives, others, taken, settled, move |settled| {
+                    tasks::spawn_rename_there(sender, here, there, settled);
+                });
+            }
+            Message::NamesSettled {
+                here,
+                there,
+                settled,
+            } => self.launch_bring(here, there, settled.albums, settled.merged),
+            Message::AskAfterMerge {
+                here,
+                there,
+                albums,
+                answer,
+            } => {
+                // Quitting does not wait for an answer: nothing changes there.
+                if !self.state.borrow().stopping {
+                    let drives = drives_between(&there, &here);
+                    merge_window::ask_after(&self.window, &drives, &albums, answer);
+                }
+            }
             Message::AskTrashThere {
                 photos,
                 there,
@@ -27155,7 +27199,14 @@ impl Ui {
 
     /// Brings these albums of the library at `there` to the one at `here`,
     /// as a task.
-    fn launch_bring(&self, here: PathBuf, there: PathBuf, albums: Vec<Option<String>>) {
+    /// `merged` are those that join another album of the same name.
+    fn launch_bring(
+        &self,
+        here: PathBuf,
+        there: PathBuf,
+        albums: Vec<Option<String>>,
+        merged: Vec<String>,
+    ) {
         let title = format!(
             "{} — {} → {}",
             tr("Bring photos"),
@@ -27173,7 +27224,15 @@ impl Ui {
             });
         }
         self.log_line(&title);
-        tasks::spawn_bring(self.sender.clone(), task, here, there, albums, cancel);
+        tasks::spawn_bring(
+            self.sender.clone(),
+            task,
+            here,
+            there,
+            albums,
+            merged,
+            cancel,
+        );
     }
 
     /// Starts a verification as a task; files found intact since `since`
@@ -27296,7 +27355,7 @@ impl Ui {
                     ) {
                         still_waiting.push(Unfinished::Bring { from, albums });
                     } else {
-                        self.launch_bring(root.to_path_buf(), from, albums);
+                        self.launch_bring(root.to_path_buf(), from, albums, Vec::new());
                     }
                 }
                 Unfinished::Verify { albums } => {

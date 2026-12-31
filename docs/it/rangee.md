@@ -394,7 +394,11 @@ Che cosa viene portato, e come:
   nuovo. Quella che è nel suo cestino viene esclusa.
 - Ogni file viene riletto e confrontato. Un file danneggiato sul portatile
   non viene copiato, e il **Registro** dice qual è.
-- Un album con lo stesso nome sulle due unità è un solo album.
+- Quando le due unità hanno un album con lo stesso nome e altre foto, una
+  finestra chiede: **Rinomina** quello del portatile, oppure **Unisci** i due.
+  L'unione copia le foto del portatile nell'album di casa. Poi si sceglie che
+  cosa succede sul portatile: non cambiare nulla, spostare le sue foto nel suo
+  cestino, o copiarvi quelle che gli mancano.
 - Una foto diversa con lo stesso nome riceve un numero, insieme al suo file
   raw.
 - Ciò che si dice di una foto e ciò che è stato calcolato vengono con essa.

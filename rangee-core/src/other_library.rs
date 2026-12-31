@@ -70,6 +70,9 @@ pub struct OtherAlbum {
     /// `None` for the photos filed by day only.
     pub name: Option<String>,
     pub photos: Vec<OtherPhoto>,
+    /// This library has an album of that name, and nothing tells that it is
+    /// the same one: bringing it merges the two.
+    pub is_another: bool,
 }
 
 impl OtherAlbum {
@@ -278,6 +281,8 @@ pub fn look_at(here: &Path, there: &Path) -> Result<Vec<OtherAlbum>> {
 
 fn look(held: &Holdings, here: &Path, there: &Path) -> Result<Vec<OtherAlbum>> {
     let mut albums: BTreeMap<Option<String>, Vec<OtherPhoto>> = BTreeMap::new();
+    // Those some photos of which were brought before.
+    let mut begun = brought_home::albums(there)?;
     for target in discover_albums(there)? {
         let folder = target.relative_path();
         let dir = there.join(&folder);
@@ -288,6 +293,12 @@ fn look(held: &Holdings, here: &Path, there: &Path) -> Result<Vec<OtherAlbum>> {
             said.entry(stem.to_lowercase())
                 .or_default()
                 .push((kind, at));
+        }
+        if let Some(name) = target.name() {
+            let trashed = db.trashed()?;
+            if (trashed.iter()).any(|file| held.files.contains_key(&file.record.sha256)) {
+                begun.insert(name.to_string());
+            }
         }
         let photos = albums.entry(target.name().map(str::to_string)).or_default();
         for files in db.files_by_photo()? {
@@ -321,7 +332,15 @@ fn look(held: &Holdings, here: &Path, there: &Path) -> Result<Vec<OtherAlbum>> {
     Ok(albums
         .into_iter()
         .filter(|(_, photos)| !photos.is_empty())
-        .map(|(name, photos)| OtherAlbum { name, photos })
+        .map(|(name, photos)| OtherAlbum {
+            is_another: name.as_ref().is_some_and(|name| {
+                held.albums.contains_key(&name.to_lowercase())
+                    && !begun.contains(name)
+                    && photos.iter().all(|photo| photo.fate == Fate::New)
+            }),
+            name,
+            photos,
+        })
         .collect())
 }
 

@@ -19,6 +19,7 @@ use rangee_core::xmp::SaidLens;
 use crate::account_window::{Then, Typed};
 use crate::accounts::Connected;
 use crate::memories::Today;
+use crate::merge_window::{AfterMerge, Settled};
 use crate::place::{Fold, Place, Section};
 use crate::shared_places::RoomLeft;
 use crate::slideshow;
@@ -1475,11 +1476,26 @@ pub enum Message {
         there: PathBuf,
         result: Result<Vec<OtherAlbum>, String>,
     },
-    /// The albums to bring were chosen; `None` is the photos filed by day.
+    /// The albums to bring were chosen.
     BringChosen {
         here: PathBuf,
         there: PathBuf,
-        albums: Vec<Option<String>>,
+        albums: Vec<OtherAlbum>,
+    },
+    /// No album to bring has the name of another one any more, but those to
+    /// merge.
+    NamesSettled {
+        here: PathBuf,
+        there: PathBuf,
+        settled: Settled,
+    },
+    /// Albums were merged on the drive `here`: what becomes of those of the
+    /// drive `there` is asked, and answered through `answer`.
+    AskAfterMerge {
+        here: PathBuf,
+        there: PathBuf,
+        albums: Vec<String>,
+        answer: std::sync::mpsc::Sender<AfterMerge>,
     },
     /// Photos of another drive are all on the active one: whether to move
     /// them to the trash there is asked, and answered through `answer`. The

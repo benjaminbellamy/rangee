@@ -373,7 +373,11 @@ What is brought, and how:
   in its trash is left out.
 - Every file is read back and compared. A file that was damaged on the
   laptop is not copied, and the **Log** names it.
-- An album of the same name on both drives is one album.
+- When both drives have an album of the same name, with other photos, a
+  window asks you: **Rename** the one of the laptop, or **Merge** the two.
+  Merging copies the photos of the laptop to the album at home. Then you
+  choose what happens on the laptop: change nothing, move its photos to its
+  trash, or copy to it the photos it lacks.
 - A different photo that has the same name gets a number, with its raw file.
 - What is said of a photo and what was worked out come along. When both
   drives say the same kind of thing, the later one stays.

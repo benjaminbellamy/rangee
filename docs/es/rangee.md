@@ -395,7 +395,11 @@ Qué se trae, y cómo:
   en su papelera se omite.
 - Cada archivo se vuelve a leer y se compara. Un archivo dañado en el
   portátil no se copia, y el **Registro** dice cuál es.
-- Un álbum con el mismo nombre en las dos unidades es un solo álbum.
+- Cuando las dos unidades tienen un álbum con el mismo nombre y otras fotos,
+  una ventana te pregunta: **Renombrar** el del portátil o **Fusionar** los
+  dos. Al fusionarlos, las fotos del portátil se copian en el álbum
+  de casa. Después eliges qué pasa en el portátil: no cambiar nada, mover sus
+  fotos a su papelera o copiar en él las que le faltan.
 - Una foto distinta con el mismo nombre recibe un número, junto con su
   archivo raw.
 - Lo que se dice de una foto y lo que se calculó vienen con ella. Cuando las

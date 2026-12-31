@@ -399,7 +399,11 @@ Wat wordt overgebracht, en hoe:
   gekopieerd. Een foto in de prullenbak daarvan wordt overgeslagen.
 - Elk bestand wordt teruggelezen en vergeleken. Een bestand dat op de laptop
   beschadigd is, wordt niet gekopieerd, en het **Logboek** noemt het.
-- Een album met dezelfde naam op beide schijven is één album.
+- Hebben beide schijven een album met dezelfde naam en andere foto’s, dan
+  vraagt een venster: dat van de laptop **Hernoemen**, of de twee
+  **Samenvoegen**. Samenvoegen kopieert de foto’s van de laptop naar het album
+  thuis. Daarna kiest u wat er op de laptop gebeurt: niets wijzigen, de foto’s
+  naar de prullenbak daarvan verplaatsen, of de ontbrekende ernaartoe kopiëren.
 - Een andere foto met dezelfde naam krijgt een nummer, samen met haar
   raw-bestand.
 - Wat over een foto is gezegd en wat is berekend, komt mee. Zeggen beide

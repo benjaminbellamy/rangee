@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use crate::error::{Error, Result};
 use crate::folder_db::{FileRecord, RANGEE_DIR, write_atomically};
 use crate::names::file_part;
+use crate::sync::album_of;
 
 const FILE_NAME: &str = "BROUGHT_HOME";
 
@@ -100,6 +101,15 @@ fn read(root: &Path) -> Result<Vec<BroughtHome>> {
 /// The checksums of the files of the list.
 pub(crate) fn checksums(root: &Path) -> Result<HashSet<String>> {
     Ok(read(root)?.into_iter().map(|file| file.sha256).collect())
+}
+
+/// The names of the albums the files of the list were in.
+pub(crate) fn albums(root: &Path) -> Result<HashSet<String>> {
+    let files = read(root)?;
+    Ok(files
+        .iter()
+        .filter_map(|file| album_of(&file.folder))
+        .collect())
 }
 
 /// Adds files to the list of the drive, but for those it has already.

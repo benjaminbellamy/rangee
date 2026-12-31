@@ -1109,6 +1109,9 @@ msgstr "Zu diesem Foto gehen"
 msgid "its small picture was not decoded"
 msgstr "sein Vorschaubild wurde nicht dekodiert"
 
+msgid "another album has this name"
+msgstr "ein anderes Album heißt schon so"
+
 msgid "nothing new"
 msgstr "nichts Neues"
 
@@ -2362,6 +2365,39 @@ msgstr "Um den {}"
 
 msgid "Each day, a few of your old photos come back here."
 msgstr "Jeden Tag kommen hier einige Ihrer alten Fotos zurück."
+
+msgid "An album already has this name."
+msgstr "Ein Album heißt schon so."
+
+msgid "Two albums are called “{}”"
+msgstr "Zwei Alben heißen „{}“"
+
+msgid "“{from}” and “{to}” each have an album “{album}”, with other photos. Give the one of “{from}” another name to keep two albums, or merge them to have only one."
+msgstr "„{from}“ und „{to}“ haben jeweils ein Album „{album}“, mit anderen Fotos. Geben Sie dem von „{from}“ einen anderen Namen, um zwei Alben zu behalten, oder führen Sie beide zu einem zusammen."
+
+msgid "To tell the two albums apart later: add a year or a place, for example"
+msgstr "Damit Sie die beiden Alben später unterscheiden: Fügen Sie zum Beispiel ein Jahr oder einen Ort hinzu"
+
+msgid "Merge"
+msgstr "Zusammenführen"
+
+msgid "Rename"
+msgstr "Umbenennen"
+
+msgid "Merged on “{to}”: {album}"
+msgstr "Zusammengeführt auf „{to}“: {album}"
+
+msgid "“{to}” now has the photos of both drives. “{from}” still has only its own. What do you want to do on “{from}”?"
+msgstr "„{to}“ hat jetzt die Fotos beider Laufwerke. „{from}“ hat weiterhin nur die eigenen. Was möchten Sie auf „{from}“ tun?"
+
+msgid "Change nothing"
+msgstr "Nichts ändern"
+
+msgid "Move its photos to its trash"
+msgstr "Seine Fotos in seinen Papierkorb verschieben"
+
+msgid "Copy the missing photos to it"
+msgstr "Die fehlenden Fotos dorthin kopieren"
 
 msgid "Move the photos to this album"
 msgstr "Die Fotos in dieses Album verschieben"
@@ -4052,14 +4088,14 @@ msgstr "Das Laufwerk wurde nicht geleert"
 msgid "NOT deleted:"
 msgstr "NICHT gelöscht:"
 
-msgid "The photos were not brought"
-msgstr "Die Fotos wurden nicht geholt"
-
 msgid "no small picture"
 msgstr "kein Vorschaubild"
 
 msgid "NOT brought:"
 msgstr "NICHT geholt:"
+
+msgid "The photos were not brought"
+msgstr "Die Fotos wurden nicht geholt"
 
 msgid "Nothing moved on the drive they come from"
 msgstr "Auf dem Herkunftslaufwerk wurde nichts verschoben"
@@ -6245,9 +6281,6 @@ msgstr "kein Ort mit diesem Namen gefunden"
 msgid "Select a photo first"
 msgstr "Wählen Sie zuerst ein Foto aus"
 
-msgid "Rename"
-msgstr "Umbenennen"
-
 msgid "Giving the name of someone else makes one person of the two."
 msgstr "Der Name einer anderen Person macht aus beiden eine Person."
 
@@ -6512,9 +6545,6 @@ msgstr "Nur noch {} frei für Ihre Fotos."
 msgid "Shared as a web page since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
 msgstr "Als Webseite geteilt seit: {}. Wer den Link hat, sieht das Album noch. Wenn es niemand mehr braucht, teilen Sie es nicht mehr."
 
-msgid "Two albums are called “{}”"
-msgstr "Zwei Alben heißen „{}“"
-
 msgid "The messages could not be kept on your computer"
 msgstr "Die Mitteilungen konnten nicht auf Ihrem Rechner aufbewahrt werden"
 
@@ -6538,9 +6568,6 @@ msgstr "Mit einer Position erscheint das Foto auf der Karte und wird über seine
 
 msgid "There is nobody else to merge with: name someone first"
 msgstr "Es gibt niemanden sonst zum Zusammenführen: Benennen Sie zuerst jemanden"
-
-msgid "Merge"
-msgstr "Zusammenführen"
 
 msgid "These faces become faces of the person chosen, under that person's name."
 msgstr "Diese Gesichter werden zu Gesichtern der gewählten Person, unter deren Namen."

@@ -39,6 +39,9 @@ pub fn told(album: &OtherAlbum) -> String {
             ngettext("{} photo to complete", "{} photos to complete", n)
         }));
     }
+    if album.is_another {
+        parts.push(tr("another album has this name"));
+    }
     if parts.is_empty() {
         parts.push(tr("nothing new"));
     }
@@ -55,13 +58,13 @@ pub fn told(album: &OtherAlbum) -> String {
 }
 
 /// Asks which of these albums of the drive named `from` go to the one named
-/// `to`, all ticked at first, and hands over the names of those chosen.
+/// `to`, all ticked at first, and hands over those chosen.
 pub fn ask(
     parent: &impl IsA<gtk::Widget>,
     from: &str,
     to: &str,
     albums: Vec<OtherAlbum>,
-    chosen: impl Fn(Vec<Option<String>>) + 'static,
+    chosen: impl Fn(Vec<OtherAlbum>) + 'static,
 ) {
     let dialog = adw::AlertDialog::new(
         Some(&format!("{} — {from} → {to}", tr("Bring photos"))),
@@ -165,7 +168,7 @@ pub fn ask(
                 .iter()
                 .zip(boxes.iter())
                 .filter(|(_, check)| check.is_active())
-                .map(|(album, _)| album.name.clone())
+                .map(|(album, _)| album.clone())
                 .collect(),
         );
     });
@@ -189,6 +192,7 @@ mod tests {
                     fate,
                 })
                 .collect(),
+            is_another: false,
         }
     }
 
@@ -211,5 +215,10 @@ mod tests {
             told(&album(vec![Fate::ThrownAway])),
             "nothing new, 1 left out, in the trash of the active drive"
         );
+        let another = OtherAlbum {
+            is_another: true,
+            ..album(vec![Fate::New])
+        };
+        assert_eq!(told(&another), "1 new photo, another album has this name");
     }
 }

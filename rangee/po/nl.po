@@ -1109,6 +1109,9 @@ msgstr "Naar deze foto gaan"
 msgid "its small picture was not decoded"
 msgstr "de miniatuur ervan is niet gedecodeerd"
 
+msgid "another album has this name"
+msgstr "een ander album heeft deze naam"
+
 msgid "nothing new"
 msgstr "niets nieuws"
 
@@ -2362,6 +2365,39 @@ msgstr "Rond {}"
 
 msgid "Each day, a few of your old photos come back here."
 msgstr "Elke dag komen hier enkele van uw oude foto’s terug."
+
+msgid "An album already has this name."
+msgstr "Een album heeft deze naam al."
+
+msgid "Two albums are called “{}”"
+msgstr "Twee albums heten “{}”"
+
+msgid "“{from}” and “{to}” each have an album “{album}”, with other photos. Give the one of “{from}” another name to keep two albums, or merge them to have only one."
+msgstr "“{from}” en “{to}” hebben elk een album “{album}”, met andere foto's. Geef dat van “{from}” een andere naam om twee albums te houden, of voeg ze samen tot één."
+
+msgid "To tell the two albums apart later: add a year or a place, for example"
+msgstr "Om de twee albums later uit elkaar te houden: voeg bijvoorbeeld een jaar of een plaats toe"
+
+msgid "Merge"
+msgstr "Samenvoegen"
+
+msgid "Rename"
+msgstr "Hernoemen"
+
+msgid "Merged on “{to}”: {album}"
+msgstr "Samengevoegd op “{to}”: {album}"
+
+msgid "“{to}” now has the photos of both drives. “{from}” still has only its own. What do you want to do on “{from}”?"
+msgstr "“{to}” heeft nu de foto's van beide schijven. “{from}” heeft nog steeds alleen de eigen foto's. Wat wilt u op “{from}” doen?"
+
+msgid "Change nothing"
+msgstr "Niets wijzigen"
+
+msgid "Move its photos to its trash"
+msgstr "De foto's naar de prullenbak daarvan verplaatsen"
+
+msgid "Copy the missing photos to it"
+msgstr "De ontbrekende foto's ernaartoe kopiëren"
 
 msgid "Move the photos to this album"
 msgstr "De foto’s naar dit album verplaatsen"
@@ -4052,14 +4088,14 @@ msgstr "De schijf is niet leeggemaakt"
 msgid "NOT deleted:"
 msgstr "NIET verwijderd:"
 
-msgid "The photos were not brought"
-msgstr "De foto’s zijn niet overgebracht"
-
 msgid "no small picture"
 msgstr "geen miniatuur"
 
 msgid "NOT brought:"
 msgstr "NIET overgebracht:"
+
+msgid "The photos were not brought"
+msgstr "De foto’s zijn niet overgebracht"
 
 msgid "Nothing moved on the drive they come from"
 msgstr "Op de schijf van herkomst is niets verplaatst"
@@ -6245,9 +6281,6 @@ msgstr "geen plaats gevonden met die naam"
 msgid "Select a photo first"
 msgstr "Selecteer eerst een foto"
 
-msgid "Rename"
-msgstr "Hernoemen"
-
 msgid "Giving the name of someone else makes one person of the two."
 msgstr "Door de naam van iemand anders te geven worden de twee één persoon."
 
@@ -6512,9 +6545,6 @@ msgstr "Nog maar {} over voor uw foto’s."
 msgid "Shared as a web page since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
 msgstr "Als webpagina gedeeld sinds {}. Wie de link heeft, ziet het nog. Heeft niemand het meer nodig, deel het dan niet meer."
 
-msgid "Two albums are called “{}”"
-msgstr "Twee albums heten “{}”"
-
 msgid "The messages could not be kept on your computer"
 msgstr "De berichten konden niet op uw computer worden bewaard"
 
@@ -6538,9 +6568,6 @@ msgstr "Met een positie staat de foto op de kaart en wordt hij op plaats gevonde
 
 msgid "There is nobody else to merge with: name someone first"
 msgstr "Er is niemand anders om mee samen te voegen: geef eerst iemand een naam"
-
-msgid "Merge"
-msgstr "Samenvoegen"
 
 msgid "These faces become faces of the person chosen, under that person's name."
 msgstr "Deze gezichten worden gezichten van de gekozen persoon, onder de naam van die persoon."

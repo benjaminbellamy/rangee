@@ -47,6 +47,7 @@ mod local_copies;
 mod manual;
 mod map;
 mod memories;
+mod merge_window;
 mod message;
 mod mosaic;
 mod move_window;

@@ -1,4 +1,4 @@
-# rangée
+# *rangée*
 
 Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait alleen op uw computer.
 
@@ -6,7 +6,7 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 
 ## Inhoud
 
-- [Waarvoor rangée dient](#waarvoor-rangée-dient)
+- [Waarvoor *rangée* dient](#waarvoor-rangée-dient)
 - [Gebruikte woorden](#gebruikte-woorden)
 - [Een typische werkwijze](#een-typische-werkwijze)
 - [De werkschijf kiezen](#de-werkschijf-kiezen)
@@ -20,7 +20,7 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [Terugblikken](#terugblikken)
 - [Bladeren](#bladeren)
 - [Foto’s sorteren](#fotos-sorteren)
-- [Wat rangée uit foto’s berekent](#wat-rangée-uit-fotos-berekent)
+- [Wat *rangée* uit foto’s berekent](#wat-rangée-uit-fotos-berekent)
 - [Personen](#personen)
 - [Plaatsen en de landkaart](#plaatsen-en-de-landkaart)
 - [Camera’s](#cameras)
@@ -39,12 +39,13 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [Toetsenbord](#toetsenbord)
 - [Wat waar werkt](#wat-waar-werkt)
 - [Nog niet aanwezig](#nog-niet-aanwezig)
+- [Namen en merken](#namen-en-merken)
 
-## Waarvoor rangée dient
+## Waarvoor *rangée* dient
 
 ![rangée: waar de foto’s vandaan komen, waar ze staan en waarmee het werkt](overview.svg)
 
-rangée is bedoeld om online fotodiensten te vervangen door iets van uzelf: één
+*rangée* is bedoeld om online fotodiensten te vervangen door iets van uzelf: één
 programma dat importeert, sorteert, deelt en back-upt, en dat op uw eigen
 computer draait, zonder account en zonder abonnement.
 
@@ -58,20 +59,22 @@ foto’s de
 [3-2-1-regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drie
 kopieën, op twee soorten opslag, waarvan één buitenshuis.
 
-rangée haalt de foto’s van een geheugenkaart, een telefoon of een camera via
-[PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol), zet ze op
-een schijf van u, bewijst dat elke kopie gelijk is aan het origineel, en
-helpt u daarna om ze terug te vinden, te sorteren en te delen.
+*rangée* haalt de foto’s van een geheugenkaart, een telefoon of een camera,
+zet ze op een schijf van u, bewijst dat elke kopie gelijk is aan het
+origineel, en helpt u daarna om ze terug te vinden, te sorteren en te delen.
+Een telefoon of camera die als gewone schijf verschijnt, wordt gelezen als een
+geheugenkaart. Anders wordt hij gelezen via
+[PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol).
 
 Het berust op een paar keuzes:
 
 - **Uw foto’s blijven van u, en blijven leesbaar.** Het zijn gewone
-  bestanden in gewone mappen, genoemd naar datum en album. U hebt rangée
+  bestanden in gewone mappen, genoemd naar datum en album. U hebt *rangée*
   niet nodig om iets te openen, te verplaatsen of te controleren.
 - **Een kopie telt pas als ze bewezen is.** Elk bestand wordt opnieuw van
-  de schijf gelezen en met het origineel vergeleken voordat rangée zegt dat
+  de schijf gelezen en met het origineel vergeleken voordat *rangée* zegt dat
   het is geïmporteerd, en voordat er iets van de kaart wordt verwijderd.
-- **De schijf is op zichzelf compleet.** Alles wat rangée over uw foto’s
+- **De schijf is op zichzelf compleet.** Alles wat *rangée* over uw foto’s
   weet, wordt op de schijf bewaard, naast de foto’s. De computer bewaart
   alleen voorkeuren en, voor de startpagina, enkele kleine afbeeldingen en
   de cijfers van uw schijven. Sluit de schijf op een andere computer aan en
@@ -82,17 +85,17 @@ Het berust op een paar keuzes:
   en beschrijvingen worden op uw computer berekend. De uitzonderingen staan
   onder [Privacy en het netwerk](#privacy-en-het-netwerk).
 - **Niets wordt achter uw rug verwijderd.** Foto’s gaan naar een prullenbak
-  waaruit u ze kunt terughalen; die legen is de enige manier waarop rangée
+  waaruit u ze kunt terughalen; die legen is de enige manier waarop *rangée*
   een foto verwijdert.
 
-rangée staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.
+*rangée* staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.
 
 ### Waarom het belangrijk is dat alles lokaal is
 
 - **Uw gegevens blijven van u, en alleen van u.** Uw foto’s, de gezichten
   van uw familie en vrienden en de plaatsen waar u komt, staan op uw eigen
   schijven. Geen bedrijf leest ze, verkoopt ze of traint er een AI mee.
-- **Geen datalek bij rangée.** rangée heeft geen account en geen server die
+- **Geen datalek bij *rangée*.** *rangée* heeft geen account en geen server die
   uw foto’s bewaart: daar valt niets te stelen. Het weinige dat over het
   netwerk gaat, staat onder [Privacy en het
   netwerk](#privacy-en-het-netwerk).
@@ -112,7 +115,7 @@ rangée staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.
 
 ### Uw vrijheid
 
-rangée is vrije software, onder de GNU GPL, versie 3 of later. U hebt het
+*rangée* is vrije software, onder de GNU GPL, versie 3 of later. U hebt het
 recht om:
 
 - **het te gebruiken**, gratis, zoveel u wilt en waarvoor u wilt;
@@ -136,8 +139,21 @@ recht om:
   bestanden met dezelfde controlesom zijn gelijk.
 - **Prullenbak**: een verborgen map waarin verwijderde foto’s wachten tot u
   die leegt.
-- **Taken**: het paneel onderaan het venster dat toont wat rangée doet,
+- **Taken**: het paneel onderaan het venster dat toont wat *rangée* doet,
   heeft gedaan en nog te doen heeft.
+
+### Kopieën en back-ups nemen albums, delen neemt foto’s
+
+- **Een kopie op een andere schijf neemt albums.** Alle foto’s van een album
+  gaan erheen, of geen enkele.
+- **Een online back-up neemt albums.** Alle foto’s van een album gaan erheen, of
+  geen enkele.
+- **Delen neemt de foto’s die u wilt.** Eén foto, meerdere of een heel album.
+
+U kiest album per album. Er is geen groep albums die als één geheel wordt
+gekopieerd of in een back-up gaat: elk album heeft zijn eigen keuze, voor elke
+kopie en elke back-up. Om een foto buiten een kopie of een back-up te houden,
+verplaatst u die naar een ander album.
 
 ## Een typische werkwijze
 
@@ -149,7 +165,7 @@ recht om:
 3. Druk op Importeren. Elk bestand wordt gekopieerd en geverifieerd;
    daarna wordt, als u dat hebt gevraagd, van de kaart verwijderd wat is
    geverifieerd.
-4. rangée berekent de kwaliteit van de foto’s, groepeert de foto’s die op
+4. *rangée* berekent de kwaliteit van de foto’s, groepeert de foto’s die op
    elkaar lijken, zoekt gezichten en kan bijschriften schrijven, zoals
    aangevinkt op de pagina Importeren.
 5. Open het album. Gelijkende foto’s staan samen in een kader: klik op het
@@ -157,7 +173,7 @@ recht om:
    slechte voor de prullenbak.
 6. Geef sterren, kleurlabels, een titel, een bijschrift en trefwoorden.
    Geef de personen een naam.
-7. Ontwikkel de raw-bestanden in darktable of een ander programma; rangée
+7. Ontwikkel de raw-bestanden in darktable of een ander programma; *rangée*
    toont de bewerkte kopie.
 8. Deel de gekozen foto’s op uw Immich-server, op Pixelfed, of als webpagina.
 9. Verifieer de schijf af en toe: elk bestand wordt opnieuw gelezen en
@@ -165,16 +181,16 @@ recht om:
 
 ## De werkschijf kiezen
 
-De startpagina toont de schijven die rangée kent, de aangesloten bronnen,
+De startpagina toont de schijven die *rangée* kent, de aangesloten bronnen,
 en de plaats om te delen zodra er een is ingesteld.
 
-- **De werkschijf kiezen** vraagt om een map. rangée maakt er een verborgen
+- **De werkschijf kiezen** vraagt om een map. *rangée* maakt er een verborgen
   map `.rangee` in aan en wijzigt verder niets van wat er al staat.
 - De kaart van een schijf zegt eerst wat ze is: **Deze computer**, **Externe
   schijf** of **NAS**; daarna haar toestand: actief, gesynchroniseerde
   kopie, niet aangesloten, niet verbonden. Dat zegt ze ook als de schijf er
   niet is, met wat u moet doen om haar foto’s te zien. **Verbonden, geen
-  foto’s van rangée** betekent dat de schijf er is, maar geen bibliotheek
+  foto’s van *rangée*** betekent dat de schijf er is, maar geen bibliotheek
   bevat.
 - De schakelaar op de kaart van een schijf maakt er de **actieve
   werkschijf** van, waar imports naartoe gaan. Uitzetten verandert niets op
@@ -185,13 +201,13 @@ en de plaats om te delen zodra er een is ingesteld.
   gezondheidsrapporten, of de schijf uit de lijst verwijderen (er wordt
   niets op de schijf verwijderd). De foto’s blijven op de kaart staan, in
   grijs, zolang de schijf niet verbonden is.
-- Een netwerkmap moet eerst in het bestandsbeheer worden verbonden; rangée
+- Een netwerkmap moet eerst in het bestandsbeheer worden verbonden; *rangée*
   kan die daarna met één klik opnieuw verbinden. Een netwerkmap is trager,
   en de databases erin kunnen beschadigd raken als de verbinding wegvalt
-  terwijl rangée schrijft.
-- Zolang rangée op een schijf werkt, laat het daar een markering achter met
+  terwijl *rangée* schrijft.
+- Zolang *rangée* op een schijf werkt, laat het daar een markering achter met
   de naam van de computer. Een schijf die door een andere computer is
-  gemarkeerd, wordt niet vanzelf geopend: rangée zegt welke computer en
+  gemarkeerd, wordt niet vanzelf geopend: *rangée* zegt welke computer en
   sinds wanneer, en vraagt het voordat de schijf toch wordt gebruikt. Zo
   kunnen twee computers niet tegelijk op dezelfde netwerkschijf werken.
 
@@ -202,7 +218,7 @@ Druk op een tegel om meer te zien.
 
 - **3 kopieën, 2 soorten schijven, 1 op een andere plaats** zijn de drie
   delen van de 3-2-1-regel. Groen: al uw foto’s volgen die. Rood: geen
-  enkele volgt die. Geel: sommige volgen die, en rangée vertelt hoeveel
+  enkele volgt die. Geel: sommige volgen die, en *rangée* vertelt hoeveel
   albums die helemaal volgen, zoals **1 van 3 albums**; of hoeveel foto’s
   die niet volgen, als ze in geen album zitten of niet op de actieve schijf
   staan. Twee mappen op dezelfde schijf tellen als één kopie, en een plaats
@@ -210,17 +226,17 @@ Druk op een tegel om meer te zien.
 - De versleutelde online back-up telt als een kopie op een andere plaats, op
   een eigen soort schijf. Foto’s die nog niet zijn verstuurd, maken de regel
   geel.
-- rangée kan niet weten waar een schijf wordt bewaard. Vink **Op een andere
+- *rangée* kan niet weten waar een schijf wordt bewaard. Vink **Op een andere
   plaats bewaard** aan in het menu **Meer** van de kaart om dat aan te
   geven.
 - **Foto’s** telt de foto’s op de actieve werkschijf; daarna de foto’s die
   nu bereikbaar zijn, op alle verbonden schijven; daarna alle foto’s die
-  rangée kent, ook op schijven die er nu niet zijn. Elke foto telt één keer,
+  *rangée* kent, ook op schijven die er nu niet zijn. Elke foto telt één keer,
   hoeveel kopieën er ook zijn.
 - **Vrij** is de ruimte die op al uw schijven overblijft, met wat uw foto’s
   en wat andere bestanden innemen.
 - **online opslag** is wat uw opslag bij OVH echt kost, deze maand tot nu
-  toe en de maand ervoor. De tegel staat er pas als rangée het heeft kunnen
+  toe en de maand ervoor. De tegel staat er pas als *rangée* het heeft kunnen
   lezen: zie [Wat het echt kost](#wat-het-echt-kost).
 - Albums, camera’s, objectieven, landen, gezichten en trefwoorden zijn die
   van de actieve werkschijf.
@@ -240,17 +256,17 @@ Druk op een tegel om meer te zien.
 - Een kaart **Gedeelde albums** staat voor elk account waarmee u albums als
   webpagina deelt. Ze toont vier van de foto’s en zegt hoeveel albums en
   foto’s er staan. Een klik erop toont de lijst.
-- Een plaats die niets bevat, zegt dat. Een vraagteken betekent dat rangée
+- Een plaats die niets bevat, zegt dat. Een vraagteken betekent dat *rangée*
   de foto’s ervan niet kent, en de kaart zegt waarom.
 
 Voor schijven die niet verbonden zijn, gelden de cijfers van de laatste keer
-dat ze dat waren. rangée bewaart ze op uw computer, en verwijdert ze wanneer
+dat ze dat waren. *rangée* bewaart ze op uw computer, en verwijdert ze wanneer
 u de schijf uit de lijst haalt.
 
 ## Kopieën van de werkschijf
 
 Een kopie is een tweede schijf, of een map op een NAS, die dezelfde
-bibliotheek bevat als de werkschijf: dezelfde mappen, leesbaar zonder rangée
+bibliotheek bevat als de werkschijf: dezelfde mappen, leesbaar zonder *rangée*
 zoals de eerste. Niets gaat vanzelf van de ene naar de andere: u vraagt om
 elke synchronisatie.
 
@@ -272,7 +288,7 @@ elke synchronisatie.
   ontbrekende bestanden staan in het Logboek. Dat kan uren duren en kan
   worden gestopt; de volgende controle begint dan weer van voren af aan.
 - Zet de schakelaar op de kaart van een kopie aan om ermee te werken. Zijn
-  de twee gelijk, dan gebeurt het meteen. Anders vraagt rangée het u en zegt
+  de twee gelijk, dan gebeurt het meteen. Anders vraagt *rangée* het u en zegt
   het wat elk mist: **Synchroniseren, dan wisselen**, **Nu wisselen** of
   **Annuleren**. Een synchronisatie die gestopt wordt of mislukt, laat de
   actieve schijf zoals ze is.
@@ -333,11 +349,11 @@ staan.
 - U krijgt eerst een vraag. Bij de volgende synchronisatie wordt het album
   gesynchroniseerd, daarna wordt elke foto op de actieve werkschijf opnieuw
   gelezen en vergeleken. Een foto die daar ontbreekt of beschadigd is,
-  blijft op de kopie, en rangée zegt u welke.
-- Een album blijft heel op de kopie, en rangée zegt u waarom, als de
+  blijft op de kopie, en *rangée* zegt u welke.
+- Een album blijft heel op de kopie, en *rangée* zegt u waarom, als de
   prullenbak ervan daar nog foto’s bevat, of als het bestanden bevat die de
   actieve werkschijf niet heeft, zoals die van darktable.
-- Zet u **Standaard alle albums kopiëren** uit, dan vraagt rangée of de
+- Zet u **Standaard alle albums kopiëren** uit, dan vraagt *rangée* of de
   albums die al op de kopie staan, worden behouden of verwijderd.
 - Een album dat op de kopie is gemaakt, gaat naar de actieve werkschijf als
   die alle albums bewaart, en blijft op de kopie.
@@ -413,9 +429,9 @@ actieve schijf staan.
 
 ## Accounts
 
-Een account is een plaats online die rangée kan bereiken. U voegt uw
+Een account is een plaats online die *rangée* kan bereiken. U voegt uw
 accounts toe in de instellingen, onder **Accounts**. De lijst is eerst leeg:
-rangée heeft er geen nodig om uw foto’s te importeren, te sorteren en te
+*rangée* heeft er geen nodig om uw foto’s te importeren, te sorteren en te
 beschrijven.
 
 Van welke albums een back-up wordt gemaakt, kiest u bij elk album. Wat er met
@@ -442,7 +458,7 @@ de back-up als voor de gedeelde albums dienen.
 ### Een account toevoegen
 
 Druk op **Account toevoegen**, kies het soort en vul in wat het nodig heeft.
-rangée probeert het account voordat het wordt toegevoegd, en zegt waarom als
+*rangée* probeert het account voordat het wordt toegevoegd, en zegt waarom als
 het niet werkt. U kunt verbeteren wat u typte, of op **Toch bewaren**
 drukken om het later te verbeteren. Elk soort account kunt u zelf een naam
 geven.
@@ -455,7 +471,7 @@ pagina, bekijkt die zoals iedereen dat zou doen, en haalt ze weer weg.
   sleutels. Voor OVH zegt het venster stap voor stap wat u daar moet doen.
 - **SFTP**: de server, de gebruiker, en een wachtwoord of een SSH-sleutel.
   Kies voor een sleutel het bestand van de privésleutel, waarvan de naam
-  niet op `.pub` eindigt. rangée onthoudt waar het bestand staat en kopieert
+  niet op `.pub` eindigt. *rangée* onthoudt waar het bestand staat en kopieert
   het nooit. De server toont eerst zijn eigen sleutel, en er wordt geen
   wachtwoord verstuurd voordat u die aanvaardt.
 - **FTPS** en **FTP**: de server, de gebruiker en het wachtwoord. Het
@@ -465,7 +481,7 @@ pagina, bekijkt die zoals iedereen dat zou doen, en haalt ze weer weg.
   aanbiedt.
 - **De poort**, voor SFTP, FTPS en FTP: laat leeg voor de gebruikelijke, 22
   voor SFTP, 21 voor FTPS en FTP. Typ een andere als het bedrijf die geeft.
-  Een server die FTPS alleen op poort 990 aanneemt, werkt niet met rangée.
+  Een server die FTPS alleen op poort 990 aanneemt, werkt niet met *rangée*.
 - **Het webadres en de twee mappen**, voor SFTP, FTPS en FTP: een server
   heeft vaak één adres om bestanden te sturen en een ander om ze in een
   browser te zien. Typ ze allebei, elk met zijn map. De twee mappen zijn
@@ -487,7 +503,7 @@ het dan. Wat er online staat, blijft daar.
 
 ## Online een back-up maken
 
-rangée kan een kopie van de albums die u kiest, en van wat u over de foto’s
+*rangée* kan een kopie van de albums die u kiest, en van wat u over de foto’s
 ervan zegt, naar S3-opslag sturen die u huurt, of naar een server via SFTP,
 FTPS of FTP. Alles wordt op uw computer versleuteld voordat het vertrekt.
 Het bedrijf dat het bewaart, ziet uw foto’s niet en hun namen ook niet; het
@@ -505,9 +521,9 @@ Accounts, als het er nog niet staat. Druk er daarna naast op **Bewerken**, en
 op **Back-uppen naar dit account…**. Een venster vraagt:
 
 1. Voor een server, de map waarin de back-up komt. Het best is dat een map
-   die geen website toont. rangée maakt hem als hij er niet is.
+   die geen website toont. *rangée* maakt hem als hij er niet is.
 2. De wachtwoordzin, van 12 tekens of meer, twee keer getypt. Of druk op
-   **Genereren**: rangée trekt willekeurig zes Engelse woorden en toont ze.
+   **Genereren**: *rangée* trekt willekeurig zes Engelse woorden en toont ze.
    Staat er in het account al een back-up van deze foto’s, typ dan de
    wachtwoordzin daarvan.
 
@@ -530,10 +546,10 @@ hem bewaart. Iedereen kan het tekstbestand lezen: laat het niet op de
 computer staan.
 
 De wachtwoordzin staat in de sleutelbos van de computer, nooit op de schijf.
-**Vergeten** haalt hem eruit. De back-up blijft online, maar rangée kan hem
+**Vergeten** haalt hem eruit. De back-up blijft online, maar *rangée* kan hem
 pas weer gebruiken als u de wachtwoordzin opnieuw typt.
 
-Een server controleert niet wat hij ontvangt. Daarom leest rangée elk
+Een server controleert niet wat hij ontvangt. Daarom leest *rangée* elk
 bestand terug nadat het via SFTP, FTPS of FTP is verstuurd: dat is trager
 dan S3-opslag.
 
@@ -614,7 +630,7 @@ verstuurd.
 
 De startpagina heeft voor elke opslag een kaart **Online back-up**. Die
 vertelt hoeveel foto’s nog te versturen zijn, wanneer de laatste back-up is
-gemaakt en wat de opslag per maand kost. rangée maakt nooit vanzelf een
+gemaakt en wat de opslag per maand kost. *rangée* maakt nooit vanzelf een
 back-up: druk op de knop na elke import. De kaart toont vier van de foto’s
 die de opslag bevat, uit de kleine afbeeldingen die op uw computer worden
 bewaard.
@@ -624,7 +640,7 @@ de albums bevat: de andere blijven online zoals ze het laatst zijn
 verstuurd.
 
 Hebt u een album op een andere schijf gewijzigd en er van daaruit een
-back-up van gemaakt, dan vraagt rangée u de twee schijven eerst te
+back-up van gemaakt, dan vraagt *rangée* u de twee schijven eerst te
 synchroniseren. Anders zouden de oudere titels en hartjes van deze schijf
 online de nieuwere vervangen.
 
@@ -680,10 +696,10 @@ niets op de werkschijf of online.
 
 De Taken tonen de voortgang, en u kunt stoppen. Zet dezelfde albums opnieuw
 terug naar dezelfde map om verder te gaan: wat er al staat, wordt niet twee
-keer gedownload. Aan het eind vertelt rangée hoeveel foto’s terug zijn, en
+keer gedownload. Aan het eind vertelt *rangée* hoeveel foto’s terug zijn, en
 noemt het elk bestand dat niet terugkwam, met de reden.
 
-De map is dan een schijf van rangée zoals elke andere: druk op **Er de
+De map is dan een schijf van *rangée* zoals elke andere: druk op **Er de
 werkschijf van maken** om erop te werken. Hebt u maar enkele albums
 teruggezet, dan is het een kopie die alleen die bevat. Die kan net als elke
 andere worden gesynchroniseerd, en er kan een online back-up van worden
@@ -692,15 +708,62 @@ gemaakt.
 Het bedrijf kan geld vragen voor het terughalen van foto’s, vooral uit de
 soorten opslag voor wat zelden wordt gelezen.
 
+### Hoe S3-opslag werkt, en wat er wordt gefactureerd
+
+![Hoe S3-opslag werkt, en wat er wordt gefactureerd](s3.svg)
+
+S3 is een manier om bestanden op de computers van een bedrijf te bewaren en te
+betalen voor wat u gebruikt. Amazon was de eerste; veel andere bedrijven
+bieden nu opslag aan die op dezelfde manier werkt, waaronder OVH. Uw bestanden
+staan in een **container**, ook wel “bucket” genoemd. U hoeft geen grootte te
+kiezen: hij groeit mee met wat u erin zet. Twee sleutels openen hem, en zijn
+endpoint zegt waar hij staat.
+
+Er is niet één prijs. De factuur telt verschillende dingen op, en elk bedrijf
+heeft zijn eigen prijzen:
+
+- **Opslag**: wat u bewaart, zolang u het bewaart. De prijs is die van 1 GB
+  voor een maand: 100 GB een halve maand bewaren kost evenveel als 50 GB een
+  hele maand. Staat **Versioning** aan, dan tellen ook de oude versies mee die
+  een container bewaart.
+- **Uploaden**, ook “ingress” of inkomend verkeer genoemd: wat u verstuurt. De
+  meeste bedrijven rekenen er niets voor.
+- **Downloaden**, ook “egress” of uitgaand verkeer genoemd: alles wat de
+  container verlaat naar het internet. Dat is wat u leest wanneer u door een
+  back-up bladert of hem terugzet, en ook elke foto die iemand bekijkt in een
+  album dat u als webpagina deelt. Sommige bedrijven rekenen per GB, en dat
+  kan meer kosten dan die GB een maand bewaren. Het is de gebruikelijke
+  verrassing op een factuur.
+- **Verzoeken**: elk bestand dat wordt verstuurd, gelezen of opgesomd is een
+  verzoek. Sommige bedrijven rekenen ervoor, per duizend.
+- **Koude opslag**: de soorten die bedoeld zijn voor wat zelden wordt gelezen,
+  kosten minder om te bewaren. Maar elke GB die u terugleest heeft een prijs,
+  boven op het downloaden, en een bestand dat vroeg wordt verwijderd wordt
+  berekend alsof het een aantal dagen was gebleven.
+
+Bij OVH betaalt u met de soort **Standard** alleen de opslag: uploaden,
+downloaden en verzoeken zijn gratis. **Infrequent Access** en **Active
+Archive** voegen de prijs van het teruglezen toe, en minstens 30 of 90 dagen.
+Dat stond in december 2026 op [de pagina van
+OVH](https://www.ovhcloud.com/en-ie/public-cloud/object-storage/classes/).
+Amazon bijvoorbeeld rekent ook voor [downloaden en
+verzoeken](https://aws.amazon.com/s3/pricing/). Bekijk de prijzen van uw
+bedrijf voordat u kiest.
+
+Een voorbeeld, met verzonnen prijzen: bij € 0,01 voor 1 GB per maand kost een
+back-up van 500 GB elke maand € 5. Kost downloaden € 0,05 voor 1 GB, dan kost
+het € 25 om alles terug te zetten, één keer. Waar downloaden gratis is, kost
+het niets extra.
+
 ### Wat het kost
 
-rangée schat wat elke opslag per maand kost: voor elk album op de pagina van
+*rangée* schat wat elke opslag per maand kost: voor elk album op de pagina van
 de albums en in het rechterpaneel, en voor elke opslag op de startpagina. Van
 een album dat niet naar een opslag gaat, zegt de pagina wat het daar zou
 kosten.
 
 De schatting telt alles wat er moet staan als de back-up volledig is. Voor
-OVH gebruikt rangée de openbare prijzen van december 2026, zonder belasting.
+OVH gebruikt *rangée* de openbare prijzen van december 2026, zonder belasting.
 Typ voor een ander bedrijf de prijs van 1 GiB per maand in het venster van
 het account; wat u daar typt, vervangt ook de prijs van OVH. Voor een server
 via SFTP, FTPS of FTP wordt niets geschat.
@@ -711,11 +774,11 @@ de juiste.
 
 ### Wat het echt kost
 
-De schatting is maar een berekening. Staat uw opslag bij OVH, dan kan rangée
+De schatting is maar een berekening. Staat uw opslag bij OVH, dan kan *rangée*
 ook lezen wat OVH er echt voor telt. Een ander bedrijf kent het nog niet.
 
 De sleutels van een opslag kunnen niet lezen wat die kost: OVH vraagt een
-andere sleutel. Voegt u een S3-opslag bij OVH toe, dan stelt rangée voor om
+andere sleutel. Voegt u een S3-opslag bij OVH toe, dan stelt *rangée* voor om
 ook die sleutel toe te voegen. Het kan ook later:
 
 1. Druk in **Instellingen**, **Accounts** op **Account toevoegen** en kies
@@ -728,17 +791,17 @@ ook die sleutel toe te voegen. Het kan ook later:
    wijzigen of verwijderen.
 4. Verandert het internetadres van uw huis nooit, dan kunt u alleen dat
    adres toestaan. De sleutel is dan elders voor niemand bruikbaar, maar ook
-   rangée kan de kosten op reis niet lezen.
+   *rangée* kan de kosten op reis niet lezen.
 5. Druk bij OVH op **Create keys** en kopieer de drie codes naar
-   rangée. OVH toont ze maar één keer. Ze worden bewaard in de sleutelbos
+   *rangée*. OVH toont ze maar één keer. Ze worden bewaard in de sleutelbos
    van uw computer.
 
 Een tegel op de startpagina toont daarna het totaal van deze maand tot nu
 toe en dat van de maand ervoor. Druk erop om elke container te zien, maand
-na maand. Alleen de containers die rangée gebruikt, tellen mee, niet de
+na maand. Alleen de containers die *rangée* gebruikt, tellen mee, niet de
 andere die u daar misschien hebt.
 
-rangée vraagt het OVH één keer per dag. **De kosten lezen**, in dat venster,
+*rangée* vraagt het OVH één keer per dag. **De kosten lezen**, in dat venster,
 vraagt het meteen opnieuw.
 
 De bedragen zijn die OVH telt. Ze kunnen afwijken van uw factuur,
@@ -753,8 +816,8 @@ Die wordt een extra account. Al het andere wordt overgenomen; de sleutels
 moeten de andere container kunnen lezen.
 
 Het duplicaat is een opslag als de andere, maar **OVH vult hem vanuit een
-andere container** staat aan: rangée stuurt er niets heen. Na elke back-up
-kijkt rangée welke foto’s daar zijn aangekomen, en kijkt een uur lang elke
+andere container** staat aan: *rangée* stuurt er niets heen. Na elke back-up
+kijkt *rangée* welke foto’s daar zijn aangekomen, en kijkt een uur lang elke
 vijf minuten opnieuw tot ze er allemaal zijn. **Controleren** kijkt meteen.
 Een foto telt daar, als extra kopie in de 3-2-1-regel, zodra al haar
 bestanden zijn aangekomen. Beide containers hangen nog steeds af van uw ene
@@ -812,7 +875,7 @@ opnieuw.
   na zes uur zonder foto. De lijst kan worden geordend op datum en dan plaats, of op
   plaats en dan datum.
 - De vakjes **JPEG/HEIF**, **Raw** en **Video’s** bepalen welke bestanden
-  worden geïmporteerd; rangée onthoudt ze. Een foto die alleen een JPEG
+  worden geïmporteerd; *rangée* onthoudt ze. Een foto die alleen een JPEG
   heeft, wordt overgeslagen als JPEG/HEIF niet is aangevinkt, en de pagina
   vertelt hoeveel dat er zijn. Wat wordt overgeslagen, blijft op de kaart en
   wordt nooit verwijderd. U kunt het later importeren: een raw-bestand komt
@@ -839,7 +902,7 @@ berekend zodra ze zijn geïmporteerd: **Kwaliteit en gelijkende foto’s**,
 **Foto’s beschrijven**, **Personen zoeken**, **Tekst lezen**. Beschrijven
 heeft het eerste nodig. Hun beginstand wordt in de instellingen bepaald. Er
 wordt niets berekend tenzij een vakje is aangevinkt; oudere albums worden
-via hun menu verwerkt. Zie [Wat rangée uit foto’s
+via hun menu verwerkt. Zie [Wat *rangée* uit foto’s
 berekent](#wat-rangée-uit-fotos-berekent).
 
 ### Van de bron verwijderen
@@ -866,7 +929,7 @@ wachtrij wordt op de schijf bewaard.
 
 ![De wachtrij van te verwerken albums](queue.svg)
 
-Als u afsluit terwijl een taak loopt, vraagt rangée eerst:
+Als u afsluit terwijl een taak loopt, vraagt *rangée* eerst:
 
 - **Niet afsluiten.**
 - **Afsluiten en de taken stoppen**: de volgende keer gaat er niets verder,
@@ -883,8 +946,8 @@ erop, of Ctrl+M, opent de lijst, gegroepeerd naar soort:
 
 - **Problemen**: een taak is mislukt, of er zijn bestanden om te bekijken.
   Dat wordt ook bij een korte taak gemeld.
-- **Van rangée**: een nieuwe versie of een belangrijk bericht, geschreven op
-  de website van rangée. Ze worden één keer per dag gelezen. Er wordt niets
+- **Van *rangée***: een nieuwe versie of een belangrijk bericht, geschreven op
+  de website van *rangée*. Ze worden één keer per dag gelezen. Er wordt niets
   verzonden over u of uw foto’s; de website ziet uw internetadres, zoals bij
   elke pagina. Een schakelaar in **Instellingen**, **Algemeen**, zet dit
   uit.
@@ -912,7 +975,7 @@ knop ernaast markeert het weer als ongelezen. De twee knoppen naast een
 bericht markeren het als gelezen en verwijderen het; **Alles als gelezen
 markeren** en **Alles verwijderen** doen dat voor de hele lijst. Een melding
 op het bureaublad heeft dezelfde twee knoppen. Berichten blijven tot u ze
-verwijdert, ook als rangée intussen gesloten was. Ze worden op uw computer
+verwijdert, ook als *rangée* intussen gesloten was. Ze worden op uw computer
 bewaard, niet op uw schijven. Een taak die u zelf stopt, geeft geen bericht.
 
 ### Herinneringen
@@ -932,8 +995,8 @@ verwijderd, komt ze na 6 maanden terug.
 ### Op het bureaublad
 
 Terwijl u een ander programma gebruikt, verschijnen problemen en voltooide
-taken ook als melding van het bureaublad. Een klik erop haalt rangée terug
-en opent waar het over gaat. rangée moet open zijn: eenmaal gesloten meldt
+taken ook als melding van het bureaublad. Een klik erop haalt *rangée* terug
+en opent waar het over gaat. *rangée* moet open zijn: eenmaal gesloten meldt
 het niets.
 
 In de instellingen, onder **Algemeen**, kiest u welke berichten u wilt, of
@@ -942,7 +1005,7 @@ na 1, 3 of 6 maanden.
 
 ## Terugblikken
 
-Elke dag haalt rangée enkele van uw oude foto’s terug, tot vier
+Elke dag haalt *rangée* enkele van uw oude foto’s terug, tot vier
 terugblikken. Het zijn kaarten op de startpagina, en regels onder
 **Terugblikken** in het linkerpaneel. Een klik speelt de foto’s van een
 terugblik, hoogstens vijftien, af als een schuivend mozaïek (zie
@@ -951,14 +1014,14 @@ zoals elke andere: u kunt de foto’s waarderen, delen of op volledig scherm
 bekijken. In de instellingen, onder **Terugblikken**, kiest u een andere
 diavoorstelling, of alleen de pagina.
 
-Geen AI kiest ze. rangée gaat af op wat het al weet: datums, plaatsen,
+Geen AI kiest ze. *rangée* gaat af op wat het al weet: datums, plaatsen,
 personen, albums, uw hartjes, en dan zijn eigen waardering. Met een beetje
 toeval is elke dag anders, maar de keuze blijft de hele dag dezelfde.
 
 Alleen de beste foto’s komen terug: die met vier of vijf hartjes, of die
-waaraan rangée vier of vijf fonkelingen gaf als u geen hartje gaf. Met drie
+waaraan *rangée* vier of vijf fonkelingen gaf als u geen hartje gaf. Met drie
 hartjes heeft een foto ook vier fonkelingen nodig, als hij is geanalyseerd.
-Is een album niet geanalyseerd, dan kent rangée de beste foto’s ervan niet
+Is een album niet geanalyseerd, dan kent *rangée* de beste foto’s ervan niet
 en kiest het willekeurig: analyseer het voor betere terugblikken.
 
 ### Wat terugkomt
@@ -1047,8 +1110,8 @@ ervan, na Terug en Vooruit. Rechts ervan staan **Bladwijzers**,
 niet gebouwd, staat in grijs op zijn toekomstige plaats.
 
 **Documentatie**, in het menu en op de startpagina, opent deze tekst in een
-eigen venster, dat boven dat van rangée blijft. De inhoudsopgave staat
-links. De lijst bovenaan wijzigt de taal: **Automatisch** is die van rangée.
+eigen venster, dat boven dat van *rangée* blijft. De inhoudsopgave staat
+links. De lijst bovenaan wijzigt de taal: **Automatisch** is die van *rangée*.
 
 Het veld linksboven, of Ctrl+F, doorzoekt de tekst. Het vindt de teksten die
 alle getypte woorden bevatten; het begin van een woord is genoeg, en
@@ -1113,7 +1176,7 @@ op de titel van een van de eerste kolommen sorteert de tabel. De kolom
   andere foto die toe en haalt een klik op een geselecteerde foto die weg.
   Shift en een klik selecteren alle foto’s van de laatst geselecteerde tot
   en met deze. Esc deselecteert ze allemaal.
-- Een dubbelklik opent de foto: in rangée, of in het programma dat in de
+- Een dubbelklik opent de foto: in *rangée*, of in het programma dat in de
   instellingen is gekozen.
 
 ### Een pagina filteren
@@ -1162,18 +1225,18 @@ er meerdere geselecteerd, dan alleen die; is er één geselecteerd, dan begint
 ze daarmee. Video’s worden overgeslagen. Na de laatste foto begint ze
 opnieuw, en het scherm gaat niet uit.
 
-De kleine pijl naast de knop biedt drie manieren; rangée onthoudt de laatst
+De kleine pijl naast de knop biedt drie manieren; *rangée* onthoudt de laatst
 gebruikte:
 
 - **Foto’s**: elke foto wordt in haar geheel getoond en beweegt niet.
 - **Bewegende foto’s**: elke foto vult het scherm en komt dichterbij, gaat
-  verder weg of schuift, naar de gezichten toe als rangée er heeft gevonden.
+  verder weg of schuift, naar de gezichten toe als *rangée* er heeft gevonden.
   De randen kunnen buiten het scherm vallen.
 - **Schuivend mozaïek**: foto’s van verschillende grootte vullen een raster
   van drie bij drie vakken. Andere schuiven op hun plaats, meestal één voor
   één, nu eens hier, dan weer daar. Bij minder dan tien foto’s is het raster
   kleiner, zodat geen enkele twee keer te zien is. De randen van een foto
-  kunnen afgesneden zijn; gezichten blijven in beeld als rangée ze heeft
+  kunnen afgesneden zijn; gezichten blijven in beeld als *rangée* ze heeft
   gevonden.
 
 De titel van de pagina of van de terugblik staat over de eerste foto, op
@@ -1194,14 +1257,14 @@ daarmee sneller of langzamer.
 Ctrl+I toont wat bekend is over de geselecteerde foto’s: naam, formaten,
 grootte, datums, album, positie met een kleine kaart en de naam van de
 plaats, wat de camera heeft geschreven (camera, objectief, belichting), wat
-rangée heeft berekend, en de velden die u kunt invullen.
+*rangée* heeft berekend, en de velden die u kunt invullen.
 
 Als er geen foto is geselecteerd, vertelt het paneel over de hele pagina:
-hoeveel foto’s, wanneer ze zijn gemaakt, hun grootte, hoeveel u en rangée er
+hoeveel foto’s, wanneer ze zijn gemaakt, hun grootte, hoeveel u en *rangée* er
 hebben gewaardeerd, hun albums, hun camera’s en de personen die erop zijn
 benoemd. Met een filter gaat het over de getoonde foto’s. Een kaart toont
 waar ze zijn gemaakt. Aan het eind tonen heel kleine afbeeldingen de beste
-foto’s eerst: op uw waardering, dan op die van rangée. Foto’s die op een
+foto’s eerst: op uw waardering, dan op die van *rangée*. Foto’s die op een
 betere lijken, komen als laatste. Een klik op een ervan gaat naar die foto.
 
 Van een album vertelt het paneel ook voor elke kopie of het album daar staat,
@@ -1218,7 +1281,7 @@ Plaatsen, Delen, Kopieën en back-ups, Wikimedia Commons en Beste foto’s.
 ### Anamorfe objectieven
 
 Zo’n objectief drukt het beeld in de lengte samen. Onder **Analyse** hebben
-de instellingen een tabel van deze objectieven met hun verhouding; rangée
+de instellingen een tabel van deze objectieven met hun verhouding; *rangée*
 toont de foto’s dan zoals ze horen te zijn, ook de kleine afbeeldingen. Met
 1,6 wordt 7728×5152 7728×3220. **Objectief toevoegen…** biedt de andere
 objectieven van de geïmporteerde foto’s aan, en de prullenbak haalt een
@@ -1236,7 +1299,7 @@ geldt als elders gecorrigeerd.
 
 Een objectief zonder contacten vertelt de camera niets: die schrijft het
 objectief dat het laatst in het menu is gekozen, en dat hoeft niet het
-gebruikte te zijn. rangée bekijkt de foto’s die geen diafragma vermelden, en
+gebruikte te zijn. *rangée* bekijkt de foto’s die geen diafragma vermelden, en
 alleen die. Als hun gezichten worden geanalyseerd, beoordeelt het ze samen
 met de foto’s die tegelijk zijn gemaakt:
 
@@ -1264,7 +1327,7 @@ De fotobestanden worden niet gewijzigd. Het gekozen objectief wordt in het
 XMP-bestand geschreven (`exifEX:LensModel` en `exif:FocalLength`) en overal
 gebruikt: lijsten, zoeken, filter en verhouding van een anamorf objectief.
 Over foto’s zonder gezicht of buurfoto om ze mee te beoordelen wordt niets
-gezegd, en rangée kan zich vergissen: er verandert niets tot u aanvaardt.
+gezegd, en *rangée* kan zich vergissen: er verandert niets tot u aanvaardt.
 
 ### Een foto kopiëren
 
@@ -1298,7 +1361,7 @@ in de lijst, in de weergave en bij het vergelijken.
 Het rechterpaneel heeft voor elk een veld, dat wordt bewaard wanneer u op
 Enter drukt of het veld verlaat, voor één foto of voor meerdere tegelijk.
 Trefwoorden typt u met komma’s ertussen. Het linkerpaneel toont elk
-trefwoord dat in gebruik is. rangée kent ongeveer 11.000 gangbare woorden:
+trefwoord dat in gebruik is. *rangée* kent ongeveer 11.000 gangbare woorden:
 het toont ze in uw taal en schrijft ze in het Engels in de bestanden, zodat
 één ding één woord heeft, wie het ook schreef. ‘riem’ wordt geschreven als
 ‘belt’. Een woord dat het niet kent, zoals een naam, wordt geschreven zoals
@@ -1320,7 +1383,7 @@ in zeer vette letters, groepen in vette, trefwoorden in dunne. Een klik op
 een woord toont de foto’s ervan, en het linkerpaneel opent op de plaats van
 dat woord in de boom.
 
-- rangée kent de plaats van de 11.000 woorden die het kan geven en deelt ze
+- *rangée* kent de plaats van de 11.000 woorden die het kan geven en deelt ze
   vanzelf in, zonder model. De andere trefwoorden, zoals namen die u typt,
   worden ingedeeld door het model dat teksten schrijft, alleen op basis van
   de woorden; zonder model blijven ze in Niet ingedeeld.
@@ -1369,7 +1432,7 @@ het zeker weet.
 
 **Prullenbak van dit album…**, boven de foto’s van een album, toont wat de
 prullenbak bevat, zet foto’s terug zoals ze waren, en leegt de prullenbak.
-De prullenbak legen is de enige manier waarop rangée een foto van de schijf
+De prullenbak legen is de enige manier waarop *rangée* een foto van de schijf
 verwijdert.
 
 De drie knoppen hebben drie pictogrammen: een gesloten prullenbak markeert,
@@ -1379,7 +1442,7 @@ de prullenbak.
 ### Albums
 
 Met een rechterklik in de albumlijst maakt u een nieuw album, hernoemt u er
-een, of verwijdert u er een nadat rangée het heeft gevraagd. Verderop staat
+een, of verwijdert u er een nadat *rangée* het heeft gevraagd. Verderop staat
 wat kopiëren en verwijderen doen. Foto’s die uit de lijst naar een album
 worden gesleept, gaan daarheen met al hun bestanden; afbeeldingsbestanden
 die van elders naar een album worden gesleept, worden erin geïmporteerd.
@@ -1387,18 +1450,18 @@ die van elders naar een album worden gesleept, worden erin geïmporteerd.
 **Verplaatsen**, boven de foto’s of in hun menu, vraagt naar welk album de
 geselecteerde foto’s gaan: typ een deel van de naam, of de naam van een
 nieuw album. **Geen album** zet ze terug in de mappen per dag. Een foto zit
-in maar één album en verlaat dus het vorige. Wat u en rangée erover weten,
+in maar één album en verlaat dus het vorige. Wat u en *rangée* erover weten,
 gaat mee. Een foto blijft waar ze is als het album er al een met die naam
 bevat.
 
 **Ongedaan maken**, onder in het venster, zet de foto’s terug, ook
-versleepte. De knop blijft staan totdat rangée iets anders te melden heeft.
+versleepte. De knop blijft staan totdat *rangée* iets anders te melden heeft.
 Een album dat ervoor is gemaakt en nu leeg is, gaat naar de prullenbak van
 de schijf.
 
 ### Albums en de andere schijven
 
-rangée onthoudt de albums van elke schijf die het heeft geopend, met van elk
+*rangée* onthoudt de albums van elke schijf die het heeft geopend, met van elk
 vier kleine afbeeldingen. Albums die niet op de schijf staan die u nu
 gebruikt, zijn grijs, in het linkerpaneel en op de pagina van de albums. Het
 oog naast **Albums** toont of verbergt ze.
@@ -1422,7 +1485,7 @@ In het menu van een album, met een rechterklik:
   Het kan dan alleen nog met de hand worden teruggehaald. Losgekoppelde
   kopieën volgen bij hun volgende synchronisatie, en online back-ups bewaren
   het.
-- **Losgekoppelde schijven met dit album vergeten…** laat rangée die kopieën
+- **Losgekoppelde schijven met dit album vergeten…** laat *rangée* die kopieën
   niet meer meetellen. Bij een grijs album haalt **Dit album vergeten…** het
   uit de lijst. Er wordt geen foto verwijderd, en wat is vergeten komt terug
   als de schijf weer wordt aangesloten.
@@ -1432,12 +1495,20 @@ synchroniseert de twee schijven helemaal, niet alleen dat album. **Alleen
 van deze schijf verwijderen** is grijs op een schijf die alle albums
 bewaart, en als er geen andere schijf met dit album is verbonden.
 
-## Wat rangée uit foto’s berekent
+## Wat *rangée* uit foto’s berekent
 
 Op een album kunnen vier taken lopen. Elke taak wordt gevraagd op de pagina
 Importeren, of later via het menu van een album.
 
 ### Kwaliteit en gelijkende foto’s
+
+Dit helpt bij het sorteren als er veel foto’s zijn. Na een serieopname, of een
+dag met honderden foto’s, kunnen tien beelden er hetzelfde uitzien, en om de
+scherpe te vinden waarop niemand knippert, moet u ze een voor een openen.
+*rangée* bekijkt ze eerst allemaal: het groepeert de foto’s die op elkaar
+lijken, zet de beste vooraan en toont welke onscherp of te donker zijn of
+gesloten ogen tonen. Het is maar een hulp. Het gooit niets weg: u kiest, en
+een onscherpe foto is misschien juist die waar u van houdt.
 
 Elke foto wordt gemeten op een verkleinde afbeelding: hoe scherp ze is,
 hoeveel ervan te licht of te donker is, en, als er een gezicht wordt
@@ -1485,7 +1556,7 @@ Met het web of de balken tonen kleine vierkantjes op de foto wat is gemeten:
 kleur is die van de balk: rood voor de meest gesloten ogen of de kleinste
 glimlach van het album, dan geel, en groen voor de beste. Op een groepsfoto
 hebben de ogen van elk gezicht dat duidelijk genoeg is hun vierkantjes. Kies
-voor foto’s die zijn geanalyseerd voordat rangée vierkantjes tekende, één
+voor foto’s die zijn geanalyseerd voordat *rangée* vierkantjes tekende, één
 keer **Analyseren** en dan **Wat ontbreekt**.
 
 Nog twee balken komen van de foto op ware grootte en van de camera. **Weinig
@@ -1509,7 +1580,7 @@ groeperen. Zie [Personen](#personen).
 
 ### Tekst lezen
 
-rangée leest wat er op uw foto’s geschreven staat: borden, menukaarten,
+*rangée* leest wat er op uw foto’s geschreven staat: borden, menukaarten,
 affiches, kaartjes. Daarna vindt u een foto terug met een woord dat u erop
 zag. Zie [Zoeken](#zoeken).
 
@@ -1517,7 +1588,7 @@ zag. Zie [Zoeken](#zoeken).
   een knop om het te kopiëren.
 - Deze tekst wordt apart bewaard. Hij komt nooit in uw titels, bijschriften
   of trefwoorden, en ook niet in de XMP-bestanden.
-- rangée leest talen in Latijnse letters, Chinees en Japans. Andere
+- *rangée* leest talen in Latijnse letters, Chinees en Japans. Andere
   schriften, zoals Koreaans, Arabisch of Russisch, leest het niet.
 - Het maakt fouten: een verkeerde letter, een woord in tweeën, kleine of
   onscherpe tekst die wordt gemist. Het zoeken staat enkele verkeerde
@@ -1526,7 +1597,7 @@ zag. Zie [Zoeken](#zoeken).
   Importeren in het begin niet aangevinkt. Video’s worden niet gelezen.
 - Ook wat er op de foto van een paspoort of een brief staat, wordt vindbaar.
   Het blijft op uw schijven en in uw kopieën.
-- Het lezen gebeurt door een klein model in rangée, PP-OCRv5, niet door een
+- Het lezen gebeurt door een klein model in *rangée*, PP-OCRv5, niet door een
   LLM. In onze tests schreven de LLM’s soms woorden die niet op de foto
   stonden.
 
@@ -1534,14 +1605,14 @@ zag. Zie [Zoeken](#zoeken).
 
 Een model dat afbeeldingen kan zien, schrijft voor elke foto een titel
 (enkele woorden), een bijschrift (één feitelijke zin) en hooguit twaalf
-trefwoorden. rangée heeft zelf niet zo’n model: het vraagt het aan
+trefwoorden. *rangée* heeft zelf niet zo’n model: het vraagt het aan
 [Ollama](https://ollama.com), een apart programma dat modellen op uw
 computer uitvoert. De instellingen tonen de modellen van Ollama die een
 afbeelding kunnen bekijken.
 
 - Alleen een lege titel, een leeg bijschrift en lege trefwoorden worden
   ingevuld: wat u hebt getypt wordt nooit vervangen. Foto’s die zijn
-  beschreven voordat rangée titels schreef, krijgen er een als u
+  beschreven voordat *rangée* titels schreef, krijgen er een als u
   **Analyseren › Wat ontbreekt** kiest.
 - Foto’s die bijna dezelfde afbeelding tonen, krijgen één beschrijving,
   geschreven voor de scherpste. Dat is strenger dan bij gelijkende foto’s.
@@ -1553,13 +1624,13 @@ afbeelding kunnen bekijken.
 
 ### Kiezen wat AI doet
 
-AI doet vier dingen in rangée. U kiest welke.
+AI doet vier dingen in *rangée*. U kiest welke.
 
 - **Gezichten herkennen**: ze vindt de gezichten in uw foto’s, groepeert de
   foto’s van dezelfde persoon, en ziet een glimlach en open ogen. Dit hoort
-  bij rangée: er is niets te installeren.
+  bij *rangée*: er is niets te installeren.
 - **Lezen**: ze leest wat er op uw foto’s geschreven staat, zoals een bord
-  of een menukaart, zodat u ze daarmee terugvindt. Ook dit hoort bij rangée.
+  of een menukaart, zodat u ze daarmee terugvindt. Ook dit hoort bij *rangée*.
 - **Begrijpen**: ze bekijkt een foto en vindt de trefwoorden, sorteert de
   trefwoorden die u hebt getypt, begrijpt de zinnen die u in de adresbalk
   typt, en helpt u scripts te schrijven.
@@ -1636,7 +1707,7 @@ begin.
   taken het gaat. **Alles opnieuw** neemt alle getoonde foto’s als er geen
   is geselecteerd; **Resultaten wissen** werkt alleen op geselecteerde
   foto’s.
-- **Resultaten wissen** haalt weg wat rangée heeft berekend en bewaart wat
+- **Resultaten wissen** haalt weg wat *rangée* heeft berekend en bewaart wat
   u hebt gezegd: uw sterren, de teksten die u hebt getypt, de gezichten die
   u een naam hebt gegeven.
 - Het rechterpaneel heeft een regel voor elke taak: het resultaat, "Niet
@@ -1671,7 +1742,7 @@ Een regel opent een pagina met de gezichten:
 Het deel Personen van het rechterpaneel doet het ook, voor de geselecteerde
 foto: typ naast elk gevonden gezicht de naam en druk op Enter. Namen die u
 al gebruikt worden tijdens het typen aangeboden; een lege naam haalt hem
-weg. Als rangée het gezicht denkt te kennen, vraagt het dat.
+weg. Als *rangée* het gezicht denkt te kennen, vraagt het dat.
 
 Wat u zegt wordt meteen gebruikt: elk gezicht dat u een naam geeft of
 bevestigt, maakt de volgende voorstellen voor die persoon beter.
@@ -1684,7 +1755,7 @@ gaan verloren.
 
 ## Plaatsen en de landkaart
 
-- Als een foto vermeldt waar ze is gemaakt, vraagt rangée een
+- Als een foto vermeldt waar ze is gemaakt, vraagt *rangée* een
   plaatsnamendienst om de naam van de plaats, en bergt het de foto op onder
   land, stad en wijk.
 - De **Landkaart** toont de foto’s waar ze zijn gemaakt. Foto’s die dicht
@@ -1700,12 +1771,12 @@ gaan verloren.
 - Foto’s die al op de schijf staan en er een zouden kunnen lenen, staan
   onder **Kunnen lenen**: accepteer voor alle of één voor één, weiger, of
   stel de positie in door coördinaten of een plaatsnaam te typen.
-- Posities worden in de eigen bestanden van rangée geschreven, nooit in de
+- Posities worden in de eigen bestanden van *rangée* geschreven, nooit in de
   foto’s.
 
 ## Camera’s
 
-Bij het importeren bewaart rangée wat elke foto vermeldt over de camera,
+Bij het importeren bewaart *rangée* wat elke foto vermeldt over de camera,
 het objectief, de brandpuntsafstand, het diafragma, de belichtingstijd, de
 ISO en de flits. Het linkerpaneel heeft een sectie Camera’s: elke camera
 met haar foto’s; zo worden foto’s van een telefoon onderscheiden van die
@@ -1752,12 +1823,12 @@ en kunt het verbeteren. Woorden die geen enkele foto heeft, worden
 weggelaten, en de onderste balk noemt ze.
 
 “hoe maak ik een back-up?” krijgt een kort antwoord, geschreven op basis van
-deze documentatie, met een knop die de juiste pagina van rangée opent en een
+deze documentatie, met een knop die de juiste pagina van *rangée* opent en een
 andere die de documentatie daar opent. Het model maakt fouten: lees bij
 twijfel de documentatie.
 
 Het model voor berichten leest de zin. Het draait op uw computer, net als
-alle AI van rangée.
+alle AI van *rangée*.
 
 ## Andere software
 
@@ -1772,8 +1843,8 @@ Wat u over een foto zegt (sterren, kleurlabel, titel, bijschrift,
 trefwoorden, namen van personen) wordt bewaard in een standaard XMP-bestand
 ernaast, dat andere software kan lezen. Als een ander programma zijn eigen
 XMP-bestand voor een foto bijhoudt, toont het rechterpaneel wat daarin
-staat, en een instelling bepaalt wat rangée ermee doet: aanvullen wat de
-foto niet heeft, het nieuwste bestand laten winnen, of alleen tonen. rangée
+staat, en een instelling bepaalt wat *rangée* ermee doet: aanvullen wat de
+foto niet heeft, het nieuwste bestand laten winnen, of alleen tonen. *rangée*
 schrijft nooit in het bestand van het andere programma.
 
 ### Bewerkte kopieën
@@ -1812,7 +1883,7 @@ zie [De scripteditor](#de-scripteditor).
 - **Toets** geeft het een toets: F7, F9 of F12, alleen of met Shift of Ctrl.
 - **Na elke import** start het op de foto’s die net zijn geïmporteerd.
 
-rangée toont u eerst de lijst van wat er zou veranderen. Er wordt niets
+*rangée* toont u eerst de lijst van wat er zou veranderen. Er wordt niets
 geschreven totdat u **Foto’s wijzigen** kiest. Met **ongedaan maken**, in de
 onderste balk, wordt alles weer zoals het was, totdat u iets anders wijzigt.
 
@@ -1855,7 +1926,7 @@ script voor darktable werkt hier niet zonder aanpassing.
   legt het uit, met een voorbeeld. Een dubbelklik schrijft het in het
   script.
 - **Proberen** toont wat het script zou veranderen aan de foto’s die in
-  rangée zijn geselecteerd. Er wordt niets geschreven en geen ander
+  *rangée* zijn geselecteerd. Er wordt niets geschreven en geen ander
   programma gestart. Een fout wordt met haar regel getoond.
 - **Opslaan** bewaart het script. Er verandert geen foto.
 - **Ongedaan maken**, **Opnieuw** en een zoekveld zijn er ook. **In een
@@ -1884,7 +1955,7 @@ image:run("cp", image.copy, "/home/me/website/" .. image.filename)
 ```
 
 Het programma krijgt een kopie van de foto, nooit de foto zelf, en de kopie
-wordt daarna verwijderd. rangée kan niet voorkomen en niet ongedaan maken
+wordt daarna verwijderd. *rangée* kan niet voorkomen en niet ongedaan maken
 wat een programma elders op de computer doet: sta het alleen toe aan een
 script dat u vertrouwt. In de Flatpak vindt een script alleen de programma’s
 die erin zitten.
@@ -1900,12 +1971,12 @@ rangee --run green-label --on "date:2026 stars:5"
 Een script wordt aangeduid met zijn bestand of zijn naam. Na `--on` komt een
 zoekopdracht, zoals bij [Zoeken](#zoeken). `--library FOLDER` neemt een
 andere schijf dan de werkschijf. De wijzigingen worden getoond, en er wordt
-een vraag gesteld voordat er iets gebeurt. rangée moet gesloten zijn, en
-deze wijzigingen kunnen in rangée niet ongedaan worden gemaakt.
+een vraag gesteld voordat er iets gebeurt. *rangée* moet gesloten zijn, en
+deze wijzigingen kunnen in *rangée* niet ongedaan worden gemaakt.
 
 ## Een AI-assistent binnenlaten
 
-Een AI-assistent is een eigen programma waarmee u praat. Hij kan in rangée
+Een AI-assistent is een eigen programma waarmee u praat. Hij kan in *rangée*
 kijken om u te antwoorden: “toon me mijn beste foto’s van afgelopen zomer”.
 Hij moet MCP kennen, de gemeenschappelijke taal tussen assistenten en andere
 programma’s.
@@ -1916,7 +1987,7 @@ programma’s.
 ![Hoe uw AI-assistent met rangée werkt, via MCP](mcp.svg)
 
 **Bedenk waar uw foto’s heen gaan.** Veel assistenten draaien op de
-computers van een bedrijf, niet op die van u. Wat rangée aan de uwe toont,
+computers van een bedrijf, niet op die van u. Wat *rangée* aan de uwe toont,
 wordt dan daarheen gestuurd. Daarom kiest u wat hij ziet.
 
 ### Hem laten kijken
@@ -1931,7 +2002,7 @@ wordt dan daarheen gestuurd. Daarom kiest u wat hij ziet.
    eigen documentatie zegt waar dat is.
 4. Start uw assistent opnieuw.
 
-De regels zien er zo uit. Kopieer die van uw rangée: het pad van het
+De regels zien er zo uit. Kopieer die van uw *rangée*: het pad van het
 programma kan anders zijn.
 
 ```
@@ -1946,9 +2017,9 @@ programma kan anders zijn.
 ```
 
 Uw assistent moet een programma op uw computer zijn dat MCP-servers kan
-starten. Een webpagina alleen kan rangée niet bereiken.
+starten. Een webpagina alleen kan *rangée* niet bereiken.
 
-De assistent start rangée daarna vanzelf, zonder venster. Niets luistert op
+De assistent start *rangée* daarna vanzelf, zonder venster. Niets luistert op
 het netwerk. Hij kijkt naar uw werkschijf, die aangesloten moet zijn.
 
 Hij ziet altijd uw albums, datums, hartjes, labels, titels, bijschriften,
@@ -1961,7 +2032,7 @@ Ook de schakelaar **Wijzigingen laten voorstellen** staat eerst uit. De
 assistent kan dan hartjes, labels, titels, bijschriften, trefwoorden, een
 ander album of een markering voor de prullenbak voorstellen.
 
-- rangée moet open zijn. Het toont u telkens de lijst van de wijzigingen, en
+- *rangée* moet open zijn. Het toont u telkens de lijst van de wijzigingen, en
   u gaat akkoord of niet. Daarvoor wordt er niets geschreven.
 - Met **ongedaan maken** draait u ze terug, zoals bij een script.
 - Hij verwijdert nooit een foto en verplaatst er nooit een naar de
@@ -1985,7 +2056,7 @@ draait en MCP kent. Met een model van [Ollama](https://ollama.com) op uw
 computer gaat er niets over uw foto’s naar buiten. Ollama alleen is niet
 genoeg: het kent MCP niet.
 
-Zet eerst MCP aan in rangée, zoals hierboven staat, en installeer Ollama en
+Zet eerst MCP aan in *rangée*, zoals hierboven staat, en installeer Ollama en
 OpenCode. Maak dan een lege map, bijvoorbeeld **photo-chat**, met twee
 bestanden erin.
 
@@ -1997,7 +2068,7 @@ FROM qwen3.5:9b
 PARAMETER num_ctx 32000
 ```
 
-Het tweede bestand heet **opencode.json**. Vervang het pad van rangée door
+Het tweede bestand heet **opencode.json**. Vervang het pad van *rangée* door
 het pad dat het toont in **Instellingen**, **AI**. De regel die met
 "permission" begint, belet OpenCode om programma’s te starten en bestanden
 te wijzigen:
@@ -2050,34 +2121,34 @@ opencode
 ```
 
 De eerste regel moet zeggen dat rangee verbonden is (“connected”). De tweede
-opent OpenCode: stel daar uw vraag. rangée zelf hoeft alleen open te zijn
+opent OpenCode: stel daar uw vraag. *rangée* zelf hoeft alleen open te zijn
 voor de wijzigingen die u de assistent laat voorstellen.
 
 - **Het is erg traag.** Misschien is het model te groot voor uw grafische
   kaart. Schrijf in het eerste bestand qwen3.5:4b in plaats van qwen3.5:9b,
   en typ de regel met "create" opnieuw. Dit kleinere model is sneller, maar
   maakt meer fouten: controleer zijn antwoorden.
-- **Hij antwoordt zonder naar uw foto’s te kijken.** Noem rangée in uw
-  vraag: “Welke albums heb ik in rangée van vorig jaar?”
+- **Hij antwoordt zonder naar uw foto’s te kijken.** Noem *rangée* in uw
+  vraag: “Welke albums heb ik in *rangée* van vorig jaar?”
 
 ### Als het niet werkt
 
-- **Hij kent rangée niet.** Kijk de regels na en start de assistent opnieuw.
+- **Hij kent *rangée* niet.** Kijk de regels na en start de assistent opnieuw.
 - **Hij zegt dat hij het niet mag.** Zet aan wat hij mist in
   **Instellingen**, **AI**.
 - **Hij zegt dat de schijf niet is aangesloten.** Sluit uw werkschijf aan.
-- **Hij kan geen wijzigingen voorstellen.** Open rangée: daar gaat u
+- **Hij kan geen wijzigingen voorstellen.** Open *rangée*: daar gaat u
   akkoord.
 
 **Alle AI uitschakelen** sluit ook de assistent buiten.
 
 ## Delen op Immich
 
-rangée kan foto’s naar een [Immich](https://immich.app/)-server van u
+*rangée* kan foto’s naar een [Immich](https://immich.app/)-server van u
 sturen. Er wordt niets verzonden tenzij u op Delen drukt en bevestigt.
 
 Delen staat los van bewaren. Een plaats waar foto’s worden gedeeld, bevat
-kopieën om te tonen: het is geen werkschijf en geen back-up, en rangée haalt
+kopieën om te tonen: het is geen werkschijf en geen back-up, en *rangée* haalt
 uw foto’s er nooit van terug.
 
 ### Instellen
@@ -2096,11 +2167,11 @@ geen andere:
 - `asset.read`, `asset.view`, `asset.statistics`: optioneel, zodat de
   startpagina de nieuwste foto’s van de server kan tonen en tellen.
 
-rangée vraagt de server of die de sleutel aanneemt, en zet de sleutel dan in
+*rangée* vraagt de server of die de sleutel aanneemt, en zet de sleutel dan in
 de sleutelbos van de computer, nooit op de schijf met de foto’s.
 
 U kunt meerdere accounts toevoegen, op verschillende servers of op dezelfde.
-Twee accounts op dezelfde server hebben verschillende namen nodig, en rangée
+Twee accounts op dezelfde server hebben verschillende namen nodig, en *rangée*
 kan niet zien welk van de twee een foto heeft ontvangen. De startpagina heeft
 een kaart voor elk account. Wat bij het delen wordt voorgesteld, stelt u in
 onder Delen, bij **Immich**.
@@ -2135,7 +2206,7 @@ aan de andere kant niet verwijderd.
 
 ## Delen op Pixelfed
 
-rangée kan enkele foto’s delen in een bericht op
+*rangée* kan enkele foto’s delen in een bericht op
 [Pixelfed](https://pixelfed.org/), waar mensen elkaars foto’s volgen. Er
 wordt geen foto en geen tekst verstuurd zolang u niet op Delen drukt en
 bevestigt. Alleen de naam van de plaats gaat weg als het venster opent, om
@@ -2146,13 +2217,13 @@ die op uw server te zoeken.
 Druk in de instellingen, onder Accounts, op **Account toevoegen** en kies
 Pixelfed. Typ het adres van uw Pixelfed-server, zoals
 `https://pixelfed.social`, en druk op **Verbinden**. Uw browser opent die
-server. Geef daar toestemming: rangée verbindt dan vanzelf. rangée ziet uw
+server. Geef daar toestemming: *rangée* verbindt dan vanzelf. *rangée* ziet uw
 wachtwoord nooit. De sleutel die de server geeft, blijft in de sleutelbos
 van de computer. **Verwijderen**, onder Accounts, haalt hem eruit.
 
 U kunt meerdere accounts toevoegen. Meld u voor een tweede op dezelfde
 server eerst in uw browser af bij het eerste: anders geeft de server opnieuw
-hetzelfde account, en dat zegt rangée dan.
+hetzelfde account, en dat zegt *rangée* dan.
 
 ### Foto’s delen in een bericht
 
@@ -2169,7 +2240,7 @@ Een venster vraagt:
   ISO, belichting, flits en de software van de bewerking. Het wordt uit het
   bestand ingevuld. Verander of leeg wat u wilt, of haal het vinkje weg bij
   **De camera en de instellingen vermelden**.
-- De plaats. Als de foto’s zeggen waar ze zijn gemaakt, en rangée de naam
+- De plaats. Als de foto’s zeggen waar ze zijn gemaakt, en *rangée* de naam
   van de plaats kent, wordt die op uw server gezocht en ingevuld. Kies
   **Geen plaats** om niets te zeggen.
 - Wie het bericht kan zien: iedereen, iedereen met de link, of alleen uw
@@ -2207,12 +2278,12 @@ bericht. Elke link blijft bewaard. Een foto die op meerdere plaatsen is
 gedeeld, of meerdere keren op dezelfde, toont ze allemaal in het
 rechterpaneel, de nieuwste eerst.
 
-Grenzen: video’s worden niet verstuurd; rangée verandert of verwijdert geen
+Grenzen: video’s worden niet verstuurd; *rangée* verandert of verwijdert geen
 bericht. Dit is tot nu toe op één echte Pixelfed-server geprobeerd.
 
 ## Een album delen als webpagina
 
-rangée kan van een album, of van foto’s die u kiest, een webpagina maken en
+*rangée* kan van een album, of van foto’s die u kiest, een webpagina maken en
 u een link geven om te versturen. Wie de link opent, ziet de foto’s in een
 browser, zonder account en zonder app.
 
@@ -2222,7 +2293,7 @@ browser, zonder account en zonder app.
 - **Deze foto’s zijn niet versleuteld**, anders dan de back-up: het bedrijf
   dat ze bewaart, zou ze kunnen bekijken.
 - **De link werkt tot u het delen stopt.** Dan worden de kopieën verwijderd
-  die rangée online heeft gezet, niet die welke anderen hebben bewaard.
+  die *rangée* online heeft gezet, niet die welke anderen hebben bewaard.
 
 ### Kiezen waar gedeelde albums heen gaan
 
@@ -2243,10 +2314,10 @@ bevatten, ook dat van uw back-up. U voegt ze toe onder Accounts.
   Bewerk het account om het te wijzigen.
 
 Om een account op een server te testen, bewerkt u het en drukt u op
-**Testen**: rangée verstuurt een heel kleine pagina, bekijkt die zoals
+**Testen**: *rangée* verstuurt een heel kleine pagina, bekijkt die zoals
 iedereen dat zou doen, en haalt ze weer weg. Een server zegt niet wat uw
 abonnement toestaat: typ het onder **Ruimte die uw abonnement toestaat**,
-bijvoorbeeld 100 MB. rangée trekt af wat het er zelf heeft gezet, zegt wat er
+bijvoorbeeld 100 MB. *rangée* trekt af wat het er zelf heeft gezet, zegt wat er
 vrij is, en waarschuwt voor een back-up of een gedeeld album dat niet zou
 passen. De andere bestanden van uw website telt het niet mee.
 
@@ -2274,7 +2345,7 @@ geselecteerd, dan worden alle getoonde foto’s genomen. Een venster vraagt:
 
 Het venster zegt hoe groot de kopieën zijn, en hoeveel ruimte er vrij is als
 u hebt getypt wat uw abonnement toestaat, voordat u op **Delen** drukt.
-Daarna verstuurt rangée ze en toont het de link, met een knop om hem te
+Daarna verstuurt *rangée* ze en toont het de link, met een knop om hem te
 kopiëren en een om hem te openen. Alleen JPEG-kopieën worden verstuurd. De
 bestanden zeggen niet waar of wanneer ze zijn gemaakt, en ook niet met welke
 camera: alleen de pagina zegt het, als u dat vraagt.
@@ -2283,9 +2354,9 @@ Op de pagina kan men een foto groot openen en een diavoorstelling afspelen.
 De titel, het bijschrift, de datum en de plaats van een foto zijn eerst
 verborgen: de knop **i**, op de grote foto, toont ze, bij aanwijzen of met
 een klik. De pagina is in de taal van wie ze bekijkt als dat een van de zes
-van rangée is, anders in het Engels. Ze laadt niets van andere websites en
+van *rangée* is, anders in het Engels. Ze laadt niets van andere websites en
 telt haar bezoeken niet. Ze vraagt zoekmachines om haar niet op te nemen.
-Onderaan leidt een link naar de website van rangée.
+Onderaan leidt een link naar de website van *rangée*.
 
 Grenzen: video’s en raw-bestanden worden niet verstuurd. Foto’s die voor de
 prullenbak zijn gemarkeerd, of erin zitten, worden nooit gedeeld.
@@ -2315,7 +2386,7 @@ waarop ze staan genoteerd. Er zijn drie knoppen:
 - **Niet meer delen…** verwijdert de pagina en de kopieën online. De link
   toont dan niets meer.
 
-Voor alle drie moet rangée het account kunnen bereiken waar het album staat.
+Voor alle drie moet *rangée* het account kunnen bereiken waar het album staat.
 Bent u uw sleutels of uw wachtwoord kwijt, verwijder de foto’s daar dan
 zelf, op de website van het bedrijf.
 
@@ -2369,14 +2440,14 @@ gehaald. Kies in het menu rechtsboven **Waar komt deze kopie vandaan?**.
 
 - Er staat een code op de foto: typ die.
 - Er staat geen code op: bewaar de foto, of een schermafdruk ervan, en kies
-  het bestand. rangée vergelijkt die met de foto’s die u gedeeld hebt en
+  het bestand. *rangée* vergelijkt die met de foto’s die u gedeeld hebt en
   zoekt daarna de verborgen code. Alles gebeurt op uw computer.
 
-rangée toont welke foto het is, waar u die kopie hebt gedeeld en wanneer. De
+*rangée* toont welke foto het is, waar u die kopie hebt gedeeld en wanneer. De
 code van elke kopie staat ook in het rechterpaneel, naast de link.
 
 Grenzen: er wordt alleen gezocht tussen de foto’s die vanaf de gebruikte
-schijf zijn gedeeld. Een kopie zonder code wordt herkend, maar rangée kan
+schijf zijn gedeeld. Een kopie zonder code wordt herkend, maar *rangée* kan
 niet zeggen van welke keer delen ze komt. Een heel klein stuk van een foto,
 of een sterk veranderde kopie, wordt misschien niet herkend.
 
@@ -2392,7 +2463,7 @@ beperkt.
 
 ### Gezondheid van de werkschijf
 
-Wanneer de schijf wordt geopend, en daarna elk uur, leest rangée wat de
+Wanneer de schijf wordt geopend, en daarna elk uur, leest *rangée* wat de
 schijf over zichzelf meldt en toont het dat op de kaart van de schijf. Het
 waarschuwt wanneer de schijf een naderend defect meldt, wanneer ze meer
 beschadigde gebieden heeft dan voorheen, of wanneer de laatste zelftest een
@@ -2416,11 +2487,11 @@ gezondheidsrapporten bewaard en zegt hoe lang 64 GB aan foto’s zou duren. Is
 de snelheid sinds de eerste test gehalveerd, dan zegt het rapport dat: de
 schijf of de kaart is misschien aan het slijten.
 
-- **Een schijf**: rangée schrijft een tijdelijk bestand van hoogstens 1 GB,
+- **Een schijf**: *rangée* schrijft een tijdelijk bestand van hoogstens 1 GB,
   leest het terug en verwijdert het, in hoogstens 30 seconden. Uw foto’s
   worden niet aangeraakt. Er is 5 GB vrije ruimte nodig. Bij een NAS telt
   ook het netwerk mee.
-- **Een geheugenkaart**: rangée leest alleen foto’s, hoogstens 15 seconden
+- **Een geheugenkaart**: *rangée* leest alleen foto’s, hoogstens 15 seconden
   lang. Ook de kaartlezer telt mee: vergelijk tests die met dezelfde zijn
   gedaan.
 - **Op een geheugenkaart schrijven**: **Ook schrijven testen…**, in de
@@ -2451,7 +2522,7 @@ maand of een jaar bij krijgt, verandert vanzelf van map. De bestandsnamen
 van de camera blijven behouden.
 
 In elke map gaan raw-bestanden naar een submap `raw/`, zodat de map zelf de
-JPEG’s toont wanneer u er zonder rangée in bladert:
+JPEG’s toont wanneer u er zonder *rangée* in bladert:
 
 ```
 2026/2026-06 Concert Paris/
@@ -2463,7 +2534,7 @@ JPEG’s toont wanneer u er zonder rangée in bladert:
         SHA256SUMS
 ```
 
-### Zonder rangée
+### Zonder *rangée*
 
 Elke fotomap bevat een verborgen map `.rangee` met een eigen database en
 een bestand `SHA256SUMS`. Een map kan zonder enig ander hulpmiddel worden
@@ -2551,16 +2622,16 @@ Wat de foto’s zelf zeggen, voor een hele map:
 exiftool -T -FileName -Model -LensModel -DateTimeOriginal .
 ```
 
-Wijzig `folder.db` niet met de hand terwijl rangée draait. rangée houdt
+Wijzig `folder.db` niet met de hand terwijl *rangée* draait. *rangée* houdt
 daar bij wat het weet; de foto’s en de XMP-bestanden hangen er nooit van af.
 
 De map `.rangee` in de hoofdmap van de schijf bevat een index van alle
-mappen. Het is slechts een kopie: rangée bouwt die opnieuw op uit de mappen
+mappen. Het is slechts een kopie: *rangée* bouwt die opnieuw op uit de mappen
 wanneer ze afwijken.
 
 ## Privacy en het netwerk
 
-rangée werkt zonder netwerk, met deze uitzonderingen:
+*rangée* werkt zonder netwerk, met deze uitzonderingen:
 
 - **Plaatsnamen.** De posities van foto’s, afgerond op ongeveer een
   kilometer, worden naar een plaatsnamendienst gestuurd (standaard
@@ -2570,8 +2641,8 @@ rangée werkt zonder netwerk, met deze uitzonderingen:
 - **De landkaart.** De afbeeldingen van de landkaart worden gedownload van
   de tegelserver van OpenStreetMap, die zo te weten komt welke gebieden
   worden bekeken.
-- **De berichten van rangée.** Eén keer per dag wordt een bestand gelezen op
-  de website van rangée, die uw internetadres ziet. Er wordt niets
+- **De berichten van *rangée*.** Eén keer per dag wordt een bestand gelezen op
+  de website van *rangée*, die uw internetadres ziet. Er wordt niets
   verzonden. Een schakelaar in de instellingen zet dit uit.
 - **De foto-uitdaging.** Eén keer per dag wordt een pagina gelezen op
   Wikimedia Commons, dat uw internetadres ziet. Er wordt niets verzonden.
@@ -2580,7 +2651,7 @@ rangée werkt zonder netwerk, met deze uitzonderingen:
 - **De back-up**, wanneer u erom vraagt: alles wordt versleuteld voordat het
   wordt verstuurd.
 - **De kosten bij OVH**, alleen als u daar een account voor hebt toegevoegd:
-  één keer per dag vraagt rangée aan OVH wat uw opslag kost. Over uw foto’s
+  één keer per dag vraagt *rangée* aan OVH wat uw opslag kost. Over uw foto’s
   wordt niets verstuurd.
 - **Beschrijven**, alleen als u het adres van Ollama op een andere computer
   instelt: de foto’s worden dan verkleind daarheen gestuurd.
@@ -2589,7 +2660,7 @@ rangée werkt zonder netwerk, met deze uitzonderingen:
   AI-assistent binnenlaten](#een-ai-assistent-binnenlaten).
 
 Gezichten worden gevonden, en tekst wordt gelezen, door modellen die in
-rangée zijn ingebouwd: er wordt niets verstuurd en niets gedownload. Er
+*rangée* zijn ingebouwd: er wordt niets verstuurd en niets gedownload. Er
 wordt nooit een foto verstuurd om een plaats te benoemen of een kaart te
 tekenen.
 
@@ -2604,12 +2675,12 @@ tekenen.
   en welke programma’s foto’s openen; hoe een gekopieerde afbeelding wordt
   gemaakt; hoelang elke foto van een diavoorstelling blijft; of de actieve
   werkschijf alle albums bewaart; welke berichten de bel geeft, ook die van
-  de website van rangée en de foto-uitdaging, en of het bureaublad ze ook
+  de website van *rangée* en de foto-uitdaging, en of het bureaublad ze ook
   toont; en een knop die de index van de werkschijf opnieuw opbouwt.
 - **Importeren**: of een import begint met het bewaren of het verwijderen
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.
-- **Accounts**: de plaatsen online die rangée kan bereiken: S3, SFTP, FTPS,
+- **Accounts**: de plaatsen online die *rangée* kan bereiken: S3, SFTP, FTPS,
   FTP, Immich, Pixelfed en Wikimedia Commons, met hun adressen, sleutels en
   wachtwoorden, waarvoor elk account wordt gebruikt en, voor de back-up, de
   wachtwoordzin, of alle albums er standaard heen gaan en, bij S3, het soort
@@ -2636,11 +2707,11 @@ tekenen.
 
 ### Helemaal opnieuw beginnen
 
-**rangée opnieuw instellen…**, onderaan bij **Algemeen**, wist alles wat
-rangée op uw computer bewaart: uw instellingen, uw berichten, de lijst van
+***rangée* opnieuw instellen…**, onderaan bij **Algemeen**, wist alles wat
+*rangée* op uw computer bewaart: uw instellingen, uw berichten, de lijst van
 uw schijven, uw back-ups met hun wachtwoordzinnen, en uw accounts met hun
 sleutels en wachtwoorden. Het wordt twee keer gevraagd, en de tweede keer
-typt u `RESET`. Daarna sluit rangée, en opent het weer zoals op de eerste
+typt u `RESET`. Daarna sluit *rangée*, en opent het weer zoals op de eerste
 dag.
 
 Geen enkele schijf wordt aangeraakt: uw foto’s, albums, hartjes, trefwoorden
@@ -2675,7 +2746,7 @@ online back-up nog openen.
 
 ## Wat waar werkt
 
-rangée draait op dit moment alleen op Linux. Wat het kan, hangt af van hoe
+*rangée* draait op dit moment alleen op Linux. Wat het kan, hangt af van hoe
 het is geïnstalleerd.
 
 - **Gebouwd uit de broncode of geïnstalleerd uit het `.deb`-pakket**: alles
@@ -2713,3 +2784,43 @@ mee als u schrijft.
 - Door AI gemaakte berichten over een beveiligingsprobleem worden genegeerd,
   tenzij er een volledige oplossing bij zit die door een mens is
   gecontroleerd.
+
+## Namen en merken
+
+*rangée* is een onafhankelijk project. Het heeft geen enkele band met de
+bedrijven, projecten en merken die in zijn documentatie worden genoemd. Geen
+van hen heeft het gemaakt, betaalt het, keurt het goed of staat ervoor in. Hun
+namen en merken zijn van hun eigenaars, en worden alleen genoemd om te zeggen
+waarmee *rangée* werkt, wat het gebruikt of waarop het is geprobeerd:
+
+- **Onlinediensten**: [OVHcloud](https://www.ovhcloud.com), [Amazon
+  S3](https://aws.amazon.com/s3/), [Immich](https://immich.app),
+  [Pixelfed](https://pixelfed.org), [Wikimedia
+  Commons](https://commons.wikimedia.org),
+  [Wikidata](https://www.wikidata.org),
+  [Wikipedia](https://www.wikipedia.org),
+  [WikiPortraits](https://wikiportraits.org),
+  [OpenStreetMap](https://www.openstreetmap.org),
+  [Nominatim](https://nominatim.org), [GitHub](https://github.com), [Creative
+  Commons](https://creativecommons.org).
+- **AI**: [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
+  [Model Context Protocol](https://modelcontextprotocol.io),
+  [Qwen](https://qwen.ai),
+  [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
+  [OpenCV](https://opencv.org),
+  [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),
+  [Open Images](https://storage.googleapis.com/openimages/web/index.html),
+  [Google](https://about.google).
+- **Software**: [darktable](https://www.darktable.org),
+  [GIMP](https://www.gimp.org), [ExifTool](https://exiftool.org),
+  [Lua](https://www.lua.org), [SQLite](https://www.sqlite.org),
+  [GNOME](https://www.gnome.org), [GTK](https://www.gtk.org),
+  [GStreamer](https://gstreamer.freedesktop.org),
+  [Flatpak](https://flatpak.org), [Flathub](https://flathub.org),
+  [Montserrat](https://github.com/JulietaUla/Montserrat).
+- **Computers en camera’s**: [Linux](https://www.kernel.org),
+  [Ubuntu](https://ubuntu.com), [Debian](https://www.debian.org),
+  [Windows](https://www.microsoft.com/windows),
+  [macOS](https://www.apple.com/macos), [NVIDIA](https://www.nvidia.com),
+  [AMD](https://www.amd.com), [Fujifilm](https://www.fujifilm.com),
+  [Bluetooth](https://www.bluetooth.com).

@@ -1,7 +1,8 @@
 //! The documentation of the application, in a window of its own. It is the
 //! Markdown document of the `docs` folder, compiled into the program with
 //! its pictures, and read here: only the forms that document uses are
-//! understood (headings, paragraphs, lists, code, bold, links, pictures).
+//! understood (headings, paragraphs, lists, code, bold, italic, links,
+//! pictures).
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -18,7 +19,7 @@ use crate::window::{close_on_escape, language_names};
 /// A document and its pictures, by the name it gives them.
 struct Manual {
     text: &'static str,
-    pictures: [(&'static str, &'static [u8]); 11],
+    pictures: [(&'static str, &'static [u8]); 12],
 }
 
 macro_rules! manual {
@@ -62,6 +63,10 @@ macro_rules! manual {
                 (
                     "overview.svg",
                     include_bytes!(concat!("../../docs/", $language, "/overview.svg")),
+                ),
+                (
+                    "s3.svg",
+                    include_bytes!(concat!("../../docs/", $language, "/s3.svg")),
                 ),
                 (
                     "features.svg",
@@ -257,11 +262,11 @@ fn parse(document: &str) -> Vec<Block> {
     blocks
 }
 
-/// A line of the document as Pango markup: bold between `**`, code between
-/// backticks, and links.
+/// A line of the document as Pango markup: bold between `**`, italic between
+/// `*`, code between backticks, and links.
 fn markup(text: &str) -> String {
     let mut out = String::new();
-    let mut bold = false;
+    let (mut bold, mut italic) = (false, false);
     let mut rest = text;
     while let Some(c) = rest.chars().next() {
         if let Some(after) = rest.strip_prefix('`')
@@ -269,9 +274,20 @@ fn markup(text: &str) -> String {
         {
             out.push_str(&format!("<tt>{}</tt>", glib::markup_escape_text(code)));
             rest = after;
+        } else if let Some(after) = rest.strip_prefix('*').filter(|_| italic) {
+            // First: what opened last closes first.
+            out.push_str("</i>");
+            italic = false;
+            rest = after;
         } else if let Some(after) = rest.strip_prefix("**") {
             out.push_str(if bold { "</b>" } else { "<b>" });
             bold = !bold;
+            rest = after;
+        } else if let Some(after) = rest.strip_prefix('*')
+            && after.contains('*')
+        {
+            out.push_str("<i>");
+            italic = true;
             rest = after;
         } else if let Some(after) = rest.strip_prefix('[')
             && let Some((said, after)) = after.split_once("](")
@@ -919,6 +935,20 @@ mod tests {
     }
 
     #[test]
+    fn italic_goes_with_bold_and_links() {
+        assert_eq!(markup("*one*'s two"), "<i>one</i>&apos;s two");
+        assert_eq!(
+            markup("***one* two** and **three *four***"),
+            "<b><i>one</i> two</b> and <b>three <i>four</i></b>"
+        );
+        assert_eq!(
+            markup("[What *one* is](#what-one-is)"),
+            "<a href=\"#what-one-is\">What <i>one</i> is</a>"
+        );
+        assert_eq!(markup("2 * 3"), "2 * 3");
+    }
+
+    #[test]
     fn a_search_finds_the_texts_that_hold_all_its_words() {
         let found = |text: &str, search: &str| -> Vec<String> {
             found_in(text, &wanted(search))
@@ -973,7 +1003,7 @@ mod tests {
             anchor("Tasks, and quitting while they run"),
             "tasks-and-quitting-while-they-run"
         );
-        assert_eq!(anchor("What rangée is for"), "what-rangée-is-for");
+        assert_eq!(anchor("What *rangée* is for"), "what-rangée-is-for");
     }
 
     #[test]

@@ -3,7 +3,7 @@
 
     docs/draw-diagrams.py LANGUAGE
 
-writes the nine pictures in docs/LANGUAGE, and for "en" the one the
+writes the ten pictures in docs/LANGUAGE, and for "en" the one the
 website shows. For a language other than "en",
 docs/LANGUAGE/diagrams.json gives each English text its translation; a text
 it lacks is an error. The pictures have no background, and colours of their
@@ -298,6 +298,36 @@ for x, words in [(20, ["“Show me my best photos of last summer.”", "The assi
     d.b.append(f'  <rect x="{x}" y="400" width="474" height="94" rx="8" fill="{FILL}" stroke="{LINE}" stroke-width="1.2"/>')
     d.text(x + 20, 433, words, anchor="start", bold_first=True)
 d.save("mcp")
+
+# 10. What S3 storage is, and what its invoice counts
+d = D(1000, 480, "How S3 storage works, and what is invoiced")
+d.box(30, 60, 210, 100, ["Your computer", "encrypts the photos,", "then sends them"])
+d.box(395, 60, 210, 100, ["Container", "your files, at the company", "you rent the room from"], strong=True)
+d.box(760, 60, 210, 100, ["Your visitors", "open an album you share", "as a web page"])
+link(240, 90, 391, 90, GREEN)
+d.text(317, 80, ["Upload"], color=GREEN)
+link(395, 135, 244, 135, YELLOW)
+d.text(317, 158, ["Download"], color=YELLOW)
+link(605, 110, 756, 110, YELLOW)
+d.text(681, 100, ["Download"], color=YELLOW)
+d.text(500, 215, ["What the invoice adds up"], bold_first=False)
+d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" ')
+COUNTED = [
+    (ACC, "Storage", ["what you keep,", "for as long as", "you keep it"], "always"),
+    (GREEN, "Upload", ["what you send", "to the container", "(“ingress”)"], "most often free"),
+    (YELLOW, "Download", ["all that leaves", "the container", "(“egress”)"], "free or not"),
+    (YELLOW, "Requests", ["each file sent,", "read", "or listed"], "free or not"),
+    (PURPLE, "Cold storage", ["a price to read,", "and a number of days", "paid at least"], "if you choose it"),
+]
+for i, (color, title, lines, when) in enumerate(COUNTED):
+    x = 30 + i * 191
+    d.b.append(f'  <rect x="{x}" y="240" width="176" height="150" rx="10" fill="{color}" fill-opacity="0.12" stroke="{color}" stroke-width="1.5"/>')
+    d.text(x + 88, 268, [title], color=color)
+    d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" ')
+    d.text(x + 88, 296, lines, small=True)
+    d.text(x + 88, 372, [when], color=color)
+d.text(500, 430, ["Each company has its own prices.", "At OVH, with the Standard kind, only the storage is paid."], small=True, color=LINE)
+d.save("s3")
 
 if language == "texts":
     print("\n".join(dict.fromkeys(texts)))

@@ -43,14 +43,15 @@ def coloured(line):
 
 
 def marked_up(text):
-    """Words, with their `code` and **bold**."""
+    """Words, with their `code`, **bold** and *italic*."""
     pieces = re.split(r"(`[^`]+`)", text)
     shown = ""
     for piece in pieces:
         if piece.startswith("`") and len(piece) > 1:
             shown += f'<span font_family="{CODE}" size="92%" foreground="#24435c">{html.escape(piece[1:-1])}</span>'
         else:
-            shown += re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(piece))
+            bold = re.sub(r"\*\*(.+?)\*\*(?!\*)", r"<b>\1</b>", html.escape(piece))
+            shown += re.sub(r"\*(.+?)\*", r"<i>\1</i>", bold)
     return shown
 
 
@@ -136,7 +137,7 @@ class Sheet:
         return 11 * len(content) + 12 if kind in ("lua", "code") else 90
 
     def title(self, words, about):
-        layout, tall = self.layout(f"<b>{html.escape(words)}</b>", WIDE - 2 * EDGE, 22)
+        layout, tall = self.layout(f"<b>{marked_up(words)}</b>", WIDE - 2 * EDGE, 22)
         self.show(layout, EDGE, EDGE - 4, ACCENT)
         lead, more = self.layout(marked_up(about), WIDE - 2 * EDGE, 10)
         self.show(lead, EDGE, EDGE + tall, SOFT)
@@ -144,7 +145,7 @@ class Sheet:
 
     def draw(self, kind, content, follows):
         if kind == "h2":
-            layout, tall = self.layout(f"<b>{html.escape(content)}</b>", COLUMN, 13)
+            layout, tall = self.layout(f"<b>{marked_up(content)}</b>", COLUMN, 13)
             # A title is not left alone at the foot of a column.
             self.y += 7 if self.y > self.top else 0
             self.room(tall + 6 + follows)
@@ -185,7 +186,7 @@ def main(language):
     source = pathlib.Path(__file__).parent / language / "lua-cheatsheet.md"
     parts = list(blocks(source.read_text(encoding="utf-8")))
     (_, title), (_, about), *rest = parts
-    sheet = Sheet(source.with_suffix(".pdf"), title)
+    sheet = Sheet(source.with_suffix(".pdf"), title.replace("*", ""))
     sheet.title(title, about)
     for at, (kind, content) in enumerate(rest):
         after = rest[at + 1] if at + 1 < len(rest) else ("", "")

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="480" viewBox="0 0 1000 480" font-family="sans-serif" font-size="14">
+  <title>Hoe S3-opslag werkt, en wat er wordt gefactureerd</title>
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+  <style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"] { fill: #e8eaed; }
+[stroke="#1f2328"] { stroke: #e8eaed; }
+[fill="#57606a"] { fill: #a9b1ba; }
+[stroke="#57606a"] { stroke: #a9b1ba; }
+[fill="#f3f4f6"] { fill: #35383d; }
+[stroke="#f3f4f6"] { stroke: #35383d; }
+[fill="#c2410c"] { fill: #f0793a; }
+[stroke="#c2410c"] { stroke: #f0793a; }
+[fill="#0073e5"] { fill: #62a0ea; }
+[stroke="#0073e5"] { stroke: #62a0ea; }
+[fill="#308280"] { fill: #5fb8b5; }
+[stroke="#308280"] { stroke: #5fb8b5; }
+[fill="#4b8501"] { fill: #8fc74a; }
+[stroke="#4b8501"] { stroke: #8fc74a; }
+[fill="#7764d8"] { fill: #b0a4f5; }
+[stroke="#7764d8"] { stroke: #b0a4f5; }
+[fill="#c88800"] { fill: #e5b040; }
+[stroke="#c88800"] { stroke: #e5b040; }
+[fill="#c4123a"] { fill: #ff7a90; }
+[stroke="#c4123a"] { stroke: #ff7a90; }
+rect[fill="#ffffff"] { fill: #1f2125; }
+}
+  </style>
+  <rect x="30" y="60" width="210" height="100" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="135.0" y="97.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Uw computer</text>
+  <text x="135.0" y="115.0" text-anchor="middle" fill="#1f2328" font-size="12">versleutelt de foto’s,</text>
+  <text x="135.0" y="133.0" text-anchor="middle" fill="#1f2328" font-size="12">en verstuurt ze dan</text>
+  <rect x="395" y="60" width="210" height="100" rx="8" fill="#f3f4f6" stroke="#c2410c" stroke-width="2"/>
+  <text x="500.0" y="97.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Container</text>
+  <text x="500.0" y="115.0" text-anchor="middle" fill="#1f2328" font-size="12">uw bestanden, bij het bedrijf</text>
+  <text x="500.0" y="133.0" text-anchor="middle" fill="#1f2328" font-size="12">dat u de ruimte verhuurt</text>
+  <rect x="760" y="60" width="210" height="100" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="865.0" y="97.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Uw bezoekers</text>
+  <text x="865.0" y="115.0" text-anchor="middle" fill="#1f2328" font-size="12">openen een album dat u</text>
+  <text x="865.0" y="133.0" text-anchor="middle" fill="#1f2328" font-size="12">als webpagina deelt</text>
+  <defs><marker id="tip4b8501" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b8501"/></marker></defs>
+  <line x1="240" y1="90" x2="391" y2="90" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)"/>
+  <text x="317" y="80" text-anchor="middle" fill="#4b8501">Uploaden</text>
+  <defs><marker id="tipc88800" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c88800"/></marker></defs>
+  <line x1="395" y1="135" x2="244" y2="135" stroke="#c88800" stroke-width="1.5" marker-end="url(#tipc88800)"/>
+  <text x="317" y="158" text-anchor="middle" fill="#c88800">Downloaden</text>
+  <defs><marker id="tipc88800" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c88800"/></marker></defs>
+  <line x1="605" y1="110" x2="756" y2="110" stroke="#c88800" stroke-width="1.5" marker-end="url(#tipc88800)"/>
+  <text x="681" y="100" text-anchor="middle" fill="#c88800">Downloaden</text>
+  <text font-weight="bold" x="500" y="215" text-anchor="middle" fill="#1f2328">Wat de factuur optelt</text>
+  <rect x="30" y="240" width="176" height="150" rx="10" fill="#c2410c" fill-opacity="0.12" stroke="#c2410c" stroke-width="1.5"/>
+  <text font-weight="bold" x="118" y="268" text-anchor="middle" fill="#c2410c">Opslag</text>
+  <text x="118" y="296" text-anchor="middle" fill="#1f2328" font-size="12">wat u bewaart,</text>
+  <text x="118" y="314" text-anchor="middle" fill="#1f2328" font-size="12">zolang u het</text>
+  <text x="118" y="332" text-anchor="middle" fill="#1f2328" font-size="12">bewaart</text>
+  <text x="118" y="372" text-anchor="middle" fill="#c2410c">altijd</text>
+  <rect x="221" y="240" width="176" height="150" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
+  <text font-weight="bold" x="309" y="268" text-anchor="middle" fill="#4b8501">Uploaden</text>
+  <text x="309" y="296" text-anchor="middle" fill="#1f2328" font-size="12">wat u naar</text>
+  <text x="309" y="314" text-anchor="middle" fill="#1f2328" font-size="12">de container stuurt</text>
+  <text x="309" y="332" text-anchor="middle" fill="#1f2328" font-size="12">(“ingress”)</text>
+  <text x="309" y="372" text-anchor="middle" fill="#4b8501">meestal gratis</text>
+  <rect x="412" y="240" width="176" height="150" rx="10" fill="#c88800" fill-opacity="0.12" stroke="#c88800" stroke-width="1.5"/>
+  <text font-weight="bold" x="500" y="268" text-anchor="middle" fill="#c88800">Downloaden</text>
+  <text x="500" y="296" text-anchor="middle" fill="#1f2328" font-size="12">alles wat de</text>
+  <text x="500" y="314" text-anchor="middle" fill="#1f2328" font-size="12">container verlaat</text>
+  <text x="500" y="332" text-anchor="middle" fill="#1f2328" font-size="12">(“egress”)</text>
+  <text x="500" y="372" text-anchor="middle" fill="#c88800">gratis of niet</text>
+  <rect x="603" y="240" width="176" height="150" rx="10" fill="#c88800" fill-opacity="0.12" stroke="#c88800" stroke-width="1.5"/>
+  <text font-weight="bold" x="691" y="268" text-anchor="middle" fill="#c88800">Verzoeken</text>
+  <text x="691" y="296" text-anchor="middle" fill="#1f2328" font-size="12">elk bestand dat wordt</text>
+  <text x="691" y="314" text-anchor="middle" fill="#1f2328" font-size="12">verstuurd, gelezen</text>
+  <text x="691" y="332" text-anchor="middle" fill="#1f2328" font-size="12">of opgesomd</text>
+  <text x="691" y="372" text-anchor="middle" fill="#c88800">gratis of niet</text>
+  <rect x="794" y="240" width="176" height="150" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
+  <text font-weight="bold" x="882" y="268" text-anchor="middle" fill="#7764d8">Koude opslag</text>
+  <text x="882" y="296" text-anchor="middle" fill="#1f2328" font-size="12">een prijs om te lezen,</text>
+  <text x="882" y="314" text-anchor="middle" fill="#1f2328" font-size="12">en een aantal dagen</text>
+  <text x="882" y="332" text-anchor="middle" fill="#1f2328" font-size="12">dat u minstens betaalt</text>
+  <text x="882" y="372" text-anchor="middle" fill="#7764d8">als u die kiest</text>
+  <text x="500" y="430" text-anchor="middle" fill="#57606a" font-size="12">Elk bedrijf heeft zijn eigen prijzen.</text>
+  <text x="500" y="448" text-anchor="middle" fill="#57606a" font-size="12">Bij OVH betaalt u met de soort Standard alleen de opslag.</text>
+</svg>

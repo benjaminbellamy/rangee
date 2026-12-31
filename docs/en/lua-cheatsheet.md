@@ -1,6 +1,6 @@
-# Lua scripts in rangée: cheat sheet
+# Lua scripts in *rangée*: cheat sheet
 
-A script is run once for each photo, which is called `image`. rangée lists
+A script is run once for each photo, which is called `image`. *rangée* lists
 what would change, and nothing is written until you agree. A script never
 deletes a photo and never changes its file.
 
@@ -171,10 +171,10 @@ Only once you allowed it, in **Settings**, **Scripts**:
 image:run("cp", image.copy, "/home/me/website/")
 ```
 
-It gets a copy of the photo, deleted afterwards. rangée cannot undo what a
+It gets a copy of the photo, deleted afterwards. *rangée* cannot undo what a
 program does.
 
-## In rangée and in a terminal
+## In *rangée* and in a terminal
 
 **Settings**, **Scripts**, **New script** opens the editor. **Try** shows
 what would change, and changes nothing. To run a script, select photos,

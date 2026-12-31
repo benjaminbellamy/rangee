@@ -39,5 +39,5 @@ published beside each.
 ## Licence
 
 All these models are licensed under the Apache License, Version 2.0: see
-`LICENSE` in this folder. rangée compiles them into its program and runs them on this
+`LICENSE` in this folder. *rangée* compiles them into its program and runs them on this
 computer only.

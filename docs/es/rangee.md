@@ -1,4 +1,4 @@
-# rangée
+# *rangée*
 
 Un solo programa de fotos para importar, clasificar, compartir y respaldar. Funciona solo en tu ordenador.
 
@@ -6,7 +6,7 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 
 ## Índice
 
-- [Para qué sirve rangée](#para-qué-sirve-rangée)
+- [Para qué sirve *rangée*](#para-qué-sirve-rangée)
 - [Palabras que se usan aquí](#palabras-que-se-usan-aquí)
 - [Un flujo de trabajo típico](#un-flujo-de-trabajo-típico)
 - [Elegir la unidad de trabajo](#elegir-la-unidad-de-trabajo)
@@ -20,7 +20,7 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 - [Recuerdos](#recuerdos)
 - [Explorar](#explorar)
 - [Clasificar las fotos](#clasificar-las-fotos)
-- [Lo que rangée calcula a partir de las fotos](#lo-que-rangée-calcula-a-partir-de-las-fotos)
+- [Lo que *rangée* calcula a partir de las fotos](#lo-que-rangée-calcula-a-partir-de-las-fotos)
 - [Personas](#personas)
 - [Los lugares y el mapa](#los-lugares-y-el-mapa)
 - [Cámaras](#cámaras)
@@ -39,12 +39,13 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 - [Teclado](#teclado)
 - [Qué funciona y dónde](#qué-funciona-y-dónde)
 - [Lo que aún falta](#lo-que-aún-falta)
+- [Nombres y marcas](#nombres-y-marcas)
 
-## Para qué sirve rangée
+## Para qué sirve *rangée*
 
 ![rangée: de dónde vienen las fotos, dónde se guardan y con qué trabaja](overview.svg)
 
-rangée está pensado para sustituir a los servicios de fotos en línea por algo que es tuyo: un
+*rangée* está pensado para sustituir a los servicios de fotos en línea por algo que es tuyo: un
 solo programa que importa, clasifica, comparte y respalda, y que funciona en
 tu propio ordenador, sin cuenta ni suscripción.
 
@@ -58,20 +59,22 @@ seguridad en otro lugar, tus fotos siguen la [regla
 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tres copias,
 en dos tipos de soporte, una de ellas fuera de casa.
 
-rangée saca las fotos de una tarjeta de memoria, un teléfono o una cámara
-mediante [PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol), las
-pone en una unidad tuya, demuestra que cada copia es igual que su original,
-y luego te ayuda a encontrarlas, clasificarlas y compartirlas.
+*rangée* saca las fotos de una tarjeta de memoria, un teléfono o una cámara,
+las pone en una unidad tuya, demuestra que cada copia es igual que su
+original, y luego te ayuda a encontrarlas, clasificarlas y compartirlas. Un
+teléfono o una cámara que aparece como una unidad normal se lee como una
+tarjeta de memoria. Si no, se lee mediante
+[PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol).
 
 Se apoya en unas pocas decisiones:
 
 - **Tus fotos siguen siendo tuyas, y siguen siendo legibles.** Son archivos
   corrientes en carpetas corrientes, con la fecha y el álbum en el nombre.
-  Nada necesita rangée para abrirse, moverse o comprobarse.
+  Nada necesita *rangée* para abrirse, moverse o comprobarse.
 - **Una copia solo cuenta cuando está demostrada.** Cada archivo se lee de
-  nuevo desde la unidad y se compara con su original antes de que rangée
+  nuevo desde la unidad y se compara con su original antes de que *rangée*
   diga que está importado, y antes de eliminar nada de la tarjeta.
-- **La unidad está completa por sí sola.** Todo lo que rangée sabe de tus
+- **La unidad está completa por sí sola.** Todo lo que *rangée* sabe de tus
   fotos se guarda en la unidad, junto a ellas. El equipo solo guarda las
   preferencias y, para la página de inicio, unas pequeñas imágenes y los
   números de tus unidades. Conecta la unidad a otro equipo y todo está ahí.
@@ -81,10 +84,10 @@ Se apoya en unas pocas decisiones:
   descripciones se calculan en tu equipo. Las excepciones se indican en [La
   privacidad y la red](#la-privacidad-y-la-red).
 - **Nada se elimina a tus espaldas.** Las fotos van a una papelera de la
-  que puedes recuperarlas; vaciarla es la única manera en que rangée
+  que puedes recuperarlas; vaciarla es la única manera en que *rangée*
   elimina una foto.
 
-rangée está en una fase temprana: versión 0.1.0, desarrollada y probada en
+*rangée* está en una fase temprana: versión 0.1.0, desarrollada y probada en
 Linux.
 
 ### Por qué es importante que todo sea local
@@ -93,7 +96,7 @@ Linux.
   tu familia y de tus amigos y los lugares a los que vas están en tus
   propias unidades. Ninguna empresa los lee, los vende ni entrena una IA con
   ellos.
-- **Sin fugas de datos en rangée.** rangée no tiene cuentas ni servidor que
+- **Sin fugas de datos en *rangée*.** *rangée* no tiene cuentas ni servidor que
   guarde tus fotos: allí no hay nada que robar. Lo poco que pasa por la red
   se indica en [La privacidad y la red](#la-privacidad-y-la-red).
 - **Aun así tienes copias de seguridad.** Local no significa una sola copia:
@@ -111,7 +114,7 @@ Linux.
 
 ### Tu libertad
 
-rangée es software libre, bajo la GNU GPL, versión 3 o posterior. Tienes
+*rangée* es software libre, bajo la GNU GPL, versión 3 o posterior. Tienes
 derecho a:
 
 - **usarlo**, gratis, tanto como quieras y para cualquier cosa;
@@ -136,7 +139,20 @@ derecho a:
 - **Papelera**: una carpeta oculta donde las fotos quitadas esperan hasta
   que la vacías.
 - **Tareas**: el panel de la parte inferior de la ventana que muestra lo
-  que rangée está haciendo, ha hecho y tiene pendiente.
+  que *rangée* está haciendo, ha hecho y tiene pendiente.
+
+### Las copias toman álbumes, compartir toma fotos
+
+- **Una copia en otra unidad toma álbumes.** Van todas las fotos de un álbum, o
+  ninguna.
+- **Una copia de seguridad en línea toma álbumes.** Van todas las fotos de un
+  álbum, o ninguna.
+- **Compartir toma las fotos que quieras.** Una foto, varias o un álbum entero.
+
+Eliges álbum por álbum. No hay grupos de álbumes que se copien juntos: cada
+álbum tiene su propia elección, para cada copia y cada copia de seguridad. Para
+dejar una foto fuera de una copia o de una copia de seguridad, muévela a otro
+álbum.
 
 ## Un flujo de trabajo típico
 
@@ -147,7 +163,7 @@ derecho a:
    nombre de álbum a los que van juntos.
 3. Pulsa Importar. Cada archivo se copia y se verifica; después, si lo has
    pedido, se quita de la tarjeta lo que se ha verificado.
-4. rangée calcula la calidad de las fotos, agrupa las que se parecen,
+4. *rangée* calcula la calidad de las fotos, agrupa las que se parecen,
    busca las caras y puede escribir pies de foto, según lo marcado en la
    página Importar.
 5. Abre el álbum. Las fotos parecidas están juntas en un marco: haz clic en
@@ -155,7 +171,7 @@ derecho a:
    las malas para la papelera.
 6. Pon estrellas, etiquetas de color, un título, un pie de foto y palabras
    clave. Nombra a las personas.
-7. Revela los archivos RAW en darktable o en otro programa; rangée muestra
+7. Revela los archivos RAW en darktable o en otro programa; *rangée* muestra
    la copia editada.
 8. Comparte las fotos elegidas en tu servidor Immich, en Pixelfed o como
    página web.
@@ -164,15 +180,15 @@ derecho a:
 
 ## Elegir la unidad de trabajo
 
-La página de inicio muestra las unidades que rangée conoce, los orígenes
+La página de inicio muestra las unidades que *rangée* conoce, los orígenes
 conectados, y el lugar donde se comparte una vez configurado.
 
-- **Elegir la unidad de trabajo** pide una carpeta. rangée crea en ella una
+- **Elegir la unidad de trabajo** pide una carpeta. *rangée* crea en ella una
   carpeta oculta `.rangee` y no cambia nada más de lo que ya hay allí.
 - La tarjeta de una unidad dice primero qué es: **Este ordenador**, **Disco
   externo** o **NAS**; luego su estado: activa, copia sincronizada, sin
   enchufar, no conectada. Lo dice también cuando la unidad no está, con lo
-  que hay que hacer para ver sus fotos. **Conectada, sin fotos de rangée**
+  que hay que hacer para ver sus fotos. **Conectada, sin fotos de *rangée***
   quiere decir que la unidad está ahí, pero no contiene ninguna biblioteca.
 - El interruptor de la ficha de una unidad la convierte en la **unidad de
   trabajo activa**, a la que van las importaciones. Desactivarlo no cambia
@@ -183,12 +199,12 @@ conectados, y el lugar donde se comparte una vez configurado.
   quitarla de la lista (no se elimina nada de la unidad). Las fotos siguen
   en la ficha, en gris, cuando la unidad no está conectada.
 - Una carpeta de red debe conectarse primero en el gestor de archivos;
-  después rangée puede volver a conectarla con un clic. Es más lenta, y
+  después *rangée* puede volver a conectarla con un clic. Es más lenta, y
   sus bases de datos pueden dañarse si la conexión se corta mientras
-  rangée escribe.
-- Mientras rangée trabaja en una unidad, deja en ella una marca con el
+  *rangée* escribe.
+- Mientras *rangée* trabaja en una unidad, deja en ella una marca con el
   nombre del equipo. Una unidad marcada por otro equipo no se abre sola:
-  rangée dice qué equipo y desde cuándo, y pregunta antes de usarla de
+  *rangée* dice qué equipo y desde cuándo, y pregunta antes de usarla de
   todos modos. Así se evita que dos equipos trabajen a la vez en la misma
   unidad de red.
 
@@ -199,7 +215,7 @@ Pulsa una para saber más.
 
 - **3 copias, 2 tipos de unidad, 1 en otro lugar** son las tres partes de la
   regla 3-2-1. Verde: todas tus fotos la siguen. Rojo: ninguna la sigue.
-  Amarillo: algunas la siguen, y rangée dice cuántos álbumes la siguen
+  Amarillo: algunas la siguen, y *rangée* dice cuántos álbumes la siguen
   enteros, como **1 de 3 álbumes**; o cuántas fotos no la siguen, cuando no
   están en ningún álbum o no están en la unidad activa. Dos carpetas de la
   misma unidad cuentan como una sola copia, y un lugar donde se comparte no
@@ -207,17 +223,17 @@ Pulsa una para saber más.
 - La copia de seguridad cifrada en línea cuenta como una copia guardada en
   otro lugar, en un tipo de disco aparte. Las fotos aún sin enviar ponen la
   regla en amarillo.
-- rangée no puede saber dónde se guarda una unidad. Para decirlo, marca **Se
+- *rangée* no puede saber dónde se guarda una unidad. Para decirlo, marca **Se
   guarda en otro lugar** en el menú **Más** de su ficha.
 - **Fotos** cuenta las fotos de la unidad de trabajo activa; después, las
   que son accesibles ahora, en todas las unidades conectadas; después, todas
-  las que rangée conoce, también en las unidades ausentes. Cada foto cuenta
+  las que *rangée* conoce, también en las unidades ausentes. Cada foto cuenta
   una sola vez, aunque tenga varias copias.
 - **Libres** es el espacio que queda en todas tus unidades, con lo que
   ocupan tus fotos y los demás archivos.
 - **almacenamiento en línea** es lo que cuestan de verdad tus
   almacenamientos en OVH, este mes hasta ahora y el mes anterior. La ficha
-  solo aparece cuando rangée ha podido leerlo: consulta [Lo que cuesta de
+  solo aparece cuando *rangée* ha podido leerlo: consulta [Lo que cuesta de
   verdad](#lo-que-cuesta-de-verdad).
 - Los álbumes, cámaras, objetivos, países, caras y palabras clave son los de
   la unidad de trabajo activa.
@@ -238,17 +254,17 @@ Pulsa una para saber más.
   compartes álbumes como página web. Muestra cuatro de sus fotos y dice
   cuántos álbumes y fotos hay allí. Al pulsarla, se ve la lista.
 - Un lugar que no contiene nada lo dice. Un signo de interrogación significa
-  que rangée no conoce sus fotos, y la tarjeta dice por qué.
+  que *rangée* no conoce sus fotos, y la tarjeta dice por qué.
 
 Para las unidades que no están conectadas, los números son los de la última
-vez que lo estuvieron. rangée los guarda en tu equipo, y los elimina cuando
+vez que lo estuvieron. *rangée* los guarda en tu equipo, y los elimina cuando
 quitas la unidad de la lista.
 
 ## Copias de la unidad de trabajo
 
 Una copia es una segunda unidad, o una carpeta en un NAS, que contiene la
 misma biblioteca que la unidad de trabajo: las mismas carpetas, legibles sin
-rangée como las primeras. Nada pasa de una a otra por sí solo: tú pides cada
+*rangée* como las primeras. Nada pasa de una a otra por sí solo: tú pides cada
 sincronización.
 
 - **Hacer una copia sincronizada…**, en la página de inicio, pide una carpeta
@@ -269,7 +285,7 @@ sincronización.
   faltan aparecen en el Registro. Puede tardar horas y se puede detener; la
   siguiente comprobación empieza entonces desde el principio.
 - Para trabajar en una copia, activa el interruptor de su ficha. Si las dos
-  son iguales, se hace al instante. Si no, rangée pregunta y dice qué le
+  son iguales, se hace al instante. Si no, *rangée* pregunta y dice qué le
   falta a cada una: **Sincronizar y luego cambiar**, **Cambiar ahora** o
   **Cancelar**. Una sincronización detenida o que falla deja la unidad
   activa como está.
@@ -328,11 +344,11 @@ es distinta: allí, un álbum que ya no copias sigue en línea.
 - Primero se te pregunta. En la próxima sincronización, el álbum se
   sincroniza; luego cada foto se vuelve a leer en la unidad de trabajo
   activa y se compara. Una foto que falta o está dañada allí se queda en la
-  copia, y rangée te dice cuál es.
-- Un álbum se queda entero en la copia, y rangée te dice por qué, cuando su
+  copia, y *rangée* te dice cuál es.
+- Un álbum se queda entero en la copia, y *rangée* te dice por qué, cuando su
   papelera allí aún contiene fotos, o cuando contiene archivos que la unidad
   de trabajo activa no tiene, como los de darktable.
-- Al desactivar **Copiar todos los álbumes de forma predeterminada**, rangée
+- Al desactivar **Copiar todos los álbumes de forma predeterminada**, *rangée*
   pregunta si los álbumes que ya están en la copia se conservan o se
   eliminan.
 - Un álbum hecho en la copia va a la unidad de trabajo activa si esta guarda
@@ -408,9 +424,9 @@ la unidad activa.
 
 ## Cuentas
 
-Una cuenta es un lugar en línea al que rangée puede llegar. Las cuentas se
+Una cuenta es un lugar en línea al que *rangée* puede llegar. Las cuentas se
 añaden en la configuración, en **Cuentas**. Al principio la lista está
-vacía: rangée no necesita ninguna para importar, clasificar y anotar tus
+vacía: *rangée* no necesita ninguna para importar, clasificar y anotar tus
 fotos.
 
 Qué álbumes se copian se elige en cada álbum. Lo que acompaña a las fotos que
@@ -436,7 +452,7 @@ para la copia de seguridad y para los álbumes compartidos.
 
 ### Añadir una cuenta
 
-Pulsa **Añadir una cuenta**, elige el tipo y rellena lo que necesita. rangée
+Pulsa **Añadir una cuenta**, elige el tipo y rellena lo que necesita. *rangée*
 prueba la cuenta antes de añadirla, y dice por qué cuando no funciona.
 Puedes corregir lo que has escrito, o pulsar **Conservar de todos modos**
 para corregirlo más tarde. A las cuentas de todos los tipos se les puede dar
@@ -450,7 +466,7 @@ diminuta, la mira como lo haría cualquiera y la quita.
   dos claves. Para OVH, la ventana dice qué hacer allí, paso a paso.
 - **SFTP**: el servidor, el usuario, y una contraseña o una clave SSH. Para
   una clave, elige el archivo de la privada, cuyo nombre no termina en
-  `.pub`. rangée recuerda dónde está el archivo y nunca lo copia. El
+  `.pub`. *rangée* recuerda dónde está el archivo y nunca lo copia. El
   servidor muestra primero su propia clave, y no se envía ninguna contraseña
   antes de que la aceptes.
 - **FTPS** y **FTP**: el servidor, el usuario y la contraseña. La empresa
@@ -460,7 +476,7 @@ diminuta, la mira como lo haría cualquiera y la quita.
   dos.
 - **El puerto**, para SFTP, FTPS y FTP: déjalo vacío para usar el habitual, 22
   para SFTP, 21 para FTPS y FTP. Escribe otro si la empresa lo da. Un servidor
-  que solo acepta FTPS en el puerto 990 no funciona con rangée.
+  que solo acepta FTPS en el puerto 990 no funciona con *rangée*.
 - **La dirección web y las dos carpetas**, para SFTP, FTPS y FTP: un servidor
   tiene a menudo una dirección para enviar los archivos y otra para verlos en
   un navegador. Escribe las dos, cada una con su carpeta. Las dos carpetas son
@@ -482,7 +498,7 @@ queda allí.
 
 ## Hacer la copia de seguridad en línea
 
-rangée puede enviar una copia de los álbumes que elijas, y de lo que dices
+*rangée* puede enviar una copia de los álbumes que elijas, y de lo que dices
 de sus fotos, a un almacenamiento S3 que alquilas, o a un servidor por SFTP,
 FTPS o FTP. Todo se cifra en tu ordenador antes de salir. La empresa que lo
 guarda no ve ni tus fotos ni sus nombres; ve cuántos archivos hay, su tamaño
@@ -500,9 +516,9 @@ está. Luego pulsa **Editar** junto a ella, y **Hacer copias en esta
 cuenta…**. Una ventana pregunta:
 
 1. Para un servidor, la carpeta donde va la copia de seguridad. Lo mejor es
-   una que ningún sitio web muestre. rangée la crea si no existe.
+   una que ningún sitio web muestre. *rangée* la crea si no existe.
 2. La frase de contraseña, de 12 caracteres o más, escrita dos veces. O pulsa
-   **Generar**: rangée saca al azar seis palabras inglesas y las muestra. Si
+   **Generar**: *rangée* saca al azar seis palabras inglesas y las muestra. Si
    la cuenta ya contiene una copia de seguridad de estas fotos, escribe la
    frase de contraseña de esa.
 
@@ -526,10 +542,10 @@ el equipo.
 
 La frase de contraseña se guarda en el depósito de claves del ordenador,
 nunca en la unidad. **Olvidar** la quita de ahí. La copia de seguridad sigue
-en línea, pero rangée no puede usarla hasta que escribas de nuevo la frase
+en línea, pero *rangée* no puede usarla hasta que escribas de nuevo la frase
 de contraseña.
 
-Un servidor no comprueba lo que recibe. Por eso rangée vuelve a leer cada
+Un servidor no comprueba lo que recibe. Por eso *rangée* vuelve a leer cada
 archivo después de enviarlo por SFTP, FTPS o FTP: es más lento que un
 almacenamiento S3.
 
@@ -604,7 +620,7 @@ no se pudo enviar aparece en el Registro, y se envía la próxima vez.
 
 La página de inicio tiene una ficha **Copia de seguridad en línea** para
 cada almacenamiento. Dice cuántas fotos quedan por enviar, cuándo se hizo la
-última copia y lo que cuesta el almacenamiento al mes. rangée nunca hace la
+última copia y lo que cuesta el almacenamiento al mes. *rangée* nunca hace la
 copia por sí solo: pulsa el botón después de cada importación. La ficha
 muestra cuatro de las fotos que contiene el almacenamiento, a partir de las
 imágenes pequeñas guardadas en tu equipo.
@@ -613,7 +629,7 @@ La copia de seguridad se hace desde cualquier unidad, también desde una que
 solo tiene una parte de los álbumes: los demás siguen en línea tal como se
 enviaron la última vez.
 
-Si cambiaste un álbum en otra unidad e hiciste la copia desde allí, rangée
+Si cambiaste un álbum en otra unidad e hiciste la copia desde allí, *rangée*
 te pide que sincronices primero las dos unidades. Si no, los títulos y
 corazones más antiguos de esta unidad sustituirían en línea a los más
 recientes.
@@ -671,10 +687,10 @@ línea.
 
 Las Tareas muestran el avance, y puedes detenerla. Para continuar, restaura
 de nuevo los mismos álbumes en la misma carpeta: lo que ya está allí no se
-descarga dos veces. Al final, rangée dice cuántas fotos han vuelto, y nombra
+descarga dos veces. Al final, *rangée* dice cuántas fotos han vuelto, y nombra
 cada archivo que no ha vuelto, con el motivo.
 
-La carpeta es entonces una unidad de rangée como cualquier otra: pulsa
+La carpeta es entonces una unidad de *rangée* como cualquier otra: pulsa
 **Convertirla en la unidad de trabajo** para trabajar en ella. Si solo has
 restaurado algunos álbumes, es una copia que contiene solo esos. Se puede
 sincronizar y copiar en línea como cualquier otra.
@@ -682,15 +698,62 @@ sincronizar y copiar en línea como cualquier otra.
 La empresa puede cobrar por traer las fotos de vuelta, sobre todo desde los
 tipos de almacenamiento pensados para lo que se lee pocas veces.
 
+### Cómo funciona un almacenamiento S3, y qué se factura
+
+![Cómo funciona un almacenamiento S3, y qué se factura](s3.svg)
+
+S3 es una forma de guardar archivos en los ordenadores de una empresa y de
+pagar lo que se usa. Amazon fue la primera; muchas otras empresas ofrecen hoy
+un almacenamiento que funciona igual, entre ellas OVH. Tus archivos están en
+un **contenedor**, también llamado «bucket». No hay que elegir su tamaño:
+crece con lo que pones en él. Dos claves lo abren, y su endpoint dice dónde
+está.
+
+No hay un precio único. La factura suma varias cosas, y cada empresa tiene sus
+propios precios:
+
+- **Almacenamiento**: lo que guardas, durante el tiempo que lo guardas. El
+  precio es el de 1 GB durante un mes: 100 GB guardados medio mes cuestan lo
+  mismo que 50 GB guardados un mes entero. Con el **Versioning** activado,
+  también cuentan las versiones antiguas que guarda un contenedor.
+- **Subida**, también llamada «ingress» o tráfico entrante: lo que envías. La
+  mayoría de las empresas no la cobran.
+- **Descarga**, también llamada «egress» o tráfico saliente: todo lo que sale
+  del contenedor hacia internet. Es lo que lees cuando exploras o restauras
+  una copia de seguridad, y también cada foto que ven quienes abren un álbum
+  que compartes como página web. Algunas empresas cobran cada GB, y puede
+  costar más que guardar ese GB durante un mes. Es la sorpresa habitual de una
+  factura.
+- **Peticiones**: cada archivo enviado, leído o listado es una petición.
+  Algunas empresas las cobran, por millares.
+- **Almacenamiento frío**: los tipos pensados para lo que se lee pocas veces
+  cuestan menos de guardar. Pero cada GB que se vuelve a leer tiene un precio,
+  además de la descarga, y un archivo eliminado pronto se cobra como si
+  hubiera estado un número de días.
+
+En OVH, con el tipo **Standard**, solo se paga el almacenamiento: la subida,
+la descarga y las peticiones son gratis. **Infrequent Access** y **Active
+Archive** añaden el precio de volver a leer, y al menos 30 o 90 días. Es lo
+que decía [la página de
+OVH](https://www.ovhcloud.com/en-ie/public-cloud/object-storage/classes/) en
+diciembre de 2026. Amazon, por ejemplo, cobra también [la descarga y las
+peticiones](https://aws.amazon.com/s3/pricing/). Mira los precios de tu
+empresa antes de elegir.
+
+Un ejemplo, con precios inventados: a 0,01 € por 1 GB al mes, una copia de
+seguridad de 500 GB cuesta 5 € cada mes. Si la descarga cuesta 0,05 € por 1
+GB, restaurarla entera cuesta 25 €, una vez. Donde la descarga es gratis, no
+cuesta nada más.
+
 ### Lo que cuesta
 
-rangée estima lo que cuesta cada almacenamiento al mes: para cada álbum en la
+*rangée* estima lo que cuesta cada almacenamiento al mes: para cada álbum en la
 página de los álbumes y en el panel derecho, y para cada almacenamiento en la
 página de inicio. De un álbum que no va a un almacenamiento, la página dice
 lo que costaría allí.
 
 La estimación cuenta todo lo que debe estar allí cuando la copia de seguridad
-esté completa. Para OVH, rangée usa sus precios públicos de diciembre de
+esté completa. Para OVH, *rangée* usa sus precios públicos de diciembre de
 2026, sin impuestos. Para otra empresa, escribe el precio de 1 GiB durante un
 mes en la ventana de su cuenta; lo que escribas ahí también sustituye el
 precio de OVH. No se estima nada para un servidor por SFTP, FTPS o FTP.
@@ -702,11 +765,11 @@ es la que vale.
 ### Lo que cuesta de verdad
 
 La estimación es solo un cálculo. Si tus almacenamientos están en OVH,
-rangée también puede leer lo que OVH cuenta de verdad por ellos. Todavía no
+*rangée* también puede leer lo que OVH cuenta de verdad por ellos. Todavía no
 conoce ninguna otra empresa.
 
 Las claves de un almacenamiento no pueden leer lo que cuesta: OVH pide otra
-clave. Cuando añades un almacenamiento S3 en OVH, rangée ofrece añadir
+clave. Cuando añades un almacenamiento S3 en OVH, *rangée* ofrece añadir
 también esa clave. También puedes hacerlo más tarde:
 
 1. En **Configuración**, **Cuentas**, pulsa **Añadir una cuenta** y elige
@@ -718,16 +781,16 @@ también esa clave. También puedes hacerlo más tarde:
    leer tus proyectos y su uso. No puede pedir, cambiar ni eliminar nada.
 4. Si la dirección de Internet de tu casa no cambia nunca, puedes permitir
    solo esa dirección. La clave no le sirve entonces a nadie en otro lugar,
-   pero rangée tampoco puede leer los costes de viaje.
-5. Pulsa **Create keys** en OVH y copia los tres códigos en rangée. OVH los
+   pero *rangée* tampoco puede leer los costes de viaje.
+5. Pulsa **Create keys** en OVH y copia los tres códigos en *rangée*. OVH los
    muestra una sola vez. Se guardan en el depósito de claves de tu equipo.
 
 Una ficha de la página de inicio muestra entonces el total de este mes hasta
 ahora y el del mes anterior. Púlsala para ver cada contenedor, mes a mes.
-Solo se cuentan los contenedores que usa rangée, no los demás que puedas
+Solo se cuentan los contenedores que usa *rangée*, no los demás que puedas
 tener allí.
 
-rangée pregunta a OVH una vez al día. **Leer los costes**, en esa ventana,
+*rangée* pregunta a OVH una vez al día. **Leer los costes**, en esa ventana,
 vuelve a preguntar enseguida.
 
 Los importes son los que cuenta OVH. Pueden diferir de tu factura, por
@@ -742,8 +805,8 @@ convierte en una cuenta más. Todo lo demás se copia; las claves deben poder
 leer el otro contenedor.
 
 El duplicado es un almacenamiento como los demás, pero **OVH lo llena desde
-otro contenedor** está activado: rangée no envía nada allí. Después de cada
-copia de seguridad, rangée mira qué fotos han llegado allí, y vuelve a mirar
+otro contenedor** está activado: *rangée* no envía nada allí. Después de cada
+copia de seguridad, *rangée* mira qué fotos han llegado allí, y vuelve a mirar
 cada cinco minutos durante una hora hasta que estén todas. **Comprobar** mira
 enseguida. Una foto cuenta allí, como una copia más en la regla 3-2-1, cuando
 han llegado todos sus archivos. Los dos contenedores siguen dependiendo de tu
@@ -801,7 +864,7 @@ reanuda sola.
   sin ninguna. La lista se puede ordenar por fecha y luego lugar, o por
   lugar y luego fecha.
 - Las casillas **JPEG/HEIF**, **Raw** y **Vídeos** eligen qué archivos se
-  importan; rangée las recuerda. Una foto que solo tiene un JPEG se queda
+  importan; *rangée* las recuerda. Una foto que solo tiene un JPEG se queda
   fuera cuando JPEG/HEIF no está marcado, y la página dice cuántas son. Lo
   que se queda fuera sigue en la tarjeta y nunca se elimina. Puedes
   importarlo más tarde: un archivo raw se une entonces a su foto.
@@ -826,7 +889,7 @@ calcula a partir de las fotos una vez importadas: **Calidad y fotos
 parecidas**, **Describir las fotos**, **Buscar personas**, **Leer el
 texto**. Describir necesita la primera. Su estado inicial se fija en la
 configuración. No se calcula nada si no hay una casilla marcada; los álbumes
-más antiguos se procesan desde su menú. Consulta [Lo que rangée calcula a
+más antiguos se procesan desde su menú. Consulta [Lo que *rangée* calcula a
 partir de las fotos](#lo-que-rangée-calcula-a-partir-de-las-fotos).
 
 ### Eliminar del origen
@@ -854,7 +917,7 @@ panel, con una línea por álbum. Unas flechas adelantan o retrasan un
 
 ![La cola de álbumes por procesar](queue.svg)
 
-Al salir mientras hay un trabajo en curso, rangée pregunta primero:
+Al salir mientras hay un trabajo en curso, *rangée* pregunta primero:
 
 - **No salir.**
 - **Salir y detener las tareas**: nada continúa la próxima vez, y la cola
@@ -871,8 +934,8 @@ sin leer. Un clic en ella, o Ctrl+M, abre la lista, agrupada por tipo:
 
 - **Problemas**: una tarea ha fallado, o hay archivos que mirar. Se avisa
   aunque la tarea fuera corta.
-- **De rangée**: una versión nueva, o un mensaje importante, escritos en el
-  sitio web de rangée. Se leen una vez al día. No se envía nada sobre ti ni
+- **De *rangée***: una versión nueva, o un mensaje importante, escritos en el
+  sitio web de *rangée*. Se leen una vez al día. No se envía nada sobre ti ni
   sobre tus fotos; el sitio ve tu dirección de internet, como con cualquier
   página. Un interruptor en **Configuración**, **General**, lo desactiva.
 - **Copias y copias de seguridad atrasadas**: hay fotos que esperan desde
@@ -899,7 +962,7 @@ marcas como leído; entonces se muestra en gris, y su primer botón lo marca
 de nuevo como no leído. Los dos botones junto a un mensaje lo marcan como
 leído y lo eliminan; **Marcar todos como leídos** y **Eliminar todos** lo
 hacen con toda la lista. Una notificación del escritorio tiene los mismos
-dos botones. Los mensajes se quedan hasta que los eliminas, aunque rangée se
+dos botones. Los mensajes se quedan hasta que los eliminas, aunque *rangée* se
 haya cerrado entretanto. Se guardan en tu equipo, no en tus unidades. Una
 tarea que detienes tú no da ningún mensaje.
 
@@ -920,8 +983,8 @@ quitas antes, vuelve pasados 6 meses.
 ### En el escritorio
 
 Mientras usas otro programa, los problemas y las tareas terminadas aparecen
-también en una notificación del escritorio. Un clic en ella trae rangée de
-vuelta y abre aquello de lo que habla. rangée debe estar abierto: una vez
+también en una notificación del escritorio. Un clic en ella trae *rangée* de
+vuelta y abre aquello de lo que habla. *rangée* debe estar abierto: una vez
 cerrado, no avisa de nada.
 
 En la configuración, en **General**, eliges qué mensajes quieres, si el
@@ -930,7 +993,7 @@ de seguridad: después de 1, 3 o 6 meses.
 
 ## Recuerdos
 
-Cada día, rangée hace volver algunas de tus fotos antiguas, hasta cuatro
+Cada día, *rangée* hace volver algunas de tus fotos antiguas, hasta cuatro
 recuerdos. Son tarjetas en la página de inicio, y líneas en **Recuerdos** en
 el panel izquierdo. Un clic reproduce las fotos de un recuerdo, quince como
 máximo, en un mosaico deslizante (ver [Pase de
@@ -939,15 +1002,15 @@ como las demás: puedes puntuar las fotos, compartirlas o verlas a pantalla
 completa. La configuración, en **Recuerdos**, permite elegir otro pase de
 diapositivas, o solo la página.
 
-Ninguna IA las elige. rangée se guía por lo que ya sabe: las fechas, los
+Ninguna IA las elige. *rangée* se guía por lo que ya sabe: las fechas, los
 lugares, las personas, los álbumes, tus corazones y después su propia
 puntuación. Con un poco de azar, cada día es distinto, pero la elección es
 la misma durante todo el día.
 
 Solo vuelven las mejores fotos: las que tienen cuatro o cinco corazones, o
-aquellas a las que rangée dio cuatro o cinco destellos cuando no diste
+aquellas a las que *rangée* dio cuatro o cinco destellos cuando no diste
 ningún corazón. Con tres corazones, una foto necesita también cuatro
-destellos, si se ha analizado. Cuando un álbum no se ha analizado, rangée no
+destellos, si se ha analizado. Cuando un álbum no se ha analizado, *rangée* no
 puede saber cuáles son sus mejores fotos y elige al azar: analízalo para
 tener mejores recuerdos.
 
@@ -1039,9 +1102,9 @@ que está previsto y aún no está hecho se muestra en gris, en su futuro
 lugar.
 
 **Documentación**, en el menú y en la página de inicio, abre este texto en
-una ventana aparte, que queda encima de la de rangée. El índice está a la
+una ventana aparte, que queda encima de la de *rangée*. El índice está a la
 izquierda. La lista de arriba cambia el idioma: **Automático** es el de
-rangée.
+*rangée*.
 
 El campo de arriba a la izquierda, o Ctrl+F, busca en el texto. Encuentra
 los textos que contienen todas las palabras escritas; basta el principio de
@@ -1106,7 +1169,7 @@ dice si cada álbum la sigue.
   la añade y un clic en una seleccionada la quita. Mayús y un clic
   seleccionan todas las fotos, desde la última seleccionada hasta esta. Esc
   las deselecciona todas.
-- Un doble clic abre la foto: en rangée, o en el programa elegido en la
+- Un doble clic abre la foto: en *rangée*, o en el programa elegido en la
   configuración.
 
 ### Filtrar una página
@@ -1155,18 +1218,18 @@ hay varias seleccionadas, solo se ven esas; si hay una, empieza por ella.
 Los vídeos se dejan fuera. Tras la última foto vuelve a empezar, y la
 pantalla no se apaga.
 
-La pequeña flecha junto al botón ofrece tres modos; rangée recuerda el
+La pequeña flecha junto al botón ofrece tres modos; *rangée* recuerda el
 último que has usado:
 
 - **Fotos**: cada foto se muestra entera y no se mueve.
 - **Fotos en movimiento**: cada foto llena la pantalla y se acerca, se aleja
-  o se desliza, hacia las caras si rangée ha encontrado alguna. Sus bordes
+  o se desliza, hacia las caras si *rangée* ha encontrado alguna. Sus bordes
   pueden salir de la pantalla.
 - **Mosaico deslizante**: fotos de distintos tamaños llenan una cuadrícula
   de tres por tres casillas. Otras se deslizan a su sitio, casi siempre una
   por una, aquí y allá. Con menos de diez fotos la cuadrícula es más
   pequeña, para que ninguna se vea dos veces. Los bordes de una foto pueden
-  quedar recortados; las caras siguen a la vista cuando rangée las ha
+  quedar recortados; las caras siguen a la vista cuando *rangée* las ha
   encontrado.
 
 El título de la página o del recuerdo aparece sobre la primera foto, en los
@@ -1186,15 +1249,15 @@ cambia más o menos rápido según esa elección.
 
 Ctrl+I muestra lo que se sabe de las fotos seleccionadas: nombre, formatos,
 tamaño, fechas, álbum, posición con un pequeño mapa y el nombre del lugar,
-lo que escribió la cámara (cámara, objetivo, exposición), lo que rangée ha
+lo que escribió la cámara (cámara, objetivo, exposición), lo que *rangée* ha
 calculado, y los campos que puedes rellenar.
 
 Cuando no hay ninguna foto seleccionada, el panel habla de toda la página:
 cuántas fotos, cuándo se hicieron, su tamaño, cuántas habéis puntuado tú y
-rangée, sus álbumes, sus cámaras y las personas nombradas en ellas. Con un
+*rangée*, sus álbumes, sus cámaras y las personas nombradas en ellas. Con un
 filtro, habla de las fotos mostradas. Un mapa muestra dónde se hicieron. Al
 final, unas imágenes muy pequeñas muestran las mejores fotos primero: por tu
-puntuación, luego por la de rangée. Las que se parecen a otra mejor van al
+puntuación, luego por la de *rangée*. Las que se parecen a otra mejor van al
 final. Un clic en una va a esa foto.
 
 De un álbum, el panel dice también, para cada copia, si el álbum está allí y,
@@ -1211,7 +1274,7 @@ de seguridad, Wikimedia Commons y Mejores fotos.
 ### Objetivos anamórficos
 
 Un objetivo así comprime la imagen a lo largo. En **Análisis**, la
-configuración tiene una tabla de estos objetivos con su relación; rangée
+configuración tiene una tabla de estos objetivos con su relación; *rangée*
 muestra entonces sus fotos como deben ser, incluidas las imágenes pequeñas.
 Con 1,6, 7728×5152 pasa a 7728×3220. **Añadir un objetivo…** ofrece los
 demás objetivos de las fotos que has importado, y la papelera quita un
@@ -1227,7 +1290,7 @@ más de dos veces más larga que ancha se considera corregida en otro sitio.
 ### Fotos que indican un objetivo equivocado
 
 Un objetivo sin contactos no dice nada a la cámara: esta escribe el último
-objetivo elegido en su menú, que puede no ser el que usaste. rangée mira las
+objetivo elegido en su menú, que puede no ser el que usaste. *rangée* mira las
 fotos que no indican la apertura, y solo esas. Cuando se analizan sus caras,
 las juzga junto con las fotos tomadas al mismo tiempo:
 
@@ -1253,7 +1316,7 @@ que escribió la cámara. El filtro muestra solo las fotos dudosas con
 Los archivos de las fotos no se modifican. El objetivo elegido se escribe en
 el archivo XMP (`exifEX:LensModel` y `exif:FocalLength`) y se usa en todas
 partes: listas, búsqueda, filtro y proporción de un objetivo anamórfico. No
-se dice nada de las fotos sin cara ni vecina con la que juzgarlas, y rangée
+se dice nada de las fotos sin cara ni vecina con la que juzgarlas, y *rangée*
 puede equivocarse: nada cambia hasta que aceptas.
 
 ### Copiar una foto
@@ -1288,7 +1351,7 @@ funcionan en la lista, en el visor y al comparar.
 El panel derecho tiene un campo para cada uno, que se guarda al pulsar Intro
 o al salir del campo, para una foto o para varias a la vez. Las palabras
 clave se escriben con comas entre ellas. El panel izquierdo muestra todas
-las palabras clave en uso. rangée conoce unas 11 000 palabras corrientes:
+las palabras clave en uso. *rangée* conoce unas 11 000 palabras corrientes:
 las muestra en tu idioma y las escribe en inglés en los archivos, para que
 cada cosa tenga una sola palabra, la escriba quien la escriba. «cinturón» se
 escribe «belt». Una palabra que no conoce, como un nombre, se escribe tal
@@ -1310,7 +1373,7 @@ también están: las ramas en letras muy gruesas, los grupos en negrita, las
 palabras clave en letras finas. Un clic en una palabra muestra sus fotos, y
 el panel izquierdo se abre en el lugar de esa palabra en el árbol.
 
-- rangée conoce el lugar de las 11 000 palabras que puede poner y las ordena
+- *rangée* conoce el lugar de las 11 000 palabras que puede poner y las ordena
   por sí solo, sin modelo. Las demás palabras clave, como los nombres que
   escribes, las ordena el modelo que escribe los textos, solo a partir de
   las palabras; sin modelo se quedan en Sin ordenar.
@@ -1357,7 +1420,7 @@ mueves a la papelera todas a la vez, cuando lo tienes claro.
 
 **Papelera de este álbum…**, encima de las fotos de un álbum, muestra lo
 que contiene su papelera, devuelve las fotos a donde estaban, y la vacía.
-Vaciar la papelera es la única manera en que rangée elimina una foto de la
+Vaciar la papelera es la única manera en que *rangée* elimina una foto de la
 unidad.
 
 Los tres botones tienen tres iconos: una papelera cerrada marca, una flecha
@@ -1375,18 +1438,18 @@ hasta un álbum se importan a él.
 **Mover**, encima de las fotos o en su menú, pregunta a qué álbum van las
 fotos seleccionadas: escribe parte de su nombre, o el nombre de un álbum
 nuevo. **Ningún álbum** las devuelve a las carpetas por día. Una foto está
-en un solo álbum, así que deja aquel en el que estaba. Lo que tú y rangée
+en un solo álbum, así que deja aquel en el que estaba. Lo que tú y *rangée*
 sabéis de ella la acompaña. Una foto se queda donde está cuando el álbum ya
 tiene una con ese nombre.
 
 **Deshacer**, en la parte inferior de la ventana, devuelve las fotos a su
-sitio, también las arrastradas. Sigue ahí hasta que rangée tenga otra cosa
+sitio, también las arrastradas. Sigue ahí hasta que *rangée* tenga otra cosa
 que decir. Un álbum creado para ellas, ya vacío, va a la papelera de la
 unidad.
 
 ### Los álbumes y las demás unidades
 
-rangée recuerda los álbumes de cada unidad que ha abierto, con cuatro
+*rangée* recuerda los álbumes de cada unidad que ha abierto, con cuatro
 imágenes pequeñas de cada uno. Los que no contiene la unidad que usas ahora
 están en gris, en el panel izquierdo y en la página de los álbumes. El ojo,
 junto a **Álbumes**, los muestra o los oculta.
@@ -1408,7 +1471,7 @@ En el menú de un álbum, con un clic derecho:
   la papelera de esta unidad y de las copias conectadas. Después solo se
   puede recuperar a mano. Las copias desconectadas lo harán en su próxima
   sincronización, y las copias de seguridad en línea lo conservan.
-- **Olvidar las unidades desconectadas que lo contienen…** hace que rangée
+- **Olvidar las unidades desconectadas que lo contienen…** hace que *rangée*
   ya no cuente esas copias. En un álbum gris, **Olvidar este álbum…** lo
   quita de la lista. No se elimina ninguna foto, y lo olvidado vuelve cuando
   la unidad se conecta de nuevo.
@@ -1418,12 +1481,20 @@ unidades por completo, no solo ese álbum. **Eliminar solo de esta unidad**
 está en gris en una unidad que guarda todos los álbumes, y cuando no hay
 conectada otra unidad que contenga el álbum.
 
-## Lo que rangée calcula a partir de las fotos
+## Lo que *rangée* calcula a partir de las fotos
 
 Sobre un álbum se pueden hacer cuatro trabajos. Cada uno se pide en la
 página Importar, o más tarde desde el menú de un álbum.
 
 ### Calidad y fotos parecidas
+
+Es una ayuda para clasificar cuando hay muchas fotos. Tras una ráfaga, o un
+día con cientos de fotos, diez imágenes pueden parecer iguales, y encontrar la
+que está nítida y en la que nadie parpadea obliga a abrirlas una por una.
+*rangée* las mira todas antes: agrupa las que se parecen, pone la mejor
+primero y muestra cuáles están borrosas, demasiado oscuras o con los ojos
+cerrados. Es solo una ayuda. No tira nada: eliges tú, y una foto borrosa puede
+ser la que más te gusta.
 
 Cada foto se mide sobre una imagen reducida: su nitidez, qué parte de ella
 es demasiado clara o demasiado oscura y, cuando se encuentra una cara, la
@@ -1468,7 +1539,7 @@ que se midió: uno alrededor de cada ojo, y uno alrededor de la boca de la
 cara principal. Su color es el de la barra: rojo para los ojos más cerrados
 o la sonrisa más pequeña del álbum, luego amarillo, y verde para los
 mejores. En una foto de grupo, los ojos de cada cara lo bastante nítida
-tienen sus cuadrados. Para las fotos analizadas antes de que rangée dibujara
+tienen sus cuadrados. Para las fotos analizadas antes de que *rangée* dibujara
 estos cuadrados, elige una vez **Analizar** y luego **Lo que falta**.
 
 Otras dos barras salen de la foto a tamaño real y de la cámara. **Poco
@@ -1492,7 +1563,7 @@ persona. Consulta [Personas](#personas).
 
 ### Leer el texto
 
-rangée lee lo que está escrito en tus fotos: letreros, menús, carteles,
+*rangée* lee lo que está escrito en tus fotos: letreros, menús, carteles,
 billetes. Después encuentras una foto por una palabra que viste en ella.
 Consulta [Buscar](#buscar).
 
@@ -1500,7 +1571,7 @@ Consulta [Buscar](#buscar).
   un botón para copiarlo.
 - Este texto se guarda aparte. Nunca va a tus títulos, pies de foto o
   palabras clave, ni a los archivos XMP.
-- rangée lee los idiomas escritos con letras latinas, el chino y el japonés.
+- *rangée* lee los idiomas escritos con letras latinas, el chino y el japonés.
   No lee otras escrituras, como el coreano, el árabe o el ruso.
 - Comete errores: una letra equivocada, una palabra partida en dos, un texto
   pequeño o borroso que se le escapa. La búsqueda acepta algunas letras
@@ -1509,14 +1580,14 @@ Consulta [Buscar](#buscar).
   no está marcada al principio. Los vídeos no se leen.
 - Lo que está escrito en la foto de un pasaporte o de una carta también se
   puede buscar. Se queda en tus unidades y en tus copias.
-- De la lectura se encarga un pequeño modelo dentro de rangée, PP-OCRv5, no
+- De la lectura se encarga un pequeño modelo dentro de *rangée*, PP-OCRv5, no
   un LLM. En nuestras pruebas, los LLM escribían a veces palabras que no
   estaban en la foto.
 
 ### Describir las fotos
 
 Un modelo que ve imágenes escribe un título (unas pocas palabras), un pie de
-foto (una frase objetiva) y hasta doce palabras clave para cada foto. rangée
+foto (una frase objetiva) y hasta doce palabras clave para cada foto. *rangée*
 no contiene ningún modelo de este tipo: se lo pide a
 [Ollama](https://ollama.com), un programa aparte que ejecuta modelos en tu
 equipo. La configuración muestra los modelos que tiene Ollama y que pueden
@@ -1524,7 +1595,7 @@ mirar una imagen.
 
 - Solo se rellenan un título vacío, un pie de foto vacío y unas palabras
   clave vacías: lo que has escrito tú no se sustituye nunca. Las fotos
-  descritas antes de que rangée escribiera títulos reciben uno cuando eliges
+  descritas antes de que *rangée* escribiera títulos reciben uno cuando eliges
   **Analizar › Lo que falta**.
 - Las fotos que son casi la misma imagen reciben una sola descripción,
   escrita para la más nítida. Es más estricto que para las fotos parecidas.
@@ -1536,13 +1607,13 @@ mirar una imagen.
 
 ### Elegir qué hace la IA
 
-La IA hace cuatro cosas en rangée. Tú eliges cuáles.
+La IA hace cuatro cosas en *rangée*. Tú eliges cuáles.
 
 - **Reconocer las caras**: encuentra las caras en tus fotos, agrupa las
   fotos de una misma persona, y ve las sonrisas y los ojos abiertos. Forma
-  parte de rangée: no hay nada que instalar.
+  parte de *rangée*: no hay nada que instalar.
 - **Leer**: lee lo que está escrito en tus fotos, como un letrero o un menú,
-  para que las encuentres por ese texto. También forma parte de rangée.
+  para que las encuentres por ese texto. También forma parte de *rangée*.
 - **Comprender**: mira una foto y encuentra sus palabras clave, ordena las
   palabras clave que has escrito tú, comprende las frases que escribes en la
   barra de direcciones, y te ayuda a escribir scripts.
@@ -1619,7 +1690,7 @@ buen comienzo.
   trabajos se trata. **Todo de nuevo** toma todas las fotos mostradas cuando
   no hay ninguna seleccionada; **Borrar los resultados** solo actúa sobre
   fotos seleccionadas.
-- **Borrar los resultados** quita lo que rangée ha calculado y conserva lo
+- **Borrar los resultados** quita lo que *rangée* ha calculado y conserva lo
   que has dicho tú: tus estrellas, los textos que has escrito, las caras
   que has nombrado.
 - El panel derecho tiene una línea para cada trabajo: su resultado, «Sin
@@ -1653,7 +1724,7 @@ Una línea abre una página con las caras:
 La sección Personas del panel derecho también lo hace, para la foto
 seleccionada: junto a cada cara encontrada, escribe el nombre y pulsa Intro.
 Los nombres que ya usas se ofrecen mientras escribes; un nombre vacío lo
-quita. Cuando rangée cree conocer la cara, lo pregunta.
+quita. Cuando *rangée* cree conocer la cara, lo pregunta.
 
 Lo que dices se usa de inmediato: cada cara nombrada o confirmada mejora
 las siguientes propuestas para esa persona.
@@ -1665,7 +1736,7 @@ pierden.
 
 ## Los lugares y el mapa
 
-- Cuando una foto dice dónde se tomó, rangée pide a un servicio de nombres
+- Cuando una foto dice dónde se tomó, *rangée* pide a un servicio de nombres
   de lugares el nombre del lugar, y clasifica la foto por país, ciudad y
   barrio.
 - El **Mapa** muestra las fotos donde se tomaron. Las fotos cercanas entre
@@ -1681,12 +1752,12 @@ pierden.
   aparecen en **Pueden tomar una prestada**: acepta para todas o una por
   una, rechaza, o fija la posición escribiendo unas coordenadas o un
   nombre de lugar.
-- Las posiciones se escriben en los archivos propios de rangée, nunca en
+- Las posiciones se escriben en los archivos propios de *rangée*, nunca en
   las fotos.
 
 ## Cámaras
 
-Al importar, rangée guarda lo que cada foto dice de la cámara, el
+Al importar, *rangée* guarda lo que cada foto dice de la cámara, el
 objetivo, la distancia focal, la apertura, el tiempo de exposición, el ISO
 y el flash. El panel izquierdo tiene una sección Cámaras: cada cámara con
 sus fotos, y así se distinguen las fotos de un teléfono de las de una
@@ -1735,11 +1806,11 @@ ninguna foto se dejan fuera, y la barra de abajo las nombra.
 
 «¿cómo creo una copia de seguridad?» recibe una respuesta corta, escrita a
 partir de esta documentación, con un botón que abre la página adecuada de
-rangée y otro que abre la documentación en ese punto. El modelo comete
+*rangée* y otro que abre la documentación en ese punto. El modelo comete
 errores: en caso de duda, lee la documentación.
 
 La frase la lee el modelo de las publicaciones. Funciona en tu equipo, como
-toda la IA de rangée.
+toda la IA de *rangée*.
 
 ## Otros programas
 
@@ -1754,9 +1825,9 @@ Lo que dices de una foto (estrellas, etiqueta de color, título, pie de
 foto, palabras clave, nombres de personas) se guarda en un archivo XMP
 estándar junto a ella, que otros programas leen. Cuando otro programa
 tiene su propio archivo XMP para una foto, el panel derecho muestra lo que
-dice, y un ajuste decide qué hace rangée con ello: completar lo que la
+dice, y un ajuste decide qué hace *rangée* con ello: completar lo que la
 foto no tiene, dejar que gane el archivo más reciente, o solo mostrar.
-rangée no escribe nunca en el archivo del otro programa.
+*rangée* no escribe nunca en el archivo del otro programa.
 
 ### Copias editadas
 
@@ -1793,7 +1864,7 @@ scripts](#el-editor-de-scripts).
 - **Después de cada importación** lo ejecuta en las fotos que se acaban de
   importar.
 
-rangée te muestra primero la lista de lo que cambiaría. No se escribe nada
+*rangée* te muestra primero la lista de lo que cambiaría. No se escribe nada
 hasta que eliges **Cambiar las fotos**. **Deshacer**, en la barra de abajo,
 lo devuelve todo como estaba, hasta que cambies otra cosa.
 
@@ -1834,7 +1905,7 @@ script hecho para darktable no funciona aquí tal cual.
   sus palabras clave, su álbum y el lenguaje Lua. Un clic en una palabra la
   explica, con un ejemplo. Un doble clic la escribe en el script.
 - **Probar** muestra la lista de lo que el script cambiaría en las fotos
-  seleccionadas en rangée. No se escribe nada ni se ejecuta ningún otro
+  seleccionadas en *rangée*. No se escribe nada ni se ejecuta ningún otro
   programa. Un error se muestra con su línea.
 - **Guardar** conserva el script. No cambia ninguna foto.
 - **Deshacer**, **Rehacer** y una búsqueda también están ahí. **Abrir en
@@ -1863,7 +1934,7 @@ image:run("cp", image.copy, "/home/me/website/" .. image.filename)
 ```
 
 El programa recibe una copia de la foto, nunca la foto misma, y la copia se
-elimina después. rangée no puede impedir ni deshacer lo que un programa hace
+elimina después. *rangée* no puede impedir ni deshacer lo que un programa hace
 en otro lugar del equipo: permíteselo solo a un script de confianza. En el
 Flatpak, un script solo encuentra los programas que están dentro.
 
@@ -1878,13 +1949,13 @@ rangee --run green-label --on "date:2026 stars:5"
 Un script se indica por su archivo o por su nombre. Después de `--on` va una
 búsqueda, como en [Buscar](#buscar). `--library FOLDER` toma otra unidad que
 la unidad de trabajo. Se muestran los cambios, y se te pregunta antes de
-hacer nada. rangée tiene que estar cerrado, y estos cambios no se pueden
-deshacer en rangée.
+hacer nada. *rangée* tiene que estar cerrado, y estos cambios no se pueden
+deshacer en *rangée*.
 
 ## Dejar entrar a un asistente de IA
 
 Un asistente de IA es un programa tuyo, con el que hablas. Puede mirar en
-rangée para responderte: «enséñame mis mejores fotos del verano pasado».
+*rangée* para responderte: «enséñame mis mejores fotos del verano pasado».
 Tiene que conocer MCP, el lenguaje común entre los asistentes y los demás
 programas.
 
@@ -1894,7 +1965,7 @@ programas.
 ![Cómo trabaja tu asistente de IA con rangée, por MCP](mcp.svg)
 
 **Piensa adónde van tus fotos.** Muchos asistentes funcionan en los equipos
-de una empresa, no en el tuyo. Lo que rangée muestra al tuyo se envía
+de una empresa, no en el tuyo. Lo que *rangée* muestra al tuyo se envía
 entonces allí. Por eso eliges lo que ve.
 
 ### Permitirle mirar
@@ -1909,7 +1980,7 @@ entonces allí. Por eso eliges lo que ve.
    propia documentación dice dónde está.
 4. Reinicia tu asistente.
 
-Las líneas son como estas. Copia las de tu rangée: la ruta del programa
+Las líneas son como estas. Copia las de tu *rangée*: la ruta del programa
 puede ser distinta.
 
 ```
@@ -1924,9 +1995,9 @@ puede ser distinta.
 ```
 
 Tu asistente tiene que ser un programa en tu equipo que pueda iniciar
-servidores MCP. Una página web por sí sola no puede llegar a rangée.
+servidores MCP. Una página web por sí sola no puede llegar a *rangée*.
 
-El asistente inicia entonces rangée por sí solo, sin ventana. Nada escucha
+El asistente inicia entonces *rangée* por sí solo, sin ventana. Nada escucha
 en la red. Mira tu unidad de trabajo, que tiene que estar conectada.
 
 Siempre ve tus álbumes, fechas, corazones, etiquetas, títulos, pies de foto,
@@ -1940,7 +2011,7 @@ principio. El asistente puede entonces proponer corazones, etiquetas,
 títulos, pies de foto, palabras clave, otro álbum o una marca para la
 papelera.
 
-- rangée tiene que estar abierto. Te muestra la lista de los cambios cada
+- *rangée* tiene que estar abierto. Te muestra la lista de los cambios cada
   vez, y tú aceptas o no. Antes no se escribe nada.
 - **Deshacer** los quita, como con un script.
 - Nunca elimina una foto ni la mueve a la papelera: eso solo lo haces tú.
@@ -1963,7 +2034,7 @@ terminal y conoce MCP. Con un modelo de [Ollama](https://ollama.com) en tu
 equipo, nada sobre tus fotos sale de él. Ollama solo no basta: no conoce
 MCP.
 
-Primero activa MCP en rangée, como se explica arriba, e instala Ollama y
+Primero activa MCP en *rangée*, como se explica arriba, e instala Ollama y
 OpenCode. Después crea una carpeta vacía, por ejemplo **photo-chat**, con
 dos archivos dentro.
 
@@ -1975,7 +2046,7 @@ FROM qwen3.5:9b
 PARAMETER num_ctx 32000
 ```
 
-El segundo archivo se llama **opencode.json**. Sustituye la ruta de rangée
+El segundo archivo se llama **opencode.json**. Sustituye la ruta de *rangée*
 por la que muestra en **Configuración**, **IA**. La línea que empieza por
 "permission" impide que OpenCode inicie programas y cambie archivos:
 
@@ -2027,34 +2098,34 @@ opencode
 ```
 
 La primera línea tiene que decir que rangee está conectado («connected»). La
-segunda abre OpenCode: haz allí tu pregunta. rangée solo tiene que estar
+segunda abre OpenCode: haz allí tu pregunta. *rangée* solo tiene que estar
 abierto para los cambios que dejes proponer al asistente.
 
 - **Es muy lento.** Quizá el modelo sea demasiado grande para tu tarjeta
   gráfica. En el primer archivo, escribe qwen3.5:4b en lugar de qwen3.5:9b y
   vuelve a escribir la línea con "create". Este modelo más pequeño es más
   rápido, pero se equivoca más: comprueba sus respuestas.
-- **Responde sin mirar tus fotos.** Nombra rangée en tu pregunta: «Con
-  rangée, ¿qué álbumes tengo del año pasado?»
+- **Responde sin mirar tus fotos.** Nombra *rangée* en tu pregunta: «Con
+  *rangée*, ¿qué álbumes tengo del año pasado?»
 
 ### Si no funciona
 
-- **No conoce rangée.** Revisa las líneas y reinicia el asistente.
+- **No conoce *rangée*.** Revisa las líneas y reinicia el asistente.
 - **Dice que no tiene permiso.** Activa lo que le falta en
   **Configuración**, **IA**.
 - **Dice que la unidad no está conectada.** Conecta tu unidad de trabajo.
-- **No puede proponer cambios.** Abre rangée: es allí donde aceptas.
+- **No puede proponer cambios.** Abre *rangée*: es allí donde aceptas.
 
 **Desactivar toda la IA** también le cierra la puerta al asistente.
 
 ## Compartir en Immich
 
-rangée puede enviar fotos a un servidor [Immich](https://immich.app/)
+*rangée* puede enviar fotos a un servidor [Immich](https://immich.app/)
 tuyo. No se envía nada si no pulsas Compartir y lo confirmas.
 
 Compartir es algo aparte de guardar. Un lugar donde se comparten fotos guarda
 copias para mostrar: no es ni una unidad de trabajo ni una copia de seguridad,
-y rangée nunca recupera tus fotos desde allí.
+y *rangée* nunca recupera tus fotos desde allí.
 
 ### Prepararlo
 
@@ -2071,11 +2142,11 @@ configuración de tu cuenta. Da a la clave estos permisos y ningún otro:
 - `asset.read`, `asset.view`, `asset.statistics`: opcionales, para que la
   página de inicio muestre las últimas fotos del servidor y las cuente.
 
-rangée pregunta al servidor si acepta la clave, y luego la pone en el
+*rangée* pregunta al servidor si acepta la clave, y luego la pone en el
 depósito de claves del equipo, nunca en la unidad de las fotos.
 
 Puedes añadir varias cuentas, en varios servidores o en el mismo. Dos cuentas
-en el mismo servidor necesitan nombres distintos, y rangée no puede saber
+en el mismo servidor necesitan nombres distintos, y *rangée* no puede saber
 cuál de ellas recibió una foto. La página de inicio tiene una tarjeta para
 cada cuenta. Lo que se propone al compartir se ajusta en Compartir, en
 **Immich**.
@@ -2109,7 +2180,7 @@ envían de nuevo; una foto quitada en un lado no se quita en el otro.
 
 ## Compartir en Pixelfed
 
-rangée puede compartir unas fotos en una publicación en
+*rangée* puede compartir unas fotos en una publicación en
 [Pixelfed](https://pixelfed.org/), donde cada uno sigue las fotos de los
 demás. No se envía ninguna foto ni ningún texto hasta que pulsas Compartir y
 confirmas. Solo el nombre de la ciudad sale al abrirse la ventana, para
@@ -2120,13 +2191,13 @@ buscarla en tu servidor.
 En la configuración, en Cuentas, pulsa **Añadir una cuenta** y elige
 Pixelfed. Escribe la dirección de tu servidor Pixelfed, como
 `https://pixelfed.social`, y pulsa **Conectar**. Tu navegador se abre en ese
-servidor. Acepta allí: rangée se conecta entonces solo. rangée nunca ve tu
+servidor. Acepta allí: *rangée* se conecta entonces solo. *rangée* nunca ve tu
 contraseña. La clave que da el servidor se guarda en el depósito de claves
 del ordenador. **Quitar**, en Cuentas, la quita de él.
 
 Puedes añadir varias cuentas. Para una segunda en el mismo servidor, cierra
 antes la sesión de la primera en tu navegador: si no, el servidor da otra
-vez la misma cuenta, y rangée lo dice.
+vez la misma cuenta, y *rangée* lo dice.
 
 ### Compartir fotos en una publicación
 
@@ -2143,7 +2214,7 @@ ventana pregunta:
   ISO, exposición, flash y programa de edición. Se rellena a partir del
   archivo. Cambia o vacía lo que quieras, o desmarca **Decir la cámara y sus
   ajustes**.
-- El lugar. Cuando las fotos dicen dónde se hicieron, y rangée conoce el
+- El lugar. Cuando las fotos dicen dónde se hicieron, y *rangée* conoce el
   nombre de la ciudad, se busca en tu servidor y se rellena. Elige **Ningún
   lugar** para no decir nada.
 - Quién puede ver la publicación: todo el mundo, quien tenga el enlace, o
@@ -2183,12 +2254,12 @@ publicación. Se guardan todos los enlaces. Una foto compartida en varios
 sitios, o varias veces en el mismo, los muestra todos en el panel derecho,
 el más reciente primero.
 
-Límites: los vídeos no se envían; rangée no cambia ni borra una publicación.
+Límites: los vídeos no se envían; *rangée* no cambia ni borra una publicación.
 Por ahora solo se ha probado en un servidor Pixelfed real.
 
 ## Compartir un álbum como página web
 
-rangée puede hacer una página web de un álbum, o de las fotos que elijas, y
+*rangée* puede hacer una página web de un álbum, o de las fotos que elijas, y
 darte un enlace para enviar. Quien lo abre ve las fotos en un navegador, sin
 cuenta ni aplicación.
 
@@ -2198,7 +2269,7 @@ cuenta ni aplicación.
 - **Estas fotos no están cifradas**, a diferencia de la copia de seguridad:
   la empresa que las guarda podría mirarlas.
 - **El enlace funciona hasta que lo detienes.** Entonces se eliminan las
-  copias que rangée puso en línea, no las que otros guardaron.
+  copias que *rangée* puso en línea, no las que otros guardaron.
 
 ### Elegir adónde van los álbumes compartidos
 
@@ -2219,10 +2290,10 @@ Cuentas.
 - **SFTP, FTPS y FTP**: los enlaces empiezan por la dirección web de la
   cuenta. Para cambiarla, edita la cuenta.
 
-Para probar una cuenta en un servidor, edítala y pulsa **Probar**: rangée
+Para probar una cuenta en un servidor, edítala y pulsa **Probar**: *rangée*
 envía una página diminuta, la mira como lo haría cualquiera y la quita. Un
 servidor no dice lo que permite tu suscripción: escríbelo en **Espacio que
-permite tu suscripción**, por ejemplo 100 MB. rangée resta lo que él mismo ha
+permite tu suscripción**, por ejemplo 100 MB. *rangée* resta lo que él mismo ha
 puesto allí, dice lo que queda, y avisa antes de una copia de seguridad o un
 álbum compartido que no cabría. No cuenta los demás archivos de tu sitio web.
 
@@ -2250,7 +2321,7 @@ foto seleccionada, se toman todas las fotos mostradas. Una ventana pregunta:
 
 La ventana dice cuánto ocupan las copias, y cuánto espacio queda cuando has
 escrito lo que permite tu suscripción, antes de que pulses **Compartir**.
-Después rangée las envía y muestra el enlace, con un botón para copiarlo y
+Después *rangée* las envía y muestra el enlace, con un botón para copiarlo y
 otro para abrirlo. Solo se envían copias JPEG. Los archivos no dicen ni dónde
 ni cuándo se hicieron, ni con qué cámara: solo lo dice la página, si lo
 pides.
@@ -2259,9 +2330,9 @@ En la página se puede abrir una foto en grande y reproducir un pase de
 diapositivas. El título, el pie de foto, la fecha y el lugar de una foto
 están ocultos al principio: el botón **i**, sobre la foto en grande, los
 muestra, al pasar el ratón o con un clic. La página está en el idioma de
-quien la mira si es uno de los seis de rangée, y si no en inglés. No carga
+quien la mira si es uno de los seis de *rangée*, y si no en inglés. No carga
 nada de otros sitios web y no cuenta sus visitas. Pide a los buscadores que
-no la incluyan. Al pie, un enlace lleva al sitio web de rangée.
+no la incluyan. Al pie, un enlace lleva al sitio web de *rangée*.
 
 Límites: los vídeos y los archivos raw no se envían. Las fotos marcadas para
 la papelera, o que están en ella, nunca se comparten.
@@ -2292,7 +2363,7 @@ anotados. Hay tres botones:
 - **Dejar de compartir…** elimina la página y las copias en línea. El enlace
   ya no muestra nada.
 
-Para las tres cosas, rangée tiene que poder llegar a la cuenta donde está el
+Para las tres cosas, *rangée* tiene que poder llegar a la cuenta donde está el
 álbum. Si has perdido tus claves o tu contraseña, elimina tú las fotos allí,
 en el sitio web de la empresa.
 
@@ -2347,14 +2418,14 @@ copia?**.
 
 - Hay un código escrito en la foto: escríbelo.
 - No hay ningún código escrito: guarda la foto, o una captura de pantalla, y
-  elige el archivo. rangée la compara con las fotos que compartiste y luego
+  elige el archivo. *rangée* la compara con las fotos que compartiste y luego
   busca el código escondido. Todo se hace en tu equipo.
 
-rangée muestra qué foto es, dónde compartiste esa copia y cuándo. El código
+*rangée* muestra qué foto es, dónde compartiste esa copia y cuándo. El código
 de cada copia también está en el panel derecho, junto a su enlace.
 
 Límites: solo se busca entre las fotos compartidas desde la unidad en uso.
-Una copia sin código se reconoce, pero rangée no puede decir de qué vez que
+Una copia sin código se reconoce, pero *rangée* no puede decir de qué vez que
 la compartiste viene. Es posible que no se reconozca un trozo muy pequeño de
 una foto o una copia muy cambiada.
 
@@ -2370,7 +2441,7 @@ horas; una comprobación se puede detener y reanudar, o limitar a un solo
 
 ### Salud de la unidad de trabajo
 
-Al abrir la unidad, y después cada hora, rangée lee lo que la unidad dice
+Al abrir la unidad, y después cada hora, *rangée* lee lo que la unidad dice
 de sí misma y lo muestra en la ficha de la unidad. Avisa cuando la unidad
 indica que está fallando, cuando tiene más zonas dañadas que antes, o
 cuando su última autoprueba encontró un fallo, y avisa de nuevo antes de
@@ -2393,10 +2464,10 @@ informes de salud y dice cuánto tardarían 64 GB de fotos. Cuando la
 velocidad ha bajado a la mitad desde la primera prueba, el informe lo dice:
 puede que la unidad o la tarjeta se esté gastando.
 
-- **Una unidad**: rangée escribe un archivo temporal de 1 GB como máximo, lo
+- **Una unidad**: *rangée* escribe un archivo temporal de 1 GB como máximo, lo
   lee y lo elimina, en 30 segundos como máximo. Tus fotos no se tocan. Hacen
   falta 5 GB libres. En un NAS, la red también cuenta.
-- **Una tarjeta de memoria**: rangée solo lee fotos, durante 15 segundos
+- **Una tarjeta de memoria**: *rangée* solo lee fotos, durante 15 segundos
   como máximo. El lector de la tarjeta también cuenta: compara pruebas
   hechas con el mismo.
 - **Escribir en una tarjeta de memoria**: **Probar también la escritura…**,
@@ -2427,7 +2498,7 @@ mes o un año cambia de carpeta por sí solo. Los nombres de archivo de la
 cámara se conservan.
 
 En cada carpeta, los archivos RAW van a una subcarpeta `raw/`, de modo que
-la carpeta misma muestra los JPEG cuando se explora sin rangée:
+la carpeta misma muestra los JPEG cuando se explora sin *rangée*:
 
 ```
 2026/2026-06 Concert Paris/
@@ -2439,7 +2510,7 @@ la carpeta misma muestra los JPEG cuando se explora sin rangée:
         SHA256SUMS
 ```
 
-### Sin rangée
+### Sin *rangée*
 
 Cada carpeta de fotos lleva una carpeta oculta `.rangee` con su propia
 base de datos y un archivo `SHA256SUMS`. Una carpeta se puede comprobar
@@ -2527,16 +2598,16 @@ Lo que dicen las propias fotos, para toda una carpeta:
 exiftool -T -FileName -Model -LensModel -DateTimeOriginal .
 ```
 
-No cambies `folder.db` a mano mientras rangée está en marcha. rangée anota
+No cambies `folder.db` a mano mientras *rangée* está en marcha. *rangée* anota
 ahí lo que sabe; las fotos y los archivos XMP nunca dependen de él.
 
 La carpeta `.rangee` de la raíz de la unidad contiene un índice de todas
-las carpetas. Es solo una copia: rangée lo reconstruye a partir de las
+las carpetas. Es solo una copia: *rangée* lo reconstruye a partir de las
 carpetas cuando difieren.
 
 ## La privacidad y la red
 
-rangée funciona sin red, con estas excepciones:
+*rangée* funciona sin red, con estas excepciones:
 
 - **Nombres de lugares.** Las posiciones de las fotos, redondeadas a un
   kilómetro aproximadamente, se envían a un servicio de nombres de lugares
@@ -2545,8 +2616,8 @@ rangée funciona sin red, con estas excepciones:
   en la configuración para no enviar nada.
 - **El mapa.** Las imágenes del mapa se descargan del servidor de teselas
   de OpenStreetMap, que así sabe qué zonas se miran.
-- **Los mensajes de rangée.** Una vez al día se lee un archivo en el sitio
-  web de rangée, que ve tu dirección de internet. No se envía nada. Un
+- **Los mensajes de *rangée*.** Una vez al día se lee un archivo en el sitio
+  web de *rangée*, que ve tu dirección de internet. No se envía nada. Un
   interruptor en la configuración lo desactiva.
 - **El desafío fotográfico.** Una vez al día se lee una página en Wikimedia
   Commons, que ve tu dirección de internet. No se envía nada. Un interruptor
@@ -2555,7 +2626,7 @@ rangée funciona sin red, con estas excepciones:
 - **La copia de seguridad**, cuando la pides: todo se cifra antes de
   enviarse.
 - **Los costes en OVH**, solo si has añadido una cuenta para ello: una vez
-  al día, rangée pregunta a OVH lo que cuestan tus almacenamientos. No se
+  al día, *rangée* pregunta a OVH lo que cuestan tus almacenamientos. No se
   envía nada sobre tus fotos.
 - **Describir**, solo si pones como dirección de Ollama la de otro equipo:
   en ese caso las fotos se envían allí, reducidas.
@@ -2564,7 +2635,7 @@ rangée funciona sin red, con estas excepciones:
   asistente de IA](#dejar-entrar-a-un-asistente-de-ia).
 
 Las caras se encuentran, y el texto se lee, con modelos integrados en
-rangée: no se envía nada a ningún sitio y no se descarga nada. Nunca se
+*rangée*: no se envía nada a ningún sitio y no se descarga nada. Nunca se
 envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 
 ## Configuración
@@ -2578,13 +2649,13 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
   doble clic y qué programas abren las fotos; cómo se hace una imagen
   copiada; cuánto permanece cada foto de un pase de diapositivas; si la
   unidad de trabajo activa guarda todos los álbumes; qué mensajes da la
-  campana, incluidos los del sitio web de rangée y el desafío fotográfico, y
+  campana, incluidos los del sitio web de *rangée* y el desafío fotográfico, y
   si el escritorio los muestra también; y un botón que reconstruye el índice
   de la unidad de trabajo.
 - **Importar**: si una importación empieza conservando o eliminando los
   archivos del origen; sonidos cuando termina una importación o una tarea
   encuentra un problema.
-- **Cuentas**: los lugares en línea a los que rangée puede llegar: S3, SFTP,
+- **Cuentas**: los lugares en línea a los que *rangée* puede llegar: S3, SFTP,
   FTPS, FTP, Immich, Pixelfed y Wikimedia Commons, con sus direcciones,
   claves y contraseñas, qué usa cada uno y, para la copia de seguridad, su
   frase de contraseña, si todos los álbumes van allí de forma predeterminada
@@ -2611,11 +2682,11 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 
 ### Empezar de cero
 
-**Restablecer rangée…**, al final de **General**, borra todo lo que rangée
+**Restablecer *rangée*…**, al final de **General**, borra todo lo que *rangée*
 guarda en tu equipo: tus ajustes, tus mensajes, la lista de tus unidades,
 tus copias de seguridad con sus frases de contraseña, y tus cuentas con sus
 claves y contraseñas. Pregunta dos veces, y la segunda vez hay que escribir
-`RESET`. rangée se cierra después, y vuelve a abrirse como el primer día.
+`RESET`. *rangée* se cierra después, y vuelve a abrirse como el primer día.
 
 No se toca ninguna unidad: tus fotos, álbumes, corazones, palabras clave y
 nombres se quedan. Tu copia de seguridad en línea y lo que has compartido
@@ -2648,7 +2719,7 @@ ellas, nadie podrá volver a abrir la copia de seguridad en línea.
 
 ## Qué funciona y dónde
 
-Hoy rangée solo funciona en Linux. Lo que puede hacer depende de cómo esté
+Hoy *rangée* solo funciona en Linux. Lo que puede hacer depende de cómo esté
 instalado.
 
 - **Compilado desde el código fuente o instalado desde el `.deb`**: todo
@@ -2686,3 +2757,43 @@ cuando escribas.
 - Los mensajes generados por una IA sobre un problema de seguridad se
   ignoran, salvo que traigan una solución completa, verificada por una
   persona.
+
+## Nombres y marcas
+
+*rangée* es un proyecto independiente. No tiene ninguna relación con las
+empresas, los proyectos y las marcas que se nombran en su documentación.
+Ninguno lo ha hecho, lo paga, lo aprueba ni responde de él. Sus nombres y
+marcas pertenecen a sus propietarios, y solo se citan para decir con qué
+funciona *rangée*, qué utiliza o en qué se ha probado:
+
+- **Servicios en línea**: [OVHcloud](https://www.ovhcloud.com), [Amazon
+  S3](https://aws.amazon.com/s3/), [Immich](https://immich.app),
+  [Pixelfed](https://pixelfed.org), [Wikimedia
+  Commons](https://commons.wikimedia.org),
+  [Wikidata](https://www.wikidata.org),
+  [Wikipedia](https://www.wikipedia.org),
+  [WikiPortraits](https://wikiportraits.org),
+  [OpenStreetMap](https://www.openstreetmap.org),
+  [Nominatim](https://nominatim.org), [GitHub](https://github.com), [Creative
+  Commons](https://creativecommons.org).
+- **IA**: [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
+  [Model Context Protocol](https://modelcontextprotocol.io),
+  [Qwen](https://qwen.ai),
+  [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
+  [OpenCV](https://opencv.org),
+  [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),
+  [Open Images](https://storage.googleapis.com/openimages/web/index.html),
+  [Google](https://about.google).
+- **Programas**: [darktable](https://www.darktable.org),
+  [GIMP](https://www.gimp.org), [ExifTool](https://exiftool.org),
+  [Lua](https://www.lua.org), [SQLite](https://www.sqlite.org),
+  [GNOME](https://www.gnome.org), [GTK](https://www.gtk.org),
+  [GStreamer](https://gstreamer.freedesktop.org),
+  [Flatpak](https://flatpak.org), [Flathub](https://flathub.org),
+  [Montserrat](https://github.com/JulietaUla/Montserrat).
+- **Ordenadores y cámaras**: [Linux](https://www.kernel.org),
+  [Ubuntu](https://ubuntu.com), [Debian](https://www.debian.org),
+  [Windows](https://www.microsoft.com/windows),
+  [macOS](https://www.apple.com/macos), [NVIDIA](https://www.nvidia.com),
+  [AMD](https://www.amd.com), [Fujifilm](https://www.fujifilm.com),
+  [Bluetooth](https://www.bluetooth.com).

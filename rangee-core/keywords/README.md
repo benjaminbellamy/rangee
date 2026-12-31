@@ -13,7 +13,7 @@
 - the translations and other names of [Wikidata](https://www.wikidata.org),
   under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
-Changed by rangée: makes, models, made-up people, Latin names and names with
+Changed by *rangée*: makes, models, made-up people, Latin names and names with
 commas are left out, and the translations of
 `packaging/keyword-corrections.txt` replace those of Wikidata.
 

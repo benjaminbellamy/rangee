@@ -1,4 +1,4 @@
-# rangée
+# *rangée*
 
 One photo software to import, sort, share, back up. Running on your laptop only.
 
@@ -6,7 +6,7 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 
 ## Contents
 
-- [What rangée is for](#what-rangée-is-for)
+- [What *rangée* is for](#what-rangée-is-for)
 - [Words used here](#words-used-here)
 - [A typical workflow](#a-typical-workflow)
 - [Choosing the working drive](#choosing-the-working-drive)
@@ -20,7 +20,7 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 - [Memories](#memories)
 - [Browsing](#browsing)
 - [Sorting photos](#sorting-photos)
-- [What rangée works out of photos](#what-rangée-works-out-of-photos)
+- [What *rangée* works out of photos](#what-rangée-works-out-of-photos)
 - [People](#people)
 - [Places and the map](#places-and-the-map)
 - [Cameras](#cameras)
@@ -39,12 +39,13 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 - [Keyboard](#keyboard)
 - [What works where](#what-works-where)
 - [Not there yet](#not-there-yet)
+- [Names and brands](#names-and-brands)
 
-## What rangée is for
+## What *rangée* is for
 
 ![rangée, what it takes in, where it keeps photos and what it works with](overview.svg)
 
-rangée is meant to replace online photo services with something you own: one
+*rangée* is meant to replace online photo services with something you own: one
 program that imports, sorts, shares and backs up, and that runs on your own
 computer, with no account and no subscription.
 
@@ -58,20 +59,21 @@ photos follow the [3-2-1
 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): three copies,
 on two kinds of storage, one of them away from home.
 
-rangée takes the photos out of a memory card, a phone or a camera using
-[PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol), puts them on
-a drive of yours, proves that each copy is the same as its original, and
-then helps you find, sort and share them.
+*rangée* takes the photos out of a memory card, a phone or a camera, puts them
+on a drive of yours, proves that each copy is the same as its original, and
+then helps you find, sort and share them. A phone or a camera that shows up as
+a regular drive is read like a memory card. One that does not is read through
+[PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol).
 
 It rests on a few choices:
 
 - **Your photos stay yours, and stay readable.** They are ordinary files in
-  ordinary folders, named by date and album. Nothing needs rangée to be
+  ordinary folders, named by date and album. Nothing needs *rangée* to be
   opened, moved or checked.
 - **A copy counts only once it is proven.** Each file is read back from the
-  drive and compared with its original before rangée says it is imported,
+  drive and compared with its original before *rangée* says it is imported,
   and before anything is deleted from the card.
-- **The drive is complete on its own.** Everything rangée knows about your
+- **The drive is complete on its own.** Everything *rangée* knows about your
   photos is kept on the drive, beside them. The computer keeps only
   preferences and, for the home page, a few small pictures and the numbers
   of your drives. Plug the drive into another computer and everything is
@@ -82,16 +84,16 @@ It rests on a few choices:
   descriptions are worked out on your computer. The exceptions are named
   under [Privacy and the network](#privacy-and-the-network).
 - **Nothing is deleted behind your back.** Photos go to a trash you can
-  take them back from; emptying it is the only way rangée deletes a photo.
+  take them back from; emptying it is the only way *rangée* deletes a photo.
 
-rangée is at an early stage: version 0.1.0, developed and tested on Linux.
+*rangée* is at an early stage: version 0.1.0, developed and tested on Linux.
 
 ### Why it matters that all is local
 
 - **Your data stays yours, and yours only.** Your photos, the faces of your
   family and friends and the places you go are on your own drives. No
   company reads them, sells them or trains an AI on them.
-- **No data breach at rangée.** rangée has no account and no server that
+- **No data breach at *rangée*.** *rangée* has no account and no server that
   holds your photos: there is nothing there to steal. The little that goes
   over the network is told under [Privacy and the
   network](#privacy-and-the-network).
@@ -110,7 +112,7 @@ rangée is at an early stage: version 0.1.0, developed and tested on Linux.
 
 ### Your freedom
 
-rangée is free software, under the GNU GPL, version 3 or later. You have the
+*rangée* is free software, under the GNU GPL, version 3 or later. You have the
 right to:
 
 - **use it**, free of charge, as much as you want and for anything;
@@ -133,8 +135,20 @@ right to:
 - **Checksum**: a fingerprint of a file's content. Two files with the same
   checksum are the same.
 - **Trash**: a hidden folder where removed photos wait until you empty it.
-- **Tasks**: the panel at the bottom of the window that shows what rangée
+- **Tasks**: the panel at the bottom of the window that shows what *rangée*
   is doing, did, and has waiting.
+
+### Copies and backups take albums, sharing takes photos
+
+- **A copy on another drive takes albums.** All the photos of an album go
+  there, or none of them.
+- **An online backup takes albums.** All the photos of an album go there, or
+  none of them.
+- **Sharing takes any photos.** One photo, several, or a whole album.
+
+You choose album by album. There is no group of albums to copy or to back up
+as one: each album has its own choice, for each copy and each backup. To keep
+a photo out of a copy or of a backup, move it to another album.
 
 ## A typical workflow
 
@@ -145,7 +159,7 @@ right to:
    ones that go together.
 3. Press Import. Each file is copied and verified; then, if you asked, the
    card is emptied of what was verified.
-4. rangée works out the quality of the photos, groups those that look
+4. *rangée* works out the quality of the photos, groups those that look
    alike, finds faces, and can write captions, as ticked on the Import
    page.
 5. Open the album. The look-alikes stand together in a frame: click its mark
@@ -153,7 +167,7 @@ right to:
    trash.
 6. Give stars, colour labels, a title, a caption and keywords. Name the
    people.
-7. Develop the raw files in darktable or another program; rangée shows the
+7. Develop the raw files in darktable or another program; *rangée* shows the
    edited copy.
 8. Share the chosen photos on your Immich server, on Pixelfed, or as a web page.
 9. Now and then, verify the drive: every file is read again and compared
@@ -161,15 +175,15 @@ right to:
 
 ## Choosing the working drive
 
-The home page lists the drives rangée knows, the sources plugged in, and
+The home page lists the drives *rangée* knows, the sources plugged in, and
 the sharing place once one is set.
 
-- **Select the working drive** asks for a folder. rangée creates a hidden
+- **Select the working drive** asks for a folder. *rangée* creates a hidden
   `.rangee` folder in it and changes nothing else that is already there.
 - A drive's card says first what it is: **This computer**, **External disk**
   or **NAS**; then its state: active, synced copy, not plugged in, not
   connected. It says so when the drive is away too, with what to do to see
-  its photos. **Connected, no rangée photos here** means that the drive is
+  its photos. **Connected, no *rangée* photos here** means that the drive is
   there, but holds no library.
 - The switch on a drive's card makes it the **active working drive**, where
   imports go. Turning it off changes nothing on the drive and does not
@@ -179,12 +193,12 @@ the sharing place once one is set.
   things. **More** holds the rest: its health reports, or removing it from
   the list (nothing on the drive is deleted). The pictures stay on the card,
   in grey, while the drive is not connected.
-- A network folder must first be connected in the file manager; rangée can
+- A network folder must first be connected in the file manager; *rangée* can
   then connect it again with a click. It is slower, and its databases can
-  be damaged if the connection drops while rangée writes.
-- While rangée works on a drive it leaves a mark there that names the
+  be damaged if the connection drops while *rangée* writes.
+- While *rangée* works on a drive it leaves a mark there that names the
   computer. A drive marked by another computer is not opened by itself:
-  rangée tells which computer and since when, and asks before using it
+  *rangée* tells which computer and since when, and asks before using it
   anyway. This keeps two computers from working on the same network drive
   at once.
 
@@ -195,22 +209,22 @@ one to see more.
 
 - **3 copies, 2 kinds of disk, 1 somewhere else** are the three parts of the
   3-2-1 rule. Green: all your photos follow it. Red: none does. Yellow: some
-  do, and rangée tells how many albums follow it whole, such as **1 of 3
+  do, and *rangée* tells how many albums follow it whole, such as **1 of 3
   albums**; or how many photos do not, when they are in no album or not on
   the active drive. Two folders of the same disk count as one copy, and a
   sharing place is not one.
 - The encrypted backup online counts as a copy kept somewhere else, on a
   kind of disk of its own. Photos not sent yet turn the rule yellow.
-- rangée cannot know where a disk is kept. To say it, tick **Kept somewhere
+- *rangée* cannot know where a disk is kept. To say it, tick **Kept somewhere
   else** in the **More** menu of its card.
 - **Photos** counts the photos of the active working drive; then those you
-  can reach now, on all the drives that are connected; then all those rangée
+  can reach now, on all the drives that are connected; then all those *rangée*
   knows, also on the drives that are away. Each photo counts once, however
   many copies it has.
 - **Free** is the room left on all your drives, with what your photos take
   and what other files do.
 - **online storage** is what your storages at OVH really cost, this month so
-  far and the month before. The tile is there only once rangée could read
+  far and the month before. The tile is there only once *rangée* could read
   it: see [What it really costs](#what-it-really-costs).
 - Albums, cameras, lenses, countries, faces and keywords are those of the
   active working drive.
@@ -228,17 +242,17 @@ one to see more.
 - A card **Shared albums** stands for each account you share albums from as
   a web page. It shows four of their photos, and tells how many albums and photos
   are there. A press on it lists them.
-- A place that holds nothing says so. A question mark means that rangée does
+- A place that holds nothing says so. A question mark means that *rangée* does
   not know its photos, and the card tells why.
 
 For the drives that are not connected, the numbers are those of the last
-time they were. rangée keeps them on your computer, and removes them when
+time they were. *rangée* keeps them on your computer, and removes them when
 you remove the drive from the list.
 
 ## Copies of the working drive
 
 A copy is a second drive, or a folder on a NAS, that holds the same library
-as the working drive: the same folders, readable without rangée like the
+as the working drive: the same folders, readable without *rangée* like the
 first. Nothing moves between the two by itself: you ask for each sync.
 
 - **Make a synced copy…**, on the home page, asks for an empty folder. **Copy
@@ -388,8 +402,8 @@ active drive.
 
 ## Accounts
 
-An account is a place online that rangée can reach. You add your accounts in
-the settings, under **Accounts**. The list is empty at first: rangée needs
+An account is a place online that *rangée* can reach. You add your accounts in
+the settings, under **Accounts**. The list is empty at first: *rangée* needs
 none to import, sort and annotate your photos.
 
 Which albums are backed up is chosen on each album. What goes with the photos
@@ -414,7 +428,7 @@ both the backup and the shared albums.
 
 ### Adding an account
 
-Press **Add an account**, choose the kind, then fill in what it needs. rangée
+Press **Add an account**, choose the kind, then fill in what it needs. *rangée*
 tries the account before it adds it, and says why when it does not work. You
 can correct what you typed, or press **Keep it anyway** to correct it later.
 Every kind can be given a name of your choice.
@@ -427,7 +441,7 @@ the way anyone would, and takes it away.
   keys. For OVH, the window says what to do there, step by step.
 - **SFTP**: the server, the user, and a password or an SSH key. For a key,
   choose the file of the private one, whose name does not end with `.pub`.
-  rangée remembers where the file is and never copies it. The server first
+  *rangée* remembers where the file is and never copies it. The server first
   shows its own key, and no password is sent before you accept it.
 - **FTPS** and **FTP**: the server, the user and the password. The company
   that hosts your website gives these three, often under “FTP access”.
@@ -435,7 +449,7 @@ the way anyone would, and takes it away.
   Prefer SFTP or FTPS when the server offers one of them.
 - **The port**, for SFTP, FTPS and FTP: leave it empty for the usual one, 22
   for SFTP, 21 for FTPS and FTP. Type another one if the company gives it. A
-  server that only takes FTPS on port 990 does not work with rangée.
+  server that only takes FTPS on port 990 does not work with *rangée*.
 - **The web address and the two folders**, for SFTP, FTPS and FTP: a server
   often has one address to send files and another one to see them in a
   browser. Type both, each with its folder. The two folders are the same
@@ -456,7 +470,7 @@ tells you what uses the account, and asks. What it holds online stays there.
 
 ## Backing up online
 
-rangée can send a copy of the albums you choose, and of what you say of
+*rangée* can send a copy of the albums you choose, and of what you say of
 their photos, to an S3 storage you rent, or to a server by SFTP, FTPS or
 FTP. Everything is encrypted on your computer before it leaves. The company
 that keeps it sees neither your photos nor their names; it sees how many
@@ -474,9 +488,9 @@ is not there. Then press **Edit** beside it, and **Back up to this
 account…**. A window asks:
 
 1. For a server, the folder the backup goes in. Best is a folder that no
-   website shows. rangée makes it if it is not there.
+   website shows. *rangée* makes it if it is not there.
 2. The passphrase, of 12 characters or more, typed twice. Or press
-   **Generate**: rangée draws six English words at random and shows them. If
+   **Generate**: *rangée* draws six English words at random and shows them. If
    the account already holds a backup of these photos, type the passphrase of
    that one.
 
@@ -495,10 +509,10 @@ in that of the account, as long as the keyring keeps it. Anybody can read the
 text file: do not leave it on the computer.
 
 The passphrase is kept in the keyring of the computer, never on the drive.
-**Forget** takes it out. The backup stays online, but rangée cannot use it
+**Forget** takes it out. The backup stays online, but *rangée* cannot use it
 until you type the passphrase again.
 
-A server does not check what it receives. So rangée reads each file back
+A server does not check what it receives. So *rangée* reads each file back
 after sending it by SFTP, FTPS or FTP: this is slower than an S3 storage.
 
 ### Several backups
@@ -570,14 +584,14 @@ the next time.
 
 The home page has a card **Online backup** for each storage. It tells how
 many photos are left to send, when the last backup was done and what the
-storage costs in a month. rangée never backs up by itself: press the button
+storage costs in a month. *rangée* never backs up by itself: press the button
 after each import. The card shows four of the photos the storage holds, from
 the small pictures kept on your computer.
 
 You can back up from any drive, also from one that holds only some of the
 albums: the others stay online as they were last sent.
 
-If you changed an album on another drive and backed it up from there, rangée
+If you changed an album on another drive and backed it up from there, *rangée*
 asks you to sync the two drives first. Otherwise, the older titles and
 hearts of this drive would replace the newer ones online.
 
@@ -632,10 +646,10 @@ drive, nor online.
 
 The Tasks show the progress, and you can stop. To go on, restore the same
 albums into the same folder again: what is already there is not downloaded
-twice. At the end, rangée tells how many photos came back, and names each
+twice. At the end, *rangée* tells how many photos came back, and names each
 file that did not, with the reason.
 
-The folder is then a drive of rangée like any other: press **Make it the
+The folder is then a drive of *rangée* like any other: press **Make it the
 working drive** to work on it. If you restored only some albums, it is a
 copy that holds only those. It can be synced and backed up online like any
 other.
@@ -643,15 +657,57 @@ other.
 The company may charge for getting photos back, mostly from the kinds of
 storage meant for what is seldom read.
 
+### How S3 storage works, and what is invoiced
+
+![How S3 storage works, and what is invoiced](s3.svg)
+
+S3 is a way to keep files on the computers of a company, and to pay for what
+you use. Amazon made it first; many other companies now offer storage that
+works the same way, OVH among them. Your files are in a **container**, also
+called a bucket. It has no size to choose: it grows with what you put in it.
+Two keys open it, and its endpoint tells where it is.
+
+There is no single price. The invoice adds up several things, and each company
+has its own prices:
+
+- **Storage**: what you keep, for as long as you keep it. The price is that of
+  1 GB for a month: 100 GB kept for half a month cost as much as 50 GB for a
+  whole one. With **Versioning** on, the old versions a container keeps are
+  counted too.
+- **Upload**, also called “ingress” or incoming traffic: what you send. Most
+  companies do not charge for it.
+- **Download**, also called “egress” or outgoing traffic: all that leaves the
+  container towards the internet. It is what you read when you browse or
+  restore a backup, and also each photo seen by those who open an album you
+  share as a web page. Some companies charge for each GB, and it may cost more
+  than keeping that GB for a month. It is the usual surprise of an invoice.
+- **Requests**: each file sent, read or listed is a request. Some companies
+  charge for them, by the thousand.
+- **Cold storage**: the kinds meant for what is seldom read cost less to keep.
+  But each GB you read back has a price, on top of the download, and a file
+  deleted early is charged as if it had stayed a number of days.
+
+At OVH, with the **Standard** kind, only the storage is paid: upload, download
+and requests are free. **Infrequent Access** and **Active Archive** add the
+price of reading back, and at least 30 or 90 days. This is what [the page of
+OVH](https://www.ovhcloud.com/en-ie/public-cloud/object-storage/classes/) said
+in December 2026. Amazon, for example, also charges for [download and
+requests](https://aws.amazon.com/s3/pricing/). Look at the prices of your
+company before you choose.
+
+An example, with made-up prices: at 0.01 € for 1 GB a month, a backup of 500
+GB costs 5 € each month. If download costs 0.05 € for 1 GB, restoring all of
+it costs 25 €, once. Where download is free, it costs nothing more.
+
 ### What it costs
 
-rangée estimates what each storage costs in a month: for each album on the
+*rangée* estimates what each storage costs in a month: for each album on the
 page of the albums and in the right panel, and for each storage on the home
 page. Of an album that does not go to a storage, the page says what it would
 cost there.
 
 The estimate counts everything that is to be there once the backup is
-complete. For OVH, rangée uses its public prices of December 2026, without
+complete. For OVH, *rangée* uses its public prices of December 2026, without
 tax. For another company, type the price of 1 GiB for a month in the window
 of its account; what you type there also replaces the price of OVH. Nothing
 is estimated for a server by SFTP, FTPS or FTP.
@@ -662,11 +718,11 @@ right.
 
 ### What it really costs
 
-The estimate is only a calculation. If your storages are at OVH, rangée can
+The estimate is only a calculation. If your storages are at OVH, *rangée* can
 also read what OVH really counts for them. It knows no other company yet.
 
 The keys of a storage cannot read what it costs: OVH asks for another key.
-When you add an S3 storage at OVH, rangée offers to add that key too. You
+When you add an S3 storage at OVH, *rangée* offers to add that key too. You
 can also do it later:
 
 1. In **Settings**, **Accounts**, press **Add an account** and choose **OVH
@@ -677,16 +733,16 @@ can also do it later:
    that begin with GET as they are: with them, the key can only read your
    projects and their use. It cannot order, change or delete anything.
 4. If the internet address of your home never changes, you can allow this
-   address only. The key is then useless to anybody elsewhere, but rangée
+   address only. The key is then useless to anybody elsewhere, but *rangée*
    cannot read the costs on a trip either.
-5. Press **Create keys** at OVH, and copy the three codes into rangée. OVH
+5. Press **Create keys** at OVH, and copy the three codes into *rangée*. OVH
    shows them only once. They are kept in the keyring of your computer.
 
 A tile of the home page then shows the total of this month so far, and that
 of the month before. Press it to see each container, month by month. Only
-the containers rangée uses are counted, not the others you may have there.
+the containers *rangée* uses are counted, not the others you may have there.
 
-rangée asks OVH once a day. **Read the costs**, in that window, asks again
+*rangée* asks OVH once a day. **Read the costs**, in that window, asks again
 at once.
 
 The amounts are those OVH counts. They may differ from your invoice, for
@@ -701,7 +757,7 @@ becomes one more account. Everything else is copied; the keys must be able to
 read the other container.
 
 The duplicate is a storage like the others, but **OVH fills it from another
-container** is on: rangée sends nothing there. After each backup, rangée
+container** is on: *rangée* sends nothing there. After each backup, *rangée*
 looks at which photos arrived there, and looks again every five minutes for
 an hour until all have. **Check** looks at once. A photo counts there, as one
 more copy in the 3-2-1 rule, once all its files have arrived. Both containers
@@ -756,7 +812,7 @@ an import from a device that was stopped does not start again by itself.
   one. The list can be ordered by date then place, or by place then
   date.
 - The boxes **JPEG/HEIF**, **Raw** and **Videos** choose which files are
-  imported; rangée remembers them. A photo that has only a JPEG is left out
+  imported; *rangée* remembers them. A photo that has only a JPEG is left out
   when JPEG/HEIF is not ticked, and the page tells how many are. What is
   left out stays on the card and is never deleted. You can import it later:
   a raw file then joins its photo.
@@ -777,7 +833,7 @@ Four boxes at the top of the Import page say what is worked out of the
 photos once they are imported: **Quality and look-alikes**, **Describe
 photos**, **Find people**, **Read text**. Describing needs the first one.
 Their starting state is set in the settings. Nothing is worked out unless a
-box is ticked; older albums are processed from their menu. See [What rangée
+box is ticked; older albums are processed from their menu. See [What *rangée*
 works out of photos](#what-rangée-works-out-of-photos).
 
 ### Deleting from the source
@@ -819,8 +875,8 @@ A click on it, or Ctrl+M, opens the list, grouped by nature:
 
 - **Problems**: a task failed, or files need a look. Told even when the task
   was short.
-- **From rangée**: a new version, or an important message, written on the
-  website of rangée. It is read once a day. Nothing is sent about you or
+- **From *rangée***: a new version, or an important message, written on the
+  website of *rangée*. It is read once a day. Nothing is sent about you or
   your photos; the website sees your internet address, as for any page. A
   switch in **Settings**, **General**, turns it off.
 - **Late copies and backups**: photos have been waiting for more than a
@@ -846,7 +902,7 @@ read; it is then shown in grey, and its first button marks it as unread
 again. The two buttons beside a message mark it as read and delete it;
 **Mark all as read** and **Delete all** do so for the whole list. A
 notification on the desktop has the same two buttons. Messages stay until
-you delete them, even when rangée was closed in between. They are kept on
+you delete them, even when *rangée* was closed in between. They are kept on
 your computer, not on your drives. A task you stop yourself gives no
 message.
 
@@ -865,8 +921,8 @@ album or stop sharing it. Removed before that, it comes back after 6 months.
 ### On the desktop
 
 While you use another program, problems and finished tasks also show as a
-notification of your desktop. A click on it brings rangée back and opens
-what it is about. rangée must be open: once closed, it tells nothing.
+notification of your desktop. A click on it brings *rangée* back and opens
+what it is about. *rangée* must be open: once closed, it tells nothing.
 
 In the settings, under **General**, you choose which messages you want,
 whether the desktop shows them too, and when a copy or a backup is late:
@@ -874,7 +930,7 @@ after 1, 3 or 6 months.
 
 ## Memories
 
-Each day, rangée brings back a few of your old photos, up to four memories.
+Each day, *rangée* brings back a few of your old photos, up to four memories.
 They are cards on the home page, and lines under **Memories** in the left
 panel. A click plays the photos of a memory, fifteen at most, as a sliding
 mosaic (see [Slideshow](#slideshow)). Escape then shows its page, like any
@@ -882,14 +938,14 @@ other: you can rate the photos, share them or see them full screen. The
 settings, under **Memories**, let you choose another slideshow, or the page
 only.
 
-No AI picks them. rangée goes by what it already knows: dates, places,
+No AI picks them. *rangée* goes by what it already knows: dates, places,
 people, albums, your hearts, then its own rating. With a bit of chance, each
 day is different, but the choice stays the same all day long.
 
 Only the best photos come back: those with four or five hearts, or those
-rangée gave four or five sparkles when you gave no heart. With three hearts,
+*rangée* gave four or five sparkles when you gave no heart. With three hearts,
 a photo also needs four sparkles, if it was analysed. When an album was not
-analysed, rangée cannot tell its best photos and picks by chance: analyse it
+analysed, *rangée* cannot tell its best photos and picks by chance: analyse it
 for better memories.
 
 ### What comes back
@@ -974,9 +1030,9 @@ right are **Bookmarks**, **Import**, **Settings**, the bell and the menu.
 What is planned and not built yet is shown in grey, at its future place.
 
 **Documentation**, in the menu and on the home page, opens this text in a
-window of its own, which stays above that of rangée. Its index is on the
+window of its own, which stays above that of *rangée*. Its index is on the
 left. The list at the top changes its language: **Automatic** is that of
-rangée.
+*rangée*.
 
 The field at the top left, or Ctrl+F, searches the text. It finds the texts
 that hold all the words you type; the beginning of a word is enough, and
@@ -1037,7 +1093,7 @@ album follows it.
   selected. Once several are selected, a click on another adds it and a
   click on a selected one takes it away. Shift and a click select all the
   photos from the last one selected to this one. Escape unselects them all.
-- A double click opens the photo: in rangée, or in the program chosen in
+- A double click opens the photo: in *rangée*, or in the program chosen in
   the settings.
 
 ### Filtering a page
@@ -1084,18 +1140,18 @@ are selected, only those play; if one is, it starts from that one. Videos
 are left out. After the last photo it starts again, and the screen does not
 go to sleep.
 
-The small arrow beside the button lists three modes; rangée remembers the
+The small arrow beside the button lists three modes; *rangée* remembers the
 last one you used:
 
 - **Photos**: each photo is shown whole and does not move.
 - **Moving photos**: each photo fills the screen and comes closer, goes away
-  or slides, towards the faces if rangée found some. Its edges may leave the
+  or slides, towards the faces if *rangée* found some. Its edges may leave the
   screen.
 - **Sliding mosaic**: photos of different sizes fill a grid of three squares
   by three. Others slide into their place, most often one by one, here and
   there. With fewer than ten photos the grid is smaller, so that none is
   seen twice. The edges of a photo may be cut; faces stay in view when
-  rangée found them.
+  *rangée* found them.
 
 The title of the page or of the memory shows over the first photo, in all
 three modes. Under it is when the photos were taken, or how many they are
@@ -1114,15 +1170,15 @@ slower with it.
 
 Ctrl+I shows what is known of the selected photos: name, formats, size,
 dates, album, position with a small map and the name of the place, what the
-camera wrote (camera, lens, exposure), what rangée worked out, and the
+camera wrote (camera, lens, exposure), what *rangée* worked out, and the
 fields you can fill.
 
 When no photo is selected, the panel tells of the whole page: how many
-photos, when they were taken, their size, how many you and rangée rated,
+photos, when they were taken, their size, how many you and *rangée* rated,
 their albums, their cameras and the people named on them. With a filter on,
 it tells of the photos shown. A map shows where they were taken. At the end,
 very small pictures show the best photos first: by your rating, then by
-rangée's. Those that look like a better one come last. A click on one goes to
+*rangée*'s. Those that look like a better one come last. A click on one goes to
 that photo.
 
 For an album, the panel also tells of each copy whether the album is there,
@@ -1139,7 +1195,7 @@ and Best photos.
 ### Anamorphic lenses
 
 Such a lens squeezes the picture along its length. Under **Analysis**, the
-settings have a table of these lenses with their ratio; rangée then shows
+settings have a table of these lenses with their ratio; *rangée* then shows
 their photos as they should be, small pictures included. With 1.6, 7728×5152
 becomes 7728×3220. **Add a lens…** offers the other lenses of the photos you
 imported, and the bin takes a lens out of the table. A lens whose name says
@@ -1154,7 +1210,7 @@ than twice as long as wide is taken for one put right elsewhere.
 ### Photos that name the wrong lens
 
 A lens without contacts tells the camera nothing: the camera writes the lens
-last chosen in its menu, which may not be the one you used. rangée looks at
+last chosen in its menu, which may not be the one you used. *rangée* looks at
 the photos that say no aperture, and only at those. When their faces are
 analysed, it judges them together with the photos taken along with them:
 
@@ -1178,7 +1234,7 @@ lens**.
 The photo files are not changed. The lens you choose is written in the XMP
 file (`exifEX:LensModel` and `exif:FocalLength`), and used everywhere:
 lists, search, filter, and the ratio of an anamorphic lens. Nothing is said
-of photos without a face nor a neighbour to judge them by, and rangée can be
+of photos without a face nor a neighbour to judge them by, and *rangée* can be
 wrong: nothing changes until you accept.
 
 ### Copying a photo
@@ -1209,7 +1265,7 @@ takes it away. Both work in the list, in the viewer and when comparing.
 
 The right panel has a field for each, kept when Enter is pressed or the
 field is left, for one photo or several at once. Keywords are typed with
-commas between them. The left panel lists every keyword in use. rangée knows
+commas between them. The left panel lists every keyword in use. *rangée* knows
 about 11,000 common words: it shows them in your language and writes them in
 English in the files, so that a thing has one word whoever wrote it. Typed
 in French, “ceinture” is written “belt”. A word it does not know, such as a
@@ -1230,7 +1286,7 @@ are in very bold letters, groups in bold ones, keywords in thin ones. A
 click on a word shows its photos, and the left panel opens at the place of
 that word in the tree.
 
-- rangée knows the place of the 11,000 words it can give, and sorts them by
+- *rangée* knows the place of the 11,000 words it can give, and sorts them by
   itself, without a model. The other keywords, such as names you type, are
   sorted by the model that writes texts, from the words alone; without a
   model they stay in Unsorted.
@@ -1275,7 +1331,7 @@ when you are sure.
 
 **Trash of this album…**, above the photos of an album, lists what its
 trash holds, puts photos back as they were, and empties it. Emptying the
-trash is the only way rangée deletes a photo from the drive.
+trash is the only way *rangée* deletes a photo from the drive.
 
 The three buttons have three icons: a closed bin marks, an arrow going into
 a bin moves, and an arrow coming out of a bin opens the trash.
@@ -1290,16 +1346,16 @@ dragged from elsewhere onto an album are imported into it.
 **Move**, above the photos or in their menu, asks which album the selected
 photos go to: type part of its name, or the name of a new album. **No
 album** puts them back in the folders by day. A photo is in one album only,
-so it leaves the one it was in. What you and rangée know of it goes along.
+so it leaves the one it was in. What you and *rangée* know of it goes along.
 A photo stays where it is when the album already holds one of that name.
 
 **Undo**, at the bottom of the window, puts the photos back, dragged ones
-too. It stays there until rangée has something else to say. An album made
+too. It stays there until *rangée* has something else to say. An album made
 for them, now empty, goes to the trash of the drive.
 
 ### Albums and the other drives
 
-rangée remembers the albums of every drive it opened, with four small
+*rangée* remembers the albums of every drive it opened, with four small
 pictures of each. Those that the drive you use now does not hold are in
 grey, in the left panel and on the page of the albums. The eye, beside
 **Albums**, shows or hides them.
@@ -1321,7 +1377,7 @@ In the menu of an album, with a right click:
   this drive and of the connected copies. It can then only be taken back by
   hand. Unplugged copies follow at their next sync, and online backups keep
   it.
-- **Forget the unplugged drives that hold it…** has rangée no longer count
+- **Forget the unplugged drives that hold it…** has *rangée* no longer count
   these copies. On a grey album, **Forget this album…** takes it off the
   list. No photo is deleted, and what was forgotten comes back when the
   drive is plugged in again.
@@ -1331,12 +1387,19 @@ entirely, not only this album. **Delete from this drive only** is grey on a
 drive that keeps all the albums, and when no other drive that holds the
 album is connected.
 
-## What rangée works out of photos
+## What *rangée* works out of photos
 
 Four jobs can run on an album. Each is asked for on the Import page, or
 later from the menu of an album.
 
 ### Quality and look-alikes
+
+This helps you sort when there are many photos. After a burst, or a day with
+hundreds of photos, ten pictures may look the same, and finding the one that
+is sharp and where nobody blinks means opening them one by one. *rangée* looks
+at them all first: it groups those that look alike, puts the best first, and
+shows which are blurred, too dark or with closed eyes. It is only a help. It
+throws nothing away: you choose, and a blurred photo may be the one you love.
 
 Each photo is measured on a reduced picture: how sharp it is, how much of
 it is too bright or too dark, and, when a face is found, how sharp its
@@ -1378,7 +1441,7 @@ one around each eye, and one around the mouth of the main face. Their colour
 is that of the bar: red for the most closed eyes or the smallest smile of
 the album, then yellow, and green for the best. On a group photo, the eyes
 of every face that is clear enough have their squares. On photos analysed
-before rangée drew squares, choose **Analyse**, then **What is missing**,
+before *rangée* drew squares, choose **Analyse**, then **What is missing**,
 once.
 
 Two more bars are told by the photo at its full size and by the camera.
@@ -1402,14 +1465,14 @@ Faces are looked for in each photo, and kept to group them by person. See
 
 ### Read text
 
-rangée reads what is written on your photos: signs, menus, posters, tickets.
+*rangée* reads what is written on your photos: signs, menus, posters, tickets.
 You then find a photo by a word you saw on it. See [Searching](#searching).
 
 - The right panel shows what was read, under **Text in the photo**, with a
   button to copy it.
 - This text is kept apart. It never goes into your titles, captions or
   keywords, nor into the XMP files.
-- rangée reads languages written in Latin letters, Chinese and Japanese. It
+- *rangée* reads languages written in Latin letters, Chinese and Japanese. It
   does not read other letters, such as Korean, Arabic or Russian ones.
 - It makes mistakes: a wrong letter, a word cut in two, small or blurred
   text missed. Searching accepts a few wrong letters.
@@ -1417,20 +1480,20 @@ You then find a photo by a word you saw on it. See [Searching](#searching).
   is not ticked at first. Videos are not read.
 - What is written on a photo of a passport or of a letter becomes searchable
   too. It stays on your drives and in your copies.
-- The reading is done by a small model inside rangée, PP-OCRv5, not by an
+- The reading is done by a small model inside *rangée*, PP-OCRv5, not by an
   LLM. In our tests, the LLMs sometimes wrote words that were not on the
   photo.
 
 ### Describe photos
 
 A model that sees pictures writes a title (a few words), a caption (one
-factual sentence) and up to twelve keywords for each photo. rangée holds no
+factual sentence) and up to twelve keywords for each photo. *rangée* holds no
 such model: it asks [Ollama](https://ollama.com), a separate program that
 runs models on your computer. The settings list the models Ollama holds that
 can look at a picture.
 
 - Only an empty title, an empty caption and empty keywords are filled: what
-  you typed is never replaced. Photos described before rangée wrote titles
+  you typed is never replaced. Photos described before *rangée* wrote titles
   get one when you choose **Analyse › What is missing**.
 - Photos that are nearly the same picture get one description, written for
   the sharpest. This is stricter than for look-alikes.
@@ -1442,13 +1505,13 @@ can look at a picture.
 
 ### Choosing what AI does
 
-AI does four things in rangée. You choose which ones it may do.
+AI does four things in *rangée*. You choose which ones it may do.
 
 - **Recognising faces**: it finds the faces in your photos, groups the
   photos of the same person, and sees smiles and open eyes. This is part of
-  rangée: there is nothing to install.
+  *rangée*: there is nothing to install.
 - **Reading**: it reads what is written on your photos, such as a sign or a
-  menu, so that you find them by it. This too is part of rangée.
+  menu, so that you find them by it. This too is part of *rangée*.
 - **Understanding**: it looks at a photo and finds its keywords, sorts the
   keywords you typed, understands the sentences you type in the address bar,
   and helps you write scripts.
@@ -1520,7 +1583,7 @@ mistakes and more things that are not true. 1 is a good start.
   and **Erase the results** ask which of the four jobs is meant. **All
   again** takes all the photos shown when none is selected; **Erase the
   results** only acts on selected photos.
-- **Erase the results** takes away what rangée worked out and keeps what
+- **Erase the results** takes away what *rangée* worked out and keeps what
   you said: your stars, the texts you typed, the faces you named.
 - The right panel has a line for each job: its result, "Not analysed",
   "Waiting to be analysed", "Paused", or "Being analysed" with the time it
@@ -1551,7 +1614,7 @@ A line opens a page with the faces:
 
 The People section of the right panel does it too, for the photo selected:
 beside each face found, type the name and press Enter. The names you use
-already are offered as you type; an empty name takes it away. Where rangée
+already are offered as you type; an empty name takes it away. Where *rangée*
 thinks it knows the face, it asks.
 
 What you say is used at once: each face named or confirmed makes the next
@@ -1563,7 +1626,7 @@ album is looked at again there, and the names of its faces are lost.
 
 ## Places and the map
 
-- When a photo says where it was taken, rangée asks a place-name service
+- When a photo says where it was taken, *rangée* asks a place-name service
   for the name of the place, and files the photo under country, city and
   district.
 - The **Map** shows the photos where they were taken. Photos close to each
@@ -1579,11 +1642,11 @@ album is looked at again there, and the names of its faces are lost.
 - Photos already on the drive that could borrow one are listed under **Can
   borrow**: accept for all or one by one, refuse, or set the position by
   typing coordinates or a place name.
-- Positions are written in rangée's own files, never in the photos.
+- Positions are written in *rangée*'s own files, never in the photos.
 
 ## Cameras
 
-At import rangée keeps what each photo says of the camera, the lens, the
+At import *rangée* keeps what each photo says of the camera, the lens, the
 focal length, the aperture, the exposure time, the ISO and the flash. The
 left panel has a Cameras section: each camera with its photos, which is
 how photos of a phone are told from those of a camera. Under each camera come its lenses. Albums imported
@@ -1628,12 +1691,12 @@ understood and can correct it. Words no photo has are left out, and the
 bottom bar names them.
 
 “how do I create a backup?” gets a short answer, written from this
-documentation, with a button that opens the right page of rangée and another
+documentation, with a button that opens the right page of *rangée* and another
 that opens the documentation there. The model makes mistakes: when in doubt,
 read the documentation.
 
 The model for posts reads the sentence. It runs on your computer, like all
-the AI of rangée.
+the AI of *rangée*.
 
 ## Other software
 
@@ -1647,9 +1710,9 @@ develops a raw file, edits a photo, or views it.
 What you say of a photo (stars, colour label, title, caption, keywords,
 names of people) is kept in a standard XMP file beside it, which other
 software reads. When another program keeps its own XMP file for a photo,
-the right panel shows what it says, and a setting decides what rangée does
+the right panel shows what it says, and a setting decides what *rangée* does
 with it: fill what the photo does not have, let the latest file win, or
-show only. rangée never writes to the other program's file.
+show only. *rangée* never writes to the other program's file.
 
 ### Edited copies
 
@@ -1684,7 +1747,7 @@ editor](#the-script-editor).
 - **Key** gives it a key: F7, F9 or F12, alone or with Shift or Ctrl.
 - **After each import** runs it on the photos that were just imported.
 
-rangée first shows you the list of what would change. Nothing is written
+*rangée* first shows you the list of what would change. Nothing is written
 until you choose **Change the photos**. **Undo**, in the bottom bar, takes
 everything back, until you change something else.
 
@@ -1728,7 +1791,7 @@ holds all of it on two pages, to print.
   its keywords, its album, and the Lua language. A click on a word explains
   it, with an example. A double click writes it in the script.
 - **Try** lists what the script would change on the photos selected in
-  rangée. Nothing is written, and no other program is run. A mistake is
+  *rangée*. Nothing is written, and no other program is run. A mistake is
   shown with its line.
 - **Save** keeps the script. It changes no photo.
 - **Undo**, **Redo** and a search are there too. **Open in another editor**
@@ -1757,7 +1820,7 @@ image:run("cp", image.copy, "/home/me/website/" .. image.filename)
 ```
 
 The program gets a copy of the photo, never the photo itself, and the copy
-is deleted afterwards. rangée cannot prevent, nor undo, what a program does
+is deleted afterwards. *rangée* cannot prevent, nor undo, what a program does
 elsewhere on the computer: allow it only to a script you trust. In the
 Flatpak, a script finds only the programs that are inside it.
 
@@ -1772,13 +1835,13 @@ rangee --run green-label --on "date:2026 stars:5"
 A script is named by its file or by its name. After `--on` comes a search,
 as in [Searching](#searching). `--library FOLDER` takes another drive than
 the working drive. The changes are listed, and you are asked before anything
-is done. rangée must be closed, and these changes cannot be undone in
-rangée.
+is done. *rangée* must be closed, and these changes cannot be undone in
+*rangée*.
 
 ## Letting an AI assistant in
 
 An AI assistant is a program of your own, that you talk to. It can look into
-rangée to answer you: “show me my best photos of last summer”. It must know
+*rangée* to answer you: “show me my best photos of last summer”. It must know
 MCP, the common language between assistants and other programs.
 
 **MCP is disabled by default.** You must enable it first, in **Settings**,
@@ -1787,7 +1850,7 @@ MCP, the common language between assistants and other programs.
 ![How your AI assistant works with rangée, over MCP](mcp.svg)
 
 **Think of where your photos go.** Many assistants run on the computers of a
-company, not on yours. What rangée shows to yours is then sent there. This
+company, not on yours. What *rangée* shows to yours is then sent there. This
 is why you choose what it sees.
 
 ### Letting it look
@@ -1802,7 +1865,7 @@ is why you choose what it sees.
    documentation says where that is.
 4. Start your assistant again.
 
-The lines look like this. Copy those of your rangée: the path of the program
+The lines look like this. Copy those of your *rangée*: the path of the program
 may differ.
 
 ```
@@ -1817,9 +1880,9 @@ may differ.
 ```
 
 Your assistant must be a program on your computer that can start MCP
-servers. A web page alone cannot reach rangée.
+servers. A web page alone cannot reach *rangée*.
 
-The assistant then starts rangée by itself, without a window. Nothing
+The assistant then starts *rangée* by itself, without a window. Nothing
 listens on the network. It looks at your working drive, which must be
 connected.
 
@@ -1833,7 +1896,7 @@ The switch **Let it propose changes** is off at first as well. The assistant
 can then propose hearts, labels, titles, captions, keywords, another album,
 or a mark for the trash.
 
-- rangée must be open. It shows you the list of the changes each time, and
+- *rangée* must be open. It shows you the list of the changes each time, and
   you agree or not. Nothing is written before.
 - **Undo** takes them back, as for a script.
 - It never deletes a photo, and never moves one to the trash: only you do.
@@ -1856,7 +1919,7 @@ and knows MCP. With a model of [Ollama](https://ollama.com) on your
 computer, nothing about your photos leaves it. Ollama alone is not enough:
 it does not know MCP.
 
-First enable MCP in rangée, as told above, and install Ollama and OpenCode.
+First enable MCP in *rangée*, as told above, and install Ollama and OpenCode.
 Then make an empty folder, for example **photo-chat**, with two files in it.
 
 The first file is named **Modelfile**. OpenCode needs a model that remembers
@@ -1867,7 +1930,7 @@ FROM qwen3.5:9b
 PARAMETER num_ctx 32000
 ```
 
-The second file is named **opencode.json**. Replace the path of rangée with
+The second file is named **opencode.json**. Replace the path of *rangée* with
 the one it shows in **Settings**, **AI**. The line that begins with
 "permission" keeps OpenCode from running programs and changing files:
 
@@ -1919,35 +1982,35 @@ opencode
 ```
 
 The first line must say that rangee is connected. The second opens OpenCode:
-ask your question there. rangée itself needs to be open only for the changes
+ask your question there. *rangée* itself needs to be open only for the changes
 you let the assistant propose.
 
 - **It is very slow.** The model may be too big for your graphics card. In
   the first file, write qwen3.5:4b in place of qwen3.5:9b, then type the
   line with "create" again. This smaller model is faster, but it makes more
   mistakes: check its answers.
-- **It answers without looking at your photos.** Name rangée in your
-  question: “With rangée, which albums do I have from last year?”
+- **It answers without looking at your photos.** Name *rangée* in your
+  question: “With *rangée*, which albums do I have from last year?”
 
 ### If it does not work
 
-- **It does not know rangée.** Look at the lines again, and start the
+- **It does not know *rangée*.** Look at the lines again, and start the
   assistant again.
 - **It says that it is not allowed.** Switch on what it lacks in
   **Settings**, **AI**.
 - **It says that the drive is not connected.** Connect your working drive.
-- **It cannot propose changes.** Open rangée: it is where you agree.
+- **It cannot propose changes.** Open *rangée*: it is where you agree.
 
 **Disable all AI** shuts the assistant out too.
 
 ## Sharing on Immich
 
-rangée can send photos to an [Immich](https://immich.app/) server of
+*rangée* can send photos to an [Immich](https://immich.app/) server of
 yours, for others to see. Nothing is sent unless you press Share and
 confirm.
 
 Sharing is apart from storage. A place photos are shared on holds copies
-to show: it is neither a working drive nor a backup, and rangée never
+to show: it is neither a working drive nor a backup, and *rangée* never
 reads your library back from it.
 
 ### Setting it up
@@ -1965,11 +2028,11 @@ settings. Give the key these permissions and no other:
 - `asset.read`, `asset.view`, `asset.statistics`: optional, for the home
   page to show the latest photos of the server and count them.
 
-rangée asks the server whether it takes the key, then puts the key in the
+*rangée* asks the server whether it takes the key, then puts the key in the
 keyring of the computer, never on the drive of the photos.
 
 You can add several accounts, on several servers or on the same one. Two
-accounts on the same server need different names, and rangée cannot tell
+accounts on the same server need different names, and *rangée* cannot tell
 which of them received a photo. The home page has a card for each account.
 What is proposed when you share is set in the Sharing settings, at **Immich**.
 
@@ -2000,7 +2063,7 @@ not removed on the other.
 
 ## Sharing on Pixelfed
 
-rangée can share a few photos in a post on
+*rangée* can share a few photos in a post on
 [Pixelfed](https://pixelfed.org/), where people follow each other's photos.
 No photo and no text is sent until you press Share and confirm. Only the
 name of the town goes when the window opens, to look for it on your server.
@@ -2010,13 +2073,13 @@ name of the town goes when the window opens, to look for it on your server.
 In the settings, under Accounts, press **Add an account** and choose Pixelfed.
 Type the address of your Pixelfed server, such as `https://pixelfed.social`,
 and press **Connect**. Your browser opens on that server. Say yes there:
-rangée is then connected by itself. rangée never sees your password. The key
+*rangée* is then connected by itself. *rangée* never sees your password. The key
 the server gives is kept in the keyring of the computer. **Remove**, under
 Accounts, takes it out.
 
 You can add several accounts. For a second one on the same server, first sign
 out of the first one in your browser: otherwise the server gives the same
-account again, and rangée says so.
+account again, and *rangée* says so.
 
 ### Sharing photos in a post
 
@@ -2032,7 +2095,7 @@ window asks:
   exposure, flash and the software it was edited with. It is filled from the
   file. Change or empty what you want, or untick **Tell the camera and its
   settings**.
-- The place. When the photos say where they were taken, and rangée knows the
+- The place. When the photos say where they were taken, and *rangée* knows the
   name of the town, it is looked for on your server and filled. Choose **No
   place** to say nothing.
 - Who can see the post: everyone, anyone with the link, or your followers
@@ -2069,12 +2132,12 @@ A shared photo carries a "↑", and the right panel links to the post. Every
 link is kept. A photo shared in several places, or several times in the same
 one, shows them all in the right panel, the latest first.
 
-Limits: videos are not sent; rangée does not change or delete a post. This
+Limits: videos are not sent; *rangée* does not change or delete a post. This
 has been tried on one real Pixelfed server so far.
 
 ## Sharing an album as a web page
 
-rangée can make a web page of an album, or of photos you choose, and give
+*rangée* can make a web page of an album, or of photos you choose, and give
 you a link to send. Whoever opens it sees the photos in a browser, with no
 account and no app.
 
@@ -2084,7 +2147,7 @@ account and no app.
 - **These photos are not encrypted**, unlike the backup: the company that
   keeps them could look at them.
 - **The link works until you stop it.** Stopping deletes the copies that
-  rangée put online, not those that others saved.
+  *rangée* put online, not those that others saved.
 
 ### Choosing where shared albums go
 
@@ -2103,10 +2166,10 @@ albums, also the one of your backup. You add them under Accounts.
 - **SFTP, FTPS and FTP**: the links begin with the web address of the
   account. To change it, edit the account.
 
-To try an account on a server, edit it and press **Test**: rangée sends a
+To try an account on a server, edit it and press **Test**: *rangée* sends a
 tiny page, looks at it as anyone would, and takes it away. A server does not
 tell what your subscription allows: type it under **Room your subscription
-allows**, for example 100 MB. rangée then takes off what it put there itself,
+allows**, for example 100 MB. *rangée* then takes off what it put there itself,
 tells what is left, and warns before a backup or a shared album that would
 not fit. It does not count the other files of your website.
 
@@ -2132,7 +2195,7 @@ photo selected, all the photos shown are taken. A window asks:
   shown at the bottom of the page.
 
 The window tells how heavy the copies are, and how much room is left when you
-typed what your subscription allows, before you press **Share**. rangée then
+typed what your subscription allows, before you press **Share**. *rangée* then
 sends them, and shows the link, with a button to copy it and one to open it.
 Only JPEG copies are sent. The files say neither where nor when they were
 taken, nor with which camera: only the page does, if you ask for it.
@@ -2140,10 +2203,10 @@ taken, nor with which camera: only the page does, if you ask for it.
 On the page, visitors can open a photo large and play a slideshow. The title,
 the caption, the date and the place of a photo are hidden at first: the **i**
 button, over the large photo, shows them, by hovering or clicking. The page
-is in their language when it is one of the six of rangée, in English
+is in their language when it is one of the six of *rangée*, in English
 otherwise. It loads nothing from other websites and does not count its
 visitors. It asks search engines not to list it. At its foot, a link leads to
-the website of rangée.
+the website of *rangée*.
 
 Limits: videos and raw files are not sent. Photos marked for the trash, or
 in it, are never shared.
@@ -2173,7 +2236,7 @@ written on. There are three buttons:
 - **Stop sharing…** deletes the page and the copies online. The link then
   shows nothing.
 
-For all three, rangée must reach the account where the album is. If you lost
+For all three, *rangée* must reach the account where the album is. If you lost
 your keys or your password, delete the photos there yourself, on the website
 of the company.
 
@@ -2223,14 +2286,14 @@ In the menu at the top right, choose **Where does this copy come from?**.
 
 - A code is written on the photo: type it.
 - No code is written on it: save the photo, or a screenshot of it, and
-  choose the file. rangée compares it with the photos you shared, then looks
+  choose the file. *rangée* compares it with the photos you shared, then looks
   for the hidden code. All of it is done on your computer.
 
-rangée shows which photo it is, where you shared that copy, and when. The
+*rangée* shows which photo it is, where you shared that copy, and when. The
 code of each copy is also in the right panel, beside its link.
 
 Limits: only the photos shared from the drive in use are searched. A copy
-without a code is recognised, but rangée cannot tell which share it comes
+without a code is recognised, but *rangée* cannot tell which share it comes
 from. A very small piece of a photo, or a copy changed a lot, may not be
 recognised.
 
@@ -2245,7 +2308,7 @@ or limited to one album.
 
 ### Health of the working drive
 
-When the drive is opened, then every hour, rangée reads what the drive
+When the drive is opened, then every hour, *rangée* reads what the drive
 says of itself and shows it on the drive's card. It warns when the drive
 says it is failing, when it has more damaged areas than before, or when
 its last self-test found a fault, and again before an import onto that
@@ -2268,10 +2331,10 @@ tells how long 64 GB of photos would take. When the speed has halved since
 the first test, the report says so: the drive or the card may be wearing
 out.
 
-- **A drive**: rangée writes a temporary file of up to 1 GB, reads it back
+- **A drive**: *rangée* writes a temporary file of up to 1 GB, reads it back
   and deletes it, in 30 seconds at most. Your photos are not touched. It
   needs 5 GB of free room. On a NAS, the network counts too.
-- **A memory card**: rangée only reads photos, for 15 seconds at most. The
+- **A memory card**: *rangée* only reads photos, for 15 seconds at most. The
   reader of the card counts too: compare tests made with the same one.
 - **Writing on a memory card**: **Test writing too…**, in the health reports
   of the card, asks first, then writes a temporary file and deletes it. Do
@@ -2299,7 +2362,7 @@ One name is one album on the whole drive. An album that gains a day, a
 month or a year changes folder by itself. Camera file names are kept.
 
 In each folder, raw files go to a `raw/` subfolder, so that the folder
-itself shows the JPEGs when browsed without rangée:
+itself shows the JPEGs when browsed without *rangée*:
 
 ```
 2026/2026-06 Concert Paris/
@@ -2311,7 +2374,7 @@ itself shows the JPEGs when browsed without rangée:
         SHA256SUMS
 ```
 
-### Without rangée
+### Without *rangée*
 
 Each photo folder carries a hidden `.rangee` folder with its own database
 and a `SHA256SUMS` file. A folder can be checked with no other tool:
@@ -2398,16 +2461,16 @@ What the photos themselves say, for a whole folder:
 exiftool -T -FileName -Model -LensModel -DateTimeOriginal .
 ```
 
-Do not change `folder.db` by hand while rangée runs. rangée records what
+Do not change `folder.db` by hand while *rangée* runs. *rangée* records what
 it knows there; the photos and the XMP files never depend on it.
 
 The `.rangee` folder at the root of the drive holds an index of all
-folders. It is only a copy: rangée rebuilds it from the folders when they
+folders. It is only a copy: *rangée* rebuilds it from the folders when they
 differ.
 
 ## Privacy and the network
 
-rangée works without a network, with these exceptions:
+*rangée* works without a network, with these exceptions:
 
 - **Place names.** The positions of photos, rounded to about a kilometre,
   are sent to a place-name service (OpenStreetMap Nominatim by default),
@@ -2415,8 +2478,8 @@ rangée works without a network, with these exceptions:
   Leave the address empty in the settings to send nothing.
 - **The map.** The pictures of the map are downloaded from the
   OpenStreetMap tile server, which thus learns which areas are looked at.
-- **The messages of rangée.** Once a day, a file is read on the website of
-  rangée, which sees your internet address. Nothing is sent. A switch in the
+- **The messages of *rangée*.** Once a day, a file is read on the website of
+  *rangée*, which sees your internet address. Nothing is sent. A switch in the
   settings stops it.
 - **The photo challenge.** Once a day, a page is read on Wikimedia Commons,
   which sees your internet address. Nothing is sent. A switch in the
@@ -2425,7 +2488,7 @@ rangée works without a network, with these exceptions:
 - **The backup**, when you ask for it: everything is encrypted before it is
   sent.
 - **The costs at OVH**, only if you added an account for that: once a day,
-  rangée asks OVH what your storages cost. Nothing is sent about your
+  *rangée* asks OVH what your storages cost. Nothing is sent about your
   photos.
 - **Describing**, only if you set the address of Ollama to another
   computer: photos are then sent there, reduced.
@@ -2433,7 +2496,7 @@ rangée works without a network, with these exceptions:
   runs, which is often the computers of a company. See [Letting an AI
   assistant in](#letting-an-ai-assistant-in).
 
-Faces are found, and text is read, by models compiled into rangée: nothing
+Faces are found, and text is read, by models compiled into *rangée*: nothing
 is sent anywhere and nothing is downloaded. No photo is ever sent to name a
 place or draw a map.
 
@@ -2447,12 +2510,12 @@ place or draw a map.
   software wrote; what a double click does and which programs open photos;
   how a copied image is made; how long each photo of a slideshow stays;
   whether the active working drive keeps all the albums; which messages the
-  bell gives, those of the website of rangée and the photo challenge
+  bell gives, those of the website of *rangée* and the photo challenge
   included, and whether the desktop shows them too; and a button that
   rebuilds the index of the working drive.
 - **Import**: whether an import starts by keeping or deleting the files of
   the source; sounds when an import is done or a task meets a problem.
-- **Accounts**: the places online rangée can reach: S3, SFTP, FTPS, FTP,
+- **Accounts**: the places online *rangée* can reach: S3, SFTP, FTPS, FTP,
   Immich, Pixelfed and Wikimedia Commons, with their addresses, keys and
   passwords, what uses each of them and, for the backup, its passphrase,
   whether all the albums go there by default and, on S3, the kind of storage
@@ -2477,11 +2540,11 @@ place or draw a map.
 
 ### Starting again from nothing
 
-**Reset rangée…**, at the bottom of **General**, erases all that rangée
+**Reset *rangée*…**, at the bottom of **General**, erases all that *rangée*
 keeps on your computer: your settings, your messages, the list of your
 drives, your backups with their passphrases, and your accounts with their
 keys and passwords. It asks twice, and the second time you type `RESET`.
-rangée then closes, and opens again as on the first day.
+*rangée* then closes, and opens again as on the first day.
 
 No drive is touched: your photos, albums, hearts, keywords and names stay.
 Your online backup and what you shared stay too. Write down your keys and
@@ -2512,7 +2575,7 @@ passphrases first: without them, nobody can open the online backup again.
 
 ## What works where
 
-rangée runs on Linux only today. What it can do depends on how it is
+*rangée* runs on Linux only today. What it can do depends on how it is
 installed.
 
 - **Built from source or installed from the `.deb`**: everything described
@@ -2547,3 +2610,43 @@ you write.
 - Aggressive messages are deleted without any warning.
 - AI-generated messages about a security issue are ignored, unless they come
   with a complete fix, verified by a human.
+
+## Names and brands
+
+*rangée* is an independent project. It has no relation with the companies, the
+projects and the brands named in its documentation. None of them made it, pays
+for it, approves it or answers for it. Their names and brands belong to their
+owners, and are only quoted to say what *rangée* works with, what it uses or
+what it was tried on:
+
+- **Online services**: [OVHcloud](https://www.ovhcloud.com), [Amazon
+  S3](https://aws.amazon.com/s3/), [Immich](https://immich.app),
+  [Pixelfed](https://pixelfed.org), [Wikimedia
+  Commons](https://commons.wikimedia.org),
+  [Wikidata](https://www.wikidata.org),
+  [Wikipedia](https://www.wikipedia.org),
+  [WikiPortraits](https://wikiportraits.org),
+  [OpenStreetMap](https://www.openstreetmap.org),
+  [Nominatim](https://nominatim.org), [GitHub](https://github.com), [Creative
+  Commons](https://creativecommons.org).
+- **AI**: [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
+  [Model Context Protocol](https://modelcontextprotocol.io),
+  [Qwen](https://qwen.ai),
+  [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
+  [OpenCV](https://opencv.org),
+  [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),
+  [Open Images](https://storage.googleapis.com/openimages/web/index.html),
+  [Google](https://about.google).
+- **Software**: [darktable](https://www.darktable.org),
+  [GIMP](https://www.gimp.org), [ExifTool](https://exiftool.org),
+  [Lua](https://www.lua.org), [SQLite](https://www.sqlite.org),
+  [GNOME](https://www.gnome.org), [GTK](https://www.gtk.org),
+  [GStreamer](https://gstreamer.freedesktop.org),
+  [Flatpak](https://flatpak.org), [Flathub](https://flathub.org),
+  [Montserrat](https://github.com/JulietaUla/Montserrat).
+- **Computers and cameras**: [Linux](https://www.kernel.org),
+  [Ubuntu](https://ubuntu.com), [Debian](https://www.debian.org),
+  [Windows](https://www.microsoft.com/windows),
+  [macOS](https://www.apple.com/macos), [NVIDIA](https://www.nvidia.com),
+  [AMD](https://www.amd.com), [Fujifilm](https://www.fujifilm.com),
+  [Bluetooth](https://www.bluetooth.com).

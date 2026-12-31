@@ -1,6 +1,6 @@
-# 🧪 Which Ollama models for rangée
+# 🧪 Which Ollama models for *rangée*
 
-rangée asks two kinds of work of the models in Ollama, and each can have its
+*rangée* asks two kinds of work of the models in Ollama, and each can have its
 own model:
 
 - **Looking at photos**: keywords, captions, titles, the page of a photo on
@@ -102,7 +102,7 @@ The mistakes:
 <details>
 <summary>The same numbers as text</summary>
 
-| | Memory of the card in use for the work of rangée, at most |
+| | Memory of the card in use for the work of *rangée*, at most |
 |---|---|
 | **A**: `qwen3.5:9b` | 6.3 GB |
 | **B**: `qwen3.5:4b` | **3.9 GB** |
@@ -140,16 +140,16 @@ less. What changes the energy used is how long the work takes.
 
 ### Many photos
 
-- **One after the other**, as rangée does: 36 photos in a row with each
+- **One after the other**, as *rangée* does: 36 photos in a row with each
   model, without a failure and without slowing down.
 - **Several in one question**: three photos at once work with all three
-  models, which described each photo rightly and in order. rangée does not
+  models, which described each photo rightly and in order. *rangée* does not
   do this: one photo per question keeps the memory low, and a photo that
   fails does not spoil the others.
 
 ### Starting
 
-The first photo takes 3 to 5 seconds more, the time to load the model. rangée
+The first photo takes 3 to 5 seconds more, the time to load the model. *rangée*
 asks Ollama to keep it ready for 30 minutes.
 
 ## How it was measured
@@ -158,14 +158,14 @@ asks Ollama to keep it ready for 30 minutes.
   Laptop GPU (8 GB), an AMD Ryzen AI 7 350 and 32 GB of memory, on Linux,
   with Ollama 0.40.26. The models are the ones Ollama gives by default
   (Q4_K_M).
-- **Questions**: those of rangée, with its settings: pictures of 1024 pixels,
+- **Questions**: those of *rangée*, with its settings: pictures of 1024 pixels,
   no reasoning, temperature 0.
 - **Photos**: 12, each asked about in English, in French, then in English
   again. Six were taken in a sushi restaurant and are private. Six are
   wallpapers of Ubuntu: a forest, a leaf, an aurora, stars, a storm and a
   drawing of a cup.
 - **Expected things**: a list of 4 to 7 things to find per photo, written
-  before the models were asked. Only the keywords rangée keeps are counted.
+  before the models were asked. Only the keywords *rangée* keeps are counted.
 - **Power**: that of the graphics card, read five times a second. The rest
   of the computer is not counted, but in the table of all the analyses.
 

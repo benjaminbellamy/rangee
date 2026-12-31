@@ -1,11 +1,11 @@
 
-# rangée
+# *rangée*
 
 *One photo software to import, sort, share, back up. Running on your laptop only.*
 
 ![rangée](rangee.svg)
 
-> rangée \\ʁɑ̃.ʒe\\  
+> *rangée* \\ʁɑ̃.ʒe\\  
 > French. Feminine singular past participle of *ranger* (arrange things in a specific order).  
 > 1. Arranged in rows.  
 > 2. Ordered.  
@@ -13,14 +13,12 @@
 
 <img src="bowerbird-animation.svg" width="310" alt="The mascot of rangée: a black bird that picks up photos and puts them on a pile">
 
-rangée is meant to replace online photo services with something you own. It
+*rangée* is meant to replace online photo services with something you own. It
 takes photos (JPEG, HEIF and raw) and videos out of a memory card, a folder,
-a phone or a camera using
-[PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol), files them
-on a drive of yours, proves every copy, and lets you sort, annotate, find
-and share them.
+a phone or a camera, files them on a drive of yours, proves every copy, and
+lets you sort, annotate, find and share them.
 
-rangée was developed with the help of generative AI.
+*rangée* was developed with the help of generative AI.
 
 ![rangée, what it takes in, where it keeps photos and what it works with](docs/en/overview.svg)
 
@@ -28,9 +26,9 @@ rangée was developed with the help of generative AI.
 
 - **All the features of the usual photo management websites.** Importing,
   albums, search, faces, places, memories, sharing, backup: what you are used
-  to there, rangée aims to give you on your own computer. What comes next is
+  to there, *rangée* aims to give you on your own computer. What comes next is
   in the [roadmap](#️-roadmap).
-- **Local first.** Your photos live on a drive of yours. rangée needs no
+- **Local first.** Your photos live on a drive of yours. *rangée* needs no
   account, no subscription and no server to file, browse, sort and
   annotate them.
 - **Three copies, two kinds of storage, one elsewhere.** The [3-2-1 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule):
@@ -50,11 +48,22 @@ rangée was developed with the help of generative AI.
   your computer. No photo is sent to an AI service, unless you let an AI
   assistant of your own look at them.
 
+**Copies and backups work with albums. Sharing works with photos.**
+
+| | What you choose | Part of an album? |
+|---|---|---|
+| **Copy** on another drive, by Sync | an album | Never: all its photos, or none |
+| **Backup** on S3 or FTP | an album | Never: all its photos, or none |
+| **Sharing** on Immich, Pixelfed or a web page | any photos | Yes: one photo, several, or a whole album |
+
+You choose album by album. There is no group of albums to copy or to back up
+as one: each album has its own choice, for each copy and each backup.
+
 ## 🏠 Why it matters that all is local
 
 **The faces of your family, your relatives and your friends are never sent to
 big tech.** Face recognition runs on your computer, and so do all the analyses
-of rangée. None of your photos, nor the names you give to faces, leaves your
+of *rangée*. None of your photos, nor the names you give to faces, leaves your
 laptop unless you decide it: when you share photos, back them up, or let an AI
 assistant of your own look at them. What stays with you cannot be used to feed
 any AI model.
@@ -62,7 +71,7 @@ any AI model.
 - **Your data stays yours, and yours only.** Your photos, the names of the
   people on them and the places you go are on your own drives. No company
   reads them, sells them or trains an AI on them.
-- **No data breach at rangée.** rangée has no account and no server that
+- **No data breach at *rangée*.** *rangée* has no account and no server that
   holds your photos: there is nothing there to steal. The little that goes
   over the network is told under [Privacy and the
   network](docs/en/rangee.md#privacy-and-the-network).
@@ -79,7 +88,7 @@ any AI model.
   10 W bulb lit for 7 hours. [How it was
   measured](docs/models.md#all-the-analyses-of-1000-photos)
 
-The AI is of two kinds: small models inside rangée, and an LLM that runs in
+The AI is of two kinds: small models inside *rangée*, and an LLM that runs in
 Ollama. You choose what it may do, among four choices. If you want no AI, one
 click in the settings disables all of it. An AI assistant of your own, which
 often runs on the computers of a company, sees your photos only if you let it.
@@ -88,7 +97,7 @@ often runs on the computers of a company, sees your photos only if you let it.
 
 ## 🕊️ Your freedom
 
-rangée is free software, under the GNU GPL, version 3 or later. You have the
+*rangée* is free software, under the GNU GPL, version 3 or later. You have the
 right to:
 
 - **use it**, free of charge, as much as you want and for anything;
@@ -124,17 +133,22 @@ you write.
   loses photos without a word. A card is erased only of what is proven
   copied, and a file that changes years later is found.
 - **Why each folder stands alone, with its own database.** So that it
-  outlives rangée, can be copied anywhere with all that is known of it,
+  outlives *rangée*, can be copied anywhere with all that is known of it,
   and so that one broken database never loses the whole library.
+- **Why it measures the quality of photos.** To help you sort when there are
+  many. After a burst, or a day with hundreds of photos, ten pictures may look
+  the same. *rangée* groups them, puts the best first, and shows which are
+  blurred, too dark or with closed eyes, so you do not open them one by one.
+  It only helps: it throws nothing away, and you choose.
 - **Why what you say goes in XMP files.** darktable and others read and
-  write them, they stay readable without rangée, and they travel with the
+  write them, they stay readable without *rangée*, and they travel with the
   photo.
 - **Why nothing is computed unless you ask.** It heats the computer and
   drains the battery, it is only worth it on photos you keep, and you know
   what runs.
   One light exception: new keywords are sorted into their tree by
   themselves; the model you chose for descriptions is asked only about the
-  words rangée does not know.
+  words *rangée* does not know.
 - **Why photos are marked before they go to the trash.** To sort a big shoot
   fast. With hundreds of photos to go through, you mark those you do not
   want without stopping to be sure of each. Then you think again: marked
@@ -149,7 +163,9 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 ![A cloud of the features of rangée](docs/en/features.svg)
 
 - Imports from a memory card, a folder, or a phone or camera plugged by
-  USB, and verifies every copy by checksum.
+  USB, and verifies every copy by checksum. A phone or camera that shows up
+  as a regular drive is read like a memory card. One that does not is read
+  through [PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol).
 - Shows what is left to import as one line per event: what was taken at
   one place, even past midnight.
 - Files photos by date and album on a working drive, each folder standing
@@ -256,11 +272,11 @@ already shown at its place, greyed and marked "later".
 ### Your own scripts
 
 A script does the same thing to many photos. It is a few lines in
-[Lua](https://www.lua.org), a small language, and rangée comes with three
+[Lua](https://www.lua.org), a small language, and *rangée* comes with three
 examples. Whatever it asks for, you see the list of the changes before
 anything is written.
 
-You write it in rangée, in an editor that explains every word a script can
+You write it in *rangée*, in an editor that explains every word a script can
 use. If you enabled the LLM, say in your own words what the script should do:
 it writes the script, and you accept it or not.
 
@@ -272,7 +288,7 @@ All of it on two pages: the
 
 ### Your AI assistant, over MCP
 
-If you talk to an AI assistant, it can look into rangée to answer you. They
+If you talk to an AI assistant, it can look into *rangée* to answer you. They
 speak through [MCP](https://modelcontextprotocol.io), a common language
 between assistants and other programs.
 
@@ -283,7 +299,7 @@ enable it in the settings.
 
 To use it:
 
-1. In rangée, open **Settings**, **AI**, and switch on **Let an AI assistant
+1. In *rangée*, open **Settings**, **AI**, and switch on **Let an AI assistant
    look at your photos (MCP)**.
 2. Choose there what else it may see, and whether it may propose changes.
 3. Press **Copy**, and paste the lines into the settings of your assistant,
@@ -304,7 +320,7 @@ To use it:
    albums do I have from last year?"
 
 The assistant must be a program on your computer that can start MCP servers:
-a web page alone cannot reach rangée. Many assistants send what they see to
+a web page alone cannot reach *rangée*. Many assistants send what they see to
 the computers of a company, so allow only what you agree to send. More
 questions to ask, and what to do when it does not work, are in the
 [documentation](docs/en/rangee.md#letting-an-ai-assistant-in).
@@ -323,17 +339,20 @@ What is planned and not built yet, roughly in this order:
 - **A new drive when the old one is full**, that still knows what was
   already imported.
 - **Drives that already hold photos**: taking them in as they are.
+- **The codes on shared photos**, visible or hidden: a simpler way to choose and
+  use them.
+- **The main menu**, tidied up or removed: little is left in it.
 - **macOS and Windows** versions.
-- **Help with Ollama**: install it from rangée and fetch a model that can
+- **Help with Ollama**: install it from *rangée* and fetch a model that can
   look at pictures.
 
 ## 📖 Documentation
 
-[docs/en/rangee.md](docs/en/rangee.md) explains what rangée is for, a
+[docs/en/rangee.md](docs/en/rangee.md) explains what *rangée* is for, a
 typical workflow, every feature, how photos are filed on the drive, what
 goes over the network, and what works in which package. Its part "Without
-rangée" lists the commands that read a photo folder with common tools
-(`sha256sum`, `sqlite3`, `exiftool`), no rangée needed.
+*rangée*" lists the commands that read a photo folder with common tools
+(`sha256sum`, `sqlite3`, `exiftool`), no *rangée* needed.
 
 It is also written in [German](docs/de/rangee.md),
 [Spanish](docs/es/rangee.md), [French](docs/fr/rangee.md),
@@ -417,7 +436,7 @@ extensions for the Flatpak.
 cargo run --release -p rangee
 ```
 
-Options, mostly useful for trying rangée without touching a real drive:
+Options, mostly useful for trying *rangée* without touching a real drive:
 
 ```
 rangee [--card FOLDER]... [--library FOLDER]... [--go PLACE]
@@ -449,7 +468,7 @@ sudo apt install ./target/deb/rangee_0.1.0_amd64.deb
 flatpak install --user target/flatpak/rangee.flatpak
 ```
 
-Both fetch by themselves what rangée needs and the computer lacks: the
+Both fetch by themselves what *rangée* needs and the computer lacks: the
 `.deb` names the system libraries it uses (GTK, libadwaita, the map library,
 the HEIF library and its HEVC reader), and the Flatpak file says where the
 GNOME runtime is found (Flathub). The AI models and all the Rust code are
@@ -490,7 +509,7 @@ is, how wide), so other portraits need these numbers changed.
 
 ## 📣 Messages to users
 
-rangée reads [website/messages.json](website/messages.json) on its website
+*rangée* reads [website/messages.json](website/messages.json) on its website
 once a day, and shows each message once, behind the bell. A message holds:
 
 - `id`: a name no other message has. Never use one again.
@@ -504,7 +523,7 @@ once a day, and shows each message once, behind the bell. A message holds:
 - `until`, if any: the last day it is shown, as in `2027-01-31`.
 - `below`, if any: only versions older than this one show it, as in `0.2.0`.
 
-One mistake and rangée refuses the whole file: run
+One mistake and *rangée* refuses the whole file: run
 `cargo test -p rangee-core --test news` before putting it online.
 
 The website is published from the branch `gh-pages`, a copy of the folder
@@ -518,20 +537,20 @@ git push git@github.com:benjaminbellamy/rangee.git "$site":refs/heads/gh-pages
 
 ## ⚖️ Licence
 
-rangée is free software, licensed under the GNU General Public License,
+*rangée* is free software, licensed under the GNU General Public License,
 version 3 or (at your option) any later version. See [LICENSE](LICENSE).
 
 In simple words (only the [LICENSE](LICENSE) itself has legal value):
 
-- **Four freedoms:** use rangée for anything, study how it works and change it,
+- **Four freedoms:** use *rangée* for anything, study how it works and change it,
   share copies, share your changed versions. You may even sell them.
 - **A "viral" licence:** if you give or sell a changed version, or a program
-  that includes code of rangée, all of it must be under the GPL too. What was
+  that includes code of *rangée*, all of it must be under the GPL too. What was
   made free stays free.
 - **Your obligations, only when you pass it on:** give the source code, or a
   way to get it, keep the licence and the copyright notices, and say what you
   changed. If you only use it, or change it for yourself, you owe nothing.
-- **No warranty:** rangée comes as it is, without any guarantee.
+- **No warranty:** *rangée* comes as it is, without any guarantee.
 
 What is compiled into the program is under licences that allow it: the Rust
 packages (MIT, Apache 2.0, BSD, ISC, Zlib, Unicode and the like; LGPL 2.1
@@ -554,3 +573,43 @@ public domain (SQLite). The packages carry the licence texts of all that is
 compiled in, gathered by `packaging/third-party-licences.py`: under
 `/usr/share/doc/rangee/third-party` for the `.deb`, under
 `share/licenses/rangee/third-party` in the Flatpak.
+
+## 🏷️ Names and brands
+
+*rangée* is an independent project. It has no relation with the companies, the
+projects and the brands named in its documentation. None of them made it, pays
+for it, approves it or answers for it. Their names and brands belong to their
+owners, and are only quoted to say what *rangée* works with, what it uses or
+what it was tried on:
+
+- **Online services**: [OVHcloud](https://www.ovhcloud.com), [Amazon
+  S3](https://aws.amazon.com/s3/), [Immich](https://immich.app),
+  [Pixelfed](https://pixelfed.org), [Wikimedia
+  Commons](https://commons.wikimedia.org),
+  [Wikidata](https://www.wikidata.org),
+  [Wikipedia](https://www.wikipedia.org),
+  [WikiPortraits](https://wikiportraits.org),
+  [OpenStreetMap](https://www.openstreetmap.org),
+  [Nominatim](https://nominatim.org), [GitHub](https://github.com), [Creative
+  Commons](https://creativecommons.org).
+- **AI**: [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
+  [Model Context Protocol](https://modelcontextprotocol.io),
+  [Qwen](https://qwen.ai),
+  [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
+  [OpenCV](https://opencv.org),
+  [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),
+  [Open Images](https://storage.googleapis.com/openimages/web/index.html),
+  [Google](https://about.google).
+- **Software**: [darktable](https://www.darktable.org),
+  [GIMP](https://www.gimp.org), [ExifTool](https://exiftool.org),
+  [Lua](https://www.lua.org), [SQLite](https://www.sqlite.org),
+  [GNOME](https://www.gnome.org), [GTK](https://www.gtk.org),
+  [GStreamer](https://gstreamer.freedesktop.org),
+  [Flatpak](https://flatpak.org), [Flathub](https://flathub.org),
+  [Montserrat](https://github.com/JulietaUla/Montserrat).
+- **Computers and cameras**: [Linux](https://www.kernel.org),
+  [Ubuntu](https://ubuntu.com), [Debian](https://www.debian.org),
+  [Windows](https://www.microsoft.com/windows),
+  [macOS](https://www.apple.com/macos), [NVIDIA](https://www.nvidia.com),
+  [AMD](https://www.amd.com), [Fujifilm](https://www.fujifilm.com),
+  [Bluetooth](https://www.bluetooth.com).

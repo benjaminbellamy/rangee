@@ -1,4 +1,4 @@
-# rangée
+# *rangée*
 
 Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne sur votre ordinateur seulement.
 
@@ -6,7 +6,7 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 
 ## Sommaire
 
-- [À quoi sert rangée](#à-quoi-sert-rangée)
+- [À quoi sert *rangée*](#à-quoi-sert-rangée)
 - [Les mots employés ici](#les-mots-employés-ici)
 - [Un déroulement type](#un-déroulement-type)
 - [Choisir le disque de travail](#choisir-le-disque-de-travail)
@@ -21,7 +21,7 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 - [Souvenirs](#souvenirs)
 - [Parcourir](#parcourir)
 - [Trier les photos](#trier-les-photos)
-- [Ce que rangée calcule à partir des
+- [Ce que *rangée* calcule à partir des
   photos](#ce-que-rangée-calcule-à-partir-des-photos)
 - [Personnes](#personnes)
 - [Les lieux et la carte](#les-lieux-et-la-carte)
@@ -42,12 +42,13 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 - [Clavier](#clavier)
 - [Ce qui fonctionne, et où](#ce-qui-fonctionne-et-où)
 - [Pas encore là](#pas-encore-là)
+- [Noms et marques](#noms-et-marques)
 
-## À quoi sert rangée
+## À quoi sert *rangée*
 
 ![rangée : d’où viennent les photos, où elles sont gardées et avec quoi il travaille](overview.svg)
 
-rangée est fait pour remplacer les services de photos en ligne par quelque chose qui vous
+*rangée* est fait pour remplacer les services de photos en ligne par quelque chose qui vous
 appartient : un seul programme qui importe, trie, partage et sauvegarde, et
 qui tourne sur votre propre ordinateur, sans compte ni abonnement.
 
@@ -61,21 +62,22 @@ ailleurs, vos photos suivent la [règle
 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule) : trois
 copies, sur deux sortes de supports, dont une hors de chez vous.
 
-rangée sort les photos d’une carte mémoire, d’un téléphone ou d’un appareil
-photo par [PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol),
-les met sur un disque qui vous appartient, prouve que chaque copie est
-identique à son original, puis vous aide à les retrouver, à les trier et à
-les partager.
+*rangée* sort les photos d’une carte mémoire, d’un téléphone ou d’un appareil
+photo, les met sur un disque qui vous appartient, prouve que chaque copie est
+identique à son original, puis vous aide à les retrouver, à les trier et à les
+partager. Un téléphone ou un appareil photo qui apparaît comme un disque
+ordinaire est lu comme une carte mémoire. Sinon, il est lu par
+[PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol).
 
 Il repose sur quelques choix :
 
 - **Vos photos restent les vôtres, et restent lisibles.** Ce sont des fichiers
   ordinaires dans des dossiers ordinaires, nommés par date et par album. Rien
-  n’a besoin de rangée pour être ouvert, déplacé ou contrôlé.
+  n’a besoin de *rangée* pour être ouvert, déplacé ou contrôlé.
 - **Une copie ne compte qu’une fois prouvée.** Chaque fichier est relu depuis
-  le disque et comparé à son original avant que rangée le dise importé, et
+  le disque et comparé à son original avant que *rangée* le dise importé, et
   avant que quoi que ce soit soit supprimé de la carte.
-- **Le disque se suffit à lui-même.** Tout ce que rangée sait de vos photos
+- **Le disque se suffit à lui-même.** Tout ce que *rangée* sait de vos photos
   est conservé sur le disque, à côté d’elles. L’ordinateur ne garde que des
   préférences et, pour la page d’accueil, quelques petites images et les
   chiffres de vos disques. Branchez le disque sur un autre ordinateur et
@@ -87,10 +89,10 @@ Il repose sur quelques choix :
   exceptions sont nommées dans [La vie privée et le
   réseau](#la-vie-privée-et-le-réseau).
 - **Rien n’est supprimé dans votre dos.** Les photos vont dans une corbeille
-  d’où vous pouvez les reprendre ; la vider est la seule façon dont rangée
+  d’où vous pouvez les reprendre ; la vider est la seule façon dont *rangée*
   supprime une photo.
 
-rangée en est à ses débuts : version 0.1.0, développée et testée sous Linux.
+*rangée* en est à ses débuts : version 0.1.0, développée et testée sous Linux.
 
 ### Pourquoi il est important que tout soit local
 
@@ -98,7 +100,7 @@ rangée en est à ses débuts : version 0.1.0, développée et testée sous Lin
   visages de votre famille et de vos amis et les endroits où vous allez sont
   sur vos propres disques. Aucune entreprise ne les lit, ne les vend ni
   n’entraîne une IA avec.
-- **Pas de fuite de données chez rangée.** rangée n’a ni compte, ni serveur
+- **Pas de fuite de données chez *rangée*.** *rangée* n’a ni compte, ni serveur
   qui garde vos photos : il n’y a rien à y voler. Le peu qui passe par le
   réseau est dit dans [La vie privée et le
   réseau](#la-vie-privée-et-le-réseau).
@@ -119,7 +121,7 @@ rangée en est à ses débuts : version 0.1.0, développée et testée sous Lin
 
 ### Votre liberté
 
-rangée est un logiciel libre, sous licence GNU GPL, version 3 ou ultérieure.
+*rangée* est un logiciel libre, sous licence GNU GPL, version 3 ou ultérieure.
 Vous avez le droit de :
 
 - **l’utiliser**, gratuitement, autant que vous voulez et pour tout usage ;
@@ -143,8 +145,22 @@ Vous avez le droit de :
   qui ont la même somme de contrôle sont identiques.
 - **Corbeille** : un dossier caché où les photos retirées attendent que vous
   le vidiez.
-- **Tâches** : le panneau, en bas de la fenêtre, qui montre ce que rangée
+- **Tâches** : le panneau, en bas de la fenêtre, qui montre ce que *rangée*
   fait, a fait, et ce qui attend.
+
+### Les copies et les sauvegardes prennent des albums, le partage prend des photos
+
+- **Une copie sur un autre disque prend des albums.** Toutes les photos d’un
+  album y vont, ou aucune.
+- **Une sauvegarde en ligne prend des albums.** Toutes les photos d’un album y
+  vont, ou aucune.
+- **Le partage prend les photos que vous voulez.** Une photo, plusieurs, ou un
+  album entier.
+
+Vous choisissez album par album. Il n’existe pas de groupe d’albums à copier
+ou à sauvegarder d’un bloc : chaque album a son propre choix, pour chaque copie
+et chaque sauvegarde. Pour tenir une photo à l’écart d’une copie ou d’une
+sauvegarde, déplacez-la dans un autre album.
 
 ## Un déroulement type
 
@@ -155,7 +171,7 @@ Vous avez le droit de :
    à ceux qui vont ensemble.
 3. Appuyez sur Importer. Chaque fichier est copié et vérifié ; puis, si vous
    l’avez demandé, la carte est vidée de ce qui a été vérifié.
-4. rangée calcule la qualité des photos, regroupe celles qui se ressemblent,
+4. *rangée* calcule la qualité des photos, regroupe celles qui se ressemblent,
    trouve les visages, et peut écrire des légendes, selon ce qui est coché sur
    la page Importer.
 5. Ouvrez l’album. Les photos semblables sont ensemble dans un cadre :
@@ -163,7 +179,7 @@ Vous avez le droit de :
    côte, et marquez les mauvaises pour la corbeille.
 6. Donnez des étoiles, des étiquettes de couleur, un titre, une légende et des
    mots-clés. Nommez les personnes.
-7. Développez les fichiers bruts dans darktable ou un autre programme ; rangée
+7. Développez les fichiers bruts dans darktable ou un autre programme ; *rangée*
    affiche la copie retouchée.
 8. Partagez les photos choisies sur votre serveur Immich, sur Pixelfed, ou
    en page web.
@@ -172,16 +188,16 @@ Vous avez le droit de :
 
 ## Choisir le disque de travail
 
-La page d’accueil liste les disques que rangée connaît, les sources branchées,
+La page d’accueil liste les disques que *rangée* connaît, les sources branchées,
 et le lieu de partage une fois qu’il est réglé.
 
-- **Choisir le disque de travail** demande un dossier. rangée y crée un
+- **Choisir le disque de travail** demande un dossier. *rangée* y crée un
   dossier caché `.rangee` et ne change rien d’autre à ce qui s’y trouve déjà.
 - La carte d’un disque dit d’abord ce qu’il est : **Cet ordinateur**,
   **Disque externe** ou **NAS** ; puis son état : actif, copie synchronisée,
   non branché, non connecté. Elle le dit aussi quand le disque est absent,
   avec ce qu’il faut faire pour voir ses photos. **Connecté, sans photos de
-  rangée** veut dire que le disque est là, mais ne contient pas de
+  *rangée*** veut dire que le disque est là, mais ne contient pas de
   photothèque.
 - L’interrupteur de la carte d’un disque en fait le **disque de travail
   actif**, celui où vont les imports. L’éteindre ne change rien sur le disque
@@ -193,12 +209,12 @@ et le lieu de partage une fois qu’il est réglé.
   disque). Les photos restent sur la carte, en gris, quand le disque n’est
   pas connecté.
 - Un dossier réseau doit d’abord être connecté dans le gestionnaire de
-  fichiers ; rangée peut ensuite le reconnecter d’un clic. Il est plus lent,
+  fichiers ; *rangée* peut ensuite le reconnecter d’un clic. Il est plus lent,
   et ses bases de données peuvent être endommagées si la connexion tombe
-  pendant que rangée écrit.
-- Pendant que rangée travaille sur un disque, il y laisse une marque qui nomme
+  pendant que *rangée* écrit.
+- Pendant que *rangée* travaille sur un disque, il y laisse une marque qui nomme
   l’ordinateur. Un disque marqué par un autre ordinateur n’est pas ouvert
-  d’office : rangée dit quel ordinateur et depuis quand, et demande avant de
+  d’office : *rangée* dit quel ordinateur et depuis quand, et demande avant de
   l’utiliser quand même. Cela empêche deux ordinateurs de travailler en même
   temps sur le même disque réseau.
 
@@ -209,7 +225,7 @@ Appuyez sur l’une d’elles pour en savoir plus.
 
 - **3 copies, 2 sortes de disques, 1 ailleurs** sont les trois parties de la
   règle 3-2-1. Vert : toutes vos photos la suivent. Rouge : aucune ne la
-  suit. Jaune : certaines la suivent, et rangée dit combien d’albums la
+  suit. Jaune : certaines la suivent, et *rangée* dit combien d’albums la
   suivent en entier, comme **1 album sur 3** ; ou combien de photos ne la
   suivent pas, quand elles ne sont dans aucun album ou pas sur le disque
   actif. Deux dossiers du même disque comptent pour une seule copie, et un
@@ -217,17 +233,17 @@ Appuyez sur l’une d’elles pour en savoir plus.
 - La sauvegarde chiffrée en ligne compte pour une copie gardée ailleurs, sur
   une sorte de disque à part. Des photos pas encore envoyées font passer la
   règle au jaune.
-- rangée ne peut pas savoir où un disque est gardé. Pour le dire, cochez
+- *rangée* ne peut pas savoir où un disque est gardé. Pour le dire, cochez
   **Gardé ailleurs** dans le menu **Plus** de sa carte.
 - **Photos** compte les photos du disque de travail actif ; puis celles qui
   sont accessibles maintenant, sur tous les disques connectés ; puis toutes
-  celles que rangée connaît, y compris sur les disques absents. Chaque photo
+  celles que *rangée* connaît, y compris sur les disques absents. Chaque photo
   compte une seule fois, quel que soit son nombre de copies.
 - **Libres** est la place qui reste sur tous vos disques, avec ce que
   prennent vos photos et les autres fichiers.
 - **stockage en ligne** est ce que coûtent vraiment vos stockages chez OVH,
   ce mois-ci jusqu’à présent et le mois précédent. La tuile n’est là qu’une
-  fois que rangée a pu le lire : voir [Ce que cela coûte
+  fois que *rangée* a pu le lire : voir [Ce que cela coûte
   vraiment](#ce-que-cela-coûte-vraiment).
 - Les albums, appareils, objectifs, pays, visages et mots-clés sont ceux du
   disque de travail actif.
@@ -249,17 +265,17 @@ Appuyez sur l’une d’elles pour en savoir plus.
   des albums en page web. Elle montre quatre de leurs photos, et dit combien
   d’albums et de photos s’y trouvent. Un clic dessus en donne la liste.
 - Un endroit qui ne contient rien le dit. Un point d’interrogation signifie
-  que rangée ne connaît pas ses photos, et la carte dit pourquoi.
+  que *rangée* ne connaît pas ses photos, et la carte dit pourquoi.
 
 Pour les disques qui ne sont pas connectés, les chiffres sont ceux de la
-dernière fois qu’ils l’étaient. rangée les garde sur votre ordinateur, et
+dernière fois qu’ils l’étaient. *rangée* les garde sur votre ordinateur, et
 les supprime quand vous retirez le disque de la liste.
 
 ## Copies du disque de travail
 
 Une copie est un second disque, ou un dossier sur un NAS, qui contient la
 même bibliothèque que le disque de travail : les mêmes dossiers, lisibles
-sans rangée comme les premiers. Rien ne passe de l’un à l’autre tout seul :
+sans *rangée* comme les premiers. Rien ne passe de l’un à l’autre tout seul :
 vous demandez chaque synchronisation.
 
 - **Faire une copie synchronisée…**, sur la page d’accueil, demande un
@@ -280,7 +296,7 @@ vous demandez chaque synchronisation.
   manquants sont listés dans le Journal. Cela peut prendre des heures et
   peut être arrêté ; la vérification suivante repart alors du début.
 - Pour travailler sur une copie, activez l’interrupteur de sa carte. Quand
-  les deux sont identiques, c’est fait aussitôt. Sinon, rangée vous demande,
+  les deux sont identiques, c’est fait aussitôt. Sinon, *rangée* vous demande,
   en disant ce qui manque à chacune : **Synchroniser, puis changer**,
   **Changer maintenant** ou **Annuler**. Une synchronisation arrêtée ou qui
   échoue laisse le disque actif tel quel.
@@ -342,11 +358,11 @@ est différente : un album que vous ne sauvegardez plus y reste.
 - Une question vous est d’abord posée. À la prochaine synchronisation,
   l’album est synchronisé, puis chaque photo est relue sur le disque de
   travail actif et comparée. Une photo qui y manque ou y est abîmée reste
-  sur la copie, et rangée vous dit laquelle.
-- Un album reste entier sur la copie, et rangée vous dit pourquoi, quand sa
+  sur la copie, et *rangée* vous dit laquelle.
+- Un album reste entier sur la copie, et *rangée* vous dit pourquoi, quand sa
   corbeille y contient encore des photos, ou quand il contient des fichiers
   que le disque de travail actif n’a pas, comme ceux de darktable.
-- Quand vous désactivez **Copier tous les albums par défaut**, rangée
+- Quand vous désactivez **Copier tous les albums par défaut**, *rangée*
   demande si les albums déjà sur la copie sont gardés ou supprimés.
 - Un album fait sur la copie va sur le disque de travail actif si celui-ci
   garde tous les albums, et reste sur la copie.
@@ -425,9 +441,9 @@ disque actif.
 
 ## Comptes
 
-Un compte est un endroit en ligne que rangée peut atteindre. Vous ajoutez vos
+Un compte est un endroit en ligne que *rangée* peut atteindre. Vous ajoutez vos
 comptes dans les paramètres, sous **Comptes**. La liste est vide au départ :
-rangée n’en a pas besoin pour importer, trier et annoter vos photos.
+*rangée* n’en a pas besoin pour importer, trier et annoter vos photos.
 
 Les albums à sauvegarder se choisissent sur chaque album. Ce qui accompagne
 les photos que vous partagez se règle sous **Partage**.
@@ -454,7 +470,7 @@ servir à la fois pour la sauvegarde et pour les albums partagés.
 ### Ajouter un compte
 
 Appuyez sur **Ajouter un compte**, choisissez la sorte, puis remplissez ce
-qu’elle demande. rangée essaie le compte avant de l’ajouter, et dit pourquoi
+qu’elle demande. *rangée* essaie le compte avant de l’ajouter, et dit pourquoi
 quand cela ne marche pas. Vous pouvez corriger ce que vous avez tapé, ou
 appuyer sur **Garder quand même** pour le corriger plus tard. Quelle que soit
 la sorte, vous pouvez donner au compte le nom de votre choix.
@@ -467,7 +483,7 @@ toute petite page, la regarde comme n’importe qui le ferait, puis l’enlève.
   clés. Pour OVH, la fenêtre dit quoi y faire, étape par étape.
 - **SFTP** : le serveur, l’utilisateur, et un mot de passe ou une clé SSH.
   Pour une clé, choisissez le fichier de la clé privée, celui dont le nom ne
-  finit pas par `.pub`. rangée retient où est ce fichier et ne le copie
+  finit pas par `.pub`. *rangée* retient où est ce fichier et ne le copie
   jamais. Le serveur montre d’abord sa propre clé, et aucun mot de passe
   n’est envoyé avant que vous l’acceptiez.
 - **FTPS** et **FTP** : le serveur, l’utilisateur et le mot de passe.
@@ -478,7 +494,7 @@ toute petite page, la regarde comme n’importe qui le ferait, puis l’enlève.
 - **Le port**, pour SFTP, FTPS et FTP : laissez-le vide pour le port
   habituel, 22 pour SFTP, 21 pour FTPS et FTP. Tapez-en un autre si
   l’entreprise le donne. Un serveur qui n’accepte FTPS que sur le port 990 ne
-  fonctionne pas avec rangée.
+  fonctionne pas avec *rangée*.
 - **L’adresse web et les deux dossiers**, pour SFTP, FTPS et FTP : un
   serveur a souvent une adresse pour envoyer les fichiers et une autre pour
   les voir dans un navigateur. Tapez les deux, chacune avec son dossier. Les
@@ -500,7 +516,7 @@ contient en ligne y reste.
 
 ## Sauvegarder en ligne
 
-rangée peut envoyer une copie des albums que vous choisissez, et de ce que
+*rangée* peut envoyer une copie des albums que vous choisissez, et de ce que
 vous dites de leurs photos, sur un stockage S3 que vous louez, ou sur un
 serveur par SFTP, FTPS ou FTP. Tout est chiffré sur votre ordinateur avant de
 partir. L’entreprise qui le garde ne voit ni vos photos ni leurs noms ; elle
@@ -518,9 +534,9 @@ s’il n’y est pas. Appuyez ensuite sur **Modifier** à côté de lui, puis su
 **Sauvegarder sur ce compte…**. Une fenêtre demande :
 
 1. Pour un serveur, le dossier où va la sauvegarde. Le mieux est un dossier
-   qu’aucun site web ne montre. rangée le crée s’il n’existe pas.
+   qu’aucun site web ne montre. *rangée* le crée s’il n’existe pas.
 2. La phrase secrète, de 12 caractères ou plus, tapée deux fois. Ou appuyez
-   sur **Générer** : rangée tire six mots anglais au hasard et les montre. Si
+   sur **Générer** : *rangée* tire six mots anglais au hasard et les montre. Si
    le compte contient déjà une sauvegarde de ces photos, tapez la phrase
    secrète de celle-là.
 
@@ -543,11 +559,11 @@ que le trousseau la garde. N’importe qui peut lire le fichier texte : ne le
 laissez pas sur l’ordinateur.
 
 La phrase secrète est gardée dans le trousseau de l’ordinateur, jamais sur le
-disque. **Oublier** l’en retire. La sauvegarde reste en ligne, mais rangée ne
+disque. **Oublier** l’en retire. La sauvegarde reste en ligne, mais *rangée* ne
 peut plus s’en servir tant que vous n’avez pas tapé la phrase secrète à
 nouveau.
 
-Un serveur ne vérifie pas ce qu’il reçoit. rangée relit donc chaque fichier
+Un serveur ne vérifie pas ce qu’il reçoit. *rangée* relit donc chaque fichier
 après l’avoir envoyé par SFTP, FTPS ou FTP : c’est plus lent qu’un stockage
 S3.
 
@@ -624,7 +640,7 @@ fois suivante.
 
 La page d’accueil a une carte **Sauvegarde en ligne** pour chaque stockage.
 Elle dit combien de photos restent à envoyer, quand la dernière sauvegarde a
-été faite et ce que le stockage coûte par mois. rangée ne sauvegarde jamais
+été faite et ce que le stockage coûte par mois. *rangée* ne sauvegarde jamais
 de lui-même : appuyez sur le bouton après chaque import. La carte montre
 quatre des photos que contient le stockage, à partir des petites images
 gardées sur votre ordinateur.
@@ -634,7 +650,7 @@ qu’une partie des albums : les autres restent en ligne tels qu’ils ont ét�
 envoyés la dernière fois.
 
 Si vous avez modifié un album sur un autre disque et l’avez sauvegardé
-depuis cet autre disque, rangée vous demande de synchroniser d’abord les
+depuis cet autre disque, *rangée* vous demande de synchroniser d’abord les
 deux disques. Sinon, les titres et les cœurs plus anciens de ce disque
 remplaceraient en ligne les plus récents.
 
@@ -692,10 +708,10 @@ change sur le disque de travail, ni en ligne.
 
 Les Tâches montrent l’avancement, et vous pouvez arrêter. Pour continuer,
 restaurez de nouveau les mêmes albums dans le même dossier : ce qui y est
-déjà n’est pas téléchargé deux fois. À la fin, rangée dit combien de photos
+déjà n’est pas téléchargé deux fois. À la fin, *rangée* dit combien de photos
 sont revenues, et nomme chaque fichier qui n’est pas revenu, avec la raison.
 
-Le dossier est alors un disque de rangée comme un autre : appuyez sur **En
+Le dossier est alors un disque de *rangée* comme un autre : appuyez sur **En
 faire le disque de travail** pour travailler dessus. Si vous n’avez restauré
 que certains albums, c’est une copie qui ne contient que ceux-là. Elle peut
 être synchronisée et sauvegardée en ligne comme les autres.
@@ -703,15 +719,62 @@ que certains albums, c’est une copie qui ne contient que ceux-là. Elle peut
 L’entreprise peut facturer le retour des photos, surtout depuis les sortes
 de stockage prévues pour ce qui est rarement lu.
 
+### Comment marche un stockage S3, et ce qui est facturé
+
+![Comment marche un stockage S3, et ce qui est facturé](s3.svg)
+
+S3 est une façon de garder des fichiers sur les ordinateurs d’une entreprise,
+et de payer ce que l’on utilise. Amazon l’a fait en premier ; beaucoup
+d’autres entreprises proposent aujourd’hui un stockage qui marche de la même
+façon, dont OVH. Vos fichiers sont dans un **conteneur**, aussi appelé «
+bucket ». Il n’y a pas de taille à choisir : il grandit avec ce que vous y
+mettez. Deux clés l’ouvrent, et son endpoint dit où il se trouve.
+
+Il n’y a pas un prix unique. La facture additionne plusieurs choses, et chaque
+entreprise a ses propres prix :
+
+- **Stockage** : ce que vous gardez, aussi longtemps que vous le gardez. Le
+  prix est celui de 1 Go pendant un mois : 100 Go gardés un demi-mois coûtent
+  autant que 50 Go gardés un mois entier. Si le **Versioning** est activé, les
+  anciennes versions que garde un conteneur comptent aussi.
+- **Envoi**, aussi appelé « ingress » ou trafic entrant : ce que vous envoyez.
+  La plupart des entreprises ne le font pas payer.
+- **Téléchargement**, aussi appelé « egress » ou trafic sortant : tout ce qui
+  quitte le conteneur vers internet. C’est ce que vous lisez quand vous
+  parcourez ou restaurez une sauvegarde, et aussi chaque photo vue par ceux
+  qui ouvrent un album que vous partagez en page web. Certaines entreprises
+  font payer chaque Go, et cela peut coûter plus que de garder ce Go pendant
+  un mois. C’est la surprise habituelle d’une facture.
+- **Requêtes** : chaque fichier envoyé, lu ou listé est une requête. Certaines
+  entreprises les font payer, par milliers.
+- **Stockage froid** : les sortes de stockage prévues pour ce qui est rarement
+  lu coûtent moins cher à garder. Mais chaque Go relu a un prix, en plus du
+  téléchargement, et un fichier supprimé trop tôt est facturé comme s’il était
+  resté un certain nombre de jours.
+
+Chez OVH, avec la sorte **Standard**, seul le stockage se paie : l’envoi, le
+téléchargement et les requêtes sont gratuits. **Infrequent Access** et
+**Active Archive** ajoutent le prix de la relecture, et au moins 30 ou 90
+jours. C’est ce que disait [la page
+d’OVH](https://www.ovhcloud.com/en-ie/public-cloud/object-storage/classes/) en
+décembre 2026. Amazon, par exemple, fait aussi payer [le téléchargement et les
+requêtes](https://aws.amazon.com/s3/pricing/). Regardez les prix de votre
+entreprise avant de choisir.
+
+Un exemple, avec des prix inventés : à 0,01 € pour 1 Go par mois, une
+sauvegarde de 500 Go coûte 5 € chaque mois. Si le téléchargement coûte 0,05 €
+pour 1 Go, la restaurer en entier coûte 25 €, une fois. Là où le
+téléchargement est gratuit, cela ne coûte rien de plus.
+
 ### Ce que cela coûte
 
-rangée estime ce que chaque stockage coûte par mois : pour chaque album sur
+*rangée* estime ce que chaque stockage coûte par mois : pour chaque album sur
 la page des albums et dans le panneau de droite, et pour chaque stockage sur
 la page d’accueil. Pour un album qui ne va pas vers un stockage, la page dit
 ce qu’il y coûterait.
 
 L’estimation compte tout ce qui doit s’y trouver une fois la sauvegarde
-complète. Pour OVH, rangée utilise ses prix publics de décembre 2026, hors
+complète. Pour OVH, *rangée* utilise ses prix publics de décembre 2026, hors
 taxes. Pour une autre entreprise, tapez le prix de 1 Gio pendant un mois dans
 la fenêtre de son compte ; ce que vous y tapez remplace aussi le prix d’OVH.
 Rien n’est estimé pour un serveur par SFTP, FTPS ou FTP.
@@ -722,12 +785,12 @@ l’entreprise qui fait foi.
 
 ### Ce que cela coûte vraiment
 
-L’estimation n’est qu’un calcul. Si vos stockages sont chez OVH, rangée peut
+L’estimation n’est qu’un calcul. Si vos stockages sont chez OVH, *rangée* peut
 aussi lire ce qu’OVH compte vraiment pour eux. Il ne connaît pas encore
 d’autre entreprise.
 
 Les clés d’un stockage ne peuvent pas lire ce qu’il coûte : OVH demande une
-autre clé. Quand vous ajoutez un stockage S3 chez OVH, rangée propose
+autre clé. Quand vous ajoutez un stockage S3 chez OVH, *rangée* propose
 d’ajouter aussi cette clé. Vous pouvez aussi le faire plus tard :
 
 1. Dans **Paramètres**, **Comptes**, appuyez sur **Ajouter un compte** et
@@ -740,17 +803,17 @@ d’ajouter aussi cette clé. Vous pouvez aussi le faire plus tard :
    commander, ni modifier, ni supprimer.
 4. Si l’adresse Internet de votre domicile ne change jamais, vous pouvez
    n’autoriser que cette adresse. La clé ne sert alors à personne ailleurs,
-   mais rangée ne peut pas non plus lire les coûts en voyage.
+   mais *rangée* ne peut pas non plus lire les coûts en voyage.
 5. Appuyez sur **Create keys** chez OVH, et copiez les trois codes dans
-   rangée. OVH ne les montre qu’une fois. Ils sont gardés dans le trousseau
+   *rangée*. OVH ne les montre qu’une fois. Ils sont gardés dans le trousseau
    de votre ordinateur.
 
 Une tuile de la page d’accueil montre ensuite le total de ce mois-ci jusqu’à
 présent, et celui du mois précédent. Appuyez dessus pour voir chaque
-conteneur, mois par mois. Seuls les conteneurs que rangée utilise sont
+conteneur, mois par mois. Seuls les conteneurs que *rangée* utilise sont
 comptés, pas les autres que vous pouvez avoir là-bas.
 
-rangée interroge OVH une fois par jour. **Lire les coûts**, dans cette
+*rangée* interroge OVH une fois par jour. **Lire les coûts**, dans cette
 fenêtre, l’interroge à nouveau tout de suite.
 
 Les montants sont ceux qu’OVH compte. Ils peuvent différer de votre facture,
@@ -765,8 +828,8 @@ conteneur. Il devient un compte de plus. Tout le reste est copié ; les clés
 doivent pouvoir lire l’autre conteneur.
 
 Le double est un stockage comme les autres, mais **OVH le remplit depuis un
-autre conteneur** est activé : rangée n’y envoie rien. Après chaque
-sauvegarde, rangée regarde quelles photos y sont arrivées, et regarde à
+autre conteneur** est activé : *rangée* n’y envoie rien. Après chaque
+sauvegarde, *rangée* regarde quelles photos y sont arrivées, et regarde à
 nouveau toutes les cinq minutes pendant une heure jusqu’à ce qu’elles y
 soient toutes. **Vérifier** regarde tout de suite. Une photo y compte, comme
 une copie de plus dans la règle 3-2-1, quand tous ses fichiers sont arrivés.
@@ -824,7 +887,7 @@ lui-même.
   sont coupées après six heures sans photo. La liste peut être ordonnée par date puis lieu,
   ou par lieu puis date.
 - Les cases **JPEG/HEIF**, **Raw** et **Vidéos** choisissent les fichiers à
-  importer ; rangée s’en souvient. Une photo qui n’a qu’un JPEG est laissée
+  importer ; *rangée* s’en souvient. Une photo qui n’a qu’un JPEG est laissée
   de côté quand JPEG/HEIF n’est pas coché, et la page dit combien le sont.
   Ce qui est laissé de côté reste sur la carte et n’est jamais supprimé.
   Vous pouvez l’importer plus tard : un fichier raw rejoint alors sa photo.
@@ -847,7 +910,7 @@ partir des photos une fois qu’elles sont importées : **Qualité et photos
 semblables**, **Décrire les photos**, **Trouver les personnes**, **Lire le
 texte**. Décrire a besoin de la première. Leur état de départ se règle dans
 les paramètres. Rien n’est calculé sans qu’une case soit cochée ; les albums
-plus anciens se traitent depuis leur menu. Voir [Ce que rangée calcule à
+plus anciens se traitent depuis leur menu. Voir [Ce que *rangée* calcule à
 partir des photos](#ce-que-rangée-calcule-à-partir-des-photos).
 
 ### Supprimer de la source
@@ -891,8 +954,8 @@ clic dessus, ou Ctrl+M, ouvre la liste, groupée par nature :
 
 - **Problèmes** : une tâche a échoué, ou des fichiers sont à regarder. C’est
   dit même quand la tâche était courte.
-- **De la part de rangée** : une nouvelle version, ou un message important,
-  écrits sur le site de rangée. Ils sont lus une fois par jour. Rien n’est
+- **De la part de *rangée*** : une nouvelle version, ou un message important,
+  écrits sur le site de *rangée*. Ils sont lus une fois par jour. Rien n’est
   envoyé sur vous ni sur vos photos ; le site voit votre adresse internet,
   comme pour toute page. Un interrupteur dans **Paramètres**, **Général**,
   arrête cela.
@@ -921,7 +984,7 @@ premier bouton le marque de nouveau comme non lu. Les deux boutons à côté
 d’un message le marquent comme lu et le suppriment ; **Tout marquer comme
 lu** et **Tout supprimer** le font pour toute la liste. Une notification du
 bureau a les deux mêmes boutons. Les messages restent jusqu’à ce que vous
-les supprimiez, même si rangée a été fermé entre-temps. Ils sont gardés sur
+les supprimiez, même si *rangée* a été fermé entre-temps. Ils sont gardés sur
 votre ordinateur, pas sur vos disques. Une tâche que vous arrêtez vous-même
 ne donne pas de message.
 
@@ -943,7 +1006,7 @@ avant, il revient après 6 mois.
 
 Pendant que vous utilisez un autre programme, les problèmes et les tâches
 terminées apparaissent aussi dans une notification du bureau. Un clic dessus
-ramène rangée et ouvre ce dont elle parle. rangée doit être ouvert : une
+ramène *rangée* et ouvre ce dont elle parle. *rangée* doit être ouvert : une
 fois fermé, il ne dit rien.
 
 Dans les paramètres, sous **Général**, vous choisissez quels messages vous
@@ -952,7 +1015,7 @@ est en retard : après 1, 3 ou 6 mois.
 
 ## Souvenirs
 
-Chaque jour, rangée fait revenir quelques-unes de vos anciennes photos,
+Chaque jour, *rangée* fait revenir quelques-unes de vos anciennes photos,
 jusqu’à quatre souvenirs. Ce sont des cartes sur la page d’accueil, et des
 lignes sous **Souvenirs** dans le panneau de gauche. Un clic fait défiler
 les photos d’un souvenir, quinze au plus, en mosaïque glissante (voir
@@ -961,15 +1024,15 @@ vous pouvez noter les photos, les partager ou les voir en plein écran. Les
 paramètres, sous **Souvenirs**, permettent de choisir un autre diaporama, ou
 la page seulement.
 
-Aucune IA ne les choisit. rangée se fie à ce qu’il sait déjà : les dates,
+Aucune IA ne les choisit. *rangée* se fie à ce qu’il sait déjà : les dates,
 les lieux, les personnes, les albums, vos cœurs, puis sa propre note. Avec
 un peu de hasard, chaque jour est différent, mais le choix reste le même
 toute la journée.
 
 Seules les meilleures photos reviennent : celles qui ont quatre ou cinq
-cœurs, ou celles à qui rangée a donné quatre ou cinq étincelles quand vous
+cœurs, ou celles à qui *rangée* a donné quatre ou cinq étincelles quand vous
 n’avez donné aucun cœur. Avec trois cœurs, il faut aussi quatre étincelles,
-si la photo a été analysée. Quand un album n’a pas été analysé, rangée ne
+si la photo a été analysée. Quand un album n’a pas été analysé, *rangée* ne
 peut pas en connaître les meilleures photos et choisit au hasard :
 analysez-le pour de meilleurs souvenirs.
 
@@ -1062,9 +1125,9 @@ qui est prévu et pas encore construit est affiché en gris, à sa future
 place.
 
 **Documentation**, dans le menu et sur la page d’accueil, ouvre ce texte
-dans une fenêtre à part, qui reste au-dessus de celle de rangée. Son
+dans une fenêtre à part, qui reste au-dessus de celle de *rangée*. Son
 sommaire est à gauche. La liste en haut change sa langue : **Automatique**
-est celle de rangée.
+est celle de *rangée*.
 
 Le champ en haut à gauche, ou Ctrl+F, cherche dans le texte. Il trouve les
 textes qui contiennent tous les mots tapés ; le début d’un mot suffit, et
@@ -1129,7 +1192,7 @@ sur le titre d’une des premières colonnes trie le tableau. La colonne **Règl
   autre l’ajoute et un clic sur une photo sélectionnée la retire. Maj et un
   clic sélectionnent toutes les photos, de la dernière sélectionnée à
   celle-ci. Échap les désélectionne toutes.
-- Un double clic ouvre la photo : dans rangée, ou dans le programme choisi
+- Un double clic ouvre la photo : dans *rangée*, ou dans le programme choisi
   dans les paramètres.
 
 ### Filtrer une page
@@ -1180,18 +1243,18 @@ sont sélectionnées, seules celles-là défilent ; si une seule l’est, il
 commence par elle. Les vidéos sont laissées de côté. Après la dernière photo
 il recommence, et l’écran ne se met pas en veille.
 
-La petite flèche à côté du bouton propose trois modes ; rangée retient le
+La petite flèche à côté du bouton propose trois modes ; *rangée* retient le
 dernier utilisé :
 
 - **Photos** : chaque photo est montrée entière et ne bouge pas.
 - **Photos en mouvement** : chaque photo remplit l’écran et se rapproche,
-  s’éloigne ou glisse, vers les visages si rangée en a trouvé. Ses bords
+  s’éloigne ou glisse, vers les visages si *rangée* en a trouvé. Ses bords
   peuvent sortir de l’écran.
 - **Mosaïque glissante** : des photos de tailles différentes remplissent une
   grille de trois cases sur trois. D’autres glissent à leur place, le plus
   souvent une par une, ici ou là. Avec moins de dix photos, la grille est
   plus petite, pour qu’aucune ne se voie deux fois. Les bords d’une photo
-  peuvent être coupés ; les visages restent visibles quand rangée les a
+  peuvent être coupés ; les visages restent visibles quand *rangée* les a
   trouvés.
 
 Le titre de la page ou du souvenir s’affiche sur la première photo, dans les
@@ -1211,15 +1274,15 @@ ou moins vite selon ce choix.
 
 Ctrl+I montre ce que l’on sait des photos sélectionnées : nom, formats,
 taille, dates, album, position avec une petite carte et le nom du lieu, ce
-que l’appareil a écrit (appareil, objectif, exposition), ce que rangée a
+que l’appareil a écrit (appareil, objectif, exposition), ce que *rangée* a
 calculé, et les champs que vous pouvez remplir.
 
 Quand aucune photo n’est sélectionnée, le panneau parle de toute la page :
 combien de photos, quand elles ont été prises, leur taille, combien vous et
-rangée en avez noté, leurs albums, leurs appareils et les personnes qui y
+*rangée* en avez noté, leurs albums, leurs appareils et les personnes qui y
 sont nommées. Avec un filtre, il parle des photos affichées. Une carte montre
 où elles ont été prises. À la fin, de très petites images montrent les
-meilleures photos d’abord : par votre note, puis par celle de rangée. Celles
+meilleures photos d’abord : par votre note, puis par celle de *rangée*. Celles
 qui ressemblent à une meilleure viennent en dernier. Un clic sur l’une va à
 cette photo.
 
@@ -1237,7 +1300,7 @@ sauvegardes, Wikimedia Commons et Meilleures photos.
 ### Objectifs anamorphiques
 
 Un tel objectif comprime l’image dans sa longueur. Sous **Analyse**, les
-paramètres ont un tableau de ces objectifs avec leur rapport ; rangée montre
+paramètres ont un tableau de ces objectifs avec leur rapport ; *rangée* montre
 alors leurs photos comme elles doivent être, petites images comprises. Avec
 1,6, 7728×5152 devient 7728×3220. **Ajouter un objectif…** propose les
 autres objectifs des photos que vous avez importées, et la corbeille retire
@@ -1255,7 +1318,7 @@ corrigée ailleurs.
 
 Un objectif sans contacts ne dit rien à l’appareil : celui-ci écrit le
 dernier objectif choisi dans son menu, qui n’est pas forcément celui
-utilisé. rangée regarde les photos qui n’indiquent pas d’ouverture, et
+utilisé. *rangée* regarde les photos qui n’indiquent pas d’ouverture, et
 seulement celles-là. Quand leurs visages sont analysés, il les juge avec les
 photos prises en même temps :
 
@@ -1281,7 +1344,7 @@ photos douteuses avec **Sans doute le mauvais objectif**.
 Les fichiers des photos ne sont pas modifiés. L’objectif choisi est écrit
 dans le fichier XMP (`exifEX:LensModel` et `exif:FocalLength`) et utilisé
 partout : listes, recherche, filtre, et rapport d’un objectif anamorphique.
-Rien n’est dit des photos sans visage ni voisine pour les juger, et rangée
+Rien n’est dit des photos sans visage ni voisine pour les juger, et *rangée*
 peut se tromper : rien ne change tant que vous n’acceptez pas.
 
 ### Copier une photo
@@ -1318,7 +1381,7 @@ comparaison.
 Le panneau de droite a un champ pour chacun, enregistré quand on appuie sur
 Entrée ou qu’on quitte le champ, pour une photo ou pour plusieurs à la fois.
 Les mots-clés se tapent séparés par des virgules. Le panneau de gauche liste
-tous les mots-clés utilisés. rangée connaît environ 11 000 mots courants :
+tous les mots-clés utilisés. *rangée* connaît environ 11 000 mots courants :
 il les montre dans votre langue et les écrit en anglais dans les fichiers,
 pour qu’une chose n’ait qu’un mot, quel que soit son auteur. « ceinture »,
 tapé en français, est écrit « belt ». Un mot qu’il ne connaît pas, comme un
@@ -1340,7 +1403,7 @@ groupes y sont aussi : les branches en lettres très grasses, les groupes en
 gras, les mots-clés en lettres fines. Un clic sur un mot montre ses photos,
 et le panneau de gauche s’ouvre à la place de ce mot dans l’arbre.
 
-- rangée connaît la place des 11 000 mots qu’il peut donner, et les range de
+- *rangée* connaît la place des 11 000 mots qu’il peut donner, et les range de
   lui-même, sans modèle. Les autres mots-clés, comme les noms que vous
   tapez, sont rangés par le modèle qui écrit les textes, à partir des seuls
   mots ; sans modèle, ils restent dans Non rangés.
@@ -1390,7 +1453,7 @@ fois votre choix fait.
 
 **Corbeille de cet album…**, au-dessus des photos d’un album, liste ce que
 contient sa corbeille, remet les photos comme elles étaient, et la vide.
-Vider la corbeille est la seule façon dont rangée supprime une photo du
+Vider la corbeille est la seule façon dont *rangée* supprime une photo du
 disque.
 
 Les trois boutons ont trois icônes : une corbeille fermée pour marquer, une
@@ -1409,17 +1472,17 @@ fait glisser d’ailleurs sur un album y sont importés.
 vont les photos sélectionnées : tapez une partie de son nom, ou le nom d’un
 nouvel album. **Aucun album** les remet dans les dossiers par jour. Une photo
 n’est que dans un seul album : elle quitte donc celui où elle était. Ce que
-vous et rangée savez d’elle la suit. Une photo reste où elle est quand
+vous et *rangée* savez d’elle la suit. Une photo reste où elle est quand
 l’album en contient déjà une du même nom.
 
 **Annuler l’action**, en bas de la fenêtre, remet les photos à leur place,
-celles que l’on a fait glisser aussi. Le bouton reste là tant que rangée n’a
+celles que l’on a fait glisser aussi. Le bouton reste là tant que *rangée* n’a
 rien d’autre à dire. Un album créé pour elles, désormais vide, va dans la
 corbeille du disque.
 
 ### Les albums et les autres disques
 
-rangée se souvient des albums de chaque disque qu’il a ouvert, avec quatre
+*rangée* se souvient des albums de chaque disque qu’il a ouvert, avec quatre
 petites images de chacun. Ceux que le disque utilisé en ce moment ne
 contient pas sont en gris, dans le panneau de gauche et sur la page des
 albums. L’œil, à côté de **Albums**, les montre ou les cache.
@@ -1441,7 +1504,7 @@ Dans le menu d’un album, avec un clic droit :
   corbeille de ce disque et des copies connectées. Il ne peut alors être
   repris qu’à la main. Les copies débranchées suivent à leur prochaine
   synchronisation, et les sauvegardes en ligne le gardent.
-- **Oublier les disques débranchés qui le contiennent…** fait que rangée ne
+- **Oublier les disques débranchés qui le contiennent…** fait que *rangée* ne
   compte plus ces copies. Sur un album en gris, **Oublier cet album…** le
   retire de la liste. Aucune photo n’est supprimée, et ce qui a été oublié
   revient quand le disque est rebranché.
@@ -1451,12 +1514,21 @@ deux disques en entier, pas seulement cet album. **Supprimer de ce disque
 seulement** est en gris sur un disque qui garde tous les albums, et quand
 aucun autre disque qui contient l’album n’est connecté.
 
-## Ce que rangée calcule à partir des photos
+## Ce que *rangée* calcule à partir des photos
 
 Quatre travaux peuvent tourner sur un album. Chacun se demande sur la page
 Importer, ou plus tard depuis le menu d’un album.
 
 ### Qualité et photos semblables
+
+C’est une aide pour trier quand il y a beaucoup de photos. Après une rafale,
+ou une journée de plusieurs centaines de photos, dix images peuvent se
+ressembler, et trouver celle qui est nette et où personne ne cligne des yeux
+oblige à les ouvrir une par une. *rangée* les regarde toutes d’abord : il
+regroupe celles qui se ressemblent, met la meilleure en premier, et montre
+lesquelles sont floues, trop sombres ou avec les yeux fermés. Ce n’est qu’une
+aide. Il ne jette rien : c’est vous qui choisissez, et une photo floue est
+peut-être celle que vous aimez.
 
 Chaque photo est mesurée sur une image réduite : sa netteté, la part de
 l’image qui est trop claire ou trop sombre, et, quand un visage est trouvé, la
@@ -1503,7 +1575,7 @@ Avec la toile ou les barres, de petits carrés montrent sur la photo ce qui a
 principal. Leur couleur est celle de la barre : rouge pour les yeux les plus
 fermés ou le plus petit sourire de l’album, puis jaune, et vert pour les
 meilleurs. Sur une photo de groupe, les yeux de chaque visage assez net ont
-leurs carrés. Pour les photos analysées avant que rangée dessine ces carrés,
+leurs carrés. Pour les photos analysées avant que *rangée* dessine ces carrés,
 choisissez une fois **Analyser**, puis **Ce qui manque**.
 
 Deux autres barres viennent de la photo en taille réelle et de l’appareil.
@@ -1527,7 +1599,7 @@ par personne. Voir [Personnes](#personnes).
 
 ### Lire le texte
 
-rangée lit ce qui est écrit sur vos photos : panneaux, menus, affiches,
+*rangée* lit ce qui est écrit sur vos photos : panneaux, menus, affiches,
 billets. Vous retrouvez ensuite une photo par un mot que vous y avez vu.
 Voir [Rechercher](#rechercher).
 
@@ -1535,7 +1607,7 @@ Voir [Rechercher](#rechercher).
   avec un bouton pour le copier.
 - Ce texte est gardé à part. Il ne va jamais dans vos titres, vos légendes
   ou vos mots-clés, ni dans les fichiers XMP.
-- rangée lit les langues écrites en lettres latines, le chinois et le
+- *rangée* lit les langues écrites en lettres latines, le chinois et le
   japonais. Il ne lit pas les autres écritures, comme le coréen, l’arabe ou
   le russe.
 - Il fait des erreurs : une lettre fausse, un mot coupé en deux, un texte
@@ -1544,14 +1616,14 @@ Voir [Rechercher](#rechercher).
   Importer, n’est pas cochée au départ. Les vidéos ne sont pas lues.
 - Ce qui est écrit sur la photo d’un passeport ou d’une lettre devient
   cherchable aussi. Cela reste sur vos disques et dans vos copies.
-- La lecture est faite par un petit modèle contenu dans rangée, PP-OCRv5,
+- La lecture est faite par un petit modèle contenu dans *rangée*, PP-OCRv5,
   pas par un LLM. Dans nos essais, les LLM écrivaient parfois des mots qui
   n’étaient pas sur la photo.
 
 ### Décrire les photos
 
 Un modèle qui voit les images écrit un titre (quelques mots), une légende
-(une phrase factuelle) et jusqu’à douze mots-clés pour chaque photo. rangée
+(une phrase factuelle) et jusqu’à douze mots-clés pour chaque photo. *rangée*
 ne contient pas de tel modèle : il s’adresse à [Ollama](https://ollama.com),
 un programme distinct qui fait tourner des modèles sur votre ordinateur. Les
 paramètres listent les modèles que détient Ollama et qui peuvent regarder
@@ -1559,7 +1631,7 @@ une image.
 
 - Seuls un titre vide, une légende vide et des mots-clés vides sont
   remplis : ce que vous avez tapé n’est jamais remplacé. Les photos décrites
-  avant que rangée écrive des titres en reçoivent un quand vous choisissez
+  avant que *rangée* écrive des titres en reçoivent un quand vous choisissez
   **Analyser › Ce qui manque**.
 - Les photos dont l’image est presque la même reçoivent une seule
   description, écrite pour la plus nette. C’est plus strict que pour les
@@ -1572,14 +1644,14 @@ une image.
 
 ### Choisir ce que fait l’IA
 
-L’IA fait quatre choses dans rangée. Vous choisissez lesquelles.
+L’IA fait quatre choses dans *rangée*. Vous choisissez lesquelles.
 
 - **Reconnaître les visages** : elle trouve les visages dans vos photos,
   regroupe les photos d’une même personne, et voit les sourires et les yeux
-  ouverts. Cela fait partie de rangée : il n’y a rien à installer.
+  ouverts. Cela fait partie de *rangée* : il n’y a rien à installer.
 - **Lire** : elle lit ce qui est écrit sur vos photos, comme un panneau ou
   un menu, pour que vous les retrouviez par ce texte. Cela aussi fait partie
-  de rangée.
+  de *rangée*.
 - **Comprendre** : elle regarde une photo et trouve ses mots-clés, range les
   mots-clés que vous avez tapés, comprend les phrases que vous tapez dans la
   barre d’adresse, et vous aide à écrire des scripts.
@@ -1657,7 +1729,7 @@ choses fausses. 1 est un bon début.
   est concerné. **Tout refaire** prend toutes les photos affichées quand
   aucune n’est sélectionnée ; **Effacer les résultats** n’agit que sur des
   photos sélectionnées.
-- **Effacer les résultats** enlève ce que rangée a calculé et garde ce que
+- **Effacer les résultats** enlève ce que *rangée* a calculé et garde ce que
   vous avez dit : vos étoiles, les textes que vous avez tapés, les visages
   que vous avez nommés.
 - Le panneau de droite a une ligne pour chaque travail : son résultat,
@@ -1691,7 +1763,7 @@ Une ligne ouvre une page avec les visages :
 La partie Personnes du panneau de droite le fait aussi, pour la photo
 sélectionnée : à côté de chaque visage trouvé, tapez le nom et appuyez sur
 Entrée. Les noms déjà utilisés sont proposés pendant que vous tapez ; un nom
-vide le retire. Quand rangée pense connaître le visage, il pose la question.
+vide le retire. Quand *rangée* pense connaître le visage, il pose la question.
 
 Ce que vous dites sert tout de suite : chaque visage nommé ou confirmé
 améliore les propositions suivantes pour cette personne.
@@ -1703,7 +1775,7 @@ visages sont perdus.
 
 ## Les lieux et la carte
 
-- Quand une photo dit où elle a été prise, rangée demande le nom du lieu à un
+- Quand une photo dit où elle a été prise, *rangée* demande le nom du lieu à un
   service de noms de lieux, et range la photo par pays, ville et quartier.
 - La **Carte** montre les photos là où elles ont été prises. Les photos
   proches les unes des autres partagent un cercle qui indique combien elles
@@ -1718,12 +1790,12 @@ visages sont perdus.
 - Les photos déjà sur le disque qui pourraient en emprunter une sont listées
   sous **Peuvent emprunter** : acceptez pour toutes ou une par une, refusez,
   ou donnez la position en tapant des coordonnées ou un nom de lieu.
-- Les positions sont écrites dans les fichiers propres à rangée, jamais dans
+- Les positions sont écrites dans les fichiers propres à *rangée*, jamais dans
   les photos.
 
 ## Appareils
 
-À l’import, rangée conserve ce que chaque photo dit de l’appareil, de
+À l’import, *rangée* conserve ce que chaque photo dit de l’appareil, de
 l’objectif, de la focale, de l’ouverture, du temps de pose, de l’ISO et du
 flash. Le panneau de gauche a une section Appareils : chaque appareil avec ses
 photos, ce qui permet de distinguer les photos d’un téléphone de celles d’un
@@ -1771,12 +1843,12 @@ date:2024 place:Paris`. La barre d’adresse la montre : vous voyez ce qui a
 de côté, et la barre du bas les nomme.
 
 « comment créer une sauvegarde ? » reçoit une courte réponse, écrite d’après
-cette documentation, avec un bouton qui ouvre la bonne page de rangée et un
+cette documentation, avec un bouton qui ouvre la bonne page de *rangée* et un
 autre qui ouvre la documentation au bon endroit. Le modèle fait des
 erreurs : dans le doute, lisez la documentation.
 
 C’est le modèle des publications qui lit la phrase. Il tourne sur votre
-ordinateur, comme toute l’IA de rangée.
+ordinateur, comme toute l’IA de *rangée*.
 
 ## Autres logiciels
 
@@ -1791,9 +1863,9 @@ Ce que vous dites d’une photo (étoiles, étiquette de couleur, titre, légend
 mots-clés, noms des personnes) est conservé dans un fichier XMP standard à
 côté d’elle, que d’autres logiciels lisent. Quand un autre programme tient son
 propre fichier XMP pour une photo, le panneau de droite montre ce qu’il dit,
-et un paramètre décide de ce que rangée en fait : compléter ce que la photo
+et un paramètre décide de ce que *rangée* en fait : compléter ce que la photo
 n’a pas, laisser le fichier le plus récent l’emporter, ou afficher seulement.
-rangée n’écrit jamais dans le fichier de l’autre programme.
+*rangée* n’écrit jamais dans le fichier de l’autre programme.
 
 ### Copies retouchées
 
@@ -1833,7 +1905,7 @@ voir [L’éditeur de scripts](#léditeur-de-scripts).
 - **Après chaque import** le lance sur les photos qui viennent d’être
   importées.
 
-rangée montre d’abord la liste de ce qui changerait. Rien n’est écrit tant
+*rangée* montre d’abord la liste de ce qui changerait. Rien n’est écrit tant
 que vous n’avez pas choisi **Modifier les photos**. **Annuler**, dans la
 barre du bas, remet tout comme avant, jusqu’à ce que vous changiez autre
 chose.
@@ -1876,7 +1948,7 @@ script fait pour darktable ne marche pas ici tel quel.
   photo, ses mots-clés, son album, et le langage Lua. Un clic sur un mot
   l’explique, avec un exemple. Un double clic l’écrit dans le script.
 - **Essayer** donne la liste de ce que le script changerait aux photos
-  sélectionnées dans rangée. Rien n’est écrit, et aucun autre programme n’est
+  sélectionnées dans *rangée*. Rien n’est écrit, et aucun autre programme n’est
   lancé. Une erreur est montrée avec sa ligne.
 - **Enregistrer** garde le script. Aucune photo ne change.
 - **Annuler l’action**, **Rétablir** et une recherche sont là aussi. **Ouvrir
@@ -1906,7 +1978,7 @@ image:run("cp", image.copy, "/home/me/website/" .. image.filename)
 ```
 
 Le programme reçoit une copie de la photo, jamais la photo elle-même, et la
-copie est supprimée ensuite. rangée ne peut ni empêcher ni annuler ce qu’un
+copie est supprimée ensuite. *rangée* ne peut ni empêcher ni annuler ce qu’un
 programme fait ailleurs sur l’ordinateur : ne le permettez qu’à un script de
 confiance. Dans le Flatpak, un script ne trouve que les programmes qui sont
 à l’intérieur.
@@ -1922,13 +1994,13 @@ rangee --run green-label --on "date:2026 stars:5"
 On désigne un script par son fichier ou par son nom. Après `--on` vient une
 recherche, comme dans [Rechercher](#rechercher). `--library FOLDER` prend un
 autre disque que le disque de travail. Les changements sont listés, et une
-question est posée avant de faire quoi que ce soit. rangée doit être fermé,
-et ces changements ne peuvent pas être annulés dans rangée.
+question est posée avant de faire quoi que ce soit. *rangée* doit être fermé,
+et ces changements ne peuvent pas être annulés dans *rangée*.
 
 ## Laisser entrer un assistant IA
 
 Un assistant IA est un programme à vous, avec lequel vous discutez. Il peut
-regarder dans rangée pour vous répondre : « montre-moi mes meilleures photos
+regarder dans *rangée* pour vous répondre : « montre-moi mes meilleures photos
 de l’été dernier ». Il doit connaître MCP, le langage commun entre les
 assistants et les autres programmes.
 
@@ -1938,7 +2010,7 @@ assistants et les autres programmes.
 ![Comment votre assistant IA travaille avec rangée, par MCP](mcp.svg)
 
 **Pensez à l’endroit où vont vos photos.** Beaucoup d’assistants tournent
-sur les ordinateurs d’une entreprise, pas sur le vôtre. Ce que rangée montre
+sur les ordinateurs d’une entreprise, pas sur le vôtre. Ce que *rangée* montre
 au vôtre y est alors envoyé. C’est pourquoi vous choisissez ce qu’il voit.
 
 ### Le laisser regarder
@@ -1953,7 +2025,7 @@ au vôtre y est alors envoyé. C’est pourquoi vous choisissez ce qu’il voit.
    propre documentation dit où c’est.
 4. Redémarrez votre assistant.
 
-Les lignes ressemblent à ceci. Copiez celles de votre rangée : le chemin du
+Les lignes ressemblent à ceci. Copiez celles de votre *rangée* : le chemin du
 programme peut être différent.
 
 ```
@@ -1968,9 +2040,9 @@ programme peut être différent.
 ```
 
 Votre assistant doit être un programme sur votre ordinateur, capable de
-lancer des serveurs MCP. Une page web seule ne peut pas atteindre rangée.
+lancer des serveurs MCP. Une page web seule ne peut pas atteindre *rangée*.
 
-L’assistant lance ensuite rangée tout seul, sans fenêtre. Rien n’écoute sur
+L’assistant lance ensuite *rangée* tout seul, sans fenêtre. Rien n’écoute sur
 le réseau. Il regarde votre disque de travail, qui doit être branché.
 
 Il voit toujours vos albums, dates, cœurs, étiquettes, titres, légendes,
@@ -1984,7 +2056,7 @@ désactivé au départ. L’assistant peut alors proposer des cœurs, des
 étiquettes, des titres, des légendes, des mots-clés, un autre album, ou une
 marque pour la corbeille.
 
-- rangée doit être ouvert. Il vous montre la liste des changements à chaque
+- *rangée* doit être ouvert. Il vous montre la liste des changements à chaque
   fois, et vous acceptez ou non. Rien n’est écrit avant.
 - **Annuler** les retire, comme pour un script.
 - Il ne supprime jamais de photo, et n’en met jamais à la corbeille : vous
@@ -2008,7 +2080,7 @@ terminal et connaît MCP. Avec un modèle d’[Ollama](https://ollama.com) sur
 votre ordinateur, rien de ce qui concerne vos photos n’en sort. Ollama seul
 ne suffit pas : il ne connaît pas MCP.
 
-Activez d’abord MCP dans rangée, comme indiqué plus haut, et installez
+Activez d’abord MCP dans *rangée*, comme indiqué plus haut, et installez
 Ollama et OpenCode. Créez ensuite un dossier vide, par exemple
 **photo-chat**, avec deux fichiers dedans.
 
@@ -2021,7 +2093,7 @@ FROM qwen3.5:9b
 PARAMETER num_ctx 32000
 ```
 
-Le second fichier s’appelle **opencode.json**. Remplacez le chemin de rangée
+Le second fichier s’appelle **opencode.json**. Remplacez le chemin de *rangée*
 par celui qu’il montre dans **Paramètres**, **IA**. La ligne qui commence
 par "permission" empêche OpenCode de lancer des programmes et de modifier
 des fichiers :
@@ -2074,7 +2146,7 @@ opencode
 ```
 
 La première ligne doit dire que rangee est connecté (« connected »). La
-seconde ouvre OpenCode : posez-y votre question. rangée lui-même n’a besoin
+seconde ouvre OpenCode : posez-y votre question. *rangée* lui-même n’a besoin
 d’être ouvert que pour les changements que vous laissez l’assistant
 proposer.
 
@@ -2083,31 +2155,31 @@ proposer.
   qwen3.5:9b, puis tapez à nouveau la ligne avec "create". Ce modèle plus
   petit est plus rapide, mais il se trompe plus souvent : vérifiez ses
   réponses.
-- **Il répond sans regarder vos photos.** Nommez rangée dans votre question
-  : « Avec rangée, quels albums ai-je de l’année dernière ? »
+- **Il répond sans regarder vos photos.** Nommez *rangée* dans votre question
+  : « Avec *rangée*, quels albums ai-je de l’année dernière ? »
 
 ### Si cela ne marche pas
 
-- **Il ne connaît pas rangée.** Vérifiez les lignes, et redémarrez
+- **Il ne connaît pas *rangée*.** Vérifiez les lignes, et redémarrez
   l’assistant.
 - **Il dit qu’il n’a pas le droit.** Activez ce qui lui manque dans
   **Paramètres**, **IA**.
 - **Il dit que le disque n’est pas branché.** Branchez votre disque de
   travail.
-- **Il ne peut pas proposer de changements.** Ouvrez rangée : c’est là que
+- **Il ne peut pas proposer de changements.** Ouvrez *rangée* : c’est là que
   vous acceptez.
 
 **Désactiver toute IA** ferme aussi la porte à l’assistant.
 
 ## Partager sur Immich
 
-rangée peut envoyer des photos à un serveur [Immich](https://immich.app/) qui
+*rangée* peut envoyer des photos à un serveur [Immich](https://immich.app/) qui
 vous appartient. Rien n’est envoyé sans que vous appuyiez sur Partager et que
 vous confirmiez.
 
 Le partage est à part du stockage. Un lieu où des photos sont partagées garde
 des copies à montrer : ce n’est ni un disque de travail ni une sauvegarde, et
-rangée n’y reprend jamais vos photos.
+*rangée* n’y reprend jamais vos photos.
 
 ### La mise en place
 
@@ -2125,11 +2197,11 @@ aucune autre :
 - `asset.read`, `asset.view`, `asset.statistics` : facultatives, pour que la
   page d’accueil montre les dernières photos du serveur et les compte.
 
-rangée demande au serveur s’il accepte la clé, puis la met dans le trousseau
+*rangée* demande au serveur s’il accepte la clé, puis la met dans le trousseau
 de l’ordinateur, jamais sur le disque des photos.
 
 Vous pouvez ajouter plusieurs comptes, sur plusieurs serveurs ou sur le même.
-Deux comptes du même serveur doivent avoir des noms différents, et rangée ne
+Deux comptes du même serveur doivent avoir des noms différents, et *rangée* ne
 peut pas savoir lequel des deux a reçu une photo. La page d’accueil a une
 carte pour chaque compte. Ce qui est proposé quand vous partagez se règle
 sous Partage, à **Immich**.
@@ -2165,7 +2237,7 @@ l’autre.
 
 ## Partager sur Pixelfed
 
-rangée peut partager quelques photos dans une publication sur
+*rangée* peut partager quelques photos dans une publication sur
 [Pixelfed](https://pixelfed.org/), où chacun suit les photos des autres. Ni
 photo ni texte n’est envoyé tant que vous n’avez pas appuyé sur Partager et
 confirmé. Seul le nom de la ville part à l’ouverture de la fenêtre, pour le
@@ -2176,13 +2248,13 @@ chercher sur votre serveur.
 Dans les paramètres, sous Comptes, appuyez sur **Ajouter un compte** et
 choisissez Pixelfed. Tapez l’adresse de votre serveur Pixelfed, comme
 `https://pixelfed.social`, et appuyez sur **Connecter**. Votre navigateur
-s’ouvre sur ce serveur. Acceptez : rangée se connecte alors tout seul. rangée
+s’ouvre sur ce serveur. Acceptez : *rangée* se connecte alors tout seul. *rangée*
 ne voit jamais votre mot de passe. La clé que donne le serveur est gardée
 dans le trousseau de l’ordinateur. **Retirer**, sous Comptes, l’en retire.
 
 Vous pouvez ajouter plusieurs comptes. Pour un second sur le même serveur,
 déconnectez-vous d’abord du premier dans votre navigateur : sinon, le serveur
-redonne le même compte, et rangée le dit.
+redonne le même compte, et *rangée* le dit.
 
 ### Partager des photos dans une publication
 
@@ -2198,7 +2270,7 @@ compte sous Pixelfed. Une fenêtre demande :
   vitesse, ISO, exposition, flash et logiciel de retouche. C’est rempli
   d’après le fichier. Changez ou videz ce que vous voulez, ou décochez
   **Dire l’appareil et ses réglages**.
-- Le lieu. Quand les photos disent où elles ont été prises, et que rangée
+- Le lieu. Quand les photos disent où elles ont été prises, et que *rangée*
   connaît le nom de la ville, il est cherché sur votre serveur et rempli.
   Choisissez **Aucun lieu** pour ne rien dire.
 - Qui peut voir la publication : tout le monde, toute personne ayant le
@@ -2239,13 +2311,13 @@ publication. Chaque lien est gardé. Une photo partagée à plusieurs endroits,
 ou plusieurs fois au même, les montre tous dans le panneau de droite, le
 plus récent en premier.
 
-Limites : les vidéos ne sont pas envoyées ; rangée ne modifie ni ne supprime
+Limites : les vidéos ne sont pas envoyées ; *rangée* ne modifie ni ne supprime
 une publication. Cela n’a été essayé pour l’instant que sur un seul vrai
 serveur Pixelfed.
 
 ## Partager un album en page web
 
-rangée peut faire une page web d’un album, ou de photos que vous choisissez,
+*rangée* peut faire une page web d’un album, ou de photos que vous choisissez,
 et vous donner un lien à envoyer. Toute personne qui l’ouvre voit les photos
 dans un navigateur, sans compte ni application.
 
@@ -2256,7 +2328,7 @@ dans un navigateur, sans compte ni application.
 - **Ces photos ne sont pas chiffrées**, contrairement à la sauvegarde :
   l’entreprise qui les garde pourrait les regarder.
 - **Le lien marche jusqu’à ce que vous l’arrêtiez.** L’arrêter supprime les
-  copies que rangée a mises en ligne, pas celles que d’autres ont
+  copies que *rangée* a mises en ligne, pas celles que d’autres ont
   enregistrées.
 
 ### Choisir où vont les albums partagés
@@ -2280,10 +2352,10 @@ Vous les ajoutez sous Comptes.
   Pour la changer, modifiez le compte.
 
 Pour essayer un compte sur un serveur, modifiez-le et appuyez sur
-**Tester** : rangée envoie une toute petite page, la regarde comme n’importe
+**Tester** : *rangée* envoie une toute petite page, la regarde comme n’importe
 qui le ferait, puis l’enlève. Un serveur ne dit pas ce que permet votre
 abonnement : écrivez-le sous **Place que permet votre abonnement**, par
-exemple 100 Mo. rangée en retire ce qu’il y a mis lui-même, dit ce qui reste,
+exemple 100 Mo. *rangée* en retire ce qu’il y a mis lui-même, dit ce qui reste,
 et prévient avant une sauvegarde ou un album partagé qui ne tiendrait pas. Il
 ne compte pas les autres fichiers de votre site.
 
@@ -2311,7 +2383,7 @@ affichées sont prises. Une fenêtre demande :
 
 La fenêtre dit combien pèsent les copies, et combien de place il reste quand
 vous avez écrit ce que permet votre abonnement, avant que vous appuyiez sur
-**Partager**. rangée les envoie ensuite, et montre le lien, avec un bouton
+**Partager**. *rangée* les envoie ensuite, et montre le lien, avec un bouton
 pour le copier et un autre pour l’ouvrir. Seules des copies JPEG sont
 envoyées. Les fichiers ne disent ni où ni quand ils ont été pris, ni avec
 quel appareil : seule la page le dit, si vous le demandez.
@@ -2320,9 +2392,9 @@ Sur la page, on peut ouvrir une photo en grand et lancer un diaporama. Le
 titre, la légende, la date et le lieu d’une photo sont cachés au départ : le
 bouton **i**, sur la photo en grand, les montre, au survol ou d’un clic. La
 page est dans la langue de la personne qui la regarde si c’est l’une des six
-de rangée, en anglais sinon. Elle ne charge rien d’autres sites et ne compte
+de *rangée*, en anglais sinon. Elle ne charge rien d’autres sites et ne compte
 pas ses visites. Elle demande aux moteurs de recherche de ne pas la
-référencer. En bas, un lien mène au site de rangée.
+référencer. En bas, un lien mène au site de *rangée*.
 
 Limites : les vidéos et les fichiers bruts ne sont pas envoyés. Les photos
 marquées pour la corbeille, ou dedans, ne sont jamais partagées.
@@ -2354,7 +2426,7 @@ sont notés. Il y a trois boutons :
 - **Cesser de partager…** supprime la page et les copies en ligne. Le lien
   ne montre alors plus rien.
 
-Pour les trois, rangée doit pouvoir joindre le compte où est l’album. Si vous
+Pour les trois, *rangée* doit pouvoir joindre le compte où est l’album. Si vous
 avez perdu vos clés ou votre mot de passe, supprimez vous-même les photos
 là-bas, sur le site de l’entreprise.
 
@@ -2409,16 +2481,16 @@ copie ?**.
 
 - Un code est écrit sur la photo : tapez-le.
 - Aucun code n’est écrit dessus : enregistrez la photo, ou une capture
-  d’écran, et choisissez le fichier. rangée la compare aux photos que vous
+  d’écran, et choisissez le fichier. *rangée* la compare aux photos que vous
   avez partagées, puis cherche le code caché. Tout se fait sur votre
   ordinateur.
 
-rangée montre de quelle photo il s’agit, où vous avez partagé cette copie,
+*rangée* montre de quelle photo il s’agit, où vous avez partagé cette copie,
 et quand. Le code de chaque copie est aussi dans le panneau de droite, à
 côté de son lien.
 
 Limites : seules les photos partagées depuis le disque utilisé sont
-comparées. Une copie sans code est reconnue, mais rangée ne peut pas dire de
+comparées. Une copie sans code est reconnue, mais *rangée* ne peut pas dire de
 quel partage elle vient. Un très petit morceau de photo, ou une copie très
 modifiée, peut ne pas être reconnu.
 
@@ -2433,7 +2505,7 @@ peut être arrêté et repris, ou limité à un album.
 
 ### Santé du disque de travail
 
-À l’ouverture du disque, puis toutes les heures, rangée lit ce que le disque
+À l’ouverture du disque, puis toutes les heures, *rangée* lit ce que le disque
 dit de lui-même et le montre sur la carte du disque. Il avertit quand le
 disque dit qu’il est en train de lâcher, quand il a plus de zones endommagées
 qu’avant, ou quand son dernier autotest a trouvé un défaut, et à nouveau avant
@@ -2456,10 +2528,10 @@ santé, et dit combien de temps prendraient 64 Go de photos. Quand la vitesse
 a baissé de moitié depuis le premier test, le rapport le dit : le disque ou
 la carte s’use peut-être.
 
-- **Un disque** : rangée écrit un fichier temporaire de 1 Go au plus, le
+- **Un disque** : *rangée* écrit un fichier temporaire de 1 Go au plus, le
   relit et le supprime, en 30 secondes au plus. Vos photos ne sont pas
   touchées. Il faut 5 Go de place libre. Sur un NAS, le réseau compte aussi.
-- **Une carte mémoire** : rangée lit seulement des photos, pendant 15
+- **Une carte mémoire** : *rangée* lit seulement des photos, pendant 15
   secondes au plus. Le lecteur de la carte compte aussi : comparez des tests
   faits avec le même.
 - **Écrire sur une carte mémoire** : **Tester aussi l’écriture…**, dans les
@@ -2491,7 +2563,7 @@ mois ou une année change de dossier de lui-même. Les noms de fichiers de
 l’appareil sont conservés.
 
 Dans chaque dossier, les fichiers bruts vont dans un sous-dossier `raw/`, pour
-que le dossier lui-même montre les JPEG quand on le parcourt sans rangée :
+que le dossier lui-même montre les JPEG quand on le parcourt sans *rangée* :
 
 ```
 2026/2026-06 Concert Paris/
@@ -2503,7 +2575,7 @@ que le dossier lui-même montre les JPEG quand on le parcourt sans rangée :
         SHA256SUMS
 ```
 
-### Sans rangée
+### Sans *rangée*
 
 Chaque dossier de photos porte un dossier caché `.rangee` avec sa propre base
 de données et un fichier `SHA256SUMS`. Un dossier peut être contrôlé sans
@@ -2592,16 +2664,16 @@ Ce que disent les photos elles-mêmes, pour tout un dossier :
 exiftool -T -FileName -Model -LensModel -DateTimeOriginal .
 ```
 
-Ne modifiez pas `folder.db` à la main pendant que rangée tourne. rangée y
+Ne modifiez pas `folder.db` à la main pendant que *rangée* tourne. *rangée* y
 note ce qu’il sait ; les photos et les fichiers XMP n’en dépendent jamais.
 
 Le dossier `.rangee` à la racine du disque contient un index de tous les
-dossiers. Ce n’est qu’une copie : rangée le reconstruit à partir des dossiers
+dossiers. Ce n’est qu’une copie : *rangée* le reconstruit à partir des dossiers
 quand ils diffèrent.
 
 ## La vie privée et le réseau
 
-rangée fonctionne sans réseau, à ces exceptions près :
+*rangée* fonctionne sans réseau, à ces exceptions près :
 
 - **Les noms de lieux.** Les positions des photos, arrondies à un kilomètre
   environ, sont envoyées à un service de noms de lieux (OpenStreetMap
@@ -2610,8 +2682,8 @@ rangée fonctionne sans réseau, à ces exceptions près :
   ne rien envoyer.
 - **La carte.** Les images de la carte sont téléchargées depuis le serveur de
   tuiles d’OpenStreetMap, qui apprend ainsi quelles zones sont regardées.
-- **Les messages de rangée.** Une fois par jour, un fichier est lu sur le
-  site de rangée, qui voit votre adresse internet. Rien n’est envoyé. Un
+- **Les messages de *rangée*.** Une fois par jour, un fichier est lu sur le
+  site de *rangée*, qui voit votre adresse internet. Rien n’est envoyé. Un
   interrupteur dans les paramètres arrête cela.
 - **Le défi photo.** Une fois par jour, une page est lue sur Wikimedia
   Commons, qui voit votre adresse internet. Rien n’est envoyé. Un
@@ -2620,7 +2692,7 @@ rangée fonctionne sans réseau, à ces exceptions près :
 - **La sauvegarde**, quand vous la demandez : tout est chiffré avant d’être
   envoyé.
 - **Les coûts chez OVH**, seulement si vous avez ajouté un compte pour cela
-  : une fois par jour, rangée demande à OVH ce que coûtent vos stockages.
+  : une fois par jour, *rangée* demande à OVH ce que coûtent vos stockages.
   Rien n’est envoyé sur vos photos.
 - **La description**, seulement si vous réglez l’adresse d’Ollama sur un autre
   ordinateur : les photos y sont alors envoyées, réduites.
@@ -2629,7 +2701,7 @@ rangée fonctionne sans réseau, à ces exceptions près :
   [Laisser entrer un assistant IA](#laisser-entrer-un-assistant-ia).
 
 Les visages sont trouvés, et le texte est lu, par des modèles compilés dans
-rangée : rien n’est envoyé nulle part et rien n’est téléchargé. Aucune photo
+*rangée* : rien n’est envoyé nulle part et rien n’est téléchargé. Aucune photo
 n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 
 ## Paramètres
@@ -2644,12 +2716,12 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
   programmes ouvrent les photos ; comment une image copiée est faite ;
   combien de temps reste chaque photo d’un diaporama ; si le disque de
   travail actif garde tous les albums ; quels messages donne la cloche, ceux
-  du site de rangée et le défi photo compris, et si le bureau les montre
+  du site de *rangée* et le défi photo compris, et si le bureau les montre
   aussi ; et un bouton qui reconstruit l’index du disque de travail.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.
-- **Comptes** : les endroits en ligne que rangée peut atteindre : S3, SFTP,
+- **Comptes** : les endroits en ligne que *rangée* peut atteindre : S3, SFTP,
   FTPS, FTP, Immich, Pixelfed et Wikimedia Commons, avec leurs adresses,
   leurs clés et leurs mots de passe, ce qui utilise chacun d’eux et, pour la
   sauvegarde, sa phrase secrète, si tous les albums y vont par défaut et, sur
@@ -2676,11 +2748,11 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 
 ### Repartir de zéro
 
-**Réinitialiser rangée…**, en bas de **Général**, efface tout ce que rangée
+**Réinitialiser *rangée*…**, en bas de **Général**, efface tout ce que *rangée*
 garde sur votre ordinateur : vos réglages, vos messages, la liste de vos
 disques, vos sauvegardes avec leurs phrases secrètes, et vos comptes avec
 leurs clés et leurs mots de passe. La question est posée deux fois, et la
-seconde fois il faut taper `RESET`. rangée se ferme ensuite, puis s’ouvre à
+seconde fois il faut taper `RESET`. *rangée* se ferme ensuite, puis s’ouvre à
 nouveau comme au premier jour.
 
 Aucun disque n’est touché : vos photos, albums, cœurs, mots-clés et noms
@@ -2715,7 +2787,7 @@ ne pourra rouvrir la sauvegarde en ligne.
 
 ## Ce qui fonctionne, et où
 
-rangée ne tourne aujourd’hui que sous Linux. Ce qu’il peut faire dépend de la
+*rangée* ne tourne aujourd’hui que sous Linux. Ce qu’il peut faire dépend de la
 façon dont il est installé.
 
 - **Compilé depuis les sources ou installé depuis le `.deb`** : tout ce qui
@@ -2752,3 +2824,43 @@ personne ne le finance. Gardez-le à l’esprit en écrivant.
 - Les messages agressifs sont supprimés sans aucun avertissement.
 - Les messages générés par une IA sur un problème de sécurité sont ignorés,
   sauf s’ils viennent avec un correctif complet, vérifié par un être humain.
+
+## Noms et marques
+
+*rangée* est un projet indépendant. Il n’a aucun lien avec les entreprises,
+les projets et les marques cités dans sa documentation. Aucun ne l’a fait, ne
+le paie, ne l’approuve ni n’en répond. Leurs noms et leurs marques
+appartiennent à leurs propriétaires, et ne sont cités que pour dire avec quoi
+*rangée* fonctionne, ce qu’il utilise ou sur quoi il a été essayé :
+
+- **Services en ligne** : [OVHcloud](https://www.ovhcloud.com), [Amazon
+  S3](https://aws.amazon.com/s3/), [Immich](https://immich.app),
+  [Pixelfed](https://pixelfed.org), [Wikimedia
+  Commons](https://commons.wikimedia.org),
+  [Wikidata](https://www.wikidata.org),
+  [Wikipedia](https://www.wikipedia.org),
+  [WikiPortraits](https://wikiportraits.org),
+  [OpenStreetMap](https://www.openstreetmap.org),
+  [Nominatim](https://nominatim.org), [GitHub](https://github.com), [Creative
+  Commons](https://creativecommons.org).
+- **IA** : [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
+  [Model Context Protocol](https://modelcontextprotocol.io),
+  [Qwen](https://qwen.ai),
+  [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
+  [OpenCV](https://opencv.org),
+  [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),
+  [Open Images](https://storage.googleapis.com/openimages/web/index.html),
+  [Google](https://about.google).
+- **Logiciels** : [darktable](https://www.darktable.org),
+  [GIMP](https://www.gimp.org), [ExifTool](https://exiftool.org),
+  [Lua](https://www.lua.org), [SQLite](https://www.sqlite.org),
+  [GNOME](https://www.gnome.org), [GTK](https://www.gtk.org),
+  [GStreamer](https://gstreamer.freedesktop.org),
+  [Flatpak](https://flatpak.org), [Flathub](https://flathub.org),
+  [Montserrat](https://github.com/JulietaUla/Montserrat).
+- **Ordinateurs et appareils photo** : [Linux](https://www.kernel.org),
+  [Ubuntu](https://ubuntu.com), [Debian](https://www.debian.org),
+  [Windows](https://www.microsoft.com/windows),
+  [macOS](https://www.apple.com/macos), [NVIDIA](https://www.nvidia.com),
+  [AMD](https://www.amd.com), [Fujifilm](https://www.fujifilm.com),
+  [Bluetooth](https://www.bluetooth.com).

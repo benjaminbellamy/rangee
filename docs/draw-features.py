@@ -49,7 +49,7 @@ FEATURES = {
     # Sorting and annotating.
     ORANGE: (["Sort"], ["Hearts", "Look-alikes", "Compare", "Two-step trash"], ["Colour labels", "Titles and captions", "Anamorphic lenses", "Wrong lens", "darktable", "XMP files", "Undo"]),
     # What is worked out.
-    PURPLE: (["Local AI"], ["Faces", "Quality", "Text in photos", "Ollama"], ["Smiles", "Open eyes", "Automatic rating", "Written captions", "Scripts in Lua", "AI assistant (MCP)"]),
+    PURPLE: ([], ["Local AI", "Faces", "Quality", "Text in photos", "Ollama"], ["Smiles", "Open eyes", "Automatic rating", "Written captions", "Scripts in Lua", "AI assistant (MCP)"]),
     # Finding and looking.
     TEAL: (["Search"], ["Memories", "Map", "Slideshow", "Keywords"], ["Timeline", "People", "Places", "Filters", "Cameras and lenses", "Keyword cloud", "Full screen"]),
     # Showing to others.

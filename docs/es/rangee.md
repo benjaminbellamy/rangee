@@ -2171,9 +2171,6 @@ cuenta ni aplicación.
 - **El enlace funciona hasta que lo detienes.** Entonces se eliminan las
   copias que rangée puso en línea, no las que otros guardaron.
 
-Esto aún no se ha probado con un almacenamiento ni una empresa de
-alojamiento reales.
-
 ### Elegir adónde van los álbumes compartidos
 
 No hay nada que elegir de antemano. **Compartir** muestra todos los sitios

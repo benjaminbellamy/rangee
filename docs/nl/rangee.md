@@ -2196,8 +2196,6 @@ browser, zonder account en zonder app.
 - **De link werkt tot u het delen stopt.** Dan worden de kopieën verwijderd
   die rangée online heeft gezet, niet die welke anderen hebben bewaard.
 
-Dit is nog niet geprobeerd met een echte opslag of een echt hostingbedrijf.
-
 ### Kiezen waar gedeelde albums heen gaan
 
 Vooraf hoeft u niets te kiezen. **Delen** toont alle plaatsen waar u kunt

@@ -2165,9 +2165,6 @@ senza app.
 - **Il link funziona finché non viene fermato.** Allora vengono eliminate le
   copie che rangée ha messo online, non quelle salvate da altri.
 
-Tutto questo non è ancora stato provato con uno spazio online o un fornitore
-di hosting reali.
-
 ### Scegliere dove vanno gli album condivisi
 
 Non c'è nulla da scegliere in anticipo. **Condividi** elenca tutti i posti in

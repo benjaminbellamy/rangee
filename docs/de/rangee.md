@@ -2270,9 +2270,6 @@ in einem Browser, ohne Konto und ohne App.
   gelöscht, die rangée online gestellt hat, nicht die, die andere
   gespeichert haben.
 
-Das wurde noch nicht mit einem echten Speicher oder Hosting-Anbieter
-ausprobiert.
-
 ### Wählen, wohin geteilte Alben gehen
 
 Im Voraus ist nichts zu wählen. **Teilen** listet alle Orte auf, an denen Sie

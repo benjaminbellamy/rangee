@@ -2229,8 +2229,6 @@ dans un navigateur, sans compte ni application.
   copies que rangée a mises en ligne, pas celles que d’autres ont
   enregistrées.
 
-Cela n’a pas encore été essayé avec un vrai stockage ni un vrai hébergeur.
-
 ### Choisir où vont les albums partagés
 
 Il n’y a rien à choisir à l’avance. **Partager** liste tous les endroits où

@@ -2059,8 +2059,6 @@ account and no app.
 - **The link works until you stop it.** Stopping deletes the copies that
   rangée put online, not those that others saved.
 
-This has not been tried yet with a real storage or hosting company.
-
 ### Choosing where shared albums go
 
 There is nothing to choose in advance. **Share** lists all the places where

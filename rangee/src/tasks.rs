@@ -42,6 +42,7 @@ use rangee_core::describe::{
 };
 use rangee_core::device::{self, DeviceFile, Plugged, Usb, Who};
 use rangee_core::disk::DiskKind;
+use rangee_core::elsewhere::{self, FilesElsewhere};
 use rangee_core::folder_db::{FolderDb, SaidOfFace};
 use rangee_core::glance::{card_glance, covers_among, drive_glance};
 use rangee_core::groups::borrow_positions;
@@ -71,6 +72,7 @@ use rangee_core::rights::Rights;
 use rangee_core::s3::{Access, Bucket};
 use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
 use rangee_core::script;
+use rangee_core::search::Search;
 use rangee_core::sign_in::Said;
 use rangee_core::store::Place;
 use rangee_core::tally::{AlbumSum, Drive, DriveSeen, Whereabouts, tally};
@@ -88,6 +90,7 @@ use crate::albums_page::{AlbumRow, Summed};
 use crate::commons::{Known, Sought};
 use crate::edit_window::Edited;
 use crate::kept;
+use crate::known_drives;
 use crate::link_window::ToShare;
 use crate::local_copies::{LocalCopy, Seen};
 use crate::message::{Compared, Message, PostTexts, ToBackUp, Waiting, post};
@@ -3140,6 +3143,9 @@ pub fn spawn_forget_album(sender: Sender<Message>, holders: Vec<Holder>) {
             if let Err(error) = kept::forget_album(&drives, &albums, &pictures, copy, album) {
                 post(&sender, Message::NotDone(error.to_string()));
             }
+            if let Err(error) = known_drives::forget_album(copy, album) {
+                post(&sender, Message::NotDone(error));
+            }
         }
         post(&sender, Message::AlbumsRemembered);
     });
@@ -4432,7 +4438,31 @@ fn remember_drive(root: &Path) -> Result<(), String> {
     kept::keep_drive_at(&kept::drives_folder(), root, copy, &seen)
         .map_err(|error| error.to_string())?;
     link::keep_on_computer(root, &kept::shares_folder()).map_err(|error| error.to_string())?;
-    Ok(())
+    known_drives::remember(&library)
+}
+
+/// Forgets what the drives that were at `root` held.
+pub fn forget_drives(root: &Path) -> Vec<String> {
+    let _drives = DRIVES_KEPT.lock().unwrap_or_else(PoisonError::into_inner);
+    let _albums = ALBUMS_KEPT.lock().unwrap_or_else(PoisonError::into_inner);
+    let (drives, albums) = (kept::drives_folder(), kept::albums_folder());
+    let mut errors = Vec::new();
+    // First, for it is told by the others which drives were there.
+    match kept::last_seen_at(&drives, &albums, root) {
+        Ok(copies) => {
+            for copy in copies {
+                errors.extend(known_drives::forget_drive(&copy).err());
+            }
+        }
+        Err(error) => errors.push(error.to_string()),
+    }
+    let forgotten = [
+        kept::forget(&kept::copies_folder(), &root.display().to_string()),
+        kept::forget_drives_at(&drives, &albums, root),
+        kept::forget_albums_at(&albums, &kept::pictures_folder(), root),
+    ];
+    errors.extend((forgotten.into_iter()).filter_map(|done| Some(done.err()?.to_string())));
+    errors
 }
 
 /// Remembers on this computer the albums of a connected drive, with four
@@ -4447,9 +4477,8 @@ fn remember_albums(root: &Path) -> Result<Vec<String>, String> {
         untold.push(error.to_string());
         None
     });
-    let now = chrono::Utc::now().timestamp();
-    let mut drive =
-        DriveAlbums::of(&library, before.as_ref(), now).map_err(|error| error.to_string())?;
+    let mut drive = DriveAlbums::of(&library, before.as_ref(), chrono::Utc::now().timestamp())
+        .map_err(|error| error.to_string())?;
     // Told at once: the pictures may take a while on a slow drive.
     kept::keep_albums(&folder, &drive).map_err(|error| error.to_string())?;
     let files = files_to_show(&library).map_err(|error| error.to_string())?;
@@ -4503,6 +4532,11 @@ pub fn spawn_albums_away(
         if let Some(Err(error)) = root.as_deref().map(remember_drive) {
             tell(error);
         }
+        for storage in &storages {
+            if let Err(error) = known_drives::tell_backup(&storage.name()) {
+                tell(error);
+            }
+        }
         let held = held_by(&drives, &storages, &|root, error| {
             tell(format!("{}: {error}", root.display()));
         });
@@ -4527,6 +4561,9 @@ pub fn spawn_albums_away(
             }
         };
         if let Some((identity, _)) = &active {
+            let (files, errors) = FilesElsewhere::read(&known_drives::folder(), &identity.copy);
+            errors.iter().for_each(|error| tell(error.to_string()));
+            post(&sender, Message::FilesElsewhere(files));
             others.retain(|drive| drive.copy != identity.copy);
         }
         let mut connected = HashSet::new();
@@ -4645,7 +4682,12 @@ fn held_by(drives: &[ToCount], storages: &[Storage], tell: &dyn Fn(&Path, String
         }
     }
     // One place counts once, were it to be twice in the list.
-    let places: BTreeSet<String> = storages.iter().map(Storage::name).collect();
+    let mut places: BTreeSet<String> = storages.iter().map(Storage::name).collect();
+    // Those another computer sends to are known from the drives.
+    match elsewhere::backups(&known_drives::folder()) {
+        Ok(known) => places.extend(known),
+        Err(error) => tell(&known_drives::folder(), error.to_string()),
+    }
     for name in places {
         match kept::drive(&folder, &name) {
             Ok(seen) => held.extend(seen.map(|seen| Held {
@@ -4812,7 +4854,44 @@ fn tell_albums(sender: &Sender<Message>, drive: &Path) {
         let error = format!("{}: {error}", drive.display());
         post(sender, Message::Log(error));
     }
+    let learnt = copy_at(drive)
+        .map_err(|error| error.to_string())
+        .and_then(|copy| match copy {
+            Some(copy) => known_drives::exchange(drive, &copy),
+            None => Ok(Vec::new()),
+        });
+    match learnt {
+        Ok(drives) if drives.is_empty() => {}
+        Ok(drives) => post(sender, Message::DrivesLearnt(drives)),
+        Err(error) => post(
+            sender,
+            Message::Log(format!("{}: {error}", drive.display())),
+        ),
+    }
     post(sender, Message::AlbumsRemembered);
+}
+
+/// Looks for photos on the drives that are not the one at `root`, which is in
+/// use. `text` is the search as it was typed.
+pub fn spawn_search_elsewhere(
+    sender: Sender<Message>,
+    root: PathBuf,
+    text: String,
+    search: Search,
+) {
+    thread::spawn(move || {
+        let found = Library::open_or_create(&root)
+            .and_then(|library| elsewhere::search(&known_drives::folder(), &library, &search));
+        match found {
+            Ok((found, errors)) => {
+                for error in errors {
+                    post(&sender, Message::Log(error.to_string()));
+                }
+                post(&sender, Message::FoundElsewhere { text, found });
+            }
+            Err(error) => post(&sender, Message::Log(error.to_string())),
+        }
+    });
 }
 
 fn describe(file: &ImportedFile) -> String {

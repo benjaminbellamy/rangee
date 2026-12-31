@@ -842,6 +842,12 @@ msgstr ""
 msgid "Drives that hold it"
 msgstr ""
 
+msgid "All the photos of this album are there."
+msgstr ""
+
+msgid "This backup is not set up on your computer: add its account in Settings to restore from it."
+msgstr ""
+
 msgid "Online backups that hold it"
 msgstr ""
 
@@ -864,9 +870,6 @@ msgid "Restore…"
 msgstr ""
 
 msgid "Bring back photos from this storage to an empty folder"
-msgstr ""
-
-msgid "All the photos of this album are there."
 msgstr ""
 
 msgid "This storage holds no backup yet."
@@ -1997,6 +2000,21 @@ msgstr ""
 msgid "Show the photos without a colour label"
 msgstr ""
 
+msgid "On your other drives"
+msgstr ""
+
+msgid "No album"
+msgstr ""
+
+msgid "on “{}”"
+msgstr ""
+
+msgid "These photos are not on the drive you use now. Connect the drive named here to see them"
+msgstr ""
+
+msgid "See the drives, the backups and the shared pages where you can find this album"
+msgstr ""
+
 msgid "Full report"
 msgstr ""
 
@@ -2160,9 +2178,6 @@ msgid "New album “{}”"
 msgstr ""
 
 msgid "Make this album in Immich and put the photos in it"
-msgstr ""
-
-msgid "No album"
 msgstr ""
 
 msgid "The photos only go to the timeline of Immich"
@@ -4689,6 +4704,18 @@ msgid "Already imported"
 msgstr ""
 
 msgid "files already imported"
+msgstr ""
+
+msgid "Already on “{}”"
+msgstr ""
+
+msgid "files already on “{}”"
+msgstr ""
+
+msgid "Another of your drives holds these files. rangée remembers it even when it is not connected. Tick the line to have them on this drive too"
+msgstr ""
+
+msgid "Another of your drives holds these files. rangée remembers it even when it is not connected. Only the other files of this line are imported"
 msgstr ""
 
 msgid "Tick every box of this list"
@@ -7469,6 +7496,11 @@ msgid_plural "Photos rangée gave {} sparkles or more"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "{} photo found"
+msgid_plural "{} photos found"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "part could not be read"
 msgid_plural "parts could not be read"
 msgstr[0] ""
@@ -7818,4 +7850,3 @@ msgid "file already imported from it is not shown."
 msgid_plural "files already imported from it are not shown."
 msgstr[0] ""
 msgstr[1] ""
-

@@ -1258,6 +1258,15 @@ pub enum Message {
     ShowAlbumsAway(bool),
     /// The albums of a connected drive were remembered on this computer.
     AlbumsRemembered,
+    /// What the drives that are not the active one hold.
+    FilesElsewhere(rangee_core::elsewhere::FilesElsewhere),
+    /// Where the drives were that a connected one told of.
+    DrivesLearnt(Vec<PathBuf>),
+    /// What a search, as it was typed, found on the other drives.
+    FoundElsewhere {
+        text: String,
+        found: Vec<rangee_core::elsewhere::FoundElsewhere>,
+    },
     /// The albums the active drive, at `root`, does not hold, and how far
     /// those it holds follow the 3-2-1 rule.
     AlbumsAway {

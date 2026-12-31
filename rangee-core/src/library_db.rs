@@ -537,6 +537,15 @@ pub struct KnownFile {
     pub sha256: String,
 }
 
+/// A file of the drive, as it is known from another one.
+pub(crate) struct KnownThere {
+    pub name: String,
+    pub size: u64,
+    /// In seconds since 1970; the trash does not keep it.
+    pub mtime: Option<i64>,
+    pub taken_at: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DiscrepancyKind {
     /// On the drive but unknown to the album's database.
@@ -1039,6 +1048,78 @@ impl Library {
                             folder: row.get(0)?,
                             bytes: row.get::<_, i64>(1)? as u64,
                             analysed: row.get::<_, i64>(2)? as usize,
+                        })
+                    })
+                    .and_then(|rows| rows.collect())
+            })
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// Writes a copy of this database, whole even while it is written to.
+    pub(crate) fn copy_to(&self, path: &Path) -> Result<()> {
+        let to = path.to_str().ok_or_else(|| Error::BadValue {
+            path: path.to_path_buf(),
+            value: path.display().to_string(),
+        })?;
+        self.conn
+            .execute("VACUUM INTO ?1", [to])
+            .map(|_| ())
+            .map_err(Error::db(&self.db_path))
+    }
+
+    /// The folder of each photo that matches a search, with what tells it
+    /// from the photos of any drive.
+    pub(crate) fn ids_matching(&self, search: &Search) -> Result<Vec<(String, u64)>> {
+        let found = self.photos_matching(search)?;
+        if found.is_empty() {
+            return Ok(Vec::new());
+        }
+        let ids: HashMap<(String, String), u64> = self
+            .conn
+            .prepare(
+                // As `one_file_of_each_photo` chooses it.
+                "SELECT a.path, lower(f.stem), f.sha256, min((f.kind = 'raw') || f.sha256)
+                 FROM files f JOIN albums a ON a.id = f.album_id
+                 GROUP BY f.album_id, lower(f.stem)",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| {
+                        let sha256: String = row.get(2)?;
+                        Ok(((row.get(0)?, row.get(1)?), seen_id(&sha256)))
+                    })?
+                    .filter_map(|row| match row {
+                        Ok((photo, id)) => Some(Ok((photo, id?))),
+                        Err(error) => Some(Err(error)),
+                    })
+                    .collect()
+            })
+            .map_err(Error::db(&self.db_path))?;
+        let id = |photo: PhotoRow| {
+            // Lowered as SQLite does, which leaves accented letters alone.
+            let key = (photo.album, photo.stem.to_ascii_lowercase());
+            ids.get(&key).copied().map(|id| (key.0, id))
+        };
+        Ok(found.into_iter().filter_map(id).collect())
+    }
+
+    /// Every file of the drive, with those in the trash of an album: thrown
+    /// away, they are not to be imported again.
+    pub(crate) fn files_known(&self) -> Result<Vec<KnownThere>> {
+        self.conn
+            .prepare(
+                "SELECT name, size, mtime, taken_at FROM files
+                 UNION ALL
+                 SELECT name, size, NULL, taken_at FROM trashed",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| {
+                        Ok(KnownThere {
+                            name: row.get(0)?,
+                            size: row.get::<_, i64>(1)? as u64,
+                            mtime: row.get(2)?,
+                            taken_at: row.get(3)?,
                         })
                     })
                     .and_then(|rows| rows.collect())

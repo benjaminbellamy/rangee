@@ -848,6 +848,12 @@ msgstr "Gedeeld"
 msgid "Drives that hold it"
 msgstr "Schijven waar het op staat"
 
+msgid "All the photos of this album are there."
+msgstr "Alle foto’s van dit album staan daar."
+
+msgid "This backup is not set up on your computer: add its account in Settings to restore from it."
+msgstr "Deze back-up is niet ingesteld op uw computer: voeg het account toe in Instellingen om ervan terug te zetten."
+
 msgid "Online backups that hold it"
 msgstr "Online back-ups waar het in staat"
 
@@ -871,9 +877,6 @@ msgstr "Terugzetten…"
 
 msgid "Bring back photos from this storage to an empty folder"
 msgstr "Foto’s van deze opslag terughalen naar een lege map"
-
-msgid "All the photos of this album are there."
-msgstr "Alle foto’s van dit album staan daar."
 
 msgid "This storage holds no backup yet."
 msgstr "Deze opslag bevat nog geen back-up."
@@ -2003,6 +2006,21 @@ msgstr "Geen label"
 msgid "Show the photos without a colour label"
 msgstr "De foto’s zonder kleurlabel tonen"
 
+msgid "On your other drives"
+msgstr "Op uw andere schijven"
+
+msgid "No album"
+msgstr "Geen album"
+
+msgid "on “{}”"
+msgstr "op “{}”"
+
+msgid "These photos are not on the drive you use now. Connect the drive named here to see them"
+msgstr "Deze foto’s staan niet op de schijf die u nu gebruikt. Sluit de hier genoemde schijf aan om ze te zien"
+
+msgid "See the drives, the backups and the shared pages where you can find this album"
+msgstr "De schijven, back-ups en gedeelde pagina’s zien waar u dit album vindt"
+
 msgid "Full report"
 msgstr "Volledig rapport"
 
@@ -2167,9 +2185,6 @@ msgstr "Nieuw album ‘{}’"
 
 msgid "Make this album in Immich and put the photos in it"
 msgstr "Dit album in Immich maken en de foto’s erin zetten"
-
-msgid "No album"
-msgstr "Geen album"
 
 msgid "The photos only go to the timeline of Immich"
 msgstr "De foto’s komen alleen in de tijdlijn van Immich"
@@ -4696,6 +4711,18 @@ msgstr "Al geïmporteerd"
 
 msgid "files already imported"
 msgstr "bestanden al geïmporteerd"
+
+msgid "Already on “{}”"
+msgstr "Al op “{}”"
+
+msgid "files already on “{}”"
+msgstr "bestanden al op “{}”"
+
+msgid "Another of your drives holds these files. rangée remembers it even when it is not connected. Tick the line to have them on this drive too"
+msgstr "Een andere schijf van u bevat deze bestanden. rangée onthoudt dat, ook als ze niet verbonden is. Vink de regel aan om ze ook op deze schijf te hebben"
+
+msgid "Another of your drives holds these files. rangée remembers it even when it is not connected. Only the other files of this line are imported"
+msgstr "Een andere schijf van u bevat deze bestanden. rangée onthoudt dat, ook als ze niet verbonden is. Alleen de andere bestanden van deze regel worden geïmporteerd"
 
 msgid "Tick every box of this list"
 msgstr "Alle vakjes van deze lijst aanvinken"
@@ -7474,6 +7501,11 @@ msgid "Photos rangée gave {} sparkle or more"
 msgid_plural "Photos rangée gave {} sparkles or more"
 msgstr[0] "Foto’s die van rangée {} fonkeling of meer kregen"
 msgstr[1] "Foto’s die van rangée {} fonkelingen of meer kregen"
+
+msgid "{} photo found"
+msgid_plural "{} photos found"
+msgstr[0] "{} foto gevonden"
+msgstr[1] "{} foto’s gevonden"
 
 msgid "part could not be read"
 msgid_plural "parts could not be read"

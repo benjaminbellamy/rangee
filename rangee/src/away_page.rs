@@ -86,7 +86,17 @@ impl AwayPage {
             let name = storage.name();
             away.online.contains(&name)
         });
-        let backups: Vec<gtk::Box> = backups.map(|storage| self.backup(storage)).collect();
+        let mut backups: Vec<gtk::Box> = backups.map(|storage| self.backup(storage)).collect();
+        let is_set_up = |name: &String| storages.iter().any(|storage| storage.name() == *name);
+        for name in away.online.iter().filter(|name| !is_set_up(name)) {
+            let words = [
+                tr("All the photos of this album are there."),
+                tr(
+                    "This backup is not set up on your computer: add its account in Settings to restore from it.",
+                ),
+            ];
+            backups.push(place(drive_icon(DiskKind::Online), name, &words, None));
+        }
         if !backups.is_empty() {
             page.append(&heading(&tr("Online backups that hold it")));
             backups.iter().for_each(|backup| page.append(backup));

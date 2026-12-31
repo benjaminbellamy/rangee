@@ -848,6 +848,12 @@ msgstr "Compartida"
 msgid "Drives that hold it"
 msgstr "Unidades donde está"
 
+msgid "All the photos of this album are there."
+msgstr "Todas las fotos de este álbum están ahí."
+
+msgid "This backup is not set up on your computer: add its account in Settings to restore from it."
+msgstr "Esta copia de seguridad no está configurada en tu equipo: añade su cuenta en Configuración para restaurar desde ella."
+
 msgid "Online backups that hold it"
 msgstr "Copias de seguridad en línea donde está"
 
@@ -871,9 +877,6 @@ msgstr "Restaurar…"
 
 msgid "Bring back photos from this storage to an empty folder"
 msgstr "Traer las fotos de este almacenamiento a una carpeta vacía"
-
-msgid "All the photos of this album are there."
-msgstr "Todas las fotos de este álbum están ahí."
 
 msgid "This storage holds no backup yet."
 msgstr "Este almacenamiento aún no contiene ninguna copia de seguridad."
@@ -2003,6 +2006,21 @@ msgstr "Sin etiqueta"
 msgid "Show the photos without a colour label"
 msgstr "Mostrar las fotos sin etiqueta de color"
 
+msgid "On your other drives"
+msgstr "En tus otras unidades"
+
+msgid "No album"
+msgstr "Ningún álbum"
+
+msgid "on “{}”"
+msgstr "en «{}»"
+
+msgid "These photos are not on the drive you use now. Connect the drive named here to see them"
+msgstr "Estas fotos no están en la unidad que usas ahora. Conecta la unidad indicada aquí para verlas"
+
+msgid "See the drives, the backups and the shared pages where you can find this album"
+msgstr "Ver las unidades, las copias de seguridad y las páginas compartidas donde está este álbum"
+
 msgid "Full report"
 msgstr "Informe completo"
 
@@ -2167,9 +2185,6 @@ msgstr "Álbum nuevo «{}»"
 
 msgid "Make this album in Immich and put the photos in it"
 msgstr "Crear este álbum en Immich y poner en él las fotos"
-
-msgid "No album"
-msgstr "Ningún álbum"
 
 msgid "The photos only go to the timeline of Immich"
 msgstr "Las fotos van solo a la cronología de Immich"
@@ -4696,6 +4711,18 @@ msgstr "Ya importado"
 
 msgid "files already imported"
 msgstr "archivos ya importados"
+
+msgid "Already on “{}”"
+msgstr "Ya en «{}»"
+
+msgid "files already on “{}”"
+msgstr "archivos ya en «{}»"
+
+msgid "Another of your drives holds these files. rangée remembers it even when it is not connected. Tick the line to have them on this drive too"
+msgstr "Otra de tus unidades contiene estos archivos. rangée lo recuerda aunque no esté conectada. Marca la línea para tenerlos también en esta unidad"
+
+msgid "Another of your drives holds these files. rangée remembers it even when it is not connected. Only the other files of this line are imported"
+msgstr "Otra de tus unidades contiene estos archivos. rangée lo recuerda aunque no esté conectada. Solo se importan los demás archivos de esta línea"
 
 msgid "Tick every box of this list"
 msgstr "Marcar todas las casillas de esta lista"
@@ -7474,6 +7501,11 @@ msgid "Photos rangée gave {} sparkle or more"
 msgid_plural "Photos rangée gave {} sparkles or more"
 msgstr[0] "Fotos a las que rangée dio {} destello o más"
 msgstr[1] "Fotos a las que rangée dio {} destellos o más"
+
+msgid "{} photo found"
+msgid_plural "{} photos found"
+msgstr[0] "{} foto encontrada"
+msgstr[1] "{} fotos encontradas"
 
 msgid "part could not be read"
 msgid_plural "parts could not be read"

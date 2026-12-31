@@ -21,6 +21,7 @@ use rangee_core::device::{
     DeviceFile, PictureFolder, Plugged, Usb, Who, described, is_screenshots,
 };
 use rangee_core::disk::DiskKind;
+use rangee_core::elsewhere::FilesElsewhere;
 use rangee_core::faces::{FacePart, Part};
 use rangee_core::filter::{Filter, Told, one_case};
 use rangee_core::folder_db::{FolderDb, PositionOrigin, SaidOfFace};
@@ -76,6 +77,7 @@ use crate::edit_window;
 use crate::empty_window;
 use crate::face_fields::FaceFields;
 use crate::filter_panel::{Branching, FilterPanel, Offered};
+use crate::found_elsewhere::FoundList;
 use crate::heading::Title;
 use crate::health_window::{Tested, lasted, to_the_minute};
 use crate::hold_window;
@@ -83,6 +85,7 @@ use crate::immich_window::ImmichWindow;
 use crate::kept;
 use crate::keyword_cloud::{self, KeywordCloud};
 use crate::keywords;
+use crate::known_drives;
 use crate::level_icons;
 use crate::link_window;
 use crate::local_copies::{Copies, LocalCopy};
@@ -3206,8 +3209,12 @@ impl ImportLine {
 }
 
 /// What the working drive holds already of the files of a line.
+#[derive(Default)]
 struct Held {
     files: HashSet<PathBuf>,
+    /// Those it lacks and that another drive holds, connected or not, with
+    /// where that drive was.
+    elsewhere: HashMap<PathBuf, PathBuf>,
     /// When the latest of those it holds was imported.
     last: Option<String>,
     /// The folders that hold them.
@@ -3216,8 +3223,44 @@ struct Held {
 
 impl Held {
     fn has_all(&self, files: &[&SourceFile]) -> bool {
-        files.iter().all(|file| self.files.contains(&file.path))
+        files.iter().all(|file| self.has(&file.path))
     }
+
+    /// All that this drive or another holds.
+    fn all(&self) -> HashSet<PathBuf> {
+        self.files
+            .iter()
+            .chain(self.elsewhere.keys())
+            .cloned()
+            .collect()
+    }
+
+    /// Whether this drive or another holds the file.
+    fn has(&self, file: &Path) -> bool {
+        self.files.contains(file) || self.elsewhere.contains_key(file)
+    }
+
+    /// What a line that is ticked imports of these files: what no drive
+    /// holds, or, when there is nothing new, those of other drives as well,
+    /// for they were ticked knowingly.
+    fn to_import<'a>(&self, mut files: Vec<&'a SourceFile>) -> Vec<&'a SourceFile> {
+        if !self.has_all(&files) {
+            files.retain(|file| !self.elsewhere.contains_key(&file.path));
+        }
+        files
+    }
+}
+
+/// How many of these files are on each of the other drives, by its name.
+fn on_other_drives(held: &Held, files: &[&SourceFile]) -> BTreeMap<String, usize> {
+    let mut drives = BTreeMap::new();
+    for root in files
+        .iter()
+        .filter_map(|file| held.elsewhere.get(&file.path))
+    {
+        *drives.entry(folder_name(root)).or_default() += 1;
+    }
+    drives
 }
 
 /// How many photos, films and other files these are, in words.
@@ -3249,7 +3292,7 @@ fn left_by_kind<'a>(
     for (files, held) in lines {
         let name = |file: &SourceFile| file.path.with_extension("");
         let mut come: HashSet<PathBuf> = takes.among(files).into_iter().map(name).collect();
-        let there = files.iter().filter(|file| held.files.contains(&file.path));
+        let there = files.iter().filter(|file| held.has(&file.path));
         come.extend(there.map(name));
         let mut left = HashSet::new();
         for file in files {
@@ -3283,7 +3326,8 @@ fn say_held(
     words.remove_css_class("dim-label");
     let (there, lacking): (Vec<&SourceFile>, Vec<&SourceFile>) =
         (wanted.iter()).partition(|file| held.files.contains(&file.path));
-    let to_copy: u64 = lacking.iter().map(|file| file.size).sum();
+    let new = lacking.iter().filter(|file| !held.has(&file.path));
+    let to_copy: u64 = new.map(|file| file.size).sum();
     if to_copy > 0 {
         let estimate = left_label(
             &format!(
@@ -3304,9 +3348,6 @@ fn say_held(
             &format!("{}{}", tr("Already imported"), on_day(held.last.as_deref())),
             None,
         ));
-        // A line the drive already holds is greyed and left out; it can
-        // still be ticked, and the import then skips what is identical.
-        words.add_css_class("dim-label");
     } else if known > 0 {
         words.append(&left_label(
             &format!(
@@ -3316,6 +3357,27 @@ fn say_held(
             ),
             None,
         ));
+    }
+    for (drive, count) in on_other_drives(held, wanted) {
+        let told = match count == total {
+            true => tr("Already on “{}”"),
+            false => format!("{count} / {total} {}", tr("files already on “{}”")),
+        };
+        let label = left_label(&told.replace("{}", &drive), None);
+        label.set_tooltip_text(Some(&match held.has_all(wanted) {
+            true => tr(
+                "Another of your drives holds these files. rangée remembers it even when it is not connected. Tick the line to have them on this drive too",
+            ),
+            false => tr(
+                "Another of your drives holds these files. rangée remembers it even when it is not connected. Only the other files of this line are imported",
+            ),
+        }));
+        words.append(&label);
+    }
+    if held.has_all(wanted) {
+        // A line a drive already holds is greyed and left out; it can still
+        // be ticked, and the import then skips what this drive has.
+        words.add_css_class("dim-label");
     }
 }
 
@@ -3657,8 +3719,12 @@ pub struct Ui {
     /// The albums that are only on other drives, and the drive and its
     /// folders they were last looked for.
     away: RefCell<Vec<Arc<AlbumAway>>>,
+    /// The files of the drives that are not the active one.
+    files_elsewhere: RefCell<FilesElsewhere>,
     away_asked: RefCell<Option<AwayAsked>>,
     away_page: AwayPage,
+    /// What a search found on the other drives.
+    found_list: FoundList,
     shared_page: SharedPage,
     /// What the pictures of each connection for shared albums were last
     /// fetched for, and whether they came or not.
@@ -9122,6 +9188,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     )));
     position_bar.append(&set_position);
     photos_page.append(&position_bar);
+    let found_list = FoundList::new(&sender);
+    photos_page.append(&found_list.root);
 
     // The viewer takes the place of the list; the selected photo of the list
     // is the one it shows.
@@ -11461,8 +11529,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         back_up_after_syncs: Cell::default(),
         copies_wanted: Cell::new(true),
         away: RefCell::default(),
+        files_elsewhere: RefCell::default(),
         away_asked: RefCell::default(),
         away_page,
+        found_list,
         shared_page,
         shared_covers: RefCell::default(),
         shares_asked: Cell::new(false),
@@ -12462,15 +12532,8 @@ impl Ui {
             Message::RemoveDrive(root) => {
                 let name = root.display().to_string();
                 self.forget_covers(&name);
-                let (albums, pictures) = (kept::albums_folder(), kept::pictures_folder());
-                for forgotten in [
-                    kept::forget(&kept::copies_folder(), &name),
-                    kept::forget_drives_at(&kept::drives_folder(), &albums, &root),
-                    kept::forget_albums_at(&albums, &pictures, &root),
-                ] {
-                    if let Err(error) = forgotten {
-                        self.log_line(&format!("{name}: {error}"));
-                    }
+                for error in tasks::forget_drives(&root) {
+                    self.log_line(&format!("{name}: {error}"));
                 }
                 self.away_asked.replace(None);
                 self.count_again();
@@ -12840,6 +12903,32 @@ impl Ui {
                 }
             }
             Message::AlbumsRemembered => self.look_for_albums_away(true),
+            Message::FilesElsewhere(files) => {
+                self.files_elsewhere.replace(files);
+                self.look_at_lines_again();
+            }
+            Message::DrivesLearnt(drives) => {
+                let (recents, hidden) =
+                    (self.settings.recent_drives(), self.settings.hidden_drives());
+                let new: Vec<&PathBuf> = (drives.iter())
+                    .filter(|root| !recents.contains(root) && !hidden.contains(root))
+                    .collect();
+                if new.is_empty() {
+                    return;
+                }
+                for root in new {
+                    if let Err(error) = self.settings.remember_copy(root) {
+                        self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                    }
+                }
+                self.volumes_changed();
+                self.show_current();
+            }
+            Message::FoundElsewhere { text, found } => {
+                if *self.state.borrow().history.current() == Place::Search(text) {
+                    self.found_list.show(&found, &self.away.borrow());
+                }
+            }
             Message::AlbumsAway {
                 root,
                 away,
@@ -13014,7 +13103,7 @@ impl Ui {
                             state
                                 .import_lines
                                 .get(line)
-                                .map(|l| (l.previews.clone(), l.held.files.clone()))
+                                .map(|l| (l.previews.clone(), l.held.all()))
                         })
                         .flatten()
                 };
@@ -13942,8 +14031,13 @@ impl Ui {
                     // it may have been emptied meanwhile.
                     let name = storage.name();
                     let still = self.settings.storages().iter().any(|s| s.name() == name);
-                    if !still && let Err(error) = kept::forget(&kept::drives_folder(), &name) {
-                        self.log_line(&format!("{name}: {error}"));
+                    if !still {
+                        if let Err(error) = kept::forget(&kept::drives_folder(), &name) {
+                            self.log_line(&format!("{name}: {error}"));
+                        }
+                        if let Err(error) = known_drives::forget_backup(&name) {
+                            self.log_line(&format!("{name}: {error}"));
+                        }
                     }
                     let looked_at = self.browsers.borrow().iter().find(|b| b.storage == id).cloned();
                     if let Some(browser) = looked_at {
@@ -21517,6 +21611,7 @@ impl Ui {
             self.sum_albums();
         }
         self.look_for_albums_away(false);
+        self.found_list.clear();
         let needs_drive = !matches!(
             place,
             Place::Home | Place::Settings | Place::Import | Place::Away { .. } | Place::Shared(_)
@@ -21731,14 +21826,16 @@ impl Ui {
                 }
                 Place::Search(text) => {
                     // A search kept as a bookmark may no longer be one.
+                    let search =
+                        Search::parse(text).map(|search| search.in_language(keywords::language()));
+                    if let (Ok(search), Some(root)) = (&search, self.library_root()) {
+                        let (sender, search) = (self.sender.clone(), search.clone());
+                        tasks::spawn_search_elsewhere(sender, root, text.clone(), search);
+                    }
                     let photos = {
                         let state = self.state.borrow();
                         let library = state.library.as_ref().expect("checked above");
-                        self.checked(
-                            Search::parse(text)
-                                .map(|search| search.in_language(keywords::language()))
-                                .and_then(|search| library.photos_matching(&search)),
-                        )
+                        self.checked(search.and_then(|search| library.photos_matching(&search)))
                     };
                     self.fill_photos(&format!("{} {text}", tr("Search:")), photos);
                     "photos"
@@ -26031,11 +26128,8 @@ impl Ui {
     }
 
     fn held_of(&self, files: &[SourceFile]) -> Held {
-        let mut held = Held {
-            files: HashSet::new(),
-            last: None,
-            folders: Vec::new(),
-        };
+        let mut held = Held::default();
+        let elsewhere = self.files_elsewhere.borrow();
         for file in files {
             let found = match self.state.borrow().library.as_ref() {
                 Some(library) => self.checked(library.imported(file)),
@@ -26045,6 +26139,8 @@ impl Ui {
                 held.files.insert(file.path.clone());
                 held.last = held.last.max(Some(when));
                 held.folders.push(folder);
+            } else if let Some(root) = elsewhere.holder(file) {
+                held.elsewhere.insert(file.path.clone(), root.to_path_buf());
             }
         }
         held
@@ -26055,6 +26151,15 @@ impl Ui {
     /// reading a full card takes minutes. The albums and the ticks given to
     /// the lines stay, but for those now imported whole, which are unticked.
     fn show_what_was_imported(&self) {
+        self.look_at_lines_again();
+        self.import.status.set_text("");
+    }
+
+    /// Shows on the lines of the Import page what the drives hold now.
+    fn look_at_lines_again(&self) {
+        if self.state.borrow().import_lines.is_empty() {
+            return;
+        }
         let held: Vec<Held> = self
             .state
             .borrow()
@@ -26065,14 +26170,13 @@ impl Ui {
         for (line, held) in self.state.borrow_mut().import_lines.iter_mut().zip(held) {
             let mut tile = line.previews.first_child();
             while let Some(shown) = tile {
-                if held.files.contains(Path::new(shown.widget_name().as_str())) {
+                if held.has(Path::new(shown.widget_name().as_str())) {
                     shown.add_css_class("imported-preview");
                 }
                 tile = shown.next_sibling();
             }
             line.held = held;
         }
-        self.import.status.set_text("");
         self.show_kinds_taken();
     }
 
@@ -26200,7 +26304,7 @@ impl Ui {
                 true => group.files.clone(),
                 false => taken.into_iter().cloned().collect(),
             };
-            wanted.push(previews_new_first(&shown, &held.files));
+            wanted.push(previews_new_first(&shown, &held.all()));
             lines.push(ImportLine {
                 held,
                 files: group.files,
@@ -26579,7 +26683,7 @@ impl Ui {
             .import_lines
             .iter()
             .filter(|line| line.check.is_active())
-            .map(|line| (line, takes.among(&line.files)))
+            .map(|line| (line, line.held.to_import(takes.among(&line.files))))
             .filter(|(_, files)| !files.is_empty())
             .map(|(line, files)| {
                 let name = line.album.text().trim().to_string();
@@ -29589,11 +29693,7 @@ mod tests {
             kind,
             ..file(name)
         });
-        let mut held = Held {
-            files: HashSet::new(),
-            last: None,
-            folders: Vec::new(),
-        };
+        let mut held = Held::default();
         let raws = Takes {
             pictures: false,
             raws: true,
@@ -29608,6 +29708,29 @@ mod tests {
         assert!(held.has_all(&[&files[2]]) && !held.has_all(&[&files[2], &files[3]]));
         let all: Vec<&SourceFile> = files.iter().collect();
         assert_eq!(contents_of(&all), "3 photos, 1 video, 1 other file");
+    }
+
+    #[test]
+    fn files_of_another_drive_are_left_out_unless_nothing_is_new() {
+        let files = ["1.JPG", "2.JPG", "3.JPG"].map(file);
+        let all: Vec<&SourceFile> = files.iter().collect();
+        let mut held = Held::default();
+        held.files.insert(files[0].path.clone());
+        let away = PathBuf::from("/media/Photos 2025");
+        held.elsewhere.insert(files[1].path.clone(), away.clone());
+        let names = |files: Vec<&SourceFile>| -> Vec<String> {
+            files.iter().map(|file| file.name.clone()).collect()
+        };
+        assert_eq!(names(held.to_import(all.clone())), ["1.JPG", "3.JPG"]);
+        assert!(!held.has_all(&all));
+        assert_eq!(
+            on_other_drives(&held, &all),
+            BTreeMap::from([("Photos 2025".to_string(), 1)])
+        );
+        // Nothing is new: the line was ticked for them.
+        held.elsewhere.insert(files[2].path.clone(), away);
+        assert!(held.has_all(&all));
+        assert_eq!(held.to_import(all).len(), 3);
     }
 
     #[test]

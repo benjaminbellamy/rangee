@@ -139,12 +139,22 @@ pub fn drives_at(folder: &Path, root: &Path) -> io::Result<Vec<(Option<String>, 
 /// Forgets the drives that were at `root`, but for those last seen at another
 /// place, which their `albums` tell.
 pub fn forget_drives_at(folder: &Path, albums_folder: &Path, root: &Path) -> io::Result<()> {
-    for copy in copies_at(folder, root)? {
-        if albums(albums_folder, &copy)?.is_none_or(|drive| drive.root == root) {
-            forget(folder, &copy)?;
-        }
+    for copy in last_seen_at(folder, albums_folder, root)? {
+        forget(folder, &copy)?;
     }
     forget(folder, &root.display().to_string())
+}
+
+/// The drives that were at `root` and were not seen at another place since,
+/// which their `albums` tell.
+pub fn last_seen_at(folder: &Path, albums_folder: &Path, root: &Path) -> io::Result<Vec<String>> {
+    let mut there = Vec::new();
+    for copy in copies_at(folder, root)? {
+        if albums(albums_folder, &copy)?.is_none_or(|drive| drive.root == root) {
+            there.push(copy);
+        }
+    }
+    Ok(there)
 }
 
 /// Where what the copies of the drives held of each album is kept.
@@ -230,6 +240,11 @@ pub fn all_albums(folder: &Path) -> (Vec<DriveAlbums>, Vec<io::Error>) {
 /// What the pictures of an album of a drive are kept as.
 fn pictures_of(copy: &str, album: &str) -> String {
     format!("{copy}\n{album}")
+}
+
+/// The file they are kept in.
+pub fn album_pictures_file(folder: &Path, copy: &str, album: &str) -> PathBuf {
+    file(folder, &pictures_of(copy, album))
 }
 
 pub fn keep_album_pictures(

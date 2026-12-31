@@ -7,6 +7,7 @@ use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::gdk;
+use rangee_core::drives::Folder;
 use rangee_core::pixelfed::{
     Camera, CameraField, Comments, Limits, Post, QuotedBy, Says, SeenBy, Shown, Spot, TooMuch,
     same_place, too_much,
@@ -30,7 +31,7 @@ const SCROLLBAR_ROOM: i32 = 24;
 
 /// A photo to post, as the window proposes it.
 pub struct Proposed {
-    pub folder: String,
+    pub folder: Folder,
     pub stem: String,
     pub picture: Option<gdk::Texture>,
     pub described: String,
@@ -191,7 +192,7 @@ impl CameraFields {
 }
 
 struct Row {
-    folder: String,
+    folder: Folder,
     stem: String,
     line: gtk::Box,
     described: gtk::TextView,
@@ -966,9 +967,9 @@ impl PostWindow {
     }
 
     /// What took a photo, once its files were read.
-    pub fn show_camera(&self, folder: &str, stem: &str, camera: &Camera) {
+    pub fn show_camera(&self, folder: &Folder, stem: &str, camera: &Camera) {
         for row in self.rows.borrow().iter() {
-            if row.folder == folder && row.stem == stem {
+            if row.folder == *folder && row.stem == stem {
                 row.camera.show(camera);
             }
         }

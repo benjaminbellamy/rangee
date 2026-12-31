@@ -237,21 +237,23 @@ fn forgetting_told(holders: &[Holder], leaves: bool) -> String {
     lines.join("\n")
 }
 
-/// Asks whether an album of `photos` photos leaves the active drive only, or
-/// all of them.
+/// Asks whether an album of `photos` photos leaves its drive only, or all of
+/// them. The other drives that hold it are known for those of the first drive
+/// only: there is no `reach` for an album of another open one.
 pub fn ask_to_delete(
     parent: &impl IsA<gtk::Widget>,
     sender: &Sender<Message>,
     album: AlbumTarget,
     photos: u64,
-    reach: &Reach,
+    reach: Option<&Reach>,
     safety: Option<Safety>,
 ) {
     let name = album.name().unwrap_or_default().to_string();
-    let kept_on = reach.kept_on(&name);
+    let kept_on = reach.map_or_else(|| Err(work_on_it_first()), |reach| reach.kept_on(&name));
+    let copies = reach.map_or(&[][..], |reach| &reach.copies);
     let dialog = adw::AlertDialog::new(
         Some(&format!("{} “{name}”?", tr("Delete the album"))),
-        Some(&deleting_told(photos, reach, &kept_on, safety)),
+        Some(&deleting_told(photos, copies, &kept_on, safety)),
     );
     dialog.add_response("cancel", &tr("Cancel"));
     dialog.add_response("here", &tr("Delete from this drive only"));
@@ -277,10 +279,17 @@ pub fn ask_to_delete(
     dialog.present(Some(parent));
 }
 
+/// Why an album cannot leave alone an open drive that is not the first one.
+fn work_on_it_first() -> String {
+    tr(
+        "This drive only: not possible now. First press “Work on it” on the card of this drive, on the home page.",
+    )
+}
+
 /// How many photos are concerned, then a paragraph for each choice.
 fn deleting_told(
     photos: u64,
-    reach: &Reach,
+    copies: &[PathBuf],
     kept_on: &Result<PathBuf, String>,
     safety: Option<Safety>,
 ) -> String {
@@ -298,7 +307,7 @@ fn deleting_told(
         .replace("{}", &folder_name(drive)),
         Err(why) => why.clone(),
     });
-    let copies: Vec<String> = (reach.copies.iter())
+    let copies: Vec<String> = (copies.iter())
         .map(|root| format!("“{}”", folder_name(root)))
         .collect();
     let mut everywhere = vec![match copies.is_empty() {
@@ -427,7 +436,7 @@ mod tests {
                 elsewhere: false,
             };
             let reach = reach(true, &[]);
-            deleting_told(3, &reach, &reach.kept_on("Rome"), Some(safety))
+            deleting_told(3, &reach.copies, &reach.kept_on("Rome"), Some(safety))
         };
         assert!(told(1).contains("on this disk only"));
         assert!(!told(2).contains("on this disk only"));

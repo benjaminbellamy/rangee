@@ -14,6 +14,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use ureq::unversioned::multipart::{Form, Part};
 
+use crate::drives::Folder;
 use crate::folder_db::{FileRecord, FolderDb, listed_exports};
 use crate::image_copy::{CopyAs, Metadata, marked_jpeg_of};
 use crate::lens_ratio;
@@ -329,8 +330,7 @@ pub struct Found {
 /// A photo to share, and all its page is to say.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Page {
-    /// The album, by its place on the drive.
-    pub folder: String,
+    pub folder: Folder,
     pub stem: String,
     pub title: String,
     /// One for each language.
@@ -1285,25 +1285,20 @@ impl Lookup {
     }
 }
 
-/// Shares a photo of the drive at `root`, and records it in its album.
+/// Shares a photo, and records it in its album.
 /// `None` when it was stopped before it was sent.
-pub fn share(
-    root: &Path,
-    page: &Page,
-    account: &Commons,
-    cancel: &AtomicBool,
-) -> Result<Option<Shared>> {
+pub fn share(page: &Page, account: &Commons, cancel: &AtomicBool) -> Result<Option<Shared>> {
     if let Some(wrong) = wrong_title(&page.title) {
         return Err(refused(format!("this title cannot be used: {wrong:?}")));
     }
     if page.texts.is_empty() || page.texts.iter().any(|told| told.caption.trim().is_empty()) {
         return Err(refused("a photo is not shared without a caption"));
     }
-    let dir = root.join(&page.folder);
+    let dir = page.folder.dir();
     let photo = files_of(&dir, &page.stem)?;
     let files = files_to_send(&dir, &photo, &listed_exports(&dir)?, Files::BestOnly)?;
     let code = match page.hidden_code {
-        true => Some(Codes::of(root)?.another()?),
+        true => Some(Codes::of([page.folder.drive()])?.another()?),
         false => None,
     };
     let picture = match files.first() {
@@ -1402,7 +1397,7 @@ mod tests {
     #[test]
     fn the_page_says_all_and_no_sign_typed_breaks_it() {
         let mut page = Page {
-            folder: String::new(),
+            folder: Folder::new(Path::new(""), ""),
             stem: String::new(),
             title: "Lake".to_string(),
             texts: vec![Told {

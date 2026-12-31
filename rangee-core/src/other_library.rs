@@ -25,7 +25,7 @@ use crate::lock;
 use crate::names::{file_part, numbered};
 use crate::scan::SourceFile;
 use crate::xmp::sidecar_name;
-use crate::{Error, Result, keyword_tree, lens_ratio};
+use crate::{Error, Result, keyword_tree, lens_ratio, now_utc};
 
 mod emptying;
 pub use emptying::{Emptying, Staying, Stays, empty_brought, look_at_trashes};
@@ -272,19 +272,73 @@ fn fate_of(photo: &Looked, held: &Holdings, here: &Path) -> Result<Fate> {
     })
 }
 
+/// Which photos of the other library are looked at.
+enum Picked<'a> {
+    All,
+    /// Those of the albums of these names, `None` being the photos filed by
+    /// day.
+    Albums(&'a [Option<String>]),
+    /// These ones, by folder, to go to the album `to`.
+    Photos {
+        by_folder: &'a [(String, Vec<String>)],
+        to: &'a str,
+    },
+}
+
+impl Picked<'_> {
+    fn has_folder(&self, folder: &AlbumTarget) -> bool {
+        match self {
+            Picked::All => true,
+            Picked::Albums(names) => names.iter().any(|name| name.as_deref() == folder.name()),
+            Picked::Photos { by_folder, .. } => {
+                let folder = folder.relative_path();
+                by_folder.iter().any(|(picked, _)| *picked == folder)
+            }
+        }
+    }
+
+    fn has_photo(&self, folder: &str, stem: &str) -> bool {
+        match self {
+            Picked::All | Picked::Albums(_) => true,
+            Picked::Photos { by_folder, .. } => (by_folder.iter())
+                .any(|(picked, stems)| picked == folder && stems.iter().any(|one| one == stem)),
+        }
+    }
+
+    /// The album the photos of the album `name` go to.
+    fn goes_to(&self, name: Option<&String>) -> Option<String> {
+        match self {
+            Picked::All | Picked::Albums(_) => name.cloned(),
+            Picked::Photos { to, .. } => Some(to.to_string()),
+        }
+    }
+
+    /// Whether a photo held in this folder is where it is to go. One that is
+    /// picked may be in another album already.
+    fn is_there(&self, folder: &str) -> bool {
+        match self {
+            Picked::All | Picked::Albums(_) => true,
+            Picked::Photos { to, .. } => AlbumTarget::from_relative_path(folder)
+                .and_then(|held| held.name().map(str::to_lowercase))
+                .is_some_and(|name| name == to.to_lowercase()),
+        }
+    }
+}
+
 /// The albums of the library at `there`, by name, the photos filed by day
 /// first, each photo with what the library at `here` knows of it. Nothing
 /// is written on either drive.
 pub fn look_at(here: &Path, there: &Path) -> Result<Vec<OtherAlbum>> {
     check_other(here, there)?;
-    look(&holdings(here)?, here, there)
+    look(&holdings(here)?, here, there, &Picked::All)
 }
 
-fn look(held: &Holdings, here: &Path, there: &Path) -> Result<Vec<OtherAlbum>> {
+fn look(held: &Holdings, here: &Path, there: &Path, picked: &Picked) -> Result<Vec<OtherAlbum>> {
     let mut albums: BTreeMap<Option<String>, Vec<OtherPhoto>> = BTreeMap::new();
     // Those some photos of which were brought before.
     let mut begun = brought_home::albums(there)?;
-    for target in discover_albums(there)? {
+    let folders = discover_albums(there)?.into_iter();
+    for target in folders.filter(|target| picked.has_folder(target)) {
         let folder = target.relative_path();
         let dir = there.join(&folder);
         let db = FolderDb::open_read_only(&dir)?;
@@ -304,6 +358,9 @@ fn look(held: &Holdings, here: &Path, there: &Path) -> Result<Vec<OtherAlbum>> {
         let photos = albums.entry(target.name().map(str::to_string)).or_default();
         for files in db.files_by_photo()? {
             let stem = files[0].stem.clone();
+            if !picked.has_photo(&folder, &stem) {
+                continue;
+            }
             let looked = Looked {
                 dir: &dir,
                 files: &files,
@@ -426,13 +483,63 @@ pub fn bring(
     cancel: &AtomicBool,
     on_event: &mut dyn FnMut(ImportEvent<'_>),
 ) -> Result<Brought> {
+    bring_picked(library, there, &Picked::Albums(names), cancel, on_event)
+}
+
+/// What moving photos to an album of another drive did.
+#[derive(Debug, Default)]
+pub struct Moved {
+    pub brought: Brought,
+    /// How many went to the trash of the album they were in.
+    pub moved: usize,
+    /// The names of those that stay where they were: not copied, or in
+    /// another album there already.
+    pub kept: Vec<String>,
+}
+
+/// Moves photos of the library at `there`, by folder, to the album `to` of
+/// `library`. Each is copied as [`bring`] does; those that are proven to be
+/// in that album then go to the trash of the one they were in.
+pub fn move_here(
+    library: &mut Library,
+    there: &Path,
+    by_folder: &[(String, Vec<String>)],
+    to: &str,
+    cancel: &AtomicBool,
+    on_event: &mut dyn FnMut(ImportEvent<'_>),
+) -> Result<Moved> {
+    // Refused before anything is copied.
+    lock::refuse(there)?;
+    let picked = Picked::Photos { by_folder, to };
+    let brought = bring_picked(library, there, &picked, cancel, on_event)?;
+    let whole = wholly_here(library.root(), there, &picked)?;
+    let kept = by_folder.iter().flat_map(|(folder, stems)| {
+        let gone = whole.get(folder);
+        let stays = move |stem: &&String| !gone.is_some_and(|gone| gone.contains(stem));
+        stems.iter().filter(stays).cloned()
+    });
+    let kept = kept.collect();
+    Ok(Moved {
+        brought,
+        kept,
+        moved: trash_those(there, whole, &now_utc())?,
+    })
+}
+
+fn bring_picked(
+    library: &mut Library,
+    there: &Path,
+    picked: &Picked,
+    cancel: &AtomicBool,
+    on_event: &mut dyn FnMut(ImportEvent<'_>),
+) -> Result<Brought> {
     let here = library.root().to_path_buf();
     lock::refuse(&here)?;
     check_other(&here, there)?;
     let mut brought = Brought::default();
     // Before the photos: their small pictures are made on arrival.
     lens_ratio::take(&here, there)?;
-    if !bring_new(library, there, names, cancel, on_event, &mut brought)? {
+    if !bring_new(library, there, picked, cancel, on_event, &mut brought)? {
         return Ok(brought);
     }
 
@@ -440,9 +547,9 @@ pub fn bring(
     // rest goes the same way for all.
     let mut left = None;
     loop {
-        let albums = look(&holdings(&here)?, &here, there)?;
+        let albums = look(&holdings(&here)?, &here, there, picked)?;
         let first = left.is_none();
-        let to_carry = to_carry(&albums, names, first);
+        let to_carry = to_carry(&albums, first);
         // Two photos there may be one here: the second waits for its turn.
         // What is still to do after a turn that changed nothing cannot be.
         if to_carry.is_empty() || left.as_ref() == Some(&to_carry) {
@@ -468,22 +575,20 @@ pub fn bring(
 fn bring_new(
     library: &mut Library,
     there: &Path,
-    names: &[Option<String>],
+    picked: &Picked,
     cancel: &AtomicBool,
     on_event: &mut dyn FnMut(ImportEvent<'_>),
     brought: &mut Brought,
 ) -> Result<bool> {
     let here = library.root().to_path_buf();
     let mut held = holdings(&here)?;
-    let albums = look(&held, &here, there)?;
+    let albums = look(&held, &here, there, picked)?;
     let mut records = HashMap::new();
     let mut batches = Vec::new();
-    for album in albums.iter().filter(|album| names.contains(&album.name)) {
-        let name = album.name.as_ref().map(|name| {
-            held.albums
-                .get(&name.to_lowercase())
-                .unwrap_or(name)
-                .clone()
+    for album in &albums {
+        let name = picked.goes_to(album.name.as_ref()).map(|name| {
+            let known = held.albums.get(&name.to_lowercase());
+            known.cloned().unwrap_or(name)
         });
         let mut files = Vec::new();
         let mut photos_of: HashMap<&str, HashMap<String, Vec<FileRecord>>> = HashMap::new();
@@ -549,11 +654,10 @@ fn bring_new(
 /// The photos there of which something is to carry to the one held here,
 /// each one here once. The first time all are, since what was worked out of
 /// a photo is not looked at; then those of which something is left.
-fn to_carry(albums: &[OtherAlbum], names: &[Option<String>], all: bool) -> Vec<OtherPhoto> {
+fn to_carry(albums: &[OtherAlbum], all: bool) -> Vec<OtherPhoto> {
     let mut seen = HashSet::new();
     albums
         .iter()
-        .filter(|album| names.contains(&album.name))
         .flat_map(|album| &album.photos)
         .filter(|photo| match &photo.fate {
             Fate::Held {
@@ -697,23 +801,22 @@ fn bring_lacking(
     Ok(brought.note(vec![report]))
 }
 
-/// The photos of the albums named `names`, at `there`, of which all is held
-/// at `here`: their files, looked for on the drive, what is said of them
+/// The photos picked at `there` of which all is held at `here`: their files, looked for on the drive, what is said of them
 /// and what other software wrote. By folder.
 fn wholly_here(
     here: &Path,
     there: &Path,
-    names: &[Option<String>],
+    picked: &Picked,
 ) -> Result<BTreeMap<String, Vec<String>>> {
     let held = holdings(here)?;
     let mut whole: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut photos_of: HashMap<String, HashMap<String, Vec<FileRecord>>> = HashMap::new();
-    for photo in look(&held, here, there)?
+    for photo in look(&held, here, there, picked)?
         .into_iter()
-        .filter(|album| names.contains(&album.name))
         .flat_map(|album| album.photos)
     {
         let Fate::Held {
+            folder,
             lacking,
             said,
             beside,
@@ -723,6 +826,9 @@ fn wholly_here(
         else {
             continue;
         };
+        if !picked.is_there(folder) {
+            continue;
+        }
         if !(lacking.is_empty() && said.is_empty() && beside.is_empty() && differing.is_empty()) {
             continue;
         }
@@ -751,7 +857,7 @@ fn wholly_here(
 /// How many photos [`trash_brought`] would move.
 pub fn count_brought(here: &Path, there: &Path, names: &[Option<String>]) -> Result<usize> {
     check_other(here, there)?;
-    Ok(wholly_here(here, there, names)?
+    Ok(wholly_here(here, there, &Picked::Albums(names))?
         .values()
         .map(Vec::len)
         .sum())
@@ -768,7 +874,13 @@ pub fn trash_brought(
     when: &str,
 ) -> Result<usize> {
     check_other(here, there)?;
-    let whole = wholly_here(here, there, names)?;
+    let whole = wholly_here(here, there, &Picked::Albums(names))?;
+    trash_those(there, whole, when)
+}
+
+/// Moves photos of the library at `there`, by folder, to the trash of their
+/// album. Returns how many moved.
+fn trash_those(there: &Path, whole: BTreeMap<String, Vec<String>>, when: &str) -> Result<usize> {
     let mut files = Vec::new();
     for (folder, stems) in &whole {
         let mut photos = files_there(there, folder)?;

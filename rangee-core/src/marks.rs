@@ -303,10 +303,14 @@ fn spread(covered: &[u8], width: usize, height: usize, by: usize) -> Vec<u8> {
 pub(crate) struct Codes(BTreeSet<String>);
 
 impl Codes {
-    pub(crate) fn of(root: &Path) -> Result<Codes> {
-        let published = Library::open_to_look(root)?.published()?;
-        let codes = published.into_iter().filter_map(|(.., one)| one.code);
-        Ok(Codes(codes.collect()))
+    /// The codes the photos of these drives bear.
+    pub(crate) fn of<'a>(drives: impl IntoIterator<Item = &'a Path>) -> Result<Codes> {
+        let mut codes = BTreeSet::new();
+        for root in drives.into_iter().collect::<BTreeSet<_>>() {
+            let published = Library::open_to_look(root)?.published()?;
+            codes.extend(published.into_iter().filter_map(|(.., one)| one.code));
+        }
+        Ok(Codes(codes))
     }
 
     pub(crate) fn another(&mut self) -> Result<String> {

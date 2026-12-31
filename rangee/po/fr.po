@@ -635,6 +635,9 @@ msgstr "Supprimer de ce disque seulement"
 msgid "Delete from everywhere"
 msgstr "Supprimer de partout"
 
+msgid "This drive only: not possible now. First press “Work on it” on the card of this drive, on the home page."
+msgstr "Ce disque seulement : impossible pour le moment. Appuyez d’abord sur « Travailler dessus » sur la carte de ce disque, sur la page d’accueil."
+
 msgid "Warning: as far as rangée knows, all or some of these photos are on this disk only."
 msgstr "Attention : d’après ce que rangée sait, ces photos, ou certaines d’entre elles, ne sont que sur ce disque physique."
 
@@ -4091,9 +4094,6 @@ msgstr "Le disque n’a pas été vidé"
 msgid "NOT deleted:"
 msgstr "NON supprimée :"
 
-msgid "no small picture"
-msgstr "pas de vignette"
-
 msgid "NOT brought:"
 msgstr "NON rapporté :"
 
@@ -4102,6 +4102,9 @@ msgstr "Les photos n’ont pas été rapportées"
 
 msgid "Nothing moved on the drive they come from"
 msgstr "Rien n’a bougé sur le disque d’origine"
+
+msgid "no small picture"
+msgstr "pas de vignette"
 
 msgid "Camera details: stopped"
 msgstr "Détails de prise de vue : arrêté"
@@ -4420,6 +4423,12 @@ msgstr "la copie déjà sur le disque est endommagée"
 
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "l’origine est en lecture seule (sur une carte, vérifiez le verrou)"
+
+msgid "Those of another drive were copied and checked: the first ones are in the trash of the album they left"
+msgstr "Celles d’un autre disque ont été copiées et vérifiées : les premières sont dans la corbeille de l’album qu’elles ont quitté"
+
+msgid "Left where they were, not copied or in another album of that drive already:"
+msgstr "Laissées où elles étaient, non copiées ou déjà dans un autre album de ce disque :"
 
 msgid "photos"
 msgstr "photos"
@@ -6563,8 +6572,8 @@ msgstr "Les messages n’ont pas pu être gardés sur votre ordinateur"
 msgid "Select this working drive first to open what the message is about:"
 msgstr "Pour ouvrir ce dont parle le message, choisissez d’abord ce disque de travail :"
 
-msgid "Not possible yet for photos on “{}”. Press “Work on it” on its card first."
-msgstr "Pas encore possible pour les photos de « {} ». Appuyez d’abord sur « Travailler dessus » sur sa carte."
+msgid "These photos are on several drives: select those of one drive at a time"
+msgstr "Ces photos sont sur plusieurs disques : sélectionnez celles d’un seul disque à la fois"
 
 msgid "No drive"
 msgstr "Aucun disque"
@@ -6848,8 +6857,14 @@ msgstr "Ouvrez rangée pour accepter ou non"
 msgid "Select a photo in rangée first"
 msgstr "Sélectionnez d’abord une photo dans rangée"
 
+msgid "Two open drives have an album called “{}”: rename one of them first"
+msgstr "Deux disques ouverts ont un album appelé « {} » : renommez d’abord l’un des deux"
+
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
 msgstr "Les albums ne peuvent pas être modifiés pendant qu’une tâche tourne : attendez qu’elle se termine."
+
+msgid "New photos do not go to “{}”. To add some to this album, press “Work on it” on the card of that drive first."
+msgstr "Les nouvelles photos ne vont pas sur « {} ». Pour en ajouter à cet album, appuyez d’abord sur « Travailler dessus » sur la carte de ce disque."
 
 msgid "Reading the files dropped on"
 msgstr "Lecture des fichiers déposés sur"

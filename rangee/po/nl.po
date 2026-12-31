@@ -635,6 +635,9 @@ msgstr "Alleen van deze schijf verwijderen"
 msgid "Delete from everywhere"
 msgstr "Overal verwijderen"
 
+msgid "This drive only: not possible now. First press “Work on it” on the card of this drive, on the home page."
+msgstr "Alleen deze schijf: nu niet mogelijk. Druk eerst op “Erop werken” op de kaart van deze schijf, op de startpagina."
+
 msgid "Warning: as far as rangée knows, all or some of these photos are on this disk only."
 msgstr "Let op: voor zover rangée weet, staan deze foto’s, of een deel ervan, alleen op dit fysieke apparaat."
 
@@ -4091,9 +4094,6 @@ msgstr "De schijf is niet leeggemaakt"
 msgid "NOT deleted:"
 msgstr "NIET verwijderd:"
 
-msgid "no small picture"
-msgstr "geen miniatuur"
-
 msgid "NOT brought:"
 msgstr "NIET overgebracht:"
 
@@ -4102,6 +4102,9 @@ msgstr "De foto’s zijn niet overgebracht"
 
 msgid "Nothing moved on the drive they come from"
 msgstr "Op de schijf van herkomst is niets verplaatst"
+
+msgid "no small picture"
+msgstr "geen miniatuur"
 
 msgid "Camera details: stopped"
 msgstr "Cameragegevens: gestopt"
@@ -4420,6 +4423,12 @@ msgstr "de kopie die al op de schijf staat is beschadigd"
 
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "de bron is alleen-lezen (controleer bij een kaart het schrijfbeveiligingsschuifje)"
+
+msgid "Those of another drive were copied and checked: the first ones are in the trash of the album they left"
+msgstr "Die van een andere schijf zijn gekopieerd en gecontroleerd: de eerste staan in de prullenbak van het album dat ze hebben verlaten"
+
+msgid "Left where they were, not copied or in another album of that drive already:"
+msgstr "Gelaten waar ze waren, niet gekopieerd of al in een ander album van die schijf:"
 
 msgid "photos"
 msgstr "foto’s"
@@ -6563,8 +6572,8 @@ msgstr "De berichten konden niet op uw computer worden bewaard"
 msgid "Select this working drive first to open what the message is about:"
 msgstr "Kies eerst deze werkschijf om te openen waar het bericht over gaat:"
 
-msgid "Not possible yet for photos on “{}”. Press “Work on it” on its card first."
-msgstr "Nog niet mogelijk voor foto's op “{}”. Druk eerst op “Erop werken” op haar kaart."
+msgid "These photos are on several drives: select those of one drive at a time"
+msgstr "Deze foto’s staan op meerdere schijven: selecteer die van één schijf tegelijk"
 
 msgid "No drive"
 msgstr "Geen schijf"
@@ -6848,8 +6857,14 @@ msgstr "Open rangée om akkoord te gaan of niet"
 msgid "Select a photo in rangée first"
 msgstr "Selecteer eerst een foto in rangée"
 
+msgid "Two open drives have an album called “{}”: rename one of them first"
+msgstr "Twee open schijven hebben een album met de naam “{}”: hernoem er eerst één"
+
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
 msgstr "Albums kunnen niet worden gewijzigd terwijl een taak loopt: wacht tot die klaar is."
+
+msgid "New photos do not go to “{}”. To add some to this album, press “Work on it” on the card of that drive first."
+msgstr "Nieuwe foto’s gaan niet naar “{}”. Om er aan dit album toe te voegen, drukt u eerst op “Erop werken” op de kaart van die schijf."
 
 msgid "Reading the files dropped on"
 msgstr "De bestanden lezen die zijn neergezet op"

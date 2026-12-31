@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::UNIX_EPOCH;
 
+use crate::drives::Folder;
 use crate::folder_db::{FileRecord, FolderDb, listed_exports};
 use crate::marks::Codes;
 use crate::names::{file_part, is_export_of};
@@ -334,16 +335,14 @@ fn publish_album(
     outcome.map(|()| ids)
 }
 
-/// Sends photos of a drive to a service: for each album, by its place on
-/// the drive, the photos named. Those the service holds already are not
+/// Sends photos to a service: for each folder the photos named. Those the service holds already are not
 /// sent again. All are then put into the album `into` of the service,
 /// when one is given. Each album records where its photos went. `on_photo`
 /// is told, after each photo, how many were dealt with. Stopping early is
 /// not an error; the service not answering is one, and what was sent
 /// before stays recorded.
 pub fn publish(
-    root: &Path,
-    photos: &[(String, Vec<String>)],
+    photos: &[(Folder, Vec<String>)],
     service: &dyn Service,
     files: Files,
     into: Option<&Destination>,
@@ -360,7 +359,7 @@ pub fn publish(
         service,
         files,
         codes: match sends {
-            Sends::CodedCopies => Some(Codes::of(root)?),
+            Sends::CodedCopies => Some(Codes::of(photos.iter().map(|(folder, _)| folder.drive()))?),
             Sends::Files | Sends::Copies => None,
         },
     };
@@ -368,7 +367,7 @@ pub fn publish(
     let mut ids = Vec::new();
     for (album, stems) in photos {
         let held = publish_album(
-            &root.join(album),
+            &album.dir(),
             stems,
             &mut sending,
             cancel,

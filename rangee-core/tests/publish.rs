@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex};
 use common::{card, import_card, jpeg, picture, raf, taken_by, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
+use rangee_core::drives::Folder;
 use rangee_core::folder_db::FolderDb;
 use rangee_core::immich::{Held, HeldAlbum, Immich};
 use rangee_core::library_db::Library;
@@ -224,6 +225,14 @@ fn album_of_two(dir: &std::path::Path) -> (Library, PathBuf) {
 
 const ALBUM: &str = "2026/2026-08 Shoot";
 
+/// The folders of these photos, on their drive.
+fn on_drive(library: &Library, photos: &[(String, Vec<String>)]) -> Vec<(Folder, Vec<String>)> {
+    let photos = photos.iter();
+    photos
+        .map(|(folder, stems)| (Folder::new(library.root(), folder.as_str()), stems.clone()))
+        .collect()
+}
+
 fn photos(names: &[&str]) -> Vec<(String, Vec<String>)> {
     vec![(
         ALBUM.to_string(),
@@ -257,8 +266,7 @@ fn photos_are_sent_once_with_what_is_said_of_them_and_recorded() {
 
     let mut seen = Vec::new();
     let report = publish(
-        library.root(),
-        &photos(&["DSCF0001", "DSCF0002"]),
+        &on_drive(&library, &photos(&["DSCF0001", "DSCF0002"])),
         &immich,
         Files::BestOnly,
         Some(&Destination::Named("Lunch".to_string())),
@@ -327,8 +335,7 @@ fn photos_are_sent_once_with_what_is_said_of_them_and_recorded() {
     // not sent, the raw file is, and the two files of the photo are put
     // together, the JPEG first. The record of the first time stays.
     let report = publish(
-        library.root(),
-        &photos(&["DSCF0001", "DSCF0002"]),
+        &on_drive(&library, &photos(&["DSCF0001", "DSCF0002"])),
         &immich,
         Files::WithRaw,
         Some(&Destination::Named("Lunch".to_string())),
@@ -374,8 +381,7 @@ fn an_account_tells_how_much_it_holds_and_shows_its_latest_photos() {
     );
 
     publish(
-        library.root(),
-        &photos(&["DSCF0001", "DSCF0002"]),
+        &on_drive(&library, &photos(&["DSCF0001", "DSCF0002"])),
         &immich,
         Files::WithRaw,
         None,
@@ -414,8 +420,7 @@ fn an_exported_copy_goes_first_and_a_format_immich_refuses_is_told() {
 
     // No album is named: the photos go to the timeline only.
     let report = publish(
-        library.root(),
-        &photos(&["DSCF0001", "DSCF0002"]),
+        &on_drive(&library, &photos(&["DSCF0001", "DSCF0002"])),
         &Immich::new(&address, KEY),
         Files::BestOnly,
         None,
@@ -463,8 +468,7 @@ fn a_refused_key_stops_everything_and_a_stop_is_no_error() {
         Err(Error::Publishing(reason)) if reason == "Immich answered 401: Invalid API key"
     ));
     let outcome = publish(
-        library.root(),
-        &photos(&["DSCF0001", "DSCF0002"]),
+        &on_drive(&library, &photos(&["DSCF0001", "DSCF0002"])),
         &refused,
         Files::BestOnly,
         Some(&Destination::Named("Lunch".to_string())),
@@ -477,8 +481,7 @@ fn a_refused_key_stops_everything_and_a_stop_is_no_error() {
     // album; the second is left for another time.
     let cancel = AtomicBool::new(false);
     let report = publish(
-        library.root(),
-        &photos(&["DSCF0001", "DSCF0002"]),
+        &on_drive(&library, &photos(&["DSCF0001", "DSCF0002"])),
         &Immich::new(&address, KEY),
         Files::BestOnly,
         Some(&Destination::Named("Lunch".to_string())),
@@ -515,8 +518,7 @@ fn a_licence_is_written_in_the_jpeg_sent_and_not_in_the_raw_file_nor_on_the_driv
         let wanted = photos(&["DSCF0001"]);
         let files = Files::WithRaw;
         let report = publish(
-            library.root(),
-            &wanted,
+            &on_drive(&library, &wanted),
             &signed,
             files,
             None,
@@ -589,8 +591,7 @@ fn a_photo_made_smaller_goes_as_a_copy_that_immich_knows_again() {
         let wanted = photos(&["DSCF0001"]);
         let files = Files::WithRaw;
         let sent = publish(
-            library.root(),
-            &wanted,
+            &on_drive(&library, &wanted),
             &smaller,
             files,
             None,
@@ -648,8 +649,7 @@ fn marked_copies_go_without_the_raw_files_each_with_a_code_the_drive_keeps() {
         let wanted = photos(&["DSCF0001", "DSCF0002", "DSCF0003"]);
         let files = Files::WithRaw;
         publish(
-            library.root(),
-            &wanted,
+            &on_drive(&library, &wanted),
             &marked,
             files,
             None,
@@ -710,8 +710,7 @@ fn send_first(library: &Library, address: &str) -> (usize, usize) {
 
 fn send_first_with(library: &Library, account: &Immich) -> (usize, usize) {
     let report = publish(
-        library.root(),
-        &photos(&["DSCF0001"]),
+        &on_drive(library, &photos(&["DSCF0001"])),
         account,
         Files::BestOnly,
         None,
@@ -827,8 +826,7 @@ fn photos_go_to_the_album_chosen_among_those_held_each_once() {
     let mut twice = photos(&["DSCF0001"]);
     twice.extend(photos(&["DSCF0001"]));
     let report = publish(
-        library.root(),
-        &twice,
+        &on_drive(&library, &twice),
         &immich,
         Files::BestOnly,
         Some(&Destination::Held("album-0".to_string())),

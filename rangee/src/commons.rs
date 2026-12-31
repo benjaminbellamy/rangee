@@ -15,6 +15,7 @@ use rangee_core::commons::{
     WrongTitle, file_name, title_from, wrong_title,
 };
 use rangee_core::commons_fields::Proposed;
+use rangee_core::drives::Folder;
 
 use crate::accounts::Account;
 use crate::message::{Message, post};
@@ -188,7 +189,7 @@ pub fn languages(ticked: &[&str], sender: &Sender<Message>) -> adw::WrapBox {
 /// What is known of a photo for its page: what its files say, and who was
 /// named on it.
 pub struct Known {
-    pub folder: String,
+    pub folder: Folder,
     pub stem: String,
     pub taken: Taken,
     pub people: Vec<String>,
@@ -200,7 +201,7 @@ pub struct Known {
 pub struct Proposal {
     /// What was typed the last time the window was open for this photo.
     pub draft: Option<Page>,
-    pub folder: String,
+    pub folder: Folder,
     pub stem: String,
     pub taken: Taken,
     /// What is said of the photo, or the name of its album.
@@ -848,7 +849,7 @@ fn links_to(user: &str) -> String {
 }
 
 /// Finds the small picture of a photo, by its folder and its name.
-type PictureOf = Box<dyn Fn(&str, &str) -> Option<gdk::Texture>>;
+type PictureOf = Box<dyn Fn(&Folder, &str) -> Option<gdk::Texture>>;
 
 /// The window that asks what the pages of photos are to say, one photo at a
 /// time.
@@ -1762,7 +1763,7 @@ impl PageWindow {
     /// not be the one shown any more.
     pub fn show_created(
         self: &Rc<Self>,
-        folder: &str,
+        folder: &Folder,
         stem: &str,
         created: &Result<Found, String>,
     ) {
@@ -1774,7 +1775,7 @@ impl PageWindow {
                 return;
             }
         };
-        let of = |photo: &Photo| photo.page.folder == folder && photo.page.stem == stem;
+        let of = |photo: &Photo| photo.page.folder == *folder && photo.page.stem == stem;
         let Some(at) = self.photos.borrow().iter().position(of) else {
             return;
         };
@@ -1891,7 +1892,7 @@ mod tests {
     fn proposal() -> Proposal {
         Proposal {
             draft: None,
-            folder: "2026/2026-08 Lake".to_string(),
+            folder: Folder::new(std::path::Path::new("/drive"), "2026/2026-08 Lake"),
             stem: "DSCF1".to_string(),
             taken: Taken {
                 at: chrono::NaiveDate::from_ymd_opt(2026, 8, 12)

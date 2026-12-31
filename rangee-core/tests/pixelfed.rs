@@ -11,6 +11,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use common::{card, import_card, jpeg_at, jpeg_taken_with, picture, target};
+use rangee_core::drives::Folder;
 use rangee_core::folder_db::FolderDb;
 use rangee_core::library_db::Library;
 use rangee_core::marks::{CODE_LETTERS, Corner, Drawn, Marks, Names};
@@ -184,12 +185,13 @@ fn two_photos(root: &Path) {
     import_card(&mut library, &from, &target(2026, 8, "Shoot"));
 }
 
-fn post(stems: &[&str], text: &str) -> Post {
+/// A post of photos of the drive that is in `dir`.
+fn post(dir: &Path, stems: &[&str], text: &str) -> Post {
     Post {
         photos: stems
             .iter()
             .map(|stem| Shown {
-                folder: ALBUM.to_string(),
+                folder: Folder::new(dir.join("drive"), ALBUM),
                 stem: stem.to_string(),
                 described: format!("photo {stem}"),
                 camera: None,
@@ -221,16 +223,13 @@ fn a_copy_is_no_larger_than_asked() {
     let album = import_card(&mut library, &from, &target(2026, 8, "Shoot")).album_dir;
     let (address, server) = stand_in();
     let account = Pixelfed::new(&address, "the-key").unwrap();
-    let mut asked = post(&["A"], "Hello");
-    asked.photos[0].folder = album
-        .strip_prefix(library.root())
-        .unwrap()
-        .to_string_lossy()
-        .into_owned();
+    let mut asked = post(dir.path(), &["A"], "Hello");
+    let folder = album.strip_prefix(library.root()).unwrap();
+    asked.photos[0].folder = Folder::new(library.root(), folder.to_string_lossy());
     for largest in [None, Some(1080), Some(4096)] {
         asked.largest = largest;
         let never = AtomicBool::new(false);
-        share(library.root(), &asked, &account, &never, &mut |_| {}).unwrap();
+        share(&asked, &account, &never, &mut |_| {}).unwrap();
     }
     let server = server.lock().unwrap();
     let wide: Vec<u16> = server
@@ -267,11 +266,11 @@ fn each_photo_of_a_post_has_its_own_code() {
             letters: Some(vec![letter; CODE_LETTERS.len()]),
             hidden: false,
         }),
-        ..post(&["A", "B"], "Hello")
+        ..post(dir.path(), &["A", "B"], "Hello")
     };
     let never = AtomicBool::new(false);
     let drive = dir.path().join("drive");
-    share(&drive, &asked, &account, &never, &mut |_| {}).unwrap();
+    share(&asked, &account, &never, &mut |_| {}).unwrap();
 
     let recorded = FolderDb::open_read_only(&drive.join(ALBUM)).unwrap();
     let recorded = recorded.published().unwrap();
@@ -340,9 +339,9 @@ fn a_part_of_a_shared_copy_tells_which_photo_it_is_and_where_it_was_shared() {
     let folder = folder.to_string_lossy().into_owned();
     let (address, server) = stand_in();
     let account = Pixelfed::new(&address, "the-key").unwrap();
-    let mut asked = post(&["A", "B"], "Hello");
+    let mut asked = post(dir.path(), &["A", "B"], "Hello");
     for photo in &mut asked.photos {
-        photo.folder = folder.clone();
+        photo.folder = Folder::new(drive.as_path(), folder.as_str());
     }
     asked.marks = Some(Marks {
         corner: Corner::BottomRight,
@@ -351,7 +350,7 @@ fn a_part_of_a_shared_copy_tells_which_photo_it_is_and_where_it_was_shared() {
         hidden: true,
     });
     let never = AtomicBool::new(false);
-    share(&drive, &asked, &account, &never, &mut |_| {}).unwrap();
+    share(&asked, &account, &never, &mut |_| {}).unwrap();
     library.refresh_album(&target(2026, 8, "Shoot")).unwrap();
 
     let copy = jpeg_in(server.lock().unwrap().bodies("POST /api/v1/media")[0]);
@@ -393,11 +392,10 @@ fn the_copies_name_their_author_and_nothing_else_when_asked() {
             author: "Ada".to_string(),
             licence: Licence::BySa,
         }),
-        ..post(&["A"], "Hello")
+        ..post(dir.path(), &["A"], "Hello")
     };
     let never = AtomicBool::new(false);
-    let drive = dir.path().join("drive");
-    share(&drive, &asked, &account, &never, &mut |_| {}).unwrap();
+    share(&asked, &account, &never, &mut |_| {}).unwrap();
 
     let server = server.lock().unwrap();
     let copy = jpeg_in(server.bodies("POST /api/v1/media")[0]);
@@ -525,8 +523,7 @@ fn photos_go_in_one_post_in_their_order_and_the_albums_keep_its_address() {
     let mut told = Vec::new();
 
     let link = share(
-        &dir.path().join("drive"),
-        &post(&["B", "A"], "Hello"),
+        &post(dir.path(), &["B", "A"], "Hello"),
         &account,
         &AtomicBool::new(false),
         &mut |sent| told.push(sent),
@@ -569,14 +566,14 @@ fn a_copy_says_nothing_and_the_camera_is_told_apart_when_asked() {
             ..camera.clone()
         }
     );
-    let mut asked = post(&["A", "B"], "");
+    let mut asked = post(dir.path(), &["A", "B"], "");
     asked.photos[1].camera = Some(Camera {
         lens: String::new(),
         shutter: "1/250".to_string(),
         ..camera
     });
     let never = AtomicBool::new(false);
-    share(&drive, &asked, &account, &never, &mut |_| {}).unwrap();
+    share(&asked, &account, &never, &mut |_| {}).unwrap();
 
     let server = server.lock().unwrap();
     let copied = dir.path().join("copy.jpg");
@@ -620,11 +617,10 @@ fn a_post_says_all_that_is_chosen_beside_its_text() {
         place: Some(7),
         sensitive: Some("Blood".to_string()),
         comments: Comments::Protected,
-        ..post(&["A"], "Hello")
+        ..post(dir.path(), &["A"], "Hello")
     };
     let never = AtomicBool::new(false);
-    let drive = dir.path().join("drive");
-    share(&drive, &asked, &account, &never, &mut |_| {}).unwrap();
+    share(&asked, &account, &never, &mut |_| {}).unwrap();
 
     let server = server.lock().unwrap();
     let made: Value = serde_json::from_slice(server.bodies("POST /api/v1/statuses")[0]).unwrap();
@@ -664,7 +660,7 @@ fn a_camera_or_a_warning_the_server_would_refuse_is_told_with_its_photo() {
         .unwrap()
         .limits()
         .unwrap();
-    let mut asked = post(&["A", "B"], "");
+    let mut asked = post(Path::new(""), &["A", "B"], "");
     asked.photos[1].camera = Some(Camera {
         iso: "fast".to_string(),
         ..Camera::default()
@@ -684,20 +680,14 @@ fn what_the_server_would_not_take_is_told_before_anything_is_sent() {
     let (address, server) = stand_in();
     let account = Pixelfed::new(&address, "the-key").unwrap();
     let refused = |post: &Post| {
-        share(
-            &dir.path().join("drive"),
-            post,
-            &account,
-            &AtomicBool::new(false),
-            &mut |_| {},
-        )
-        .unwrap_err()
-        .to_string()
+        share(post, &account, &AtomicBool::new(false), &mut |_| {})
+            .unwrap_err()
+            .to_string()
     };
-    assert!(refused(&post(&["A", "B", "A"], "")).contains("takes 2 photos"));
-    assert!(refused(&post(&["A"], &"é".repeat(21))).contains("20 letters"));
+    assert!(refused(&post(dir.path(), &["A", "B", "A"], "")).contains("takes 2 photos"));
+    assert!(refused(&post(dir.path(), &["A"], &"é".repeat(21))).contains("20 letters"));
     server.lock().unwrap().bytes = 10;
-    assert!(refused(&post(&["A"], "")).contains("too heavy"));
+    assert!(refused(&post(dir.path(), &["A"], "")).contains("too heavy"));
     assert!(
         server
             .lock()
@@ -714,20 +704,21 @@ fn a_lost_answer_does_not_make_a_second_post_and_a_stop_makes_none() {
     two_photos(dir.path());
     let (address, server) = stand_in();
     let account = Pixelfed::new(&address, "the-key").unwrap();
-    let drive = dir.path().join("drive");
 
     let stop = AtomicBool::new(false);
-    let stopped = share(&drive, &post(&["A", "B"], ""), &account, &stop, &mut |_| {
-        stop.store(true, Ordering::Relaxed)
-    });
+    let stopped = share(
+        &post(dir.path(), &["A", "B"], ""),
+        &account,
+        &stop,
+        &mut |_| stop.store(true, Ordering::Relaxed),
+    );
     assert_eq!(stopped.unwrap(), None);
     assert!(server.lock().unwrap().posts.is_empty());
     assert_eq!(links(dir.path()), []);
 
     server.lock().unwrap().lose = 1;
     let made = share(
-        &drive,
-        &post(&["A"], ""),
+        &post(dir.path(), &["A"], ""),
         &account,
         &AtomicBool::new(false),
         &mut |_| {},

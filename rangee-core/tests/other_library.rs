@@ -22,7 +22,7 @@ use rangee_core::keyword_tree::{self, Branch};
 use rangee_core::library_db::{AlbumTarget, Library};
 use rangee_core::other_library::{
     Brought, Emptying, Fate, OtherAlbum, Stays, bring, count_brought, empty_brought, look_at,
-    look_at_trashes, trash_brought,
+    look_at_trashes, move_here, trash_brought,
 };
 use rangee_core::scan::scan_card;
 use rangee_core::sync::start_copy;
@@ -1113,4 +1113,102 @@ fn two_albums_of_one_name_are_told_apart_until_they_are_merged() {
     import_card(&mut there, &more, &target(2026, 8, "family"));
     drop(there);
     assert!(others(&main, &laptop).is_empty());
+}
+
+/// Moves photos of the drive at `there` to the album `to` of the one at
+/// `here`. Returns how many moved, and the names of those that stay.
+fn moved_here(
+    here: &Path,
+    there: &Path,
+    by_folder: &[(&str, &[&str])],
+    to: &str,
+) -> (usize, Vec<String>) {
+    let mut library = Library::open_or_create(here).unwrap();
+    let by_folder: Vec<(String, Vec<String>)> = by_folder
+        .iter()
+        .map(|(folder, stems)| {
+            let stems = stems.iter().map(|stem| stem.to_string());
+            (folder.to_string(), stems.collect())
+        })
+        .collect();
+    let never = AtomicBool::new(false);
+    let done = move_here(&mut library, there, &by_folder, to, &never, &mut |_| {}).unwrap();
+    assert_eq!(done.brought.failed, []);
+    (done.moved, done.kept)
+}
+
+#[test]
+fn photos_moved_to_an_album_of_another_drive_leave_theirs() {
+    let dir = tempfile::tempdir().unwrap();
+    let (trip, best) = (target(2026, 8, "Trip"), target(2026, 8, "Best"));
+    let laptop = drive(
+        dir.path(),
+        "laptop",
+        &[(
+            &trip,
+            &[
+                ("A.JPG", jpeg(AUGUST, b"a")),
+                ("A.RAF", raf(AUGUST, b"raw a")),
+                ("B.JPG", jpeg(AUGUST, b"b")),
+            ],
+        )],
+    );
+    // The name is taken there by another photo.
+    let main = drive(
+        dir.path(),
+        "main",
+        &[(&best, &[("A.JPG", jpeg(AUGUST, b"another"))])],
+    );
+    let from = trip.relative_path();
+    Library::open_or_create(&laptop)
+        .unwrap()
+        .annotate(&trip, &["A".to_string()], &stars(4))
+        .unwrap();
+
+    let moved = moved_here(&main, &laptop, &[(&from, &["A"])], "Best");
+    assert_eq!(moved, (1, Vec::new()));
+    let to = best.relative_path();
+    let held = listed(&main, &to);
+    assert!(held.contains(&"A-2.JPG".to_string()), "{held:?}");
+    assert_eq!(stars_of(&main, &to, "A-2"), 4);
+    // Nothing else of the album came, and all can be put back.
+    assert_eq!(held.iter().filter(|name| name.ends_with(".JPG")).count(), 2);
+    assert_eq!(in_trash(&laptop, &from), ["A.JPG", "raw/A.RAF"]);
+    assert!(listed(&laptop, &from).contains(&"B.JPG".to_string()));
+}
+
+#[test]
+fn a_photo_another_album_there_holds_stays_where_it_is() {
+    let dir = tempfile::tempdir().unwrap();
+    let (trip, best) = (target(2026, 8, "Trip"), target(2026, 8, "Best"));
+    let files = [("A.JPG", jpeg(AUGUST, b"a"))];
+    let laptop = drive(dir.path(), "laptop", &[(&trip, &files)]);
+    let main = drive(dir.path(), "main", &[(&best, &files)]);
+    let from = trip.relative_path();
+    let moved = moved_here(&main, &laptop, &[(&from, &["A"])], "Family");
+    assert_eq!(moved, (0, vec!["A".to_string()]));
+    assert_eq!(in_trash(&laptop, &from), [] as [&str; 0]);
+}
+
+#[test]
+fn nothing_moves_from_a_locked_drive() {
+    let dir = tempfile::tempdir().unwrap();
+    let trip = target(2026, 8, "Trip");
+    let files = [("A.JPG", jpeg(AUGUST, b"a"))];
+    let laptop = drive(dir.path(), "laptop", &[(&trip, &files)]);
+    let main = drive(dir.path(), "main", &[]);
+    rangee_core::lock::set(&laptop, true).unwrap();
+    let mut library = Library::open_or_create(&main).unwrap();
+    let by_folder = [(trip.relative_path(), vec!["A".to_string()])];
+    let never = AtomicBool::new(false);
+    let refused = move_here(
+        &mut library,
+        &laptop,
+        &by_folder,
+        "Best",
+        &never,
+        &mut |_| {},
+    );
+    assert!(refused.is_err());
+    assert_eq!(library.months().unwrap(), []);
 }

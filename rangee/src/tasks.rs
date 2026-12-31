@@ -63,7 +63,7 @@ use rangee_core::marks::Marks;
 use rangee_core::memories::Subject;
 use rangee_core::metadata::{Details, Thumbnail, read_thumbnail};
 use rangee_core::other_library::{
-    Brought, Fate, Stays, bring, count_brought, empty_brought, look_at, look_at_trashes,
+    Brought, Fate, Stays, bring, count_brought, empty_brought, look_at, look_at_trashes, move_here,
     trash_brought,
 };
 use rangee_core::pixelfed::{self, Connecting, Pixelfed, Post};
@@ -659,37 +659,9 @@ fn bring_telling(
         .filter(|album| albums.contains(&album.name))
         .map(|album| 2 * album.bytes())
         .sum();
-    let mut pace = Pace::new(total);
-    let mut current = String::new();
     let mut library = Library::open_or_create(here)?;
-    let brought = bring(
-        &mut library,
-        there,
-        albums,
-        cancel,
-        &mut |event| match event {
-            ImportEvent::FileStarted { name, .. } => current = name.to_string(),
-            ImportEvent::Bytes(bytes) => {
-                if let Some((fraction, text)) = pace.passed(bytes, &current) {
-                    post(
-                        sender,
-                        Message::Progress {
-                            task,
-                            fraction,
-                            text,
-                        },
-                    );
-                }
-            }
-            ImportEvent::FileFinished { file, .. } => {
-                post(sender, Message::Log(describe(file)));
-            }
-            ImportEvent::NoThumbnail { name, reason } => post(
-                sender,
-                Message::Log(format!("{name}: {} ({reason})", tr("no small picture"))),
-            ),
-        },
-    )?;
+    let mut told = telling_copies(sender, task, total);
+    let brought = bring(&mut library, there, albums, cancel, &mut told)?;
     for (place, reason) in &brought.failed {
         post(
             sender,
@@ -844,6 +816,39 @@ fn trash_there(
     match wanted {
         false => Ok(nothing_moved()),
         true => moved_there(here, there, albums),
+    }
+}
+
+/// Tells how photos are being copied, `total` being the bytes that will be
+/// written and read back.
+fn telling_copies(
+    sender: &Sender<Message>,
+    task: u64,
+    total: u64,
+) -> impl FnMut(ImportEvent<'_>) + '_ {
+    let mut pace = Pace::new(total);
+    let mut current = String::new();
+    move |event| match event {
+        ImportEvent::FileStarted { name, .. } => current = name.to_string(),
+        ImportEvent::Bytes(bytes) => {
+            if let Some((fraction, text)) = pace.passed(bytes, &current) {
+                post(
+                    sender,
+                    Message::Progress {
+                        task,
+                        fraction,
+                        text,
+                    },
+                );
+            }
+        }
+        ImportEvent::FileFinished { file, .. } => {
+            post(sender, Message::Log(describe(file)));
+        }
+        ImportEvent::NoThumbnail { name, reason } => post(
+            sender,
+            Message::Log(format!("{name}: {} ({reason})", tr("no small picture"))),
+        ),
     }
 }
 
@@ -1246,16 +1251,14 @@ pub fn spawn_thumbnails(
 /// when some are, and has the master read each folder again.
 pub fn spawn_erase(
     sender: Sender<Message>,
-    root: PathBuf,
-    wanted: Vec<(String, Option<Vec<String>>)>,
+    wanted: Vec<(Folder, Option<Vec<String>>)>,
     job: Job,
     redo: bool,
 ) {
     thread::spawn(move || {
         let run = || -> rangee_core::Result<()> {
-            let mut library = Library::open_or_create(&root)?;
             for (folder, stems) in &wanted {
-                let album_dir = root.join(folder);
+                let album_dir = folder.dir();
                 match job {
                     Job::Measure => erase(&album_dir, MEASURES, stems.as_deref())?,
                     Job::People => erase(&album_dir, FACES, stems.as_deref())?,
@@ -1263,11 +1266,12 @@ pub fn spawn_erase(
                     Job::Describe => erase_described(&album_dir, stems.as_deref())?,
                     Job::Commons => erase_fields(&album_dir, stems.as_deref())?,
                 }
+                let mut library = Library::open_or_create(folder.drive())?;
                 library.refresh_album(&folder_named(folder)?)?;
-            }
-            if job == Job::People {
-                // The faces gone leave their place among people.
-                library.group_people()?;
+                if job == Job::People {
+                    // The faces gone leave their place among people.
+                    library.group_people()?;
+                }
             }
             Ok(())
         };
@@ -1275,7 +1279,6 @@ pub fn spawn_erase(
         post(
             &sender,
             Message::Erased {
-                root,
                 folders: wanted.into_iter().map(|(folder, _)| folder).collect(),
                 job,
                 redo,
@@ -1305,15 +1308,14 @@ fn not_read(file: &NotMeasured) -> String {
 /// language places are named in.
 pub fn spawn_job(
     sender: Sender<Message>,
-    root: PathBuf,
-    album: String,
+    album: Folder,
     job: Job,
     describer: Option<Describer>,
     filler: Option<(Filler, String)>,
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
-        let album_dir = root.join(&album);
+        let album_dir = album.dir();
         let mut progress = |done: usize, total: usize| {
             post(&sender, Message::JobProgress { done, total });
         };
@@ -1352,7 +1354,7 @@ pub fn spawn_job(
                 }
                 (Job::Commons, _) => {
                     let (filler, places_in) = filler.as_ref().ok_or_else(no_model)?;
-                    let library = Library::open_or_create(&root)?;
+                    let library = Library::open_or_create(album.drive())?;
                     let place_of = |stem: &str| {
                         let place = library.place_of(&album, stem, places_in)?;
                         Ok(place.map_or(String::new(), |place| {
@@ -1383,7 +1385,7 @@ pub fn spawn_job(
             let worked = work();
             // Also after a failure: what was written before it is on the
             // drive.
-            let mut library = Library::open_or_create(&root)?;
+            let mut library = Library::open_or_create(album.drive())?;
             library.refresh_album(&folder_named(&album)?)?;
             if job == Job::Measure {
                 library.compare_neighbours()?;
@@ -1400,15 +1402,7 @@ pub fn spawn_job(
         let result = run()
             .map(|()| !cancel.load(Ordering::Relaxed))
             .map_err(|error| error.to_string());
-        post(
-            &sender,
-            Message::JobEnded {
-                root,
-                album,
-                job,
-                result,
-            },
-        );
+        post(&sender, Message::JobEnded { album, job, result });
     });
 }
 
@@ -1458,8 +1452,7 @@ pub fn spawn_list_models(sender: Sender<Message>, address: String) {
 pub fn spawn_process(
     sender: Sender<Message>,
     task: u64,
-    root: PathBuf,
-    wanted: Vec<(String, Vec<String>)>,
+    wanted: Vec<(Folder, Vec<String>)>,
     with: Vec<Job>,
     describer: Option<Describer>,
     cancel: Arc<AtomicBool>,
@@ -1485,8 +1478,8 @@ pub fn spawn_process(
         };
         // What was written before a failure is on the drive: the master
         // reads the album again in any case.
-        let refresh = |folder: &str| -> rangee_core::Result<Library> {
-            let mut library = Library::open_or_create(&root)?;
+        let refresh = |folder: &Folder| -> rangee_core::Result<Library> {
+            let mut library = Library::open_or_create(folder.drive())?;
             library.refresh_album(&folder_named(folder)?)?;
             library.compare_neighbours()?;
             Ok(library)
@@ -1495,7 +1488,7 @@ pub fn spawn_process(
             let mut before = 0;
             for (folder, stems) in &wanted {
                 let looked = fill_among(
-                    &root.join(folder),
+                    &folder.dir(),
                     Looking {
                         measures: true,
                         faces: with_faces,
@@ -1523,10 +1516,9 @@ pub fn spawn_process(
             if with_text {
                 let mut before = 0;
                 for (folder, stems) in &wanted {
-                    let read =
-                        fill_text(&root.join(folder), Some(stems), &cancel, &mut |done, _| {
-                            tell(&tr("Reading text"), photos, before + done);
-                        });
+                    let read = fill_text(&folder.dir(), Some(stems), &cancel, &mut |done, _| {
+                        tell(&tr("Reading text"), photos, before + done);
+                    });
                     refresh(folder)?;
                     for file in read? {
                         post(&sender, Message::Log(not_read(&file)));
@@ -1543,7 +1535,7 @@ pub fn spawn_process(
             };
             let mut before = 0;
             for (folder, stems) in &wanted {
-                let album_dir = root.join(folder);
+                let album_dir = folder.dir();
                 let waiting = photos_never_described(&album_dir, stems, describer.writes_texts())?;
                 let told = describe_photos(&album_dir, &waiting, describer, &cancel, &mut |done| {
                     tell(&tr("Describing"), steps - photos, before + done);
@@ -1758,7 +1750,7 @@ pub fn spawn_commons_taken(sender: Sender<Message>, account: u32, photos: Vec<Ph
                 match read {
                     Ok((taken, people, fields)) => Ok(Known {
                         fields,
-                        folder: folder.path().to_string(),
+                        folder,
                         stem,
                         taken,
                         people,
@@ -1771,22 +1763,46 @@ pub fn spawn_commons_taken(sender: Sender<Message>, account: u32, photos: Vec<Ph
     });
 }
 
-/// Looks for the shared photo a copy was made of. Nothing is told once it is
+/// Looks on these drives for the shared photo a copy was made of. Nothing is told once it is
 /// stopped.
-pub fn spawn_trace(sender: Sender<Message>, root: PathBuf, clue: Clue, stop: Arc<AtomicBool>) {
+pub fn spawn_trace(
+    sender: Sender<Message>,
+    drives: Vec<PathBuf>,
+    clue: Clue,
+    stop: Arc<AtomicBool>,
+) {
     thread::spawn(move || {
-        let told = match &clue {
-            Clue::Code(code) => traced::by_code(&root, code).map(|found| {
-                Some(traced::Search {
-                    found,
-                    compared: 0,
-                    unread: 0,
-                })
-            }),
-            Clue::Picture(file) => traced::by_picture(&root, file, &stop),
+        let mut so_far = traced::Search {
+            found: None,
+            compared: 0,
+            unread: 0,
         };
-        if let Some(told) = told.map_err(reason).transpose() {
-            post(&sender, Message::CopyTraced { root, clue, told });
+        let last = drives.len().saturating_sub(1);
+        for (nth, root) in drives.into_iter().enumerate() {
+            let looked = match &clue {
+                Clue::Code(code) => traced::by_code(&root, code).map(|found| {
+                    Some(traced::Search {
+                        found,
+                        compared: 0,
+                        unread: 0,
+                    })
+                }),
+                Clue::Picture(file) => traced::by_picture(&root, file, &stop),
+            };
+            let told = match looked {
+                Ok(None) => return,
+                Ok(Some(looked)) => {
+                    so_far.compared += looked.compared;
+                    so_far.unread += looked.unread;
+                    so_far.found = looked.found;
+                    if so_far.found.is_none() && nth < last {
+                        continue;
+                    }
+                    Ok(so_far)
+                }
+                Err(error) => Err(reason(error)),
+            };
+            return post(&sender, Message::CopyTraced { root, clue, told });
         }
     });
 }
@@ -1839,7 +1855,7 @@ pub fn spawn_create_subject(
     sender: Sender<Message>,
     site: Site,
     account: Account,
-    folder: String,
+    folder: Folder,
     stem: String,
     new: commons::NewSubject,
 ) {
@@ -1922,7 +1938,6 @@ pub fn spawn_share_on_commons(
     task: u64,
     site: Site,
     account: Account,
-    root: PathBuf,
     pages: Vec<commons::Page>,
     cancel: Arc<AtomicBool>,
 ) {
@@ -1961,7 +1976,7 @@ pub fn spawn_share_on_commons(
         let mut became = OnCommons::default();
         for page in &pages {
             tell("");
-            match commons::share(&root, page, &account, &cancel).map_err(reason) {
+            match commons::share(page, &account, &cancel).map_err(reason) {
                 Ok(Some(shared)) => {
                     let (folder, stem) = (page.folder.clone(), page.stem.clone());
                     post(&sender, Message::OnCommons { folder, stem });
@@ -1993,15 +2008,7 @@ pub fn spawn_share_on_commons(
             }
             done.set(done.get() + 1);
         }
-        let recorded = || -> rangee_core::Result<()> {
-            let folders: BTreeSet<&str> = pages.iter().map(|page| page.folder.as_str()).collect();
-            let mut library = Library::open_or_create(&root)?;
-            for folder in folders {
-                library.refresh_album(&folder_named(folder)?)?;
-            }
-            Ok(())
-        };
-        if let Err(error) = recorded() {
+        if let Err(error) = read_again(pages.iter().map(|page| &page.folder)) {
             became.wrong.push(error.to_string());
         }
         let (summary, failed) = became.summary(&shared_there, count);
@@ -2077,7 +2084,7 @@ pub fn spawn_post_cameras(sender: Sender<Message>, photos: Vec<PhotoKey>) {
                 Ok(camera) => post(
                     &sender,
                     Message::PostCamera {
-                        folder: folder.path().to_string(),
+                        folder: folder.clone(),
                         stem,
                         camera,
                     },
@@ -2203,11 +2210,18 @@ pub fn spawn_ask(
     });
 }
 
+/// Reads these folders again, each for the drive it is on.
+fn read_again<'a>(folders: impl IntoIterator<Item = &'a Folder>) -> rangee_core::Result<()> {
+    for folder in folders.into_iter().collect::<BTreeSet<_>>() {
+        Library::open_or_create(folder.drive())?.refresh_album(&folder_named(folder)?)?;
+    }
+    Ok(())
+}
+
 /// Shares photos in a post on Pixelfed as a task.
 pub fn spawn_post(
     sender: Sender<Message>,
     task: u64,
-    root: PathBuf,
     account: Account,
     to_post: Post,
     cancel: Arc<AtomicBool>,
@@ -2215,7 +2229,7 @@ pub fn spawn_post(
     thread::spawn(move || {
         let photos = to_post.photos.len();
         let shared = pixelfed_account(&account).and_then(|account| {
-            pixelfed::share(&root, &to_post, &account, &cancel, &mut |sent| {
+            pixelfed::share(&to_post, &account, &cancel, &mut |sent| {
                 post(
                     &sender,
                     Message::Progress {
@@ -2227,18 +2241,7 @@ pub fn spawn_post(
             })
             .map_err(|error| error.to_string())
         });
-        let recorded = || -> rangee_core::Result<()> {
-            let folders: BTreeSet<&str> = to_post
-                .photos
-                .iter()
-                .map(|photo| photo.folder.as_str())
-                .collect();
-            let mut library = Library::open_or_create(&root)?;
-            for folder in folders {
-                library.refresh_album(&folder_named(folder)?)?;
-            }
-            Ok(())
-        };
+        let recorded = || read_again(to_post.photos.iter().map(|photo| &photo.folder));
         let (summary, failed) = match shared {
             Ok(Some(link)) => match recorded() {
                 Ok(()) => (format!("{}: {link}", tr("Shared on Pixelfed")), false),
@@ -2725,18 +2728,25 @@ pub fn spawn_stop_sharing(
 /// Reads which albums were shared by a link: those of the drive at `root`, if
 /// any is active, once this computer and the drive know the same, and those
 /// of the other libraries, as this computer remembers them.
-pub fn spawn_read_shared_albums(sender: Sender<Message>, root: Option<PathBuf>) {
+pub fn spawn_read_shared_albums(sender: Sender<Message>, open: Vec<PathBuf>) {
     thread::spawn(move || {
         let kept = kept::shares_folder();
-        let mut here = None;
-        let albums = root.as_deref().map_or(Ok(Vec::new()), |root| {
-            here = Some(link::keep_on_computer(root, &kept)?);
-            link::read(root)
-        });
+        let mut here = HashSet::new();
+        let mut albums = Vec::new();
+        for root in &open {
+            let read = link::keep_on_computer(root, &kept).and_then(|copy| {
+                here.insert(copy);
+                link::read(root)
+            });
+            match read {
+                Ok(read) => albums.extend(read.into_iter().map(|album| (root.clone(), album))),
+                Err(error) => post(&sender, Message::Notice(error.to_string())),
+            }
+        }
         let mut others = Vec::new();
         for library in kept::shares(&kept) {
             let read = library.map_err(|error| error.to_string()).and_then(|root| {
-                if here.as_ref() == Some(&root) {
+                if here.contains(&root) {
                     return Ok(());
                 }
                 let albums = link::read(&root).map_err(|error| error.to_string())?;
@@ -2747,9 +2757,8 @@ pub fn spawn_read_shared_albums(sender: Sender<Message>, root: Option<PathBuf>) 
                 post(&sender, Message::Log(error));
             }
         }
-        let albums = albums.map_err(|error: rangee_core::Error| error.to_string());
         let read = Message::SharedAlbumsRead {
-            root,
+            open,
             albums,
             others,
         };
@@ -3824,12 +3833,11 @@ pub fn spawn_immich_albums(sender: Sender<Message>, account: Account) {
     });
 }
 
-/// What to publish to Immich and how: each folder of the drive with the
+/// What to publish to Immich and how: each folder with the
 /// names of its photos, the account they go to, which files go, and the album
 /// there they go into, if any.
 pub struct ToPublish {
-    pub root: PathBuf,
-    pub wanted: Vec<(String, Vec<String>)>,
+    pub wanted: Vec<(Folder, Vec<String>)>,
     pub account: Account,
     pub files: Files,
     pub into: Option<Destination>,
@@ -3848,7 +3856,6 @@ pub fn spawn_publish(
 ) {
     thread::spawn(move || {
         let ToPublish {
-            root,
             wanted,
             account,
             files,
@@ -3866,7 +3873,6 @@ pub fn spawn_publish(
                 .no_larger_than(largest)
                 .of_quality(quality);
             let report = publish(
-                &root,
                 &wanted,
                 &account,
                 files,
@@ -3885,13 +3891,7 @@ pub fn spawn_publish(
             );
             // Also after a failure: what was sent before it is recorded
             // in the albums.
-            let refreshed = (|| -> rangee_core::Result<()> {
-                let mut library = Library::open_or_create(&root)?;
-                for (folder, _) in &wanted {
-                    library.refresh_album(&folder_named(folder)?)?;
-                }
-                Ok(())
-            })();
+            let refreshed = read_again(wanted.iter().map(|(folder, _)| folder));
             let report = report.map_err(|error| error.to_string())?;
             refreshed.map_err(|error| error.to_string())?;
             Ok(report)
@@ -5108,7 +5108,7 @@ pub struct MoveTo {
 
 /// What the button "Undo" takes back.
 pub enum Undo {
-    Move(Moved),
+    Move(Vec<Moved>),
     Script {
         root: PathBuf,
         /// What the script is called.
@@ -5503,7 +5503,8 @@ fn read_for_script(
         .collect()
 }
 
-/// Photos that moved to an album, to put them back where they were.
+/// Photos of a drive that moved to an album, to put them back where they
+/// were.
 #[derive(Debug, Clone)]
 pub struct Moved {
     pub root: PathBuf,
@@ -5515,88 +5516,174 @@ pub struct Moved {
     pub from: Vec<(AlbumTarget, Vec<(chrono::NaiveDate, String)>)>,
 }
 
-/// Moves photos to another folder of the drive. `by_folder` gives, for each
-/// folder they come from, its path on the drive and the names of its photos.
+/// Moves photos to an album or to the folders by day. They stay on their
+/// drive, unless the album is on another one, `to_drive`.
 pub fn spawn_move_photos(
     sender: Sender<Message>,
     task: u64,
-    root: PathBuf,
-    by_folder: Vec<(String, Vec<String>)>,
+    cancel: Arc<AtomicBool>,
+    to_drive: Option<PathBuf>,
+    by_folder: Vec<(Folder, Vec<String>)>,
     to: MoveTo,
 ) {
     thread::spawn(move || {
-        // What moved before a failure moved all the same, and can go back.
-        let mut from_where = Vec::new();
-        let mut made = false;
-        let mut moving = || -> rangee_core::Result<(usize, Vec<String>)> {
-            let mut library = Library::open_or_create(&root)?;
-            if let Some(name) = &to.album {
-                made = library.folders_of_album(name)?.is_empty();
-            }
-            let (mut moved, mut kept) = (0, Vec::new());
-            for (done, (folder, stems)) in by_folder.iter().enumerate() {
-                post(
-                    &sender,
-                    Message::Progress {
-                        task,
-                        fraction: done as f64 / by_folder.len() as f64,
-                        text: folder.clone(),
-                    },
-                );
-                let from = AlbumTarget::from_relative_path(folder)
-                    .ok_or_else(|| rangee_core::Error::NoSuchAlbum(folder.clone()))?;
-                let report = library.move_photos(&from, stems, to.album.as_deref())?;
-                moved += report.moved;
-                kept.extend(report.kept);
-                if !report.photos.is_empty() {
-                    from_where.push((from, report.photos));
-                }
-            }
-            // The faces are known by the folder of their photo.
-            library.group_people()?;
-            Ok((moved, kept))
-        };
-        match moving() {
-            Ok((moved, kept)) => finish(
-                &sender,
-                task,
-                crate::window::moved_summary(moved, &kept, &to.label),
-                false,
-            ),
-            Err(error) => finish(&sender, task, album_places::refusal(&error), true),
-        }
-        if !from_where.is_empty() {
-            post(
-                &sender,
-                Message::PhotosMoved(Moved {
-                    root,
-                    album: to.album,
-                    made,
-                    from: from_where,
-                }),
+        let mut told = MovedSoFar::default();
+        let ran = move_all(&sender, task, &cancel, to_drive, by_folder, &to, &mut told);
+        let mut summary = crate::window::moved_summary(told.moved, &told.kept, &to.label);
+        if told.from_elsewhere > 0 {
+            let what = tr(
+                "Those of another drive were copied and checked: the first ones are in the trash of the album they left",
             );
+            summary = format!("{summary}. {what}");
+        }
+        if !told.not_brought.is_empty() {
+            let what =
+                tr("Left where they were, not copied or in another album of that drive already:");
+            summary = format!("{summary}. {what} {}", told.not_brought.join(", "));
+        }
+        if told.stopped {
+            summary = format!("{} — {summary}", tr("Stopped"));
+        }
+        let wrong = ran.is_err() || told.wrong;
+        if let Err(error) = ran {
+            summary = album_places::refusal(&error);
+        }
+        post(&sender, Message::LibraryChanged);
+        // Once it is finished: the end of a task takes the button away.
+        finish(&sender, task, summary, wrong);
+        // What came from another drive is put back from its trash, by hand.
+        if told.from_elsewhere == 0 && !told.can_go_back.is_empty() {
+            post(&sender, Message::PhotosMoved(told.can_go_back));
         }
     });
 }
 
+/// What was moved before the end or a failure: it moved all the same.
+#[derive(Default)]
+struct MovedSoFar {
+    moved: usize,
+    /// How many of them came from another drive.
+    from_elsewhere: usize,
+    /// Those another photo of that name kept from moving.
+    kept: Vec<String>,
+    /// Those that stay on their drive.
+    not_brought: Vec<String>,
+    can_go_back: Vec<Moved>,
+    stopped: bool,
+    wrong: bool,
+}
+
+fn move_all(
+    sender: &Sender<Message>,
+    task: u64,
+    cancel: &AtomicBool,
+    to_drive: Option<PathBuf>,
+    by_folder: Vec<(Folder, Vec<String>)>,
+    to: &MoveTo,
+    told: &mut MovedSoFar,
+) -> rangee_core::Result<()> {
+    let count = by_folder.len();
+    let mut elsewhere: BTreeMap<PathBuf, Vec<(String, Vec<String>)>> = BTreeMap::new();
+    for (done, (folder, stems)) in by_folder.into_iter().enumerate() {
+        if to_drive.as_deref().is_some_and(|to| to != folder.drive()) {
+            let from = elsewhere.entry(folder.drive().to_path_buf()).or_default();
+            from.push((folder.path().to_string(), stems));
+            continue;
+        }
+        post(
+            sender,
+            Message::Progress {
+                task,
+                fraction: done as f64 / count as f64,
+                text: folder.path().to_string(),
+            },
+        );
+        let mut library = Library::open_or_create(folder.drive())?;
+        let made = match &to.album {
+            Some(name) => library.folders_of_album(name)?.is_empty(),
+            None => false,
+        };
+        let from = folder_named(&folder)?;
+        let report = library.move_photos(&from, &stems, to.album.as_deref())?;
+        told.moved += report.moved;
+        told.kept.extend(report.kept);
+        if !report.photos.is_empty() {
+            let drive = folder.drive();
+            match told.can_go_back.iter_mut().find(|one| one.root == drive) {
+                Some(moved) => moved.from.push((from, report.photos)),
+                None => told.can_go_back.push(Moved {
+                    root: drive.to_path_buf(),
+                    album: to.album.clone(),
+                    made,
+                    from: vec![(from, report.photos)],
+                }),
+            }
+        }
+        // The faces are known by the folder of their photo.
+        library.group_people()?;
+    }
+    let (Some(here), Some(album)) = (to_drive, &to.album) else {
+        return Ok(());
+    };
+    for (there, photos) in elsewhere {
+        if told.stopped {
+            let stay = photos.into_iter().flat_map(|(_, stems)| stems);
+            told.not_brought.extend(stay);
+            continue;
+        }
+        let mut library = Library::open_or_create(&here)?;
+        let mut telling = telling_copies(sender, task, 2 * bytes_of(&there, &photos)?);
+        let done = move_here(&mut library, &there, &photos, album, cancel, &mut telling)?;
+        library.group_people()?;
+        Library::open_or_create(&there)?.group_people()?;
+        told.moved += done.moved;
+        told.from_elsewhere += done.moved;
+        told.not_brought.extend(done.kept);
+        told.stopped = done.brought.stopped;
+        for (place, reason) in &done.brought.failed {
+            post(sender, Message::Log(format!("{place}: {reason}")));
+        }
+        if let Some(error) = &done.brought.stopped_by {
+            post(sender, Message::Log(error.to_string()));
+        }
+        told.wrong |= !done.brought.failed.is_empty() || done.brought.stopped_by.is_some();
+    }
+    Ok(())
+}
+
+/// How much the files of these photos of a drive weigh.
+fn bytes_of(root: &Path, by_folder: &[(String, Vec<String>)]) -> rangee_core::Result<u64> {
+    let mut bytes = 0;
+    for (folder, stems) in by_folder {
+        let files = FolderDb::open_read_only(&root.join(folder))?.files()?;
+        let of_them = files.iter().filter(|file| stems.contains(&file.stem));
+        bytes += of_them.map(|file| file.size).sum::<u64>();
+    }
+    Ok(bytes)
+}
+
 /// Puts photos back where they were before they moved.
-pub fn spawn_move_back(sender: Sender<Message>, task: u64, moved: Moved) {
+pub fn spawn_move_back(sender: Sender<Message>, task: u64, by_drive: Vec<Moved>) {
     thread::spawn(move || {
         let putting_back = || -> rangee_core::Result<(usize, Vec<String>)> {
-            let mut library = Library::open_or_create(&moved.root)?;
             let (mut back, mut kept) = (0, Vec::new());
-            for (from, photos) in &moved.from {
-                let report = library.move_back(moved.album.as_deref(), from, photos)?;
-                back += report.moved;
-                kept.extend(report.kept);
+            for moved in &by_drive {
+                let mut library = Library::open_or_create(&moved.root)?;
+                for (from, photos) in &moved.from {
+                    let report = library.move_back(moved.album.as_deref(), from, photos)?;
+                    back += report.moved;
+                    kept.extend(report.kept);
+                }
+                if let Some(name) = moved.album.as_deref().filter(|_| moved.made) {
+                    library.trash_empty_album(name, &rangee_core::now_utc())?;
+                }
+                library.group_people()?;
             }
-            if let Some(name) = moved.album.as_deref().filter(|_| moved.made) {
-                library.trash_empty_album(name, &rangee_core::now_utc())?;
-            }
-            library.group_people()?;
             Ok((back, kept))
         };
-        match putting_back() {
+        let put_back = putting_back();
+        post(&sender, Message::LibraryChanged);
+        match put_back {
             Ok((back, kept)) => finish(
                 &sender,
                 task,

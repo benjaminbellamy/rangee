@@ -18,6 +18,7 @@ use rangee_core::commons::{
     Commons, Connecting, Found, Keys, Licence, NAME, NewSubject, Page, Site, TEST_NAME, Taken,
     Told, is_free, is_pictured, search_categories, search_events, search_subjects, share,
 };
+use rangee_core::drives::Folder;
 use rangee_core::folder_db::FolderDb;
 use rangee_core::library_db::Library;
 use rangee_core::metadata::read_shot;
@@ -246,9 +247,10 @@ fn one_photo(root: &Path) -> Vec<u8> {
     photo
 }
 
-fn page(position: Option<(f64, f64)>) -> Page {
+/// The page of the photo A of the drive that is in `dir`.
+fn page(dir: &Path, position: Option<(f64, f64)>) -> Page {
     Page {
-        folder: ALBUM.to_string(),
+        folder: Folder::new(dir.join("drive"), ALBUM),
         stem: "A".to_string(),
         title: "Lake".to_string(),
         texts: vec![Told {
@@ -380,12 +382,7 @@ fn commons_itself_is_told_the_subjects_too() {
     let (mut site, server) = stand_in();
     site.service = NAME;
     let (account, _) = Commons::open(site, &keys("new", "")).unwrap();
-    let shared = share(
-        &dir.path().join("drive"),
-        &page(None),
-        &account,
-        &AtomicBool::new(false),
-    );
+    let shared = share(&page(dir.path(), None), &account, &AtomicBool::new(false));
     assert_eq!(shared.unwrap().unwrap().without_data, None);
     assert_eq!(recorded(dir.path())[0].0, NAME);
     let server = server.lock().unwrap();
@@ -482,14 +479,13 @@ fn a_subject_wikidata_lacks_is_created_there_but_never_for_the_test_site() {
 fn a_subject_without_a_picture_is_given_the_photo_only_when_asked() {
     let dir = tempfile::tempdir().unwrap();
     one_photo(dir.path());
-    let drive = dir.path().join("drive");
     let (mut site, server) = stand_in();
     assert!(!is_pictured(site.clone(), "Q23397").unwrap());
     let send = |site: &Site, shown_for: &[&str]| {
-        let mut page = page(None);
+        let mut page = page(dir.path(), None);
         page.shown_for = shown_for.iter().map(|id| id.to_string()).collect();
         let (account, _) = Commons::open(site.clone(), &keys("new", "")).unwrap();
-        let shared = share(&drive, &page, &account, &AtomicBool::new(false));
+        let shared = share(&page, &account, &AtomicBool::new(false));
         shared.unwrap().unwrap().not_shown_for
     };
     let given = || server.lock().unwrap().bodies("wbcreateclaim").len();
@@ -538,8 +534,7 @@ fn a_photo_goes_as_it_is_with_its_page_and_the_album_keeps_where() {
     assert!((latitude - 48.868).abs() < 1e-4 && (longitude - 2.3478).abs() < 1e-4);
 
     let shared = share(
-        &drive,
-        &page(taken.position),
+        &page(dir.path(), taken.position),
         &account,
         &AtomicBool::new(false),
     )
@@ -571,14 +566,9 @@ fn the_place_leaves_the_file_too_and_the_picture_stays_the_same() {
     let photo = one_photo(dir.path());
     let (site, server) = stand_in();
     let (account, _) = Commons::open(site, &keys("new", "")).unwrap();
-    share(
-        &dir.path().join("drive"),
-        &page(None),
-        &account,
-        &AtomicBool::new(false),
-    )
-    .unwrap()
-    .unwrap();
+    share(&page(dir.path(), None), &account, &AtomicBool::new(false))
+        .unwrap()
+        .unwrap();
     let server = server.lock().unwrap();
     let sent = server.bodies("upload")[0];
     assert!(!holds(sent, "Location"));
@@ -601,9 +591,9 @@ fn a_hidden_code_changes_the_picture_and_is_kept_with_the_link() {
     let (site, server) = stand_in();
     let (account, _) = Commons::open(site, &keys("new", "")).unwrap();
     let drive = dir.path().join("drive");
-    let mut coded = page(Some((48.868, 2.3478)));
+    let mut coded = page(dir.path(), Some((48.868, 2.3478)));
     coded.hidden_code = true;
-    share(&drive, &coded, &account, &AtomicBool::new(false))
+    share(&coded, &account, &AtomicBool::new(false))
         .unwrap()
         .unwrap();
     let links = FolderDb::open_read_only(&drive.join(ALBUM)).unwrap();
@@ -629,7 +619,6 @@ fn a_hidden_code_changes_the_picture_and_is_kept_with_the_link() {
 fn a_photo_commons_does_not_take_is_not_recorded() {
     let dir = tempfile::tempdir().unwrap();
     one_photo(dir.path());
-    let drive = dir.path().join("drive");
     let (site, server) = stand_in();
     let (account, _) = Commons::open(site, &keys("new", "")).unwrap();
     let stop = AtomicBool::new(false);
@@ -639,13 +628,13 @@ fn a_photo_commons_does_not_take_is_not_recorded() {
         (json!({ "was-deleted": "Lake.jpg" }), "was-deleted"),
     ] {
         server.lock().unwrap().warnings = Some(warnings);
-        let error = share(&drive, &page(None), &account, &stop).unwrap_err();
+        let error = share(&page(dir.path(), None), &account, &stop).unwrap_err();
         assert!(error.to_string().contains(told), "{error}");
     }
-    let mut untitled = page(None);
+    let mut untitled = page(dir.path(), None);
     untitled.title = " ".to_string();
-    assert!(share(&drive, &untitled, &account, &stop).is_err());
-    let stopped = share(&drive, &page(None), &account, &AtomicBool::new(true)).unwrap();
+    assert!(share(&untitled, &account, &stop).is_err());
+    let stopped = share(&page(dir.path(), None), &account, &AtomicBool::new(true)).unwrap();
     assert_eq!(stopped, None);
     assert_eq!(recorded(dir.path()), []);
 
@@ -655,7 +644,7 @@ fn a_photo_commons_does_not_take_is_not_recorded() {
         server.warnings = None;
         server.refuses_captions = true;
     }
-    let shared = share(&drive, &page(None), &account, &stop)
+    let shared = share(&page(dir.path(), None), &account, &stop)
         .unwrap()
         .unwrap();
     assert!(shared.without_data.unwrap().contains("Too long"));
@@ -666,7 +655,6 @@ fn a_photo_commons_does_not_take_is_not_recorded() {
 fn a_photo_sent_too_fast_is_sent_again_after_a_while() {
     let dir = tempfile::tempdir().unwrap();
     one_photo(dir.path());
-    let drive = dir.path().join("drive");
     let (mut site, server) = stand_in();
     let (mut account, _) = Commons::open(site.clone(), &keys("new", "")).unwrap();
     let waited = Rc::new(RefCell::new(Vec::new()));
@@ -674,7 +662,7 @@ fn a_photo_sent_too_fast_is_sent_again_after_a_while() {
     account.tell_waits(move |wait| waits.borrow_mut().push(wait.as_millis()));
     let stop = AtomicBool::new(false);
     server.lock().unwrap().too_fast = 2;
-    let shared = share(&drive, &page(None), &account, &stop)
+    let shared = share(&page(dir.path(), None), &account, &stop)
         .unwrap()
         .unwrap();
     assert_eq!(shared.without_data, None);
@@ -683,7 +671,7 @@ fn a_photo_sent_too_fast_is_sent_again_after_a_while() {
 
     // It gives up in the end, and says why.
     server.lock().unwrap().too_fast = usize::MAX;
-    let error = share(&drive, &page(None), &account, &stop).unwrap_err();
+    let error = share(&page(dir.path(), None), &account, &stop).unwrap_err();
     assert!(error.to_string().contains("Too fast"), "{error}");
 
     // Stopping does not wait for the next time.
@@ -695,7 +683,7 @@ fn a_photo_sent_too_fast_is_sent_again_after_a_while() {
             std::thread::sleep(Duration::from_millis(300));
             stop.store(true, std::sync::atomic::Ordering::Relaxed);
         });
-        share(&drive, &page(None), &account, &stop).unwrap()
+        share(&page(dir.path(), None), &account, &stop).unwrap()
     });
     assert_eq!(stopped, None);
     assert!(begun.elapsed() < Duration::from_secs(10));

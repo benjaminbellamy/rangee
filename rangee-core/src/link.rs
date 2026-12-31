@@ -860,7 +860,7 @@ pub fn share(
         album,
         marks,
         codes: match marks {
-            Some(marks) if marks.coded() => Some(Codes::of(root)?),
+            Some(marks) if marks.coded() => Some(Codes::of([root])?),
             _ => None,
         },
         held: &before,

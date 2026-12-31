@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use async_channel::Sender;
 use rangee_core::billing::Cost;
 use rangee_core::choose::ToHold;
+use rangee_core::drives::Folder;
 use rangee_core::filter::Filter;
 use rangee_core::glance::Glance;
 use rangee_core::memories::{Memory, Subject};
@@ -57,10 +58,10 @@ pub enum WorkAsk {
 /// its place on the drive.
 #[derive(Debug, Clone)]
 pub enum QueueAsk {
-    Pause(String, bool),
-    Remove(String),
+    Pause(Folder, bool),
+    Remove(Folder),
     /// To a place among the albums that wait, 0 being the first.
-    Move(String, usize),
+    Move(Folder, usize),
 }
 use crate::albums_page::Summed;
 use crate::asked_window::Reply;
@@ -372,8 +373,8 @@ pub enum Message {
         album: Option<String>,
         photos: Vec<rangee_core::drives::PhotoKey>,
     },
-    /// Photos moved to an album, and can be put back.
-    PhotosMoved(crate::tasks::Moved),
+    /// Photos moved to an album, and can be put back: those of each drive.
+    PhotosMoved(Vec<crate::tasks::Moved>),
     /// Puts back the photos moved last, or takes back what a script did.
     Undo,
     /// Runs this script, told by its file, on the selected photos.
@@ -548,8 +549,7 @@ pub enum Message {
     /// The job of the queue that ran ended: `Ok(true)` when it went to its
     /// end, `Ok(false)` when it was stopped.
     JobEnded {
-        root: PathBuf,
-        album: String,
+        album: Folder,
         job: rangee_core::queue::Job,
         result: Result<bool, String>,
     },
@@ -564,8 +564,7 @@ pub enum Message {
     /// What a job had worked out was erased in these folders of a drive;
     /// with `redo` they are to be worked on again.
     Erased {
-        root: PathBuf,
-        folders: Vec<String>,
+        folders: Vec<Folder>,
         job: rangee_core::queue::Job,
         redo: bool,
         result: Result<(), String>,
@@ -840,10 +839,11 @@ pub enum Message {
     /// Asks whether to stop sharing this one.
     StopSharingAlbum(String),
     StopSharingAgreed(Box<(PathBuf, SharedPlace, rangee_core::link::SharedAlbum)>),
-    /// The albums a drive knows were shared by a link.
+    /// The albums that were shared by a link, those of the open drives with
+    /// the drive that knows each.
     SharedAlbumsRead {
-        root: Option<PathBuf>,
-        albums: Result<Vec<rangee_core::link::SharedAlbum>, String>,
+        open: Vec<PathBuf>,
+        albums: Vec<(PathBuf, rangee_core::link::SharedAlbum)>,
         /// Those of other libraries, with where this computer remembers them.
         others: Vec<(PathBuf, rangee_core::link::SharedAlbum)>,
     },
@@ -883,12 +883,12 @@ pub enum Message {
     CreateSubject {
         /// The account that creates it.
         account: u32,
-        folder: String,
+        folder: Folder,
         stem: String,
         new: rangee_core::commons::NewSubject,
     },
     SubjectCreated {
-        folder: String,
+        folder: Folder,
         stem: String,
         created: Result<rangee_core::commons::Found, String>,
     },
@@ -906,7 +906,7 @@ pub enum Message {
     CommonsClosed(Vec<rangee_core::commons::Page>),
     /// The photo of this page is on Commons.
     OnCommons {
-        folder: String,
+        folder: Folder,
         stem: String,
     },
     ConnectCommons,
@@ -962,7 +962,7 @@ pub enum Message {
     PostWrittenIn(&'static str),
     /// What took a photo of the window that asks what to post.
     PostCamera {
-        folder: String,
+        folder: Folder,
         stem: String,
         camera: rangee_core::pixelfed::Camera,
     },

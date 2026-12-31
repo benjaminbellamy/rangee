@@ -10,6 +10,7 @@ use std::time::Duration;
 use serde_json::{Value, json};
 use ureq::unversioned::multipart::{Form, Part};
 
+use crate::drives::Folder;
 use crate::folder_db::{FolderDb, listed_exports};
 use crate::hash::to_hex;
 use crate::image_copy::{CopyAs, LARGEST, Metadata, marked_jpeg_of};
@@ -498,8 +499,7 @@ impl Camera {
 /// A photo of a post.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Shown {
-    /// Its folder, by its place on the drive.
-    pub folder: String,
+    pub folder: Folder,
     pub stem: String,
     /// What it shows, for who cannot see it.
     pub described: String,
@@ -861,12 +861,11 @@ pub fn too_much(post: &Post, limits: &Limits) -> Option<TooMuch> {
         .map(|photo| TooMuch::Described(photo.stem.clone(), most))
 }
 
-/// Shares photos of the drive at `root` in one post, and records it in
+/// Shares photos in one post, and records it in
 /// their albums. Returns the address of the post, or `None` when it was
 /// stopped before: a post is made with all its photos or not at all.
 /// `on_photo` is told, after each photo, how many are sent.
 pub fn share(
-    root: &Path,
     post: &Post,
     account: &Pixelfed,
     cancel: &AtomicBool,
@@ -881,7 +880,9 @@ pub fn share(
     }
     let marks = post.marks.as_ref();
     let mut codes = match marks {
-        Some(marks) if marks.coded() => Some(Codes::of(root)?),
+        Some(marks) if marks.coded() => Some(Codes::of(
+            post.photos.iter().map(|shown| shown.folder.drive()),
+        )?),
         _ => None,
     };
     let (mut ids, mut borne) = (Vec::new(), Vec::new());
@@ -889,7 +890,7 @@ pub fn share(
         if cancel.load(Ordering::Relaxed) {
             return Ok(None);
         }
-        let dir = root.join(&shown.folder);
+        let dir = shown.folder.dir();
         let photos = FolderDb::open_read_only(&dir)?.files_by_photo()?;
         let photo = photos
             .iter()
@@ -937,7 +938,7 @@ pub fn share(
             link: link.clone(),
             code,
         };
-        let folder = FolderDb::open_whatever_the_lock(&root.join(&shown.folder))?;
+        let folder = FolderDb::open_whatever_the_lock(&shown.folder.dir())?;
         folder.set_published(&shown.stem, &published)?;
         folder.write_manifest_and_state()?;
     }

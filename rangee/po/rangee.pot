@@ -629,6 +629,9 @@ msgstr ""
 msgid "Delete from everywhere"
 msgstr ""
 
+msgid "This drive only: not possible now. First press “Work on it” on the card of this drive, on the home page."
+msgstr ""
+
 msgid "Warning: as far as rangée knows, all or some of these photos are on this disk only."
 msgstr ""
 
@@ -4085,9 +4088,6 @@ msgstr ""
 msgid "NOT deleted:"
 msgstr ""
 
-msgid "no small picture"
-msgstr ""
-
 msgid "NOT brought:"
 msgstr ""
 
@@ -4095,6 +4095,9 @@ msgid "The photos were not brought"
 msgstr ""
 
 msgid "Nothing moved on the drive they come from"
+msgstr ""
+
+msgid "no small picture"
 msgstr ""
 
 msgid "Camera details: stopped"
@@ -4413,6 +4416,12 @@ msgid "the copy already on the drive is damaged"
 msgstr ""
 
 msgid "the origin is read-only (on a card, check the lock switch)"
+msgstr ""
+
+msgid "Those of another drive were copied and checked: the first ones are in the trash of the album they left"
+msgstr ""
+
+msgid "Left where they were, not copied or in another album of that drive already:"
 msgstr ""
 
 msgid "photos"
@@ -6557,7 +6566,7 @@ msgstr ""
 msgid "Select this working drive first to open what the message is about:"
 msgstr ""
 
-msgid "Not possible yet for photos on “{}”. Press “Work on it” on its card first."
+msgid "These photos are on several drives: select those of one drive at a time"
 msgstr ""
 
 msgid "No drive"
@@ -6842,7 +6851,13 @@ msgstr ""
 msgid "Select a photo in rangée first"
 msgstr ""
 
+msgid "Two open drives have an album called “{}”: rename one of them first"
+msgstr ""
+
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
+msgstr ""
+
+msgid "New photos do not go to “{}”. To add some to this album, press “Work on it” on the card of that drive first."
 msgstr ""
 
 msgid "Reading the files dropped on"

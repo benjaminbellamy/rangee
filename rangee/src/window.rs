@@ -2843,8 +2843,7 @@ struct TaskWidgets {
 /// The job of the queue that runs, and the widgets of its line in the
 /// Tasks once it is shown there.
 struct RunningJob {
-    root: PathBuf,
-    album: String,
+    album: Folder,
     job: Job,
     /// Set to stop it; it then stays in the queue.
     stop: Arc<AtomicBool>,
@@ -2928,7 +2927,7 @@ fn worked_out_name(job: Job) -> String {
 
 /// Gives a line of the panel about photos a right-click menu that asks for
 /// its album to be worked on before the others that wait.
-fn first_on_right_click(line: &gtk::Box, album: &str, sender: &Sender<Message>) {
+fn first_on_right_click(line: &gtk::Box, album: &Folder, sender: &Sender<Message>) {
     let first = gtk::Button::with_label(&tr("Analyse this album first"));
     first.add_css_class("flat");
     first.set_tooltip_text(Some(&tr(
@@ -2938,7 +2937,7 @@ fn first_on_right_click(line: &gtk::Box, album: &str, sender: &Sender<Message>) 
     menu.set_child(Some(&first));
     menu.set_parent(line);
     menu.set_has_arrow(false);
-    let (sender, album, shown) = (sender.clone(), album.to_string(), menu.clone());
+    let (sender, album, shown) = (sender.clone(), album.clone(), menu.clone());
     first.connect_clicked(move |_| {
         shown.popdown();
         post(&sender, Message::Queue(QueueAsk::Move(album.clone(), 0)));
@@ -3438,9 +3437,9 @@ struct State {
     /// running, and whether it failed: it is not started again then, or it
     /// would be at every change while the network is down.
     naming_places: bool,
-    /// The drive whose albums were looked at for missing small pictures:
-    /// once per drive opened.
-    thumbnails_checked: Option<PathBuf>,
+    /// The open drives whose albums were looked at for missing small
+    /// pictures: once each time a drive is opened.
+    thumbnails_checked: HashSet<PathBuf>,
     /// The job of the queue that runs, one at a time.
     job: Option<RunningJob>,
     /// Whether chosen photos are being processed: one task at a time.
@@ -3689,7 +3688,7 @@ pub struct Ui {
     /// The window that asks what the page of a photo on Commons is to say,
     /// and what was typed in it for each photo not shared yet.
     commons_window: RefCell<Option<Rc<commons::PageWindow>>>,
-    commons_drafts: RefCell<HashMap<(String, String), rangee_core::commons::Page>>,
+    commons_drafts: RefCell<HashMap<PhotoKey, rangee_core::commons::Page>>,
     /// Stops waiting for the user to say yes in the browser.
     connecting: RefCell<Arc<AtomicBool>>,
     settings_tabs: gtk::Stack,
@@ -3723,7 +3722,10 @@ pub struct Ui {
     /// computer remembers them.
     shared_away: RefCell<Vec<(PathBuf, SharedAlbum)>>,
     /// The drive they were read from.
-    shared_from: RefCell<Option<PathBuf>>,
+    shared_from: RefCell<Option<Vec<PathBuf>>>,
+    /// The open drive that knows each of them, by what tells it from the
+    /// others.
+    shared_on: RefCell<HashMap<String, PathBuf>>,
     shared_list: gtk::ListBox,
     post_window: RefCell<Option<Rc<pixelfed::PostWindow>>>,
     to_post: RefCell<Option<ToPost>>,
@@ -7110,24 +7112,21 @@ fn names_there(photos: Vec<PhotoKey>) -> Vec<(String, String)> {
         .collect()
 }
 
-/// These photos as the drive that receives imports knows them.
-fn on_the_drive(photos: Vec<(Folder, Vec<String>)>) -> Vec<(String, Vec<String>)> {
-    let photos = photos.into_iter();
-    photos
-        .map(|(folder, stems)| (folder.path().to_string(), stems))
-        .collect()
+/// The drives these folders are on, each once.
+fn drives_of(folders: &[Folder]) -> BTreeSet<&Path> {
+    folders.iter().map(Folder::drive).collect()
 }
 
 /// Sets apart the folders all of whose photos are given, `held` telling how
 /// many each holds, from those of which only some are.
 fn whole_albums(
     photos: Vec<(Folder, Vec<String>)>,
-    held: impl Fn(&str) -> Option<u64>,
+    held: impl Fn(&Folder) -> usize,
 ) -> (Vec<Folder>, Vec<(Folder, Vec<String>)>) {
     let (whole, some): (Vec<_>, Vec<_>) = photos
         .into_iter()
         // One photo clicked is wanted now, even alone in its album.
-        .partition(|(folder, stems)| stems.len() > 1 && held(folder) == Some(stems.len() as u64));
+        .partition(|(folder, stems)| stems.len() > 1 && held(folder) == stems.len());
     (whole.into_iter().map(|(folder, _)| folder).collect(), some)
 }
 
@@ -11649,6 +11648,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         shared_albums: RefCell::default(),
         shared_away: RefCell::default(),
         shared_from: RefCell::default(),
+        shared_on: RefCell::default(),
         shared_list,
         post_window: RefCell::default(),
         to_post: RefCell::default(),
@@ -11769,7 +11769,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             import_table: gtk::Grid::new(),
             stroke_ticks: None,
             naming_places: false,
-            thumbnails_checked: None,
+            thumbnails_checked: HashSet::new(),
             job: None,
             processing: false,
             sorting_keywords: false,
@@ -12953,11 +12953,13 @@ impl Ui {
                     .filter(|(job, box_of)| box_of.is_active() && self.settings.ai().does(*job))
                     .map(|(job, _)| job)
                     .collect();
-                self.change_queue(|queue| {
-                    for album in &albums {
-                        queue.ask(album, &jobs);
-                    }
-                });
+                if let Some(root) = self.library_root() {
+                    self.change_queue(&root, |queue| {
+                        for album in &albums {
+                            queue.ask(album, &jobs);
+                        }
+                    });
+                }
                 self.fill_imported_for_commons(&albums);
             }
             Message::AlbumOrderChosen(order) => {
@@ -13669,18 +13671,17 @@ impl Ui {
                 }
             }
             Message::SharedAlbumsRead {
-                root,
+                open,
                 albums,
                 others,
             } => {
-                if self.library_root() != root {
+                if self.open_roots() != open {
                     return;
                 }
-                let albums = albums.unwrap_or_else(|error| {
-                    self.say(&error);
-                    Vec::new()
-                });
-                self.shared_from.replace(root);
+                let on = |(root, album): &(PathBuf, SharedAlbum)| (album.uid.clone(), root.clone());
+                self.shared_on.replace(albums.iter().map(on).collect());
+                let albums: Vec<SharedAlbum> = albums.into_iter().map(|(_, album)| album).collect();
+                self.shared_from.replace(Some(open));
                 let same = self.shares_read.replace(true)
                     && *self.shared_albums.borrow() == albums
                     && *self.shared_away.borrow() == others;
@@ -13742,12 +13743,11 @@ impl Ui {
                 quality,
             } => {
                 let account = self.settings.account(account);
-                let Some((root, account)) = self.library_root().zip(account) else {
+                let Some(account) = account else {
                     return;
                 };
                 self.publish(tasks::ToPublish {
-                    root,
-                    wanted: on_the_drive(by_folder(photos)),
+                    wanted: by_folder(photos),
                     account,
                     files: if with_raw {
                         Files::WithRaw
@@ -13765,7 +13765,7 @@ impl Ui {
                 self.state.borrow_mut().publishing = false;
                 self.forget_immich();
                 // The page of an album whose drive is away tells it.
-                if let Some(root) = self.library_root() {
+                for root in self.open_roots() {
                     tasks::spawn_remember_albums(self.sender.clone(), root);
                 }
             }
@@ -13954,9 +13954,7 @@ impl Ui {
                 }
             }
             Message::AlbumForCommons { album, said } => {
-                if self.album_on_first(&album) {
-                    self.say_for_commons(&self.places_of_album(&album), said);
-                }
+                self.say_for_commons(&self.folders_named(&album), said);
                 // Said in the menu, the box of the panel is to follow; said
                 // on that box, it is not to be replaced under the click.
                 if self.info_backups.focus_child().is_none() {
@@ -14395,9 +14393,10 @@ impl Ui {
             }
             Message::TraceCopy(clue) => {
                 let window = self.copy_window.borrow().clone();
-                if let Some((window, root)) = window.zip(self.library_root()) {
+                if let Some(window) = window {
+                    let drives = self.open_roots();
                     window.wait();
-                    tasks::spawn_trace(self.sender.clone(), root, clue, window.stop.clone());
+                    tasks::spawn_trace(self.sender.clone(), drives, clue, window.stop.clone());
                 }
             }
             Message::CopyTraced { root, clue, told } => {
@@ -14980,7 +14979,7 @@ impl Ui {
                 });
             }
             Message::RenameAlbum(album) => {
-                if let Some(name) = named_album(&album).filter(|name| self.album_on_first(name)) {
+                if let Some(name) = named_album(&album) {
                     let renamed = album.clone();
                     self.ask_album_name(
                         &format!("{} “{name}”", tr("Rename the album")),
@@ -14999,10 +14998,6 @@ impl Ui {
                 if let Some(old) = album.name() {
                     self.change_albums(Some(&album), |library| {
                         let renamed = library.rename_album(old, &name)?;
-                        tasks::spawn_read_shared_albums(
-                            self.sender.clone(),
-                            Some(library.root().to_path_buf()),
-                        );
                         let copies = self.copies.list.borrow();
                         let there = copies.iter().filter(|copy| copy.connected);
                         tasks::spawn_rename_on_copies(
@@ -15029,15 +15024,14 @@ impl Ui {
                             }),
                         ))
                     });
+                    tasks::spawn_read_shared_albums(self.sender.clone(), self.open_roots());
                 }
             }
-            Message::DeleteAlbum(album) => {
-                if album.name().is_none_or(|name| self.album_on_first(name)) {
-                    self.confirm_album_deletion(album)
-                }
-            }
+            Message::DeleteAlbum(album) => self.confirm_album_deletion(album),
             Message::AlbumDeletionConfirmed(album) => {
                 if let Some(name) = album.name() {
+                    let first = self.library_root();
+                    let on_first = self.drive_of(&album) == first;
                     self.change_albums(Some(&album), |library| {
                         let trashed = library.trash_album(name, &rangee_core::now_utc())?;
                         Ok((
@@ -15051,7 +15045,8 @@ impl Ui {
                         ))
                     });
                     let mut left = self.albums().into_iter();
-                    if !left.any(|known| known.target.name() == Some(name)) {
+                    // The copies known are those of the first drive.
+                    if on_first && !left.any(|known| known.target.name() == Some(name)) {
                         self.trash_on_copies(name);
                     }
                 }
@@ -15068,10 +15063,11 @@ impl Ui {
             Message::MoveToAlbum => self.ask_which_album(),
             Message::AlbumChosen { album, photos } => {
                 let label = album.clone().unwrap_or_else(|| tr("the folders by day"));
-                self.move_photos(album, label, photos);
+                self.move_photos(album, None, label, photos);
             }
             Message::PhotosDropped { onto, photos } => {
-                self.move_photos(onto.name().map(str::to_string), onto.label(), photos)
+                let on = self.drive_of(&onto);
+                self.move_photos(onto.name().map(str::to_string), on, onto.label(), photos)
             }
             Message::PhotosMoved(moved) => self.can_undo(tasks::Undo::Move(moved)),
             Message::ScriptDone { root, name, done } => {
@@ -15100,8 +15096,8 @@ impl Ui {
             Message::RunScript(file) => self.run_script(&file),
             Message::ScriptRan(proposal) => self.show_proposal(proposal),
             Message::AssistantProposes { id, root, changes } => match changes {
-                Ok(_) if self.library_root().as_ref() != Some(&root) => {
-                    self.tell_assistant(&id, "The user has another drive open now");
+                Ok(_) if !self.is_open(&root) => {
+                    self.tell_assistant(&id, "The user has closed that drive");
                 }
                 Ok(changes) => {
                     let proposal = tasks::Proposal {
@@ -15413,14 +15409,15 @@ impl Ui {
             Message::QuitStopping { resume } => {
                 if resume {
                     self.save_unfinished();
-                } else if let Some(root) = self.library_root() {
-                    // Stopped for good: the albums that wait on the drive
+                } else {
+                    // Stopped for good: the albums that wait on the drives
                     // would go on by themselves the next time.
-                    let nothing = Queue::default();
-                    if let Err(error) = queue::write(&root, &nothing) {
-                        self.say(&error.to_string());
+                    for root in self.open_roots() {
+                        if let Err(error) = queue::write(&root, &Queue::default()) {
+                            self.say(&error.to_string());
+                        }
                     }
-                    self.fill_queue(&nothing);
+                    self.fill_queue(&self.queues());
                 }
                 let mut state = self.state.borrow_mut();
                 state.stopping = true;
@@ -16020,9 +16017,11 @@ impl Ui {
                 if let Err(error) = lock::set(&root, locked) {
                     self.say(&error.to_string());
                 }
-                if self.library_root().as_ref() == Some(&root) {
+                if self.is_open(&root) {
                     match (locked, &self.state.borrow().job) {
-                        (true, Some(job)) => job.stop.store(true, Ordering::Relaxed),
+                        (true, Some(job)) if job.album.drive() == root => {
+                            job.stop.store(true, Ordering::Relaxed);
+                        }
                         _ => post(&self.sender, Message::LibraryChanged),
                     }
                 }
@@ -16419,23 +16418,24 @@ impl Ui {
             }
             Message::LibraryChanged => {
                 self.forget_glances();
-                tasks::spawn_read_shared_albums(self.sender.clone(), self.library_root());
+                tasks::spawn_read_shared_albums(self.sender.clone(), self.open_roots());
                 self.show_current();
                 self.fill_trash_window();
                 self.name_places();
                 // After the first reading of a drive, when its albums are
                 // known.
-                if let Some(root) = self.library_root()
-                    && self.state.borrow().thumbnails_checked.as_ref() != Some(&root)
-                {
-                    {
-                        let mut state = self.state.borrow_mut();
-                        state.thumbnails_checked = Some(root.clone());
-                        state.sorting_gave_up = false;
-                    }
-                    tasks::spawn_thumbnail_check(self.sender.clone(), root);
-                    // What waited on this drive when it was left goes on.
-                    self.change_queue(|_| {});
+                let open: HashSet<PathBuf> = self.open_roots().into_iter().collect();
+                let before = {
+                    let mut state = self.state.borrow_mut();
+                    std::mem::replace(&mut state.thumbnails_checked, open.clone())
+                };
+                for root in open.difference(&before) {
+                    self.state.borrow_mut().sorting_gave_up = false;
+                    tasks::spawn_thumbnail_check(self.sender.clone(), root.clone());
+                }
+                if open != before {
+                    // What waited on a drive when it was left goes on.
+                    self.follow_queues();
                 }
                 // Those of before the tree, and those that came with other
                 // photos.
@@ -16447,24 +16447,10 @@ impl Ui {
                     job.show();
                 }
             }
-            Message::JobEnded {
-                root,
-                album,
-                job,
-                result,
-            } => self.job_ended(&root, &album, job, result),
+            Message::JobEnded { album, job, result } => self.job_ended(&album, job, result),
             Message::AlbumWork(album, job, ask) => {
-                if album.name().is_some_and(|name| !self.album_on_first(name)) {
-                    return;
-                }
-                // An album over several days is one folder per day.
-                let folders = self
-                    .albums()
-                    .iter()
-                    .filter(|known| album.name().is_some() && known.target.name() == album.name())
-                    .map(|known| (known.target.relative_path(), None))
-                    .collect();
-                self.work_on(folders, job, ask);
+                let folders = self.folders_meant(&album).into_iter();
+                self.work_on(folders.map(|folder| (folder, None)).collect(), job, ask);
             }
             Message::PhotosWork(job, ask) => {
                 let photos = match ask {
@@ -16477,8 +16463,8 @@ impl Ui {
                         WorkAsk::Erase => tr("Select photos first"),
                         WorkAsk::Do | WorkAsk::Redo => tr("There is no photo here to analyse"),
                     });
-                } else if self.only_first_drive(photos.iter().map(|(folder, _)| folder)) {
-                    let folders = on_the_drive(by_folder(photos))
+                } else {
+                    let folders = by_folder(photos)
                         .into_iter()
                         .map(|(folder, stems)| (folder, Some(stems)))
                         .collect();
@@ -16486,7 +16472,6 @@ impl Ui {
                 }
             }
             Message::Erased {
-                root,
                 folders,
                 job,
                 redo,
@@ -16500,23 +16485,22 @@ impl Ui {
                     self.fill_sidebar();
                 }
                 post(&self.sender, Message::LibraryChanged);
-                // The drive may have been left meanwhile.
-                if redo && self.library_root().as_ref() == Some(&root) {
-                    self.change_queue(|queue| {
-                        for folder in &folders {
-                            queue.ask(folder, &[job]);
-                        }
-                    });
+                if redo {
+                    self.ask_of_folders(&folders, &[job]);
                 }
             }
-            Message::Queue(ask) => self.change_queue(|queue| match &ask {
-                QueueAsk::Pause(album, paused) => queue.set_paused(album, *paused),
-                QueueAsk::Remove(album) => queue.remove(album),
-                QueueAsk::Move(album, place) => queue.move_to(album, *place),
-            }),
+            Message::Queue(ask) => {
+                let (QueueAsk::Pause(album, _) | QueueAsk::Remove(album) | QueueAsk::Move(album, _)) =
+                    &ask;
+                self.change_queue(album.drive(), |queue| match &ask {
+                    QueueAsk::Pause(album, paused) => queue.set_paused(album, *paused),
+                    QueueAsk::Remove(album) => queue.remove(album),
+                    QueueAsk::Move(album, place) => queue.move_to(album, *place),
+                });
+            }
             Message::CamerasWanted { root, albums } => {
                 // The drive may have been left meanwhile.
-                if self.library_root().as_ref() == Some(&root) {
+                if self.is_open(&root) {
                     let (task, cancel) = self.add_task(&tr("Camera details"), None, false);
                     self.by_itself(task);
                     tasks::spawn_cameras(self.sender.clone(), task, root, albums, cancel);
@@ -16524,10 +16508,8 @@ impl Ui {
             }
             Message::LensLooksWanted { root, albums } => {
                 // The drive may have been left meanwhile.
-                if self.library_root().as_ref() == Some(&root)
-                    && self.settings.ai().does(Job::People)
-                {
-                    self.change_queue(|queue| {
+                if self.settings.ai().does(Job::People) {
+                    self.change_queue(&root, |queue| {
                         for album in &albums {
                             queue.ask(album, &[Job::People]);
                         }
@@ -16537,7 +16519,7 @@ impl Ui {
             Message::LensesSaid(album) => {
                 // The pictures were read with the ratio of the other lens.
                 self.read_ahead.forget();
-                if self.library_root().is_some_and(|root| root == album.drive()) {
+                if self.is_open(album.drive()) {
                     // The page is not filled anew: the photos stay selected.
                     *self.lens_check.borrow_mut() = self.read_lens_check();
                     self.show_lens_questions();
@@ -16554,7 +16536,7 @@ impl Ui {
                 photos,
             } => {
                 // The drive may have been left meanwhile.
-                if self.library_root().as_ref() == Some(&root) {
+                if self.is_open(&root) {
                     let title = format!("{} — {photos} {}", tr("Small pictures"), tr("photos"));
                     let (task, cancel) = self.add_task(&title, None, false);
                     self.by_itself(task);
@@ -16660,9 +16642,30 @@ impl Ui {
         };
         let active = match message {
             _ if !changes_active => Vec::new(),
-            Annotate { photos, .. } | PhotosDropped { photos, .. } | RestoreTrashed(photos) => {
-                of(photos)
+            Annotate { photos, .. } | RestoreTrashed(photos) => of(photos),
+            // They leave one drive, and may go to another.
+            AlbumChosen { photos, album } => {
+                let onto = album.as_ref().and_then(|name| self.drive_of_album(name));
+                of(photos).into_iter().chain(onto).collect()
             }
+            PhotosDropped { photos, onto } => {
+                let onto = self.drive_of(onto);
+                of(photos).into_iter().chain(onto).collect()
+            }
+            AlbumForCommons { album, .. } => self.drive_of_album(album).into_iter().collect(),
+            AlbumDeletionConfirmed(album)
+            | AlbumRenamed { album, .. }
+            | AnalyseAlbum(album)
+            | DeleteAlbum(album)
+            | RenameAlbum(album) => self.drive_of(album).into_iter().collect(),
+            ScriptAgreed(proposal) => vec![proposal.root.clone()],
+            Undo => match &self.state.borrow().undo {
+                Some(tasks::Undo::Move(moved)) => {
+                    moved.iter().map(|moved| moved.root.clone()).collect()
+                }
+                Some(tasks::Undo::Script { root, .. }) => vec![root.clone()],
+                None => Vec::new(),
+            },
             ProcessPhoto(folder, _) | RatePhoto(folder, ..) => vec![folder.drive().to_path_buf()],
             EmptyAllTrashes
             | EmptyAllTrashesConfirmed
@@ -16835,9 +16838,8 @@ impl Ui {
         };
         // Until the copies and the shared albums are known, theirs would
         // pass for done.
-        if [&self.summed, &self.shared_from]
-            .iter()
-            .any(|of| of.borrow().as_ref() != Some(&root))
+        if self.summed.borrow().as_ref() != Some(&root)
+            || self.shared_from.borrow().as_ref() != Some(&self.open_roots())
         {
             return;
         }
@@ -17076,9 +17078,7 @@ impl Ui {
             return;
         }
         match told.drive {
-            Some(drive)
-                if told.place != Place::Home && self.library_root().as_ref() != Some(&drive) =>
-            {
+            Some(drive) if told.place != Place::Home && !self.is_open(&drive) => {
                 self.say(&format!(
                     "{} {}",
                     tr("Select this working drive first to open what the message is about:"),
@@ -17134,32 +17134,50 @@ impl Ui {
             .filter(|root| chosen.as_ref() == Some(root))
     }
 
-    /// Whether what is about to be done touches the first drive only, which
-    /// is so far the only one it can be done on; says so when it does not.
-    fn only_first_drive<'a>(&self, folders: impl IntoIterator<Item = &'a Folder>) -> bool {
-        let first = self.library_root();
+    /// The drive all these folders are on, for what is done on one drive at
+    /// a time; says so when they are on several. `None` for no folder too.
+    fn one_drive_of<'a>(&self, folders: impl IntoIterator<Item = &'a Folder>) -> Option<PathBuf> {
         let mut folders = folders.into_iter();
-        let other = folders.find(|folder| Some(folder.drive()) != first.as_deref());
-        if let Some(folder) = other {
-            self.say_other_drive(folder.drive());
+        let drive = folders.next()?.drive();
+        if folders.any(|folder| folder.drive() != drive) {
+            self.say(&tr(
+                "These photos are on several drives: select those of one drive at a time",
+            ));
+            return None;
         }
-        other.is_none()
+        Some(drive.to_path_buf())
     }
 
-    /// The same for an album.
-    fn album_on_first(&self, name: &str) -> bool {
-        let folders = self.of_library(|library| {
-            let targets = library.folders_of_album(name)?;
-            library.folders(&targets)
-        });
-        self.only_first_drive(&folders)
+    /// The folders of an album: one over several months has several.
+    fn folders_named(&self, album: &str) -> Vec<Folder> {
+        self.of_library(|library| library.folders(&library.folders_of_album(album)?))
     }
 
-    fn say_other_drive(&self, drive: &Path) {
-        self.say(
-            &tr("Not possible yet for photos on “{}”. Press “Work on it” on its card first.")
-                .replace("{}", &folder_name(drive)),
-        );
+    /// The same for the album one of the folders of which this is. Until one
+    /// of them is renamed, two drives may each have an album of that name:
+    /// the one that has this folder is meant.
+    fn folders_meant(&self, album: &AlbumTarget) -> Vec<Folder> {
+        let Some(name) = album.name() else {
+            return Vec::new();
+        };
+        let exact = self.of_library(|library| library.folders(std::slice::from_ref(album)));
+        let mut folders = self.folders_named(name);
+        if !exact.is_empty() {
+            folders.retain(|folder| exact.iter().any(|one| one.drive() == folder.drive()));
+        }
+        folders
+    }
+
+    /// The open drive an album is on.
+    fn drive_of(&self, album: &AlbumTarget) -> Option<PathBuf> {
+        let folders = self.folders_meant(album);
+        Some(folders.first()?.drive().to_path_buf())
+    }
+
+    /// The same for an album told by its name only.
+    fn drive_of_album(&self, name: &str) -> Option<PathBuf> {
+        let folders = self.folders_named(name);
+        Some(folders.first()?.drive().to_path_buf())
     }
 
     /// Whether a page shows an album that is on this drive.
@@ -17675,22 +17693,12 @@ impl Ui {
     /// its turn in the queue, which is kept on the drive and can be paused;
     /// a few photos are worked on at once, one task at a time.
     fn process(&self, photos: Vec<PhotoKey>) {
-        if !self.only_first_drive(photos.iter().map(|(folder, _)| folder)) {
-            return;
-        }
-        let Some(root) = self.library_root() else {
-            return;
-        };
         if photos.is_empty() {
             self.say(&tr("There is no photo here to analyse"));
             return;
         }
-        let albums = self.albums();
         let (whole, some) = whole_albums(by_folder(photos), |folder| {
-            albums
-                .iter()
-                .find(|album| album.target.relative_path() == folder)
-                .map(|album| album.photos)
+            self.of_library(|library| library.photos_in(folder)).len()
         });
         let ai = self.settings.ai();
         if !whole.is_empty() {
@@ -17698,12 +17706,14 @@ impl Ui {
                 .into_iter()
                 .filter(|job| ai.does(*job))
                 .collect();
-            self.change_queue(|queue| {
-                for album in &whole {
-                    queue.ask(album, &jobs);
-                    queue.set_paused(album, false);
-                }
-            });
+            for drive in drives_of(&whole) {
+                self.change_queue(drive, |queue| {
+                    for album in whole.iter().filter(|album| album.drive() == drive) {
+                        queue.ask(album, &jobs);
+                        queue.set_paused(album, false);
+                    }
+                });
+            }
         }
         if !some.is_empty() {
             let mut state = self.state.borrow_mut();
@@ -17725,8 +17735,7 @@ impl Ui {
             tasks::spawn_process(
                 self.sender.clone(),
                 task,
-                root,
-                on_the_drive(some),
+                some,
                 Job::ALL.into_iter().filter(|job| ai.does(*job)).collect(),
                 describer,
                 cancel,
@@ -17813,15 +17822,12 @@ impl Ui {
             return;
         }
         let photos = self.without_marked(photos);
-        if !photos.is_empty() && self.only_first_drive(photos.iter().map(|(folder, _)| folder)) {
+        if !photos.is_empty() {
             tasks::spawn_commons_taken(self.sender.clone(), account.id, photos);
         }
     }
 
     fn ask_what_commons_says(&self, account: u32, photos: Vec<commons::Known>) {
-        let Some(root) = self.library_root() else {
-            return;
-        };
         // Asked for twice while the photos were read.
         if self.commons_window.borrow().is_some() {
             return;
@@ -17834,8 +17840,8 @@ impl Ui {
             .map(|known| self.proposed_on_commons(known, &account.user))
             .collect();
         let sender = self.sender.clone();
-        let picture_of = move |folder: &str, stem: &str| {
-            small_texture(&root.join(folder), stem).unwrap_or_else(|error| {
+        let picture_of = move |folder: &Folder, stem: &str| {
+            small_texture(&folder.dir(), stem).unwrap_or_else(|error| {
                 post(&sender, Message::Log(error));
                 None
             })
@@ -17869,7 +17875,7 @@ impl Ui {
             fields,
         } = known;
         let photo = (folder.clone(), stem.clone());
-        let said = self.said_of(&[(self.on_importing(&folder), stem.clone())]);
+        let said = self.said_of(&[(folder.clone(), stem.clone())]);
         let language = self.captions_code();
         commons::Proposal {
             draft: self.commons_drafts.borrow().get(&photo).cloned(),
@@ -17888,7 +17894,7 @@ impl Ui {
             already: self
                 .published
                 .borrow()
-                .get(&(self.on_importing(&folder), stem.to_lowercase()))
+                .get(&(folder.clone(), stem.to_lowercase()))
                 .and_then(|places| {
                     places
                         .iter()
@@ -17904,7 +17910,7 @@ impl Ui {
 
     /// Shares photos on Commons as a task; one task at a time.
     fn share_on_commons(&self, account: Account, pages: Vec<rangee_core::commons::Page>) {
-        let Some((root, first)) = self.library_root().zip(pages.first()) else {
+        let Some(first) = pages.first() else {
             return;
         };
         if let Err(error) = self.settings.set_commons_author(&first.author) {
@@ -17929,7 +17935,6 @@ impl Ui {
             task,
             self.commons_site(),
             account,
-            root,
             pages,
             cancel,
         );
@@ -18004,7 +18009,7 @@ impl Ui {
             return;
         }
         let photos = self.without_marked(photos);
-        if photos.is_empty() || !self.only_first_drive(photos.iter().map(|(folder, _)| folder)) {
+        if photos.is_empty() {
             return;
         }
         if photos.len() > pixelfed::MOST_LISTED {
@@ -18067,7 +18072,7 @@ impl Ui {
                         None
                     }),
                     described: said.caption.clone(),
-                    folder: folder.path().to_string(),
+                    folder,
                     stem,
                 })
                 .collect(),
@@ -18154,9 +18159,6 @@ impl Ui {
 
     /// Shares photos in a post on Pixelfed as a task; one at a time.
     fn post(&self, account: Account, to_post: rangee_core::pixelfed::Post) {
-        let Some(root) = self.library_root() else {
-            return;
-        };
         let seen_by = pixelfed::place_of(to_post.seen_by);
         let camera = to_post.photos.iter().any(|photo| photo.camera.is_some());
         if let Err(error) = self.settings.set_post_choices(seen_by, camera) {
@@ -18175,7 +18177,7 @@ impl Ui {
             ngettext("{} photo", "{} photos", photos as u32).replace("{}", &photos.to_string())
         );
         let (task, cancel) = self.add_sharing_task(&title);
-        tasks::spawn_post(self.sender.clone(), task, root, account, to_post, cancel);
+        tasks::spawn_post(self.sender.clone(), task, account, to_post, cancel);
     }
 
     /// The storage the fields of the settings are about.
@@ -18910,7 +18912,7 @@ impl Ui {
             return;
         };
         let photos = self.without_marked(photos);
-        if photos.is_empty() || !self.only_first_drive(photos.iter().map(|(folder, _)| folder)) {
+        if photos.is_empty() {
             return;
         }
         let proposed = proposed_album(&photos);
@@ -18927,7 +18929,7 @@ impl Ui {
         self.immich_window.replace(Rc::downgrade(&window));
     }
 
-    /// An album of the active drive shared by a link, by what tells it from
+    /// An album of the open drives shared by a link, by what tells it from
     /// the others.
     fn shared_album(&self, uid: &str) -> Option<SharedAlbum> {
         let albums = self.shared_albums.borrow();
@@ -18936,8 +18938,8 @@ impl Ui {
 
     /// The same among those of all libraries, with where it is remembered.
     fn shared_anywhere(&self, uid: &str) -> Option<(PathBuf, SharedAlbum)> {
-        let here = self.library_root().zip(self.shared_album(uid));
-        here.or_else(|| {
+        let on = self.shared_on.borrow().get(uid).cloned();
+        on.zip(self.shared_album(uid)).or_else(|| {
             let others = self.shared_away.borrow();
             others.iter().find(|(_, album)| album.uid == uid).cloned()
         })
@@ -18954,7 +18956,7 @@ impl Ui {
     }
 
     /// Lists where an album is shared, from where its photos were; `whole`
-    /// is its name on the active drive. `None` when it is not.
+    /// is its name on the open drives. `None` when it is not.
     fn shares_of(&self, whole: Option<&str>, together: &[SharedTogether]) -> Option<gtk::Box> {
         let list = gtk::Box::new(gtk::Orientation::Vertical, 12);
         let mut listed: HashSet<String> = HashSet::new();
@@ -19003,11 +19005,6 @@ impl Ui {
         let albums = self.shared_albums.borrow();
         let shows = |album: &&SharedAlbum| !album.stopped && album.whole.as_deref() == Some(name);
         albums.iter().filter(shows).cloned().collect()
-    }
-
-    /// A folder of the drive that receives imports.
-    fn on_importing(&self, path: &str) -> Folder {
-        Folder::new(self.library_root().unwrap_or_default(), path)
     }
 
     /// The photos of folders of the drive.
@@ -19061,10 +19058,12 @@ impl Ui {
             return;
         };
         let place = SharedPlace { account };
-        if !self.only_first_drive(photos.iter().map(|photo| &photo.album)) {
+        if photos.is_empty() {
+            self.say(&tr("There is no photo to share here"));
             return;
         }
-        let Some(root) = self.library_root() else {
+        // The drive that holds the photos is the one that knows of the page.
+        let Some(root) = self.one_drive_of(photos.iter().map(|photo| &photo.album)) else {
             return;
         };
         let (videos, mut rows): (Vec<PhotoRow<Folder>>, Vec<PhotoRow<Folder>>) = (photos
@@ -19309,32 +19308,57 @@ impl Ui {
 
     // ----- the albums that wait to be worked on ---------------------------
 
-    /// Changes the queue of the drive, shows it and has it go on. The job
-    /// that runs is stopped when its album is no longer the one to work
-    /// on: it stays in the queue, and what it did is kept.
-    fn change_queue(&self, change: impl FnOnce(&mut Queue)) {
-        let Some(root) = self.library_root() else {
+    /// Changes the queue of an open drive, shows it and has it go on.
+    fn change_queue(&self, root: &Path, change: impl FnOnce(&mut Queue)) {
+        // The drive may have been left meanwhile.
+        if !self.is_open(root) {
             return;
-        };
-        let changed = queue::read(&root).and_then(|mut waiting| {
+        }
+        let changed = queue::read(root).and_then(|mut waiting| {
             change(&mut waiting);
-            queue::write(&root, &waiting)?;
-            Ok(waiting)
+            queue::write(root, &waiting)
         });
         match changed {
-            Ok(waiting) => {
-                if let Some(job) = &self.state.borrow().job
-                    && (job.root != root
-                        || self.next_job(&waiting).map(|(album, _)| album)
-                            != Some(job.album.as_str()))
-                {
-                    job.stop.store(true, Ordering::Relaxed);
-                }
-                self.fill_queue(&waiting);
-                self.run_queue();
-            }
+            Ok(()) => self.follow_queues(),
             Err(error) => self.say(&error.to_string()),
         }
+    }
+
+    /// Has these folders wait for jobs, each in the queue of its drive.
+    fn ask_of_folders(&self, folders: &[Folder], jobs: &[Job]) {
+        for drive in drives_of(folders) {
+            self.change_queue(drive, |queue| {
+                for folder in folders.iter().filter(|folder| folder.drive() == drive) {
+                    queue.ask(folder, jobs);
+                }
+            });
+        }
+    }
+
+    /// What waits on each open drive.
+    fn queues(&self) -> Vec<(PathBuf, Queue)> {
+        let open = self.open_roots().into_iter();
+        open.map(|root| {
+            let waiting = self.checked(queue::read(&root));
+            (root, waiting)
+        })
+        .collect()
+    }
+
+    /// Shows what waits on the open drives and goes on with it. The job
+    /// that runs is stopped when its album is no longer the one to work on
+    /// on its drive: it stays in the queue, and what it did is kept.
+    fn follow_queues(&self) {
+        let queues = self.queues();
+        if let Some(job) = &self.state.borrow().job {
+            let own = queues.iter().find(|(root, _)| root == job.album.drive());
+            let next = own.and_then(|(_, waiting)| self.next_job(waiting));
+            if next.map(|(album, _)| album) != Some(job.album.path()) {
+                job.stop.store(true, Ordering::Relaxed);
+            }
+        }
+        self.fill_queue(&queues);
+        self.run_queue();
     }
 
     /// What was worked out of each of the selected photos, as lines of the
@@ -19604,26 +19628,25 @@ impl Ui {
     fn work_lines(
         &self,
         rows: &[glib::BoxedAnyObject],
-    ) -> (Vec<Vec<(String, String)>>, Option<String>) {
+    ) -> (Vec<Vec<(String, String)>>, Option<Folder>) {
         let nothing = (vec![Vec::new(); rows.len()], None);
-        let Some(root) = self.library_root() else {
-            return nothing;
-        };
         if rows.len() > INFO_FILES_AT_MOST {
             return nothing;
         }
-        let waiting = self.checked(queue::read(&root));
+        let queues = self.queues();
+        let waits = |album: &Folder| {
+            let own = queues.iter().find(|(root, _)| root == album.drive());
+            let mut albums = own.into_iter().flat_map(|(_, waiting)| waiting.albums());
+            albums.find(|waits| waits.album == album.path())
+        };
         let state = self.state.borrow();
         // Why a photo lacks what a job works out.
-        let lacking = |album: &str, job: Job| {
-            let asked = waiting
-                .albums()
-                .iter()
-                .find(|waits| waits.album == album && waits.jobs.contains(&job))
-                .filter(|_| self.settings.ai().does(job));
+        let lacking = |album: &Folder, job: Job| {
+            let asked = waits(album)
+                .filter(|waits| waits.jobs.contains(&job) && self.settings.ai().does(job));
             match (asked, &state.job) {
                 (None, _) => tr("Not analysed"),
-                (Some(_), Some(running)) if running.album == album && running.job == job => {
+                (Some(_), Some(running)) if running.album == *album && running.job == job => {
                     match time_left(running.started.elapsed(), running.fraction()) {
                         Some(left) => format!(
                             "{} {}",
@@ -19724,26 +19747,17 @@ impl Ui {
         let one_album = rows
             .iter()
             .all(|row| row.borrow::<ListedPhoto>().photo.album == *first)
-            && waiting
-                .albums()
-                .iter()
-                .any(|waits| waits.album == first.path());
-        (lines, one_album.then(|| first.path().to_string()))
+            && waits(first).is_some();
+        (lines, one_album.then(|| first.clone()))
     }
 
     /// Does what was asked about a job in folders of the drive, for the
     /// photos named when some are: has them wait to be worked on, or
     /// erases what was worked out, to work it out again with `Redo`.
-    fn work_on(&self, folders: Vec<(String, Option<Vec<String>>)>, job: Job, ask: WorkAsk) {
-        let Some(root) = self.library_root() else {
-            return;
-        };
+    fn work_on(&self, folders: Vec<(Folder, Option<Vec<String>>)>, job: Job, ask: WorkAsk) {
         if ask == WorkAsk::Do {
-            return self.change_queue(|queue| {
-                for (folder, _) in &folders {
-                    queue.ask(folder, &[job]);
-                }
-            });
+            let folders: Vec<Folder> = folders.into_iter().map(|(folder, _)| folder).collect();
+            return self.ask_of_folders(&folders, &[job]);
         }
         // Two cannot write what is known of the photos of an album at once.
         let busy = self
@@ -19757,13 +19771,7 @@ impl Ui {
                 "This album is being worked on: pause it in the Tasks first",
             ));
         }
-        tasks::spawn_erase(
-            self.sender.clone(),
-            root,
-            folders,
-            job,
-            ask == WorkAsk::Redo,
-        );
+        tasks::spawn_erase(self.sender.clone(), folders, job, ask == WorkAsk::Redo);
     }
 
     /// The next job of the queue. One that needs an AI that is turned off
@@ -19773,23 +19781,25 @@ impl Ui {
         waiting.next(|job| ai.does(job))
     }
 
-    /// Starts the next job of the queue, unless one runs.
+    /// Starts the next job of the queues, one drive after the other, unless
+    /// one runs.
     fn run_queue(&self) {
-        let Some(root) = self.library_root() else {
-            return;
-        };
         {
             let state = self.state.borrow();
-            // What waits is analysed once the drive is unlocked.
-            if state.job.is_some() || state.stopping || lock::is_locked(&root) {
+            if state.job.is_some() || state.stopping {
                 return;
             }
         }
-        let waiting = match queue::read(&root) {
-            Ok(waiting) => waiting,
-            Err(error) => return self.say(&error.to_string()),
-        };
-        let Some((album, job)) = self.next_job(&waiting) else {
+        let queues = self.queues();
+        let next = queues
+            .iter()
+            // What waits on a locked drive is analysed once it is unlocked.
+            .filter(|(root, _)| !lock::is_locked(root))
+            .find_map(|(root, waiting)| {
+                let (album, job) = self.next_job(waiting)?;
+                Some((Folder::new(root.as_path(), album), job))
+            });
+        let Some((album, job)) = next else {
             return;
         };
         let describer = (job == Job::Describe).then(|| self.describer());
@@ -19817,8 +19827,7 @@ impl Ui {
         });
         let stop = Arc::new(AtomicBool::new(false));
         self.state.borrow_mut().job = Some(RunningJob {
-            root: root.clone(),
-            album: album.to_string(),
+            album: album.clone(),
             job,
             stop: stop.clone(),
             started: Instant::now(),
@@ -19826,44 +19835,40 @@ impl Ui {
             total: 0,
             shown: None,
         });
-        tasks::spawn_job(
-            self.sender.clone(),
-            root,
-            album.to_string(),
-            job,
-            describer,
-            filler,
-            stop,
-        );
-        self.fill_queue(&waiting);
+        tasks::spawn_job(self.sender.clone(), album, job, describer, filler, stop);
+        self.fill_queue(&queues);
     }
 
-    /// A job of the queue ended: done, it leaves the queue; failed, its
+    /// A job of a queue ended: done, it leaves the queue; failed, its
     /// album is paused, not to fail again at once.
-    fn job_ended(&self, root: &Path, album: &str, job: Job, result: Result<bool, String>) {
+    fn job_ended(&self, album: &Folder, job: Job, result: Result<bool, String>) {
         let complete = matches!(result, Ok(true));
         {
             let mut state = self.state.borrow_mut();
             if let Some(ended) = state.job.take().filter(|_| complete) {
                 let (albums, worked) = &mut state.analysed;
                 *worked += ended.started.elapsed();
-                if !albums.contains(&ended.album) {
-                    albums.push(ended.album);
+                let path = ended.album.path().to_string();
+                if !albums.contains(&path) {
+                    albums.push(path);
                 }
             }
         }
-        let marked = queue::read(root).and_then(|mut waiting| {
+        let marked = queue::read(album.drive()).and_then(|mut waiting| {
             match &result {
                 Ok(true) => waiting.done(album, job),
                 Ok(false) => {}
                 Err(_) => waiting.set_paused(album, true),
             }
-            queue::write(root, &waiting)?;
-            Ok(self.next_job(&waiting).is_none())
+            queue::write(album.drive(), &waiting)
         });
         match marked {
-            Ok(true) => self.tell_analysed(),
-            Ok(false) => {}
+            Ok(()) => {
+                let mut queues = self.queues().into_iter();
+                if queues.all(|(_, waiting)| self.next_job(&waiting).is_none()) {
+                    self.tell_analysed();
+                }
+            }
             Err(error) => self.say(&error.to_string()),
         }
         if let Err(error) = result {
@@ -19886,8 +19891,8 @@ impl Ui {
                 self.sort_keywords();
             }
         }
-        // Shows the queue as it is now, and goes on with it.
-        self.change_queue(|_| {});
+        // Shows the queues as they are now, and goes on with them.
+        self.follow_queues();
     }
 
     /// The queue has nothing left to do: tells what it did, if that was long.
@@ -19922,7 +19927,7 @@ impl Ui {
 
     /// Shows the albums that wait in the Tasks, one line each, the first
     /// to be worked on first.
-    fn fill_queue(&self, waiting: &Queue) {
+    fn fill_queue(&self, queues: &[(PathBuf, Queue)]) {
         while let Some(line) = self.queue.first_child() {
             self.queue.remove(&line);
         }
@@ -19930,8 +19935,13 @@ impl Ui {
         if let Some(job) = &mut state.job {
             job.shown = None;
         }
-        let albums = waiting.albums();
-        for (place, album) in albums.iter().enumerate() {
+        let several = queues.len() > 1;
+        let lines = queues.iter().flat_map(|(root, waiting)| {
+            let albums = waiting.albums();
+            let placed = albums.iter().enumerate();
+            placed.map(move |(place, album)| (root, albums.len(), place, album))
+        });
+        for (root, count, place, album) in lines {
             let row = gtk::Box::new(gtk::Orientation::Vertical, 4);
             let top = gtk::Box::new(gtk::Orientation::Horizontal, 8);
             let button = |icon: &str, tooltip: String, ask: QueueAsk| {
@@ -19942,7 +19952,7 @@ impl Ui {
                 button.connect_clicked(move |_| post(&sender, Message::Queue(ask.clone())));
                 button
             };
-            let path = album.album.clone();
+            let path = Folder::new(root.as_path(), album.album.as_str());
             let up = button(
                 "go-up-symbolic",
                 tr("Work on this album earlier"),
@@ -19954,14 +19964,15 @@ impl Ui {
                 tr("Work on this album later"),
                 QueueAsk::Move(path.clone(), place + 1),
             );
-            down.set_sensitive(place + 1 < albums.len());
+            down.set_sensitive(place + 1 < count);
             top.append(&up);
             top.append(&down);
             let jobs: Vec<String> = album.jobs.iter().map(|job| job_name(*job)).collect();
-            let name = left_label(
-                &format!("{} — {}", album.album, jobs.join(", ")),
-                Some("heading"),
-            );
+            let mut name = format!("{} — {}", album.album, jobs.join(", "));
+            if several {
+                name = format!("{} › {name}", folder_name(root));
+            }
+            let name = left_label(&name, Some("heading"));
             name.set_hexpand(true);
             name.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
             top.append(&name);
@@ -20293,17 +20304,32 @@ impl Ui {
     }
 
     /// Moves photos, each told by its folder and its name, to an album, or
-    /// to the folders by day; `label` is what to call where they go.
-    fn move_photos(&self, album: Option<String>, label: String, photos: Vec<PhotoKey>) {
-        if !self.only_first_drive(photos.iter().map(|(folder, _)| folder)) {
-            return;
-        }
-        let Some(root) = self.library_root() else {
-            return;
-        };
+    /// to the folders by day; `label` is what to call where they go, and `on`
+    /// the drive of that album when it is known.
+    fn move_photos(
+        &self,
+        album: Option<String>,
+        on: Option<PathBuf>,
+        label: String,
+        photos: Vec<PhotoKey>,
+    ) {
         if self.busy_with_a_task() {
             return;
         }
+        // A new album is made on the drive of its photos, or on the one that
+        // comes first when they are on several.
+        let to_drive = album.as_ref().and_then(|name| {
+            let first = &photos.first()?.0;
+            let one_drive = photos.iter().all(|(one, _)| one.drive() == first.drive());
+            let own = one_drive.then(|| first.drive().to_path_buf());
+            // Two drives may each have an album of that name for a while.
+            let folders = self.folders_named(name);
+            let holding = |drive: &PathBuf| folders.iter().any(|one| one.drive() == drive);
+            on.or(own.clone().filter(holding))
+                .or_else(|| Some(folders.first()?.drive().to_path_buf()))
+                .or(own)
+                .or_else(|| self.library_root())
+        });
         if let Some(name) = &album
             && let Err(error) = self.settings.remember_album(name)
         {
@@ -20316,13 +20342,14 @@ impl Ui {
             ngettext("photo", "photos", photos.len() as u32)
         );
         self.forget_undo();
-        let (task, _) = self.add_task(&title, None, false);
+        let (task, cancel) = self.add_task(&title, None, false);
         tasks::spawn_move_photos(
             self.sender.clone(),
             task,
-            root,
+            cancel,
+            to_drive,
             // The photos of a page may come from several folders.
-            on_the_drive(by_folder(photos)),
+            by_folder(photos),
             tasks::MoveTo { album, label },
         );
     }
@@ -20357,16 +20384,13 @@ impl Ui {
     /// Runs a script on the selected photos, which it does not change yet.
     fn run_script(&self, file: &str) {
         let photos = self.rows_selected();
-        if !self.only_first_drive(photos.iter().map(|photo| &photo.album)) {
-            return;
-        }
-        let Some(root) = self.library_root() else {
-            return;
-        };
         if photos.is_empty() {
             self.say(&tr("Select a photo first"));
             return;
         }
+        let Some(root) = self.one_drive_of(photos.iter().map(|photo| &photo.album)) else {
+            return;
+        };
         if self.busy_with_a_task() {
             return;
         }
@@ -20415,30 +20439,28 @@ impl Ui {
         if self.a_task_runs() || self.state.borrow().stopping || self.script_asking.get() {
             return;
         }
-        let here = self.library_root();
         loop {
             let step = self.script_steps.borrow_mut().pop_front();
             match step {
                 None => return,
-                // Another drive may have been opened meanwhile: what was to
-                // be done on the first one is not done here.
-                Some(ScriptStep::Run { root, file, photos }) if Some(&root) == here.as_ref() => {
+                // Their drive may have been closed meanwhile.
+                Some(ScriptStep::Run { root, file, photos }) if self.is_open(&root) => {
                     return self.start_script(
                         root,
                         &file,
                         tasks::RunOn::Named(names_there(photos)),
                     );
                 }
-                Some(ScriptStep::Ask(proposal)) if Some(&proposal.root) == here.as_ref() => {
+                Some(ScriptStep::Ask(proposal)) if self.is_open(&proposal.root) => {
                     return self.show_proposal(proposal);
                 }
-                Some(ScriptStep::Do(proposal)) if Some(&proposal.root) == here.as_ref() => {
+                Some(ScriptStep::Do(proposal)) if self.is_open(&proposal.root) => {
                     return self.do_as_agreed(proposal);
                 }
                 Some(ScriptStep::Run { .. }) => {}
                 Some(ScriptStep::Ask(proposal) | ScriptStep::Do(proposal)) => {
                     if let Some(id) = proposal.asked_by {
-                        self.tell_assistant(&id, "The user opened another drive");
+                        self.tell_assistant(&id, "The user has closed that drive");
                     }
                 }
             }
@@ -20567,17 +20589,16 @@ impl Ui {
             return;
         };
         let photos = self.rows_selected();
-        if !self.only_first_drive(photos.iter().map(|photo| &photo.album)) {
-            return;
+        if photos.is_empty() {
+            return editor.say(&tr("Select a photo in rangée first"));
         }
-        match self.library_root() {
-            Some(root) if !photos.is_empty() => editor.try_on(Trial {
+        if let Some(root) = self.one_drive_of(photos.iter().map(|photo| &photo.album)) {
+            editor.try_on(Trial {
                 root,
                 photos: rows_there(photos),
                 programs: scripts::Chosen::read(&self.settings).may_run_programs(file),
                 language: self.place_language(),
-            }),
-            _ => editor.say(&tr("Select a photo in rangée first")),
+            });
         }
     }
 
@@ -20615,20 +20636,27 @@ impl Ui {
         let Some(name) = album.name() else {
             return;
         };
+        let folders = self.folders_meant(&album);
+        if drives_of(&folders).len() > 1 {
+            return self.say(
+                &tr("Two open drives have an album called “{}”: rename one of them first")
+                    .replace("{}", name),
+            );
+        }
         // An album over several days is one folder per day.
-        let photos: u64 = self
-            .albums()
-            .iter()
-            .filter(|known| known.target.name() == Some(name))
-            .map(|known| known.photos)
+        let held = folders.iter();
+        let photos: usize = held
+            .map(|folder| self.of_library(|library| library.photos_in(folder)).len())
             .sum();
         let safety = self.safeties.borrow().get(name).copied();
+        let on_first = self.drive_of(&album) == self.library_root();
+        let reach = self.sidebar.reach.borrow();
         album_places::ask_to_delete(
             &self.window,
             &self.sender,
             album,
-            photos,
-            &self.sidebar.reach.borrow(),
+            photos as u64,
+            on_first.then_some(&*reach),
             safety,
         );
     }
@@ -20690,8 +20718,8 @@ impl Ui {
         busy
     }
 
-    /// Changes the albums of the working drive, says what was done, and
-    /// shows the drive as it is now. `leaving` is an album that is no
+    /// Changes the albums of a drive, says what was done, and shows the
+    /// drives as they are now. `leaving` is an album that is no
     /// longer where it was afterwards: when it is the one being shown,
     /// `change` says where to go instead.
     fn change_albums(
@@ -20706,12 +20734,15 @@ impl Ui {
         if leaving.is_none() && self.import_root().is_none() {
             return self.say(&tr("No drive receives the imports"));
         }
-        let changed = match self.state.borrow_mut().library.as_mut() {
-            Some(library) => change(library.importing_mut()),
-            None => return,
+        let holding = leaving.and_then(|album| self.folders_meant(album).into_iter().next());
+        let changed = match (self.state.borrow_mut().library.as_mut(), &holding) {
+            (Some(open), Some(folder)) => open.holding_mut(folder).and_then(change),
+            (Some(open), None) => change(open.importing_mut()),
+            (None, _) => return,
         };
         let go = match changed {
             Ok((done, go)) => {
+                self.forget_glances();
                 self.say(&done);
                 go
             }
@@ -20743,8 +20774,11 @@ impl Ui {
         let (Some(root), Some(name)) = (self.library_root(), album.name()) else {
             return;
         };
-        if !self.album_on_first(name) {
-            return;
+        if let Some(drive) = self.drive_of(album).filter(|drive| *drive != root) {
+            return self.say(
+                &tr("New photos do not go to “{}”. To add some to this album, press “Work on it” on the card of that drive first.")
+                    .replace("{}", &folder_name(&drive)),
+            );
         }
         self.say(&format!("{} {name}…", tr("Reading the files dropped on")));
         tasks::spawn_read_dropped(self.sender.clone(), root, name.to_string(), files);
@@ -21056,8 +21090,7 @@ impl Ui {
             // Copies and backups are made of the first drive only so far.
             let on_first = {
                 let first = self.library_root();
-                let held =
-                    self.of_library(|library| library.folders(&library.folders_of_album(&album)?));
+                let held = self.folders_named(&album);
                 held.iter()
                     .all(|folder| Some(folder.drive()) == first.as_deref())
             };
@@ -21068,14 +21101,11 @@ impl Ui {
             copies.append(&title);
             let known = self.safeties.borrow().get(&album).copied();
             copies.append(&safety::lines(known));
-            if !on_first {
-                return;
-            }
             let telling = |keeper: Keeper| {
                 let (sender, about) = (self.sender.clone(), album.clone());
                 move |said| post(&sender, keeper.told(Some(about.clone()), said))
             };
-            for copy in &self.copies.all() {
+            for copy in self.copies.all().iter().filter(|_| on_first) {
                 let said = copy.said_of(Some(&album));
                 let to = Keeper::Copy(copy.root.clone());
                 let choice = albums_page::copy_choice(copy, said, telling(to));
@@ -21086,7 +21116,7 @@ impl Ui {
                 .settings
                 .storages()
                 .iter()
-                .filter(|one| one.takes_albums())
+                .filter(|one| on_first && one.takes_albums())
             {
                 let said = storage.sends.said_of(Some(&album));
                 let to = Keeper::Storage(storage.id);
@@ -21096,10 +21126,8 @@ impl Ui {
                 }
                 copies.append(&choice);
             }
-            let said = self.places_of_album(&album).iter().any(|folder| {
-                self.library_root()
-                    .is_some_and(|root| is_for_commons(&root.join(folder), &self.sender))
-            });
+            let said = (self.folders_named(&album).iter())
+                .any(|folder| is_for_commons(&folder.dir(), &self.sender));
             let sender = self.sender.clone();
             let box_of = self.commons_box(said, move |said| {
                 let album = album.clone();
@@ -21143,12 +21171,9 @@ impl Ui {
 
     /// Says whether the album in these folders is for Commons. A model then
     /// fills in the fields of its photos that have none.
-    fn say_for_commons(&self, folders: &[String], said: bool) {
-        let Some(root) = self.library_root() else {
-            return;
-        };
+    fn say_for_commons(&self, folders: &[Folder], said: bool) {
         for folder in folders {
-            let kept = FolderDb::open_or_create(&root.join(folder))
+            let kept = FolderDb::open_or_create(&folder.dir())
                 .and_then(|folder| {
                     folder.set_for_commons(said)?;
                     folder.write_manifest_and_state()
@@ -21156,9 +21181,10 @@ impl Ui {
                 .and_then(|_| {
                     let mut state = self.state.borrow_mut();
                     match (&mut state.library, AlbumTarget::from_relative_path(folder)) {
-                        (Some(library), Some(album)) => {
-                            library.importing_mut().refresh_album(&album).map(|_| ())
-                        }
+                        (Some(library), Some(album)) => library
+                            .holding_mut(folder)?
+                            .refresh_album(&album)
+                            .map(|_| ()),
                         _ => Ok(()),
                     }
                 });
@@ -21166,14 +21192,16 @@ impl Ui {
                 return self.say(&error.to_string());
             }
         }
-        self.change_queue(|queue| {
-            for folder in folders {
-                match said {
-                    true => queue.ask(folder, &[Job::Commons]),
-                    false => queue.done(folder, Job::Commons),
+        if said {
+            return self.ask_of_folders(folders, &[Job::Commons]);
+        }
+        for drive in drives_of(folders) {
+            self.change_queue(drive, |queue| {
+                for folder in folders.iter().filter(|folder| folder.drive() == drive) {
+                    queue.done(folder, Job::Commons);
                 }
-            }
-        });
+            });
+        }
     }
 
     /// Has the fields of Commons filled in for the photos just imported in
@@ -21187,24 +21215,17 @@ impl Ui {
             AlbumTarget::from_relative_path(folder)
                 .is_some_and(|album| album.name().is_some_and(|name| new.contains(name)))
         };
-        let new: Vec<String> = folders.iter().filter(is_new).cloned().collect();
+        let on_drive = |folder: &String| Folder::new(root.as_path(), folder.as_str());
+        let new: Vec<Folder> = folders.iter().filter(is_new).map(on_drive).collect();
         if !new.is_empty() {
             self.say_for_commons(&new, true);
         }
         if !self.settings.ai().does(Job::Commons) {
             return;
         }
-        let wanted: Vec<&String> = folders
-            .iter()
-            .filter(|folder| is_for_commons(&root.join(folder), &self.sender))
-            .collect();
-        if !wanted.is_empty() {
-            self.change_queue(|queue| {
-                for folder in wanted {
-                    queue.ask(folder, &[Job::Commons]);
-                }
-            });
-        }
+        let mut wanted: Vec<Folder> = folders.iter().map(on_drive).collect();
+        wanted.retain(|folder| is_for_commons(&folder.dir(), &self.sender));
+        self.ask_of_folders(&wanted, &[Job::Commons]);
     }
 
     /// What a model wrote about the memory whose page is shown.
@@ -23205,7 +23226,7 @@ impl Ui {
             wall.insert(&card, -1);
         }
         if !self.shares_asked.replace(true) {
-            tasks::spawn_read_shared_albums(self.sender.clone(), open.first().cloned());
+            tasks::spawn_read_shared_albums(self.sender.clone(), self.open_roots());
         }
         let shared_places = self.settings.shared_places();
         for place in &shared_places {
@@ -30955,11 +30976,11 @@ mod tests {
             let stems: Vec<String> = (0..count).map(|n| format!("DSCF{n}")).collect();
             (folder(name), stems)
         };
-        let held = |name: &str| match name {
-            "2026/Tour" => Some(3),
-            "2026/Sea" => Some(8),
-            "2026/One" => Some(1),
-            _ => None,
+        let held = |folder: &Folder| match folder.path() {
+            "2026/Tour" => 3,
+            "2026/Sea" => 8,
+            "2026/One" => 1,
+            _ => 0,
         };
         let photos = vec![
             holding("2026/Tour", 3),

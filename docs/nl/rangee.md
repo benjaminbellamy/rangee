@@ -667,9 +667,9 @@ soorten opslag voor wat zelden wordt gelezen.
 ### Wat het kost
 
 rangée schat wat elke opslag per maand kost: voor elk album op de pagina van
-de albums en in het rechterpaneel, en voor elke opslag in de instellingen en
-op de startpagina. De instellingen tellen ze ook op. Van een album dat niet
-naar een opslag gaat, zegt de pagina wat het daar zou kosten.
+de albums en in het rechterpaneel, en voor elke opslag op de startpagina. Van
+een album dat niet naar een opslag gaat, zegt de pagina wat het daar zou
+kosten.
 
 De schatting telt alles wat er moet staan als de back-up volledig is. Voor
 OVH gebruikt rangée de openbare prijzen van december 2026, zonder belasting.
@@ -2217,9 +2217,11 @@ bevatten, ook dat van uw back-up. U voegt ze toe onder Accounts.
 
 Om een account op een server te testen, bewerkt u het en drukt u op
 **Testen**: rangée verstuurt een heel kleine pagina, bekijkt die zoals
-iedereen dat zou doen, en haalt ze weer weg. Veel SFTP-servers zeggen ook
-hoeveel ruimte er vrij is; dat kan die van een hele schijf zijn die u met
-andere klanten deelt.
+iedereen dat zou doen, en haalt ze weer weg. Een server zegt niet wat uw
+abonnement toestaat: typ het onder **Ruimte die uw abonnement toestaat**,
+bijvoorbeeld 100 MB. rangée trekt af wat het er zelf heeft gezet, zegt wat er
+vrij is, en waarschuwt voor een back-up of een gedeeld album dat niet zou
+passen. De andere bestanden van uw website telt het niet mee.
 
 ### Een album of enkele foto’s delen
 
@@ -2244,11 +2246,11 @@ geselecteerd, dan worden alle getoonde foto’s genomen. Een venster vraagt:
   onderaan de pagina.
 
 Het venster zegt hoe groot de kopieën zijn, en hoeveel ruimte er vrij is als
-de server dat zegt, voordat u op **Delen** drukt. Daarna verstuurt rangée ze
-en toont het de link, met een knop om hem te kopiëren en een om hem te
-openen. Alleen JPEG-kopieën worden verstuurd. De bestanden zeggen niet waar
-of wanneer ze zijn gemaakt, en ook niet met welke camera: alleen de pagina
-zegt het, als u dat vraagt.
+u hebt getypt wat uw abonnement toestaat, voordat u op **Delen** drukt.
+Daarna verstuurt rangée ze en toont het de link, met een knop om hem te
+kopiëren en een om hem te openen. Alleen JPEG-kopieën worden verstuurd. De
+bestanden zeggen niet waar of wanneer ze zijn gemaakt, en ook niet met welke
+camera: alleen de pagina zegt het, als u dat vraagt.
 
 Op de pagina kan men een foto groot openen en een diavoorstelling afspelen.
 De titel, het bijschrift, de datum en de plaats van een foto zijn eerst

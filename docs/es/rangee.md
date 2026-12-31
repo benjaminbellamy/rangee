@@ -655,11 +655,10 @@ tipos de almacenamiento pensados para lo que se lee pocas veces.
 
 ### Lo que cuesta
 
-rangée estima lo que cuesta cada almacenamiento al mes: para cada álbum en
-la página de los álbumes y en el panel derecho, y para cada almacenamiento
-en la configuración y en la página de inicio. La configuración también los
-suma. De un álbum que no va a un almacenamiento, la página dice lo que
-costaría allí.
+rangée estima lo que cuesta cada almacenamiento al mes: para cada álbum en la
+página de los álbumes y en el panel derecho, y para cada almacenamiento en la
+página de inicio. De un álbum que no va a un almacenamiento, la página dice
+lo que costaría allí.
 
 La estimación cuenta todo lo que debe estar allí cuando la copia de seguridad
 esté completa. Para OVH, rangée usa sus precios públicos de diciembre de
@@ -2193,9 +2192,11 @@ Cuentas.
   cuenta. Para cambiarla, edita la cuenta.
 
 Para probar una cuenta en un servidor, edítala y pulsa **Probar**: rangée
-envía una página diminuta, la mira como lo haría cualquiera y la quita.
-Muchos servidores SFTP dicen también cuánto espacio queda; puede ser el de un
-disco entero que compartes con otros clientes.
+envía una página diminuta, la mira como lo haría cualquiera y la quita. Un
+servidor no dice lo que permite tu suscripción: escríbelo en **Espacio que
+permite tu suscripción**, por ejemplo 100 MB. rangée resta lo que él mismo ha
+puesto allí, dice lo que queda, y avisa antes de una copia de seguridad o un
+álbum compartido que no cabría. No cuenta los demás archivos de tu sitio web.
 
 ### Compartir un álbum o algunas fotos
 
@@ -2219,11 +2220,12 @@ foto seleccionada, se toman todas las fotos mostradas. Una ventana pregunta:
   compartidas](#licencia-nombre-y-códigos-en-las-fotos-compartidas). La
   licencia también aparece al final de la página.
 
-La ventana dice cuánto ocupan las copias, y cuánto espacio queda cuando el
-servidor lo dice, antes de que pulses **Compartir**. Después rangée las
-envía y muestra el enlace, con un botón para copiarlo y otro para abrirlo.
-Solo se envían copias JPEG. Los archivos no dicen ni dónde ni cuándo se
-hicieron, ni con qué cámara: solo lo dice la página, si lo pides.
+La ventana dice cuánto ocupan las copias, y cuánto espacio queda cuando has
+escrito lo que permite tu suscripción, antes de que pulses **Compartir**.
+Después rangée las envía y muestra el enlace, con un botón para copiarlo y
+otro para abrirlo. Solo se envían copias JPEG. Los archivos no dicen ni dónde
+ni cuándo se hicieron, ni con qué cámara: solo lo dice la página, si lo
+pides.
 
 En la página se puede abrir una foto en grande y reproducir un pase de
 diapositivas. El título, el pie de foto, la fecha y el lugar de una foto

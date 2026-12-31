@@ -619,9 +619,9 @@ storage meant for what is seldom read.
 ### What it costs
 
 rangée estimates what each storage costs in a month: for each album on the
-page of the albums and in the right panel, and for each storage in the
-settings and on the home page. The settings also add them up. Of an album
-that does not go to a storage, the page says what it would cost there.
+page of the albums and in the right panel, and for each storage on the home
+page. Of an album that does not go to a storage, the page says what it would
+cost there.
 
 The estimate counts everything that is to be there once the backup is
 complete. For OVH, rangée uses its public prices of December 2026, without
@@ -2076,9 +2076,11 @@ albums, also the one of your backup. You add them under Accounts.
   account. To change it, edit the account.
 
 To try an account on a server, edit it and press **Test**: rangée sends a
-tiny page, looks at it as anyone would, and takes it away. Many SFTP servers
-also tell how much space is left; it can be that of a whole disk you share
-with other customers.
+tiny page, looks at it as anyone would, and takes it away. A server does not
+tell what your subscription allows: type it under **Room your subscription
+allows**, for example 100 MB. rangée then takes off what it put there itself,
+tells what is left, and warns before a backup or a shared album that would
+not fit. It does not count the other files of your website.
 
 ### Sharing an album or some photos
 
@@ -2101,11 +2103,11 @@ photo selected, all the photos shown are taken. A window asks:
   photos](#licence-name-and-codes-on-shared-photos). The licence is also
   shown at the bottom of the page.
 
-The window tells how heavy the copies are, and how much space is left when
-the server tells it, before you press **Share**. rangée then sends them, and
-shows the link, with a button to copy it and one to open it. Only JPEG
-copies are sent. The files say neither where nor when they were taken, nor
-with which camera: only the page does, if you ask for it.
+The window tells how heavy the copies are, and how much room is left when you
+typed what your subscription allows, before you press **Share**. rangée then
+sends them, and shows the link, with a button to copy it and one to open it.
+Only JPEG copies are sent. The files say neither where nor when they were
+taken, nor with which camera: only the page does, if you ask for it.
 
 On the page, visitors can open a photo large and play a slideshow. The title,
 the caption, the date and the place of a photo are hidden at first: the **i**

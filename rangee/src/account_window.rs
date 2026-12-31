@@ -113,6 +113,32 @@ fn beside(name: &str, entry: &gtk::Entry) -> gtk::Box {
     side
 }
 
+/// How many bytes were typed, in megabytes when no unit is given. French
+/// writes "Mo" and "Go".
+fn room_typed(typed: &str) -> Option<u64> {
+    let typed = typed.trim().replace(',', ".").to_lowercase();
+    let end = typed.find(|c: char| !c.is_ascii_digit() && c != '.');
+    let (number, unit) = typed.split_at(end.unwrap_or(typed.len()));
+    let bytes = match unit.trim() {
+        "" | "m" | "mb" | "mo" => 1e6,
+        "g" | "gb" | "go" => 1e9,
+        "t" | "tb" | "to" => 1e12,
+        _ => return None,
+    };
+    let room = number.parse::<f64>().ok()? * bytes;
+    (room >= 1.0).then_some(room as u64)
+}
+
+/// The same room, to be typed over.
+fn room_written(bytes: u64) -> String {
+    let (unit, in_unit) = match bytes {
+        1_000_000_000_000.. => (tr("{} TB"), 1e12),
+        1_000_000_000.. => (tr("{} GB"), 1e9),
+        _ => (tr("{} MB"), 1e6),
+    };
+    unit.replace("{}", &(bytes as f64 / in_unit).to_string())
+}
+
 /// The name of a server and its port, when the address gives one.
 fn server_and_port(address: &str) -> (&str, &str) {
     let parted = address.rsplit_once(':');
@@ -231,6 +257,8 @@ struct Fields {
     folder: gtk::Entry,
     site: gtk::Entry,
     site_folder: gtk::Entry,
+    /// As typed, with its unit.
+    allowed: gtk::Entry,
     user: gtk::Entry,
     /// Which of the two signs in on an SFTP server, and what each needs.
     by: gtk::Box,
@@ -422,7 +450,16 @@ pub fn open(
     column.append(&setting_note(&tr(
         "The two folders are the same place: often, the folder “www/photos” of the server is seen at “https://www.example.org/photos”. Only albums shared as a web page need the web address and the folders: a backup does without.",
     )));
-    named(&column, &tr("User"), &user);
+    let allowed = field(
+        &tr("{} MB").replace("{}", "100"),
+        &tr(
+            "To be warned before your photos no longer fit. The server does not tell rangée what your subscription allows: the company that hosts it does. Leave it empty if you do not know",
+        ),
+    );
+    pair(
+        &beside(&tr("User"), &user),
+        (tr("Room your subscription allows"), &allowed),
+    );
     let by_password = gtk::CheckButton::with_label(&tr("Password"));
     by_password.set_tooltip_text(Some(&tr(
         "The simplest way: hosting companies usually give a password",
@@ -664,6 +701,7 @@ pub fn open(
             folder,
             site,
             site_folder,
+            allowed,
             user,
             by,
             by_key,
@@ -789,6 +827,9 @@ impl AccountWindow {
         fields.folder.set_text(&first.folder);
         fields.site.set_text(&first.site);
         fields.site_folder.set_text(&first.site_folder);
+        fields
+            .allowed
+            .set_text(&first.allowed.map(room_written).unwrap_or_default());
         fields.user.set_text(&first.user);
         fields.key_file.set_text(&first.key_file);
         fields.by_key.set_active(!first.key_file.is_empty());
@@ -822,6 +863,7 @@ impl AccountWindow {
             &fields.folder,
             &fields.site,
             &fields.site_folder,
+            &fields.allowed,
             &fields.user,
             &fields.key_file,
             &fields.immich,
@@ -1083,6 +1125,11 @@ impl AccountWindow {
             {
                 Some(tr("The port is a number, from 1 to 65535."))
             }
+            Kind::Sftp | Kind::Ftps | Kind::Ftp
+                if !empty(&[&fields.allowed]) && room_typed(&fields.allowed.text()).is_none() =>
+            {
+                Some(tr("The room is a number, as 100 MB or 10 GB."))
+            }
             kind if self.has_key(kind) && empty(&[&fields.key_file]) => {
                 Some(tr("Choose the file of your key first."))
             }
@@ -1280,6 +1327,7 @@ impl AccountWindow {
             ),
             None => Default::default(),
         };
+        let allowed = (kind.way()).and_then(|_| room_typed(&fields.allowed.text()));
         let key_file = match self.has_key(kind) {
             true => file_typed(&fields.key_file.text()),
             false => String::new(),
@@ -1302,6 +1350,7 @@ impl AccountWindow {
                 folder,
                 site,
                 site_folder,
+                allowed,
                 key_file,
                 server_key,
                 ..self.first.clone()
@@ -1432,6 +1481,23 @@ mod tests {
         let home = glib::home_dir().join(".ssh/key");
         assert_eq!(file_typed(" ~/.ssh/key "), home.to_string_lossy());
         assert_eq!(file_typed("/keys/~/one"), "/keys/~/one");
+    }
+
+    #[test]
+    fn the_room_of_a_subscription_is_read_with_or_without_its_unit() {
+        for (typed, bytes) in [
+            ("100", 100_000_000),
+            ("100 MB", 100_000_000),
+            ("100Mo", 100_000_000),
+            ("1,5 Go", 1_500_000_000),
+            (" 2 TB ", 2_000_000_000_000),
+        ] {
+            assert_eq!(room_typed(typed), Some(bytes), "{typed}");
+            assert_eq!(room_typed(&room_written(bytes)), Some(bytes), "{typed}");
+        }
+        for wrong in ["", "0", "a lot", "10 photos", "1.2.3 GB", "-5"] {
+            assert_eq!(room_typed(wrong), None, "{wrong}");
+        }
     }
 
     #[test]

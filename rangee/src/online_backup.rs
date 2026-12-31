@@ -11,7 +11,7 @@ use gtk::{gio, glib};
 use rangee_core::Error;
 use rangee_core::backup::{Albums, StorageClass, random_passphrase};
 
-use crate::accounts::Kind;
+use crate::accounts::{Allowance, Kind};
 use crate::cost;
 use crate::message::{Message, post};
 use crate::place::Place;
@@ -621,21 +621,20 @@ impl Setup {
             return;
         };
         self.edited.set(Some(id));
-        self.show_room(&storage);
+        self.show_room(id, settings.allowance(&storage.account));
         self.fill(storage);
         self.show(settings);
     }
 
-    /// Asks the server what is left there, and shows it when it says so. The
-    /// passphrase and the backups say why it cannot be reached.
-    fn show_room(&self, storage: &Storage) {
+    /// Counts what is left on the server, once the user said how much room
+    /// there is. The passphrase and the backups say why it cannot be reached.
+    fn show_room(&self, id: u32, allowance: Option<Allowance>) {
         say(&self.room, "");
+        let Some(allowance) = allowance else { return };
         let (room, edited) = (self.room.downgrade(), self.edited.clone());
-        let storage = storage.clone();
         glib::spawn_future_local(async move {
-            let id = storage.id;
-            let left = gio::spawn_blocking(move || tasks::room_left(&storage)).await;
-            if let (Some(room), Ok(Ok(Some(left)))) = (room.upgrade(), left)
+            let left = gio::spawn_blocking(move || tasks::room_left(&allowance)).await;
+            if let (Some(room), Ok(Ok(left))) = (room.upgrade(), left)
                 && edited.get() == Some(id)
             {
                 say(&room, &shared_places::space_said(left));

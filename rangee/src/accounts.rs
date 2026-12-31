@@ -131,6 +131,9 @@ pub struct Account {
     /// itself; and the folder that is there for the first one.
     pub site: String,
     pub site_folder: String,
+    /// How many bytes the subscription allows on a server, as the user typed
+    /// it: a server only knows its whole disk.
+    pub allowed: Option<u64>,
     /// Where the private SSH key is that signs in on a server in place of a
     /// password; empty for a password. rangée keeps no copy of it.
     pub key_file: String,
@@ -141,6 +144,16 @@ pub struct Account {
     /// if anything does.
     pub secret_saved: bool,
     pub kept_under: String,
+}
+
+/// The room an account has on its server, and where rangée puts files there.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Allowance {
+    pub allowed: u64,
+    pub account: Account,
+    pub way: Way,
+    /// The folders of the backups.
+    pub backups: Vec<String>,
 }
 
 impl Account {

@@ -18,14 +18,16 @@ use russh_sftp::client::SftpSession;
 use russh_sftp::client::error::Error as SftpError;
 use russh_sftp::client::fs::File as SftpFile;
 use russh_sftp::protocol::{OpenFlags, StatusCode};
+use suppaftp::list::ListParser;
 use suppaftp::rustls::{ClientConfig, RootCertStore, crypto};
 use suppaftp::types::FileType;
 use suppaftp::{FtpError, RustlsConnector, RustlsFtpStream, Status, TlsStream, TransferStream};
 use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
 use tokio::runtime::Runtime;
 
+use crate::backup::{FILES, LISTS};
 use crate::hash::to_hex;
-use crate::link::Host;
+use crate::link::{Host, is_ours};
 use crate::{Error, Result};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
@@ -265,6 +267,24 @@ fn unless_missing(done: Done<()>) -> Done<()> {
     }
 }
 
+/// The lines a server lists a folder in, in one way or another.
+fn listed_in(
+    files: &mut RustlsFtpStream,
+    home: &str,
+    folder: &str,
+    list: impl Fn(&mut RustlsFtpStream) -> std::result::Result<Vec<String>, FtpError>,
+) -> Done<Vec<String>> {
+    // Servers list an empty folder and one that is not there in the same
+    // words, but only go into one that is there.
+    files.cwd(folder).map_err(of_ftp)?;
+    let listed = list(files).map_err(of_ftp);
+    files.cwd(home).map_err(of_ftp)?;
+    match listed {
+        Err(Failed::Missing) => Ok(Vec::new()),
+        listed => listed,
+    }
+}
+
 impl Line {
     fn within<T>(
         runtime: &Runtime,
@@ -285,21 +305,51 @@ impl Line {
                 Ok(held.map(|entry| entry.file_name().to_string()).collect())
             }
             Line::Ftp { home, files, .. } => {
-                // Servers list an empty folder and one that is not there in
-                // the same words, but only go into one that is there.
-                files.cwd(folder).map_err(of_ftp)?;
-                let listed = files.nlst(None).map_err(of_ftp);
-                files.cwd(home.as_str()).map_err(of_ftp)?;
-                let listed = match listed {
-                    Err(Failed::Missing) => Vec::new(),
-                    listed => listed?,
-                };
+                let listed = listed_in(files, home, folder, |files| files.nlst(None))?;
                 Ok(listed
                     .iter()
                     .filter_map(|name| name.trim_end().rsplit('/').next())
                     .filter(|name| !matches!(*name, "" | "." | ".."))
                     .map(str::to_string)
                     .collect())
+            }
+        }
+    }
+
+    /// What a folder holds, with how many bytes each file takes; `None` for
+    /// a folder.
+    fn weigh(&mut self, folder: &str) -> Done<Vec<(String, Option<u64>)>> {
+        match self {
+            Line::Sftp { runtime, files, .. } => {
+                let folder = if folder.is_empty() { "." } else { folder };
+                let held = Line::within(runtime, files.read_dir(folder))?;
+                Ok(held
+                    .map(|entry| {
+                        let about = entry.metadata();
+                        let size = (!about.is_dir()).then(|| about.size.unwrap_or(0));
+                        (entry.file_name().to_string(), size)
+                    })
+                    .collect())
+            }
+            Line::Ftp { home, files, .. } => {
+                let folder = if folder.is_empty() {
+                    home.as_str()
+                } else {
+                    folder
+                };
+                let listed = listed_in(files, home, folder, |files| files.list(None))?;
+                let told = listed.iter().map(|line| line.trim_end());
+                // Many begin with how many blocks are taken in all.
+                told.filter(|line| !line.is_empty() && !line.starts_with("total "))
+                    .map(|line| {
+                        let file = ListParser::parse_posix(line)
+                            .or_else(|_| ListParser::parse_dos(line))
+                            .map_err(|error| Failed::Refused(format!("{line}: {error}")))?;
+                        let size = (!file.is_directory()).then_some(file.size() as u64);
+                        Ok((file.name().to_string(), size))
+                    })
+                    .filter(|held| !matches!(held, Ok((name, _)) if name == "." || name == ".."))
+                    .collect()
             }
         }
     }
@@ -844,9 +894,46 @@ impl WebSpace {
         Ok(read.read_to_string().ok())
     }
 
+    /// How many bytes rangée put there itself: the albums shared from this
+    /// folder, and the backups in the others. The rest of a website is not
+    /// looked at.
+    pub fn taken(&self, backups: &[String]) -> Result<u64> {
+        let held_in = |folder: &str| -> Result<Vec<(String, Option<u64>)>> {
+            Ok(self.on_line(|line| line.weigh(folder))?.unwrap_or_default())
+        };
+        let within = |folder: &str, name: &str| match folder.trim_end_matches('/') {
+            "" => name.to_string(),
+            folder => format!("{folder}/{name}"),
+        };
+        let shared = self.access.folder.as_str();
+        let mut taken = 0;
+        for (name, size) in held_in(shared)? {
+            if size.is_none() {
+                let album = held_in(&within(shared, &name))?;
+                let ours = album.iter().filter(|(name, _)| is_ours(name));
+                taken += ours.filter_map(|(_, size)| *size).sum::<u64>();
+            }
+        }
+        for backup in backups {
+            for folder in [FILES, LISTS] {
+                let mut folders = vec![within(backup, folder.trim_end_matches('/'))];
+                while let Some(folder) = folders.pop() {
+                    for (name, size) in held_in(&folder)? {
+                        match size {
+                            Some(size) => taken += size,
+                            None => folders.push(within(&folder, &name)),
+                        }
+                    }
+                }
+            }
+        }
+        Ok(taken)
+    }
+
     /// How many bytes the server says can still be written, if it does. It
-    /// may be what is left of a disk shared with others.
-    pub fn space_left(&self) -> Result<Option<u64>> {
+    /// may be what is left of a disk shared with others, whatever the user
+    /// is allowed: it only tells when a server is full.
+    fn space_left(&self) -> Result<Option<u64>> {
         let folder = self.access.folder.as_str();
         match self.on_line(|line| line.space_left(folder))?.flatten() {
             // The folder is made by the first album.

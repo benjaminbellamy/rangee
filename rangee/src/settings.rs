@@ -1,6 +1,6 @@
 //! Preferences kept on the computer. Nothing about the photos is stored here.
 
-use crate::accounts::{Account, Kind};
+use crate::accounts::{Account, Allowance, Kind};
 use crate::album_order::AlbumOrder;
 use crate::bell;
 use crate::button_face::FACES;
@@ -140,6 +140,7 @@ const ACCOUNT_USER: &str = "user";
 const ACCOUNT_FOLDER: &str = "folder";
 const ACCOUNT_SITE: &str = "site";
 const ACCOUNT_SITE_FOLDER: &str = "site-folder";
+const ACCOUNT_ALLOWED: &str = "allowed-bytes";
 const ACCOUNT_KEY_FILE: &str = "key-file";
 const ACCOUNT_SERVER_KEY: &str = "server-key";
 const ACCOUNT_SECRET_SAVED: &str = "secret-saved";
@@ -1494,6 +1495,7 @@ impl Settings {
                 folder: kept(ACCOUNT_FOLDER),
                 site: kept(ACCOUNT_SITE),
                 site_folder: kept(ACCOUNT_SITE_FOLDER),
+                allowed: kept(ACCOUNT_ALLOWED).parse().ok(),
                 key_file: kept(ACCOUNT_KEY_FILE),
                 server_key: Some(kept(ACCOUNT_SERVER_KEY)).filter(|key| !key.is_empty()),
                 secret_saved: self
@@ -1508,6 +1510,21 @@ impl Settings {
 
     pub fn account(&self, id: u32) -> Option<Account> {
         self.accounts().into_iter().find(|account| account.id == id)
+    }
+
+    /// What tells how much room is left on the server of an account, once
+    /// the user said how much there is.
+    pub fn allowance(&self, account: &Account) -> Option<Allowance> {
+        let backups = self.storages().into_iter();
+        Some(Allowance {
+            allowed: account.allowed?,
+            account: account.clone(),
+            way: account.kind.way()?,
+            backups: backups
+                .filter(|storage| storage.account.id == account.id)
+                .map(|storage| storage.folder)
+                .collect(),
+        })
     }
 
     pub fn accounts_of(&self, kind: Kind) -> Vec<Account> {
@@ -1535,6 +1552,8 @@ impl Settings {
             account.kept_under = account_group(account.id);
         }
         let group = account_group(account.id);
+        let allowed = account.allowed.map(|bytes| bytes.to_string());
+        let allowed = allowed.unwrap_or_default();
         for (key, text) in [
             (ACCOUNT_KIND, account.kind.code()),
             (ACCOUNT_NAME, &account.name),
@@ -1544,6 +1563,7 @@ impl Settings {
             (ACCOUNT_FOLDER, &account.folder),
             (ACCOUNT_SITE, &account.site),
             (ACCOUNT_SITE_FOLDER, &account.site_folder),
+            (ACCOUNT_ALLOWED, &allowed),
             (ACCOUNT_KEY_FILE, &account.key_file),
             (
                 ACCOUNT_SERVER_KEY,
@@ -2590,6 +2610,23 @@ pub mod tests {
                 ..Account::default()
             })
             .unwrap()
+    }
+
+    #[test]
+    fn the_room_of_a_server_is_what_the_user_said() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with("", dir.path());
+        let account = server(&settings, "files.example.org");
+        assert_eq!(settings.allowance(&account), None);
+        let allowed = Some(100_000_000);
+        let account = Account { allowed, ..account };
+        settings.keep_account(&account).unwrap();
+        let account = settings.account(account.id).unwrap();
+        assert_eq!(account.allowed, allowed);
+        let id = settings.add_storage(&account).unwrap();
+        let told = settings.allowance(&account).unwrap();
+        assert_eq!(told.allowed, 100_000_000);
+        assert_eq!(told.backups, [settings.storage(id).unwrap().folder]);
     }
 
     #[test]

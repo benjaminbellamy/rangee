@@ -22,14 +22,23 @@ pub fn versions_kept() -> String {
     )
 }
 
+/// The room a subscription allows, and what is left of it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RoomLeft {
+    pub left: u64,
+    pub allowed: u64,
+}
+
 /// What is left on a server, said so.
-pub fn space_said(left: u64) -> String {
-    tr("{} left on the server").replace("{}", &gtk::glib::format_size(left))
+pub fn space_said(room: RoomLeft) -> String {
+    tr("{left} left of the {allowed} of your subscription")
+        .replace("{left}", &gtk::glib::format_size(room.left))
+        .replace("{allowed}", &gtk::glib::format_size(room.allowed))
 }
 
 pub fn space_tooltip() -> String {
     tr(
-        "As the server says it. Some hosting companies tell what is left on a whole disk that you share with other customers",
+        "So that you know whether more photos fit. rangée takes off your limit what it put on the server itself: it does not know the other files of your website",
     )
 }
 

@@ -13949,7 +13949,9 @@ impl Ui {
                     }
                     let root = self.library_root();
                     let expected = self.settings.albums_expected_in(&storage);
-                    tasks::spawn_check_storage(self.sender.clone(), storage, expected, root, again);
+                    let allowance = self.settings.allowance(&storage.account);
+                    let sender = self.sender.clone();
+                    tasks::spawn_check_storage(sender, storage, expected, root, allowance, again);
                 }
             }
             Message::StorageChecked {
@@ -14126,6 +14128,7 @@ impl Ui {
                 );
             }
             Message::BackUpThese(backups) => self.back_up(backups),
+            Message::BackUpAnyway(backups) => self.back_up_now(backups.into()),
             Message::BackupWaits {
                 storage: before,
                 backup,
@@ -18207,9 +18210,58 @@ impl Ui {
             ));
             return;
         }
+        match self.does_not_fit(&wanted) {
+            Some(why) => self.ask_to_back_up_anyway(&why, wanted.into()),
+            None => self.back_up_now(wanted),
+        }
+    }
+
+    fn back_up_now(self: &Rc<Self>, wanted: VecDeque<ToBackUp>) {
         self.backups_to_do.replace(wanted);
         self.back_up_next();
         self.show_backups_again();
+    }
+
+    /// Tells which backups are heavier than what the user said a server has
+    /// room for, if some are.
+    fn does_not_fit(&self, wanted: &VecDeque<ToBackUp>) -> Option<String> {
+        let weights = self.albums_page.weights();
+        let told: Vec<String> = wanted
+            .iter()
+            .filter_map(|backup| {
+                let storage = self.settings.storage(backup.storage)?;
+                let allowed = self.settings.allowance(&storage.account)?.allowed;
+                let weighs = match &backup.album {
+                    Some(album) => self.albums_page.weight_of(Some(album)),
+                    None => weights.get(&storage.id).copied().unwrap_or(0),
+                };
+                (weighs > allowed).then(|| {
+                    tr("What goes to {place} weighs {weighs}, and your subscription allows {allowed}.")
+                        .replace("{weighs}", &glib::format_size(weighs))
+                        .replace("{allowed}", &glib::format_size(allowed))
+                        .replace("{place}", &online_backup::called(&storage))
+                })
+            })
+            .collect();
+        (!told.is_empty()).then(|| told.join("\n"))
+    }
+
+    fn ask_to_back_up_anyway(&self, why: &str, wanted: Vec<ToBackUp>) {
+        let dialog = adw::AlertDialog::new(
+            Some(&tr("This backup does not fit")),
+            Some(&format!(
+                "{why}\n\n{}",
+                tr("If you go on, the server will refuse the last photos.")
+            )),
+        );
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("anyway", &tr("Back up anyway"));
+        dialog.set_close_response("cancel");
+        let sender = self.sender.clone();
+        dialog.connect_response(Some("anyway"), move |_, _| {
+            post(&sender, Message::BackUpAnyway(wanted.clone()));
+        });
+        dialog.present(Some(&self.window));
     }
 
     /// Starts the next backup of those to do, as a task.
@@ -18526,6 +18578,7 @@ impl Ui {
             whole,
             before,
             for_backup: !self.settings.backups_on(place.account.id).is_empty(),
+            allowance: self.settings.allowance(&place.account),
             place,
         };
         link_window::ask(&self.window, &self.sender, wanted, rights);

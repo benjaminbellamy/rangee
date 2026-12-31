@@ -648,9 +648,8 @@ spazio pensati per ciò che si legge di rado.
 ### Quanto costa
 
 rangée stima quanto costa al mese ogni spazio online: per ogni album nella
-pagina degli album e nel pannello destro, e per ogni spazio nelle
-impostazioni e nella pagina iniziale. Le impostazioni ne fanno anche la
-somma. Di un album che non va in uno spazio, la pagina dice quanto
+pagina degli album e nel pannello destro, e per ogni spazio nella pagina
+iniziale. Di un album che non va in uno spazio, la pagina dice quanto
 costerebbe lì.
 
 La stima conta tutto ciò che deve trovarsi lì a backup completo. Per OVH,
@@ -2189,9 +2188,11 @@ sotto Account.
   cambiarlo, modificare l'account.
 
 Per provare un account su un server, modificarlo e premere **Prova**: rangée
-invia una pagina minuscola, la guarda come farebbe chiunque, e la toglie.
-Molti server SFTP dicono anche quanto spazio resta; può essere quello di un
-intero disco condiviso con altri clienti.
+invia una pagina minuscola, la guarda come farebbe chiunque, e la toglie. Un
+server non dice quanto permette l'abbonamento: scriverlo in **Spazio permesso
+dal tuo abbonamento**, per esempio 100 MB. rangée toglie ciò che ci ha messo
+lui stesso, dice quanto resta, e avvisa prima di un backup o di un album
+condiviso che non ci starebbe. Non conta gli altri file del sito.
 
 ### Condividere un album o alcune foto
 
@@ -2215,11 +2216,12 @@ mostrate. Una finestra chiede:
   condivise](#licenza-nome-e-codici-sulle-foto-condivise). La licenza appare
   anche in fondo alla pagina.
 
-La finestra dice quanto pesano le copie, e quanto spazio resta quando il
-server lo dice, prima che si prema **Condividi**. Poi rangée le invia e
-mostra il link, con un pulsante per copiarlo e uno per aprirlo. Vengono
-inviate solo copie JPEG. I file non dicono né dove né quando sono stati
-scattati, né con quale fotocamera: lo dice solo la pagina, se richiesto.
+La finestra dice quanto pesano le copie, e quanto spazio resta quando si è
+scritto quanto permette l'abbonamento, prima che si prema **Condividi**. Poi
+rangée le invia e mostra il link, con un pulsante per copiarlo e uno per
+aprirlo. Vengono inviate solo copie JPEG. I file non dicono né dove né quando
+sono stati scattati, né con quale fotocamera: lo dice solo la pagina, se
+richiesto.
 
 Nella pagina si può aprire una foto in grande e avviare una presentazione. Il
 titolo, la didascalia, la data e il luogo di una foto sono nascosti

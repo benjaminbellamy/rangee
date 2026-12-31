@@ -721,6 +721,15 @@ impl AlbumsPage {
         storages.iter().map(|one| (one.id, weight(one))).collect()
     }
 
+    /// How heavy an album is on the drive.
+    pub fn weight_of(&self, name: Option<&str>) -> u64 {
+        let rows: Vec<glib::Object> = self.rows.iter::<glib::Object>().flatten().collect();
+        let mut albums = rows.iter().filter_map(row_of);
+        albums
+            .find(|album| album.sum.name.as_deref() == name)
+            .map_or(0, |album| album.sum.bytes)
+    }
+
     /// How many photos each album has.
     pub fn photos(&self) -> Vec<(Option<String>, usize)> {
         let rows: Vec<glib::Object> = self.rows.iter::<glib::Object>().flatten().collect();

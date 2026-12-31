@@ -81,7 +81,7 @@ use rangee_core::written::{erase_text, fill_text};
 use rangee_core::xmp::Annotations;
 
 use crate::account_window::{Secret, Tested, Typed};
-use crate::accounts::{self, Account, Connected};
+use crate::accounts::{self, Account, Allowance, Connected};
 use crate::album_places::Reach;
 use crate::albums_page::{AlbumRow, Summed};
 use crate::commons::{Known, Sought};
@@ -93,7 +93,7 @@ use crate::message::{Compared, Message, PostTexts, ToBackUp, Waiting, post};
 use crate::online_backup::{self, Checked, trouble};
 use crate::restore_window::{Looked, Restored, Room};
 use crate::settings::{SharedPlace, Storage, WhyUnfinished};
-use crate::shared_places;
+use crate::shared_places::{self, RoomLeft};
 use crate::window::folder_name;
 
 fn finish(sender: &Sender<Message>, task: u64, summary: String, failed: bool) {
@@ -2333,18 +2333,13 @@ pub fn spawn_read_costs(sender: Sender<Message>, accounts: Vec<Account>) {
 fn test_website(typed: &Typed, way: Way) -> Result<String, String> {
     let account = &typed.account;
     let secret = secret_of(typed.secret.clone(), account)?;
-    let left = WebSpace::new(&web_access(account, way, secret))
-        .and_then(|space| {
-            space.check()?;
-            space.space_left()
-        })
+    WebSpace::new(&web_access(account, way, secret))
+        .and_then(|space| space.check())
         .map_err(|error| shared_places::trouble(&error, account))?;
-    let works = tr("It works: rangée can sign in, and what it sends is seen at {}.")
-        .replace("{}", &account.links());
-    Ok(match left {
-        Some(left) => format!("{works} {}.", shared_places::space_said(left)),
-        None => works,
-    })
+    Ok(
+        tr("It works: rangée can sign in, and what it sends is seen at {}.")
+            .replace("{}", &account.links()),
+    )
 }
 
 /// How to reach a container, with its two keys, a line each.
@@ -2420,15 +2415,18 @@ fn access_of_backup(storage: &Storage, way: Way, password: String) -> WebAccess 
     }
 }
 
-/// How many bytes are left on the server of a backup, if there is one and it
-/// tells.
-pub fn room_left(storage: &Storage) -> Result<Option<u64>, String> {
-    let Some(server) = backup_server(storage)? else {
-        return Ok(None);
-    };
-    WebSpace::server_only(&server)
-        .and_then(|server| server.space_left())
-        .map_err(|error| shared_places::trouble(&error, &storage.account))
+/// What is left of the room an account has on its server, once what rangée
+/// put there is taken off.
+pub fn room_left(allowance: &Allowance) -> Result<RoomLeft, String> {
+    let account = &allowance.account;
+    let password = secret_kept(&account.kept_under, account)?;
+    let taken = WebSpace::server_only(&web_access(account, allowance.way, password))
+        .and_then(|server| server.taken(&allowance.backups))
+        .map_err(|error| shared_places::trouble(&error, account))?;
+    Ok(RoomLeft {
+        left: allowance.allowed.saturating_sub(taken),
+        allowed: allowance.allowed,
+    })
 }
 
 /// How to reach a web space, with the password the keyring holds.
@@ -2443,18 +2441,6 @@ fn web_access(account: &Account, way: Way, password: String) -> WebAccess {
         site: account.links(),
         server_key: account.server_key.clone(),
     }
-}
-
-/// How many bytes are left on the server of a place for shared albums, if it
-/// tells.
-pub fn space_left(place: &SharedPlace) -> Result<Option<u64>, String> {
-    let Some(way) = place.way() else {
-        return Ok(None);
-    };
-    let password = secret_kept(&place.account.kept_under, &place.account)?;
-    WebSpace::new(&web_access(&place.account, way, password))
-        .and_then(|space| space.space_left())
-        .map_err(|error| shared_places::trouble(&error, &place.account))
 }
 
 /// A place for shared albums, to be reached with this secret. Nothing is asked
@@ -3199,6 +3185,7 @@ pub fn spawn_check_storage(
     storage: Storage,
     expected: Vec<Albums>,
     root: Option<PathBuf>,
+    allowance: Option<Allowance>,
     again: u8,
 ) {
     thread::spawn(move || {
@@ -3230,8 +3217,8 @@ pub fn spawn_check_storage(
             Ok(Checked::AllBut(wanted.difference(&there).count()))
         };
         let held = look().unwrap_or_else(Checked::Failed);
-        // Many servers do not tell, and why one is out of reach is in `held`.
-        let left = room_left(&storage).ok().flatten();
+        // Why it is out of reach is in `held`.
+        let left = allowance.and_then(|allowance| room_left(&allowance).ok());
         post(
             &sender,
             Message::StorageChecked {

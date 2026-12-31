@@ -13,13 +13,13 @@ use gettextrs::{gettext as tr, ngettext};
 use gtk::{gio, glib};
 use rangee_core::link::{Chosen, SharedAlbum, weight};
 
-use crate::accounts::goes_to;
+use crate::accounts::{Allowance, goes_to};
 use crate::address::AddressFields;
 use crate::message::{Message, post};
 use crate::rights::{self, Asked};
 use crate::settings::SharedPlace;
 use crate::shared_albums::link_buttons;
-use crate::shared_places;
+use crate::shared_places::{self, RoomLeft};
 use crate::tasks;
 use crate::window::{left_label, setting_note, tell_why};
 
@@ -40,6 +40,8 @@ pub struct Wanted {
     /// The connection it goes to, and whether the backup goes there too.
     pub place: SharedPlace,
     pub for_backup: bool,
+    /// What tells how much room is left there, once the user said it.
+    pub allowance: Option<Allowance>,
 }
 
 /// How it is to be shared, as it was said.
@@ -68,12 +70,13 @@ fn tell_weight(
     photos: &Arc<[Chosen]>,
     (largest, quality): (Option<u32>, u8),
     round: &Rc<Cell<u32>>,
+    fits: &Rc<Fits>,
 ) {
     round.set(round.get() + 1);
     let asked = round.get();
     note.set_text(&tr("Working out how heavy the copies are…"));
     let (note, round) = (note.downgrade(), round.clone());
-    let (root, photos) = (root.to_path_buf(), photos.clone());
+    let (root, photos, fits) = (root.to_path_buf(), photos.clone(), fits.clone());
     glib::spawn_future_local(async move {
         glib::timeout_future(SETTLED).await;
         if round.get() != asked {
@@ -83,6 +86,11 @@ fn tell_weight(
         let Some(note) = note.upgrade().filter(|_| round.get() == asked) else {
             return;
         };
+        fits.weighs.set(match &weighed {
+            Ok(Ok(bytes)) => Some(*bytes),
+            _ => None,
+        });
+        fits.show();
         note.set_text(&match weighed {
             Ok(Ok(bytes)) => tr("About {} of copies in all. Your own files are not sent.")
                 .replace("{}", &glib::format_size(bytes)),
@@ -92,21 +100,53 @@ fn tell_weight(
     });
 }
 
-/// Tells how much space is left on a server, once it said so. Shows nothing
-/// for one that does not tell: sharing says why it cannot be reached.
-fn space_note(place: SharedPlace) -> gtk::Label {
-    let note = setting_note("");
-    note.set_visible(false);
-    note.set_tooltip_text(Some(&shared_places::space_tooltip()));
-    let shown = note.downgrade();
-    glib::spawn_future_local(async move {
-        let left = gio::spawn_blocking(move || tasks::space_left(&place)).await;
-        if let (Some(note), Ok(Ok(Some(left)))) = (shown.upgrade(), left) {
-            note.set_text(&shared_places::space_said(left));
-            note.set_visible(true);
+/// What decides whether an album fits on a server: what its copies weigh, and
+/// what is left there. Each is worked out in its own time.
+struct Fits {
+    note: gtk::Label,
+    too_much: gtk::Label,
+    weighs: Cell<Option<u64>>,
+    left: Cell<Option<RoomLeft>>,
+}
+
+impl Fits {
+    fn new(allowance: Option<Allowance>, is_new: bool) -> Rc<Fits> {
+        let note = setting_note("");
+        note.set_visible(false);
+        note.set_tooltip_text(Some(&shared_places::space_tooltip()));
+        let too_much = left_label(
+            &tr("That is more than what is left. The hosting company may refuse the last photos."),
+            Some("warning"),
+        );
+        too_much.set_visible(false);
+        let fits = Rc::new(Fits {
+            note,
+            too_much,
+            weighs: Cell::default(),
+            left: Cell::default(),
+        });
+        if let Some(allowance) = allowance {
+            let shown = Rc::downgrade(&fits);
+            glib::spawn_future_local(async move {
+                let left = gio::spawn_blocking(move || tasks::room_left(&allowance)).await;
+                // Sharing says why a server cannot be reached.
+                if let (Some(fits), Ok(Ok(left))) = (shown.upgrade(), left) {
+                    fits.note.set_text(&shared_places::space_said(left));
+                    fits.note.set_visible(true);
+                    // The photos of an album shared already are counted there.
+                    fits.left.set(is_new.then_some(left));
+                    fits.show();
+                }
+            });
         }
-    });
-    note
+        fits
+    }
+
+    fn show(&self) {
+        let known = self.weighs.get().zip(self.left.get());
+        let is_too_much = known.is_some_and(|(weighs, room)| weighs > room.left);
+        self.too_much.set_visible(is_too_much);
+    }
 }
 
 /// Asks how these photos are shared by a link, then has it done.
@@ -228,11 +268,11 @@ pub fn ask(
     if wanted.for_backup && wanted.place.way().is_none() {
         fields.append(&setting_note(&shared_places::versions_kept()));
     }
-    if wanted.place.way().is_some() {
-        fields.append(&space_note(wanted.place.clone()));
-    }
     let weighs = setting_note("");
     fields.append(&weighs);
+    let fits = Fits::new(wanted.allowance.clone(), !again);
+    fields.append(&fits.note);
+    fields.append(&fits.too_much);
 
     let rights = rights::Fields::new(
         proposed,
@@ -243,7 +283,7 @@ pub fn ask(
         let root = wanted.root.clone();
         let photos: Arc<[Chosen]> = wanted.photos.as_slice().into();
         let round = Rc::default();
-        move |made| tell_weight(&weighs, &root, &photos, made, &round)
+        move |made| tell_weight(&weighs, &root, &photos, made, &round, &fits)
     };
     weigh((rights.largest(), rights.quality()));
     let (whole, why_not) = rights::beside(&fields, &rights);

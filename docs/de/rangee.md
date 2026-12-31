@@ -688,10 +688,9 @@ Speicherarten für selten Gelesenes.
 ### Was es kostet
 
 rangée schätzt, was jeder Speicher im Monat kostet: für jedes Album auf der
-Seite der Alben und in der rechten Seitenleiste, und für jeden Speicher in
-den Einstellungen und auf der Startseite. Die Einstellungen zählen sie auch
-zusammen. Bei einem Album, das nicht zu einem Speicher geht, sagt die Seite,
-was es dort kosten würde.
+Seite der Alben und in der rechten Seitenleiste, und für jeden Speicher auf
+der Startseite. Bei einem Album, das nicht zu einem Speicher geht, sagt die
+Seite, was es dort kosten würde.
 
 Die Schätzung zählt alles, was nach der vollständigen Sicherung dort sein
 soll. Für OVH nimmt rangée dessen öffentliche Preise vom Dezember 2026, ohne
@@ -2292,9 +2291,11 @@ Alben aufnehmen, auch das Ihrer Sicherung. Sie fügen sie unter Konten hinzu.
 
 Um ein Konto auf einem Server zu testen, bearbeiten Sie es und drücken Sie
 **Testen**: rangée sendet eine winzige Seite, sieht sie an wie jeder andere
-und nimmt sie wieder weg. Viele SFTP-Server sagen auch, wie viel Platz frei
-ist; das kann der einer ganzen Festplatte sein, die Sie mit anderen Kunden
-teilen.
+und nimmt sie wieder weg. Ein Server sagt nicht, was Ihr Vertrag erlaubt:
+Geben Sie es unter **Platz, den Ihr Vertrag erlaubt** ein, zum Beispiel 100
+MB. rangée zieht ab, was es selbst dorthin gelegt hat, sagt, was frei ist,
+und warnt vor einer Sicherung oder einem geteilten Album, das nicht passen
+würde. Die anderen Dateien Ihrer Website zählt es nicht.
 
 ### Ein Album oder einige Fotos teilen
 
@@ -2319,12 +2320,12 @@ Ein Fenster fragt nach:
   Fotos](#lizenz-name-und-codes-auf-geteilten-fotos). Die Lizenz steht auch
   unten auf der Seite.
 
-Das Fenster sagt, wie groß die Kopien sind und, wenn der Server es sagt, wie
-viel Platz frei ist, bevor Sie **Teilen** drücken. rangée sendet sie dann
-und zeigt den Link, mit einer Schaltfläche zum Kopieren und einer zum
-Öffnen. Nur JPEG-Kopien werden gesendet. Die Dateien sagen weder wo noch
-wann sie aufgenommen wurden, noch mit welcher Kamera: Nur die Seite sagt es,
-wenn Sie es möchten.
+Das Fenster sagt, wie groß die Kopien sind und, wenn Sie eingegeben haben,
+was Ihr Vertrag erlaubt, wie viel Platz frei ist, bevor Sie **Teilen**
+drücken. rangée sendet sie dann und zeigt den Link, mit einer Schaltfläche
+zum Kopieren und einer zum Öffnen. Nur JPEG-Kopien werden gesendet. Die
+Dateien sagen weder wo noch wann sie aufgenommen wurden, noch mit welcher
+Kamera: Nur die Seite sagt es, wenn Sie es möchten.
 
 Auf der Seite lässt sich ein Foto groß öffnen und eine Diaschau abspielen.
 Titel, Bildunterschrift, Datum und Ort eines Fotos sind zuerst verborgen: Die

@@ -20,6 +20,7 @@ use crate::account_window::{Then, Typed};
 use crate::accounts::Connected;
 use crate::memories::Today;
 use crate::place::{Fold, Place, Section};
+use crate::shared_places::RoomLeft;
 use crate::slideshow;
 
 /// What can be asked of all the boxes of a list at once.
@@ -1049,8 +1050,8 @@ pub enum Message {
     StorageChecked {
         storage: Storage,
         held: Checked,
-        /// How many bytes its server says are left.
-        left: Option<u64>,
+        /// What is left there of the room the user said there is.
+        left: Option<RoomLeft>,
         again: u8,
     },
     /// What to say in the settings of the passphrase.
@@ -1080,6 +1081,8 @@ pub enum Message {
     },
     /// Does backups, those that waited for an answer or a sync.
     BackUpThese(Vec<ToBackUp>),
+    /// The same, although they do not all fit.
+    BackUpAnyway(Vec<ToBackUp>),
     /// Sends one album to a storage now, and from now on.
     BackUpAlbum {
         storage: u32,

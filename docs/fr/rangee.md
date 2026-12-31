@@ -675,11 +675,10 @@ de stockage prévues pour ce qui est rarement lu.
 
 ### Ce que cela coûte
 
-rangée estime ce que chaque stockage coûte par mois : pour chaque album sur
-la page des albums et dans le panneau de droite, et pour chaque stockage
-dans les paramètres et sur la page d’accueil. Les paramètres en font aussi
-la somme. Pour un album qui ne va pas vers un stockage, la page dit ce qu’il
-y coûterait.
+rangée estime ce que chaque stockage coûte par mois : pour chaque album sur
+la page des albums et dans le panneau de droite, et pour chaque stockage sur
+la page d’accueil. Pour un album qui ne va pas vers un stockage, la page dit
+ce qu’il y coûterait.
 
 L’estimation compte tout ce qui doit s’y trouver une fois la sauvegarde
 complète. Pour OVH, rangée utilise ses prix publics de décembre 2026, hors
@@ -2252,9 +2251,11 @@ Vous les ajoutez sous Comptes.
 
 Pour essayer un compte sur un serveur, modifiez-le et appuyez sur
 **Tester** : rangée envoie une toute petite page, la regarde comme n’importe
-qui le ferait, puis l’enlève. Beaucoup de serveurs SFTP disent aussi combien
-de place il reste ; c’est parfois celle d’un disque entier que vous partagez
-avec d’autres clients.
+qui le ferait, puis l’enlève. Un serveur ne dit pas ce que permet votre
+abonnement : écrivez-le sous **Place que permet votre abonnement**, par
+exemple 100 Mo. rangée en retire ce qu’il y a mis lui-même, dit ce qui reste,
+et prévient avant une sauvegarde ou un album partagé qui ne tiendrait pas. Il
+ne compte pas les autres fichiers de votre site.
 
 ### Partager un album ou des photos
 
@@ -2279,11 +2280,11 @@ affichées sont prises. Une fenêtre demande :
   aussi montrée en bas de la page.
 
 La fenêtre dit combien pèsent les copies, et combien de place il reste quand
-le serveur le dit, avant que vous appuyiez sur **Partager**. rangée les
-envoie ensuite, et montre le lien, avec un bouton pour le copier et un autre
-pour l’ouvrir. Seules des copies JPEG sont envoyées. Les fichiers ne disent
-ni où ni quand ils ont été pris, ni avec quel appareil : seule la page le
-dit, si vous le demandez.
+vous avez écrit ce que permet votre abonnement, avant que vous appuyiez sur
+**Partager**. rangée les envoie ensuite, et montre le lien, avec un bouton
+pour le copier et un autre pour l’ouvrir. Seules des copies JPEG sont
+envoyées. Les fichiers ne disent ni où ni quand ils ont été pris, ni avec
+quel appareil : seule la page le dit, si vous le demandez.
 
 Sur la page, on peut ouvrir une photo en grand et lancer un diaporama. Le
 titre, la légende, la date et le lieu d’une photo sont cachés au départ : le

@@ -186,6 +186,16 @@ impl Server {
             .collect()
     }
 
+    /// A file as FTP servers list it.
+    fn told(&self, folder: &str, name: &str) -> String {
+        let about = fs::metadata(self.root.join(folder).join(name)).unwrap();
+        let kind = if about.is_dir() { "d" } else { "-" };
+        format!(
+            "{kind}rw-r--r-- 1 me me {} Dec 31 01:53 {name}\r\n",
+            about.len()
+        )
+    }
+
     fn start_sftp(&self) -> String {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         listener.set_nonblocking(true).unwrap();
@@ -278,7 +288,9 @@ impl Server {
                 Ok(()) => "250 Done",
                 Err(_) => "550 No",
             };
-            if matches!(word, "STOR" | "RETR" | "NLST" | "DELE" | "RNTO") && self.hangs_up() {
+            if matches!(word, "STOR" | "RETR" | "NLST" | "LIST" | "DELE" | "RNTO")
+                && self.hangs_up()
+            {
                 return;
             }
             let answer = match word {
@@ -304,7 +316,7 @@ impl Server {
                     "350 From there".to_string()
                 }
                 "RETR" if !path.is_file() => "550 No".to_string(),
-                "STOR" | "RETR" | "NLST" => {
+                "STOR" | "RETR" | "NLST" | "LIST" => {
                     line.get_mut().write_all(b"150 Now\r\n").unwrap();
                     let (stream, _) = data.take().unwrap().accept().unwrap();
                     let mut data = Spoken::new(stream, config.as_ref());
@@ -331,7 +343,12 @@ impl Server {
                         }
                     } else {
                         let names = self.names(&folder).unwrap();
-                        let listed: String = names.iter().map(|n| format!("{n}\r\n")).collect();
+                        let listed: String = match word {
+                            "LIST" => std::iter::once("total 8\r\n".to_string())
+                                .chain(names.iter().map(|name| self.told(&folder, name)))
+                                .collect(),
+                            _ => names.iter().map(|n| format!("{n}\r\n")).collect(),
+                        };
                         data.write_all(listed.as_bytes()).unwrap();
                         data.end();
                         let empty = names.is_empty();
@@ -616,9 +633,13 @@ impl russh_sftp::server::Handler for Files {
     ) -> std::result::Result<Name, StatusCode> {
         let folder = String::from_utf8(handle.into_bytes()).unwrap();
         let names = self.listed.remove(&folder).ok_or(StatusCode::Eof)?;
+        let about = |name: &str| {
+            let about = fs::metadata(self.server.root.join(&folder).join(name)).unwrap();
+            FileAttributes::from(&about)
+        };
         let files = names
             .iter()
-            .map(|name| File::new(name, FileAttributes::default()))
+            .map(|name| File::new(name, about(name)))
             .collect();
         Ok(Name { id, files })
     }
@@ -756,6 +777,33 @@ fn a_server_tells_the_space_that_is_left() {
         assert_eq!(stand.space().space_left().unwrap(), Some(512_000));
         stand.space().put("one/a.txt", b"a", "", "").unwrap();
         assert_eq!(stand.space().space_left().unwrap(), Some(512_000));
+    }
+}
+
+#[test]
+fn only_what_rangee_put_there_is_weighed() {
+    for way in Way::ALL {
+        let stand = Stand::new(way);
+        let backups = ["safe".to_string(), "other/safe".to_string()];
+        // Before anything is there, not even the folders.
+        assert_eq!(stand.space().taken(&backups).unwrap(), 0);
+        let root = stand.dir.path();
+        let photos = root.join(&stand.access.folder);
+        let photo = format!("{}.jpg", "0a".repeat(16));
+        for (path, size) in [
+            (photos.join("summer 1").join(&photo), 1000),
+            (photos.join("summer 1/index.html"), 200),
+            (photos.join("summer 1/theirs.zip"), 5000),
+            (photos.join("theirs.jpg"), 5000),
+            (root.join("safe/files/0a/0a1.age"), 30),
+            (root.join("safe/lists/one.age"), 4),
+            (root.join("safe/theirs.txt"), 5000),
+        ] {
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, vec![0; size]).unwrap();
+        }
+        assert_eq!(stand.space().taken(&[]).unwrap(), 1200, "{way:?}");
+        assert_eq!(stand.space().taken(&backups).unwrap(), 1234, "{way:?}");
     }
 }
 

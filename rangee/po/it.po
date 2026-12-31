@@ -44,6 +44,15 @@ msgstr "Viola"
 msgid "Slate"
 msgstr "Ardesia"
 
+msgid "{} TB"
+msgstr "{} TB"
+
+msgid "{} GB"
+msgstr "{} GB"
+
+msgid "{} MB"
+msgstr "{} MB"
+
 msgid "The keys of a storage cannot read what it costs: OVH asks for another key. It can only read your projects and their use. It cannot order, change or delete anything."
 msgstr "Le chiavi di uno spazio online non possono leggere quanto costa: OVH chiede un'altra chiave. Può solo leggere i tuoi progetti e il loro uso. Non può ordinare, modificare o eliminare nulla."
 
@@ -176,8 +185,14 @@ msgstr "Cartella sul sito"
 msgid "The two folders are the same place: often, the folder “www/photos” of the server is seen at “https://www.example.org/photos”. Only albums shared as a web page need the web address and the folders: a backup does without."
 msgstr "Le due cartelle sono lo stesso posto: spesso la cartella «www/photos» del server si vede su «https://www.example.org/photos». Solo gli album condivisi come pagina web hanno bisogno dell'indirizzo web e delle cartelle: un backup ne fa a meno."
 
+msgid "To be warned before your photos no longer fit. The server does not tell rangée what your subscription allows: the company that hosts it does. Leave it empty if you do not know"
+msgstr "Per saperlo prima che le foto non ci stiano più. Il server non dice a rangée quanto permette il tuo abbonamento: lo dice l'azienda che lo ospita. Lascia vuoto se non lo sai"
+
 msgid "User"
 msgstr "Utente"
+
+msgid "Room your subscription allows"
+msgstr "Spazio permesso dal tuo abbonamento"
 
 msgid "Password"
 msgstr "Password"
@@ -367,6 +382,9 @@ msgstr "Scrivi prima il server e l'utente."
 
 msgid "The port is a number, from 1 to 65535."
 msgstr "La porta è un numero, da 1 a 65535."
+
+msgid "The room is a number, as 100 MB or 10 GB."
+msgstr "Lo spazio è un numero, come 100 MB o 10 GB."
 
 msgid "Choose the file of your key first."
 msgstr "Scegli prima il file della tua chiave."
@@ -2108,6 +2126,9 @@ msgstr "Circa {} di copie in tutto. I tuoi file non vengono inviati."
 msgid "The photo could not be read"
 msgstr "Non è stato possibile leggere la foto"
 
+msgid "That is more than what is left. The hosting company may refuse the last photos."
+msgstr "È più dello spazio rimasto. L'azienda potrebbe rifiutare le ultime foto."
+
 msgid "The link stays the same."
 msgstr "Il link resta lo stesso."
 
@@ -3695,11 +3716,11 @@ msgstr "Manca il suo indirizzo web: scrivilo nell'account"
 msgid "Your backup is in this container too, and needs “Versioning” on: what you stop sharing can no longer be seen, but the container keeps it, and you go on paying for it. A second container only for shared albums avoids that."
 msgstr "Anche il tuo backup è in questo contenitore e ha bisogno di «Versioning»: ciò che smetti di condividere non si vede più, ma il contenitore lo conserva e continui a pagarlo. Un secondo contenitore solo per gli album condivisi lo evita."
 
-msgid "{} left on the server"
-msgstr "{} liberi sul server"
+msgid "{left} left of the {allowed} of your subscription"
+msgstr "Restano {left} dei {allowed} del tuo abbonamento"
 
-msgid "As the server says it. Some hosting companies tell what is left on a whole disk that you share with other customers"
-msgstr "Secondo il server. Alcuni fornitori di hosting indicano ciò che resta su un intero disco, che condividi con altri clienti"
+msgid "So that you know whether more photos fit. rangée takes off your limit what it put on the server itself: it does not know the other files of your website"
+msgstr "Per sapere se ci stanno altre foto. rangée toglie dal tuo limite ciò che ha messo lui stesso sul server: non conosce gli altri file del tuo sito"
 
 msgid "The address of the website is not one: it begins with https://"
 msgstr "L'indirizzo del sito non è valido: comincia con https://"
@@ -6491,6 +6512,18 @@ msgstr "Scegli prima l'unità di lavoro: è quella di cui si fa il backup."
 msgid "A backup is running already: see the Tasks, where that can be stopped"
 msgstr "È già in corso un backup: vedere le Attività, dove può essere interrotto"
 
+msgid "What goes to {place} weighs {weighs}, and your subscription allows {allowed}."
+msgstr "Ciò che va a {place} pesa {weighs}, e il tuo abbonamento permette {allowed}."
+
+msgid "This backup does not fit"
+msgstr "Questo backup non ci sta"
+
+msgid "If you go on, the server will refuse the last photos."
+msgstr "Se continui, il server rifiuterà le ultime foto."
+
+msgid "Back up anyway"
+msgstr "Fai backup comunque"
+
 msgid "“{}” has them: sync it with this drive first."
 msgstr "«{}» le ha: sincronizzala prima con questa unità."
 
@@ -6505,9 +6538,6 @@ msgstr "Questa unità non ha queste modifiche. Un backup da questa unità le sos
 
 msgid "Sync first?"
 msgstr "Sincronizzare prima?"
-
-msgid "Back up anyway"
-msgstr "Fai backup comunque"
 
 msgid "Sync, then back up"
 msgstr "Sincronizza, poi fai backup"

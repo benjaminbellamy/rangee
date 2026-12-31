@@ -301,8 +301,8 @@ pub struct MapPhoto {
 /// A photo without a position that could take the one of a photo taken
 /// shortly before or after.
 #[derive(Debug, Clone, PartialEq)]
-pub struct Borrowable {
-    pub photo: PhotoRow,
+pub struct Borrowable<F = String> {
+    pub photo: PhotoRow<F>,
     /// The position it would take, as latitude and longitude in degrees.
     pub position: (f64, f64),
     /// What the place at that position is called; `None` when it has no
@@ -644,9 +644,9 @@ struct Shown {
 
 /// Where a photo stands among those that look like it.
 #[derive(Debug, Clone, PartialEq)]
-pub struct Ranked {
-    /// Relative path of the album holding it.
-    pub album: String,
+pub struct Ranked<F = String> {
+    /// The album holding it, as in [`PhotoRow`].
+    pub album: F,
     pub stem: String,
     /// 1 for the best of the group; photos as good share a place.
     pub rank: usize,
@@ -658,9 +658,10 @@ pub struct Ranked {
 
 /// One photo as shown in a list: all its files together.
 #[derive(Debug, Clone, PartialEq)]
-pub struct PhotoRow {
-    /// Relative path of the album holding it.
-    pub album: String,
+pub struct PhotoRow<F = String> {
+    /// The album holding it: its relative path, or a
+    /// [`Folder`](crate::drives::Folder) that knows its drive too.
+    pub album: F,
     pub stem: String,
     pub taken_at: String,
     pub dated: bool,
@@ -688,9 +689,30 @@ pub struct PhotoRow {
     pub marked: bool,
 }
 
+impl<F> PhotoRow<F> {
+    /// The same photo, told another way by the folder that holds it.
+    pub fn held_in<G>(self, folder: G) -> PhotoRow<G> {
+        PhotoRow {
+            album: folder,
+            stem: self.stem,
+            taken_at: self.taken_at,
+            dated: self.dated,
+            formats: self.formats,
+            size: self.size,
+            preferred_file: self.preferred_file,
+            viewable_file: self.viewable_file,
+            verified_at: self.verified_at,
+            position_origin: self.position_origin,
+            imported_at: self.imported_at,
+            position: self.position,
+            marked: self.marked,
+        }
+    }
+}
+
 /// A face of the drive: the relative path of its album, the name of its
 /// photo and its rank among the faces of that photo.
-pub type FaceKey = (String, String, usize);
+pub type FaceKey<F = String> = (F, String, usize);
 
 /// A person the user named.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -726,16 +748,16 @@ pub enum FaceSet {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ListedFace {
-    pub key: FaceKey,
+pub struct ListedFace<F = String> {
+    pub key: FaceKey<F>,
     /// Whether it only may be of the person it is listed under.
     pub maybe: bool,
 }
 
 /// A face of a photo, as the photo itself is looked at.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PhotoFace {
-    pub key: FaceKey,
+pub struct PhotoFace<F = String> {
+    pub key: FaceKey<F>,
     /// Who it is, or may be; empty when nobody named it.
     pub person: String,
     /// Whether it only may be that person.
@@ -759,15 +781,24 @@ pub struct Library {
 }
 
 /// What the trashes of the albums of a drive hold.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct InTrash {
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InTrash<F = String> {
     /// Each photo by its folder and its name.
-    pub photos: Vec<(String, String)>,
+    pub photos: Vec<(F, String)>,
     /// The size of all their files.
     pub bytes: u64,
 }
 
-impl InTrash {
+impl<F> Default for InTrash<F> {
+    fn default() -> InTrash<F> {
+        InTrash {
+            photos: Vec::new(),
+            bytes: 0,
+        }
+    }
+}
+
+impl<F: std::ops::Deref<Target = str>> InTrash<F> {
     /// How many albums these photos are from, those filed by day only being
     /// in none.
     pub fn albums(&self) -> usize {

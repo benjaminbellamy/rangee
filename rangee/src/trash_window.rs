@@ -9,6 +9,7 @@ use gettextrs::{gettext as tr, ngettext};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 use rangee_core::albums::TrashedPhoto;
+use rangee_core::drives::{Folder, PhotoKey};
 use rangee_core::library_db::AlbumTarget;
 
 use crate::message::{Message, post};
@@ -19,8 +20,8 @@ const PICTURE_WIDTH: i32 = 120;
 
 /// A photo in the trash, as the window lists it.
 pub struct TrashEntry {
-    /// The folder whose trash it is in, as its path on the drive.
-    pub folder: String,
+    /// The folder whose trash it is in, as its drive and its path there.
+    pub folder: Folder,
     pub photo: TrashedPhoto,
     /// Its small picture, as a JPEG, when it has one.
     pub picture: Option<Vec<u8>>,
@@ -129,7 +130,7 @@ impl TrashWindow {
                 return;
             };
             let entries = trash.entries.borrow();
-            let photos: Vec<(String, String)> = trash
+            let photos: Vec<PhotoKey> = trash
                 .list
                 .selected_rows()
                 .iter()

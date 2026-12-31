@@ -2,13 +2,14 @@
 //! of the page, as many as there is room for.
 
 use std::cell::RefCell;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::rc::Rc;
 
 use async_channel::Sender;
 use gettextrs::gettext as tr;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
+use rangee_core::drives::Folder;
 
 use crate::message::{Message, post};
 
@@ -19,11 +20,11 @@ const GAP: i32 = 3;
 /// The rows there are however little room is left: the panel then scrolls.
 const LEAST_ROWS: i32 = 2;
 
-/// A photo that may be shown: its place in the page, its folder from the
-/// root of the drive, and its stem.
+/// A photo that may be shown: its place in the page, its folder,
+/// and its stem.
 pub struct BestPhoto {
     pub index: u32,
-    pub album: String,
+    pub album: Folder,
     pub stem: String,
 }
 
@@ -48,7 +49,6 @@ pub fn small_texture(folder: &Path, stem: &str) -> Result<Option<gdk::Texture>, 
 }
 
 struct Pictures {
-    root: PathBuf,
     sender: Sender<Message>,
     table: gtk::Grid,
     /// The photos with no button yet, the best first.
@@ -103,14 +103,13 @@ impl Pictures {
     /// Reads and decodes pictures away from the main loop, one after the
     /// other. A panel filled anew meanwhile has dropped them.
     fn read(&self, wanted: Vec<(BestPhoto, glib::WeakRef<gtk::Picture>)>) {
-        let (root, sender) = (self.root.clone(), self.sender.clone());
+        let sender = self.sender.clone();
         glib::spawn_future_local(async move {
             for (BestPhoto { album, stem, .. }, picture) in wanted {
                 if picture.upgrade().is_none() {
                     return;
                 }
-                let folder = root.join(album);
-                let read = gio::spawn_blocking(move || small_texture(&folder, &stem)).await;
+                let read = gio::spawn_blocking(move || small_texture(&album.dir(), &stem)).await;
                 let error = match (read, picture.upgrade()) {
                     (_, None) => return,
                     (Ok(Ok(texture)), Some(picture)) => {
@@ -128,11 +127,7 @@ impl Pictures {
 
 /// The room left at the end of the panel, filled with the pictures of
 /// `photos`, the best first, for as long as there are some.
-pub fn best_pictures(
-    root: PathBuf,
-    sender: Sender<Message>,
-    photos: Vec<BestPhoto>,
-) -> gtk::Overlay {
+pub fn best_pictures(sender: Sender<Message>, photos: Vec<BestPhoto>) -> gtk::Overlay {
     let table = gtk::Grid::new();
     table.set_column_spacing(GAP as u32);
     table.set_row_spacing(GAP as u32);
@@ -146,7 +141,6 @@ pub fn best_pictures(
     holder.set_child(Some(&room));
     holder.add_overlay(&table);
     let pictures = Rc::new(RefCell::new(Pictures {
-        root,
         sender,
         table,
         left: photos.into_iter(),

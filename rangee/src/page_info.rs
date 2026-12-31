@@ -1,6 +1,7 @@
 //! What the right panel tells of a whole page of photos, when none of them
 //! is selected.
 
+use rangee_core::drives::{Folder, PhotoKey};
 use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet};
 
@@ -11,13 +12,13 @@ use gettextrs::{gettext as tr, ngettext};
 const NAMED_AT_MOST: usize = 12;
 
 /// One photo of the page.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct Shown {
-    pub key: (String, String),
+    pub key: PhotoKey,
     /// The day it was taken, when the photo says so.
     pub day: Option<String>,
     pub size: u64,
-    pub album: String,
+    pub album: Folder,
     pub camera: Option<String>,
     pub people: Vec<String>,
 }
@@ -29,7 +30,7 @@ pub struct Candidate {
     /// The stars the user gave it, then those rangée did.
     pub stars: (u8, u8),
     /// The group of look-alikes it is part of, if any.
-    pub alike: Option<(String, String)>,
+    pub alike: Option<PhotoKey>,
 }
 
 /// The places of the photos, the best first: by the stars of the user, then
@@ -105,8 +106,8 @@ impl Page {
     /// whether the user rated a photo, `analysed` whether rangée did.
     pub fn lines(
         &self,
-        rated: impl Fn(&(String, String)) -> bool,
-        analysed: impl Fn(&(String, String)) -> bool,
+        rated: impl Fn(&PhotoKey) -> bool,
+        analysed: impl Fn(&PhotoKey) -> bool,
     ) -> Vec<(String, String)> {
         let all = self.photos.len();
         let photos = format!("{all} {}", ngettext("photo", "photos", all as u32));
@@ -121,7 +122,7 @@ impl Page {
             None => String::new(),
         };
         let size = self.photos.iter().map(|photo| photo.size).sum();
-        let count = |told: &dyn Fn(&(String, String)) -> bool| {
+        let count = |told: &dyn Fn(&PhotoKey) -> bool| {
             self.photos.iter().filter(|photo| told(&photo.key)).count()
         };
         [
@@ -134,7 +135,7 @@ impl Page {
             (tr("Automatic rating"), of_all(count(&analysed))),
             (
                 tr("Albums"),
-                counted(self.photos.iter().map(|photo| photo.album.as_str())),
+                counted(self.photos.iter().map(|photo| photo.album.path())),
             ),
             (
                 tr("Cameras"),
@@ -164,12 +165,16 @@ impl Page {
 mod tests {
     use super::*;
 
+    fn folder(path: &str) -> Folder {
+        Folder::new(std::path::Path::new("/drive"), path)
+    }
+
     fn shown(stem: &str, day: Option<&str>, camera: Option<&str>, people: &[&str]) -> Shown {
         Shown {
-            key: ("2026/2026-08 Tour".to_string(), stem.to_string()),
+            key: (folder("2026/2026-08 Tour"), stem.to_string()),
             day: day.map(str::to_string),
             size: 1_000_000,
-            album: "2026/2026-08 Tour".to_string(),
+            album: folder("2026/2026-08 Tour"),
             camera: camera.map(str::to_string),
             people: people.iter().map(|name| name.to_string()).collect(),
         }
@@ -221,7 +226,7 @@ mod tests {
         Candidate {
             index,
             stars,
-            alike: alike.map(|group| ("Tour".to_string(), group.to_string())),
+            alike: alike.map(|group| (folder("Tour"), group.to_string())),
         }
     }
 

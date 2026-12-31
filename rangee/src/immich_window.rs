@@ -5,6 +5,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gettextrs::{gettext as tr, ngettext};
+use rangee_core::drives::PhotoKey;
 use rangee_core::immich::HeldAlbum;
 use rangee_core::publish::Destination;
 
@@ -110,7 +111,7 @@ impl ImmichWindow {
         parent: &impl IsA<gtk::Widget>,
         sender: &async_channel::Sender<Message>,
         account: &Account,
-        photos: Vec<(String, String)>,
+        photos: Vec<PhotoKey>,
         proposed: String,
         with_raw: bool,
         proposed_rights: rights::Proposed,

@@ -7,7 +7,8 @@ use async_channel::Sender;
 use gettextrs::gettext as tr;
 use gtk::prelude::*;
 use gtk::{gdk, pango};
-use rangee_core::library_db::{FaceKey, PhotoFace};
+use rangee_core::drives::{FaceKey, Folder};
+use rangee_core::library_db::PhotoFace;
 
 use crate::message::{Message, post};
 
@@ -42,7 +43,7 @@ impl FaceFields {
     /// pictures and what was being typed are taken over.
     pub fn new(
         sender: &Sender<Message>,
-        faces: Vec<PhotoFace>,
+        faces: Vec<PhotoFace<Folder>>,
         names: Vec<String>,
         before: Option<&FaceFields>,
     ) -> FaceFields {
@@ -197,7 +198,7 @@ fn suggestions(entry: &gtk::Entry, names: &Rc<Vec<String>>) -> gtk::Box {
 }
 
 /// Asks whether a face is of the person it looks like.
-fn question(sender: &Sender<Message>, face: &PhotoFace) -> gtk::Box {
+fn question(sender: &Sender<Message>, face: &PhotoFace<Folder>) -> gtk::Box {
     let asked = gtk::Label::new(Some(&tr("Is it {}?").replace("{}", &face.person)));
     asked.set_xalign(0.0);
     asked.set_wrap(true);

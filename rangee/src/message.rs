@@ -245,14 +245,14 @@ pub enum Message {
     AskPosition,
     /// The user typed where a photo was taken: coordinates or a place name.
     PositionTyped {
-        album: String,
+        album: rangee_core::drives::Folder,
         stem: String,
         text: String,
     },
     /// The service answered where the place typed for a photo is; `None`
     /// when it knows no such place.
     PlaceFound {
-        album: String,
+        album: rangee_core::drives::Folder,
         stem: String,
         text: String,
         result: Result<Option<(f64, f64)>, String>,
@@ -286,7 +286,7 @@ pub enum Message {
     /// darktable has rendered a photo, or could not.
     Rendered {
         /// The album and the stem of the photo.
-        photo: (String, String),
+        photo: rangee_core::drives::PhotoKey,
         /// The place of the copy in the album.
         result: Result<String, String>,
     },
@@ -302,7 +302,7 @@ pub enum Message {
     /// Change what is said of these photos, each told by the relative path
     /// of its folder and its name.
     Annotate {
-        photos: Vec<(String, String)>,
+        photos: Vec<rangee_core::drives::PhotoKey>,
         change: rangee_core::albums::Change,
     },
     /// Keywords of photos were written to the drive: the list of the
@@ -334,7 +334,7 @@ pub enum Message {
     ShowTrash(Option<rangee_core::library_db::AlbumTarget>),
     /// The trash window: put these photos back, each told by the folder
     /// whose trash it is in and its name.
-    RestoreTrashed(Vec<(String, String)>),
+    RestoreTrashed(Vec<rangee_core::drives::PhotoKey>),
     /// The trash window: delete for good what it lists, once confirmed.
     EmptyTrash,
     EmptyTrashConfirmed,
@@ -368,7 +368,7 @@ pub enum Message {
     /// That album was chosen: its name, or none for the folders by day.
     AlbumChosen {
         album: Option<String>,
-        photos: Vec<(String, String)>,
+        photos: Vec<rangee_core::drives::PhotoKey>,
     },
     /// Photos moved to an album, and can be put back.
     PhotosMoved(crate::tasks::Moved),
@@ -430,7 +430,7 @@ pub enum Message {
     /// is told by the path of its album and its name.
     PhotosDropped {
         onto: rangee_core::library_db::AlbumTarget,
-        photos: Vec<(String, String)>,
+        photos: Vec<rangee_core::drives::PhotoKey>,
     },
     /// Files were dropped on an album of the left panel.
     FilesDropped {
@@ -487,7 +487,7 @@ pub enum Message {
     ThumbWidthChosen(i32),
     /// A frame of a film was made its small picture, and kept on the drive.
     FilmPicture {
-        album: String,
+        album: rangee_core::drives::Folder,
         stem: String,
         jpeg: Vec<u8>,
     },
@@ -495,18 +495,18 @@ pub enum Message {
     PlayOrPause,
     /// The grid shows a photo of an album whose small pictures are not in
     /// memory.
-    PicturesWanted(String),
+    PicturesWanted(rangee_core::drives::Folder),
     /// The small pictures of an album have been read for the `round`-th
     /// filling of the photo grid: each with the stem of its photo.
     SmallPictures {
         round: u64,
-        album: String,
+        album: rangee_core::drives::Folder,
         pictures: Vec<(String, Vec<u8>)>,
     },
     /// A photo of the grid has been read from its file, `edge` pixels wide
     /// or high at most, to be shown larger than its small picture allows.
     SharpPicture {
-        photo: (String, String),
+        photo: rangee_core::drives::PhotoKey,
         edge: i32,
         result: Result<gtk::gdk::Texture, String>,
     },
@@ -528,17 +528,14 @@ pub enum Message {
     },
     /// The lens of some photos of an album was said, and their small pictures
     /// made again.
-    LensesSaid {
-        root: PathBuf,
-        album: String,
-    },
+    LensesSaid(rangee_core::drives::Folder),
     /// Asks for the name of a lens these photos were taken with, which no
     /// photo names yet.
-    NewLens(Vec<(String, String)>),
+    NewLens(Vec<rangee_core::drives::PhotoKey>),
     /// These photos were taken with this lens; `None` for the one the camera
     /// wrote in each.
     SayLens {
-        photos: Vec<(String, String)>,
+        photos: Vec<rangee_core::drives::PhotoKey>,
         lens: Option<SaidLens>,
     },
     /// How far the job of the queue that runs is.
@@ -782,12 +779,12 @@ pub enum Message {
     FacesAskName,
     /// The name asked for these faces was typed.
     FacesNamed {
-        faces: Vec<rangee_core::library_db::FaceKey>,
+        faces: Vec<rangee_core::drives::FaceKey>,
         name: String,
     },
     /// The user says a face is not the person it was proposed for.
     FaceRefused {
-        face: rangee_core::library_db::FaceKey,
+        face: rangee_core::drives::FaceKey,
         name: String,
     },
     /// Shows the photo of the face the menu was opened on.
@@ -799,7 +796,7 @@ pub enum Message {
     FacePicturesLoaded {
         round: Option<u64>,
         pictures: Vec<(
-            rangee_core::library_db::FaceKey,
+            rangee_core::drives::FaceKey,
             Result<gtk::gdk::Texture, String>,
         )>,
     },
@@ -812,10 +809,10 @@ pub enum Message {
     /// those shown when none is selected.
     Process,
     /// The same for one photo, told by its album and its name.
-    ProcessPhoto(String, String),
+    ProcessPhoto(rangee_core::drives::Folder, String),
     /// Gives stars to one photo, told by its album and its name, whatever is
     /// selected.
-    RatePhoto(String, String, u8),
+    RatePhoto(rangee_core::drives::Folder, String, u8),
     /// All that is missing of the photos of an album is to be worked out.
     AnalyseAlbum(rangee_core::library_db::AlbumTarget),
     /// The task that works on chosen photos ended, by itself or stopped.
@@ -853,7 +850,7 @@ pub enum Message {
     /// their raw files go too.
     PublishConfirmed {
         account: u32,
-        photos: Vec<(String, String)>,
+        photos: Vec<rangee_core::drives::PhotoKey>,
         into: Option<rangee_core::publish::Destination>,
         with_raw: bool,
         rights: Option<rangee_core::rights::Rights>,
@@ -1313,14 +1310,14 @@ pub enum Message {
     AlikeDifferenceChosen(u32),
     /// Selects the photos of the page that are of a group of photos that
     /// look alike, told by its first photo.
-    SelectAlike((String, String)),
+    SelectAlike(rangee_core::drives::PhotoKey),
     /// An import ended with every file on the drive, in these albums,
     /// told by their place on it.
     ImportDone {
         task: u64,
         albums: Vec<String>,
         /// The photos that came, each by its album and its name.
-        photos: Vec<(String, String)>,
+        photos: Vec<rangee_core::drives::PhotoKey>,
     },
     /// An import from a card, a phone or a camera ended without its box
     /// for deleting ticked: whether to delete now is asked, and answered

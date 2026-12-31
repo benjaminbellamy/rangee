@@ -75,8 +75,8 @@ pub enum Reason {
 
 /// A photo that probably names the wrong lens.
 #[derive(Debug, Clone, PartialEq)]
-pub struct Doubt {
-    pub album: String,
+pub struct Doubt<F = String> {
+    pub album: F,
     pub stem: String,
     pub reason: Reason,
     /// The lens it probably was; `None` when none of those known could be.

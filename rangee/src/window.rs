@@ -21,6 +21,7 @@ use rangee_core::device::{
     DeviceFile, PictureFolder, Plugged, Usb, Who, described, is_screenshots,
 };
 use rangee_core::disk::DiskKind;
+use rangee_core::drives::{FaceKey, Folder, OpenDrives, PhotoKey};
 use rangee_core::elsewhere::FilesElsewhere;
 use rangee_core::faces::{FacePart, Part};
 use rangee_core::filter::{Filter, Told, one_case};
@@ -35,8 +36,7 @@ use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::keyword_tree::{self, Branch, KeywordTree};
 use rangee_core::lens_check::{Doubt, KnownLens, Reason};
 use rangee_core::library_db::{
-    AlbumInfo, AlbumTarget, FaceKey, FaceSet, Library, People, PhotoRow, PositionChoice,
-    Whereabouts,
+    AlbumInfo, AlbumTarget, FaceSet, Library, People, PhotoRow, PositionChoice, Whereabouts,
 };
 use rangee_core::link::SharedAlbum;
 use rangee_core::lock;
@@ -208,7 +208,7 @@ fn first_shown(scrolled: f64, height: f64, photos: u32, columns: u32) -> u32 {
 }
 
 /// The day a photo was taken, as `2026-06-22`.
-fn day_of(photo: &PhotoRow) -> &str {
+fn day_of(photo: &PhotoRow<Folder>) -> &str {
     photo.taken_at.get(..10).unwrap_or(&photo.taken_at)
 }
 
@@ -220,12 +220,12 @@ fn date_and_hour(at: chrono::NaiveDateTime) -> (String, String) {
 }
 
 /// When a photo was taken.
-fn time_of(photo: &PhotoRow) -> Option<chrono::NaiveDateTime> {
+fn time_of(photo: &PhotoRow<Folder>) -> Option<chrono::NaiveDateTime> {
     photo.taken_at.parse().ok()
 }
 
 /// The photos of the timeline: the first of each day is told its day.
-fn with_days(photos: Vec<PhotoRow>) -> Vec<ListedPhoto> {
+fn with_days(photos: Vec<PhotoRow<Folder>>) -> Vec<ListedPhoto> {
     let mut listed: Vec<ListedPhoto> = photos
         .into_iter()
         .map(|photo| ListedPhoto {
@@ -313,7 +313,7 @@ fn places_in_view(scrolled: f64, page: f64, height: f64, places: u32, columns: u
 }
 
 /// Whether what is listed as a photo is a video.
-fn is_video(photo: &PhotoRow) -> bool {
+fn is_video(photo: &PhotoRow<Folder>) -> bool {
     photo
         .formats
         .split('+')
@@ -1941,7 +1941,7 @@ fn album_holding(folders: &[AlbumTarget]) -> Option<&str> {
 
 /// The photos being dragged from the grid: for each, the path of its album
 /// and its name.
-struct DraggedPhotos(Vec<(String, String)>);
+struct DraggedPhotos(Vec<PhotoKey>);
 
 /// Lets photos dragged from the grid be dropped on a line of the left
 /// panel that leads to a folder of photos.
@@ -3414,7 +3414,7 @@ enum ScriptStep {
     Run {
         root: PathBuf,
         file: String,
-        photos: Vec<(String, String)>,
+        photos: Vec<PhotoKey>,
     },
     /// Show what an AI assistant proposes.
     Ask(tasks::Proposal),
@@ -3441,7 +3441,7 @@ struct State {
     /// until it has described photos or a drive is opened.
     sorting_gave_up: bool,
     /// The photos asked for meanwhile, each by its album and its name.
-    to_process: Vec<(String, String)>,
+    to_process: Vec<PhotoKey>,
     /// Whether photos are being published: one task at a time.
     publishing: bool,
     /// Which photos are shown of the page at `filtered`; another page
@@ -3452,7 +3452,7 @@ struct State {
     filtered: Option<Place>,
     /// The photos shown since the filter was chosen: one that is rated or
     /// labelled stays there, even when it no longer matches.
-    let_through: HashSet<(String, String)>,
+    let_through: HashSet<PhotoKey>,
     naming_gave_up: bool,
     /// The photo the viewer shows, or is about to.
     viewing: Option<PathBuf>,
@@ -3463,7 +3463,7 @@ struct State {
     /// it is the one shown.
     logo_played: bool,
     logo_playing: Rc<RefCell<Option<gtk::Svg>>>,
-    library: Option<Library>,
+    library: Option<OpenDrives>,
     /// What the working drive last said of its health, and what in it is
     /// worth a warning.
     health: Option<(PathBuf, Health, Vec<Worry>)>,
@@ -3522,7 +3522,7 @@ struct State {
     to_bring: HashMap<PathBuf, Result<(usize, usize), String>>,
     /// Where each photo stands among its look-alikes, by album and name:
     /// worked out when first asked, and again once the library changed.
-    alike_ranks: Option<HashMap<(String, String), rangee_core::library_db::Ranked>>,
+    alike_ranks: Option<HashMap<PhotoKey, rangee_core::library_db::Ranked<Folder>>>,
 }
 
 pub struct Ui {
@@ -3635,7 +3635,7 @@ pub struct Ui {
     /// The window that tells where a copy comes from, once it was opened.
     copy_window: RefCell<Option<Rc<CopyWindow>>>,
     /// The photo to select once its album is shown, by its folder and name.
-    to_select: RefCell<Option<(String, String)>>,
+    to_select: RefCell<Option<PhotoKey>>,
     /// The window of health reports, while one is open.
     health_window: RefCell<Option<Rc<crate::health_window::HealthWindow>>>,
     /// The window of the trash of an album, while one is open.
@@ -3667,9 +3667,9 @@ pub struct Ui {
     lens_check: Rc<RefCell<LensCheck>>,
     /// The photos whose caption or keywords are still as a model wrote
     /// them, with the name of that model, under the same keys.
-    described_by: RefCell<HashMap<(String, String), String>>,
+    described_by: RefCell<HashMap<PhotoKey, String>>,
     /// Where the photos of the drive were published, under the same keys.
-    published: RefCell<HashMap<(String, String), Vec<Published>>>,
+    published: RefCell<HashMap<PhotoKey, Vec<Published>>>,
     /// The accounts in the settings, what is said where photos cannot be
     /// shared for want of an account, by the action, and the window that adds or changes one.
     accounts: accounts::List,
@@ -3789,11 +3789,11 @@ pub struct Ui {
     actions_need_ai: Vec<(Job, gio::SimpleAction)>,
     /// The XMP files other software keeps for the photos of the drive, by
     /// their names in the album, under the same keys.
-    other_sidecars: RefCell<HashMap<(String, String), Vec<String>>>,
+    other_sidecars: RefCell<HashMap<PhotoKey, Vec<String>>>,
     /// The copies of the photos of the drive that other software exported
     /// and the viewer can show, by their place in the album, under the
     /// same keys.
-    exports: RefCell<HashMap<(String, String), Vec<String>>>,
+    exports: RefCell<HashMap<PhotoKey, Vec<String>>>,
     /// Says over the photo of the viewer which version of it is shown.
     viewer_version: gtk::Label,
     /// Turns while the photo of the viewer is read.
@@ -5722,11 +5722,11 @@ fn histogram_picture(picture: &gdk::Texture) -> gtk::DrawingArea {
 #[derive(Default)]
 struct GridQuality {
     shown: ShownQuality,
-    levels: HashMap<(String, String), [Option<f64>; rangee_core::quality::LEVELS]>,
-    ranks: HashMap<(String, String), rangee_core::library_db::Ranked>,
-    curves: HashMap<(String, String), Rc<Curves>>,
+    levels: HashMap<PhotoKey, [Option<f64>; rangee_core::quality::LEVELS]>,
+    ranks: HashMap<PhotoKey, rangee_core::library_db::Ranked<Folder>>,
+    curves: HashMap<PhotoKey, Rc<Curves>>,
     /// The eyes and the mouth measured, for the photos with a face.
-    parts: HashMap<(String, String), Vec<Square>>,
+    parts: HashMap<PhotoKey, Vec<Square>>,
 }
 
 /// Where an eye or a mouth is on a photo, and the colour of its level.
@@ -6649,7 +6649,7 @@ fn popover_with(list: &gtk::ListBox) -> gtk::Popover {
 
 /// A photo as a line of the photo list.
 struct ListedPhoto {
-    photo: PhotoRow,
+    photo: PhotoRow<Folder>,
     /// On the page of the photos that can borrow a position: the one this
     /// photo would take, and what that place is called.
     offer: Option<((f64, f64), String)>,
@@ -6664,7 +6664,7 @@ struct ListedPhoto {
 struct Alike {
     /// What tells the group: the album and the lowercase stem of its best
     /// photo.
-    group: (String, String),
+    group: PhotoKey,
     /// How many photos of the page it holds.
     count: usize,
     /// How the photo stands in the frame of its group, when groups are
@@ -6689,11 +6689,11 @@ struct Framed {
 /// stay under their day.
 fn tell_alike(
     photos: Vec<ListedPhoto>,
-    groups: &[Vec<(String, String)>],
+    groups: &[Vec<PhotoKey>],
     together: bool,
 ) -> Vec<ListedPhoto> {
     // Its group, and its place in it.
-    let mut group_of: HashMap<(String, String), (usize, usize)> = HashMap::new();
+    let mut group_of: HashMap<PhotoKey, (usize, usize)> = HashMap::new();
     for (group, members) in groups.iter().enumerate() {
         for (place, (album, stem)) in members.iter().enumerate() {
             group_of.insert((album.clone(), stem.to_lowercase()), (group, place));
@@ -6881,18 +6881,18 @@ pub fn popup_at(menu: &gtk::PopoverMenu, widget: &gtk::Widget, x: f64, y: f64) {
 #[derive(Default)]
 struct GridPictures {
     /// As JPEGs, by album then stem; empty for a photo that has none.
-    jpegs: HashMap<String, HashMap<String, glib::Bytes>>,
+    jpegs: HashMap<Folder, HashMap<String, glib::Bytes>>,
     /// The albums whose pictures were asked for, read or not yet.
-    asked: HashSet<String>,
+    asked: HashSet<Folder>,
     /// The albums read, the one read the longest ago first, each with the
     /// size of its pictures.
-    read: VecDeque<(String, usize)>,
-    shown: HashMap<(String, String), glib::WeakRef<gtk::Picture>>,
+    read: VecDeque<(Folder, usize)>,
+    shown: HashMap<PhotoKey, glib::WeakRef<gtk::Picture>>,
     /// The photos in view, when they are shown larger than their small
     /// pictures allow, with the file each is read from.
-    sharp_wanted: Vec<((String, String), PathBuf)>,
+    sharp_wanted: Vec<(PhotoKey, PathBuf)>,
     /// Those of them read so far; `None` for one that could not be.
-    sharp: HashMap<(String, String), Option<gdk::Texture>>,
+    sharp: HashMap<PhotoKey, Option<gdk::Texture>>,
     /// The longer side they are read at.
     sharp_edge: i32,
     reading_sharp: bool,
@@ -6906,17 +6906,17 @@ const PICTURES_KEPT: usize = 256 << 20;
 /// ago first, for the pictures kept to fit in `room` bytes. An album with a
 /// photo on screen is never forgotten.
 fn albums_to_forget(
-    read: &VecDeque<(String, usize)>,
+    read: &VecDeque<(Folder, usize)>,
     room: usize,
-    on_screen: &HashSet<&str>,
-) -> Vec<String> {
+    on_screen: &HashSet<&Folder>,
+) -> Vec<Folder> {
     let mut held: usize = read.iter().map(|(_, size)| size).sum();
     let mut forgotten = Vec::new();
     for (album, size) in read {
         if held <= room {
             break;
         }
-        if !on_screen.contains(album.as_str()) {
+        if !on_screen.contains(album) {
             held -= size;
             forgotten.push(album.clone());
         }
@@ -6936,16 +6936,16 @@ impl GridPictures {
 
     /// Keeps the pictures just read of an album, and forgets those of
     /// albums no longer on screen when there are too many.
-    fn keep(&mut self, album: &str, pictures: Vec<(String, Vec<u8>)>) {
+    fn keep(&mut self, album: &Folder, pictures: Vec<(String, Vec<u8>)>) {
         let size = pictures.iter().map(|(_, jpeg)| jpeg.len()).sum();
         let pictures = pictures
             .into_iter()
             .map(|(stem, jpeg)| (stem.to_lowercase(), glib::Bytes::from_owned(jpeg)))
             .collect();
-        self.jpegs.insert(album.to_string(), pictures);
+        self.jpegs.insert(album.clone(), pictures);
         self.read.retain(|(known, _)| known != album);
-        self.read.push_back((album.to_string(), size));
-        let on_screen: HashSet<&str> = self.shown.keys().map(|(of, _)| of.as_str()).collect();
+        self.read.push_back((album.clone(), size));
+        let on_screen: HashSet<&Folder> = self.shown.keys().map(|(of, _)| of).collect();
         for forgotten in albums_to_forget(&self.read, PICTURES_KEPT, &on_screen) {
             self.jpegs.remove(&forgotten);
             self.asked.remove(&forgotten);
@@ -6956,20 +6956,20 @@ impl GridPictures {
 
 /// What is said of the photos of the drive that have an XMP file, each
 /// under the key `picture_key` gives its photo.
-type Said = Rc<RefCell<HashMap<(String, String), Annotations>>>;
+type Said = Rc<RefCell<HashMap<PhotoKey, Annotations>>>;
 /// The stars rangée gives by itself to the measured photos, by album and
 /// lowercase stem.
-type OwnStars = Rc<RefCell<HashMap<(String, String), u8>>>;
+type OwnStars = Rc<RefCell<HashMap<PhotoKey, u8>>>;
 /// The measured photos a face was found in, by album and lowercase stem.
-type WithFace = Rc<RefCell<HashSet<(String, String)>>>;
+type WithFace = Rc<RefCell<HashSet<PhotoKey>>>;
 
 /// What is known of the photos whose camera knew nothing of the lens, by
 /// album and lowercase stem.
 #[derive(Default)]
 struct LensCheck {
     /// The lens the file of each names, if any.
-    written: HashMap<(String, String), Option<String>>,
-    doubts: HashMap<(String, String), Doubt>,
+    written: HashMap<PhotoKey, Option<String>>,
+    doubts: HashMap<PhotoKey, Doubt<Folder>>,
     /// The lenses they may have been taken with.
     known: Vec<KnownLens>,
 }
@@ -6987,7 +6987,7 @@ fn doubt_text(reason: Reason) -> String {
 }
 
 /// The lens proposed for all these photos: the only one there is a doubt for.
-fn same_suggestion<'a>(doubts: impl Iterator<Item = &'a Doubt>) -> Option<SaidLens> {
+fn same_suggestion<'a>(doubts: impl Iterator<Item = &'a Doubt<Folder>>) -> Option<SaidLens> {
     let mut suggested: Vec<&Option<SaidLens>> = doubts.map(|doubt| &doubt.suggested).collect();
     suggested.dedup();
     match suggested.as_slice() {
@@ -7063,8 +7063,8 @@ fn formats_label(formats: &str, has_xmp: bool, has_export: bool, published: bool
 
 /// Photos, each by its folder and its name, as the names of the photos of
 /// each folder: the photos of a page may come from several.
-fn by_folder(photos: Vec<(String, String)>) -> Vec<(String, Vec<String>)> {
-    let mut by_folder: Vec<(String, Vec<String>)> = Vec::new();
+fn by_folder(photos: Vec<PhotoKey>) -> Vec<(Folder, Vec<String>)> {
+    let mut by_folder: Vec<(Folder, Vec<String>)> = Vec::new();
     for (folder, stem) in photos {
         match by_folder.iter_mut().find(|(known, _)| *known == folder) {
             Some((_, stems)) => stems.push(stem),
@@ -7074,12 +7074,39 @@ fn by_folder(photos: Vec<(String, String)>) -> Vec<(String, Vec<String>)> {
     by_folder
 }
 
+/// Rows of photos as their own drive knows them.
+fn rows_there(photos: Vec<PhotoRow<Folder>>) -> Vec<PhotoRow> {
+    let photos = photos.into_iter();
+    photos
+        .map(|photo| {
+            let folder = photo.album.path().to_string();
+            photo.held_in(folder)
+        })
+        .collect()
+}
+
+/// Names of photos as their own drive knows them.
+fn names_there(photos: Vec<PhotoKey>) -> Vec<(String, String)> {
+    let photos = photos.into_iter();
+    photos
+        .map(|(folder, stem)| (folder.path().to_string(), stem))
+        .collect()
+}
+
+/// These photos as the drive that receives imports knows them.
+fn on_the_drive(photos: Vec<(Folder, Vec<String>)>) -> Vec<(String, Vec<String>)> {
+    let photos = photos.into_iter();
+    photos
+        .map(|(folder, stems)| (folder.path().to_string(), stems))
+        .collect()
+}
+
 /// Sets apart the folders all of whose photos are given, `held` telling how
 /// many each holds, from those of which only some are.
 fn whole_albums(
-    photos: Vec<(String, Vec<String>)>,
+    photos: Vec<(Folder, Vec<String>)>,
     held: impl Fn(&str) -> Option<u64>,
-) -> (Vec<String>, Vec<(String, Vec<String>)>) {
+) -> (Vec<Folder>, Vec<(Folder, Vec<String>)>) {
     let (whole, some): (Vec<_>, Vec<_>) = photos
         .into_iter()
         // One photo clicked is wanted now, even alone in its album.
@@ -7090,7 +7117,7 @@ fn whole_albums(
 /// The album of a service proposed for photos, each by its folder and its
 /// name: the album they are all of, nothing when they are of several or
 /// of none.
-fn proposed_album(photos: &[(String, String)]) -> String {
+fn proposed_album(photos: &[PhotoKey]) -> String {
     let mut names = photos.iter().map(|(folder, _)| {
         AlbumTarget::from_relative_path(folder).and_then(|target| target.name().map(str::to_string))
     });
@@ -7111,10 +7138,10 @@ fn covers_of(account: &Account) -> String {
 /// How many photos of the active drive went to this account, one of those of
 /// Immich. `None` when two of them are on the same server: nothing tells
 /// then which of them a photo went to.
-fn sent_to(
+fn sent_to<F: Eq + std::hash::Hash>(
     account: &Account,
     accounts: &[Account],
-    published: &[(String, String, Published)],
+    published: &[(F, String, Published)],
 ) -> Option<usize> {
     let server = |account: &Account| format!("{}/", account.address);
     let own = server(account);
@@ -7135,10 +7162,7 @@ fn sent_to(
 }
 
 /// The photos that are not among those `marked`.
-fn left_unmarked(
-    photos: Vec<(String, String)>,
-    marked: &[(String, String)],
-) -> Vec<(String, String)> {
+fn left_unmarked(photos: Vec<PhotoKey>, marked: &[PhotoKey]) -> Vec<PhotoKey> {
     let marked: HashSet<_> = marked.iter().collect();
     photos
         .into_iter()
@@ -7250,7 +7274,7 @@ fn same_label(said: &[Annotations]) -> Option<Label> {
 
 /// Shows over a photo of the list what was measured of it, with its place
 /// among its look-alikes, or hides them.
-fn show_cell_quality(picture: &gtk::Picture, measured: &GridQuality, key: &(String, String)) {
+fn show_cell_quality(picture: &gtk::Picture, measured: &GridQuality, key: &PhotoKey) {
     if let Some(quality) = over_picture::<gtk::DrawingArea>(picture, "quality") {
         quality.set_visible(measured.levels.contains_key(key));
         quality.queue_draw();
@@ -7273,7 +7297,7 @@ fn show_cell_quality(picture: &gtk::Picture, measured: &GridQuality, key: &(Stri
 }
 
 /// Says the place of a photo among its look-alikes, when it has some.
-fn show_rank(label: &gtk::Label, ranked: Option<&rangee_core::library_db::Ranked>) {
+fn show_rank(label: &gtk::Label, ranked: Option<&rangee_core::library_db::Ranked<Folder>>) {
     label.set_visible(ranked.is_some());
     if let Some(ranked) = ranked {
         label.set_text(&format!(
@@ -7297,7 +7321,7 @@ fn over_picture<W: IsA<gtk::Widget>>(picture: &gtk::Picture, class: &str) -> Opt
 fn show_lens_question(
     question: &gtk::Box,
     check: &LensCheck,
-    key: &(String, String),
+    key: &PhotoKey,
     sender: &Sender<Message>,
 ) {
     clear(question);
@@ -7332,19 +7356,15 @@ fn shortened(text: &str) -> gtk::Label {
 /// What can be said of the lens of photos whose camera knew nothing of it,
 /// over a photo as in the panel: when some probably name the wrong one, to
 /// leave it so or to take the one proposed, for these; and another, for all.
-fn lens_answers(
-    check: &LensCheck,
-    photos: &[(String, String)],
-    sender: &Sender<Message>,
-) -> adw::WrapBox {
-    let key = |photo: &(String, String)| (photo.0.clone(), photo.1.to_lowercase());
-    let doubted: Vec<(String, String)> = photos
+fn lens_answers(check: &LensCheck, photos: &[PhotoKey], sender: &Sender<Message>) -> adw::WrapBox {
+    let key = |photo: &PhotoKey| (photo.0.clone(), photo.1.to_lowercase());
+    let doubted: Vec<PhotoKey> = photos
         .iter()
         .filter(|photo| check.doubts.contains_key(&key(photo)))
         .cloned()
         .collect();
     let suggested = same_suggestion(doubted.iter().map(|photo| &check.doubts[&key(photo)]));
-    let say = |photos: &[(String, String)], lens: Option<SaidLens>| {
+    let say = |photos: &[PhotoKey], lens: Option<SaidLens>| {
         let (photos, sender) = (photos.to_vec(), sender.clone());
         move || {
             let (photos, lens) = (photos.clone(), lens.clone());
@@ -7461,7 +7481,7 @@ fn other_lenses<'a>(
         .collect()
 }
 
-fn picture_key(photo: &PhotoRow) -> (String, String) {
+fn picture_key(photo: &PhotoRow<Folder>) -> PhotoKey {
     (photo.album.clone(), photo.stem.to_lowercase())
 }
 
@@ -7471,7 +7491,7 @@ fn picture_key(photo: &PhotoRow) -> (String, String) {
 fn show_small_picture(
     pictures: &Rc<RefCell<GridPictures>>,
     sender: &Sender<Message>,
-    key: (String, String),
+    key: PhotoKey,
 ) {
     let jpeg = {
         let pictures = pictures.borrow();
@@ -7549,7 +7569,7 @@ fn photo_details(listed: &ListedPhoto) -> String {
         } else {
             format!("{taken} ({})", tr("file date"))
         },
-        photo.album.clone(),
+        photo.album.to_string(),
         // Every file is verified when it is imported; this tells when it
         // was last read again and found intact.
         match photo.verified_at.as_deref().and_then(local_time) {
@@ -7585,7 +7605,7 @@ fn record_lines(listed: &ListedPhoto) -> Vec<(String, String)> {
                 format!("{taken} ({})", tr("file date"))
             },
         ),
-        (tr("Album"), photo.album.clone()),
+        (tr("Album"), photo.album.to_string()),
         (
             tr("Imported"),
             local_time(&photo.imported_at).unwrap_or_else(|| photo.imported_at.clone()),
@@ -8228,7 +8248,7 @@ fn photo_cells(
             } else {
                 line.item().and_downcast().into_iter().collect()
             };
-            let photos: Vec<(String, String)> = rows
+            let photos: Vec<PhotoKey> = rows
                 .iter()
                 .map(|row| {
                     let photo = &row.borrow::<ListedPhoto>().photo;
@@ -13046,7 +13066,7 @@ impl Ui {
                 self.state.borrow_mut().alike_ranks = None;
             }
             Message::SelectAlike(group) => {
-                let members: Vec<(String, String)> = self
+                let members: Vec<PhotoKey> = self
                     .listed_rows()
                     .iter()
                     .filter_map(|row| {
@@ -13239,18 +13259,15 @@ impl Ui {
                 }
             }
             Message::PicturesWanted(album) => {
-                if let Some(root) = self.library_root() {
-                    let wish = tasks::PicturesWanted {
-                        round: self.photo_round.load(Ordering::Relaxed),
-                        root,
-                        album,
-                    };
-                    // It only stops answering if it crashed.
-                    if self.picture_wishes.send(wish).is_err() {
-                        self.say(&tr(
-                            "Small pictures are no longer read: close rangée and open it again.",
-                        ));
-                    }
+                let wish = tasks::PicturesWanted {
+                    round: self.photo_round.load(Ordering::Relaxed),
+                    album,
+                };
+                // It only stops answering if it crashed.
+                if self.picture_wishes.send(wish).is_err() {
+                    self.say(&tr(
+                        "Small pictures are no longer read: close rangée and open it again.",
+                    ));
                 }
             }
             Message::SmallPictures {
@@ -13259,7 +13276,7 @@ impl Ui {
                 pictures,
             } => {
                 if round == self.photo_round.load(Ordering::Relaxed) {
-                    let keys: Vec<(String, String)> = {
+                    let keys: Vec<PhotoKey> = {
                         let mut shared = self.pictures.borrow_mut();
                         shared.keep(&album, pictures);
                         shared
@@ -13702,7 +13719,7 @@ impl Ui {
                 };
                 self.publish(tasks::ToPublish {
                     root,
-                    wanted: by_folder(photos),
+                    wanted: on_the_drive(by_folder(photos)),
                     account,
                     files: if with_raw {
                         Files::WithRaw
@@ -14361,7 +14378,9 @@ impl Ui {
             Message::ShowInAlbum { folder, stem } => {
                 let place = AlbumTarget::from_relative_path(&folder)
                     .map_or_else(|| Place::AlbumFolder(folder.clone()), Place::Album);
-                *self.to_select.borrow_mut() = Some((folder, stem.to_lowercase()));
+                *self.to_select.borrow_mut() = self
+                    .library_root()
+                    .map(|root| (Folder::new(root, folder), stem.to_lowercase()));
                 self.handle(Message::Go(place));
             }
             Message::Asked(told) => {
@@ -14756,7 +14775,7 @@ impl Ui {
             Message::TrashMarked => {
                 // Those shown, and no other: a marked photo that is hidden
                 // is not in the number the button tells.
-                let marked: Vec<(String, String)> = self
+                let marked: Vec<PhotoKey> = self
                     .listed_rows()
                     .iter()
                     .map(|row| row.borrow::<ListedPhoto>())
@@ -14766,29 +14785,30 @@ impl Ui {
                 self.trash_photos(marked);
             }
             Message::TrashAllMarked => {
-                let marked = self.of_library(Library::photos_marked);
+                let marked = self.of_library(OpenDrives::photos_marked);
                 self.trash_photos(marked);
             }
             Message::UnmarkAllMarked => {
-                let marked = self.of_library(Library::photos_marked);
-                if let Some(root) = self.library_root() {
-                    self.ask_trash(tasks::TrashJob::Unmark {
-                        root,
-                        by_folder: by_folder(marked),
-                    });
-                }
+                let marked = self.of_library(OpenDrives::photos_marked);
+                self.ask_trash(tasks::TrashJob::Unmark {
+                    by_folder: by_folder(marked),
+                });
             }
             Message::RestoreAllTrashed => {
-                let trash = self.of_library(Library::photos_in_trash);
+                let trash = self.of_library(OpenDrives::photos_in_trash);
                 post(&self.sender, Message::RestoreTrashed(trash.photos));
             }
             Message::ShowAllTrashes => {
                 let Some(root) = self.library_root() else {
                     return;
                 };
-                let trash = self.of_library(Library::photos_in_trash);
+                let trash = self.of_library(OpenDrives::photos_in_trash);
                 let holding: HashSet<String> =
-                    trash.photos.into_iter().map(|(folder, _)| folder).collect();
+                    trash
+                    .photos
+                    .into_iter()
+                    .map(|(folder, _)| folder.path().to_string())
+                    .collect();
                 let folders = self
                     .albums()
                     .into_iter()
@@ -14798,7 +14818,7 @@ impl Ui {
                 self.show_trash(&folder_name(&root), folders);
             }
             Message::EmptyAllTrashes => {
-                let trash = self.of_library(Library::photos_in_trash);
+                let trash = self.of_library(OpenDrives::photos_in_trash);
                 if !trash.photos.is_empty() {
                     self.ask_to_empty(trash.photos.len(), trash.bytes, &self.window, || {
                         Message::EmptyAllTrashesConfirmed
@@ -14806,7 +14826,7 @@ impl Ui {
                 }
             }
             Message::EmptyAllTrashesConfirmed => {
-                let trash = self.of_library(Library::photos_in_trash);
+                let trash = self.of_library(OpenDrives::photos_in_trash);
                 let folders = by_folder(trash.photos)
                     .into_iter()
                     .map(|(folder, _)| folder);
@@ -14830,16 +14850,7 @@ impl Ui {
                 }
             }
             Message::RestoreTrashed(photos) => {
-                let mut by_folder: Vec<(String, Vec<String>)> = Vec::new();
-                for (folder, stem) in photos {
-                    match by_folder.iter_mut().find(|(known, _)| *known == folder) {
-                        Some((_, stems)) => stems.push(stem),
-                        None => by_folder.push((folder, vec![stem])),
-                    }
-                }
-                let Some(root) = self.library_root() else {
-                    return;
-                };
+                let by_folder = by_folder(photos);
                 if by_folder.is_empty() || self.busy_with_a_task() {
                     return;
                 }
@@ -14852,7 +14863,6 @@ impl Ui {
                 let (task, _) = self.add_task(&title, None, false);
                 self.ask_trash(tasks::TrashJob::Restore {
                     task,
-                    root,
                     by_folder,
                 });
             }
@@ -14869,13 +14879,7 @@ impl Ui {
                 let Some(trash) = self.trash_window.borrow().clone() else {
                     return;
                 };
-                self.empty_trashes(
-                    trash
-                        .folders
-                        .iter()
-                        .map(AlbumTarget::relative_path)
-                        .collect(),
-                );
+                self.empty_trashes(self.of_library(|library| library.folders(&trash.folders)));
             }
             Message::ShowPhotoFiles => {
                 let files = self.files_of_selected_photo();
@@ -14904,7 +14908,7 @@ impl Ui {
             }
             Message::OpenAlbumFolder(album) => {
                 let folder = match &self.state.borrow().library {
-                    Some(library) => library.album_dir(&album),
+                    Some(library) => library.importing().album_dir(&album),
                     None => return,
                 };
                 let sender = self.sender.clone();
@@ -16426,7 +16430,7 @@ impl Ui {
                         WorkAsk::Do | WorkAsk::Redo => tr("There is no photo here to analyse"),
                     });
                 } else {
-                    let folders = by_folder(photos)
+                    let folders = on_the_drive(by_folder(photos))
                         .into_iter()
                         .map(|(folder, stems)| (folder, Some(stems)))
                         .collect();
@@ -16482,10 +16486,10 @@ impl Ui {
                     });
                 }
             }
-            Message::LensesSaid { root, album } => {
+            Message::LensesSaid(album) => {
                 // The pictures were read with the ratio of the other lens.
                 self.read_ahead.forget();
-                if self.library_root().as_ref() == Some(&root) {
+                if self.library_root().is_some_and(|root| root == album.drive()) {
                     // The page is not filled anew: the photos stay selected.
                     *self.lens_check.borrow_mut() = self.read_lens_check();
                     self.show_lens_questions();
@@ -17025,7 +17029,7 @@ impl Ui {
             .borrow()
             .library
             .as_ref()
-            .map(|library| library.root().to_path_buf())
+            .map(|library| library.importing().root().to_path_buf())
     }
 
     fn drive_name(&self) -> String {
@@ -17075,7 +17079,7 @@ impl Ui {
                 .collect(),
             Decision::Accept | Decision::Refuse => selected_rows(&self.photo_selection),
         };
-        let choices: Vec<(String, String, PositionChoice)> = rows
+        let choices: Vec<(Folder, String, PositionChoice)> = rows
             .iter()
             .filter_map(|row| {
                 let listed = row.borrow::<ListedPhoto>();
@@ -17143,7 +17147,7 @@ impl Ui {
 
     /// Records choices about where photos were taken, and shows the page
     /// again without the photos that left it.
-    fn decide(self: &Rc<Self>, choices: &[(String, String, PositionChoice)]) {
+    fn decide(self: &Rc<Self>, choices: &[(Folder, String, PositionChoice)]) {
         if choices.is_empty() {
             return;
         }
@@ -17271,11 +17275,8 @@ impl Ui {
     /// Marks the photos the selected faces were found in to be moved to
     /// the trash, as Delete does on a page of photos.
     fn mark_photos_of_faces(&self) {
-        let Some(root) = self.library_root() else {
-            return;
-        };
         // Several faces may be of one photo.
-        let mut photos: Vec<(String, String)> = self
+        let mut photos: Vec<PhotoKey> = self
             .selected_face_keys()
             .into_iter()
             .map(|(album, stem, _)| (album, stem))
@@ -17289,7 +17290,6 @@ impl Ui {
         let count = photos.len();
         for (folder, stems) in by_folder(photos) {
             self.ask_trash(tasks::TrashJob::Mark {
-                root: root.clone(),
                 folder,
                 stems,
                 marked: true,
@@ -17507,7 +17507,7 @@ impl Ui {
     /// Works out all that is missing of these photos. A whole album waits
     /// its turn in the queue, which is kept on the drive and can be paused;
     /// a few photos are worked on at once, one task at a time.
-    fn process(&self, photos: Vec<(String, String)>) {
+    fn process(&self, photos: Vec<PhotoKey>) {
         let Some(root) = self.library_root() else {
             return;
         };
@@ -17556,7 +17556,7 @@ impl Ui {
                 self.sender.clone(),
                 task,
                 root,
-                some,
+                on_the_drive(some),
                 Job::ALL.into_iter().filter(|job| ai.does(*job)).collect(),
                 describer,
                 cancel,
@@ -17632,19 +17632,19 @@ impl Ui {
                     .replace("{}", &videos.len().to_string()),
             );
         }
-        let photos: Vec<(String, String)> = photos
+        let photos: Vec<PhotoKey> = photos
             .into_iter()
             .map(|photo| (photo.album, photo.stem))
             .collect();
-        let Some(root) = self.library_root().filter(|_| !photos.is_empty()) else {
+        if photos.is_empty() {
             if videos.is_empty() {
                 self.say(&tr("Select the photos to share"));
             }
             return;
-        };
+        }
         let photos = self.without_marked(photos);
         if !photos.is_empty() {
-            tasks::spawn_commons_taken(self.sender.clone(), account.id, root, photos);
+            tasks::spawn_commons_taken(self.sender.clone(), account.id, photos);
         }
     }
 
@@ -17699,7 +17699,7 @@ impl Ui {
             fields,
         } = known;
         let photo = (folder.clone(), stem.clone());
-        let said = self.said_of(std::slice::from_ref(&photo));
+        let said = self.said_of(&[(self.on_importing(&folder), stem.clone())]);
         let language = self.captions_code();
         commons::Proposal {
             draft: self.commons_drafts.borrow().get(&photo).cloned(),
@@ -17718,7 +17718,7 @@ impl Ui {
             already: self
                 .published
                 .borrow()
-                .get(&(folder.clone(), stem.to_lowercase()))
+                .get(&(self.on_importing(&folder), stem.to_lowercase()))
                 .and_then(|places| {
                     places
                         .iter()
@@ -17829,10 +17829,10 @@ impl Ui {
             return;
         };
         let photos = self.selected_photos();
-        let Some(root) = self.library_root().filter(|_| !photos.is_empty()) else {
+        if photos.is_empty() {
             self.say(&tr("Select the photos to share"));
             return;
-        };
+        }
         let photos = self.without_marked(photos);
         if photos.is_empty() {
             return;
@@ -17869,7 +17869,7 @@ impl Ui {
             .collect();
         let taken_at = {
             let state = self.state.borrow();
-            let named = |(folder, stem): &(String, String)| {
+            let named = |(folder, stem): &PhotoKey| {
                 let place = state
                     .library
                     .as_ref()?
@@ -17883,7 +17883,7 @@ impl Ui {
             language,
             can_rewrite: !told.is_empty() && self.settings.ai().writes(),
             choices: self.settings.post_choices(),
-            rights: self.proposed_rights(rangee_core::pixelfed::NAME, &root, &photos),
+            rights: self.proposed_rights(rangee_core::pixelfed::NAME, &photos),
             text: proposed_text(&said),
             hashtags: proposed_hashtags(&said, language),
             already,
@@ -17892,12 +17892,12 @@ impl Ui {
                 .cloned()
                 .zip(&said)
                 .map(|((folder, stem), said)| pixelfed::Proposed {
-                    picture: small_texture(&root.join(&folder), &stem).unwrap_or_else(|error| {
+                    picture: small_texture(&folder.dir(), &stem).unwrap_or_else(|error| {
                         self.log_line(&error);
                         None
                     }),
                     described: said.caption.clone(),
-                    folder,
+                    folder: folder.path().to_string(),
                     stem,
                 })
                 .collect(),
@@ -17912,7 +17912,7 @@ impl Ui {
             taken_at: taken_at.clone(),
         };
         self.write_post(&window, &to_post, 0.0, true);
-        tasks::spawn_post_cameras(self.sender.clone(), root, photos);
+        tasks::spawn_post_cameras(self.sender.clone(), photos);
         if let Some(taken_at) = taken_at {
             window.propose_place(&taken_at.city);
         }
@@ -18726,7 +18726,7 @@ impl Ui {
 
     /// Asks which album of Immich these photos, each by its album and its
     /// name, go into, and whether their raw files go too.
-    fn ask_how_to_publish(&self, account: u32, photos: Vec<(String, String)>) {
+    fn ask_how_to_publish(&self, account: u32, photos: Vec<PhotoKey>) {
         let Some(account) = self.account_to_share(account) else {
             return;
         };
@@ -18734,11 +18734,8 @@ impl Ui {
         if photos.is_empty() {
             return;
         }
-        let Some(root) = self.library_root() else {
-            return;
-        };
         let proposed = proposed_album(&photos);
-        let rights = self.proposed_rights(rangee_core::immich::NAME, &root, &photos);
+        let rights = self.proposed_rights(rangee_core::immich::NAME, &photos);
         let window = ImmichWindow::open(
             &self.window,
             &self.sender,
@@ -18829,8 +18826,13 @@ impl Ui {
         albums.iter().filter(shows).cloned().collect()
     }
 
+    /// A folder of the drive that receives imports.
+    fn on_importing(&self, path: &str) -> Folder {
+        Folder::new(self.library_root().unwrap_or_default(), path)
+    }
+
     /// The photos of folders of the drive.
-    fn rows_in(&self, folders: &[AlbumTarget]) -> Vec<PhotoRow> {
+    fn rows_in(&self, folders: &[AlbumTarget]) -> Vec<PhotoRow<Folder>> {
         let rows = folders.iter().flat_map(|folder| {
             let path = folder.relative_path();
             self.of_library(|library| library.photos_in_album(&path))
@@ -18839,19 +18841,19 @@ impl Ui {
     }
 
     /// These photos, each told by its folder and its name.
-    fn rows_of(&self, photos: &[(String, String)]) -> Vec<PhotoRow> {
-        let wanted: HashSet<&(String, String)> = photos.iter().collect();
-        let folders: BTreeSet<&str> = photos.iter().map(|(folder, _)| folder.as_str()).collect();
+    fn rows_of(&self, photos: &[PhotoKey]) -> Vec<PhotoRow<Folder>> {
+        let wanted: HashSet<&PhotoKey> = photos.iter().collect();
+        let folders: BTreeSet<&Folder> = photos.iter().map(|(folder, _)| folder).collect();
         folders
             .into_iter()
-            .flat_map(|folder| self.of_library(|library| library.photos_in_album(folder)))
+            .flat_map(|folder| self.of_library(|library| library.photos_in(folder)))
             .filter(|row| wanted.contains(&(row.album.clone(), row.stem.clone())))
             .collect()
     }
 
     /// The photos an album shared by a link is to show: those its album holds
     /// now, or those that were chosen and keep the link.
-    fn rows_shared_in(&self, album: &SharedAlbum) -> Vec<PhotoRow> {
+    fn rows_shared_in(&self, album: &SharedAlbum) -> Vec<PhotoRow<Folder>> {
         if let Some(name) = &album.whole {
             let folders = self.of_library(|library| library.folders_of_album(name));
             let rows = self.rows_in(&folders);
@@ -18860,8 +18862,8 @@ impl Ui {
             }
         }
         // All its photos may have gone to other albums since.
-        let published = self.of_library(Library::published).into_iter();
-        let photos: Vec<(String, String)> = published
+        let published = self.of_library(OpenDrives::published).into_iter();
+        let photos: Vec<PhotoKey> = published
             .filter(|(_, _, place)| album.had(&place.link))
             .map(|(folder, stem, _)| (folder, stem))
             .collect();
@@ -18872,7 +18874,7 @@ impl Ui {
     /// bring an album up to date with them.
     fn ask_how_to_share_by_link(
         &self,
-        photos: Vec<PhotoRow>,
+        photos: Vec<PhotoRow<Folder>>,
         account: u32,
         before: Option<SharedAlbum>,
     ) {
@@ -18883,9 +18885,10 @@ impl Ui {
         let Some(root) = self.library_root() else {
             return;
         };
-        let (videos, mut rows): (Vec<PhotoRow>, Vec<PhotoRow>) = (photos.into_iter())
-            .filter(|row| !row.marked)
-            .partition(is_video);
+        let (videos, mut rows): (Vec<PhotoRow<Folder>>, Vec<PhotoRow<Folder>>) = (photos
+            .into_iter())
+        .filter(|row| !row.marked)
+        .partition(is_video);
         if rows.is_empty() {
             self.say(&tr("There is no photo to share here"));
             return;
@@ -18893,7 +18896,7 @@ impl Ui {
         rows.sort_by(|a, b| {
             (&a.taken_at, &a.album, &a.stem).cmp(&(&b.taken_at, &b.album, &b.stem))
         });
-        let photos: Vec<(String, String)> = (rows.into_iter())
+        let photos: Vec<PhotoKey> = (rows.into_iter())
             .map(|row| (row.album, row.stem))
             .collect();
         let name = proposed_album(&photos);
@@ -18913,7 +18916,7 @@ impl Ui {
                 .into_iter()
                 .find(|album| tasks::place_of(album, from).is_some())
         });
-        let mut rights = self.proposed_rights(rangee_core::link::NAME, &root, &photos);
+        let mut rights = self.proposed_rights(rangee_core::link::NAME, &photos);
         if let Some(before) = &before {
             rights.licence = before.rights.as_ref().map(|rights| rights.licence);
             if let Some(said) = &before.rights {
@@ -18928,7 +18931,10 @@ impl Ui {
         let wanted = link_window::Wanted {
             root,
             photos: photos
-                .map(|(folder, stem)| rangee_core::link::Chosen { folder, stem })
+                .map(|(folder, stem)| rangee_core::link::Chosen {
+                    folder: folder.path().to_string(),
+                    stem,
+                })
                 .collect(),
             videos: videos.len(),
             proposed_title: title,
@@ -19018,12 +19024,7 @@ impl Ui {
     }
 
     /// What is proposed of the licence and the marks for these photos.
-    fn proposed_rights(
-        &self,
-        service: &str,
-        root: &Path,
-        photos: &[(String, String)],
-    ) -> rights::Proposed {
+    fn proposed_rights(&self, service: &str, photos: &[PhotoKey]) -> rights::Proposed {
         rights::Proposed {
             licence: self.settings.licence_on(service),
             marks: self.settings.marks_on(service),
@@ -19032,7 +19033,7 @@ impl Ui {
             author: self.settings.author(),
             photos: photos
                 .iter()
-                .map(|(folder, stem)| (root.join(folder), stem.clone()))
+                .map(|(folder, stem)| (folder.dir(), stem.clone()))
                 .collect(),
         }
     }
@@ -19160,7 +19161,7 @@ impl Ui {
     /// each album is read from the drive.
     /// Reads what the grid lays over the photos of these albums, when it
     /// is asked to.
-    fn fill_grid_quality(&self, albums: &HashSet<&str>) {
+    fn fill_grid_quality(&self, albums: &HashSet<&Folder>) {
         let mut quality = GridQuality {
             shown: self.settings.shown_quality(),
             ..GridQuality::default()
@@ -19170,7 +19171,7 @@ impl Ui {
         {
             for album in albums {
                 for (stem, levelled) in self.checked(library.levels_in_album(album)) {
-                    let key = (album.to_string(), stem.to_lowercase());
+                    let key = ((*album).clone(), stem.to_lowercase());
                     let parts = levelled.measures.face_parts;
                     if !parts.is_empty() {
                         let squares = parts.into_iter();
@@ -19193,11 +19194,11 @@ impl Ui {
     /// measured of them, or hides it.
     fn show_quality(&self) {
         let rows = self.listed_rows();
-        let albums: HashSet<String> = rows
+        let albums: HashSet<Folder> = rows
             .iter()
             .map(|row| row.borrow::<ListedPhoto>().photo.album.clone())
             .collect();
-        self.fill_grid_quality(&albums.iter().map(String::as_str).collect());
+        self.fill_grid_quality(&albums.iter().collect());
         let measured = self.grid_quality.borrow();
         for (key, picture) in &self.pictures.borrow().shown {
             if let Some(picture) = picture.upgrade() {
@@ -19284,7 +19285,10 @@ impl Ui {
     }
 
     /// Where the photo stands among its look-alikes, if it has some.
-    fn alike_rank(&self, photo: &PhotoRow) -> Option<rangee_core::library_db::Ranked> {
+    fn alike_rank(
+        &self,
+        photo: &PhotoRow<Folder>,
+    ) -> Option<rangee_core::library_db::Ranked<Folder>> {
         let mut state = self.state.borrow_mut();
         if state.alike_ranks.is_none() {
             let ranked = match state.library.as_ref() {
@@ -19310,10 +19314,7 @@ impl Ui {
     /// In the panel, for one measured photo: its place among its
     /// look-alikes, the spider web of its measures, each of them as a bar,
     /// and the colours of its small picture.
-    fn fill_quality(&self, photo: &PhotoRow) {
-        let Some(root) = self.library_root() else {
-            return;
-        };
+    fn fill_quality(&self, photo: &PhotoRow<Folder>) {
         let levelled = match self.state.borrow().library.as_ref() {
             Some(library) => self.checked(library.levels_in_album(&photo.album)),
             None => return,
@@ -19349,7 +19350,7 @@ impl Ui {
         {
             part.append(&level_line(index, &name, &value, level));
         }
-        let small = rangee_core::thumbs::ThumbStore::open_or_create(&root.join(&photo.album))
+        let small = rangee_core::thumbs::ThumbStore::open_or_create(&photo.album.dir())
             .and_then(|store| store.get(&photo.stem));
         if let Some(jpeg) = self.checked(small) {
             match gdk::Texture::from_bytes(&glib::Bytes::from_owned(jpeg)) {
@@ -19454,12 +19455,12 @@ impl Ui {
                 (Some(_), _) => tr("Waiting to be analysed"),
             }
         };
-        let mut albums: HashMap<String, FolderDb> = HashMap::new();
+        let mut albums: HashMap<Folder, FolderDb> = HashMap::new();
         let lines = rows.iter().try_fold(Vec::new(), |mut all, row| {
             let listed = row.borrow::<ListedPhoto>();
             let (album, stem) = (&listed.photo.album, &listed.photo.stem);
             if !albums.contains_key(album) {
-                albums.insert(album.clone(), FolderDb::open_or_create(&root.join(album))?);
+                albums.insert(album.clone(), FolderDb::open_or_create(&album.dir())?);
             }
             let folder = &albums[album];
             let lacks = |stems: Vec<String>| stems.iter().any(|lacking| lacking == stem);
@@ -19541,8 +19542,11 @@ impl Ui {
         let one_album = rows
             .iter()
             .all(|row| row.borrow::<ListedPhoto>().photo.album == *first)
-            && waiting.albums().iter().any(|waits| waits.album == *first);
-        (lines, one_album.then(|| first.clone()))
+            && waiting
+                .albums()
+                .iter()
+                .any(|waits| waits.album == first.path());
+        (lines, one_album.then(|| first.path().to_string()))
     }
 
     /// Does what was asked about a job in folders of the drive, for the
@@ -19833,11 +19837,13 @@ impl Ui {
             if service.is_empty()
                 || state.naming_places
                 || state.naming_gave_up
-                || self.checked(library.places_to_name(&language)).is_empty()
+                || self
+                    .checked(library.importing().places_to_name(&language))
+                    .is_empty()
             {
                 return;
             }
-            library.root().to_path_buf()
+            library.importing().root().to_path_buf()
         };
         self.state.borrow_mut().naming_places = true;
         let title = format!("{} — {ATTRIBUTION}", tr("Place names"));
@@ -20105,7 +20111,7 @@ impl Ui {
 
     /// Moves photos, each told by its folder and its name, to an album, or
     /// to the folders by day; `label` is what to call where they go.
-    fn move_photos(&self, album: Option<String>, label: String, photos: Vec<(String, String)>) {
+    fn move_photos(&self, album: Option<String>, label: String, photos: Vec<PhotoKey>) {
         let Some(root) = self.library_root() else {
             return;
         };
@@ -20130,7 +20136,7 @@ impl Ui {
             task,
             root,
             // The photos of a page may come from several folders.
-            by_folder(photos),
+            on_the_drive(by_folder(photos)),
             tasks::MoveTo { album, label },
         );
     }
@@ -20155,7 +20161,7 @@ impl Ui {
         self.state.borrow_mut().undo = None;
     }
 
-    fn rows_selected(&self) -> Vec<PhotoRow> {
+    fn rows_selected(&self) -> Vec<PhotoRow<Folder>> {
         selected_rows(&self.photo_selection)
             .iter()
             .map(|row| row.borrow::<ListedPhoto>().photo.clone())
@@ -20175,7 +20181,7 @@ impl Ui {
         if self.busy_with_a_task() {
             return;
         }
-        self.start_script(root, file, tasks::RunOn::Rows(photos));
+        self.start_script(root, file, tasks::RunOn::Rows(rows_there(photos)));
     }
 
     fn start_script(&self, root: PathBuf, file: &str, photos: tasks::RunOn) {
@@ -20201,7 +20207,7 @@ impl Ui {
 
     /// Has the scripts chosen for it run on photos that were just imported,
     /// one after the other, once the import has ended.
-    fn run_scripts_after_import(&self, photos: Vec<(String, String)>) {
+    fn run_scripts_after_import(&self, photos: Vec<PhotoKey>) {
         let Some(root) = self.library_root().filter(|_| !photos.is_empty()) else {
             return;
         };
@@ -20228,7 +20234,11 @@ impl Ui {
                 // Another drive may have been opened meanwhile: what was to
                 // be done on the first one is not done here.
                 Some(ScriptStep::Run { root, file, photos }) if Some(&root) == here.as_ref() => {
-                    return self.start_script(root, &file, tasks::RunOn::Named(photos));
+                    return self.start_script(
+                        root,
+                        &file,
+                        tasks::RunOn::Named(names_there(photos)),
+                    );
                 }
                 Some(ScriptStep::Ask(proposal)) if Some(&proposal.root) == here.as_ref() => {
                     return self.show_proposal(proposal);
@@ -20371,7 +20381,7 @@ impl Ui {
         match self.library_root() {
             Some(root) if !photos.is_empty() => editor.try_on(Trial {
                 root,
-                photos,
+                photos: rows_there(photos),
                 programs: scripts::Chosen::read(&self.settings).may_run_programs(file),
                 language: self.place_language(),
             }),
@@ -20501,7 +20511,7 @@ impl Ui {
             return;
         }
         let changed = match self.state.borrow_mut().library.as_mut() {
-            Some(library) => change(library),
+            Some(library) => change(library.importing_mut()),
             None => return,
         };
         let go = match changed {
@@ -20545,7 +20555,7 @@ impl Ui {
     /// photos, if it is shown: first what rangée recorded, then what the
     /// camera wrote, once read from the file.
     /// The faces of a photo in the panel, each with a field for its name.
-    fn fill_faces(&self, photo: &PhotoRow, before: Option<&FaceFields>) {
+    fn fill_faces(&self, photo: &PhotoRow<Folder>, before: Option<&FaceFields>) {
         let (faces, names) = {
             let state = self.state.borrow();
             let Some(library) = state.library.as_ref() else {
@@ -20562,10 +20572,8 @@ impl Ui {
         let fields = FaceFields::new(&self.sender, faces, names, before);
         self.info_section("people").append(&fields.root);
         let wanted = fields.without_picture();
-        if let Some(root) = self.library_root()
-            && !wanted.is_empty()
-        {
-            tasks::spawn_load_face_pictures(self.sender.clone(), None, root, wanted);
+        if !wanted.is_empty() {
+            tasks::spawn_load_face_pictures(self.sender.clone(), None, wanted);
         }
         self.face_fields.replace(Some(fields));
     }
@@ -20757,9 +20765,6 @@ impl Ui {
     /// Fills the end of the panel with very small pictures: the best photos
     /// of the page. Those marked for the trash are not among them, nor are videos.
     fn show_best_pictures(&self) {
-        let Some(root) = self.library_root() else {
-            return;
-        };
         let rows = self.listed_rows();
         let candidates = {
             let said = self.said.borrow();
@@ -20792,7 +20797,7 @@ impl Ui {
             })
             .collect();
         self.page_section(&self.info_lines, "page-best", &tr("Best photos"))
-            .append(&best_pictures(root, self.sender.clone(), photos));
+            .append(&best_pictures(self.sender.clone(), photos));
     }
 
     /// Tells in the panel of the whole page, no photo being selected.
@@ -20842,7 +20847,7 @@ impl Ui {
                 let published = self.published.borrow();
                 let held = published
                     .iter()
-                    .filter(|((folder, _), _)| folders.contains(folder));
+                    .filter(|((folder, _), _)| folders.contains(folder.path()));
                 shared_together(held.flat_map(|(_, places)| places))
             };
             if let Some(shares) = self.shares_of(Some(&album), &together) {
@@ -20941,7 +20946,9 @@ impl Ui {
                 .and_then(|_| {
                     let mut state = self.state.borrow_mut();
                     match (&mut state.library, AlbumTarget::from_relative_path(folder)) {
-                        (Some(library), Some(album)) => library.refresh_album(&album).map(|_| ()),
+                        (Some(library), Some(album)) => {
+                            library.importing_mut().refresh_album(&album).map(|_| ())
+                        }
                         _ => Ok(()),
                     }
                 });
@@ -21017,7 +21024,7 @@ impl Ui {
     }
 
     /// Adds to the panel the text written on a photo, where some was read.
-    fn fill_text(&self, album: &str, stem: &str) {
+    fn fill_text(&self, album: &Folder, stem: &str) {
         let lines = match self.state.borrow().library.as_ref() {
             Some(library) => self.checked(library.text_of(album, stem)),
             None => Vec::new(),
@@ -21265,17 +21272,16 @@ impl Ui {
     /// software keeps for it say: one folding part for each file.
     fn fill_other_sidecars(&self) {
         let rows = selected_rows(&self.photo_selection);
-        let (Some(root), [row]) = (self.library_root(), rows.as_slice()) else {
+        let [row] = rows.as_slice() else {
             return;
         };
         let photo = &row.borrow::<ListedPhoto>().photo;
         let others = self.other_sidecars.borrow();
         for name in others.get(&picture_key(photo)).into_iter().flatten() {
-            let lines =
-                match rangee_core::xmp::read_other_sidecar(&root.join(&photo.album).join(name)) {
-                    Ok(found) => other_sidecar_lines(&found),
-                    Err(error) => vec![(tr("Not read"), error.to_string())],
-                };
+            let lines = match rangee_core::xmp::read_other_sidecar(&photo.album.dir().join(name)) {
+                Ok(found) => other_sidecar_lines(&found),
+                Err(error) => vec![(tr("Not read"), error.to_string())],
+            };
             let title = format!("{} {name}", tr("XMP file:"));
             self.info_lines.append(&info_part(&title, &lines));
         }
@@ -21314,8 +21320,8 @@ impl Ui {
         let scale = self.window.surface().map_or(1.0, |surface| surface.scale());
         let width = fitted_thumb_width(room, self.settings.thumb_width());
         let edge = sharp_edge(f64::from(width) * scale);
-        let wanted: Vec<((String, String), PathBuf)> = match (edge, self.library_root()) {
-            (Some(_), Some(root)) => {
+        let wanted: Vec<(PhotoKey, PathBuf)> = match edge {
+            Some(_) => {
                 let scroll = self.grid_scroller.vadjustment();
                 places_in_view(
                     scroll.value(),
@@ -21329,14 +21335,14 @@ impl Ui {
                 .filter_map(|row| row.downcast::<glib::BoxedAnyObject>().ok())
                 .filter_map(|row| {
                     let photo = &row.borrow::<ListedPhoto>().photo;
-                    let path = root.join(&photo.album).join(&photo.viewable_file);
+                    let path = photo.album.dir().join(&photo.viewable_file);
                     (!is_film(&path)).then(|| (picture_key(photo), path))
                 })
                 .collect()
             }
             _ => Vec::new(),
         };
-        let let_go: Vec<(String, String)> = {
+        let let_go: Vec<PhotoKey> = {
             let mut pictures = self.pictures.borrow_mut();
             let edge = edge.unwrap_or_default();
             let same_edge = pictures.sharp_edge == edge;
@@ -21392,12 +21398,7 @@ impl Ui {
 
     /// Shows a photo read from its file, if it is still wanted so large,
     /// and reads the next one.
-    fn keep_sharp_picture(
-        &self,
-        photo: (String, String),
-        edge: i32,
-        result: Result<gdk::Texture, String>,
-    ) {
+    fn keep_sharp_picture(&self, photo: PhotoKey, edge: i32, result: Result<gdk::Texture, String>) {
         let wanted = {
             let mut pictures = self.pictures.borrow_mut();
             pictures.reading_sharp = false;
@@ -21667,7 +21668,7 @@ impl Ui {
         let Some(library) = &state.library else {
             return false;
         };
-        let (from, active) = (library.root(), library.identity());
+        let (from, active) = (library.importing().root(), library.importing().identity());
         // Of another library, or one to be made: there is nothing to compare.
         let same_library =
             |other: &Identity| other.library == active.library && other.copy != active.copy;
@@ -21735,7 +21736,7 @@ impl Ui {
                 if let Err(error) = rangee_core::in_use::mark(root, &computer, &name) {
                     self.say(&error.to_string());
                 }
-                self.state.borrow_mut().library = Some(library);
+                self.state.borrow_mut().library = Some(library.into());
                 if let Err(error) = self.settings.remember_drive(root) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
@@ -21942,14 +21943,11 @@ impl Ui {
                     };
                     let round = self.faces_round.get() + 1;
                     self.faces_round.set(round);
-                    if let Some(root) = self.library_root() {
-                        tasks::spawn_load_face_pictures(
-                            self.sender.clone(),
-                            Some(round),
-                            root,
-                            people.iter().map(|(_, face, ..)| face.clone()).collect(),
-                        );
-                    }
+                    tasks::spawn_load_face_pictures(
+                        self.sender.clone(),
+                        Some(round),
+                        people.iter().map(|(_, face, ..)| face.clone()).collect(),
+                    );
                     self.people_page.show(people);
                     "people"
                 }
@@ -21967,14 +21965,11 @@ impl Ui {
                     );
                     let round = self.faces_round.get() + 1;
                     self.faces_round.set(round);
-                    if let Some(root) = self.library_root() {
-                        tasks::spawn_load_face_pictures(
-                            self.sender.clone(),
-                            Some(round),
-                            root,
-                            faces.iter().map(|face| face.key.clone()).collect(),
-                        );
-                    }
+                    tasks::spawn_load_face_pictures(
+                        self.sender.clone(),
+                        Some(round),
+                        faces.iter().map(|face| face.key.clone()).collect(),
+                    );
                     self.faces_page.show(set, &title, faces);
                     "faces"
                 }
@@ -22389,7 +22384,8 @@ impl Ui {
         let memory = known.flatten();
         let photos = match (&memory, self.state.borrow().library.as_ref()) {
             (Some(memory), Some(library)) => {
-                self.checked(rangee_core::memories::photos_of(library, memory))
+                let photos = rangee_core::memories::photos_of(library.importing(), memory);
+                library.of_importing(self.checked(photos))
             }
             _ => Vec::new(),
         };
@@ -22573,11 +22569,14 @@ impl Ui {
         }
 
         let state = self.state.borrow();
-        let open = state.library.as_ref().map(|l| l.root().to_path_buf());
+        let open = state
+            .library
+            .as_ref()
+            .map(|library| library.importing().root().to_path_buf());
         let active_library = state
             .library
             .as_ref()
-            .map(|library| library.identity().library.as_str());
+            .map(|library| library.importing().identity().library.as_str());
 
         let recents = self.settings.recent_drives();
         let elsewhere = self.settings.drives_elsewhere();
@@ -24063,7 +24062,7 @@ impl Ui {
         card
     }
 
-    fn fill_photos(&self, title: &str, photos: Vec<PhotoRow>) {
+    fn fill_photos(&self, title: &str, photos: Vec<PhotoRow<Folder>>) {
         self.fill_listed(
             title,
             photos
@@ -24091,7 +24090,7 @@ impl Ui {
     }
 
     /// Puts photos, given the oldest first, in the order chosen for the dates.
-    fn order_by_date(&self, photos: &mut [PhotoRow]) {
+    fn order_by_date(&self, photos: &mut [PhotoRow<Folder>]) {
         if self.settings.dates_latest_first() {
             photos.reverse();
         }
@@ -24154,10 +24153,7 @@ impl Ui {
         };
         self.ruler.span(&times, date_and_hour);
         self.gone_to.set(None);
-        let albums: HashSet<&str> = photos
-            .iter()
-            .map(|listed| listed.photo.album.as_str())
-            .collect();
+        let albums: HashSet<&Folder> = photos.iter().map(|listed| &listed.photo.album).collect();
         self.fill_grid_quality(&albums);
         let with_face = match self.state.borrow().library.as_ref() {
             Some(library) => self.checked(library.photos_with_a_face()),
@@ -24179,7 +24175,7 @@ impl Ui {
             Some(library) => self.checked(library.published()),
             None => Vec::new(),
         };
-        let mut by_photo: HashMap<(String, String), Vec<Published>> = HashMap::new();
+        let mut by_photo: HashMap<PhotoKey, Vec<Published>> = HashMap::new();
         for (album, stem, published) in published {
             by_photo
                 .entry((album, stem.to_lowercase()))
@@ -24191,7 +24187,7 @@ impl Ui {
             Some(library) => self.checked(library.other_sidecars()),
             None => Vec::new(),
         };
-        let mut by_photo: HashMap<(String, String), Vec<String>> = HashMap::new();
+        let mut by_photo: HashMap<PhotoKey, Vec<String>> = HashMap::new();
         for (album, stem, name) in others {
             by_photo
                 .entry((album, stem.to_lowercase()))
@@ -24202,7 +24198,7 @@ impl Ui {
             Some(library) => self.checked(library.exports()),
             None => Vec::new(),
         };
-        let mut exports: HashMap<(String, String), Vec<String>> = HashMap::new();
+        let mut exports: HashMap<PhotoKey, Vec<String>> = HashMap::new();
         let mut with_export = HashSet::new();
         for (album, stem, name) in exported {
             let key = (album, stem.to_lowercase());
@@ -24257,7 +24253,7 @@ impl Ui {
         let Some(library) = state.library.as_ref() else {
             return LensCheck::default();
         };
-        let key = |album: String, stem: &str| (album, stem.to_lowercase());
+        let key = |album: Folder, stem: &str| (album, stem.to_lowercase());
         LensCheck {
             written: self
                 .checked(library.photos_without_contacts())
@@ -24293,7 +24289,7 @@ impl Ui {
     fn fill_lens_check(&self) {
         let check = self.lens_check.borrow();
         let photos = self.selected_photos();
-        let key = |photo: &(String, String)| (photo.0.clone(), photo.1.to_lowercase());
+        let key = |photo: &PhotoKey| (photo.0.clone(), photo.1.to_lowercase());
         if !photos
             .iter()
             .all(|photo| check.written.contains_key(&key(photo)))
@@ -24301,7 +24297,7 @@ impl Ui {
             return;
         }
         let section = self.info_section("camera");
-        let doubted: Vec<&(String, String)> = photos
+        let doubted: Vec<&PhotoKey> = photos
             .iter()
             .filter(|photo| check.doubts.contains_key(&key(photo)))
             .collect();
@@ -24327,7 +24323,7 @@ impl Ui {
     }
 
     /// Asks for a lens no photo names yet, and says that it took these.
-    fn ask_new_lens(&self, photos: Vec<(String, String)>) {
+    fn ask_new_lens(&self, photos: Vec<PhotoKey>) {
         let dialog = adw::AlertDialog::new(
             Some(&tr("Add a lens")),
             Some(&tr(
@@ -24383,8 +24379,8 @@ impl Ui {
 
     /// Says which lens took these photos. The one the camera wrote is said
     /// too: the photo is then no longer doubted.
-    fn say_lens(&self, photos: &[(String, String)], lens: Option<SaidLens>) {
-        type Photos = Vec<(String, String)>;
+    fn say_lens(&self, photos: &[PhotoKey], lens: Option<SaidLens>) {
+        type Photos = Vec<PhotoKey>;
         let mut by_lens: Vec<(Option<SaidLens>, Photos)> = Vec::new();
         for photo in photos {
             let check = self.lens_check.borrow();
@@ -24421,7 +24417,7 @@ impl Ui {
             ),
             None => Default::default(),
         };
-        let by_photo = |named: Vec<(String, String, String)>| -> HashMap<(String, String), String> {
+        let by_photo = |named: Vec<(Folder, String, String)>| -> HashMap<PhotoKey, String> {
             named
                 .into_iter()
                 .map(|(album, stem, name)| ((album, stem.to_lowercase()), name))
@@ -24436,7 +24432,7 @@ impl Ui {
                 .filter_map(|listed| said.get(&picture_key(&listed.photo))),
             &tree,
         );
-        let mut named: HashMap<(String, String), Vec<String>> = HashMap::new();
+        let mut named: HashMap<PhotoKey, Vec<String>> = HashMap::new();
         for (album, stem, person) in people_of {
             named
                 .entry((album, stem.to_lowercase()))
@@ -24521,10 +24517,7 @@ impl Ui {
 
     /// Asks for a frame of each film listed of an album that has no small
     /// picture yet: none is made when a film is imported.
-    fn want_film_pictures(&self, album: &str) {
-        let Some(root) = self.library_root() else {
-            return;
-        };
+    fn want_film_pictures(&self, album: &Folder) {
         let without: HashSet<String> = match self.pictures.borrow().jpegs.get(album) {
             Some(pictures) => pictures
                 .iter()
@@ -24538,13 +24531,12 @@ impl Ui {
         }
         for row in self.listed_rows() {
             let photo = &row.borrow::<ListedPhoto>().photo;
-            let file = Path::new(&photo.album).join(&photo.viewable_file);
-            if photo.album == album
+            let file = PathBuf::from(&photo.viewable_file);
+            if photo.album == *album
                 && without.contains(&photo.stem.to_lowercase())
                 && is_film(&file)
             {
                 self.film_frames.want(crate::film_frames::Film {
-                    root: root.clone(),
                     album: photo.album.clone(),
                     stem: photo.stem.clone(),
                     file,
@@ -24666,7 +24658,7 @@ impl Ui {
 
     /// Reads again which folders have photos in their trash.
     fn look_for_trash(&self) {
-        let mut folders: Vec<String> = match &self.state.borrow().library {
+        let mut folders: Vec<Folder> = match &self.state.borrow().library {
             Some(library) => (self.checked(library.photos_in_trash()).photos.into_iter())
                 .map(|(folder, _)| folder)
                 .collect(),
@@ -24775,7 +24767,7 @@ impl Ui {
 
     /// The selected photos, each told by the relative path of its folder
     /// and its name.
-    fn selected_photos(&self) -> Vec<(String, String)> {
+    fn selected_photos(&self) -> Vec<PhotoKey> {
         selected_rows(&self.photo_selection)
             .iter()
             .map(|row| {
@@ -24787,9 +24779,9 @@ impl Ui {
 
     /// These photos but those marked for the trash, which are not to be
     /// shared; tells how many were left out.
-    fn without_marked(&self, photos: Vec<(String, String)>) -> Vec<(String, String)> {
+    fn without_marked(&self, photos: Vec<PhotoKey>) -> Vec<PhotoKey> {
         let count = photos.len();
-        let kept = left_unmarked(photos, &self.of_library(Library::photos_marked));
+        let kept = left_unmarked(photos, &self.of_library(OpenDrives::photos_marked));
         if kept.len() < count {
             self.say(
                 &tr("Marked for the trash, so not shared: {}")
@@ -24800,7 +24792,7 @@ impl Ui {
     }
 
     /// The photos selected; when none is, all those shown but the videos.
-    fn selected_or_shown_photos(&self) -> Vec<(String, String)> {
+    fn selected_or_shown_photos(&self) -> Vec<PhotoKey> {
         let selected = self.selected_photos();
         if !selected.is_empty() {
             return selected;
@@ -24815,12 +24807,12 @@ impl Ui {
 
     /// The stars rangée gives by itself to a photo, none when it was not
     /// measured.
-    fn own_stars_of(&self, key: &(String, String)) -> u8 {
+    fn own_stars_of(&self, key: &PhotoKey) -> u8 {
         self.own_stars.borrow().get(key).copied().unwrap_or(0)
     }
 
     /// What is said of each of these photos.
-    fn said_of(&self, photos: &[(String, String)]) -> Vec<Annotations> {
+    fn said_of(&self, photos: &[PhotoKey]) -> Vec<Annotations> {
         let said = self.said.borrow();
         photos
             .iter()
@@ -24834,13 +24826,10 @@ impl Ui {
 
     /// Changes what is said of these photos: shown at once, then written
     /// to the drive behind.
-    fn annotate(&self, photos: &[(String, String)], change: &rangee_core::albums::Change) {
-        let Some(root) = self.library_root() else {
-            return;
-        };
+    fn annotate(&self, photos: &[PhotoKey], change: &rangee_core::albums::Change) {
         let now = self.said_of(photos);
         // The photos of a page may come from several folders.
-        let mut by_folder: Vec<(String, Vec<String>)> = Vec::new();
+        let mut by_folder: Vec<(Folder, Vec<String>)> = Vec::new();
         for ((album, stem), now) in photos.iter().zip(&now) {
             let key = (album.clone(), stem.to_lowercase());
             let wanted = change.applied_to(now);
@@ -24878,7 +24867,6 @@ impl Ui {
             let shown = task.map(|task| tasks::AnnotateTask { task, before, of });
             before += stems.len();
             self.ask_trash(tasks::TrashJob::Annotate {
-                root: root.clone(),
                 folder,
                 stems,
                 change: change.clone(),
@@ -24891,11 +24879,8 @@ impl Ui {
     /// Marks these photos of the list to be moved to the trash, or takes
     /// their mark away.
     fn set_marks(&self, rows: &[glib::BoxedAnyObject], marked: bool) {
-        let Some(root) = self.library_root() else {
-            return;
-        };
         // The photos of a page may come from several folders.
-        let mut by_folder: Vec<(String, Vec<String>)> = Vec::new();
+        let mut by_folder: Vec<(Folder, Vec<String>)> = Vec::new();
         for row in rows {
             let mut listed = row.borrow_mut::<ListedPhoto>();
             if listed.photo.marked == marked {
@@ -24923,7 +24908,6 @@ impl Ui {
         }
         for (folder, stems) in by_folder {
             self.ask_trash(tasks::TrashJob::Mark {
-                root: root.clone(),
                 folder,
                 stems,
                 marked,
@@ -24958,7 +24942,10 @@ impl Ui {
 
     /// What the library in use tells; nothing without one, or when it
     /// cannot be read, which is then said.
-    fn of_library<T: Default>(&self, read: impl FnOnce(&Library) -> rangee_core::Result<T>) -> T {
+    fn of_library<T: Default>(
+        &self,
+        read: impl FnOnce(&OpenDrives) -> rangee_core::Result<T>,
+    ) -> T {
         match &self.state.borrow().library {
             Some(library) => self.checked(read(library)),
             None => T::default(),
@@ -24966,11 +24953,8 @@ impl Ui {
     }
 
     /// Moves these photos to the trash of their album, as a task.
-    fn trash_photos(&self, photos: Vec<(String, String)>) {
+    fn trash_photos(&self, photos: Vec<PhotoKey>) {
         let count = photos.len() as u32;
-        let Some(root) = self.library_root() else {
-            return;
-        };
         if count == 0 || self.busy_with_a_task() {
             return;
         }
@@ -24982,7 +24966,6 @@ impl Ui {
         let (task, _) = self.add_task(&title, None, false);
         self.ask_trash(tasks::TrashJob::Trash {
             task,
-            root,
             by_folder: by_folder(photos),
         });
     }
@@ -25011,19 +24994,12 @@ impl Ui {
     }
 
     /// Deletes for good what the trashes of these folders hold, as a task.
-    fn empty_trashes(&self, folders: Vec<String>) {
-        let Some(root) = self.library_root() else {
-            return;
-        };
+    fn empty_trashes(&self, folders: Vec<Folder>) {
         if folders.is_empty() || self.busy_with_a_task() {
             return;
         }
         let (task, _) = self.add_task(&tr("Empty the trash"), None, false);
-        self.ask_trash(tasks::TrashJob::Empty {
-            task,
-            root,
-            folders,
-        });
+        self.ask_trash(tasks::TrashJob::Empty { task, folders });
     }
 
     /// The folders of an album: its own, or one per day; a folder of photos
@@ -25065,13 +25041,13 @@ impl Ui {
             return;
         };
         let mut entries = Vec::new();
-        for folder in &trash.folders {
-            match library.trashed_photos(folder) {
+        for folder in self.checked(library.folders(&trash.folders)) {
+            match library.trashed_photos(&folder) {
                 Ok(photos) => {
                     for photo in photos {
-                        let picture = self.checked(library.trashed_thumbnail(folder, &photo.stem));
+                        let picture = self.checked(library.trashed_thumbnail(&folder, &photo.stem));
                         entries.push(crate::trash_window::TrashEntry {
-                            folder: folder.relative_path(),
+                            folder: folder.clone(),
                             photo,
                             picture,
                         });
@@ -25094,7 +25070,10 @@ impl Ui {
     /// The drives the home page shows, to be counted.
     fn drives_to_count(&self) -> Vec<tasks::ToCount> {
         let state = self.state.borrow();
-        let open = state.library.as_ref().map(Library::root);
+        let open = state
+            .library
+            .as_ref()
+            .map(|library| library.importing().root());
         let recents = self.settings.recent_drives();
         let elsewhere = self.settings.drives_elsewhere();
         working_drives(&recents, &state.libraries, &state.other_drives)
@@ -26348,7 +26327,7 @@ impl Ui {
         let elsewhere = self.files_elsewhere.borrow();
         for file in files {
             let found = match self.state.borrow().library.as_ref() {
-                Some(library) => self.checked(library.imported(file)),
+                Some(library) => self.checked(library.importing().imported(file)),
                 None => None,
             };
             if let Some((when, folder)) = found {
@@ -27066,7 +27045,7 @@ impl Ui {
             };
             let state = self.state.borrow();
             let taken = validate_album_name(name).and_then(|()| match &state.library {
-                Some(library) => library.can_import_to(name, &batch.files),
+                Some(library) => library.importing().can_import_to(name, &batch.files),
                 None => Ok(()),
             });
             if let Err(error) = taken {
@@ -27561,10 +27540,10 @@ impl Ui {
     /// the one selected on.
     fn play_slideshow(&self, mode: slideshow::Mode) {
         let on_page = self.stack.visible_child_name().as_deref() == Some("photos");
-        let Some(root) = self.library_root().filter(|_| on_page) else {
+        if !on_page {
             self.say(&tr("Open a page of photos first"));
             return;
-        };
+        }
         let selected = selected_rows(&self.photo_selection);
         let rows = match selected.len() {
             0 | 1 => self.listed_rows(),
@@ -27586,7 +27565,7 @@ impl Ui {
                 .get(&picture_key(photo))
                 .and_then(|copies| copies.first());
             let file = exported.unwrap_or(&photo.viewable_file);
-            let album = root.join(&photo.album);
+            let album = photo.album.dir();
             photos.push(slideshow::Photo {
                 path: album.join(file),
                 // An exported copy may show a part of the photo only: its
@@ -27614,14 +27593,11 @@ impl Ui {
 
     /// The file to look at of each selected photo.
     fn selected_files(&self) -> Vec<PathBuf> {
-        let Some(root) = self.library_root() else {
-            return Vec::new();
-        };
         selected_rows(&self.photo_selection)
             .iter()
             .map(|row| {
                 let photo = &row.borrow::<ListedPhoto>().photo;
-                root.join(&photo.album).join(&photo.viewable_file)
+                photo.album.dir().join(&photo.viewable_file)
             })
             .collect()
     }
@@ -27629,14 +27605,11 @@ impl Ui {
     /// The files of the selected photo: the picture and, when there is one,
     /// the raw file. Of several selected photos, the first.
     fn files_of_selected_photo(&self) -> Vec<PathBuf> {
-        let (Some(root), Some(row)) = (
-            self.library_root(),
-            selected_rows(&self.photo_selection).into_iter().next(),
-        ) else {
+        let Some(row) = selected_rows(&self.photo_selection).into_iter().next() else {
             return Vec::new();
         };
         let photo = &row.borrow::<ListedPhoto>().photo;
-        let album = root.join(&photo.album);
+        let album = photo.album.dir();
         let mut files = vec![album.join(&photo.viewable_file)];
         if photo.preferred_file != photo.viewable_file {
             files.push(album.join(&photo.preferred_file));
@@ -27646,7 +27619,6 @@ impl Ui {
 
     /// The file of the selected photo that suits an action.
     fn selected_file(&self, action: OpenWith) -> Option<PathBuf> {
-        let root = self.library_root()?;
         // Of several selected photos, the first is the one acted on.
         let row = selected_rows(&self.photo_selection).into_iter().next()?;
         let photo = &row.borrow::<ListedPhoto>().photo;
@@ -27656,15 +27628,13 @@ impl Ui {
             OpenWith::Raw => &photo.preferred_file,
             OpenWith::Here | OpenWith::Edit | OpenWith::View => &photo.viewable_file,
         };
-        Some(root.join(&photo.album).join(file))
+        Some(photo.album.dir().join(file))
     }
 
     /// The photos before and after the one selected, the next one first.
     /// Left out: films, and photos of which an exported copy is shown.
     fn photos_beside(&self) -> Vec<PathBuf> {
-        let (Some(root), Some(shown)) =
-            (self.library_root(), first_selected(&self.photo_selection))
-        else {
+        let Some(shown) = first_selected(&self.photo_selection) else {
             return Vec::new();
         };
         [true, false]
@@ -27678,7 +27648,7 @@ impl Ui {
                 let exported = exports
                     .get(&picture_key(photo))
                     .is_some_and(|copies| !copies.is_empty());
-                (!exported).then(|| root.join(&photo.album).join(&photo.viewable_file))
+                (!exported).then(|| photo.album.dir().join(&photo.viewable_file))
             })
             .filter(|path| !is_film(path))
             .collect()
@@ -27776,7 +27746,7 @@ impl Ui {
 
     /// Takes in the copy darktable rendered: the master learns of it, and
     /// the viewer shows it if it is still on that photo.
-    fn rendered(&self, photo: (String, String), result: Result<String, String>) {
+    fn rendered(&self, photo: PhotoKey, result: Result<String, String>) {
         let place = match result {
             Ok(place) => place,
             Err(error) => {
@@ -27788,7 +27758,9 @@ impl Ui {
         };
         if let Some(album) = AlbumTarget::from_relative_path(&photo.0) {
             let noted = match self.state.borrow_mut().library.as_mut() {
-                Some(library) => library.note_kept_by_other_software(&album),
+                Some(library) => library
+                    .holding_mut(&photo.0)
+                    .and_then(|library| library.note_kept_by_other_software(&album)),
                 None => Ok(()),
             };
             self.checked(noted);
@@ -27811,9 +27783,8 @@ impl Ui {
 
     /// The folder of the album of the first selected photo.
     fn selected_album_dir(&self) -> Option<PathBuf> {
-        let root = self.library_root()?;
         let row = selected_rows(&self.photo_selection).into_iter().next()?;
-        Some(root.join(&row.borrow::<ListedPhoto>().photo.album))
+        Some(row.borrow::<ListedPhoto>().photo.album.dir())
     }
 
     /// Goes to the next version of the photo in the viewer, and back to
@@ -27849,9 +27820,6 @@ impl Ui {
         {
             return;
         }
-        let Some(root) = self.library_root() else {
-            return;
-        };
         let photos: Vec<Compared> = {
             let pictures = self.pictures.borrow();
             selected_rows(&self.photo_selection)
@@ -27868,7 +27836,7 @@ impl Ui {
                     Compared {
                         key,
                         name: photo.stem.clone(),
-                        path: root.join(&photo.album).join(&photo.viewable_file),
+                        path: photo.album.dir().join(&photo.viewable_file),
                         small,
                     }
                 })
@@ -27895,7 +27863,7 @@ impl Ui {
 
     /// Writes on each photo compared its stars and whether it is marked.
     fn show_compared(&self) {
-        let marked: HashSet<(String, String)> = self
+        let marked: HashSet<PhotoKey> = self
             .listed_rows()
             .iter()
             .filter(|row| row.borrow::<ListedPhoto>().photo.marked)
@@ -27913,7 +27881,7 @@ impl Ui {
     }
 
     /// Selects these photos of the list and no other.
-    fn select_only(&self, keys: &[(String, String)]) {
+    fn select_only(&self, keys: &[PhotoKey]) {
         self.photo_selection.unselect_all();
         for place in 0..self.photos.n_items() {
             let photo = self.photos.item(place);
@@ -28213,6 +28181,10 @@ impl Ui {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn folder(path: &str) -> Folder {
+        Folder::new(Path::new("/drive"), path)
+    }
     use rangee_core::library_db::Stars;
 
     #[test]
@@ -28810,8 +28782,24 @@ mod tests {
     }
 
     #[test]
+    fn photos_of_one_name_on_two_drives_stay_apart() {
+        let photo = |drive: &str| {
+            let folder = Folder::new(Path::new(drive), "2026/2026-08/2026-08-12");
+            (folder, "DSCF0001".to_string())
+        };
+        let (here, there) = (photo("/here"), photo("/there"));
+        let held = by_folder(vec![here.clone(), there.clone()]);
+        assert_eq!(held.len(), 2);
+        // One marked on one drive is not left out on the other.
+        assert_eq!(
+            left_unmarked(vec![here.clone(), there.clone()], &[here]),
+            [there]
+        );
+    }
+
+    #[test]
     fn publishing_proposes_the_album_the_photos_are_all_of() {
-        let photo = |folder: &str| (folder.to_string(), "DSCF0001".to_string());
+        let photo = |path: &str| (folder(path), "DSCF0001".to_string());
         let lunch = photo("2026/2026-08 Lunch");
         assert_eq!(proposed_album(&[lunch.clone(), lunch.clone()]), "Lunch");
         // Of two albums, or of a day without an album: none is proposed.
@@ -28828,13 +28816,10 @@ mod tests {
             by_folder(vec![lunch.clone(), photo("2026/2026-09 Tour"), lunch]),
             [
                 (
-                    "2026/2026-08 Lunch".to_string(),
+                    folder("2026/2026-08 Lunch"),
                     vec!["DSCF0001".to_string(); 2]
                 ),
-                (
-                    "2026/2026-09 Tour".to_string(),
-                    vec!["DSCF0001".to_string()]
-                ),
+                (folder("2026/2026-09 Tour"), vec!["DSCF0001".to_string()]),
             ]
         );
         let immich = |at: &str| Published {
@@ -29799,7 +29784,7 @@ mod tests {
     #[test]
     fn the_timeline_tells_the_day_on_the_first_photo_of_each_day() {
         let photo = |stem: &str, taken_at: &str| PhotoRow {
-            album: "2026/2026-06/2026-06-22".to_string(),
+            album: folder("2026/2026-06/2026-06-22"),
             stem: stem.to_string(),
             taken_at: taken_at.to_string(),
             dated: true,
@@ -30077,7 +30062,7 @@ mod tests {
     fn listed_for_alike(stem: &str, day: Option<&str>) -> ListedPhoto {
         ListedPhoto {
             photo: PhotoRow {
-                album: "A".to_string(),
+                album: folder("A"),
                 stem: stem.to_string(),
                 taken_at: "2026-06-22T10:00:00".to_string(),
                 dated: true,
@@ -30148,7 +30133,7 @@ mod tests {
 
     #[test]
     fn photos_that_look_alike_tell_how_many_they_are() {
-        let key = |stem: &str| ("A".to_string(), stem.to_string());
+        let key = |stem: &str| (folder("A"), stem.to_string());
         // 0002 is the sharpest of its group; 0009 is not on the page.
         let groups = [
             vec![key("0002"), key("0001"), key("0009")],
@@ -30171,7 +30156,7 @@ mod tests {
 
     #[test]
     fn photos_that_look_alike_are_brought_together_in_frames() {
-        let key = |stem: &str| ("A".to_string(), stem.to_string());
+        let key = |stem: &str| (folder("A"), stem.to_string());
         let groups = [
             vec![key("0003"), key("0001")],
             vec![key("0004"), key("0002")],
@@ -30332,7 +30317,7 @@ mod tests {
 
     #[test]
     fn the_best_of_a_group_takes_the_day_told_on_its_first_photo() {
-        let key = |stem: &str| ("A".to_string(), stem.to_string());
+        let key = |stem: &str| (folder("A"), stem.to_string());
         let groups = [vec![key("0002"), key("0003"), key("0001")]];
         let page = vec![
             listed_for_alike("0001", Some("2026-06-22")),
@@ -30352,7 +30337,7 @@ mod tests {
 
     #[test]
     fn photos_that_look_alike_stay_under_their_day() {
-        let key = |stem: &str| ("A".to_string(), stem.to_string());
+        let key = |stem: &str| (folder("A"), stem.to_string());
         let groups = [vec![key("0003"), key("0001")]];
         let page = vec![
             listed_for_alike("0001", Some("2026-06-22")),
@@ -30404,19 +30389,20 @@ mod tests {
 
     #[test]
     fn the_albums_read_the_longest_ago_are_forgotten_but_not_those_on_screen() {
-        let read: VecDeque<(String, usize)> = [("a", 40), ("b", 40), ("c", 40), ("d", 40)]
+        let read: VecDeque<(Folder, usize)> = [("a", 40), ("b", 40), ("c", 40), ("d", 40)]
             .into_iter()
-            .map(|(album, size)| (album.to_string(), size))
+            .map(|(album, size)| (folder(album), size))
             .collect();
         let none = HashSet::new();
         assert!(albums_to_forget(&read, 160, &none).is_empty());
-        assert_eq!(albums_to_forget(&read, 100, &none), ["a", "b"]);
+        let (a, b, c, d) = (folder("a"), folder("b"), folder("c"), folder("d"));
+        assert_eq!(albums_to_forget(&read, 100, &none), [a.clone(), b.clone()]);
         assert_eq!(
-            albums_to_forget(&read, 100, &HashSet::from(["a"])),
-            ["b", "c"]
+            albums_to_forget(&read, 100, &HashSet::from([&a])),
+            [b.clone(), c.clone()]
         );
         // What is on screen stays, even when it alone is too much.
-        let all = HashSet::from(["a", "b", "c", "d"]);
+        let all = HashSet::from([&a, &b, &c, &d]);
         assert!(albums_to_forget(&read, 0, &all).is_empty());
     }
 
@@ -30481,7 +30467,7 @@ mod tests {
 
     #[test]
     fn a_marked_photo_is_left_out_but_not_one_of_the_same_name_elsewhere() {
-        let photo = |album: &str, stem: &str| (album.to_string(), stem.to_string());
+        let photo = |album: &str, stem: &str| (folder(album), stem.to_string());
         let photos = vec![photo("a", "1"), photo("a", "2"), photo("b", "1")];
         assert_eq!(
             left_unmarked(photos, &[photo("a", "1")]),
@@ -30546,7 +30532,7 @@ mod tests {
     fn the_tooltip_of_a_photo_says_what_the_grid_has_no_room_for() {
         let mut listed = ListedPhoto {
             photo: PhotoRow {
-                album: "2026/2026-06 Concert Paris".to_string(),
+                album: folder("2026/2026-06 Concert Paris"),
                 stem: "DSCF0001".to_string(),
                 taken_at: "2026-06-22T21:04:05".to_string(),
                 dated: true,
@@ -30663,9 +30649,9 @@ mod tests {
 
     #[test]
     fn whole_albums_are_set_apart_from_a_few_photos() {
-        let folder = |name: &str, count: usize| {
+        let holding = |name: &str, count: usize| {
             let stems: Vec<String> = (0..count).map(|n| format!("DSCF{n}")).collect();
-            (name.to_string(), stems)
+            (folder(name), stems)
         };
         let held = |name: &str| match name {
             "2026/Tour" => Some(3),
@@ -30674,15 +30660,15 @@ mod tests {
             _ => None,
         };
         let photos = vec![
-            folder("2026/Tour", 3),
-            folder("2026/Sea", 2),
-            folder("2026/One", 1),
-            folder("gone", 2),
+            holding("2026/Tour", 3),
+            holding("2026/Sea", 2),
+            holding("2026/One", 1),
+            holding("gone", 2),
         ];
         let some = photos[1..].to_vec();
         assert_eq!(
             whole_albums(photos, held),
-            (vec!["2026/Tour".to_string()], some)
+            (vec![folder("2026/Tour")], some)
         );
     }
 

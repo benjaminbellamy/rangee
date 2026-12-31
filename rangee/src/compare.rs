@@ -3,6 +3,7 @@
 //! them is the chosen one, which the keys act on. The wheel, the keys +
 //! and - and the buttons above enlarge; dragging moves.
 
+use rangee_core::drives::PhotoKey;
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -39,7 +40,7 @@ pub fn edge_for(count: usize) -> Option<i32> {
 /// A photo to compare.
 pub struct Compared {
     /// The relative path of its album and its lowercase stem.
-    pub key: (String, String),
+    pub key: PhotoKey,
     pub name: String,
     /// The file to show.
     pub path: PathBuf,
@@ -49,7 +50,7 @@ pub struct Compared {
 
 /// One photo of the view.
 pub struct Pane {
-    pub key: (String, String),
+    pub key: PhotoKey,
     path: PathBuf,
     frame: gtk::Overlay,
     picture: gtk::Picture,
@@ -292,7 +293,7 @@ impl Compare {
     }
 
     /// The chosen photo; `None` when nothing is compared.
-    pub fn chosen_key(&self) -> Option<(String, String)> {
+    pub fn chosen_key(&self) -> Option<PhotoKey> {
         self.panes
             .borrow()
             .get(self.chosen.get())
@@ -313,7 +314,7 @@ impl Compare {
     }
 
     /// The photos compared, in the order they are shown.
-    pub fn keys(&self) -> Vec<(String, String)> {
+    pub fn keys(&self) -> Vec<PhotoKey> {
         self.panes
             .borrow()
             .iter()

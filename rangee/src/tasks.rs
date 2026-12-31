@@ -42,6 +42,7 @@ use rangee_core::describe::{
 };
 use rangee_core::device::{self, DeviceFile, Plugged, Usb, Who};
 use rangee_core::disk::DiskKind;
+use rangee_core::drives::{FaceKey, Folder, PhotoKey};
 use rangee_core::elsewhere::{self, FilesElsewhere};
 use rangee_core::folder_db::{FolderDb, SaidOfFace};
 use rangee_core::glance::{card_glance, covers_among, drive_glance};
@@ -54,7 +55,7 @@ use rangee_core::import::{
 };
 use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::keyword_tree;
-use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, FaceKey, Library, PhotoRow};
+use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, Library, PhotoRow};
 use rangee_core::link::{self, Host, SharedAlbum};
 use rangee_core::link_change;
 use rangee_core::lock;
@@ -1019,8 +1020,7 @@ pub fn spawn_place_names(
 /// the photo grid.
 pub struct PicturesWanted {
     pub round: u64,
-    pub root: PathBuf,
-    pub album: String,
+    pub album: Folder,
 }
 
 /// Starts the one thread that reads the small pictures of albums as the
@@ -1043,13 +1043,13 @@ pub fn spawn_small_pictures_worker(
                 }
             }
             waiting.extend(asked.try_iter());
-            let Some(PicturesWanted { round, root, album }) = waiting.pop() else {
+            let Some(PicturesWanted { round, album }) = waiting.pop() else {
                 continue;
             };
             if current.load(Ordering::Relaxed) != round {
                 continue;
             }
-            let read = ThumbStore::open_or_create(&root.join(&album)).and_then(|store| store.all());
+            let read = ThumbStore::open_or_create(&album.dir()).and_then(|store| store.all());
             match read {
                 Ok(pictures) => post(
                     &sender,
@@ -1413,17 +1413,12 @@ pub fn spawn_job(
 }
 
 /// Reads the small pictures of faces of a drive, album by album.
-pub fn spawn_load_face_pictures(
-    sender: Sender<Message>,
-    round: Option<u64>,
-    root: PathBuf,
-    faces: Vec<FaceKey>,
-) {
+pub fn spawn_load_face_pictures(sender: Sender<Message>, round: Option<u64>, faces: Vec<FaceKey>) {
     thread::spawn(move || {
-        let mut albums: Vec<&String> = faces.iter().map(|(album, ..)| album).collect();
+        let mut albums: Vec<&Folder> = faces.iter().map(|(album, ..)| album).collect();
         albums.dedup();
         for album in albums {
-            let folder = FolderDb::open_or_create(&root.join(album));
+            let folder = FolderDb::open_or_create(&album.dir());
             let pictures = faces
                 .iter()
                 .filter(|(of, ..)| of == album)
@@ -1742,17 +1737,12 @@ fn commons_account(site: Site, account: &Account) -> Result<Commons, String> {
 
 /// Reads when and where these photos were taken and who is on them, for the
 /// window that asks what their pages are to say.
-pub fn spawn_commons_taken(
-    sender: Sender<Message>,
-    account: u32,
-    root: PathBuf,
-    photos: Vec<(String, String)>,
-) {
+pub fn spawn_commons_taken(sender: Sender<Message>, account: u32, photos: Vec<PhotoKey>) {
     thread::spawn(move || {
         let known = photos
             .into_iter()
             .map(|(folder, stem)| {
-                let album = root.join(&folder);
+                let album = folder.dir();
                 let read = commons::Taken::of(&album, &stem).and_then(|taken| {
                     let folder = FolderDb::open_read_only(&album)?;
                     let fields = folder.commons_fields()?.into_iter();
@@ -1768,7 +1758,7 @@ pub fn spawn_commons_taken(
                 match read {
                     Ok((taken, people, fields)) => Ok(Known {
                         fields,
-                        folder,
+                        folder: folder.path().to_string(),
                         stem,
                         taken,
                         people,
@@ -2080,14 +2070,14 @@ pub fn spawn_post_limits(sender: Sender<Message>, account: Account) {
 
 /// Reads what took each of these photos, for the window that asks what to
 /// post.
-pub fn spawn_post_cameras(sender: Sender<Message>, root: PathBuf, photos: Vec<(String, String)>) {
+pub fn spawn_post_cameras(sender: Sender<Message>, photos: Vec<PhotoKey>) {
     thread::spawn(move || {
         for (folder, stem) in photos {
-            match pixelfed::Camera::of(&root.join(&folder), &stem) {
+            match pixelfed::Camera::of(&folder.dir(), &stem) {
                 Ok(camera) => post(
                     &sender,
                     Message::PostCamera {
-                        folder,
+                        folder: folder.path().to_string(),
                         stem,
                         camera,
                     },
@@ -4001,7 +3991,7 @@ pub fn spawn_find_place(
     sender: Sender<Message>,
     service: String,
     language: String,
-    album: String,
+    album: Folder,
     stem: String,
     text: String,
 ) {
@@ -4206,7 +4196,7 @@ pub fn spawn_render(
     sender: Sender<Message>,
     command: Vec<String>,
     album_dir: PathBuf,
-    photo: (String, String),
+    photo: PhotoKey,
     file: String,
     place: String,
 ) {
@@ -5318,11 +5308,9 @@ pub fn run_programs(
 
 /// The photos an import brought to the drive, each by its album and its
 /// name there.
-fn photos_that_came(
-    root: &Path,
-    reports: &[rangee_core::import::ImportReport],
-) -> Vec<(String, String)> {
+fn photos_that_came(root: &Path, reports: &[rangee_core::import::ImportReport]) -> Vec<PhotoKey> {
     let mut photos = BTreeSet::new();
+    let drive: Arc<Path> = root.into();
     for report in reports {
         let album = report.album_dir.strip_prefix(root);
         let album = album.unwrap_or(&report.album_dir).to_string_lossy();
@@ -5331,7 +5319,8 @@ fn photos_that_came(
                 && let Some(stem) = destination.file_stem()
             {
                 // Once for a photo that is a JPEG and a raw file.
-                photos.insert((album.to_string(), stem.to_string_lossy().into_owned()));
+                let folder = Folder::new(drive.clone(), album.clone());
+                photos.insert((folder, stem.to_string_lossy().into_owned()));
             }
         }
     }
@@ -5600,20 +5589,17 @@ pub struct AnnotateTask {
 pub enum TrashJob {
     /// Mark photos of a folder, or take their mark away.
     Mark {
-        root: PathBuf,
-        folder: String,
+        folder: Folder,
         stems: Vec<String>,
         marked: bool,
     },
     /// Take the mark of these photos away, by folder.
     Unmark {
-        root: PathBuf,
-        by_folder: Vec<(String, Vec<String>)>,
+        by_folder: Vec<(Folder, Vec<String>)>,
     },
     /// Change what is said of photos of a folder.
     Annotate {
-        root: PathBuf,
-        folder: String,
+        folder: Folder,
         stems: Vec<String>,
         change: rangee_core::albums::Change,
         /// The task that shows it, when the photos are many.
@@ -5634,21 +5620,15 @@ pub enum TrashJob {
     /// Move these photos, by folder, to its trash.
     Trash {
         task: u64,
-        root: PathBuf,
-        by_folder: Vec<(String, Vec<String>)>,
+        by_folder: Vec<(Folder, Vec<String>)>,
     },
     /// Put photos back from the trash of their folder.
     Restore {
         task: u64,
-        root: PathBuf,
-        by_folder: Vec<(String, Vec<String>)>,
+        by_folder: Vec<(Folder, Vec<String>)>,
     },
     /// Delete for good what the trash of folders holds.
-    Empty {
-        task: u64,
-        root: PathBuf,
-        folders: Vec<String>,
-    },
+    Empty { task: u64, folders: Vec<Folder> },
     /// Have the XMP files of the photos that have a keyword follow where it
     /// now is in the tree. `task` shows it, when they are many.
     KeywordMoved {
@@ -5716,6 +5696,39 @@ fn folder_named(path: &str) -> rangee_core::Result<AlbumTarget> {
         .ok_or_else(|| rangee_core::Error::NoSuchAlbum(path.to_string()))
 }
 
+/// The faces as their own drive knows them.
+fn faces_there(faces: &[FaceKey]) -> Vec<rangee_core::library_db::FaceKey> {
+    let faces = faces.iter();
+    faces
+        .map(|(folder, stem, rank)| (folder.path().to_string(), stem.clone(), *rank))
+        .collect()
+}
+
+/// Has the drive of each folder do something with its photos.
+fn on_each_drive(
+    by_folder: &[(Folder, Vec<String>)],
+    mut ask: impl FnMut(&mut Library, &AlbumTarget, &[String]) -> rangee_core::Result<()>,
+) -> rangee_core::Result<()> {
+    for drive in drives_of(by_folder) {
+        let mut library = Library::open_or_create(drive)?;
+        for (folder, stems) in by_folder.iter().filter(|(on, _)| on.drive() == drive) {
+            ask(&mut library, &folder_named(folder)?, stems)?;
+        }
+    }
+    Ok(())
+}
+
+fn drives_of(by_folder: &[(Folder, Vec<String>)]) -> BTreeSet<&Path> {
+    by_folder.iter().map(|(folder, _)| folder.drive()).collect()
+}
+
+/// The faces are known by the folder of their photo, which moved.
+fn group_people_again(by_folder: &[(Folder, Vec<String>)]) -> rangee_core::Result<()> {
+    drives_of(by_folder)
+        .into_iter()
+        .try_for_each(|drive| Library::open_or_create(drive)?.group_people())
+}
+
 /// Starts the one thread that does what is asked about the trash, in the
 /// order it is asked: a mark is written before the photos it is on are
 /// moved, and two marks never write to the same album at once.
@@ -5746,7 +5759,7 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                     let written =
                         Library::open_or_create(&root).and_then(|mut library| match &said {
                             SaidOfPeople::Faces(faces, said) => {
-                                library.say_of_faces(faces, said, &mut on_face)
+                                library.say_of_faces(&faces_there(faces), said, &mut on_face)
                             }
                             SaidOfPeople::Renamed(name, new_name) => {
                                 library.rename_person(name, new_name, &mut on_face)
@@ -5810,14 +5823,14 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                     }
                 }
                 TrashJob::Mark {
-                    root,
                     folder,
                     stems,
                     marked,
                 } => {
-                    let written = Library::open_or_create(&root).and_then(|mut library| {
-                        library.mark_photos(&folder_named(&folder)?, &stems, marked)
-                    });
+                    let written =
+                        Library::open_or_create(folder.drive()).and_then(|mut library| {
+                            library.mark_photos(&folder_named(&folder)?, &stems, marked)
+                        });
                     // The window showed the mark at once: it is told when
                     // the mark could not be kept, and shows the drive as it
                     // is.
@@ -5826,11 +5839,9 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                         post(&sender, Message::LibraryChanged);
                     }
                 }
-                TrashJob::Unmark { root, by_folder } => {
-                    let written = Library::open_or_create(&root).and_then(|mut library| {
-                        by_folder.iter().try_for_each(|(folder, stems)| {
-                            library.mark_photos(&folder_named(folder)?, stems, false)
-                        })
+                TrashJob::Unmark { by_folder } => {
+                    let written = on_each_drive(&by_folder, |library, folder, stems| {
+                        library.mark_photos(folder, stems, false)
                     });
                     if let Err(error) = written {
                         post(&sender, Message::Notice(album_places::refusal(&error)));
@@ -5838,7 +5849,6 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                     post(&sender, Message::LibraryChanged);
                 }
                 TrashJob::Annotate {
-                    root,
                     folder,
                     stems,
                     change,
@@ -5857,14 +5867,15 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                             );
                         }
                     };
-                    let written = Library::open_or_create(&root).and_then(|mut library| {
-                        library.annotate_telling(
-                            &folder_named(&folder)?,
-                            &stems,
-                            &change,
-                            &mut on_photo,
-                        )
-                    });
+                    let written =
+                        Library::open_or_create(folder.drive()).and_then(|mut library| {
+                            library.annotate_telling(
+                                &folder_named(&folder)?,
+                                &stems,
+                                &change,
+                                &mut on_photo,
+                            )
+                        });
                     if let Some(shown) = &shown
                         && (written.is_err() || shown.before + stems.len() == shown.of)
                     {
@@ -5890,20 +5901,14 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                                 // Those it had were made with the ratio of the
                                 // other lens. The grid reads them after this.
                                 let made = fill_thumbnails(
-                                    &root.join(&folder),
+                                    &folder.dir(),
                                     &AtomicBool::new(false),
                                     &mut |_, _| {},
                                 );
                                 if let Err(error) = made {
                                     post(&sender, Message::Notice(album_places::refusal(&error)));
                                 }
-                                post(
-                                    &sender,
-                                    Message::LensesSaid {
-                                        root,
-                                        album: folder,
-                                    },
-                                );
+                                post(&sender, Message::LensesSaid(folder));
                             }
                         }
                         // As for a mark: the window showed it at once.
@@ -5996,24 +6001,17 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                     }
                     post(&sender, Message::KeywordsWritten);
                 }
-                TrashJob::Trash {
-                    task,
-                    root,
-                    by_folder,
-                } => {
+                TrashJob::Trash { task, by_folder } => {
                     let trashing = || -> rangee_core::Result<(usize, Vec<String>)> {
-                        let mut library = Library::open_or_create(&root)?;
                         let (mut moved, mut kept) = (0, Vec::new());
-                        for (folder, stems) in &by_folder {
-                            let report = library.trash_photos(
-                                &folder_named(folder)?,
-                                stems,
-                                &rangee_core::now_utc(),
-                            )?;
+                        on_each_drive(&by_folder, |library, folder, stems| {
+                            let report =
+                                library.trash_photos(folder, stems, &rangee_core::now_utc())?;
                             moved += report.moved;
                             kept.extend(report.kept);
-                        }
-                        library.group_people()?;
+                            Ok(())
+                        })?;
+                        group_people_again(&by_folder)?;
                         Ok((moved, kept))
                     };
                     match trashing() {
@@ -6023,20 +6021,16 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                         Err(error) => finish(&sender, task, album_places::refusal(&error), true),
                     }
                 }
-                TrashJob::Restore {
-                    task,
-                    root,
-                    by_folder,
-                } => {
+                TrashJob::Restore { task, by_folder } => {
                     let restoring = || -> rangee_core::Result<(usize, Vec<String>)> {
-                        let mut library = Library::open_or_create(&root)?;
                         let (mut moved, mut kept) = (0, Vec::new());
-                        for (folder, stems) in &by_folder {
-                            let report = library.restore_photos(&folder_named(folder)?, stems)?;
+                        on_each_drive(&by_folder, |library, folder, stems| {
+                            let report = library.restore_photos(folder, stems)?;
                             moved += report.moved;
                             kept.extend(report.kept);
-                        }
-                        library.group_people()?;
+                            Ok(())
+                        })?;
+                        group_people_again(&by_folder)?;
                         Ok((moved, kept))
                     };
                     match restoring() {
@@ -6046,15 +6040,11 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                         Err(error) => finish(&sender, task, album_places::refusal(&error), true),
                     }
                 }
-                TrashJob::Empty {
-                    task,
-                    root,
-                    folders,
-                } => {
+                TrashJob::Empty { task, folders } => {
                     let emptying = || -> rangee_core::Result<(usize, u64)> {
-                        let mut library = Library::open_or_create(&root)?;
                         let (mut photos, mut bytes) = (0, 0);
                         for folder in &folders {
+                            let mut library = Library::open_or_create(folder.drive())?;
                             let emptied = library.empty_trash(&folder_named(folder)?)?;
                             photos += emptied.photos;
                             bytes += emptied.bytes;
@@ -6715,7 +6705,9 @@ mod tests {
                 file: file.clone(),
                 programs,
             };
-            let photos = RunOn::Named(came.clone());
+            let named = came.iter();
+            let named = named.map(|(folder, stem)| (folder.path().to_string(), stem.clone()));
+            let photos = RunOn::Named(named.collect());
             propose(
                 &drive,
                 &script,

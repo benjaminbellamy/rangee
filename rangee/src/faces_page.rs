@@ -9,7 +9,8 @@ use async_channel::Sender;
 use gettextrs::gettext as tr;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
-use rangee_core::library_db::{FaceKey, FaceSet, ListedFace};
+use rangee_core::drives::{FaceKey, Folder};
+use rangee_core::library_db::{FaceSet, ListedFace};
 
 use crate::message::{Message, post};
 use crate::place::Place;
@@ -32,7 +33,7 @@ pub struct FacesPage {
     faces: RefCell<gtk::FlowBox>,
     scroller: gtk::ScrolledWindow,
     /// The faces shown, in the order of the page.
-    shown: RefCell<Vec<ListedFace>>,
+    shown: RefCell<Vec<ListedFace<Folder>>>,
     pictures: RefCell<HashMap<FaceKey, gtk::Picture>>,
     /// The tick of each face, in the order of the page.
     ticks: Rc<RefCell<Vec<gtk::CheckButton>>>,
@@ -224,7 +225,7 @@ impl FacesPage {
     }
 
     /// Shows the faces of a set, their pictures still to come.
-    pub fn show(&self, set: &FaceSet, title: &str, faces: Vec<ListedFace>) {
+    pub fn show(&self, set: &FaceSet, title: &str, faces: Vec<ListedFace<Folder>>) {
         self.title.set_text(title);
         let person = matches!(set, FaceSet::Person(_));
         let aside = *set == FaceSet::SetAside;
@@ -372,7 +373,7 @@ impl FacesPage {
     }
 
     /// The face the menu was opened on.
-    pub fn clicked(&self) -> Option<ListedFace> {
+    pub fn clicked(&self) -> Option<ListedFace<Folder>> {
         self.shown.borrow().get(self.clicked.get()?).cloned()
     }
 
@@ -387,11 +388,11 @@ impl FacesPage {
         self.name.text().trim().to_string()
     }
 
-    pub fn all(&self) -> Vec<ListedFace> {
+    pub fn all(&self) -> Vec<ListedFace<Folder>> {
         self.shown.borrow().clone()
     }
 
-    pub fn selected(&self) -> Vec<ListedFace> {
+    pub fn selected(&self) -> Vec<ListedFace<Folder>> {
         let shown = self.shown.borrow();
         self.faces
             .borrow()

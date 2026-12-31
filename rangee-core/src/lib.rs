@@ -18,6 +18,7 @@ pub mod copy;
 pub mod describe;
 pub mod device;
 pub mod disk;
+pub mod drives;
 pub mod elsewhere;
 pub mod error;
 pub mod faces;

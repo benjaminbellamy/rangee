@@ -11,6 +11,7 @@ use async_channel::Sender;
 use gettextrs::gettext as tr;
 use gst::prelude::*;
 use gtk::{gio, glib};
+use rangee_core::drives::Folder;
 use rangee_core::heif::Pixels;
 use rangee_core::thumbs::{ThumbStore, thumbnail_of_pixels};
 
@@ -22,10 +23,9 @@ const PATIENCE: u64 = 10;
 
 /// A film whose small picture is to be made.
 pub struct Film {
-    pub root: PathBuf,
-    pub album: String,
+    pub album: Folder,
     pub stem: String,
-    /// Where the film is, from the root of the drive.
+    /// Its name in the album.
     pub file: PathBuf,
 }
 
@@ -62,7 +62,7 @@ impl FilmFrames {
     /// Asks for the small picture of a film; it comes later, as a
     /// `Message::FilmPicture`.
     pub fn want(self: &Rc<Self>, film: Film) {
-        let file = film.root.join(&film.file);
+        let file = film.album.dir().join(&film.file);
         if !self.state.borrow_mut().asked.insert(file.clone()) {
             return;
         }
@@ -189,7 +189,7 @@ fn pixels_of(sample: &gst::Sample) -> Option<Pixels> {
 fn keep(sender: Sender<Message>, film: Film, pixels: Pixels) {
     thread::spawn(move || {
         let kept = thumbnail_of_pixels(pixels).and_then(|jpeg| {
-            ThumbStore::open_or_create(&film.root.join(&film.album))
+            ThumbStore::open_or_create(&film.album.dir())
                 .and_then(|store| store.put(&film.stem, &jpeg))
                 .map_err(|error| error.to_string())?;
             Ok(jpeg)

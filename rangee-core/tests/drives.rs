@@ -9,8 +9,9 @@ use std::path::Path;
 
 use chrono::NaiveDate;
 use common::{card, import_card, jpeg_taken_with, target};
+use rangee_core::Error;
 use rangee_core::albums::Change;
-use rangee_core::drives::{Folder, OpenDrives};
+use rangee_core::drives::{Folder, OpenDrives, can_start_in};
 use rangee_core::identity::Identity;
 use rangee_core::library_db::{AlbumTarget, Library, PositionChoice};
 use rangee_core::search::Search;
@@ -263,4 +264,24 @@ fn what_two_drives_have_in_common_counts_once() {
     let counts = drives.counts("en").unwrap();
     assert_eq!((counts.albums, counts.cameras, counts.lenses), (2, 1, 1));
     assert_eq!(counts.keywords, 1);
+}
+
+#[test]
+fn a_new_drive_starts_only_where_nothing_is() {
+    let dir = tempfile::tempdir().unwrap();
+    // A disk just formatted, that something was once deleted from.
+    let disk = dir.path().join("disk");
+    for name in ["lost+found", ".Trash-1000"] {
+        std::fs::create_dir_all(disk.join(name)).unwrap();
+    }
+    can_start_in(&disk).unwrap();
+
+    std::fs::write(disk.join("a letter"), b"mine").unwrap();
+    assert!(matches!(can_start_in(&disk), Err(Error::NotEmpty(_))));
+
+    let full = drive(dir.path(), "Full", "Rome");
+    assert!(matches!(can_start_in(full.root()), Err(Error::NotEmpty(_))));
+    let inside = full.root().join("new");
+    std::fs::create_dir(&inside).unwrap();
+    assert!(matches!(can_start_in(&inside), Err(Error::InALibrary(_))));
 }

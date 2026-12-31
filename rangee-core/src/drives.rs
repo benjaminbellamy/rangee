@@ -5,6 +5,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
+use std::fs;
 use std::hash::{Hash, Hasher};
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
@@ -14,6 +15,7 @@ use chrono::{NaiveDate, TimeDelta};
 
 use crate::albums::TrashedPhoto;
 use crate::error::{Error, Result};
+use crate::folder_db::RANGEE_DIR;
 use crate::lens_check::{Doubt, KnownLens};
 use crate::library_db::{
     AlbumInfo, AlbumTarget, Borrowable, FaceSet, InTrash, Levelled, Library, ListedFace, MapPhoto,
@@ -24,6 +26,35 @@ use crate::publish::Published;
 use crate::search::Search;
 use crate::tally::Counts;
 use crate::xmp::Annotations;
+
+/// What a system puts by itself at the root of an empty disk.
+const OF_THE_SYSTEM: [&str; 3] = ["lost+found", "System Volume Information", "$RECYCLE.BIN"];
+
+/// Checks that a new drive can be started in the folder at `root`: it holds
+/// nothing, and is in no other drive.
+pub fn can_start_in(root: &Path) -> Result<()> {
+    in_no_library(root)?;
+    holds_nothing(root)
+}
+
+pub(crate) fn in_no_library(folder: &Path) -> Result<()> {
+    let mut above = folder.ancestors().skip(1);
+    match above.any(|above| above.join(RANGEE_DIR).is_dir()) {
+        true => Err(Error::InALibrary(folder.to_path_buf())),
+        false => Ok(()),
+    }
+}
+
+pub(crate) fn holds_nothing(folder: &Path) -> Result<()> {
+    for entry in fs::read_dir(folder).map_err(Error::io(folder))? {
+        let name = entry.map_err(Error::io(folder))?.file_name();
+        let name = name.to_string_lossy();
+        if !OF_THE_SYSTEM.contains(&&*name) && !name.starts_with(".Trash-") {
+            return Err(Error::NotEmpty(folder.to_path_buf()));
+        }
+    }
+    Ok(())
+}
 
 /// A folder of photos: the drive it is on, and its path there. It reads as
 /// that path.

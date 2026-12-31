@@ -4337,6 +4337,9 @@ msgstr ""
 msgid "This folder is inside a drive of rangée. Choose one that is outside."
 msgstr ""
 
+msgid "This folder is a drive of rangée already. To put your new photos on it, press “Work on it” on its card, on the home page."
+msgstr ""
+
 msgid "Files restored:"
 msgstr ""
 
@@ -4599,6 +4602,24 @@ msgid "The card is too full: {free} are free, {needed} are needed."
 msgstr ""
 
 msgid "Could not read a picture"
+msgstr ""
+
+msgid "{} free"
+msgstr ""
+
+msgid "Your new photos go there from now on."
+msgstr ""
+
+msgid "What is open stays open: {}. The albums there stay where they are, and nothing is copied."
+msgstr ""
+
+msgid "Online backup: a container holds the backup of one drive only. The new drive needs a container of its own."
+msgstr ""
+
+msgid "Only {} left for your photos."
+msgstr ""
+
+msgid "To put the next ones on another drive, press “Start a new drive…” on the home page."
 msgstr ""
 
 msgid "Your new photos go to this drive from now on. The other drives stay open."
@@ -6185,6 +6206,9 @@ msgstr ""
 msgid "{} will not be shown again. Settings, Memories brings it back."
 msgstr ""
 
+msgid "Choose an empty folder on the new drive"
+msgstr ""
+
 msgid "Connecting to"
 msgstr ""
 
@@ -6552,9 +6576,6 @@ msgid "The themes of the month on Wikimedia Commons. Anyone can take part, with 
 msgstr ""
 
 msgid "Last backup:"
-msgstr ""
-
-msgid "Only {} left for your photos."
 msgstr ""
 
 msgid "Shared as a web page since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
@@ -6944,6 +6965,18 @@ msgstr ""
 msgid "Use this folder as the working drive?"
 msgstr ""
 
+msgid "No drive can be started here"
+msgstr ""
+
+msgid "Choose another folder…"
+msgstr ""
+
+msgid "Start a new drive in “{}”?"
+msgstr ""
+
+msgid "Start this drive"
+msgstr ""
+
 msgid "Use it anyway"
 msgstr ""
 
@@ -7005,6 +7038,12 @@ msgid "Copy photos from a card, a phone, a camera or a folder to the working dri
 msgstr ""
 
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
+msgstr ""
+
+msgid "Start a new drive…"
+msgstr ""
+
+msgid "When your drive is full: your new photos go to another one, and the albums of the first stay where they are"
 msgstr ""
 
 msgid "Work on it"

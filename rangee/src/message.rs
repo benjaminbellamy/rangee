@@ -203,6 +203,12 @@ pub enum Message {
     ChooseDrive,
     /// A folder was picked: opens it, after asking if it holds no library yet.
     DriveChosen(PathBuf),
+    /// Asks which empty folder the new photos go to from now on.
+    StartDrive,
+    NewDriveChosen(PathBuf),
+    /// Whether a new drive can be started in a folder: the room there, or
+    /// why not.
+    NewDriveSeen(PathBuf, Result<u64, String>),
     OpenLibrary(PathBuf),
     /// Opens a drive that another computer marked as in use: the user was
     /// asked, and takes it.

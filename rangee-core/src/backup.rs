@@ -29,6 +29,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::copy::{CopyError, copy_verified_from, remove_empty_incoming};
+use crate::drives::{holds_nothing, in_no_library};
 use crate::folder_db::{FolderDb, RANGEE_DIR, TRASH_DIR, has_folder_db, listed_files};
 use crate::folder_db::{file_stamp, write_atomically};
 use crate::gone;
@@ -264,30 +265,15 @@ impl Begun {
     }
 }
 
-/// What a system puts by itself at the root of an empty disk.
-const OF_THE_SYSTEM: [&str; 3] = ["lost+found", "System Volume Information", "$RECYCLE.BIN"];
-
 /// Checks that a library can be restored in the folder at `to`: it holds
 /// nothing, or a restore that was stopped, which is returned, and it is in no
 /// other library.
 pub fn can_restore_in(to: &Path) -> Result<Option<Begun>> {
-    if to
-        .ancestors()
-        .skip(1)
-        .any(|above| above.join(RANGEE_DIR).is_dir())
-    {
-        return Err(Error::InALibrary(to.to_path_buf()));
-    }
+    in_no_library(to)?;
     if let Some(begun) = Begun::read(to)? {
         return Ok(Some(begun));
     }
-    for entry in fs::read_dir(to).map_err(Error::io(to))? {
-        let name = entry.map_err(Error::io(to))?.file_name();
-        let name = name.to_string_lossy();
-        if !OF_THE_SYSTEM.contains(&&*name) && !name.starts_with(".Trash-") {
-            return Err(Error::NotEmpty(to.to_path_buf()));
-        }
-    }
+    holds_nothing(to)?;
     Ok(None)
 }
 

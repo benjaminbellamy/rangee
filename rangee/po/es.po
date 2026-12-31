@@ -4343,6 +4343,9 @@ msgstr "Esta carpeta no está vacía. Elige una vacía o crea una nueva."
 msgid "This folder is inside a drive of rangée. Choose one that is outside."
 msgstr "Esta carpeta está dentro de una unidad de rangée. Elige una que esté fuera."
 
+msgid "This folder is a drive of rangée already. To put your new photos on it, press “Work on it” on its card, on the home page."
+msgstr "Esta carpeta ya es una unidad de rangée. Para poner en ella tus fotos nuevas, pulsa «Trabajar en ella» en su ficha, en la página de inicio."
+
 msgid "Files restored:"
 msgstr "Archivos restaurados:"
 
@@ -4606,6 +4609,24 @@ msgstr "La tarjeta está demasiado llena: hay {free} libres y hacen falta {neede
 
 msgid "Could not read a picture"
 msgstr "No se pudo leer una imagen"
+
+msgid "{} free"
+msgstr "{} libres"
+
+msgid "Your new photos go there from now on."
+msgstr "A partir de ahora, tus fotos nuevas van ahí."
+
+msgid "What is open stays open: {}. The albums there stay where they are, and nothing is copied."
+msgstr "Lo que está abierto sigue abierto: {}. Sus álbumes se quedan donde están y no se copia nada."
+
+msgid "Online backup: a container holds the backup of one drive only. The new drive needs a container of its own."
+msgstr "Copia de seguridad en línea: un contenedor guarda la copia de una sola unidad. La unidad nueva necesita su propio contenedor."
+
+msgid "Only {} left for your photos."
+msgstr "Solo quedan {} para tus fotos."
+
+msgid "To put the next ones on another drive, press “Start a new drive…” on the home page."
+msgstr "Para poner las próximas en otra unidad, pulsa «Empezar una unidad nueva…» en la página de inicio."
 
 msgid "Your new photos go to this drive from now on. The other drives stay open."
 msgstr "Tus fotos nuevas van a esta unidad a partir de ahora. Las otras unidades siguen abiertas."
@@ -6191,6 +6212,9 @@ msgstr "No se pudo guardar la configuración"
 msgid "{} will not be shown again. Settings, Memories brings it back."
 msgstr "{} no volverá a aparecer en los recuerdos. Para recuperarlo: Configuración, Recuerdos."
 
+msgid "Choose an empty folder on the new drive"
+msgstr "Elige una carpeta vacía en la unidad nueva"
+
 msgid "Connecting to"
 msgstr "Conectando con"
 
@@ -6559,9 +6583,6 @@ msgstr "Los temas del mes en Wikimedia Commons. Cualquiera puede participar, con
 
 msgid "Last backup:"
 msgstr "Última copia de seguridad:"
-
-msgid "Only {} left for your photos."
-msgstr "Solo quedan {} para tus fotos."
 
 msgid "Shared as a web page since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
 msgstr "Compartido como página web desde el {}. Quien tiene el enlace todavía lo ve. Si ya nadie lo necesita, deja de compartirlo."
@@ -6950,6 +6971,18 @@ msgstr "Usar esta carpeta"
 msgid "Use this folder as the working drive?"
 msgstr "¿Usar esta carpeta como unidad de trabajo?"
 
+msgid "No drive can be started here"
+msgstr "Aquí no se puede empezar una unidad"
+
+msgid "Choose another folder…"
+msgstr "Elegir otra carpeta…"
+
+msgid "Start a new drive in “{}”?"
+msgstr "¿Empezar una unidad nueva en «{}»?"
+
+msgid "Start this drive"
+msgstr "Empezar esta unidad"
+
 msgid "Use it anyway"
 msgstr "Usarla de todos modos"
 
@@ -7012,6 +7045,12 @@ msgstr "Copiar fotos de una tarjeta, un teléfono, una cámara o una carpeta a l
 
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr "Elegir una carpeta vacía, en otro disco o en un NAS, que pasa a ser una segunda copia de la unidad de trabajo"
+
+msgid "Start a new drive…"
+msgstr "Empezar una unidad nueva…"
+
+msgid "When your drive is full: your new photos go to another one, and the albums of the first stay where they are"
+msgstr "Cuando tu unidad está llena: tus fotos nuevas van a otra, y los álbumes de la primera se quedan donde están"
 
 msgid "Work on it"
 msgstr "Trabajar en ella"

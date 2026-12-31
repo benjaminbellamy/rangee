@@ -1321,6 +1321,45 @@ fn drives_between(from: &Path, to: &Path) -> Drives {
 }
 
 /// Why one would have a drive receive the imports.
+/// What starting a new drive at `root` does, while those of `open` are open.
+fn new_drive_told(root: &Path, free: u64, open: &[PathBuf], backs_up: bool) -> String {
+    let room = tr("{} free").replace("{}", &glib::format_size(free));
+    let mut told = vec![
+        format!("{}\n{room}", root.display()),
+        tr("Your new photos go there from now on."),
+    ];
+    if !open.is_empty() {
+        let names: Vec<String> = (open.iter())
+            .map(|drive| format!("“{}”", folder_name(drive)))
+            .collect();
+        told.push(
+            tr("What is open stays open: {}. The albums there stay where they are, and nothing is copied.")
+                .replace("{}", &names.join(", ")),
+        );
+    }
+    if backs_up {
+        told.push(tr(
+            "Online backup: a container holds the backup of one drive only. The new drive needs a container of its own.",
+        ));
+    }
+    told.join("\n\n")
+}
+
+/// What the reminder of a drive with little room left says; `imports` when
+/// the new photos go to it.
+fn nearly_full_told(free: u64, imports: bool) -> String {
+    let left = tr("Only {} left for your photos.").replace("{}", &glib::format_size(free));
+    match imports {
+        true => format!(
+            "{left} {}",
+            tr(
+                "To put the next ones on another drive, press “Start a new drive…” on the home page."
+            )
+        ),
+        false => left,
+    }
+}
+
 fn work_on_it_why() -> String {
     tr("Your new photos go to this drive from now on. The other drives stay open.")
 }
@@ -12516,6 +12555,14 @@ impl Ui {
                 self.choose_folder(tr("Select the working drive"), Message::DriveChosen)
             }
             Message::DriveChosen(root) => self.drive_chosen(root),
+            Message::StartDrive => self.choose_folder(
+                tr("Choose an empty folder on the new drive"),
+                Message::NewDriveChosen,
+            ),
+            Message::NewDriveChosen(root) => {
+                tasks::spawn_look_at_new_drive(self.sender.clone(), root);
+            }
+            Message::NewDriveSeen(root, seen) => self.ask_to_start(root, seen),
             Message::OpenLibrary(root) => {
                 if self.is_open(&root) {
                     self.show_current();
@@ -16975,8 +17022,10 @@ impl Ui {
                                 bell::Kind::Full,
                                 &what,
                                 folder_name(drive),
-                                tr("Only {} left for your photos.")
-                                    .replace("{}", &glib::format_size(glance.free)),
+                                nearly_full_told(
+                                    glance.free,
+                                    self.import_root().as_ref() == Some(drive),
+                                ),
                             ),
                         }
                     }
@@ -21834,6 +21883,47 @@ impl Ui {
         });
     }
 
+    /// Asks whether to start a new drive in the folder at `root`, or says why
+    /// it cannot be.
+    fn ask_to_start(&self, root: PathBuf, seen: Result<u64, String>) {
+        let free = match seen {
+            Ok(free) => free,
+            Err(why) => {
+                let dialog =
+                    adw::AlertDialog::new(Some(&tr("No drive can be started here")), Some(&why));
+                dialog.add_response("close", &tr("Close"));
+                dialog.add_response("again", &tr("Choose another folder…"));
+                dialog.set_close_response("close");
+                let sender = self.sender.clone();
+                dialog.connect_response(Some("again"), move |_, _| {
+                    post(&sender, Message::StartDrive);
+                });
+                return dialog.present(Some(&self.window));
+            }
+        };
+        let mut storages = self.settings.storages().into_iter();
+        let mut told = new_drive_told(
+            &root,
+            free,
+            &self.open_roots(),
+            storages.any(|storage| storage.is_ready() && storage.receives),
+        );
+        if is_remote(&root) {
+            told = format!("{told}\n\n{}", remote_warning());
+        }
+        let title = tr("Start a new drive in “{}”?").replace("{}", &folder_name(&root));
+        let dialog = adw::AlertDialog::new(Some(&title), Some(&told));
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("start", &tr("Start this drive"));
+        dialog.set_response_appearance("start", adw::ResponseAppearance::Suggested);
+        dialog.set_close_response("cancel");
+        let sender = self.sender.clone();
+        dialog.connect_response(Some("start"), move |_, _| {
+            post(&sender, Message::ImportTo(root.clone()));
+        });
+        dialog.present(Some(&self.window));
+    }
+
     /// What tells this computer from the others, on the drives it uses.
     fn computer(&self) -> Option<String> {
         match self.settings.computer() {
@@ -22833,6 +22923,14 @@ impl Ui {
                     "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive",
                 ),
                 || Message::MakeCopy,
+            ),
+            (
+                "drive-harddisk-symbolic",
+                tr("Start a new drive…"),
+                tr(
+                    "When your drive is full: your new photos go to another one, and the albums of the first stay where they are",
+                ),
+                || Message::StartDrive,
             ),
         ] {
             let (button, _) = button_in_full(&self.sender, icon, &label, &tooltip, message);
@@ -30786,6 +30884,24 @@ mod tests {
         // Too narrow for the names, or for a web that is large enough.
         assert_eq!(named_web_radius(&wides, (180.0, 180.0), WEB_SMALLEST), None);
         assert_eq!(named_web_radius(&wides, (240.0, 180.0), NAMED_WEB), None);
+    }
+
+    #[test]
+    fn starting_a_drive_tells_what_stays_open_and_what_the_backup_needs() {
+        let (new, old) = (Path::new("/media/New"), [PathBuf::from("/media/Old")]);
+        let told = new_drive_told(new, 1_000_000_000, &old, false);
+        assert!(told.starts_with("/media/New\n1.0"), "{told}");
+        assert!(told.contains("“Old”"), "{told}");
+        assert!(!told.contains("container"), "{told}");
+        let alone = new_drive_told(new, 1_000_000_000, &[], true);
+        assert!(!alone.contains("stays open"), "{alone}");
+        assert!(alone.contains("a container of its own"), "{alone}");
+    }
+
+    #[test]
+    fn only_a_full_drive_that_receives_photos_calls_for_a_new_one() {
+        assert!(nearly_full_told(1_000, true).contains("Start a new drive…"));
+        assert!(!nearly_full_told(1_000, false).contains("Start a new drive…"));
     }
 
     #[test]

@@ -4343,6 +4343,9 @@ msgstr "Deze map is niet leeg. Kies een lege map of maak een nieuwe."
 msgid "This folder is inside a drive of rangée. Choose one that is outside."
 msgstr "Deze map staat op een schijf van rangée. Kies een map daarbuiten."
 
+msgid "This folder is a drive of rangée already. To put your new photos on it, press “Work on it” on its card, on the home page."
+msgstr "Deze map is al een schijf van rangée. Om uw nieuwe foto’s erop te zetten, drukt u op “Erop werken” op de kaart ervan, op de startpagina."
+
 msgid "Files restored:"
 msgstr "Teruggezette bestanden:"
 
@@ -4606,6 +4609,24 @@ msgstr "De kaart is te vol: {free} vrij, {needed} nodig."
 
 msgid "Could not read a picture"
 msgstr "Kon een afbeelding niet lezen"
+
+msgid "{} free"
+msgstr "{} vrij"
+
+msgid "Your new photos go there from now on."
+msgstr "Uw nieuwe foto’s gaan voortaan daarheen."
+
+msgid "What is open stays open: {}. The albums there stay where they are, and nothing is copied."
+msgstr "Wat open is, blijft open: {}. De albums daar blijven waar ze zijn en er wordt niets gekopieerd."
+
+msgid "Online backup: a container holds the backup of one drive only. The new drive needs a container of its own."
+msgstr "Online back-up: een container bevat de back-up van één schijf. De nieuwe schijf heeft een eigen container nodig."
+
+msgid "Only {} left for your photos."
+msgstr "Nog maar {} over voor uw foto’s."
+
+msgid "To put the next ones on another drive, press “Start a new drive…” on the home page."
+msgstr "Om de volgende op een andere schijf te zetten, drukt u op “Een nieuwe schijf beginnen…” op de startpagina."
 
 msgid "Your new photos go to this drive from now on. The other drives stay open."
 msgstr "Uw nieuwe foto's gaan voortaan naar deze schijf. De andere schijven blijven open."
@@ -6191,6 +6212,9 @@ msgstr "Kon de instellingen niet opslaan"
 msgid "{} will not be shown again. Settings, Memories brings it back."
 msgstr "{} verschijnt niet meer in de terugblikken. Terughalen: Instellingen, Terugblikken."
 
+msgid "Choose an empty folder on the new drive"
+msgstr "Kies een lege map op de nieuwe schijf"
+
 msgid "Connecting to"
 msgstr "Verbinden met"
 
@@ -6559,9 +6583,6 @@ msgstr "De thema’s van de maand op Wikimedia Commons. Iedereen kan meedoen, me
 
 msgid "Last backup:"
 msgstr "Laatste back-up:"
-
-msgid "Only {} left for your photos."
-msgstr "Nog maar {} over voor uw foto’s."
 
 msgid "Shared as a web page since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
 msgstr "Als webpagina gedeeld sinds {}. Wie de link heeft, ziet het nog. Heeft niemand het meer nodig, deel het dan niet meer."
@@ -6950,6 +6971,18 @@ msgstr "Deze map gebruiken"
 msgid "Use this folder as the working drive?"
 msgstr "Deze map als werkschijf gebruiken?"
 
+msgid "No drive can be started here"
+msgstr "Hier kan geen schijf worden begonnen"
+
+msgid "Choose another folder…"
+msgstr "Een andere map kiezen…"
+
+msgid "Start a new drive in “{}”?"
+msgstr "Een nieuwe schijf beginnen in “{}”?"
+
+msgid "Start this drive"
+msgstr "Deze schijf beginnen"
+
 msgid "Use it anyway"
 msgstr "Toch gebruiken"
 
@@ -7012,6 +7045,12 @@ msgstr "Foto’s van een kaart, een telefoon, een camera of een map naar de werk
 
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr "Kies een lege map, op een andere schijf of een NAS, die een tweede kopie van de werkschijf wordt"
+
+msgid "Start a new drive…"
+msgstr "Een nieuwe schijf beginnen…"
+
+msgid "When your drive is full: your new photos go to another one, and the albums of the first stay where they are"
+msgstr "Als uw schijf vol is: uw nieuwe foto’s gaan naar een andere, en de albums van de eerste blijven waar ze zijn"
 
 msgid "Work on it"
 msgstr "Erop werken"

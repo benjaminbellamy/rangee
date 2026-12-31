@@ -4343,6 +4343,9 @@ msgstr "Dieser Ordner ist nicht leer. Wählen Sie einen leeren oder legen Sie ei
 msgid "This folder is inside a drive of rangée. Choose one that is outside."
 msgstr "Dieser Ordner liegt in einem Laufwerk von rangée. Wählen Sie einen außerhalb."
 
+msgid "This folder is a drive of rangée already. To put your new photos on it, press “Work on it” on its card, on the home page."
+msgstr "Dieser Ordner ist schon ein Laufwerk von rangée. Um Ihre neuen Fotos darauf abzulegen, drücken Sie „Damit arbeiten“ auf seiner Karte, auf der Startseite."
+
 msgid "Files restored:"
 msgstr "Wiederhergestellte Dateien:"
 
@@ -4606,6 +4609,24 @@ msgstr "Die Karte ist zu voll: {free} sind frei, {needed} werden gebraucht."
 
 msgid "Could not read a picture"
 msgstr "Ein Bild konnte nicht gelesen werden"
+
+msgid "{} free"
+msgstr "{} frei"
+
+msgid "Your new photos go there from now on."
+msgstr "Ihre neuen Fotos kommen ab jetzt dorthin."
+
+msgid "What is open stays open: {}. The albums there stay where they are, and nothing is copied."
+msgstr "Was offen ist, bleibt offen: {}. Die Alben dort bleiben, wo sie sind, und nichts wird kopiert."
+
+msgid "Online backup: a container holds the backup of one drive only. The new drive needs a container of its own."
+msgstr "Online-Sicherung: Ein Container enthält die Sicherung nur eines Laufwerks. Das neue Laufwerk braucht einen eigenen Container."
+
+msgid "Only {} left for your photos."
+msgstr "Nur noch {} frei für Ihre Fotos."
+
+msgid "To put the next ones on another drive, press “Start a new drive…” on the home page."
+msgstr "Um die nächsten auf ein anderes Laufwerk zu legen, drücken Sie „Neues Laufwerk beginnen…“ auf der Startseite."
 
 msgid "Your new photos go to this drive from now on. The other drives stay open."
 msgstr "Ihre neuen Fotos kommen ab jetzt auf dieses Laufwerk. Die anderen Laufwerke bleiben offen."
@@ -6191,6 +6212,9 @@ msgstr "Einstellungen konnten nicht gespeichert werden"
 msgid "{} will not be shown again. Settings, Memories brings it back."
 msgstr "{} erscheint nicht mehr in den Rückblicken. Zum Zurückholen: Einstellungen, Rückblicke."
 
+msgid "Choose an empty folder on the new drive"
+msgstr "Wählen Sie einen leeren Ordner auf dem neuen Laufwerk"
+
 msgid "Connecting to"
 msgstr "Verbindung wird hergestellt mit"
 
@@ -6559,9 +6583,6 @@ msgstr "Die Themen des Monats auf Wikimedia Commons. Alle können mitmachen, mit
 
 msgid "Last backup:"
 msgstr "Letzte Sicherung:"
-
-msgid "Only {} left for your photos."
-msgstr "Nur noch {} frei für Ihre Fotos."
 
 msgid "Shared as a web page since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
 msgstr "Als Webseite geteilt seit: {}. Wer den Link hat, sieht das Album noch. Wenn es niemand mehr braucht, teilen Sie es nicht mehr."
@@ -6950,6 +6971,18 @@ msgstr "Diesen Ordner verwenden"
 msgid "Use this folder as the working drive?"
 msgstr "Diesen Ordner als Arbeitslaufwerk verwenden?"
 
+msgid "No drive can be started here"
+msgstr "Hier kann kein Laufwerk begonnen werden"
+
+msgid "Choose another folder…"
+msgstr "Anderen Ordner wählen…"
+
+msgid "Start a new drive in “{}”?"
+msgstr "Neues Laufwerk in „{}“ beginnen?"
+
+msgid "Start this drive"
+msgstr "Dieses Laufwerk beginnen"
+
 msgid "Use it anyway"
 msgstr "Trotzdem verwenden"
 
@@ -7012,6 +7045,12 @@ msgstr "Fotos von einer Karte, einem Telefon, einer Kamera oder aus einem Ordner
 
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr "Einen leeren Ordner auf einer anderen Platte oder einem NAS wählen, der zur zweiten Kopie des Arbeitslaufwerks wird"
+
+msgid "Start a new drive…"
+msgstr "Neues Laufwerk beginnen…"
+
+msgid "When your drive is full: your new photos go to another one, and the albums of the first stay where they are"
+msgstr "Wenn Ihr Laufwerk voll ist: Ihre neuen Fotos kommen auf ein anderes, und die Alben des ersten bleiben, wo sie sind"
 
 msgid "Work on it"
 msgstr "Damit arbeiten"

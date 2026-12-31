@@ -42,6 +42,7 @@ use rangee_core::describe::{
 };
 use rangee_core::device::{self, DeviceFile, Plugged, Usb, Who};
 use rangee_core::disk::DiskKind;
+use rangee_core::drives::can_start_in;
 use rangee_core::drives::{FaceKey, Folder, OpenDrives, PhotoKey};
 use rangee_core::elsewhere::{self, FilesElsewhere};
 use rangee_core::folder_db::{FolderDb, SaidOfFace};
@@ -3562,19 +3563,41 @@ pub fn spawn_look_at_list(sender: Sender<Message>, storage: Storage, list: Optio
     });
 }
 
+/// Why a folder can be neither a new drive nor what a backup is restored to.
+fn not_there(error: rangee_core::Error) -> String {
+    match error {
+        rangee_core::Error::NotEmpty(_) => {
+            tr("This folder is not empty. Choose an empty one, or make a new one.")
+        }
+        rangee_core::Error::InALibrary(_) => {
+            tr("This folder is inside a drive of rangée. Choose one that is outside.")
+        }
+        _ => error.to_string(),
+    }
+}
+
+/// Looks whether a new drive can be started in a folder.
+pub fn spawn_look_at_new_drive(sender: Sender<Message>, folder: PathBuf) {
+    thread::spawn(move || {
+        let look = || {
+            if Library::exists(&folder) {
+                return Err(tr(
+                    "This folder is a drive of rangée already. To put your new photos on it, press “Work on it” on its card, on the home page.",
+                ));
+            }
+            can_start_in(&folder).map_err(not_there)?;
+            rangee_core::platform::available_space(&folder).map_err(|error| error.to_string())
+        };
+        let seen = look();
+        post(&sender, Message::NewDriveSeen(folder, seen));
+    });
+}
+
 /// Looks whether photos can be restored in a folder.
 pub fn spawn_look_at_room(sender: Sender<Message>, folder: PathBuf) {
     thread::spawn(move || {
         let room = can_restore_in(&folder)
-            .map_err(|error| match error {
-                rangee_core::Error::NotEmpty(_) => {
-                    tr("This folder is not empty. Choose an empty one, or make a new one.")
-                }
-                rangee_core::Error::InALibrary(_) => {
-                    tr("This folder is inside a drive of rangée. Choose one that is outside.")
-                }
-                _ => error.to_string(),
-            })
+            .map_err(not_there)
             .and_then(|begun| {
                 let free = rangee_core::platform::available_space(&folder);
                 Ok(Room {

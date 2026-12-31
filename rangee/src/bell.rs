@@ -552,6 +552,13 @@ impl Bell {
         Ok(())
     }
 
+    /// What the reminders there are now are about, of those that begin so.
+    pub fn reminded(&self, begins: &str) -> Vec<String> {
+        let told = self.told.borrow();
+        let whats = told.iter().filter_map(|(_, told)| told.reminds_of.clone());
+        whats.filter(|what| what.starts_with(begins)).collect()
+    }
+
     /// Tells what is due, and removes the reminders of what was done.
     pub fn remind(&self, now: Vec<(String, Now)>) -> io::Result<()> {
         self.reminders.borrow_mut().keep(&self.reminders_path)?;

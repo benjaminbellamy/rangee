@@ -154,6 +154,12 @@ Eliges álbum por álbum. No hay grupos de álbumes que se copien juntos: cada
 dejar una foto fuera de una copia o de una copia de seguridad, muévela a otro
 álbum.
 
+Un nombre es un solo álbum en todas tus unidades. *rangée* no crea un álbum
+con el nombre de otro, aunque su unidad esté desconectada: dice qué unidad lo
+tiene. Cuando dos unidades que nunca se habían encontrado tienen cada una un
+álbum con el mismo nombre y otras fotos, un mensaje te pide cambiar el nombre
+de uno.
+
 ## Un flujo de trabajo típico
 
 ![Un flujo de trabajo típico](workflow.svg)

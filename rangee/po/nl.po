@@ -578,6 +578,12 @@ msgstr "Albums sorteren"
 msgid "Sort the dates"
 msgstr "Datums sorteren"
 
+msgid "“{album}” is already the name of another album, on the drive “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
+msgstr "“{album}” is al de naam van een ander album, op de schijf “{drive}”. Twee albums kunnen niet dezelfde naam hebben: kies een andere, of hernoem eerst het andere album."
+
+msgid "The drives “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
+msgstr "De schijven “{first}” en “{second}” hebben elk een album met deze naam, met andere foto's. Hernoem een van de twee, zodat u weet welk album welk is."
+
 msgid "This drive only: not possible, because this drive keeps all the albums. You can change that in the settings, under General."
 msgstr "Alleen op deze schijf: niet mogelijk, want deze schijf bewaart alle albums. U kunt dat wijzigen in de instellingen, onder Algemeen."
 
@@ -6505,6 +6511,9 @@ msgstr "Nog maar {} over voor uw foto’s."
 
 msgid "Shared as a web page since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
 msgstr "Als webpagina gedeeld sinds {}. Wie de link heeft, ziet het nog. Heeft niemand het meer nodig, deel het dan niet meer."
+
+msgid "Two albums are called “{}”"
+msgstr "Twee albums heten “{}”"
 
 msgid "The messages could not be kept on your computer"
 msgstr "De berichten konden niet op uw computer worden bewaard"

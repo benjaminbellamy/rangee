@@ -22,6 +22,7 @@ use rangee_core::backup::{
     can_restore_in, random_passphrase,
 };
 use rangee_core::disk::DiskKind;
+use rangee_core::elsewhere::{exchange, remember};
 use rangee_core::identity::Identity;
 use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::library_db::Library;
@@ -1402,6 +1403,46 @@ fn back(photos: usize) -> BroughtBack {
         photos,
         ..BroughtBack::default()
     }
+}
+
+#[test]
+fn an_album_does_not_come_back_when_another_drive_uses_its_name() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut library = library(dir.path());
+    let (access, _server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+    let look = looked(&backup, dir.path(), &[SHOOT]);
+    library
+        .trash_album("Shoot", "2026-12-28T10:00:00Z")
+        .unwrap();
+    let other = other_shoot(dir.path());
+    let known = dir.path().join("known");
+    remember(&other, &known, 100).unwrap();
+    exchange(&known, library.root(), &library.identity().copy).unwrap();
+
+    let photo = wanted(SHOOT, &["DSCF0001"]);
+    let refused = look.bring_back(&backup, &mut library, &photo, &never(), &mut |event| {
+        assert!(!matches!(event, BackupEvent::Failed(..)));
+    });
+
+    let Err(Error::AlbumNamedElsewhere { name, drive }) = refused else {
+        panic!("{refused:?}");
+    };
+    assert_eq!((name.as_str(), drive.as_path()), ("Shoot", other.root()));
+    assert!(!library.root().join(SHOOT).exists());
+    assert!(!library.root().join(".rangee/coming-back").exists());
+}
+
+/// A drive with an album of the same name, and another photo in it.
+fn other_shoot(dir: &Path) -> Library {
+    let mut other = Library::open_or_create(&dir.join("another")).unwrap();
+    let photos = card(
+        &dir.join("another card"),
+        &[("DSCF7000.JPG", jpeg(AUGUST, b"another"))],
+    );
+    import_card(&mut other, &photos, &target(2026, 8, "Shoot"));
+    other
 }
 
 #[test]

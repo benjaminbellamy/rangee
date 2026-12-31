@@ -538,6 +538,7 @@ pub struct KnownFile {
 }
 
 /// A file of the drive, as it is known from another one.
+#[derive(Debug)]
 pub(crate) struct KnownThere {
     pub name: String,
     pub size: u64,
@@ -1106,15 +1107,23 @@ impl Library {
     /// Every file of the drive, with those in the trash of an album: thrown
     /// away, they are not to be imported again.
     pub(crate) fn files_known(&self) -> Result<Vec<KnownThere>> {
+        self.files_known_in(None)
+    }
+
+    /// Those of one folder, or of all.
+    fn files_known_in(&self, folder: Option<&str>) -> Result<Vec<KnownThere>> {
         self.conn
             .prepare(
-                "SELECT name, size, mtime, taken_at FROM files
+                "WITH wanted AS (SELECT id FROM albums WHERE ?1 IS NULL OR path = ?1)
+                 SELECT name, size, mtime, taken_at FROM files
+                 WHERE album_id IN wanted
                  UNION ALL
-                 SELECT name, size, NULL, taken_at FROM trashed",
+                 SELECT name, size, NULL, taken_at FROM trashed
+                 WHERE album_id IN wanted",
             )
             .and_then(|mut statement| {
                 statement
-                    .query_map([], |row| {
+                    .query_map([folder], |row| {
                         Ok(KnownThere {
                             name: row.get(0)?,
                             size: row.get::<_, i64>(1)? as u64,
@@ -1125,6 +1134,19 @@ impl Library {
                     .and_then(|rows| rows.collect())
             })
             .map_err(Error::db(&self.db_path))
+    }
+
+    /// The files of the album of that name, whatever its case, with those in
+    /// its trash; `None` when the drive has no such album.
+    pub(crate) fn files_of_album_named(&self, name: &str) -> Result<Option<Vec<KnownThere>>> {
+        let Some(name) = self.album_named(name)? else {
+            return Ok(None);
+        };
+        let mut files = Vec::new();
+        for folder in self.folders_of_album(&name)? {
+            files.extend(self.files_known_in(Some(&folder.relative_path()))?);
+        }
+        Ok(Some(files))
     }
 
     /// One file of each photo: the raw file only stands for a photo that has

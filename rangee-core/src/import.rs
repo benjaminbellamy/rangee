@@ -219,6 +219,9 @@ fn batches_from(
     let batches = one_batch_per_album(batches)?;
     let mut needed = 0;
     for batch in &batches {
+        if let Some(name) = &batch.album {
+            library.can_import_to(name, &batch.files)?;
+        }
         // A device is no folder of the computer: it cannot be the drive.
         if device.is_none() {
             refuse_source_inside_drive(&batch.files, library.root())?;

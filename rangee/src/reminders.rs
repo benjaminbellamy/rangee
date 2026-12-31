@@ -114,10 +114,10 @@ impl Reminders {
         since.is_some_and(|since| since + Months::new(SHARED_LONG) <= today)
     }
 
-    /// Whether a drive with little room left is to be told of: at once, then
-    /// `months` after its reminder was removed.
-    pub fn is_full(&mut self, what: &str, full: bool, today: NaiveDate, months: u32) -> bool {
-        if !full {
+    /// Whether what goes on, such as a drive with little room left, is to be
+    /// told of: at once, then `months` after its reminder was removed.
+    pub fn is_due(&mut self, what: &str, goes_on: bool, today: NaiveDate, months: u32) -> bool {
+        if !goes_on {
             self.changed |= self.since.remove(what).is_some();
             return false;
         }
@@ -167,14 +167,14 @@ mod tests {
         assert!(!reminders.is_late("s3", 4, done, day("2026-12-29"), 1));
         assert!(reminders.is_late("s3", 4, done, day("2027-01-28"), 1));
 
-        assert!(reminders.is_full("disk", true, day("2026-12-28"), 1));
+        assert!(reminders.is_due("disk", true, day("2026-12-28"), 1));
         reminders.begin("disk", day("2026-12-28"));
-        assert!(!reminders.is_full("disk", true, day("2027-01-27"), 1));
-        assert!(reminders.is_full("disk", true, day("2027-01-28"), 1));
+        assert!(!reminders.is_due("disk", true, day("2027-01-27"), 1));
+        assert!(reminders.is_due("disk", true, day("2027-01-28"), 1));
         // Emptied, then full again: this is new.
         reminders.begin("disk", day("2027-01-28"));
-        assert!(!reminders.is_full("disk", false, day("2027-01-29"), 1));
-        assert!(reminders.is_full("disk", true, day("2027-01-30"), 1));
+        assert!(!reminders.is_due("disk", false, day("2027-01-29"), 1));
+        assert!(reminders.is_due("disk", true, day("2027-01-30"), 1));
     }
 
     #[test]

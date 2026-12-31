@@ -162,6 +162,12 @@ ou à sauvegarder d’un bloc : chaque album a son propre choix, pour chaque cop
 et chaque sauvegarde. Pour tenir une photo à l’écart d’une copie ou d’une
 sauvegarde, déplacez-la dans un autre album.
 
+Un nom, c’est un seul album sur l’ensemble de vos disques. *rangée* refuse
+de créer un album qui porte le nom d’un autre, même si son disque est
+débranché : il dit quel disque le contient. Quand deux disques qui ne se sont
+jamais rencontrés ont chacun un album du même nom, avec d’autres photos, un
+message vous demande d’en renommer un.
+
 ## Un déroulement type
 
 ![Un déroulement type](workflow.svg)

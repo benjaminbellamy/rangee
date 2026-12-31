@@ -6404,6 +6404,9 @@ fn challenge_path() -> PathBuf {
     glib::user_data_dir().join("rangee").join("challenge")
 }
 
+/// What reminders of two albums of one name are about begins so.
+const SAME_NAME: &str = "same name ";
+
 fn reminder_of_storage(storage: &Storage) -> String {
     format!("backup {}", storage.name())
 }
@@ -12939,7 +12942,11 @@ impl Ui {
                     return;
                 }
                 let counted = reach.albums;
-                if self.sidebar.reach.replace(reach).albums != counted
+                let before = self.sidebar.reach.replace(reach);
+                if before.clashes != self.sidebar.reach.borrow().clashes {
+                    self.remind();
+                }
+                if before.albums != counted
                     && *self.state.borrow().history.current() == Place::Home
                 {
                     self.fill_home();
@@ -16727,7 +16734,7 @@ impl Ui {
                 let found = match state.glances.get(drive) {
                     Some(Ok(glance)) => {
                         let full = reminders::nearly_full(glance.total, glance.free);
-                        match reminders.is_full(&what, full, today, months) {
+                        match reminders.is_due(&what, full, today, months) {
                             false => bell::Now::Fine,
                             true => due(
                                 bell::Kind::Full,
@@ -16767,6 +16774,26 @@ impl Ui {
                 now.push((what, found));
             }
         }
+        if self.settings.tells(bell::Kind::Trouble) {
+            let reach = self.sidebar.reach.borrow();
+            if reach.clashes.is_none() {
+                let told = self.bell.reminded(SAME_NAME).into_iter();
+                now.extend(told.map(|what| (what, bell::Now::Unknown)));
+            }
+            for clash in reach.clashes.iter().flatten() {
+                let what = format!("{SAME_NAME}{}", clash.name.to_lowercase());
+                let found = match reminders.is_due(&what, true, today, months) {
+                    false => bell::Now::Fine,
+                    true => due(
+                        bell::Kind::Trouble,
+                        &what,
+                        tr("Two albums are called “{}”").replace("{}", &clash.name),
+                        album_places::clash_told(clash, &folder_name(&root)),
+                    ),
+                };
+                now.push((what, found));
+            }
+        }
         drop((reminders, state));
         self.bell_kept(self.bell.remind(now));
     }
@@ -16786,6 +16813,14 @@ impl Ui {
             return;
         };
         self.bell_kept(self.bell.mark(Some(id), true));
+        if told
+            .reminds_of
+            .as_ref()
+            .is_some_and(|what| what.starts_with(SAME_NAME))
+        {
+            self.handle(Message::Go(Place::Albums));
+            return;
+        }
         if told.kind == bell::Kind::Trouble {
             if earlier {
                 // The Log starts empty each time rangée is opened.
@@ -20324,7 +20359,7 @@ impl Ui {
                 go
             }
             Err(error) => {
-                self.say(&error.to_string());
+                self.say(&album_places::refusal(&error));
                 None
             }
         };
@@ -26844,9 +26879,17 @@ impl Ui {
             });
             return;
         }
-        for name in batches.iter().filter_map(|batch| batch.album.as_ref()) {
-            if let Err(error) = validate_album_name(name) {
-                self.import.status.set_text(&error.to_string());
+        for batch in &batches {
+            let Some(name) = &batch.album else {
+                continue;
+            };
+            let state = self.state.borrow();
+            let taken = validate_album_name(name).and_then(|()| match &state.library {
+                Some(library) => library.can_import_to(name, &batch.files),
+                None => Ok(()),
+            });
+            if let Err(error) = taken {
+                self.import.status.set_text(&album_places::refusal(&error));
                 return;
             }
         }

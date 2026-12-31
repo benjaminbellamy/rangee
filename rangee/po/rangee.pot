@@ -572,6 +572,12 @@ msgstr ""
 msgid "Sort the dates"
 msgstr ""
 
+msgid "“{album}” is already the name of another album, on the drive “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
+msgstr ""
+
+msgid "The drives “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
+msgstr ""
+
 msgid "This drive only: not possible, because this drive keeps all the albums. You can change that in the settings, under General."
 msgstr ""
 
@@ -6498,6 +6504,9 @@ msgid "Only {} left for your photos."
 msgstr ""
 
 msgid "Shared as a web page since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
+msgstr ""
+
+msgid "Two albums are called “{}”"
 msgstr ""
 
 msgid "The messages could not be kept on your computer"

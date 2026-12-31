@@ -12,6 +12,7 @@ use rangee_core::Error;
 use rangee_core::backup::{Albums, StorageClass, random_passphrase};
 
 use crate::accounts::{Allowance, Kind};
+use crate::album_places;
 use crate::cost;
 use crate::message::{Message, post};
 use crate::place::Place;
@@ -166,7 +167,7 @@ pub fn trouble(error: &Error) -> String {
             Error::OtherBackup => tr(
                 "This storage holds the backup of another library. Use another container, or another folder, for this one.",
             ),
-            _ => error.to_string(),
+            _ => album_places::refusal(error),
         };
     };
     match code.as_str() {

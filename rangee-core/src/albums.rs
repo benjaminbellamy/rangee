@@ -9,11 +9,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use chrono::{Datelike, NaiveDate};
 
+use crate::elsewhere::refuse_name_elsewhere;
 use crate::folder_db::{self, FileRecord, FolderDb, RANGEE_DIR, TAKEN_AT_FORMAT};
 use crate::gone::{self, GoneFile};
 use crate::import::{refuse_case_collision, sort_into_folders};
 use crate::kept_albums::KeptAlbums;
-use crate::library_db::{AlbumTarget, Discrepancy, DiscrepancyKind, Library};
+use crate::library_db::{AlbumTarget, Discrepancy, DiscrepancyKind, KnownThere, Library};
 use crate::names::{file_part, is_export_of, validate_album_name};
 use crate::thumbs::ThumbStore;
 use crate::xmp::{
@@ -508,6 +509,7 @@ impl Library {
                 existing.album_root().expect("an album has a folder"),
             ));
         }
+        refuse_name_elsewhere(self, name, &[])?;
         let album_dir = self.album_dir(&album);
         if album_dir.exists() {
             return Err(Error::AlbumExists(album.relative_path()));
@@ -537,6 +539,14 @@ impl Library {
     /// photos are not touched: only its folder is renamed. Returns its
     /// folders under their new name.
     pub fn rename_album(&mut self, name: &str, new_name: &str) -> Result<Vec<AlbumTarget>> {
+        let files = self.files_of_album_named(name)?.unwrap_or_default();
+        refuse_name_elsewhere(self, new_name, &files)?;
+        self.follow_rename(name, new_name)
+    }
+
+    /// Renames an album as another copy of the drive did, where the name was
+    /// looked at.
+    pub(crate) fn follow_rename(&mut self, name: &str, new_name: &str) -> Result<Vec<AlbumTarget>> {
         validate_album_name(new_name)?;
         let folders = self.existing_folders_of(name)?;
         refuse_case_collision(self, new_name)?;
@@ -1107,6 +1117,14 @@ impl Library {
                     photos.push((day, vec![record]));
                 }
             }
+        }
+
+        if let Some(name) = album
+            && self.folders_of_album(name)?.is_empty()
+        {
+            let files = photos.iter().flat_map(|(_, files)| files);
+            let files: Vec<KnownThere> = files.map(KnownThere::from).collect();
+            refuse_name_elsewhere(self, name, &files)?;
         }
 
         let mut report = MoveReport::default();

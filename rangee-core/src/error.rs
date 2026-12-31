@@ -38,6 +38,9 @@ pub enum Error {
     #[error("album {0:?} already exists")]
     AlbumExists(String),
 
+    #[error("another album is already called {name:?} on the drive {drive}")]
+    AlbumNamedElsewhere { name: String, drive: PathBuf },
+
     #[error(
         "album {0:?} is at several places of the drive: open the drive again for it to be brought together"
     )]

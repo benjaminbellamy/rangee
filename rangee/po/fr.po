@@ -578,6 +578,12 @@ msgstr "Trier les albums"
 msgid "Sort the dates"
 msgstr "Trier les dates"
 
+msgid "“{album}” is already the name of another album, on the drive “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
+msgstr "« {album} » est déjà le nom d'un autre album, sur le disque « {drive} ». Deux albums ne peuvent pas avoir le même nom : choisissez-en un autre, ou renommez d'abord l'autre album."
+
+msgid "The drives “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
+msgstr "Les disques « {first} » et « {second} » ont chacun un album de ce nom, avec d'autres photos. Renommez l'un des deux, pour savoir lequel est lequel."
+
 msgid "This drive only: not possible, because this drive keeps all the albums. You can change that in the settings, under General."
 msgstr "Sur ce disque seulement : impossible, car ce disque garde tous les albums. Vous pouvez changer cela dans les paramètres, sous Général."
 
@@ -6505,6 +6511,9 @@ msgstr "Il ne reste que {} pour vos photos."
 
 msgid "Shared as a web page since {}. Whoever has the link still sees it. If nobody needs it any more, stop sharing it."
 msgstr "Partagé en page web depuis le {}. Toute personne qui a le lien le voit encore. Si plus personne n’en a besoin, cessez de le partager."
+
+msgid "Two albums are called “{}”"
+msgstr "Deux albums s'appellent « {} »"
 
 msgid "The messages could not be kept on your computer"
 msgstr "Les messages n’ont pas pu être gardés sur votre ordinateur"

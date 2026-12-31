@@ -164,6 +164,12 @@ kopiert oder gesichert wird: Jedes Album hat seine eigene Wahl, für jede Kopie
 und jede Sicherung. Um ein Foto aus einer Kopie oder einer Sicherung
 herauszuhalten, verschieben Sie es in ein anderes Album.
 
+Ein Name steht für ein einziges Album auf allen Ihren Laufwerken. *rangée*
+legt kein Album mit dem Namen eines anderen an, auch wenn dessen Laufwerk
+nicht angeschlossen ist: Es sagt, welches Laufwerk es hat. Haben zwei
+Laufwerke, die sich nie begegnet sind, je ein Album dieses Namens mit anderen
+Fotos, bittet eine Nachricht Sie, eines umzubenennen.
+
 ## Ein typischer Arbeitsablauf
 
 ![Ein typischer Arbeitsablauf](workflow.svg)

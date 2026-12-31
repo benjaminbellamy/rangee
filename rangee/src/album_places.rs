@@ -9,7 +9,7 @@ use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::gio;
-use rangee_core::album_memory::{AlbumAway, Holder};
+use rangee_core::album_memory::{AlbumAway, Clash, Holder};
 use rangee_core::library_db::AlbumTarget;
 use rangee_core::tally::Safety;
 
@@ -29,6 +29,32 @@ pub struct Reach {
     /// The other drives that hold each album of the active one, by its name
     /// there.
     pub elsewhere: HashMap<String, Vec<Holder>>,
+    /// The albums that are not the same and have one name; `None` until they
+    /// were looked for.
+    pub clashes: Option<Vec<Clash>>,
+}
+
+/// Why something was not done to an album, in the language of the user when
+/// it is the name of another one.
+pub fn refusal(error: &rangee_core::Error) -> String {
+    let rangee_core::Error::AlbumNamedElsewhere { name, drive } = error else {
+        return error.to_string();
+    };
+    tr("“{album}” is already the name of another album, on the drive “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first.")
+        .replace("{drive}", &folder_name(drive))
+        .replace("{album}", name)
+}
+
+/// What is told of two albums that have one name. `active` is what the drive
+/// in use is called.
+pub fn clash_told(clash: &Clash, active: &str) -> String {
+    let [first, second] = clash.drives.each_ref().map(|drive| {
+        let drive = drive.as_deref();
+        drive.map_or_else(|| active.to_string(), folder_name)
+    });
+    tr("The drives “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which.")
+        .replace("{first}", &first)
+        .replace("{second}", &second)
 }
 
 impl Reach {
@@ -319,6 +345,32 @@ mod tests {
             online: vec![],
             safety: None,
         }
+    }
+
+    #[test]
+    fn a_name_that_two_albums_have_is_told_with_their_drives() {
+        let taken = rangee_core::Error::AlbumNamedElsewhere {
+            name: "Rome {drive}".to_string(),
+            drive: "/media/Photos 1979".into(),
+        };
+        assert_eq!(
+            refusal(&taken),
+            "“Rome {drive}” is already the name of another album, on the drive “Photos 1979”. Two albums cannot have the same name: choose another one, or rename the other album first."
+        );
+        let clash = |first: Option<&str>| Clash {
+            name: "Rome".to_string(),
+            drives: [first.map(PathBuf::from), Some("/media/Old".into())],
+        };
+        let told = clash_told(&clash(None), "Photos");
+        assert!(
+            told.starts_with("The drives “Photos” and “Old” each"),
+            "{told}"
+        );
+        let told = clash_told(&clash(Some("/media/New")), "Photos");
+        assert!(
+            told.starts_with("The drives “New” and “Old” each"),
+            "{told}"
+        );
     }
 
     #[test]

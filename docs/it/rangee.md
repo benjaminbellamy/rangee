@@ -155,6 +155,11 @@ mettere nel backup in blocco: ogni album ha la propria scelta, per ogni copia e
 ogni backup. Per tenere una foto fuori da una copia o da un backup, la si sposta
 in un altro album.
 
+Un nome è un solo album su tutte le unità. *rangée* non crea un album con il
+nome di un altro, anche se la sua unità è scollegata: dice quale unità lo
+contiene. Quando due unità che non si erano mai incontrate hanno ciascuna un
+album con lo stesso nome e altre foto, un messaggio chiede di rinominarne uno.
+
 ## Un flusso di lavoro tipico
 
 ![Un flusso di lavoro tipico](workflow.svg)

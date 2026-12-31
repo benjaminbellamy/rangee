@@ -85,7 +85,7 @@ use rangee_core::xmp::Annotations;
 
 use crate::account_window::{Secret, Tested, Typed};
 use crate::accounts::{self, Account, Allowance, Connected};
-use crate::album_places::Reach;
+use crate::album_places::{self, Reach};
 use crate::albums_page::{AlbumRow, Summed};
 use crate::commons::{Known, Sought};
 use crate::edit_window::Edited;
@@ -4600,7 +4600,11 @@ pub fn spawn_albums_away(
         let active = active
             .as_ref()
             .map(|(identity, albums)| (identity.library.as_str(), albums.as_slice()));
-        let Gathered { away, elsewhere } = albums_away(active, others, &known);
+        let Gathered {
+            away,
+            elsewhere,
+            clashes,
+        } = albums_away(active, others, &known);
         let of_library = |album: &&AlbumAway| {
             let mut holders = album.holders.iter();
             holders.any(|holder| same_library.contains(&holder.copy))
@@ -4609,6 +4613,7 @@ pub fn spawn_albums_away(
         reach.albums =
             named.filter(|sum| sum.name.is_some()).count() + away.iter().filter(of_library).count();
         reach.elsewhere = elsewhere;
+        reach.clashes = Some(clashes);
         post(
             &sender,
             Message::AlbumsAway {
@@ -5404,7 +5409,7 @@ pub fn spawn_move_photos(
                 crate::window::moved_summary(moved, &kept, &to.label),
                 false,
             ),
-            Err(error) => finish(&sender, task, error.to_string(), true),
+            Err(error) => finish(&sender, task, album_places::refusal(&error), true),
         }
         if !from_where.is_empty() {
             post(
@@ -5840,7 +5845,7 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                             );
                             finish(&sender, task, summary, !wrong.is_empty())
                         }
-                        Err(error) => finish(&sender, task, error.to_string(), true),
+                        Err(error) => finish(&sender, task, album_places::refusal(&error), true),
                     }
                     post(&sender, Message::KeywordsWritten);
                     if done.can_be_taken_back() {
@@ -6246,7 +6251,11 @@ pub fn spawn_import(
         }
         let mut deleted = false;
         let summary = match result {
-            Err(error) => format!("{}: {error}", tr("Import not started")),
+            Err(error) => format!(
+                "{}: {}",
+                tr("Import not started"),
+                album_places::refusal(&error)
+            ),
             Ok(reports) => {
                 let handled = || reports.iter().flat_map(|report| &report.files);
                 let count_where =

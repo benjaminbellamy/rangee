@@ -150,6 +150,11 @@ You choose album by album. There is no group of albums to copy or to back up
 as one: each album has its own choice, for each copy and each backup. To keep
 a photo out of a copy or of a backup, move it to another album.
 
+One name is one album over all your drives. *rangée* refuses to make an album
+with the name of another one, even when its drive is unplugged: it tells
+which drive has it. When two drives that never met each have an album of one
+name, with other photos, a message asks you to rename one of them.
+
 ## A typical workflow
 
 ![A typical workflow](workflow.svg)

@@ -16,12 +16,13 @@ use super::{
     Backup, BackupEvent, List, Listed, NOT_THERE, One, Restorable, stays_inside, unreadable,
 };
 use crate::copy::remove_empty_incoming;
+use crate::elsewhere::refuse_name_elsewhere;
 use crate::folder_db::{
     FileRecord, FolderDb, RANGEE_DIR, TRASH_DIR, has_folder_db, write_atomically,
 };
 use crate::hash::to_hex;
 use crate::import::ensure_space;
-use crate::library_db::{AlbumTarget, Library, unix_seconds};
+use crate::library_db::{AlbumTarget, KnownThere, Library, unix_seconds};
 use crate::names::{EXPORT_DIRS, file_part, is_export_of};
 use crate::platform::available_space;
 use crate::sync::album_of;
@@ -499,6 +500,14 @@ impl Look {
         on_event: &mut dyn FnMut(BackupEvent),
         report: &mut BroughtBack,
     ) -> Result<()> {
+        // Before anything is downloaded.
+        if let Some(name) = album_of(folder)
+            && library.folders_of_album(&name)?.is_empty()
+        {
+            let files = photos.iter().flat_map(|coming| &coming.photo.files);
+            let files: Vec<KnownThere> = files.map(KnownThere::from).collect();
+            refuse_name_elsewhere(library, &name, &files)?;
+        }
         let waiting = library.root().join(RANGEE_DIR).join(COMING_BACK_DIR);
         // What an earlier one, cut short, left there.
         forget(&waiting)?;

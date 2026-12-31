@@ -155,6 +155,12 @@ gekopieerd of in een back-up gaat: elk album heeft zijn eigen keuze, voor elke
 kopie en elke back-up. Om een foto buiten een kopie of een back-up te houden,
 verplaatst u die naar een ander album.
 
+Eén naam is één album op al uw schijven. *rangée* maakt geen album met de
+naam van een ander, ook niet als de schijf daarvan niet is aangesloten: het
+zegt welke schijf het heeft. Hebben twee schijven die elkaar nooit hebben
+ontmoet elk een album met dezelfde naam en andere foto’s, dan vraagt een
+bericht u er een te hernoemen.
+
 ## Een typische werkwijze
 
 ![Een typische werkwijze](workflow.svg)

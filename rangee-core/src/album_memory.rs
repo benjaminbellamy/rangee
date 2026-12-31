@@ -83,6 +83,17 @@ pub struct Gathered {
     pub away: Vec<AlbumAway>,
     /// The other drives that hold each album of the active one, by its name.
     pub elsewhere: HashMap<String, Vec<Holder>>,
+    pub clashes: Vec<Clash>,
+}
+
+/// Two albums that have one name, on two drives. rangée lets nobody make
+/// them, but the drives may never have met before.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Clash {
+    /// As it is written on the first drive.
+    pub name: String,
+    /// Where the drives were, `None` for the active one, which comes first.
+    pub drives: [Option<PathBuf>; 2],
 }
 
 /// What is known now of all the drives and online backups.
@@ -329,6 +340,32 @@ impl Group {
     }
 }
 
+/// The names that several of the groups have, each told once.
+fn clashes(groups: &[Group]) -> Vec<Clash> {
+    let mut first: BTreeMap<String, (usize, &str, Option<&PathBuf>)> = BTreeMap::new();
+    let mut told: BTreeMap<String, Clash> = BTreeMap::new();
+    // The groups of the active drive are the first ones.
+    for (index, group) in groups.iter().enumerate() {
+        let active = match &group.of {
+            Of::Active(name) => Some((name.as_str(), None)),
+            Of::Away(_) => None,
+        };
+        let away = group.holders.iter();
+        let away = away.map(|holder| (holder.album.as_str(), Some(&holder.root)));
+        for (name, drive) in active.into_iter().chain(away) {
+            let key = name.to_lowercase();
+            let (of, name, before) = *first.entry(key.clone()).or_insert((index, name, drive));
+            if of != index {
+                told.entry(key).or_insert_with(|| Clash {
+                    name: name.to_string(),
+                    drives: [before.cloned(), drive.cloned()],
+                });
+            }
+        }
+    }
+    told.into_values().collect()
+}
+
 /// The albums of the `others` that the active drive, of a library and with
 /// its albums, does not hold, and which of them hold those it does. Two albums of one name are the same when their
 /// drives are copies of one library or when they share a photo; an album that
@@ -348,7 +385,7 @@ pub fn albums_away(
                 continue;
             };
             let group = groups.len();
-            named.entry(name.clone()).or_default().push(group);
+            named.entry(name.to_lowercase()).or_default().push(group);
             for photo in &album.seen {
                 held.entry(photo.id).or_default().push(group);
             }
@@ -381,7 +418,11 @@ pub fn albums_away(
                     *shared.entry(*one).or_default() += 1;
                 }
             }
-            let same_name = named.get(&album.name).into_iter().flatten().copied();
+            let same_name = named
+                .get(&album.name.to_lowercase())
+                .into_iter()
+                .flatten()
+                .copied();
             let same_name = same_name
                 .filter(|one| !of_this_drive.contains(one))
                 .find(|one| {
@@ -415,7 +456,10 @@ pub fn albums_away(
             groups[group].libraries.insert(drive.library.clone());
             groups[group].holders.push(holder(&album.name));
             if !groups[group].is_active() {
-                named.entry(album.name).or_default().push(group);
+                named
+                    .entry(album.name.to_lowercase())
+                    .or_default()
+                    .push(group);
                 for photo in &album.photos {
                     held.entry(photo.id).or_default().push(group);
                 }
@@ -430,7 +474,10 @@ pub fn albums_away(
             (drive.seen.disk.id.as_str(), photos.collect())
         })
         .collect();
-    let mut gathered = Gathered::default();
+    let mut gathered = Gathered {
+        clashes: clashes(&groups),
+        ..Gathered::default()
+    };
     for Group { holders, of, .. } in groups {
         let album = match of {
             Of::Active(name) => {
@@ -560,6 +607,43 @@ mod tests {
             [told("Lunch", &["b"])]
         );
         assert_eq!(away(&[album("Lunch", 0..4)], theirs(3..14)), []);
+    }
+
+    #[test]
+    fn two_albums_of_one_name_are_told_with_their_drives() {
+        let at = |place: &str, library: &str, read_at, albums| DriveAlbums {
+            root: PathBuf::from(place),
+            ..drive(library, place, read_at, albums)
+        };
+        let here = |name: &str, photos| AlbumSum {
+            name: Some(name.to_string()),
+            seen: album(name, photos).photos,
+            ..AlbumSum::default()
+        };
+        let clashes = |sums: &[AlbumSum], others| {
+            let gathered = albums_away(Some(("ours", sums)), others, &nothing_known());
+            let of = |clash: Clash| {
+                let place = |one: Option<PathBuf>| one.map(|root| root.display().to_string());
+                (clash.name, clash.drives.map(place))
+            };
+            gathered.clashes.into_iter().map(of).collect::<Vec<_>>()
+        };
+        let sums = [here("Lunch", 0..4), here("Rome", 10..14)];
+        let old = |photos| at("/old", "theirs", 2, vec![album("lunch", photos)]);
+        let copy = at("/copy", "ours", 1, vec![album("Rome", 20..22)]);
+
+        // A copy of this drive holds the same album, with whatever photos.
+        assert_eq!(clashes(&sums, vec![old(3..9), copy.clone()]), []);
+
+        let of_active = ("Lunch".to_string(), [None, Some("/old".to_string())]);
+        assert_eq!(clashes(&sums, vec![old(30..34), copy]), [of_active]);
+
+        let older = at("/older", "other", 1, vec![album("Lunch", 50..52)]);
+        let of_others = [Some("/old".to_string()), Some("/older".to_string())];
+        assert_eq!(
+            clashes(&sums[1..], vec![old(30..34), older]),
+            [("lunch".to_string(), of_others)]
+        );
     }
 
     #[test]

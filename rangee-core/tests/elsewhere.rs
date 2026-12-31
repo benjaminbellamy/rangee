@@ -7,14 +7,17 @@ mod common;
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use common::{card, import_card, jpeg, raf, target};
+use rangee_core::Error;
 use rangee_core::albums::Change;
 use rangee_core::elsewhere::{
     Content, FilesElsewhere, FoundElsewhere, Kept, Told, backup_folder, backups, exchange, forget,
     forget_album, remember, search, tell,
 };
+use rangee_core::import::{Batch, import_batches};
 use rangee_core::library_db::Library;
 use rangee_core::scan::{SourceFile, scan_card};
 use rangee_core::search::Search;
@@ -328,4 +331,107 @@ fn a_search_finds_the_photos_of_the_drives_that_are_away() {
     // What the active drive holds too is not elsewhere.
     let (found, _) = search(&computer, &desk.old, &Search::parse("christmas").unwrap()).unwrap();
     assert!(found.is_empty());
+}
+
+/// What each drive holds is passed on to the other through the computer.
+fn meet(desk: &Desk, computer: &Path) {
+    desk.plug(&desk.old, computer, 100);
+    desk.plug(&desk.new, computer, 200);
+    desk.plug(&desk.old, computer, 300);
+}
+
+/// The photos of a card made for the test, all of one day.
+fn shot(desk: &Desk, card_name: &str, photos: &[&str]) -> Vec<SourceFile> {
+    let files: Vec<(&str, Vec<u8>)> = photos
+        .iter()
+        .map(|name| (*name, jpeg(AUGUST, name.as_bytes())))
+        .collect();
+    scan_card(&card(&desk.dir.path().join(card_name), &files)).unwrap()
+}
+
+fn batch(album: &str, files: &[SourceFile]) -> Batch {
+    Batch {
+        album: Some(album.to_string()),
+        files: files.to_vec(),
+        said: Change::default(),
+    }
+}
+
+fn import_to(library: &mut Library, batches: Vec<Batch>) -> rangee_core::Result<usize> {
+    import_batches(library, batches, &AtomicBool::new(false), &mut |_| {})
+        .map(|reports| reports.iter().map(|report| report.files.len()).sum())
+}
+
+/// The drive that has another album of that name.
+fn refused<T>(result: rangee_core::Result<T>) -> PathBuf {
+    match result.err() {
+        Some(Error::AlbumNamedElsewhere { drive, .. }) => drive,
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn no_album_is_made_with_the_name_of_one_on_a_drive_that_is_away() {
+    let mut desk = desk();
+    let computer = desk.computer("computer");
+    let others = shot(&desk, "card 3", &["DSCF0100.JPG", "DSCF0101.JPG"]);
+    let old = desk.old.root().to_path_buf();
+    // Nothing is known of the old drive yet.
+    assert!(desk.new.can_import_to("Shoot", &others).is_ok());
+    meet(&desk, &computer);
+
+    let batches = vec![batch("Garden", &others[..1]), batch("Shoot", &others[1..])];
+    assert_eq!(refused(import_to(&mut desk.new, batches)), old);
+    assert!(desk.new.album_paths().unwrap().is_empty());
+    assert_eq!(refused(desk.new.can_import_to("SHOOT", &others)), old);
+    assert_eq!(refused(desk.new.create_album(2026, 8, "Lunch")), old);
+
+    // To the album it has, the old drive takes any photo.
+    assert_eq!(
+        import_to(&mut desk.old, vec![batch("Shoot", &others)]).unwrap(),
+        2
+    );
+    // With one of its photos, it is the same album.
+    let mut same = others.clone();
+    same.push(desk.card[0].clone());
+    assert_eq!(
+        import_to(&mut desk.new, vec![batch("Shoot", &same)]).unwrap(),
+        3
+    );
+}
+
+#[test]
+fn no_album_takes_the_name_of_one_on_a_drive_that_is_away() {
+    let mut desk = desk();
+    let computer = desk.computer("computer");
+    let others = shot(&desk, "card 3", &["DSCF0100.JPG", "DSCF0101.JPG"]);
+    import_to(&mut desk.new, vec![batch("Garden", &others)]).unwrap();
+    meet(&desk, &computer);
+    let old = desk.old.root().to_path_buf();
+    let new = desk.new.root().to_path_buf();
+
+    assert_eq!(refused(desk.new.rename_album("Garden", "Lunch")), old);
+    assert_eq!(refused(desk.old.rename_album("Lunch", "garden")), new);
+    let garden = desk.new.folders_of_album("Garden").unwrap().remove(0);
+    let one = ["DSCF0100".to_string()];
+    assert_eq!(
+        refused(desk.new.move_photos(&garden, &one, Some("Shoot"))),
+        old
+    );
+    assert_eq!(
+        desk.new
+            .photos_in_album(&garden.relative_path())
+            .unwrap()
+            .len(),
+        2
+    );
+
+    // Named otherwise, then as before while the other drive is away.
+    desk.new.rename_album("Garden", "Park").unwrap();
+    desk.new.rename_album("Park", "Garden").unwrap();
+
+    // Once the other drive is forgotten, its names are free.
+    forget(&computer, &desk.old.identity().copy, 400).unwrap();
+    desk.plug(&desk.new, &computer, 500);
+    desk.new.rename_album("Garden", "Lunch").unwrap();
 }

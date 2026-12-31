@@ -752,7 +752,7 @@ fn move_albums(root: &Path, moves: &Moves) -> Result<()> {
     }
     let mut library = Library::open_or_create(root)?;
     for (name, new_name) in &moves.renamed {
-        library.rename_album(name, new_name)?;
+        library.follow_rename(name, new_name)?;
     }
     for (from, to) in &moves.folders {
         library.move_folder(from, to)?;

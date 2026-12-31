@@ -10,9 +10,9 @@ use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 use crate::error::{Error, Result};
-use crate::folder_db::{RANGEE_DIR, TAKEN_AT_FORMAT, write_atomically};
+use crate::folder_db::{FileRecord, RANGEE_DIR, TAKEN_AT_FORMAT, write_atomically};
 use crate::hash::hash_reader;
-use crate::library_db::{Library, unix_seconds};
+use crate::library_db::{KnownThere, Library, unix_seconds};
 use crate::names::file_part;
 use crate::scan::SourceFile;
 use crate::search::Search;
@@ -430,6 +430,81 @@ impl FilesElsewhere {
         let same = |one: &&KnownFile| one.taken_at == taken_at || one.mtime == Some(mtime);
         let found = known.iter().find(same)?;
         Some(&self.drives[found.drive])
+    }
+}
+
+impl KnownThere {
+    /// Whether it seems to be the same file: neither is read.
+    fn is(&self, other: &KnownThere) -> bool {
+        self.size == other.size
+            && file_part(&self.name).eq_ignore_ascii_case(file_part(&other.name))
+            && (self.taken_at == other.taken_at
+                || (self.mtime.is_some() && self.mtime == other.mtime))
+    }
+}
+
+impl From<&SourceFile> for KnownThere {
+    fn from(file: &SourceFile) -> KnownThere {
+        KnownThere {
+            name: file.name.clone(),
+            size: file.size,
+            mtime: Some(unix_seconds(file.modified)),
+            taken_at: file.taken_at.format(TAKEN_AT_FORMAT).to_string(),
+        }
+    }
+}
+
+impl From<&FileRecord> for KnownThere {
+    fn from(file: &FileRecord) -> KnownThere {
+        KnownThere {
+            name: file.name.clone(),
+            size: file.size,
+            mtime: Some(file.mtime),
+            taken_at: file.taken_at.clone(),
+        }
+    }
+}
+
+/// One name is one album over all the drives: refuses to a drive that has no
+/// album of that name one that is to hold these files, when a drive it knows
+/// of has another. The same album, on a copy of the drive say, holds some of
+/// the files.
+pub(crate) fn refuse_name_elsewhere(
+    library: &Library,
+    name: &str,
+    files: &[KnownThere],
+) -> Result<()> {
+    let known = library.root().join(RANGEE_DIR).join(ON_DRIVE);
+    // What cannot be read of another drive is no reason to stop working on
+    // this one.
+    let (others, _) = others(&known, &library.identity().copy);
+    for (drive, other) in others {
+        let Some(there) = other.files_of_album_named(name)? else {
+            continue;
+        };
+        if !there
+            .iter()
+            .any(|one| files.iter().any(|file| file.is(one)))
+        {
+            return Err(Error::AlbumNamedElsewhere {
+                name: name.to_string(),
+                drive,
+            });
+        }
+    }
+    Ok(())
+}
+
+impl Library {
+    /// Whether files can be imported to the album of that name: refused when
+    /// it would be new here, and is the name of another album on a drive that
+    /// is known.
+    pub fn can_import_to(&self, name: &str, files: &[SourceFile]) -> Result<()> {
+        if !self.folders_of_album(name)?.is_empty() {
+            return Ok(());
+        }
+        let files: Vec<KnownThere> = files.iter().map(KnownThere::from).collect();
+        refuse_name_elsewhere(self, name, &files)
     }
 }
 

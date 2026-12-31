@@ -13,6 +13,7 @@ use crate::Result;
 use crate::alike::{SAME_SERIES, Sketch, likeness, look_alike};
 use crate::film::is_film;
 use crate::library_db::{AlbumTarget, Library, PhotoRow};
+use crate::mosaic::is_mosaic;
 
 /// How many photos a memory holds at most.
 const MOST_PHOTOS: usize = 15;
@@ -453,6 +454,7 @@ pub fn photos_to_remember(
         if photo.marked
             || !photo.dated
             || is_film(&photo.viewable_file)
+            || is_mosaic(&photo.viewable_file)
             || left_out.contains(&known)
         {
             return None;

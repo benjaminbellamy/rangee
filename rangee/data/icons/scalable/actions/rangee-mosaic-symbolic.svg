@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Photos of different sizes that fill a square together. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" d="M1 1h9v7H1zM11 1h4v4h-4zM11 6h4v9h-4zM1 9h4v6H1zM6 9h4v6H6z"/>
+</svg>

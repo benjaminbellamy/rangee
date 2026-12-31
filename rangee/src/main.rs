@@ -50,6 +50,7 @@ mod memories;
 mod merge_window;
 mod message;
 mod mosaic;
+mod mosaic_window;
 mod move_window;
 mod moving;
 mod navigation;

@@ -2974,6 +2974,84 @@ pub fn spawn_write_memories(
     });
 }
 
+/// Puts a mosaic in an album of the drive at `root`, and tells its window
+/// how it went.
+pub fn spawn_save_mosaic(
+    sender: Sender<Message>,
+    task: u64,
+    cancel: Arc<AtomicBool>,
+    root: PathBuf,
+    mosaic: crate::mosaic_window::ToSave,
+) {
+    thread::spawn(move || {
+        let said = rangee_core::albums::Change {
+            title: Some(mosaic.title),
+            caption: Some(mosaic.caption),
+            ..Default::default()
+        };
+        let scratch = glib::user_cache_dir().join("rangee").join("mosaics");
+        let saved = Library::open_or_create(&root).and_then(|mut library| {
+            rangee_core::mosaic::save(
+                &mut library,
+                &mosaic.album,
+                &mosaic.jpeg,
+                mosaic.taken,
+                said,
+                &scratch,
+                &cancel,
+            )
+        });
+        let failed =
+            || tr("The mosaic was not saved in the album “{}”").replace("{}", &mosaic.album);
+        let (summary, wrong) = match saved {
+            Err(error) => (
+                format!("{}: {}", failed(), album_places::refusal(&error)),
+                true,
+            ),
+            Ok(reports) if reports.iter().any(|report| report.cancelled) => (tr("Stopped"), false),
+            Ok(reports) => {
+                let stopped = reports.iter().find_map(|report| report.stopped_by.as_ref());
+                let outcome = reports.iter().flat_map(|report| &report.files).next();
+                match (stopped, outcome.map(|file| &file.outcome)) {
+                    (None, Some(Outcome::Copied { .. })) => (
+                        tr("The mosaic is in the album “{}”").replace("{}", &mosaic.album),
+                        false,
+                    ),
+                    (None, Some(Outcome::AlreadyInLibrary { .. })) => {
+                        (tr("This mosaic is already on the drive"), false)
+                    }
+                    (Some(error), _) => (format!("{}: {error}", failed()), true),
+                    (None, Some(Outcome::Failed { reason, .. })) => {
+                        (format!("{}: {reason}", failed()), true)
+                    }
+                    (None, None) => (failed(), true),
+                }
+            }
+        };
+        // The window may be closed by now.
+        let _ = mosaic.told.send_blocking(summary.clone());
+        finish(&sender, task, summary, wrong);
+    });
+}
+
+/// Has the model write the caption of a mosaic out of what is `said` of its
+/// photos. The answer goes to nobody once the user stopped waiting.
+pub fn spawn_write_caption(
+    model: Describer,
+    title: String,
+    when: String,
+    said: Vec<String>,
+) -> async_channel::Receiver<Result<Option<String>, String>> {
+    let (sender, receiver) = async_channel::bounded(1);
+    thread::spawn(move || {
+        let line = model
+            .line_of_memory(&title, &when, &said)
+            .map_err(|error| error.to_string());
+        let _ = sender.send_blocking(line);
+    });
+    receiver
+}
+
 pub fn spawn_recall(
     sender: Sender<Message>,
     root: PathBuf,

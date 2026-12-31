@@ -2414,11 +2414,110 @@ msgstr "De foto's naar de prullenbak daarvan verplaatsen"
 msgid "Copy the missing photos to it"
 msgstr "De ontbrekende foto's ernaartoe kopiëren"
 
+msgid "Mosaic"
+msgstr "Mozaïek"
+
+msgid "Put the best photos of this page together in one picture, to print it or send it; if several are selected, only those"
+msgstr "De beste foto’s van deze pagina samenbrengen in één afbeelding, om af te drukken of te versturen; zijn er meerdere geselecteerd, dan alleen die"
+
+msgid "You would rather write the caption yourself, or keep this one"
+msgstr "U schrijft het bijschrift liever zelf, of houdt dit"
+
+msgid "In a bar below the photos"
+msgstr "In een balk onder de foto’s"
+
+msgid "In a tile among the photos"
+msgstr "In een vak tussen de foto’s"
+
+msgid "No title"
+msgstr "Geen titel"
+
+msgid "Another arrangement"
+msgstr "Andere indeling"
+
+msgid "You do not like where the photos are: place the same ones differently"
+msgstr "De plaats van de foto’s bevalt u niet: dezelfde anders indelen"
+
+msgid "Fewer photos are seen larger. The best ones are taken first: by your hearts, then by the automatic rating"
+msgstr "Hoe minder foto’s, hoe groter ze zijn. De beste komen eerst: volgens uw hartjes, daarna volgens de automatische waardering"
+
+msgid "So that those who see the mosaic know what it is about"
+msgstr "Zodat wie het mozaïek ziet, weet waar het over gaat"
+
+msgid "Below the title: when and where it was, or a word for those who receive it"
+msgstr "Onder de titel: wanneer en waar het was, of een woordje voor wie het ontvangt"
+
+msgid "Where the title goes"
+msgstr "Plaats van de titel"
+
+msgid "A bar suits a picture to print, a tile leaves more room to the photos"
+msgstr "Een balk past bij een afbeelding om af te drukken, een vak laat meer ruimte aan de foto’s"
+
+msgid "Save to an album…"
+msgstr "Opslaan in een album…"
+
+msgid "To keep the mosaic with your photos: it is then seen, shared, copied and backed up like them"
+msgstr "Om het mozaïek bij uw foto’s te bewaren: het wordt dan net zo getoond, gedeeld, gekopieerd en geback-upt"
+
+msgid "To paste the mosaic in a message or a document. Its size is the one of Settings, for copied images"
+msgstr "Om het mozaïek in een bericht of document te plakken. De grootte is die van de Instellingen, voor gekopieerde afbeeldingen"
+
+msgid "Export…"
+msgstr "Exporteren…"
+
+msgid "To print the mosaic or send it: a JPEG file of 6,000 pixels, in the folder you choose"
+msgstr "Om het mozaïek af te drukken of te versturen: een JPEG-bestand van 6.000 pixels, in de map van uw keuze"
+
+msgid "{model} writes a caption…"
+msgstr "{model} schrijft een bijschrift…"
+
+msgid "Written by {model}: change it if you like"
+msgstr "Geschreven door {model}: pas het aan als u wilt"
+
+msgid "{model} found no caption"
+msgstr "{model} heeft geen bijschrift gevonden"
+
+msgid "{model} does not answer"
+msgstr "{model} antwoordt niet"
+
+msgid "Reading the photos: {done} of {all}"
+msgstr "Foto’s worden gelezen: {done} van {all}"
+
+msgid "These photos cannot be read"
+msgstr "Deze foto’s kunnen niet worden gelezen"
+
+msgid "There is no other good arrangement of these photos"
+msgstr "Er is geen andere goede indeling van deze foto’s"
+
+msgid "Photos left out, for they cannot be read: {}"
+msgstr "Weggelaten foto’s, omdat ze niet leesbaar zijn: {}"
+
+msgid "Nothing to copy yet"
+msgstr "Nog niets om te kopiëren"
+
+msgid "Making the picture…"
+msgstr "De afbeelding wordt gemaakt…"
+
+msgid "The mosaic is copied: paste it where you want"
+msgstr "Het mozaïek is gekopieerd: plak het waar u wilt"
+
+msgid "Export the mosaic"
+msgstr "Mozaïek exporteren"
+
+msgid "Saved in {}"
+msgstr "Opgeslagen in {}"
+
 msgid "Move the photos to this album"
 msgstr "De foto’s naar dit album verplaatsen"
 
+msgid "Keep the mosaic with the photos of this album"
+msgstr "Het mozaïek bij de foto’s van dit album bewaren"
+
 msgid "Make this album and move the photos to it"
 msgstr "Dit album maken en de foto’s erheen verplaatsen"
+
+msgid "Make this album and save the mosaic in it"
+msgstr "Dit album maken en het mozaïek erin opslaan"
 
 msgid "Take the photos out of their album: they go to the folder of the day they were taken"
 msgstr "De foto’s uit hun album halen: ze gaan naar de map van de dag waarop ze zijn gemaakt"
@@ -2426,11 +2525,17 @@ msgstr "De foto’s uit hun album halen: ze gaan naar de map van de dag waarop z
 msgid "A photo is in one album only: it leaves the one it is in."
 msgstr "Een foto zit in maar één album: ze verlaat het album waarin ze zit."
 
-msgid "An album keeps the photos of an event together. Type part of its name, or the name of a new one"
-msgstr "Een album houdt de foto’s van een gebeurtenis bij elkaar. Typ een deel van de naam, of de naam van een nieuw album"
-
 msgid "Move"
 msgstr "Verplaatsen"
+
+msgid "Save the mosaic to an album"
+msgstr "Mozaïek opslaan in een album"
+
+msgid "It becomes a photo of that album, with the date of the latest photo in it."
+msgstr "Het wordt een foto van dat album, met de datum van de nieuwste foto erin."
+
+msgid "An album keeps the photos of an event together. Type part of its name, or the name of a new one"
+msgstr "Een album houdt de foto’s van een gebeurtenis bij elkaar. Typ een deel van de naam, of de naam van een nieuw album"
 
 msgid "This storage is not ready."
 msgstr "Deze opslag is niet klaar."
@@ -4315,6 +4420,15 @@ msgstr "klaar"
 
 msgid "Writing the lines of the memories"
 msgstr "Regels van de terugblikken schrijven"
+
+msgid "The mosaic was not saved in the album “{}”"
+msgstr "Het mozaïek is niet opgeslagen in het album “{}”"
+
+msgid "The mosaic is in the album “{}”"
+msgstr "Het mozaïek staat in het album “{}”"
+
+msgid "This mosaic is already on the drive"
+msgstr "Dit mozaïek staat al op de schijf"
 
 msgid "Album deleted:"
 msgstr "Album verwijderd:"
@@ -7426,6 +7540,9 @@ msgstr "Open eerst een pagina met foto’s"
 
 msgid "There is no photo to play here"
 msgstr "Hier is geen foto om af te spelen"
+
+msgid "A mosaic needs two photos at least"
+msgstr "Een mozaïek heeft minstens twee foto’s nodig"
 
 msgid "Rendering…"
 msgstr "Renderen…"

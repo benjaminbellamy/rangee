@@ -276,6 +276,10 @@ pub enum Message {
     /// Plays the photos of the page on the whole screen, in the mode given
     /// or in the last one.
     PlaySlideshow(Option<slideshow::Mode>),
+    /// Shows the photos of the page together in one picture.
+    OpenMosaic,
+    /// Save a mosaic in an album.
+    SaveMosaic(Box<crate::mosaic_window::ToSave>),
     /// The mode was changed while the photos play.
     SlideshowMode(slideshow::Mode),
     SlideshowSeconds(u32),

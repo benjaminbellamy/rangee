@@ -29,6 +29,8 @@ const FONT_FILES: [(&str, &[u8]); 3] = [
 const LARGEST: f64 = 0.6;
 /// And at least: a longer line, as one a model wrote, goes on below.
 const SMALLEST: f64 = 0.3;
+/// The same for a line that may be wider than the title.
+const READABLE: f64 = 0.5;
 /// How far apart its letters are at most, next to their size.
 const FURTHEST: f64 = 1.2;
 
@@ -69,6 +71,7 @@ pub struct Title {
 pub struct Lines {
     lines: [pango::Layout; 2],
     pub size: [f64; 2],
+    centred: bool,
 }
 
 /// How large the letters of the small line are, and how far apart, for it
@@ -81,10 +84,33 @@ fn as_wide(wide: f64, line: f64, letters: usize, large: f64) -> (f64, f64) {
     (size, (lacking / spaces).clamp(0.0, size * FURTHEST))
 }
 
+/// How large the letters of a line are that is wider than the title above
+/// it: `size` would make it as wide, which is too small for a long one.
+fn wider(size: f64, line: f64, large: f64, most: f64) -> f64 {
+    let readable = (large * READABLE).min(large * most / line);
+    size.max(readable)
+}
+
 impl Lines {
     /// Lays out the title with letters as `large` as that, or smaller when
     /// it would be wider than `most`.
     pub fn new(widget: &impl IsA<gtk::Widget>, title: &Title, large: f64, most: f64) -> Lines {
+        Lines::laid(widget, title, large, most, false)
+    }
+
+    /// The same, with the small line in the middle below the title: a long
+    /// one may then be wider than it.
+    pub fn centred(widget: &impl IsA<gtk::Widget>, title: &Title, large: f64, most: f64) -> Lines {
+        Lines::laid(widget, title, large, most, true)
+    }
+
+    fn laid(
+        widget: &impl IsA<gtk::Widget>,
+        title: &Title,
+        large: f64,
+        most: f64,
+        centred: bool,
+    ) -> Lines {
         let laid = |text: &str, weight, size: f64, apart: f64| {
             let line = widget.create_pango_layout(Some(text));
             let mut font = pango::FontDescription::new();
@@ -105,19 +131,31 @@ impl Lines {
         let name = laid(&title.name, heavy, large, 0.0);
         let line = wide(&laid(&title.when, light, large, 0.0));
         let (size, apart) = as_wide(wide(&name), line, title.when.chars().count(), large);
+        let (size, room) = match centred {
+            true => (wider(size, line, large, most), most),
+            false => (size, wide(&name)),
+        };
         let when = laid(&title.when, light, size, apart);
-        if wide(&when) > wide(&name) * 1.02 {
-            when.set_width(wide(&name) as i32 * pango::SCALE);
+        if wide(&when) > room * 1.02 {
+            when.set_width(room as i32 * pango::SCALE);
             when.set_wrap(pango::WrapMode::WordChar);
+            if centred {
+                when.set_alignment(pango::Alignment::Center);
+            }
         }
         let lines = [name, when];
-        let high = lines.each_ref().map(|line| f64::from(line.pixel_size().1));
+        // A line without a letter has a height all the same.
+        let high = lines.each_ref().map(|line| match line.text().is_empty() {
+            true => 0.0,
+            false => f64::from(line.pixel_size().1),
+        });
         Lines {
             size: [
                 wide(&lines[0]).max(wide(&lines[1])),
                 high.iter().sum::<f64>(),
             ],
             lines,
+            centred,
         }
     }
 
@@ -125,9 +163,14 @@ impl Lines {
     pub fn draw(&self, snapshot: &gtk::Snapshot, at: [f64; 2]) {
         let mut y = at[1];
         for line in &self.lines {
-            // By what is drawn of the first letters: both start at the same
-            // place.
-            let x = at[0] - f64::from(line.pixel_extents().0.x());
+            // By what is drawn of the letters, for both to start at the same
+            // place, or to have the same middle.
+            let drawn = line.pixel_extents().0;
+            let aside = match self.centred {
+                true => (self.size[0] - f64::from(drawn.width())) / 2.0,
+                false => 0.0,
+            };
+            let x = at[0] + aside - f64::from(drawn.x());
             snapshot.save();
             snapshot.translate(&graphene::Point::new(x as f32, y as f32));
             snapshot.append_layout(line, &gdk::RGBA::WHITE);
@@ -207,5 +250,15 @@ mod tests {
         // A very short one stays readable, and narrower.
         let (size, apart) = as_wide(900.0, 100.0, 4, 60.0);
         assert!((size - 36.0).abs() < 1e-9 && (apart - 43.2).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_long_line_in_the_middle_is_wider_than_the_title_rather_than_too_small() {
+        // As wide as the title, its letters would be a third of its size.
+        assert_eq!(wider(20.0, 900.0, 60.0, 2000.0), 60.0 * READABLE);
+        // There is not always the room for more.
+        assert_eq!(wider(20.0, 900.0, 60.0, 375.0), 25.0);
+        // One that is large enough stays.
+        assert_eq!(wider(45.0, 400.0, 60.0, 2000.0), 45.0);
     }
 }

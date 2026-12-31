@@ -97,6 +97,8 @@ use crate::merge_window::{self, Drives, Settled};
 use crate::message::{
     Compared, Decision, FolderView, Message, QueueAsk, Tick, ToBackUp, Waiting, WorkAsk, post,
 };
+use crate::mosaic_window::{self, MosaicWindow};
+use crate::move_window;
 use crate::navigation::History;
 use crate::news::Known;
 use crate::online_backup::{self, Checked};
@@ -9090,8 +9092,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let large = gtk::Image::from_icon_name("image-x-generic-symbolic");
     large.set_pixel_size(18);
     let (slideshow, slideshow_mode) = slideshow::button(&sender, settings.slideshow_mode());
-    slideshow.set_margin_end(12);
     sizing.append(&slideshow);
+    sizing.append(&mosaic_window::button(&sender));
     sizing.append(&small);
     sizing.append(&thumb_size);
     sizing.append(&large);
@@ -11481,9 +11483,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let shortcuts = gtk::ShortcutController::new();
     shortcuts.set_scope(gtk::ShortcutScope::Global);
-    let bindings: [(&str, MessageMaker); 8] = [
+    let bindings: [(&str, MessageMaker); 9] = [
         ("F11", || Message::ToggleFullScreen),
         (slideshow::KEY, || Message::PlaySlideshow(None)),
+        (mosaic_window::KEY, || Message::OpenMosaic),
         ("<Control>l", || Message::FocusPrompt),
         ("<Control>i", || Message::ToggleInfo),
         (bell::KEY, || Message::ToggleBell),
@@ -13502,6 +13505,8 @@ impl Ui {
                 }
                 self.play_slideshow(self.settings.slideshow_mode());
             }
+            Message::OpenMosaic => self.open_mosaic(),
+            Message::SaveMosaic(mosaic) => self.save_mosaic(*mosaic),
             Message::MemoriesPlayChosen(mode) => {
                 if let Err(error) = self.settings.set_memories_play(mode) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -20408,13 +20413,9 @@ impl Ui {
         dialog.present(Some(&self.window));
     }
 
-    /// Asks which album the selected photos move to.
-    fn ask_which_album(&self) {
-        let photos = self.selected_photos();
-        if photos.is_empty() || self.busy_with_a_task() {
-            return;
-        }
-        // An album over several days is one folder per day.
+    /// The names of the albums of the open drives, each once: an album over
+    /// several days is one folder per day.
+    fn album_names(&self) -> Vec<String> {
         let mut albums: Vec<String> = self
             .albums()
             .iter()
@@ -20422,6 +20423,16 @@ impl Ui {
             .collect();
         albums.sort();
         albums.dedup();
+        albums
+    }
+
+    /// Asks which album the selected photos move to.
+    fn ask_which_album(&self) {
+        let photos = self.selected_photos();
+        if photos.is_empty() || self.busy_with_a_task() {
+            return;
+        }
+        let mut albums = self.album_names();
         let holding: HashSet<Option<String>> = photos
             .iter()
             .map(|(folder, _)| {
@@ -20434,9 +20445,9 @@ impl Ui {
             albums.retain(|name| !holding.contains(&Some(name.clone())));
         }
         let sender = self.sender.clone();
-        crate::move_window::ask(
+        move_window::ask(
             &self.window,
-            photos.len(),
+            move_window::Purpose::Move(photos.len()),
             albums,
             self.settings.recent_albums(),
             holding.iter().any(Option::is_some),
@@ -21157,30 +21168,32 @@ impl Ui {
         }
     }
 
+    /// The places of these photos in the list given, the best first. Those
+    /// marked for the trash are left out, and so are videos.
+    fn best_first(&self, rows: &[glib::BoxedAnyObject]) -> Vec<u32> {
+        let said = self.said.borrow();
+        let candidates = rows.iter().zip(0..).filter_map(|(row, index)| {
+            let listed = row.borrow::<ListedPhoto>();
+            if listed.photo.marked || is_video(&listed.photo) {
+                return None;
+            }
+            let key = picture_key(&listed.photo);
+            let stars = said.get(&key).map_or(0, |said| said.stars);
+            Some(Candidate {
+                index,
+                stars: (stars, self.own_stars_of(&key)),
+                alike: listed.alike.as_ref().map(|alike| alike.group.clone()),
+            })
+        });
+        best(candidates.collect())
+    }
+
     /// Fills the end of the panel with very small pictures: the best photos
     /// of the page. Those marked for the trash are not among them, nor are videos.
     fn show_best_pictures(&self) {
         let rows = self.listed_rows();
-        let candidates = {
-            let said = self.said.borrow();
-            rows.iter()
-                .zip(0..)
-                .filter_map(|(row, index)| {
-                    let listed = row.borrow::<ListedPhoto>();
-                    if listed.photo.marked || is_video(&listed.photo) {
-                        return None;
-                    }
-                    let key = picture_key(&listed.photo);
-                    let stars = said.get(&key).map_or(0, |said| said.stars);
-                    Some(Candidate {
-                        index,
-                        stars: (stars, self.own_stars_of(&key)),
-                        alike: listed.alike.as_ref().map(|alike| alike.group.clone()),
-                    })
-                })
-                .collect()
-        };
-        let photos = best(candidates)
+        let photos = self
+            .best_first(&rows)
             .into_iter()
             .map(|index| {
                 let photo = &rows[index as usize].borrow::<ListedPhoto>().photo;
@@ -28101,6 +28114,108 @@ impl Ui {
             mode,
             self.settings.slideshow_seconds(),
         );
+    }
+
+    /// The file the viewer shows first of a photo: an export, if it has one.
+    fn file_shown(&self, photo: &PhotoRow<Folder>) -> PathBuf {
+        let exports = self.exports.borrow();
+        let exported = exports
+            .get(&picture_key(photo))
+            .and_then(|copies| copies.first());
+        photo
+            .album
+            .dir()
+            .join(exported.unwrap_or(&photo.viewable_file))
+    }
+
+    /// Opens the window that puts the photos of the page in one picture:
+    /// those selected when there are several, else the best of all.
+    fn open_mosaic(&self) {
+        let on_page = self.stack.visible_child_name().as_deref() == Some("photos");
+        if !on_page {
+            self.say(&tr("Open a page of photos first"));
+            return;
+        }
+        let selected = selected_rows(&self.photo_selection);
+        let chosen = selected.len() > 1;
+        let rows = match chosen {
+            true => selected,
+            false => self.listed_rows(),
+        };
+        let said = self.said.borrow();
+        let photos: Vec<mosaic_window::Source> = self
+            .best_first(&rows)
+            .into_iter()
+            .filter_map(|index| {
+                let photo = &rows[index as usize].borrow::<ListedPhoto>().photo;
+                let said = said.get(&picture_key(photo));
+                (!rangee_core::mosaic::is_mosaic(&photo.stem)).then(|| mosaic_window::Source {
+                    file: self.file_shown(photo),
+                    taken: time_of(photo),
+                    caption: said.map(|said| said.caption.clone()).unwrap_or_default(),
+                })
+            })
+            .collect();
+        drop(said);
+        if photos.len() < mosaic_window::FEWEST {
+            self.say(&tr("A mosaic needs two photos at least"));
+            return;
+        }
+        let shown = self.album_shown();
+        let recent = self.settings.recent_albums().into_iter();
+        // The line of a memory is written already.
+        let has_line = self.settings.memories_written() && self.line_of_memory_shown().is_some();
+        let writer = (self.settings.ai().writes() && !has_line).then(|| {
+            rangee_core::describe::Describer::new(
+                &self.settings.describe_address(),
+                &self.settings.post_model(),
+                in_english(&interface_language()),
+            )
+        });
+        MosaicWindow::open(
+            &self.window,
+            &self.sender,
+            mosaic_window::Opening {
+                photos,
+                chosen,
+                title: self.title_of_slideshow(),
+                copy_as: self.settings.copy_as(),
+                faces: self.settings.ai() != Ai::Off,
+                albums: self.album_names(),
+                first_albums: shown.into_iter().chain(recent).collect(),
+                writer,
+            },
+        );
+    }
+
+    /// Saves a mosaic in its album: on the drive of the page shown when the
+    /// album is there, for two drives may each have one of that name for a
+    /// while. A new album goes where imports go.
+    fn save_mosaic(&self, mosaic: mosaic_window::ToSave) {
+        let refused = |told: String| {
+            // The window may be closed by now.
+            let _ = mosaic.told.try_send(told);
+        };
+        if self.busy_with_a_task() {
+            return refused(self.status.text().to_string());
+        }
+        let place = self.state.borrow().history.current().clone();
+        let shown = match &place {
+            Place::Album(album) if album.name() == Some(&mosaic.album) => self.drive_of(album),
+            _ => None,
+        };
+        let drive = shown
+            .or_else(|| self.drive_of_album(&mosaic.album))
+            .or_else(|| self.library_root());
+        let Some(drive) = drive else {
+            return refused(tr("Open a drive first."));
+        };
+        if let Err(error) = self.settings.remember_album(&mosaic.album) {
+            self.say(&error.to_string());
+        }
+        let title = format!("{} — {}", tr("Mosaic"), mosaic.album);
+        let (task, cancel) = self.add_task(&title, None, false);
+        tasks::spawn_save_mosaic(self.sender.clone(), task, cancel, drive, mosaic);
     }
 
     // ----- other programs ------------------------------------------------

@@ -28,6 +28,7 @@ use rangee_core::library_db::{
     Whereabouts,
 };
 use rangee_core::memories::{Eye, Subject, memory_of, photos_of, photos_to_remember};
+use rangee_core::mosaic;
 use rangee_core::places::{PlaceKey, PlaceName};
 use rangee_core::publish::Published;
 use rangee_core::quality::{
@@ -5751,6 +5752,60 @@ fn a_memory_holds_no_two_photos_that_show_the_same() {
         .unwrap()
         .unwrap();
     assert_eq!(memory.photos.len(), 3);
+}
+
+#[test]
+fn a_mosaic_goes_in_an_album_which_covers_the_same_days_but_in_no_memory() {
+    let dir = tempfile::tempdir().unwrap();
+    let card_root = card(
+        &dir.path().join("card"),
+        &[("DSCF0001.JPG", dated(checkers(20), AUGUST))],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    let folder = import_card(&mut library, &card_root, &target(2026, 8, "Shoot")).album_dir;
+    let latest = photos_to_remember(&library, "en", USUAL_DIFFERENCE).unwrap()[0].day;
+    let taken = latest.and_hms_opt(20, 22, 40).unwrap();
+    let scratch = dir.path().join("scratch");
+    let said = Change {
+        title: Some("Shoot".to_string()),
+        caption: Some("In the sun".to_string()),
+        ..Change::default()
+    };
+    // Two of the same photos: the second gets a name of its own.
+    for size in [4, 50] {
+        let jpeg = checkers(size);
+        let reports = mosaic::save(
+            &mut library,
+            "Shoot",
+            &jpeg,
+            taken,
+            said.clone(),
+            &scratch,
+            &never(),
+        )
+        .unwrap();
+        let [report] = reports.as_slice() else {
+            panic!("it goes to one folder");
+        };
+        assert_eq!(report.album_dir, folder);
+        assert!(matches!(report.files[0].outcome, Outcome::Copied { .. }));
+        assert!(report.files[0].source.dated);
+        assert_eq!(report.files[0].source.taken_at, taken);
+    }
+    assert_eq!(std::fs::read_dir(&scratch).unwrap().count(), 0);
+
+    let mosaics: Vec<_> = (library.annotated().unwrap().into_iter())
+        .filter(|(_, stem, _)| mosaic::is_mosaic(stem))
+        .collect();
+    assert_eq!(mosaics.len(), 2);
+    assert!(
+        mosaics
+            .iter()
+            .all(|(_, _, said)| said.caption == "In the sun")
+    );
+    let remembered = photos_to_remember(&library, "en", USUAL_DIFFERENCE).unwrap();
+    let stems: Vec<_> = remembered.iter().map(|photo| photo.stem.as_str()).collect();
+    assert_eq!(stems, ["DSCF0001"]);
 }
 
 #[test]

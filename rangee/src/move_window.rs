@@ -1,4 +1,5 @@
-//! The small window that asks which album the selected photos move to.
+//! The small window that asks which album the selected photos move to, or a
+//! mosaic is saved in.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -6,6 +7,15 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::{gdk, glib};
+
+/// Why an album is asked for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Purpose {
+    /// To move that many photos.
+    Move(usize),
+    /// To save a mosaic.
+    Mosaic,
+}
 
 /// One line of the list.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -48,17 +58,24 @@ pub fn choices(
     choices
 }
 
-fn line(choice: &Choice) -> gtk::ListBoxRow {
+fn line(choice: &Choice, purpose: Purpose) -> gtk::ListBoxRow {
+    let moving = purpose != Purpose::Mosaic;
     let (icon, words, tooltip) = match choice {
         Choice::Album(name) => (
             "folder-symbolic",
             name.clone(),
-            tr("Move the photos to this album"),
+            match moving {
+                true => tr("Move the photos to this album"),
+                false => tr("Keep the mosaic with the photos of this album"),
+            },
         ),
         Choice::New(name) => (
             "folder-new-symbolic",
             tr("New album “{}”").replace("{}", name),
-            tr("Make this album and move the photos to it"),
+            match moving {
+                true => tr("Make this album and move the photos to it"),
+                false => tr("Make this album and save the mosaic in it"),
+            },
         ),
         Choice::ByDay => (
             "x-office-calendar-symbolic",
@@ -112,28 +129,37 @@ pub fn arrows_choose(entry: &gtk::SearchEntry, list: &gtk::ListBox) {
     entry.add_controller(keys);
 }
 
-/// Asks where `count` photos go, and hands over the name of the album, or
+/// Asks where photos go, and hands over the name of the album, or
 /// `None` for the folders by day. `out_of_album` tells whether some of them
 /// are in an album, and so can leave it.
 pub fn ask(
     parent: &impl IsA<gtk::Widget>,
-    count: usize,
+    purpose: Purpose,
     albums: Vec<String>,
     recent: Vec<String>,
     out_of_album: bool,
     chosen: impl Fn(Option<String>) + 'static,
 ) {
-    let title = ngettext(
-        "Move {} photo to an album",
-        "Move {} photos to an album",
-        count as u32,
-    );
-    let dialog = adw::AlertDialog::new(
-        Some(&title.replace("{}", &count.to_string())),
-        Some(&tr(
-            "A photo is in one album only: it leaves the one it is in.",
-        )),
-    );
+    let (title, explained, accept) = match purpose {
+        Purpose::Move(count) => {
+            let title = ngettext(
+                "Move {} photo to an album",
+                "Move {} photos to an album",
+                count as u32,
+            );
+            (
+                title.replace("{}", &count.to_string()),
+                tr("A photo is in one album only: it leaves the one it is in."),
+                tr("Move"),
+            )
+        }
+        Purpose::Mosaic => (
+            tr("Save the mosaic to an album"),
+            tr("It becomes a photo of that album, with the date of the latest photo in it."),
+            tr("Save"),
+        ),
+    };
+    let dialog = adw::AlertDialog::new(Some(&title), Some(&explained));
     let entry = gtk::SearchEntry::new();
     entry.set_placeholder_text(Some(&tr("Name of an album")));
     entry.set_tooltip_text(Some(&tr(
@@ -154,7 +180,7 @@ pub fn ask(
     dialog.set_extra_child(Some(&fields));
     dialog.set_focus(Some(&entry));
     dialog.add_response("cancel", &tr("Cancel"));
-    dialog.add_response("move", &tr("Move"));
+    dialog.add_response("move", &accept);
     dialog.set_response_appearance("move", adw::ResponseAppearance::Suggested);
     dialog.set_default_response(Some("move"));
     dialog.set_close_response("cancel");
@@ -166,7 +192,7 @@ pub fn ask(
             let found = choices(&albums, &recent, out_of_album, typed);
             list.remove_all();
             for choice in &found {
-                list.append(&line(choice));
+                list.append(&line(choice, purpose));
             }
             // Leaving its album is never what happens by just pressing Enter.
             let first = match found.first() {

@@ -2408,10 +2408,109 @@ msgstr ""
 msgid "Copy the missing photos to it"
 msgstr ""
 
+msgid "Mosaic"
+msgstr ""
+
+msgid "Put the best photos of this page together in one picture, to print it or send it; if several are selected, only those"
+msgstr ""
+
+msgid "You would rather write the caption yourself, or keep this one"
+msgstr ""
+
+msgid "In a bar below the photos"
+msgstr ""
+
+msgid "In a tile among the photos"
+msgstr ""
+
+msgid "No title"
+msgstr ""
+
+msgid "Another arrangement"
+msgstr ""
+
+msgid "You do not like where the photos are: place the same ones differently"
+msgstr ""
+
+msgid "Fewer photos are seen larger. The best ones are taken first: by your hearts, then by the automatic rating"
+msgstr ""
+
+msgid "So that those who see the mosaic know what it is about"
+msgstr ""
+
+msgid "Below the title: when and where it was, or a word for those who receive it"
+msgstr ""
+
+msgid "Where the title goes"
+msgstr ""
+
+msgid "A bar suits a picture to print, a tile leaves more room to the photos"
+msgstr ""
+
+msgid "Save to an album…"
+msgstr ""
+
+msgid "To keep the mosaic with your photos: it is then seen, shared, copied and backed up like them"
+msgstr ""
+
+msgid "To paste the mosaic in a message or a document. Its size is the one of Settings, for copied images"
+msgstr ""
+
+msgid "Export…"
+msgstr ""
+
+msgid "To print the mosaic or send it: a JPEG file of 6,000 pixels, in the folder you choose"
+msgstr ""
+
+msgid "{model} writes a caption…"
+msgstr ""
+
+msgid "Written by {model}: change it if you like"
+msgstr ""
+
+msgid "{model} found no caption"
+msgstr ""
+
+msgid "{model} does not answer"
+msgstr ""
+
+msgid "Reading the photos: {done} of {all}"
+msgstr ""
+
+msgid "These photos cannot be read"
+msgstr ""
+
+msgid "There is no other good arrangement of these photos"
+msgstr ""
+
+msgid "Photos left out, for they cannot be read: {}"
+msgstr ""
+
+msgid "Nothing to copy yet"
+msgstr ""
+
+msgid "Making the picture…"
+msgstr ""
+
+msgid "The mosaic is copied: paste it where you want"
+msgstr ""
+
+msgid "Export the mosaic"
+msgstr ""
+
+msgid "Saved in {}"
+msgstr ""
+
 msgid "Move the photos to this album"
 msgstr ""
 
+msgid "Keep the mosaic with the photos of this album"
+msgstr ""
+
 msgid "Make this album and move the photos to it"
+msgstr ""
+
+msgid "Make this album and save the mosaic in it"
 msgstr ""
 
 msgid "Take the photos out of their album: they go to the folder of the day they were taken"
@@ -2420,10 +2519,16 @@ msgstr ""
 msgid "A photo is in one album only: it leaves the one it is in."
 msgstr ""
 
-msgid "An album keeps the photos of an event together. Type part of its name, or the name of a new one"
+msgid "Move"
 msgstr ""
 
-msgid "Move"
+msgid "Save the mosaic to an album"
+msgstr ""
+
+msgid "It becomes a photo of that album, with the date of the latest photo in it."
+msgstr ""
+
+msgid "An album keeps the photos of an event together. Type part of its name, or the name of a new one"
 msgstr ""
 
 msgid "This storage is not ready."
@@ -4308,6 +4413,15 @@ msgid "done"
 msgstr ""
 
 msgid "Writing the lines of the memories"
+msgstr ""
+
+msgid "The mosaic was not saved in the album “{}”"
+msgstr ""
+
+msgid "The mosaic is in the album “{}”"
+msgstr ""
+
+msgid "This mosaic is already on the drive"
 msgstr ""
 
 msgid "Album deleted:"
@@ -7419,6 +7533,9 @@ msgid "Open a page of photos first"
 msgstr ""
 
 msgid "There is no photo to play here"
+msgstr ""
+
+msgid "A mosaic needs two photos at least"
 msgstr ""
 
 msgid "Rendering…"

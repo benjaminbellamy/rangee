@@ -94,6 +94,10 @@ const LEAST_JUDGED_WIDTH: f64 = 0.028;
 const LEAST_JUDGED_SHARPNESS: f64 = 60.0;
 const LEAST_JUDGED_TURN: f64 = 0.3;
 
+/// How much is kept around the eyes and the mouth where a photo is cut, next
+/// to the width of the face.
+const ROOM_KEPT: f64 = 0.3;
+
 /// What is measured of the main face of a photo, and of the eyes of the
 /// others.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -556,6 +560,48 @@ impl FaceFinder {
         Ok(looked)
     }
 
+    /// The smallest part of an upright picture that holds the eyes and the
+    /// mouth of everyone, small faces included: its sides, left, top, right
+    /// and bottom, from 0 to 1. `None` without a face.
+    pub fn all_eyes_and_mouths(&self, picture: &Pixels) -> Result<Option<[f64; 4]>, String> {
+        if picture.width < 2 || picture.height < 2 {
+            return Ok(None);
+        }
+        self.part_with_all(picture)
+            .map_err(|error| format!("{error:#}"))
+    }
+
+    fn part_with_all(&self, picture: &Pixels) -> TractResult<Option<[f64; 4]>> {
+        let size = [f64::from(picture.width), f64::from(picture.height)];
+        let mut part: Option<[f64; 4]> = None;
+        for face in self.detect(picture)? {
+            let Some(points) = self.points_of(picture, &face)? else {
+                continue;
+            };
+            let room = distance(points[FACE_SIDES.0], points[FACE_SIDES.1]) * ROOM_KEPT;
+            let ends = [
+                EYES[0][0], EYES[0][3], EYES[1][0], EYES[1][3], MOUTH.0, MOUTH.1,
+            ];
+            for (x, y) in ends.map(|end| points[end]) {
+                let around = |place: f32, size: f64| {
+                    let place = f64::from(place);
+                    [place - room, place + room].map(|side| (side / size).clamp(0.0, 1.0))
+                };
+                let ([left, right], [top, bottom]) = (around(x, size[0]), around(y, size[1]));
+                part = Some(match part {
+                    None => [left, top, right, bottom],
+                    Some(held) => [
+                        held[0].min(left),
+                        held[1].min(top),
+                        held[2].max(right),
+                        held[3].max(bottom),
+                    ],
+                });
+            }
+        }
+        Ok(part)
+    }
+
     /// The 478 points of a face the detector found, in the pixels of the
     /// picture; `None` when the second model sees no face there.
     fn points_of(&self, picture: &Pixels, face: &Found) -> TractResult<Option<Vec<(f32, f32)>>> {
@@ -906,6 +952,30 @@ mod tests {
         }
         assert_eq!(parts_from_text(""), Some(Vec::new()));
         assert_eq!(parts_from_text("nose 1 2 3"), None);
+    }
+
+    #[test]
+    fn the_part_kept_holds_the_eyes_and_the_mouth_of_all() {
+        let finder = FaceFinder::new().unwrap();
+        // Two women, side by side.
+        let picture = portrait("DSCF3851.jpg");
+        let [left, top, right, bottom] = finder.all_eyes_and_mouths(&picture).unwrap().unwrap();
+        let looked = finder.look(&picture).unwrap();
+        assert_eq!(looked.clear.len(), 2);
+        for face in &looked.clear {
+            assert!(left < face.x && face.x < right && top < face.y && face.y < bottom);
+        }
+        for one in &looked.parts {
+            assert!(left < one.x && one.x < right && top < one.y && one.y < bottom);
+        }
+        assert!(right - left < 0.95 && bottom - top < 0.6);
+
+        let grey = Pixels {
+            width: 640,
+            height: 480,
+            rgb: vec![128; 640 * 480 * 3],
+        };
+        assert_eq!(finder.all_eyes_and_mouths(&grey).unwrap(), None);
     }
 
     #[test]

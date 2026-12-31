@@ -2414,11 +2414,110 @@ msgstr "Seine Fotos in seinen Papierkorb verschieben"
 msgid "Copy the missing photos to it"
 msgstr "Die fehlenden Fotos dorthin kopieren"
 
+msgid "Mosaic"
+msgstr "Mosaik"
+
+msgid "Put the best photos of this page together in one picture, to print it or send it; if several are selected, only those"
+msgstr "Die besten Fotos dieser Seite in einem Bild vereinen, um es zu drucken oder zu verschicken; sind mehrere ausgewählt, nur diese"
+
+msgid "You would rather write the caption yourself, or keep this one"
+msgstr "Sie möchten die Bildunterschrift lieber selbst schreiben oder diese behalten"
+
+msgid "In a bar below the photos"
+msgstr "In einer Leiste unter den Fotos"
+
+msgid "In a tile among the photos"
+msgstr "In einem Feld zwischen den Fotos"
+
+msgid "No title"
+msgstr "Kein Titel"
+
+msgid "Another arrangement"
+msgstr "Andere Anordnung"
+
+msgid "You do not like where the photos are: place the same ones differently"
+msgstr "Die Plätze der Fotos gefallen Ihnen nicht: dieselben anders anordnen"
+
+msgid "Fewer photos are seen larger. The best ones are taken first: by your hearts, then by the automatic rating"
+msgstr "Je weniger Fotos, desto größer sind sie. Die besten kommen zuerst: nach Ihren Herzen, dann nach der automatischen Bewertung"
+
+msgid "So that those who see the mosaic know what it is about"
+msgstr "Damit alle, die das Mosaik sehen, wissen, worum es geht"
+
+msgid "Below the title: when and where it was, or a word for those who receive it"
+msgstr "Unter dem Titel: wann und wo es war, oder ein Wort an die Empfänger"
+
+msgid "Where the title goes"
+msgstr "Platz des Titels"
+
+msgid "A bar suits a picture to print, a tile leaves more room to the photos"
+msgstr "Eine Leiste passt zu einem Bild zum Drucken, ein Feld lässt den Fotos mehr Platz"
+
+msgid "Save to an album…"
+msgstr "In einem Album speichern…"
+
+msgid "To keep the mosaic with your photos: it is then seen, shared, copied and backed up like them"
+msgstr "Um das Mosaik bei Ihren Fotos zu behalten: Es wird dann wie sie angezeigt, geteilt, kopiert und gesichert"
+
+msgid "To paste the mosaic in a message or a document. Its size is the one of Settings, for copied images"
+msgstr "Um das Mosaik in eine Nachricht oder ein Dokument einzufügen. Die Größe ist die der Einstellungen für kopierte Bilder"
+
+msgid "Export…"
+msgstr "Exportieren…"
+
+msgid "To print the mosaic or send it: a JPEG file of 6,000 pixels, in the folder you choose"
+msgstr "Um das Mosaik zu drucken oder zu verschicken: eine JPEG-Datei mit 6.000 Pixeln, in dem Ordner Ihrer Wahl"
+
+msgid "{model} writes a caption…"
+msgstr "{model} schreibt eine Bildunterschrift…"
+
+msgid "Written by {model}: change it if you like"
+msgstr "Von {model} geschrieben: Ändern Sie sie, wenn Sie möchten"
+
+msgid "{model} found no caption"
+msgstr "{model} hat keine Bildunterschrift gefunden"
+
+msgid "{model} does not answer"
+msgstr "{model} antwortet nicht"
+
+msgid "Reading the photos: {done} of {all}"
+msgstr "Fotos werden gelesen: {done} von {all}"
+
+msgid "These photos cannot be read"
+msgstr "Diese Fotos können nicht gelesen werden"
+
+msgid "There is no other good arrangement of these photos"
+msgstr "Es gibt keine andere gute Anordnung dieser Fotos"
+
+msgid "Photos left out, for they cannot be read: {}"
+msgstr "Ausgelassene Fotos, weil sie nicht lesbar sind: {}"
+
+msgid "Nothing to copy yet"
+msgstr "Noch nichts zu kopieren"
+
+msgid "Making the picture…"
+msgstr "Das Bild wird erstellt…"
+
+msgid "The mosaic is copied: paste it where you want"
+msgstr "Das Mosaik ist kopiert: fügen Sie es ein, wo Sie möchten"
+
+msgid "Export the mosaic"
+msgstr "Mosaik exportieren"
+
+msgid "Saved in {}"
+msgstr "Gespeichert in {}"
+
 msgid "Move the photos to this album"
 msgstr "Die Fotos in dieses Album verschieben"
 
+msgid "Keep the mosaic with the photos of this album"
+msgstr "Das Mosaik bei den Fotos dieses Albums behalten"
+
 msgid "Make this album and move the photos to it"
 msgstr "Dieses Album anlegen und die Fotos dorthin verschieben"
+
+msgid "Make this album and save the mosaic in it"
+msgstr "Dieses Album anlegen und das Mosaik darin speichern"
 
 msgid "Take the photos out of their album: they go to the folder of the day they were taken"
 msgstr "Die Fotos aus ihrem Album nehmen: Sie kommen in den Ordner des Tages, an dem sie aufgenommen wurden"
@@ -2426,11 +2525,17 @@ msgstr "Die Fotos aus ihrem Album nehmen: Sie kommen in den Ordner des Tages, an
 msgid "A photo is in one album only: it leaves the one it is in."
 msgstr "Ein Foto ist nur in einem Album: Es verlässt das, in dem es ist."
 
-msgid "An album keeps the photos of an event together. Type part of its name, or the name of a new one"
-msgstr "Ein Album hält die Fotos eines Ereignisses zusammen. Tippen Sie einen Teil seines Namens oder den Namen eines neuen"
-
 msgid "Move"
 msgstr "Verschieben"
+
+msgid "Save the mosaic to an album"
+msgstr "Mosaik in einem Album speichern"
+
+msgid "It becomes a photo of that album, with the date of the latest photo in it."
+msgstr "Es wird ein Foto dieses Albums, mit dem Datum des neuesten Fotos im Mosaik."
+
+msgid "An album keeps the photos of an event together. Type part of its name, or the name of a new one"
+msgstr "Ein Album hält die Fotos eines Ereignisses zusammen. Tippen Sie einen Teil seines Namens oder den Namen eines neuen"
 
 msgid "This storage is not ready."
 msgstr "Dieser Speicher ist nicht bereit."
@@ -4315,6 +4420,15 @@ msgstr "fertig"
 
 msgid "Writing the lines of the memories"
 msgstr "Zeilen der Rückblicke schreiben"
+
+msgid "The mosaic was not saved in the album “{}”"
+msgstr "Das Mosaik wurde nicht im Album „{}“ gespeichert"
+
+msgid "The mosaic is in the album “{}”"
+msgstr "Das Mosaik ist im Album „{}“"
+
+msgid "This mosaic is already on the drive"
+msgstr "Dieses Mosaik ist bereits auf dem Laufwerk"
 
 msgid "Album deleted:"
 msgstr "Album gelöscht:"
@@ -7426,6 +7540,9 @@ msgstr "Öffnen Sie zuerst eine Seite mit Fotos"
 
 msgid "There is no photo to play here"
 msgstr "Hier gibt es kein Foto zum Abspielen"
+
+msgid "A mosaic needs two photos at least"
+msgstr "Ein Mosaik braucht mindestens zwei Fotos"
 
 msgid "Rendering…"
 msgstr "Wird gerendert…"

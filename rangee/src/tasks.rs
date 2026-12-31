@@ -551,7 +551,7 @@ pub fn spawn_empty_brought(
     thread::spawn(move || {
         // Counted twice, as the pace expects of what is copied.
         let mut pace = Pace::new(2 * bytes);
-        let reading = tr("Reading the photos of the active drive");
+        let reading = tr("Reading the photos of the import drive");
         let done = empty_brought(
             &here,
             &there,
@@ -2198,7 +2198,7 @@ pub fn spawn_ask(
                     });
                 }
             };
-            let root = root.ok_or_else(|| tr("Select the working drive"))?;
+            let root = root.ok_or_else(|| tr("Open a drive first."))?;
             let library = Library::open_or_create(&root).map_err(said)?;
             let (search, left_out) =
                 asked::search_for(&library, &wanted, language).map_err(said)?;
@@ -3360,7 +3360,7 @@ pub fn spawn_check_storage(
                     wanted.extend(photos.iter().map(|photo| photo.id));
                 }
             }
-            let all = all.ok_or_else(|| tr("No working drive is active"))?;
+            let all = all.ok_or_else(|| tr("No drive is open"))?;
             kept::keep_drive(&kept::drives_folder(), &name, &all)
                 .map_err(|error| error.to_string())?;
             if wanted.is_empty() {
@@ -3605,7 +3605,7 @@ pub fn spawn_look_at_new_drive(sender: Sender<Message>, folder: PathBuf) {
         let look = || {
             if Library::exists(&folder) {
                 return Err(tr(
-                    "This folder is a drive of rangée already. To put your new photos on it, press “Work on it” on its card, on the home page.",
+                    "This folder is a drive of rangée already. To put your new photos on it, press “Import here” on its card, on the home page.",
                 ));
             }
             can_start_in(&folder).map_err(not_there)?;

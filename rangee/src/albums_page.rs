@@ -556,7 +556,7 @@ impl AlbumsPage {
         let show_away = gtk::CheckButton::with_label(&albums_away::about_showing());
         show_away.set_halign(gtk::Align::Start);
         show_away.set_tooltip_text(Some(&tr(
-            "To find which drive an album is on, even when it is not connected. Those that are not on the drive you use now are grey.",
+            "To find which drive an album is on, even when it is not connected. Those that are not on the open drives are grey.",
         )));
         show_away.set_visible(false);
         let to = sender.clone();

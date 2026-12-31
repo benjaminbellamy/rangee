@@ -177,7 +177,7 @@ impl RestoreWindow {
         let dialog = adw::AlertDialog::new(
             Some(&title),
             Some(&tr(
-                "The photos are downloaded, decrypted and checked one by one. Nothing changes on the working drive, nor online.",
+                "The photos are downloaded, decrypted and checked one by one. Nothing changes on your other drives, nor online.",
             )),
         );
         let drives = gtk::DropDown::from_strings(&[]);
@@ -622,7 +622,7 @@ pub fn tell_end(parent: &impl IsA<gtk::Widget>, sender: &Sender<Message>, restor
         dialog.set_extra_child(Some(&scroller));
     }
     dialog.add_response("close", &tr("Close"));
-    dialog.add_response("work", &tr("Make it the working drive"));
+    dialog.add_response("work", &tr("Open this drive"));
     dialog.set_default_response(Some("close"));
     dialog.set_close_response("close");
     let (sender, to) = (sender.clone(), restored.to.clone());

@@ -111,7 +111,7 @@ impl FoundList {
             card.set_margin_start(10);
             card.set_margin_end(10);
             card.set_tooltip_text(Some(&tr(
-                "These photos are not on the drive you use now. Connect the drive named here to see them",
+                "These photos are not on the open drives. Connect the drive named here to see them",
             )));
             return card.upcast();
         };

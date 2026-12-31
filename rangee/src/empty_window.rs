@@ -18,22 +18,22 @@ pub fn staying(found: &Emptying) -> Vec<String> {
     let reasons: [(Stays, Words); 3] = [
         (Stays::MissingHere, |n| {
             ngettext(
-                "{} photo stays: the active drive no longer holds it whole.",
-                "{} photos stay: the active drive no longer holds them whole.",
+                "{} photo stays: the import drive no longer holds it whole.",
+                "{} photos stay: the import drive no longer holds them whole.",
                 n,
             )
         }),
         (Stays::MoreThere, |n| {
             ngettext(
-                "{} photo stays: it was changed there, and the active drive does not have the change.",
-                "{} photos stay: they were changed there, and the active drive does not have the changes.",
+                "{} photo stays: it was changed there, and the import drive does not have the change.",
+                "{} photos stay: they were changed there, and the import drive does not have the changes.",
                 n,
             )
         }),
         (Stays::DamagedHere, |n| {
             ngettext(
-                "{} photo stays: its copy on the active drive is damaged or cannot be read.",
-                "{} photos stay: their copies on the active drive are damaged or cannot be read.",
+                "{} photo stays: its copy on the import drive is damaged or cannot be read.",
+                "{} photos stay: their copies on the import drive are damaged or cannot be read.",
                 n,
             )
         }),
@@ -109,8 +109,8 @@ pub fn ask(
     let check = gtk::CheckButton::new();
     let words = gtk::Label::new(Some(&counted(thrown, |n| {
         ngettext(
-            "Also delete {} photo you threw away, which is not among those of the active drive",
-            "Also delete {} photos you threw away, which are not among those of the active drive",
+            "Also delete {} photo you threw away, which is not among those of the import drive",
+            "Also delete {} photos you threw away, which are not among those of the import drive",
             n,
         )
     })));
@@ -181,8 +181,8 @@ mod tests {
         assert_eq!(
             staying(&found),
             [
-                "2 photos stay: the active drive no longer holds them whole.",
-                "1 photo stays: it was changed there, and the active drive does not have the change.",
+                "2 photos stay: the import drive no longer holds them whole.",
+                "1 photo stays: it was changed there, and the import drive does not have the change.",
             ]
         );
         let text = told(&found, "Trip", "Photos2026", 1);

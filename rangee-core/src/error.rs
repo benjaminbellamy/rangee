@@ -90,7 +90,7 @@ pub enum Error {
     #[error("{0}: not the identity of a drive as rangée writes it")]
     Identity(PathBuf),
 
-    #[error("{0}: not a working drive of rangée")]
+    #[error("{0}: not a drive of rangée")]
     NoIdentity(PathBuf),
 
     #[error("{here} and {there} do not hold the same library")]

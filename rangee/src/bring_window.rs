@@ -48,8 +48,8 @@ pub fn told(album: &OtherAlbum) -> String {
     if thrown > 0 {
         parts.push(counted(thrown, |n| {
             ngettext(
-                "{} left out, in the trash of the active drive",
-                "{} left out, in the trash of the active drive",
+                "{} left out, in the trash of the import drive",
+                "{} left out, in the trash of the import drive",
                 n,
             )
         }));
@@ -213,7 +213,7 @@ mod tests {
         );
         assert_eq!(
             told(&album(vec![Fate::ThrownAway])),
-            "nothing new, 1 left out, in the trash of the active drive"
+            "nothing new, 1 left out, in the trash of the import drive"
         );
         let another = OtherAlbum {
             is_another: true,

@@ -69,7 +69,7 @@ impl AwayPage {
             return;
         };
         page.append(&left_label(
-            &tr("This album is not on the drive you use now."),
+            &tr("This album is not on the open drives."),
             Some("dim-label"),
         ));
         page.append(&self.pictures(away));
@@ -133,14 +133,11 @@ impl AwayPage {
         let mut words = vec![format!("{}, {state}", drive_title(holder.kind))];
         let (root, album) = (holder.root.clone(), holder.album.clone());
         let button = if holder.connected {
-            words.push(tr(
-                "The photos you import after switching go to this drive.",
-            ));
             Some(labelled_button(
                 &self.sender,
                 "rangee-choose-drive-symbolic",
-                tr("Switch to this drive and open"),
-                tr("Make it the active working drive, where imports go, and open this album there"),
+                tr("Open this drive and the album"),
+                tr("To see this album now. Your new photos go on going to the import drive"),
                 move || Message::OpenAlbumOn {
                     root: root.clone(),
                     album: album.clone(),

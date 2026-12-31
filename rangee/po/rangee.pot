@@ -650,13 +650,13 @@ msgstr ""
 msgid "Unplugged drives follow at their next sync. Online backups keep it."
 msgstr ""
 
-msgid "Show the albums that are not on this drive"
+msgid "Show the albums that are not on the open drives"
 msgstr ""
 
 msgid "last seen on {date}"
 msgstr ""
 
-msgid "This album is not on the drive you use now. It is on:"
+msgid "This album is not on the open drives. It is on:"
 msgstr ""
 
 msgid "Default (back up)"
@@ -758,7 +758,7 @@ msgstr ""
 msgid "Marked for the trash"
 msgstr ""
 
-msgid "To find which drive an album is on, even when it is not connected. Those that are not on the drive you use now are grey."
+msgid "To find which drive an album is on, even when it is not connected. Those that are not on the open drives are grey."
 msgstr ""
 
 msgid "Settings"
@@ -785,7 +785,7 @@ msgstr ""
 msgid "Memories"
 msgstr ""
 
-msgid "Verify the drive"
+msgid "Verify the drives"
 msgstr ""
 
 msgid "General"
@@ -845,7 +845,7 @@ msgstr ""
 msgid "rangée does not remember this album on another drive any more."
 msgstr ""
 
-msgid "This album is not on the drive you use now."
+msgid "This album is not on the open drives."
 msgstr ""
 
 msgid "Shared"
@@ -866,13 +866,10 @@ msgstr ""
 msgid "Connected"
 msgstr ""
 
-msgid "The photos you import after switching go to this drive."
+msgid "Open this drive and the album"
 msgstr ""
 
-msgid "Switch to this drive and open"
-msgstr ""
-
-msgid "Make it the active working drive, where imports go, and open this album there"
+msgid "To see this album now. Your new photos go on going to the import drive"
 msgstr ""
 
 msgid "Connect to this network folder"
@@ -1145,10 +1142,10 @@ msgstr ""
 msgid "rangée is open on your computer. Close it first, or run the script from its window."
 msgstr ""
 
-msgid "There is no working drive: name one with --library"
+msgid "There is no drive: name one with --library"
 msgstr ""
 
-msgid "“{}” is not a working drive of rangée, or it is not connected"
+msgid "“{}” is not a drive of rangée, or it is not connected"
 msgstr ""
 
 msgid "No photo matches this search"
@@ -2024,7 +2021,7 @@ msgstr ""
 msgid "on “{}”"
 msgstr ""
 
-msgid "These photos are not on the drive you use now. Connect the drive named here to see them"
+msgid "These photos are not on the open drives. Connect the drive named here to see them"
 msgstr ""
 
 msgid "See the drives, the backups and the shared pages where you can find this album"
@@ -2048,7 +2045,7 @@ msgstr ""
 msgid "Health reports"
 msgstr ""
 
-msgid "Reports of a memory card are kept on the working drive: open a working drive to make one."
+msgid "Reports of a memory card are kept on the import drive: open a drive to make one."
 msgstr ""
 
 msgid "No report yet. The buttons above make one; each is kept, so that they can be compared over time."
@@ -2069,7 +2066,7 @@ msgstr ""
 msgid "Writing {size} of photos on it takes about {time}."
 msgstr ""
 
-msgid "Copying {size} from this card takes about {time}, if the working drive is as fast."
+msgid "Copying {size} from this card takes about {time}, if the import drive is as fast."
 msgstr ""
 
 msgid "This is the speed of the network and of the NAS together."
@@ -3035,7 +3032,7 @@ msgstr ""
 msgid "Restore from “{}”"
 msgstr ""
 
-msgid "The photos are downloaded, decrypted and checked one by one. Nothing changes on the working drive, nor online."
+msgid "The photos are downloaded, decrypted and checked one by one. Nothing changes on your other drives, nor online."
 msgstr ""
 
 msgid "This storage holds the backup of several drives. A restore brings back the albums of one of them: for another one, restore again into another folder"
@@ -3092,7 +3089,7 @@ msgstr ""
 msgid "Some files did not come back"
 msgstr ""
 
-msgid "Make it the working drive"
+msgid "Open this drive"
 msgstr ""
 
 msgid "Top left"
@@ -4094,7 +4091,7 @@ msgstr ""
 msgid "Sync failed"
 msgstr ""
 
-msgid "Reading the photos of the active drive"
+msgid "Reading the photos of the import drive"
 msgstr ""
 
 msgid "The drive was not emptied"
@@ -4226,7 +4223,7 @@ msgstr ""
 msgid "The key of your Pixelfed account is gone: in the settings, under Accounts, press Edit beside it, then Connect"
 msgstr ""
 
-msgid "Select the working drive"
+msgid "Open a drive first."
 msgstr ""
 
 msgid "Shared on Pixelfed"
@@ -4319,7 +4316,7 @@ msgstr ""
 msgid "No passphrase is saved: in the settings, under Accounts, press Edit beside the account, then type it"
 msgstr ""
 
-msgid "No working drive is active"
+msgid "No drive is open"
 msgstr ""
 
 msgid "Looking for what is new…"
@@ -4352,7 +4349,7 @@ msgstr ""
 msgid "This folder is inside a drive of rangée. Choose one that is outside."
 msgstr ""
 
-msgid "This folder is a drive of rangée already. To put your new photos on it, press “Work on it” on its card, on the home page."
+msgid "This folder is a drive of rangée already. To put your new photos on it, press “Import here” on its card, on the home page."
 msgstr ""
 
 msgid "Files restored:"
@@ -4580,7 +4577,7 @@ msgstr ""
 msgid "The checkbox that deletes files from the origin can be ticked or unticked until the import ends."
 msgstr ""
 
-msgid "Verify the drive now and then: every file is read again and compared with its checksum."
+msgid "Verify your drives now and then: every file is read again and compared with its checksum."
 msgstr ""
 
 msgid "This is a network folder: it is slower, and its databases can be damaged if the connection drops while rangée writes."
@@ -4637,7 +4634,7 @@ msgstr ""
 msgid "Your new photos go to this drive from now on. The other drives stay open."
 msgstr ""
 
-msgid "Bring its photos to the active drive"
+msgid "Bring its photos to the import drive"
 msgstr ""
 
 msgid "Empty this drive for the next trip"
@@ -4799,7 +4796,7 @@ msgstr ""
 msgid "Show files in folder"
 msgstr ""
 
-msgid "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any."
+msgid "How long importing this line should take, from the speed of the last import onto this drive, or from a usual speed before any."
 msgstr ""
 
 msgid "Already imported"
@@ -4958,7 +4955,7 @@ msgstr ""
 msgid "since"
 msgstr ""
 
-msgid "sent from the active drive"
+msgid "sent from the open drives"
 msgstr ""
 
 msgid "Sharpness"
@@ -5264,7 +5261,7 @@ msgstr ""
 msgid "Type part of an album name or a date to go there, or a command, then press Enter"
 msgstr ""
 
-msgid "Import to working drive"
+msgid "Import photos"
 msgstr ""
 
 msgid "Bookmark this place"
@@ -5279,13 +5276,16 @@ msgstr ""
 msgid "Bookmarks"
 msgstr ""
 
+msgid "Open a drive…"
+msgstr ""
+
 msgid "About rangée"
 msgstr ""
 
 msgid "Quit"
 msgstr ""
 
-msgid "Verify the drive, documentation, quit"
+msgid "Verify the drives, documentation, quit"
 msgstr ""
 
 msgid "Full screen"
@@ -5432,7 +5432,7 @@ msgstr ""
 msgid "The language applies the next time rangée starts."
 msgstr ""
 
-msgid "Working drive"
+msgid "Drives"
 msgstr ""
 
 msgid "Keep all the albums on your open drives"
@@ -5651,7 +5651,7 @@ msgstr ""
 msgid "On the shared photos"
 msgstr ""
 
-msgid "Albums shared now, from the drive in use"
+msgid "Albums shared now, from the open drives"
 msgstr ""
 
 msgid "On if you also want your raw files on Immich, to download or edit them from there. Off if you only look at photos there: raw files are heavy"
@@ -5771,7 +5771,7 @@ msgstr ""
 msgid "Service asked for place names"
 msgstr ""
 
-msgid "rangée sends the positions of the photos of a source drive, and of those on the working drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the working drive. Leave this empty to send nothing. Names from the default service are"
+msgid "rangée sends the positions of the photos of a source drive, and of those on the import drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the import drive. Leave this empty to send nothing. Names from the default service are"
 msgstr ""
 
 msgid "Photos without a position"
@@ -5789,7 +5789,7 @@ msgstr ""
 msgid "Longest time between the two photos, in minutes"
 msgstr ""
 
-msgid "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already on the working drive are not changed: those that could borrow a position are under “Can borrow” in the left panel."
+msgid "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already on the import drive are not changed: those that could borrow a position are under “Can borrow” in the left panel."
 msgstr ""
 
 msgid "After an import"
@@ -5888,7 +5888,7 @@ msgstr ""
 msgid "Not shown again"
 msgstr ""
 
-msgid "Nothing is hidden on this working drive."
+msgid "Nothing is hidden on the import drive."
 msgstr ""
 
 msgid "To hide a memory, or a person, use the button with three dots on its card. The photos of a hidden person come back in no memory."
@@ -6083,7 +6083,7 @@ msgstr ""
 msgid "To find photos by what they show without typing it yourself: a model writes a title, a caption and keywords for photos that have none. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
 msgstr ""
 
-msgid "Copy the chosen photos to the working drive and verify each copy"
+msgid "Copy the chosen photos to the import drive and verify each copy"
 msgstr ""
 
 msgid "From"
@@ -6215,7 +6215,7 @@ msgstr ""
 msgid "No drive receives the imports"
 msgstr ""
 
-msgid "On the home page, press “Work on it” on the card of the drive your new photos should go to."
+msgid "On the home page, press “Import here” on the card of the drive your new photos should go to."
 msgstr ""
 
 msgid "Could not save the settings"
@@ -6308,7 +6308,7 @@ msgstr ""
 msgid "Drive health"
 msgstr ""
 
-msgid "The working drive reports a problem"
+msgid "The import drive reports a problem"
 msgstr ""
 
 msgid "Keep them"
@@ -6383,13 +6383,10 @@ msgstr ""
 msgid "Not connected: the server was told no."
 msgstr ""
 
-msgid "Select the working drive first."
-msgstr ""
-
 msgid "Choose the photo you found"
 msgstr ""
 
-msgid "Select a working drive first: the photos go to their album there."
+msgid "Open a drive first: the photos go to their album there."
 msgstr ""
 
 msgid "Another task is running: wait for it to finish, then press the button again."
@@ -6491,7 +6488,7 @@ msgstr ""
 msgid "Quit and resume at next launch"
 msgstr ""
 
-msgid "Quitting stops it before it is done. Resumed, an import, a verification and the albums that wait to be worked on start again where they stopped, the next time their working drive is opened; stopped, they do not. See the Tasks panel at the bottom of the window."
+msgid "Quitting stops it before it is done. Resumed, an import, a verification and the albums that wait to be worked on start again where they stopped, the next time their drive is opened; stopped, they do not. See the Tasks panel at the bottom of the window."
 msgstr ""
 
 msgid "Stopping the tasks before quitting…"
@@ -6527,7 +6524,7 @@ msgstr ""
 msgid "The room of all your drives"
 msgstr ""
 
-msgid "Select the working drive first: a copy is made of it."
+msgid "Open a drive first: a copy is made of it."
 msgstr ""
 
 msgid "Choose an empty folder for the copy"
@@ -6575,7 +6572,7 @@ msgstr ""
 msgid "Looking at the trash of"
 msgstr ""
 
-msgid "Its trash is empty. Bring its photos to the active drive first, then move them to its trash when asked."
+msgid "Its trash is empty. Bring its photos to the import drive first, then move them to its trash when asked."
 msgstr ""
 
 msgid "Empty the drive"
@@ -6602,7 +6599,7 @@ msgstr ""
 msgid "The messages could not be kept on your computer"
 msgstr ""
 
-msgid "Select this working drive first to open what the message is about:"
+msgid "Open this drive first, to see what the message is about:"
 msgstr ""
 
 msgid "These photos are on several drives: select those of one drive at a time"
@@ -6737,7 +6734,7 @@ msgstr ""
 msgid "No album is to be backed up yet: say here which ones are"
 msgstr ""
 
-msgid "Select the working drive first: it is what is backed up."
+msgid "Open a drive first: it is what is backed up."
 msgstr ""
 
 msgid "A backup is running already: see the Tasks, where that can be stopped"
@@ -6881,7 +6878,7 @@ msgstr ""
 msgid "Testing the speed: 30 seconds at most. The result is then shown here."
 msgstr ""
 
-msgid "Open a working drive first: the reports of a memory card are kept on it."
+msgid "Open a drive first: the reports of a memory card are kept on it."
 msgstr ""
 
 msgid "Script"
@@ -6902,7 +6899,7 @@ msgstr ""
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
 msgstr ""
 
-msgid "New photos do not go to “{}”. To add some to this album, press “Work on it” on the card of that drive first."
+msgid "New photos do not go to “{}”. To add some to this album, press “Import here” on the card of that drive first."
 msgstr ""
 
 msgid "Reading the files dropped on"
@@ -6986,7 +6983,7 @@ msgstr ""
 msgid "Use this folder"
 msgstr ""
 
-msgid "Use this folder as the working drive?"
+msgid "Keep your new photos in this folder?"
 msgstr ""
 
 msgid "No drive can be started here"
@@ -7004,7 +7001,7 @@ msgstr ""
 msgid "Use it anyway"
 msgstr ""
 
-msgid "Another computer is marked as using this working drive"
+msgid "Another computer is marked as using this drive"
 msgstr ""
 
 msgid "If rangée is still open on this drive there, using it here as well could damage what rangée keeps on it. If that computer is off, or rangée stopped there without closing, the drive can be used here."
@@ -7058,10 +7055,10 @@ msgstr ""
 msgid "Choose the drive or the folder where rangée keeps the photos"
 msgstr ""
 
-msgid "Copy photos from a card, a phone, a camera or a folder to the working drive"
+msgid "Copy photos from a card, a phone, a camera or a folder to the import drive"
 msgstr ""
 
-msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
+msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of one of your drives"
 msgstr ""
 
 msgid "Start a new drive…"
@@ -7070,7 +7067,7 @@ msgstr ""
 msgid "When your drive is full: your new photos go to another one, and the albums of the first stay where they are"
 msgstr ""
 
-msgid "Work on it"
+msgid "Import here"
 msgstr ""
 
 msgid "See the album you last opened on this drive"
@@ -7088,10 +7085,13 @@ msgstr ""
 msgid "Check"
 msgstr ""
 
+msgid "Open this copy"
+msgstr ""
+
 msgid "Health reports…"
 msgstr ""
 
-msgid "Stop working on it"
+msgid "Close this drive"
 msgstr ""
 
 msgid "Remove from this list"
@@ -7109,7 +7109,7 @@ msgstr ""
 msgid "Turn on its switch to keep photos on it."
 msgstr ""
 
-msgid "Make it the active working drive, where imports go"
+msgid "Your new photos go to this drive"
 msgstr ""
 
 msgid "Source drive"
@@ -7139,7 +7139,7 @@ msgstr ""
 msgid "Its photos are not known yet"
 msgstr ""
 
-msgid "Start by choosing the working drive: the external disk or the folder that will hold your photos."
+msgid "Start by opening a drive: the external disk or the folder that will hold your photos."
 msgstr ""
 
 msgid "Read how rangée works"
@@ -7241,10 +7241,10 @@ msgstr ""
 msgid "What a sync would do"
 msgstr ""
 
-msgid "Comparing with the active working drive…"
+msgid "Comparing with the import drive…"
 msgstr ""
 
-msgid "What this drive has that the active working drive lacks"
+msgid "What this drive has that the import drive lacks"
 msgstr ""
 
 msgid "Not connected: its pictures are those of the last time it was"
@@ -7253,7 +7253,7 @@ msgstr ""
 msgid "On: you see the photos of this drive, beside those of the other open drives. Turning it off changes nothing on the drive and does not eject it."
 msgstr ""
 
-msgid "Turn this on to use this drive as the working drive, where imports go."
+msgid "Turn this on to put your new photos on this drive."
 msgstr ""
 
 msgid "Add a lens"
@@ -7364,7 +7364,7 @@ msgstr ""
 msgid "Goes to"
 msgstr ""
 
-msgid "The working drive reports a problem with its health:"
+msgid "The import drive reports a problem with its health:"
 msgstr ""
 
 msgid "The album"
@@ -7406,13 +7406,13 @@ msgstr ""
 msgid "Could not keep the tasks for the next launch"
 msgstr ""
 
-msgid "An import waits to be resumed. Plug in its origin, then open the working drive again:"
+msgid "An import waits to be resumed. Plug in its origin, then open the drive again:"
 msgstr ""
 
 msgid "Resuming the import from"
 msgstr ""
 
-msgid "Photos wait to be brought. Plug in their drive, then open the working drive again:"
+msgid "Photos wait to be brought. Plug in their drive, then open the import drive again:"
 msgstr ""
 
 msgid "Open a page of photos first"
@@ -7442,7 +7442,7 @@ msgstr ""
 msgid "Add a lens…"
 msgstr ""
 
-msgid "Choose an anamorphic lens among those of the photos of the active working drive"
+msgid "Choose an anamorphic lens among those of your photos"
 msgstr ""
 
 msgid "Add an anamorphic lens"
@@ -7515,8 +7515,8 @@ msgid_plural "{} photos to complete"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "{} left out, in the trash of the active drive"
-msgid_plural "{} left out, in the trash of the active drive"
+msgid "{} left out, in the trash of the import drive"
+msgid_plural "{} left out, in the trash of the import drive"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -7600,18 +7600,18 @@ msgid_plural "{} photos are taken out: they are deleted online, and stay in your
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "{} photo stays: the active drive no longer holds it whole."
-msgid_plural "{} photos stay: the active drive no longer holds them whole."
+msgid "{} photo stays: the import drive no longer holds it whole."
+msgid_plural "{} photos stay: the import drive no longer holds them whole."
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "{} photo stays: it was changed there, and the active drive does not have the change."
-msgid_plural "{} photos stay: they were changed there, and the active drive does not have the changes."
+msgid "{} photo stays: it was changed there, and the import drive does not have the change."
+msgid_plural "{} photos stay: they were changed there, and the import drive does not have the changes."
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "{} photo stays: its copy on the active drive is damaged or cannot be read."
-msgid_plural "{} photos stay: their copies on the active drive are damaged or cannot be read."
+msgid "{} photo stays: its copy on the import drive is damaged or cannot be read."
+msgid_plural "{} photos stay: their copies on the import drive are damaged or cannot be read."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -7625,8 +7625,8 @@ msgid_plural "{} photos are not in the trash, and stay."
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Also delete {} photo you threw away, which is not among those of the active drive"
-msgid_plural "Also delete {} photos you threw away, which are not among those of the active drive"
+msgid "Also delete {} photo you threw away, which is not among those of the import drive"
+msgid_plural "Also delete {} photos you threw away, which are not among those of the import drive"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -7955,8 +7955,8 @@ msgid_plural "Tasks are still running"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "{} photo of these albums is on the active drive, with all that goes with it."
-msgid_plural "{} photos of these albums are on the active drive, with all that goes with them."
+msgid "{} photo of these albums is on the import drive, with all that goes with it."
+msgid_plural "{} photos of these albums are on the import drive, with all that goes with them."
 msgstr[0] ""
 msgstr[1] ""
 

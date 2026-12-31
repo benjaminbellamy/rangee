@@ -44,7 +44,7 @@ Installed-Size: $(du -sk --exclude=DEBIAN "$stage" | cut -f1)
 Homepage: https://github.com/benjaminbellamy/rangee
 Description: Import, sort, share and back up your photos, on your laptop only
  rangée copies photos (JPEG and raw) from a memory card, or from any folder,
- to a working drive, checks every copy against its original, and lets you
+ to a drive, checks every copy against its original, and lets you
  browse what the drive holds.
 CONTROL
 

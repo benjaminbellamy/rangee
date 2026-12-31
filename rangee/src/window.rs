@@ -803,7 +803,7 @@ fn tips() -> Vec<String> {
             "The checkbox that deletes files from the origin can be ticked or unticked until the import ends.",
         ),
         tr(
-            "Verify the drive now and then: every file is read again and compared with its checksum.",
+            "Verify your drives now and then: every file is read again and compared with its checksum.",
         ),
     ]
 }
@@ -1360,7 +1360,7 @@ fn work_on_it_why() -> String {
 }
 
 fn bring_label() -> String {
-    format!("{}…", tr("Bring its photos to the active drive"))
+    format!("{}…", tr("Bring its photos to the import drive"))
 }
 
 /// The entry that empties a drive whose photos were brought; it opens a
@@ -3406,7 +3406,7 @@ fn say_held(
             Some("dim-label"),
         );
         estimate.set_tooltip_text(Some(&tr(
-            "How long importing this line should take, from the speed of the last import onto this working drive, or from a usual speed before any.",
+            "How long importing this line should take, from the speed of the last import onto this drive, or from a usual speed before any.",
         )));
         words.append(&estimate);
     }
@@ -5389,7 +5389,7 @@ fn holds_summary(count: u64) -> String {
 
 /// How many photos of the active drive were sent to a place.
 fn sent_summary(count: usize) -> String {
-    format!("{count} {}", tr("sent from the active drive"))
+    format!("{count} {}", tr("sent from the open drives"))
 }
 
 /// What the home page says a working drive is. One that holds the same
@@ -8630,7 +8630,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let import_button = icon_button(
         &sender,
         "rangee-import-card-symbolic",
-        tr("Import to working drive"),
+        tr("Import photos"),
         || Message::Go(Place::Import),
     );
     let import_done = Rc::new(Cell::new(None));
@@ -8674,10 +8674,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let menu_sections: [Vec<MenuEntry>; 2] = [
         vec![
-            (tr("Select the working drive"), "working-drive", || {
+            (tr("Open a drive…"), "working-drive", || {
                 Message::ChooseDrive
             }),
-            (tr("Verify the drive"), "verify", || {
+            (tr("Verify the drives"), "verify", || {
                 Message::Go(Place::Verify)
             }),
             (tr("Where does this copy come from?"), "copy", || {
@@ -8706,7 +8706,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     window.insert_action_group("menu", Some(&menu_actions));
     let menu_button = gtk::MenuButton::new();
     menu_button.set_icon_name("open-menu-symbolic");
-    menu_button.set_tooltip_text(Some(&tr("Verify the drive, documentation, quit")));
+    menu_button.set_tooltip_text(Some(&tr("Verify the drives, documentation, quit")));
     menu_button.add_css_class("flat");
     menu_button.set_menu_model(Some(&menu));
     // F10 opens it, as in other applications.
@@ -9790,7 +9790,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &setting_note(&tr("The language applies the next time rangée starts.")),
     );
 
-    table.heading(&tr("Working drive"));
+    table.heading(&tr("Drives"));
     let copies_setup = copies_setup::Setup::new(&sender, copies.clone());
     setting_line(
         &table,
@@ -9952,7 +9952,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         )),
     );
 
-    table.heading(&tr("Working drive"));
+    table.heading(&tr("Drives"));
     let rebuild = text_button(&sender, tr("Rebuild"), || Message::RebuildMaster);
     rebuild.set_tooltip_text(Some(&tr(
         "For when albums are missing or numbers look wrong. Every album is read again; no photo is touched",
@@ -10267,7 +10267,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     shared_list.add_css_class("boxed-list");
     shared_list.set_visible(false);
     let what = left_label(
-        &tr("Albums shared now, from the drive in use"),
+        &tr("Albums shared now, from the open drives"),
         Some("heading"),
     );
     what.set_margin_top(18);
@@ -10623,7 +10623,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &setting_note(&format!(
             "{} {ATTRIBUTION}.",
             tr(
-                "rangée sends the positions of the photos of a source drive, and of those on the working drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the working drive. Leave this empty to send nothing. Names from the default service are",
+                "rangée sends the positions of the photos of a source drive, and of those on the import drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the import drive. Leave this empty to send nothing. Names from the default service are",
             ),
         )),
     );
@@ -10669,7 +10669,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already on the working drive are not changed: those that could borrow a position are under “Can borrow” in the left panel.",
+            "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already on the import drive are not changed: those that could borrow a position are under “Can borrow” in the left panel.",
         )),
     );
     let table = tab("analysis", tr("Analysis"));
@@ -10900,7 +10900,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     hidden_memories.add_css_class("boxed-list");
     hidden_memories.set_visible(false);
     setting_span(&table, &hidden_memories);
-    let no_hidden_memory = setting_note(&tr("Nothing is hidden on this working drive."));
+    let no_hidden_memory = setting_note(&tr("Nothing is hidden on the import drive."));
     setting_span(&table, &no_hidden_memory);
     setting_span(
         &table,
@@ -12014,7 +12014,7 @@ fn build_import_page(
     start.add_css_class("suggested-action");
     start.set_valign(gtk::Align::Center);
     start.set_tooltip_text(Some(&tr(
-        "Copy the chosen photos to the working drive and verify each copy",
+        "Copy the chosen photos to the import drive and verify each copy",
     )));
     let clicked = sender.clone();
     start.connect_clicked(move |_| post(&clicked, Message::StartImport));
@@ -12288,7 +12288,7 @@ fn build_import_page(
 
 fn build_verify_page(sender: &Sender<Message>) -> VerifyPage {
     let page = page_box();
-    page.append(&left_label(&tr("Verify the drive"), Some("title-1")));
+    page.append(&left_label(&tr("Verify the drives"), Some("title-1")));
     page.append(&left_label(
         &tr("Every file is read again from the drive and compared with the checksum recorded when it was imported. A full drive takes hours; the check can be stopped and resumed."),
         None,
@@ -12401,7 +12401,7 @@ impl Ui {
                 gtk::AlertDialog::builder()
                     .message(tr("No drive receives the imports"))
                     .detail(tr(
-                        "On the home page, press “Work on it” on the card of the drive your new photos should go to.",
+                        "On the home page, press “Import here” on the card of the drive your new photos should go to.",
                     ))
                     .modal(true)
                     .build()
@@ -12598,7 +12598,7 @@ impl Ui {
                 self.show_current();
             }
             Message::ChooseDrive => {
-                self.choose_folder(tr("Select the working drive"), Message::DriveChosen)
+                self.choose_folder(tr("Open a drive…"), Message::DriveChosen)
             }
             Message::DriveChosen(root) => self.drive_chosen(root),
             Message::StartDrive => self.choose_folder(
@@ -12992,7 +12992,7 @@ impl Ui {
                     }
                     self.say(&format!(
                         "{}: {}",
-                        tr("The working drive reports a problem"),
+                        tr("The import drive reports a problem"),
                         worry_text(&worries[0])
                     ));
                     self.play(Sound::Error);
@@ -14482,7 +14482,7 @@ impl Ui {
             }
             Message::AskCopy => {
                 if self.library_root().is_none() {
-                    self.say(&tr("Select the working drive first."));
+                    self.say(&tr("Open a drive first."));
                     return;
                 }
                 self.copy_window
@@ -14553,7 +14553,7 @@ impl Ui {
                 if drives.is_empty() {
                     return self.tell_browser(
                         id,
-                        &tr("Select a working drive first: the photos go to their album there."),
+                        &tr("Open a drive first: the photos go to their album there."),
                     );
                 }
                 if self.a_task_runs() {
@@ -15497,7 +15497,7 @@ impl Ui {
                         running as u32,
                     ))
                     .detail(tr(
-                        "Quitting stops it before it is done. Resumed, an import, a verification and the albums that wait to be worked on start again where they stopped, the next time their working drive is opened; stopped, they do not. See the Tasks panel at the bottom of the window.",
+                        "Quitting stops it before it is done. Resumed, an import, a verification and the albums that wait to be worked on start again where they stopped, the next time their drive is opened; stopped, they do not. See the Tasks panel at the bottom of the window.",
                     ))
                     .buttons([stay.as_str(), quit.as_str(), resume.as_str()])
                     .cancel_button(0)
@@ -16145,7 +16145,7 @@ impl Ui {
             Message::MakeCopy => {
                 let mut open = self.open_roots();
                 match open.len() {
-                    0 => self.say(&tr("Select the working drive first: a copy is made of it.")),
+                    0 => self.say(&tr("Open a drive first: a copy is made of it.")),
                     1 => self.handle(Message::MakeCopyOf(open.remove(0))),
                     _ => hold_window::ask_which_drive(&self.window, open, &self.sender),
                 }
@@ -16406,8 +16406,8 @@ impl Ui {
                     .detail(format!(
                         "{} {}",
                         ngettext(
-                            "{} photo of these albums is on the active drive, with all that goes with it.",
-                            "{} photos of these albums are on the active drive, with all that goes with them.",
+                            "{} photo of these albums is on the import drive, with all that goes with it.",
+                            "{} photos of these albums are on the import drive, with all that goes with them.",
                             photos as u32
                         )
                         .replace("{}", &photos.to_string()),
@@ -16466,7 +16466,7 @@ impl Ui {
             } => match result {
                 Ok((found, _)) if found.photos == 0 && found.staying.is_empty() => {
                     self.say(&tr(
-                        "Its trash is empty. Bring its photos to the active drive first, then move them to its trash when asked.",
+                        "Its trash is empty. Bring its photos to the import drive first, then move them to its trash when asked.",
                     ));
                 }
                 Ok((found, kept)) => {
@@ -17189,7 +17189,7 @@ impl Ui {
             Some(drive) if told.place != Place::Home && !self.is_open(&drive) => {
                 self.say(&format!(
                     "{} {}",
-                    tr("Select this working drive first to open what the message is about:"),
+                    tr("Open this drive first, to see what the message is about:"),
                     folder_name(&drive)
                 ));
             }
@@ -18865,9 +18865,7 @@ impl Ui {
             return;
         }
         if no_drive {
-            self.say(&tr(
-                "Select the working drive first: it is what is backed up.",
-            ));
+            self.say(&tr("Open a drive first: it is what is backed up."));
             return;
         }
         if self.underway.running.borrow().is_some() {
@@ -20216,7 +20214,7 @@ impl Ui {
             .map(|mount| mount.root())
             // Phones are mounted through a bridge and are not drives. Network
             // folders come through the same bridge: those are opened with
-            // "Select the working drive" rather than offered here.
+            // "Open a drive…" rather than offered here.
             .filter(|root| root.is_native())
             .filter_map(|root| root.path())
             .collect();
@@ -20351,7 +20349,7 @@ impl Ui {
         match self.card_reports(card) {
             Ok(Some(reports)) => return Some(reports),
             Ok(None) => self.say(&tr(
-                "Open a working drive first: the reports of a memory card are kept on it.",
+                "Open a drive first: the reports of a memory card are kept on it.",
             )),
             Err(error) => self.say(&error),
         }
@@ -20940,7 +20938,7 @@ impl Ui {
         };
         if let Some(drive) = self.drive_of(album).filter(|drive| *drive != root) {
             return self.say(
-                &tr("New photos do not go to “{}”. To add some to this album, press “Work on it” on the card of that drive first.")
+                &tr("New photos do not go to “{}”. To add some to this album, press “Import here” on the card of that drive first.")
                     .replace("{}", &folder_name(&drive)),
             );
         }
@@ -21963,7 +21961,7 @@ impl Ui {
     /// Opens the folder as a drive, after asking when it holds no library yet.
     fn drive_chosen(self: &Rc<Self>, root: PathBuf) {
         if Library::exists(&root) {
-            self.handle(Message::ImportTo(root));
+            self.handle(Message::OpenLibrary(root));
             return;
         }
         let mut detail = format!(
@@ -21978,7 +21976,7 @@ impl Ui {
         }
         let (cancel, accept) = (tr("Cancel"), tr("Use this folder"));
         let dialog = gtk::AlertDialog::builder()
-            .message(tr("Use this folder as the working drive?"))
+            .message(tr("Keep your new photos in this folder?"))
             .detail(detail)
             .buttons([cancel.as_str(), accept.as_str()])
             .cancel_button(0)
@@ -22093,7 +22091,7 @@ impl Ui {
     fn ask_to_take(&self, root: &Path, mark: &rangee_core::in_use::InUse) {
         let (cancel, accept) = (tr("Cancel"), tr("Use it anyway"));
         let dialog = gtk::AlertDialog::builder()
-            .message(tr("Another computer is marked as using this working drive"))
+            .message(tr("Another computer is marked as using this drive"))
             .detail(format!(
                 "{}\n{}\n\n{}",
                 root.display(),
@@ -23006,21 +23004,21 @@ impl Ui {
         for (icon, label, tooltip, message) in [
             (
                 "rangee-choose-drive-symbolic",
-                tr("Select the working drive"),
+                tr("Open a drive…"),
                 tr("Choose the drive or the folder where rangée keeps the photos"),
                 (|| Message::ChooseDrive) as MessageMaker,
             ),
             (
                 "rangee-import-card-symbolic",
-                tr("Import to working drive"),
-                tr("Copy photos from a card, a phone, a camera or a folder to the working drive"),
+                tr("Import photos"),
+                tr("Copy photos from a card, a phone, a camera or a folder to the import drive"),
                 || Message::Go(Place::Import),
             ),
             (
                 "edit-copy-symbolic",
                 tr("Make a synced copy…"),
                 tr(
-                    "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive",
+                    "Choose an empty folder, on another disk or a NAS, that becomes a second copy of one of your drives",
                 ),
                 || Message::MakeCopy,
             ),
@@ -23092,14 +23090,14 @@ impl Ui {
                 if imports {
                     menu.push((tr("Import"), |_| Message::Go(Place::Import)));
                 } else {
-                    menu.push((tr("Work on it"), Message::ImportTo));
+                    menu.push((tr("Import here"), Message::ImportTo));
                 }
                 buttons.push((
                     "folder-open-symbolic",
                     tr("See the album you last opened on this drive"),
                 ));
                 buttons.push(if imports {
-                    ("rangee-import-card-symbolic", tr("Import to working drive"))
+                    ("rangee-import-card-symbolic", tr("Import photos"))
                 } else {
                     ("rangee-choose-drive-symbolic", work_on_it_why())
                 });
@@ -23118,10 +23116,10 @@ impl Ui {
                 }
                 if original.is_some() {
                     // The switch is enough: Sync is the button.
-                    menu.push((tr("Work on it"), Message::OpenLibrary));
+                    menu.push((tr("Open this copy"), Message::OpenLibrary));
                 } else {
                     buttons.push(("rangee-choose-drive-symbolic", work_on_it_why()));
-                    menu.push((tr("Work on it"), Message::ImportTo));
+                    menu.push((tr("Import here"), Message::ImportTo));
                 }
                 if !open.is_empty() && original.is_none() {
                     menu.push((bring_label(), Message::BringFrom));
@@ -23142,7 +23140,7 @@ impl Ui {
                 menu.push((tr("Speed test"), Message::TestSpeed));
             }
             if active {
-                menu.push((tr("Stop working on it"), Message::CloseDrive));
+                menu.push((tr("Close this drive"), Message::CloseDrive));
             }
             menu.push((tr("Remove from this list"), Message::RemoveDrive));
             let open_as = active.then_some(imports);
@@ -23202,7 +23200,7 @@ impl Ui {
                 corner: Some(Corner::Unused),
                 pressed: Message::DriveChosen(root.clone()),
                 menu: {
-                    let mut menu: Vec<ItemAction> = vec![(tr("Work on it"), Message::DriveChosen)];
+                    let mut menu: Vec<ItemAction> = vec![(tr("Import here"), Message::DriveChosen)];
                     if !open.is_empty() {
                         menu.push((bring_label(), Message::BringFrom));
                         menu.push((empty_label(), Message::EmptyForTrip));
@@ -23212,7 +23210,7 @@ impl Ui {
                 },
                 buttons: vec![(
                     "rangee-choose-drive-symbolic",
-                    tr("Make it the active working drive, where imports go"),
+                    tr("Your new photos go to this drive"),
                 )],
                 planned: Vec::new(),
             });
@@ -23465,7 +23463,7 @@ impl Ui {
         if recents.is_empty() && state.libraries.is_empty() && state.other_drives.is_empty() {
             let hint = left_label(
                 &tr(
-                    "Start by choosing the working drive: the external disk or the folder that will hold your photos.",
+                    "Start by opening a drive: the external disk or the folder that will hold your photos.",
                 ),
                 Some("dim-label"),
             );
@@ -24457,13 +24455,11 @@ impl Ui {
             let (lines, class) = match state.to_bring.get(item.root) {
                 Some(Ok((new, changed))) => (to_bring_lines(*new, *changed), None),
                 Some(Err(error)) => (vec![error.clone()], Some("error")),
-                None => (vec![tr("Comparing with the active working drive…")], None),
+                None => (vec![tr("Comparing with the import drive…")], None),
             };
             for text in lines {
                 let line = card_line(&text, class);
-                line.set_tooltip_text(Some(&tr(
-                    "What this drive has that the active working drive lacks",
-                )));
+                line.set_tooltip_text(Some(&tr("What this drive has that the import drive lacks")));
                 words.append(&line);
             }
         }
@@ -24533,7 +24529,7 @@ impl Ui {
             Some(Corner::Unused) => {
                 let switch = gtk::Switch::new();
                 switch.set_tooltip_text(Some(&tr(
-                    "Turn this on to use this drive as the working drive, where imports go.",
+                    "Turn this on to put your new photos on this drive.",
                 )));
                 switch.add_css_class("corner-switch");
                 switch.connect_active_notify(move |switch| {
@@ -25835,7 +25831,7 @@ impl Ui {
         }
         for (label, place) in [
             (tr("Import"), Place::Import),
-            (tr("Verify the drive"), Place::Verify),
+            (tr("Verify the drives"), Place::Verify),
             (tr("Map"), Place::Map),
             (tr("Timeline"), Place::Timeline),
             (tr("Albums"), Place::Albums),
@@ -27489,7 +27485,7 @@ impl Ui {
             let said: Vec<String> = worries.iter().map(worry_text).collect();
             warnings.push(format!(
                 "{} {}",
-                tr("The working drive reports a problem with its health:"),
+                tr("The import drive reports a problem with its health:"),
                 said.join("; ")
             ));
         }
@@ -27946,7 +27942,7 @@ impl Ui {
                 Unfinished::Import { ref source, .. } if !source.is_dir() => {
                     self.say(&format!(
                         "{} {}",
-                        tr("An import waits to be resumed. Plug in its origin, then open the working drive again:"),
+                        tr("An import waits to be resumed. Plug in its origin, then open the drive again:"),
                         source.display()
                     ));
                     still_waiting.push(task);
@@ -27977,7 +27973,7 @@ impl Ui {
                 Unfinished::Bring { ref from, .. } if !Library::exists(from) => {
                     self.say(&format!(
                         "{} {}",
-                        tr("Photos wait to be brought. Plug in their drive, then open the working drive again:"),
+                        tr("Photos wait to be brought. Plug in their drive, then open the import drive again:"),
                         from.display()
                     ));
                     still_waiting.push(task);
@@ -28558,7 +28554,7 @@ impl Ui {
         add.set_halign(gtk::Align::Start);
         add.set_sensitive(!others.is_empty());
         add.set_tooltip_text(Some(&tr(
-            "Choose an anamorphic lens among those of the photos of the active working drive",
+            "Choose an anamorphic lens among those of your photos",
         )));
         self.lens_lines.append(&add);
     }
@@ -30461,8 +30457,8 @@ mod tests {
     fn a_publishing_place_says_how_much_it_holds_and_what_the_drive_sent() {
         assert_eq!(holds_summary(1), "1 photo or film there");
         assert_eq!(holds_summary(1234), "1234 photos and films there");
-        assert_eq!(sent_summary(0), "0 sent from the active drive");
-        assert_eq!(sent_summary(2), "2 sent from the active drive");
+        assert_eq!(sent_summary(0), "0 sent from the open drives");
+        assert_eq!(sent_summary(2), "2 sent from the open drives");
     }
 
     #[test]

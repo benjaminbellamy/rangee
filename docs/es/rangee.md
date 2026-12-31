@@ -4,9 +4,6 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 
 ![La mascota de rangée](../../bowerbird.svg)
 
-La mascota de rangée es un pergolero satinado: un pájaro que
-recoge cosas azules y las coloca con cuidado.
-
 ## Índice
 
 - [Para qué sirve rangée](#para-qué-sirve-rangée)

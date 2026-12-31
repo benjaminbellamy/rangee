@@ -4,9 +4,6 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 
 ![De mascotte van rangée](../../bowerbird.svg)
 
-De mascotte van rangée is een satijnblauwe prieelvogel: een
-vogel die blauwe dingen verzamelt en ze zorgvuldig schikt.
-
 ## Inhoud
 
 - [Waarvoor rangée dient](#waarvoor-rangée-dient)

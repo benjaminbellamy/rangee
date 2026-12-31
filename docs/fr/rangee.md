@@ -4,9 +4,6 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 
 ![La mascotte de rangée](../../bowerbird.svg)
 
-La mascotte de rangée est un jardinier satiné : un oiseau qui ramasse des
-objets bleus et les dispose avec soin.
-
 ## Sommaire
 
 - [À quoi sert rangée](#à-quoi-sert-rangée)

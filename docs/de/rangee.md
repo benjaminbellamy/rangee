@@ -4,9 +4,6 @@ Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie l�
 
 ![Das Maskottchen von rangée](../../bowerbird.svg)
 
-Das Maskottchen von rangée ist ein Seidenlaubenvogel: ein Vogel,
-der blaue Dinge sammelt und sorgfältig anordnet.
-
 ## Inhalt
 
 - [Wofür rangée da ist](#wofür-rangée-da-ist)

@@ -13,9 +13,6 @@
 
 <img src="bowerbird-animation.svg" width="310" alt="The mascot of rangée: a black bird that picks up photos and puts them on a pile">
 
-The mascot of rangée is a satin bowerbird: a bird that collects blue things
-and arranges them with care.
-
 rangée is meant to replace online photo services with something you own. It
 takes photos (JPEG, HEIF and raw) and videos out of a memory card, a folder,
 a phone or a camera using

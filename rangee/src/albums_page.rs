@@ -4,7 +4,7 @@
 use std::cell::{Cell, RefCell};
 use std::cmp::Ordering;
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -38,7 +38,9 @@ pub struct AlbumRow {
     /// How many of its photos each storage holds, by the number of the
     /// storage, as far as this computer remembers.
     pub there: Vec<(u32, usize)>,
-    /// Whether it is on the drive the copies and the backups are made of.
+    /// The open drive that holds it: none for an album that is away.
+    pub drive: Option<PathBuf>,
+    /// Whether that is the drive the backups are made of.
     pub on_first: bool,
     /// Told when no open drive holds it.
     pub away: Option<Arc<AlbumAway>>,
@@ -56,6 +58,7 @@ impl AlbumRow {
                 ..AlbumSum::default()
             },
             there: Vec::new(),
+            drive: None,
             on_first: false,
             away: Some(away.clone()),
         }
@@ -88,13 +91,13 @@ pub fn place_of(folders: &[String]) -> Option<Place> {
 /// How far each album of the active drive follows the 3-2-1 rule, by name.
 pub type Safeties = Rc<RefCell<HashMap<String, Safety>>>;
 
-/// The albums of the active drive, and its copies.
+/// The albums of the open drives, and their copies.
 #[derive(Debug)]
 pub struct Summed {
     pub albums: Vec<AlbumRow>,
     pub copies: Vec<LocalCopy>,
-    /// Whether the active drive keeps all the albums.
-    pub whole: bool,
+    /// Whether each open drive keeps all the albums, the first one first.
+    pub whole: Vec<(PathBuf, bool)>,
 }
 
 /// Where an album can go besides the active drive.
@@ -623,8 +626,11 @@ impl AlbumsPage {
                 && let Some(row) = row_of(&object)
             {
                 let album = row.sum.name.as_deref();
-                // Nothing is chosen for an album that is not on this drive.
-                cell.set_visible(row.on_first);
+                // A copy only takes the albums of the drive it is a copy of.
+                cell.set_visible(match &of {
+                    Keeper::Storage(_) => row.on_first,
+                    Keeper::Copy(root) => copies.find(root).map(|copy| copy.of) == row.drive,
+                });
                 filling.set(true);
                 let lines = match &of {
                     Keeper::Storage(id) => {
@@ -733,11 +739,12 @@ impl AlbumsPage {
             .map_or(0, |album| album.sum.bytes)
     }
 
-    /// How many photos each album has.
-    pub fn photos(&self) -> Vec<(Option<String>, usize)> {
+    /// How many photos each album of the drive at `drive` has.
+    pub fn photos_on(&self, drive: &Path) -> Vec<(Option<String>, usize)> {
         let rows: Vec<glib::Object> = self.rows.iter::<glib::Object>().flatten().collect();
         let albums = rows.iter().filter_map(row_of);
         albums
+            .filter(|album| album.drive.as_deref() == Some(drive))
             .map(|album| (album.sum.name.clone(), album.sum.photos))
             .collect()
     }
@@ -774,6 +781,7 @@ impl AlbumsPage {
         let row = rows
             .iter()
             .filter_map(row_of)
+            .filter(|row| row.drive.as_ref() == Some(&copy.of))
             .find(|row| row.sum.name.as_deref() == Some(album));
         let photos = row.map_or(0, |row| row.sum.photos);
         copy_lines(copy, &self.copies, Some(album), photos)
@@ -850,6 +858,7 @@ mod tests {
                 ..AlbumSum::default()
             },
             there: vec![(2, 5)],
+            drive: Some(PathBuf::from("/media/Photos")),
             on_first: true,
             away: None,
         };

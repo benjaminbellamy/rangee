@@ -17,21 +17,44 @@ use crate::albums_away::holder_name;
 use crate::message::{Message, post};
 use crate::window::folder_name;
 
-/// The other drives, as seen from the active one.
+/// The other drives, as seen from an open one.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Reach {
-    /// Whether the active drive keeps all the albums.
+    /// Whether that open drive keeps all the albums.
     pub whole: bool,
     /// The connected drives that are other copies of its library.
     pub copies: Vec<PathBuf>,
     /// How many albums of its library are known, on whatever drive.
     pub albums: usize,
-    /// The other drives that hold each album of the active one, by its name
+    /// The other drives that hold each album of that one, by its name
     /// there.
     pub elsewhere: HashMap<String, Vec<Holder>>,
+}
+
+/// The same for every open drive.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Reaches {
+    /// By the place of the open drive.
+    pub of: HashMap<PathBuf, Reach>,
     /// The albums that are not the same and have one name; `None` until they
     /// were looked for.
     pub clashes: Option<Vec<Clash>>,
+}
+
+impl Reaches {
+    /// Nothing is within reach of a drive that was not looked at yet.
+    pub fn of(&self, drive: Option<&Path>) -> Reach {
+        let known = drive.and_then(|drive| self.of.get(drive));
+        known.cloned().unwrap_or_default()
+    }
+
+    /// The first of these that is a connected copy of an open drive, and that
+    /// open drive.
+    fn reached_among<'a>(&'a self, holders: &'a [Holder]) -> Option<(&'a Path, &'a Holder)> {
+        let mut found = (self.of.iter())
+            .filter_map(|(open, reach)| Some((open.as_path(), reach.reached_among(holders)?)));
+        found.next()
+    }
 }
 
 /// Why something was not done to an album, in the language of the user when
@@ -68,7 +91,7 @@ pub fn clash_told(clash: &Clash, active: &str) -> String {
 
 impl Reach {
     /// The drive the photos of an album are read again on before they leave
-    /// the active one, or why the album cannot leave it alone.
+    /// their own, or why the album cannot leave it alone.
     fn kept_on(&self, album: &str) -> Result<PathBuf, String> {
         if self.whole {
             return Err(tr(
@@ -115,7 +138,7 @@ fn add(
     actions.add_action(&action);
 }
 
-/// Fills the menu of the drives an album of the active one can be copied to.
+/// Fills the menu of the drives an album can be copied to from its own.
 pub fn offer_drives(
     menu: &gio::Menu,
     actions: &gio::SimpleActionGroup,
@@ -142,7 +165,7 @@ pub fn offer_drives(
     }
 }
 
-/// Has the menu of an album of the active drive forget its other places.
+/// Has the menu of an album of an open drive forget its other places.
 pub fn offer_to_forget(
     actions: &gio::SimpleActionGroup,
     sender: &Sender<Message>,
@@ -159,19 +182,18 @@ pub fn offer_to_forget(
     add(actions, sender, "forget", message);
 }
 
-/// The menu of an album the active drive does not hold.
+/// The menu of an album no open drive holds.
 pub fn menu_of_away(
     actions: &gio::SimpleActionGroup,
     sender: &Sender<Message>,
-    reach: &Reach,
+    reaches: &Reaches,
     away: &AlbumAway,
 ) -> gio::Menu {
-    let copy = reach
-        .reached_among(&away.holders)
-        .map(|holder| Message::CopyAlbumWith {
-            drive: holder.root.clone(),
-            album: holder.album.clone(),
-        });
+    let reached = reaches.reached_among(&away.holders);
+    let copy = reached.map(|(_, holder)| Message::CopyAlbumWith {
+        drive: holder.root.clone(),
+        album: holder.album.clone(),
+    });
     add(actions, sender, "copy-here", copy);
     let holders = unplugged(&away.holders);
     let leaves = holders.len() == away.holders.len();
@@ -182,7 +204,13 @@ pub fn menu_of_away(
     });
     add(actions, sender, "forget", forget);
     let menu = gio::Menu::new();
-    menu.append(Some(&tr("Copy to this drive")), Some("album.copy-here"));
+    let copy_here = match reached {
+        Some((open, _)) if reaches.of.len() > 1 => {
+            tr("Copy to “{}”").replace("{}", &folder_name(open))
+        }
+        _ => tr("Copy to this drive"),
+    };
+    menu.append(Some(&copy_here), Some("album.copy-here"));
     let forget = match leaves {
         true => tr("Forget this album…"),
         false => forget_places(),
@@ -238,22 +266,20 @@ fn forgetting_told(holders: &[Holder], leaves: bool) -> String {
 }
 
 /// Asks whether an album of `photos` photos leaves its drive only, or all of
-/// them. The other drives that hold it are known for those of the first drive
-/// only: there is no `reach` for an album of another open one.
+/// them. `reach` is that of the drive that holds it.
 pub fn ask_to_delete(
     parent: &impl IsA<gtk::Widget>,
     sender: &Sender<Message>,
     album: AlbumTarget,
     photos: u64,
-    reach: Option<&Reach>,
+    reach: &Reach,
     safety: Option<Safety>,
 ) {
     let name = album.name().unwrap_or_default().to_string();
-    let kept_on = reach.map_or_else(|| Err(work_on_it_first()), |reach| reach.kept_on(&name));
-    let copies = reach.map_or(&[][..], |reach| &reach.copies);
+    let kept_on = reach.kept_on(&name);
     let dialog = adw::AlertDialog::new(
         Some(&format!("{} “{name}”?", tr("Delete the album"))),
-        Some(&deleting_told(photos, copies, &kept_on, safety)),
+        Some(&deleting_told(photos, &reach.copies, &kept_on, safety)),
     );
     dialog.add_response("cancel", &tr("Cancel"));
     dialog.add_response("here", &tr("Delete from this drive only"));
@@ -277,13 +303,6 @@ pub fn ask_to_delete(
         _ => {}
     });
     dialog.present(Some(parent));
-}
-
-/// Why an album cannot leave alone an open drive that is not the first one.
-fn work_on_it_first() -> String {
-    tr(
-        "This drive only: not possible now. First press “Work on it” on the card of this drive, on the home page.",
-    )
 }
 
 /// How many photos are concerned, then a paragraph for each choice.
@@ -418,6 +437,26 @@ mod tests {
         assert_eq!(source(&[("/other", true), ("/a", true)]), Some("/a".into()));
         assert_eq!(source(&[("/a", false)]), None);
         assert_eq!(source(&[("/other", true)]), None);
+    }
+
+    #[test]
+    fn an_album_comes_to_the_open_drive_its_holder_is_a_copy_of() {
+        let reaches = Reaches {
+            of: HashMap::from([
+                ("/home".into(), reach(true, &["/a"])),
+                ("/laptop".into(), reach(true, &["/b"])),
+            ]),
+            clashes: None,
+        };
+        let holders = away(&[("/other", true), ("/a", false), ("/b", true)]).holders;
+        let (open, holder) = reaches.reached_among(&holders).unwrap();
+        assert_eq!(
+            (open, holder.root.as_path()),
+            (Path::new("/laptop"), Path::new("/b"))
+        );
+        // One that was not looked at reaches nothing.
+        assert_eq!(reaches.of(Some(Path::new("/new"))), Reach::default());
+        assert_eq!(reaches.of(None), Reach::default());
     }
 
     #[test]

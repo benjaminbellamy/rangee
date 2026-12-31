@@ -15,6 +15,7 @@ use crate::local_copies::{Copies, LocalCopy, Seen};
 use crate::message::{Message, post};
 use crate::online_backup::{button, note, sends_told};
 use crate::place::Place;
+use crate::window::folder_name;
 
 const WIDTH: i32 = 820;
 
@@ -57,8 +58,9 @@ fn room_told(seen: &Seen) -> String {
 pub struct Setup {
     /// All that is set of a copy, shown in its window.
     pub panel: gtk::Box,
-    /// Whether the active drive keeps all the albums.
-    pub keep_all: gtk::Switch,
+    /// Whether each open drive keeps all the albums, a line each.
+    pub keep_all: gtk::Box,
+    sender: Sender<Message>,
     /// How that copy stands.
     pub stands: gtk::Label,
     pub folder: gtk::Label,
@@ -76,18 +78,6 @@ pub struct Setup {
 impl Setup {
     pub fn new(sender: &Sender<Message>, copies: Rc<Copies>) -> Setup {
         let filling = Rc::new(Cell::new(false));
-        let keep_all = gtk::Switch::new();
-        keep_all.set_halign(gtk::Align::End);
-        keep_all.set_valign(gtk::Align::Center);
-        keep_all.set_tooltip_text(Some(&tr(
-            "On for a drive that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as the disk of a laptop: it keeps the albums it holds and those you choose",
-        )));
-        let (asked, being_filled) = (sender.clone(), filling.clone());
-        keep_all.connect_active_notify(move |switch| {
-            if !being_filled.get() {
-                post(&asked, Message::KeepAll(switch.is_active()));
-            }
-        });
         let by_default = gtk::Switch::new();
         by_default.set_halign(gtk::Align::End);
         by_default.set_valign(gtk::Align::Center);
@@ -124,7 +114,8 @@ impl Setup {
         let edited: Rc<RefCell<Option<PathBuf>>> = Rc::default();
         let setup = Setup {
             panel: gtk::Box::new(gtk::Orientation::Vertical, 6),
-            keep_all,
+            keep_all: gtk::Box::new(gtk::Orientation::Vertical, 6),
+            sender: sender.clone(),
             stands,
             folder,
             by_default,
@@ -174,6 +165,36 @@ impl Setup {
         dialog.present(Some(above));
     }
 
+    /// Lists the open drives, each with whether it keeps all the albums.
+    fn show_keep_all(&self, copies: &[LocalCopy]) {
+        while let Some(line) = self.keep_all.first_child() {
+            self.keep_all.remove(&line);
+        }
+        for (drive, whole) in self.copies.whole.borrow().iter() {
+            let name = gtk::Label::new(Some(&folder_name(drive)));
+            name.set_hexpand(true);
+            name.set_halign(gtk::Align::End);
+            let switch = gtk::Switch::new();
+            switch.set_valign(gtk::Align::Center);
+            switch.set_active(*whole);
+            // Without a copy, there is nothing to bring it albums from.
+            switch.set_sensitive(copies.iter().any(|copy| copy.of == *drive));
+            switch.set_tooltip_text(Some(&tr(
+                "On for a drive that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as the disk of a laptop: it keeps the albums it holds and those you choose",
+            )));
+            let (asked, drive) = (self.sender.clone(), drive.clone());
+            switch.connect_active_notify(move |switch| {
+                let all = switch.is_active();
+                let drive = drive.clone();
+                post(&asked, Message::KeepAll { drive, all });
+            });
+            let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+            line.append(&name);
+            line.append(&switch);
+            self.keep_all.append(&line);
+        }
+    }
+
     /// Shows the copy its window is about, as it is now.
     pub fn show(&self) {
         let copies = self.copies.list.borrow();
@@ -181,10 +202,7 @@ impl Setup {
         let edited = copies
             .iter()
             .find(|copy| Some(&copy.root) == edited.as_ref());
-        self.filling.set(true);
-        self.keep_all.set_active(self.copies.whole.get());
-        self.filling.set(false);
-        self.keep_all.set_sensitive(!copies.is_empty());
+        self.show_keep_all(&copies);
         let Some(copy) = edited else {
             return;
         };
@@ -232,6 +250,7 @@ mod tests {
         };
         LocalCopy {
             root: PathBuf::from("/media/disk/Photos"),
+            of: PathBuf::from("/home/Photos"),
             connected: true,
             seen: Some(Seen {
                 library: "one".to_string(),

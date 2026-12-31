@@ -89,7 +89,7 @@ use rangee_core::xmp::Annotations;
 
 use crate::account_window::{Secret, Tested, Typed};
 use crate::accounts::{self, Account, Allowance, Connected};
-use crate::album_places::{self, Reach};
+use crate::album_places::{self, Reach, Reaches};
 use crate::albums_page::{AlbumRow, Summed};
 use crate::commons::{Known, Sought};
 use crate::edit_window::Edited;
@@ -3009,8 +3009,7 @@ pub fn spawn_album_sums(
                 let of_drive = Library::open_or_create(drive)
                     .and_then(|library| library.album_sums())
                     .map_err(|error| error.to_string())?;
-                let on_first = *drive == root;
-                sums.extend(of_drive.into_iter().map(|sum| (sum, on_first)));
+                sums.extend(of_drive.into_iter().map(|sum| (sum, drive.clone())));
             }
             let mut held = Vec::new();
             for storage in &storages {
@@ -3020,13 +3019,15 @@ pub fn spawn_album_sums(
                 let photos: HashSet<u64> = photos.iter().map(|photo| photo.id).collect();
                 held.push((storage.id, photos));
             }
-            let whole = KeptAlbums::read(&root)
-                .map_err(|error| error.to_string())?
-                .is_whole();
-            let copies = copies_among(&root, others)?;
+            let (mut whole, mut copies) = (Vec::new(), Vec::new());
+            for drive in &open {
+                let choice = KeptAlbums::read(drive).map_err(|error| error.to_string())?;
+                whole.push((drive.clone(), choice.is_whole()));
+                copies.extend(copies_among(drive, &others)?);
+            }
             let albums = sums
                 .into_iter()
-                .map(|(sum, on_first)| {
+                .map(|(sum, drive)| {
                     let there = held
                         .iter()
                         .map(|(id, held)| {
@@ -3037,7 +3038,8 @@ pub fn spawn_album_sums(
                     AlbumRow {
                         sum,
                         there,
-                        on_first,
+                        on_first: drive == root,
+                        drive: Some(drive),
                         away: None,
                     }
                 })
@@ -3054,11 +3056,10 @@ pub fn spawn_album_sums(
             let copies = summed.copies.iter().filter(|copy| copy.connected);
             // One never read has nothing to show until it is.
             let unread = copies.filter(|copy| read_copies || copy.seen.is_none());
-            to_read.extend(unread.map(|copy| copy.root.clone()));
+            to_read.extend(unread.map(|copy| (copy.of.clone(), copy.root.clone())));
         }
-        let main = root.clone();
         post(&sender, Message::AlbumsSummed { root, albums });
-        for copy in to_read {
+        for (main, copy) in to_read {
             tell_of_copy(&sender, &main, &copy);
         }
     });
@@ -3066,26 +3067,27 @@ pub fn spawn_album_sums(
 
 /// Those of these drives that are copies of the one at `main`, connected or
 /// known from the last time, in the same order.
-fn copies_among(main: &Path, others: Vec<PathBuf>) -> Result<Vec<LocalCopy>, String> {
+fn copies_among(main: &Path, others: &[PathBuf]) -> Result<Vec<LocalCopy>, String> {
     let told = |error: rangee_core::Error| error.to_string();
     let Some(active) = Identity::read(main).map_err(told)? else {
         return Ok(Vec::new());
     };
     let mut copies = Vec::new();
     for root in others {
-        let seen = kept::copy(&kept::copies_folder(), &root).map_err(|error| error.to_string())?;
+        let seen = kept::copy(&kept::copies_folder(), root).map_err(|error| error.to_string())?;
         let seen = seen.filter(|seen| seen.library == active.library);
-        let connected = Library::exists(&root);
+        let connected = Library::exists(root);
         let is_copy = match connected {
             true => matches!(
-                Identity::read(&root).map_err(told)?,
+                Identity::read(root).map_err(told)?,
                 Some(other) if other.library == active.library && other.copy != active.copy
             ),
             false => seen.is_some(),
         };
         if is_copy {
             copies.push(LocalCopy {
-                root,
+                root: root.clone(),
+                of: main.to_path_buf(),
                 connected,
                 seen,
             });
@@ -3217,7 +3219,7 @@ pub fn spawn_say_then_sync(
     });
 }
 
-/// Says whether the active drive, at `root`, is to keep all the albums.
+/// Says whether the open drive at `root` is to keep all the albums.
 pub fn spawn_keep_all(sender: Sender<Message>, root: PathBuf, all: bool) {
     thread::spawn(move || {
         let said = {
@@ -4668,9 +4670,9 @@ fn copy_at(root: &Path) -> rangee_core::Result<Option<String>> {
     Ok(Identity::read(root)?.map(|identity| identity.copy))
 }
 
-/// Looks among all that is remembered for the albums the drive at `root`, if
-/// any is active, does not hold, and for where the photos of every album are:
-/// on these `drives` and these `storages`.
+/// Looks among all that is remembered for the albums that no `open` drive
+/// holds, and for where the photos of every album are: on these `drives` and
+/// these `storages`. The drive at `root`, if any, is the first open one.
 pub fn spawn_albums_away(
     sender: Sender<Message>,
     root: Option<PathBuf>,
@@ -4699,40 +4701,25 @@ pub fn spawn_albums_away(
                 false
             }
         };
-        let (mut others, errors) = kept::all_albums(&kept::albums_folder());
+        let (known_albums, errors) = kept::all_albums(&kept::albums_folder());
         errors.iter().for_each(|error| tell(error.to_string()));
-        let active = root.as_deref().map(|root| {
-            let library = Library::open_or_create(root)?;
-            Ok((library.identity().clone(), library.album_sums()?))
-        });
-        let active: Option<(Identity, Vec<AlbumSum>)> = match active.transpose() {
-            Ok(active) => active,
-            Err(error) => {
-                let error: rangee_core::Error = error;
-                return tell(error.to_string());
-            }
-        };
-        if let Some((identity, _)) = &active {
-            let (files, errors) = FilesElsewhere::read(&known_drives::folder(), &identity.copy);
-            errors.iter().for_each(|error| tell(error.to_string()));
-            post(&sender, Message::FilesElsewhere(files));
-            others.retain(|drive| drive.copy != identity.copy);
-        }
-        // Those of the other open drives are in the list of the albums.
-        let (mut copies_open, mut sums_of_others) = (HashSet::new(), Vec::new());
-        for other in open.iter().filter(|other| Some(*other) != root.as_ref()) {
-            let read = Library::open_or_create(other)
-                .and_then(|library| Ok((library.identity().copy.clone(), library.album_sums()?)));
-            match read {
-                Ok((copy, sums)) => {
-                    copies_open.insert(copy);
-                    sums_of_others.extend(sums);
-                }
+        let mut read: Vec<(PathBuf, Identity, Vec<AlbumSum>)> = Vec::new();
+        for drive in &open {
+            let albums = Library::open_or_create(drive)
+                .and_then(|library| Ok((library.identity().clone(), library.album_sums()?)));
+            match albums {
+                Ok((identity, sums)) => read.push((drive.clone(), identity, sums)),
+                Err(error) if Some(drive) == root.as_ref() => return tell(error.to_string()),
                 Err(error) => tell(error.to_string()),
             }
         }
+        if let Some((_, identity, _)) = read.first() {
+            let (files, errors) = FilesElsewhere::read(&known_drives::folder(), &identity.copy);
+            errors.iter().for_each(|error| tell(error.to_string()));
+            post(&sender, Message::FilesElsewhere(files));
+        }
         let mut connected = HashSet::new();
-        for drive in others.iter().filter(|drive| Library::exists(&drive.root)) {
+        for drive in (known_albums.iter()).filter(|drive| Library::exists(&drive.root)) {
             match copy_at(&drive.root) {
                 Ok(there) if there.as_ref() == Some(&drive.copy) => {
                     connected.insert(drive.copy.clone());
@@ -4741,59 +4728,75 @@ pub fn spawn_albums_away(
                 Err(error) => tell(error.to_string()),
             }
         }
-        let mut reach = Reach::default();
-        let mut same_library = HashSet::new();
-        if let Some((root, (identity, _))) = root.as_deref().zip(active.as_ref()) {
-            reach.whole = holds_all(root);
-            let related = others
-                .iter()
-                .filter(|drive| drive.library == identity.library);
-            same_library.extend(related.map(|drive| drive.copy.clone()));
-            let copies = others.iter().filter(|drive| {
-                drive.library == identity.library && connected.contains(&drive.copy)
-            });
-            reach.copies = copies.map(|drive| drive.root.clone()).collect();
-        }
         let known = album_memory::Known {
             drives: held.iter().map(Held::drive).collect(),
             connected,
         };
         let places = Whereabouts::of(&known.drives);
-        let safety = (sums_of_others.iter())
-            .chain(active.iter().flat_map(|(_, albums)| albums))
+        let safety = (read.iter())
+            .flat_map(|(_, _, albums)| albums)
             .filter_map(|sum| Some((sum.name.clone()?, places.safety(&sum.seen)?)))
             .collect();
-        let active = active
-            .as_ref()
-            .map(|(identity, albums)| (identity.library.as_str(), albums.as_slice()));
-        let Gathered {
-            mut away,
-            elsewhere,
-            clashes,
-        } = albums_away(active, others, &known);
-        let of_library = |album: &&AlbumAway| {
-            let mut holders = album.holders.iter();
-            holders.any(|holder| same_library.contains(&holder.copy))
-        };
-        let named = active.iter().flat_map(|(_, albums)| *albums);
-        reach.albums =
-            named.filter(|sum| sum.name.is_some()).count() + away.iter().filter(of_library).count();
-        reach.elsewhere = elsewhere;
+        let mut reaches = Reaches::default();
+        let mut first = None;
+        for (drive, identity, sums) in &read {
+            let (reach, gathered) =
+                reach_of((identity, sums), &known_albums, &known, holds_all(drive));
+            reaches.of.insert(drive.clone(), reach);
+            first.get_or_insert(gathered);
+        }
+        let gathered = first.unwrap_or_else(|| albums_away(None, known_albums, &known));
+        let mut away = gathered.away;
+        // Those of the other open drives are in the list of the albums.
         away.retain(|album| {
             let mut holders = album.holders.iter();
-            !holders.any(|holder| copies_open.contains(&holder.copy))
+            !holders.any(|holder| read.iter().any(|(_, open, _)| open.copy == holder.copy))
         });
-        reach.clashes = Some(clashes);
+        reaches.clashes = Some(gathered.clashes);
         post(
             &sender,
             Message::AlbumsAway {
                 root,
                 away,
                 safety,
-                reach,
+                reaches,
             },
         );
     });
+}
+
+/// The other drives as seen from an open one, with its albums, and what is
+/// gathered of the albums it does not hold. `whole` when it keeps them all.
+fn reach_of(
+    (identity, sums): (&Identity, &[AlbumSum]),
+    drives: &[DriveAlbums],
+    known: &album_memory::Known,
+    whole: bool,
+) -> (Reach, Gathered) {
+    let others = drives.iter().filter(|drive| drive.copy != identity.copy);
+    let related: Vec<&DriveAlbums> = (others.clone())
+        .filter(|drive| drive.library == identity.library)
+        .collect();
+    let mut gathered = albums_away(
+        Some((&identity.library, sums)),
+        others.cloned().collect(),
+        known,
+    );
+    let of_library = |album: &&AlbumAway| {
+        let mut holders = album.holders.iter();
+        holders.any(|holder| related.iter().any(|drive| drive.copy == holder.copy))
+    };
+    let named = sums.iter().filter(|sum| sum.name.is_some()).count();
+    let connected = related
+        .iter()
+        .filter(|drive| known.connected.contains(&drive.copy));
+    let reach = Reach {
+        whole,
+        copies: connected.map(|drive| drive.root.clone()).collect(),
+        albums: named + gathered.away.iter().filter(of_library).count(),
+        elsewhere: std::mem::take(&mut gathered.elsewhere),
+    };
+    (reach, gathered)
 }
 
 /// A drive the home page shows, to be counted.
@@ -6800,6 +6803,112 @@ mod tests {
         assert_eq!(
             brought_back_summary(&back(0, 0, 0, true)),
             "Stopped. 0 photos are back in their album."
+        );
+    }
+
+    #[test]
+    fn each_open_drive_knows_its_own_copies_and_no_others() {
+        let dir = tempfile::tempdir().unwrap();
+        let at = |name: &str| dir.path().join(name);
+        let (home, laptop, old) = (at("home"), at("laptop"), at("old"));
+        for drive in [&home, &laptop, &old] {
+            Library::open_or_create(drive).unwrap();
+        }
+        let (of_home, of_laptop) = (at("copy of home"), at("copy of laptop"));
+        for (drive, copy) in [(&home, &of_home), (&laptop, &of_laptop)] {
+            std::fs::create_dir(copy).unwrap();
+            rangee_core::sync::start_copy(drive, copy).unwrap();
+        }
+
+        let others = [old, of_laptop.clone(), of_home.clone()];
+        let copies = |drive: &PathBuf| -> Vec<(PathBuf, PathBuf)> {
+            let copies = copies_among(drive, &others).unwrap();
+            copies
+                .into_iter()
+                .map(|copy| (copy.root, copy.of))
+                .collect()
+        };
+        assert_eq!(copies(&home), [(of_home.clone(), home.clone())]);
+        assert_eq!(copies(&laptop), [(of_laptop, laptop.clone())]);
+        // Were one asked for all the same, the drives themselves refuse it.
+        assert!(rangee_core::sync::compare(&laptop, &of_home).is_err());
+    }
+
+    #[test]
+    fn each_open_drive_reaches_the_drives_that_hold_its_albums() {
+        use rangee_core::album_memory::AlbumSeen;
+        use rangee_core::library_db::Stars;
+
+        let album = |name: &str, photos: std::ops::Range<u64>| AlbumSeen {
+            name: name.to_string(),
+            folder: format!("2026/2026-08 {name}"),
+            bytes: 1,
+            given: Stars::default(),
+            photos: photos
+                .map(|id| rangee_core::tally::Seen { id, day: 1 })
+                .collect(),
+            pictures: vec![],
+            shares: vec![],
+        };
+        let drive = |copy: &str, library: &str, albums: Vec<AlbumSeen>| DriveAlbums {
+            library: library.to_string(),
+            copy: copy.to_string(),
+            root: Path::new("/media").join(copy),
+            kind: DiskKind::External,
+            read_at: 1,
+            albums,
+        };
+        let drives = [
+            drive("home", "one", vec![album("Rome", 0..4)]),
+            drive("laptop", "two", vec![album("Tour", 10..14)]),
+            drive("of home", "one", vec![album("Rome", 0..4)]),
+            drive(
+                "of laptop",
+                "two",
+                vec![album("Tour", 10..14), album("Lunch", 20..22)],
+            ),
+        ];
+        let known = album_memory::Known {
+            drives: Vec::new(),
+            connected: drives.iter().map(|drive| drive.copy.clone()).collect(),
+        };
+        let seen_from = |at: usize| {
+            let open = &drives[at];
+            let identity = Identity {
+                library: open.library.clone(),
+                copy: open.copy.clone(),
+            };
+            let sums: Vec<AlbumSum> = (open.albums.iter())
+                .map(|album| AlbumSum {
+                    name: Some(album.name.clone()),
+                    seen: album.photos.clone(),
+                    ..AlbumSum::default()
+                })
+                .collect();
+            let (reach, _) = reach_of((&identity, &sums), &drives, &known, false);
+            let mut elsewhere: Vec<(String, Vec<PathBuf>)> = (reach.elsewhere.into_iter())
+                .map(|(name, holders)| (name, holders.into_iter().map(|one| one.root).collect()))
+                .collect();
+            elsewhere.sort();
+            (reach.copies, reach.albums, elsewhere)
+        };
+        let place = |copy: &str| vec![Path::new("/media").join(copy)];
+        assert_eq!(
+            seen_from(0),
+            (
+                place("of home"),
+                1,
+                vec![("Rome".to_string(), place("of home"))]
+            )
+        );
+        // Its copy holds an album more.
+        assert_eq!(
+            seen_from(1),
+            (
+                place("of laptop"),
+                2,
+                vec![("Tour".to_string(), place("of laptop"))]
+            )
         );
     }
 

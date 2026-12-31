@@ -2,6 +2,7 @@
 //! holds, and the words for what could not leave it.
 
 use std::cell::RefCell;
+use std::path::PathBuf;
 
 use adw::prelude::*;
 use async_channel::Sender;
@@ -11,9 +12,50 @@ use rangee_core::choose::ToHold;
 use rangee_core::leave::{AlbumStays, Left, PhotoStays};
 
 use crate::message::{Message, post};
+use crate::window::folder_name;
 
 /// How many photos leave the copy, and the room they free.
 pub type Leaving = (usize, u64);
+
+/// Asks which of these drives a copy is made of.
+pub fn ask_which_drive(
+    parent: &impl IsA<gtk::Widget>,
+    drives: Vec<PathBuf>,
+    sender: &Sender<Message>,
+) {
+    let choices = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    let mut buttons: Vec<gtk::CheckButton> = Vec::new();
+    for drive in &drives {
+        let button = gtk::CheckButton::with_label(&folder_name(drive));
+        button.set_tooltip_text(Some(&drive.display().to_string()));
+        button.set_group(buttons.first());
+        choices.append(&button);
+        buttons.push(button);
+    }
+    if let Some(first) = buttons.first() {
+        first.set_active(true);
+    }
+    let dialog = adw::AlertDialog::new(
+        Some(&tr("Which drive do you want to copy?")),
+        Some(&tr(
+            "A synced copy is the copy of one drive only. To have your other drives copied too, make a copy of each.",
+        )),
+    );
+    dialog.set_extra_child(Some(&choices));
+    dialog.add_response("cancel", &tr("Cancel"));
+    dialog.add_response("copy", &tr("Choose the folder…"));
+    dialog.set_response_appearance("copy", adw::ResponseAppearance::Suggested);
+    dialog.set_default_response(Some("copy"));
+    dialog.set_close_response("cancel");
+    let sender = sender.clone();
+    dialog.connect_response(Some("copy"), move |_, _| {
+        let chosen = buttons.iter().position(gtk::CheckButton::is_active);
+        if let Some(drive) = chosen.and_then(|at| drives.get(at)) {
+            post(&sender, Message::MakeCopyOf(drive.clone()));
+        }
+    });
+    dialog.present(Some(parent));
+}
 
 /// Asks whether everything goes to the copy to be made in the folder named
 /// `copy`, or the albums are chosen first, then sends what `answer` makes of
@@ -159,10 +201,10 @@ pub fn ask_to_leave(
 fn what_deleting_does(bytes: u64) -> String {
     format!(
         "{}\n\n{}",
-        tr("This frees {}. Nothing is deleted from the active working drive.")
+        tr("This frees {}. Nothing is deleted from the original drive.")
             .replace("{}", &format_size(bytes)),
         tr(
-            "Each photo is first read on the active working drive and compared. One that is missing or damaged there stays on the copy, and you are told which.",
+            "Each photo is first read on the original drive and compared. One that is missing or damaged there stays on the copy, and you are told which.",
         )
     )
 }

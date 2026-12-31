@@ -1279,10 +1279,10 @@ pub enum Message {
         root: Option<PathBuf>,
         away: Vec<rangee_core::album_memory::AlbumAway>,
         safety: HashMap<String, rangee_core::tally::Safety>,
-        reach: crate::album_places::Reach,
+        reaches: crate::album_places::Reaches,
     },
-    /// An album of the active drive is to be on this one too, or one of this
-    /// drive on the active one: both are synced.
+    /// An album of an open drive is to be on this copy of it too, or one of
+    /// this copy on the open drive: both are synced.
     CopyAlbumWith {
         drive: PathBuf,
         album: String,
@@ -1416,10 +1416,16 @@ pub enum Message {
     KeptElsewhere(PathBuf),
     /// Locks a drive, or unlocks it.
     LockDrive(PathBuf),
-    /// Asks which empty folder becomes a copy of the active working drive.
+    /// A copy is to be made of an open drive: asks which one, if there are
+    /// several.
     MakeCopy,
+    /// Asks which empty folder becomes a copy of this drive.
+    MakeCopyOf(PathBuf),
     /// An empty folder was picked for the copy: asks what goes there.
-    CopyFolderChosen(PathBuf),
+    CopyFolderChosen {
+        here: PathBuf,
+        there: PathBuf,
+    },
     /// What the copy to be made at `there` can hold.
     AlbumsToHold {
         here: PathBuf,
@@ -1445,8 +1451,11 @@ pub enum Message {
     },
     /// The settings of the copies are to be shown as they are.
     CopiesAsBefore,
-    /// Whether the active drive is to keep all the albums.
-    KeepAll(bool),
+    /// Whether an open drive is to keep all the albums.
+    KeepAll {
+        drive: PathBuf,
+        all: bool,
+    },
     /// That was written on it, or could not be.
     KeepsAllSaid,
     /// Syncs every copy that is ticked and connected, one after the other,

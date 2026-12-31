@@ -590,6 +590,9 @@ msgstr ""
 msgid "No other copy of this library is connected"
 msgstr ""
 
+msgid "Copy to “{}”"
+msgstr ""
+
 msgid "Copy to this drive"
 msgstr ""
 
@@ -627,9 +630,6 @@ msgid "Delete from this drive only"
 msgstr ""
 
 msgid "Delete from everywhere"
-msgstr ""
-
-msgid "This drive only: not possible now. First press “Work on it” on the card of this drive, on the home page."
 msgstr ""
 
 msgid "Warning: as far as rangée knows, all or some of these photos are on this disk only."
@@ -1550,9 +1550,6 @@ msgstr ""
 msgid "There is not enough room: say “Do not copy” of some albums, or make room on the disk."
 msgstr ""
 
-msgid "On for a drive that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as the disk of a laptop: it keeps the albums it holds and those you choose"
-msgstr ""
-
 msgid "On so that no new album is ever forgotten. Off if this disk is too small for all of them: you then choose album by album"
 msgstr ""
 
@@ -1560,6 +1557,9 @@ msgid "See the albums"
 msgstr ""
 
 msgid "For the albums that are not to follow the choice above, such as one too heavy for this copy"
+msgstr ""
+
+msgid "On for a drive that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as the disk of a laptop: it keeps the albums it holds and those you choose"
 msgstr ""
 
 msgid "No photo of this drive was shared with this code."
@@ -2132,6 +2132,15 @@ msgstr ""
 msgid "Card checked"
 msgstr ""
 
+msgid "Which drive do you want to copy?"
+msgstr ""
+
+msgid "A synced copy is the copy of one drive only. To have your other drives copied too, make a copy of each."
+msgstr ""
+
+msgid "Choose the folder…"
+msgstr ""
+
 msgid "Make a copy in “{}”?"
 msgstr ""
 
@@ -2165,10 +2174,10 @@ msgstr ""
 msgid "Delete the photos filed by day from the copy “{copy}”?"
 msgstr ""
 
-msgid "This frees {}. Nothing is deleted from the active working drive."
+msgid "This frees {}. Nothing is deleted from the original drive."
 msgstr ""
 
-msgid "Each photo is first read on the active working drive and compared. One that is missing or damaged there stays on the copy, and you are told which."
+msgid "Each photo is first read on the original drive and compared. One that is missing or damaged there stays on the copy, and you are told which."
 msgstr ""
 
 msgid "the other drive does not have these files, or not the same:"
@@ -4991,10 +5000,10 @@ msgstr ""
 msgid "Up to date for the albums it holds"
 msgstr ""
 
-msgid "Up to date for the albums the active drive holds"
+msgid "Up to date for the albums that “{}” holds"
 msgstr ""
 
-msgid "Same as the active working drive"
+msgid "Same as “{}”"
 msgstr ""
 
 msgid "albums to rename or move"
@@ -5417,7 +5426,7 @@ msgstr ""
 msgid "Working drive"
 msgstr ""
 
-msgid "Keep all the albums on the active working drive"
+msgid "Keep all the albums on your open drives"
 msgstr ""
 
 msgid "Other software"
@@ -5702,7 +5711,7 @@ msgstr ""
 msgid "An album is copied whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first."
 msgstr ""
 
-msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online."
+msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the original drive. The online backup is different: an album you no longer back up stays online."
 msgstr ""
 
 msgid "Locks your photos before they leave your computer: neither the company nor a thief can look at them"
@@ -6509,10 +6518,10 @@ msgstr ""
 msgid "The room of all your drives"
 msgstr ""
 
-msgid "Choose an empty folder for the copy"
+msgid "Select the working drive first: a copy is made of it."
 msgstr ""
 
-msgid "Select the working drive first: a copy is made of it."
+msgid "Choose an empty folder for the copy"
 msgstr ""
 
 msgid "Could not make the copy"
@@ -6875,6 +6884,9 @@ msgstr ""
 msgid "Two open drives have an album called “{}”: rename one of them first"
 msgstr ""
 
+msgid "“{}” is not the copy of a drive that is open: first open its original."
+msgstr ""
+
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
 msgstr ""
 
@@ -7058,7 +7070,7 @@ msgstr ""
 msgid "Sync"
 msgstr ""
 
-msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
+msgid "Sync with “{}”: bring to each what the other has more, and what is said of the photos"
 msgstr ""
 
 msgid "Check"
@@ -7071,6 +7083,9 @@ msgid "Stop working on it"
 msgstr ""
 
 msgid "Remove from this list"
+msgstr ""
+
+msgid "Synced copy of “{}”"
 msgstr ""
 
 msgid "Locked"
@@ -7208,10 +7223,13 @@ msgstr ""
 msgid "This drive keeps only the albums you choose. Choose them on the page of the albums."
 msgstr ""
 
-msgid "Comparing with the active working drive…"
+msgid "Comparing with “{}”…"
 msgstr ""
 
 msgid "What a sync would do"
+msgstr ""
+
+msgid "Comparing with the active working drive…"
 msgstr ""
 
 msgid "What this drive has that the active working drive lacks"
@@ -7883,8 +7901,8 @@ msgid_plural "albums to delete from the copy"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "album to delete from the active drive"
-msgid_plural "albums to delete from the active drive"
+msgid "album to delete from “{}”"
+msgid_plural "albums to delete from “{}”"
 msgstr[0] ""
 msgstr[1] ""
 

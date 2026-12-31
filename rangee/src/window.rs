@@ -58,7 +58,7 @@ use crate::accent;
 use crate::account_window::{self, AccountWindow, Secret, Then, Typed};
 use crate::accounts::{self, Account, Kind as AccountKind};
 use crate::album_order::{self, AlbumOrder, By};
-use crate::album_places::{self, Reach};
+use crate::album_places::{self, Reaches};
 use crate::albums_away;
 use crate::albums_page::{self, AlbumsPage, Keeper, Safeties, Summed};
 use crate::asked_window::{AskedWindow, Reply};
@@ -1279,8 +1279,8 @@ fn storage_in(id: &Path) -> u32 {
 
 struct HomeItem<'a> {
     root: &'a Path,
-    /// Whether it is the first of the open drives: the one copies and backups
-    /// are made of.
+    /// Whether it is the first of the open drives: the one backups are made
+    /// of.
     first: bool,
     icon: &'static str,
     /// What it is, whether it is connected or not.
@@ -1292,9 +1292,9 @@ struct HomeItem<'a> {
     /// Whether its previews, dates and room are to be read.
     glanced: bool,
     connected: bool,
-    /// Whether it is another copy of the library of the active drive.
-    synced: bool,
-    /// A drive of another library than the active one.
+    /// The open drive it is a synced copy of, if any.
+    copy_of: Option<&'a Path>,
+    /// A drive of another library than the open ones.
     other_library: bool,
     /// Whether it is said to be kept somewhere else, for a drive that can
     /// be.
@@ -1380,6 +1380,9 @@ pub(crate) fn folder_name(folder: &Path) -> String {
         |name| name.to_string_lossy().into_owned(),
     )
 }
+
+/// Tells the open drive an album is on.
+type DriveOf = Rc<OnceCell<Box<dyn Fn(&AlbumTarget) -> Option<PathBuf>>>>;
 
 /// What the albums away were last asked for: the active drive, the folders of
 /// its albums and the drives that were connected.
@@ -2201,15 +2204,18 @@ fn fold_arrow(folded: bool) -> gtk::DrawingArea {
     arrow
 }
 
-/// Fills the menu that says of an album whether it is on each copy.
+/// Fills the menu that says of an album, `on` an open drive, whether it is on
+/// each copy of that drive.
 fn offer_copies(
     menu: &gio::Menu,
     actions: &gio::SimpleActionGroup,
     sender: &Sender<Message>,
-    copies: &[LocalCopy],
+    copies: &Copies,
+    on: Option<&Path>,
     album: &str,
 ) {
     menu.remove_all();
+    let copies = on.map(|drive| copies.of(drive)).unwrap_or_default();
     for (index, copy) in copies.iter().enumerate() {
         let Some(seen) = &copy.seen else {
             continue;
@@ -2224,8 +2230,11 @@ fn offer_copies(
     }
     if menu.n_items() == 0 {
         let make = gio::SimpleAction::new("make-copy", None);
-        let to = sender.clone();
-        make.connect_activate(move |_, _| post(&to, Message::MakeCopy));
+        let (to, of) = (sender.clone(), on.map(Path::to_path_buf));
+        make.connect_activate(move |_, _| {
+            let of = of.clone();
+            post(&to, of.map_or(Message::MakeCopy, Message::MakeCopyOf));
+        });
         actions.add_action(&make);
         menu.append(Some(&tr("Make a synced copy…")), Some("album.make-copy"));
     }
@@ -2324,7 +2333,7 @@ struct PlaceList {
     /// For each row, the album it leads to when only other drives hold it.
     aways: Rc<RefCell<Vec<Option<Arc<AlbumAway>>>>>,
     /// The other drives, for what the menu of an album does with them.
-    reach: Rc<RefCell<Reach>>,
+    reaches: Rc<RefCell<Reaches>>,
     /// The right-click menu of the album tree, on the line it was last
     /// opened for.
     album_menu: Option<gtk::PopoverMenu>,
@@ -2335,8 +2344,8 @@ struct PlaceList {
     share_menu: gio::Menu,
     /// The folders whose trash holds photos: that of another album is grey.
     with_trash: Rc<RefCell<Vec<AlbumTarget>>>,
-    /// The drive its albums are on.
-    root: Rc<RefCell<Option<PathBuf>>>,
+    /// Tells the open drive an album is on, once the window is made.
+    drive_of: DriveOf,
     /// The order of its albums, and whether its dates are the latest first:
     /// a button at each heading changes it.
     order: Cell<Option<(AlbumOrder, bool)>>,
@@ -2392,12 +2401,12 @@ impl PlaceList {
             albums: Rc::default(),
             headings,
             aways: Rc::default(),
-            reach: Rc::default(),
+            reaches: Rc::default(),
             album_menu: None,
             actions_need_ai: Vec::new(),
             share_menu: gio::Menu::new(),
             with_trash: Rc::default(),
-            root: Rc::default(),
+            drive_of: Rc::default(),
             order: Cell::default(),
             away_shown: Cell::default(),
             sender: sender.clone(),
@@ -2527,7 +2536,7 @@ impl PlaceList {
         actions.add_action(&for_commons);
         self.actions_need_ai
             .push((Job::Commons, for_commons.clone()));
-        let root = self.root.clone();
+        let drive_of = self.drive_of.clone();
         let new = gio::SimpleAction::new("new", None);
         let sender = self.sender.clone();
         new.connect_activate(move |_, _| post(&sender, Message::NewAlbum));
@@ -2576,7 +2585,7 @@ impl PlaceList {
         right_click.set_button(gdk::BUTTON_SECONDARY);
         let (albums, headings, shown) = (self.albums.clone(), self.headings.clone(), menu.clone());
         let with_trash = self.with_trash.clone();
-        let (aways, reach) = (self.aways.clone(), self.reach.clone());
+        let (aways, reaches) = (self.aways.clone(), self.reaches.clone());
         let sender = self.sender.clone();
         right_click.connect_pressed(move |gesture, _, x, y| {
             let Some(list) = gesture.widget().and_downcast::<gtk::ListBox>() else {
@@ -2605,8 +2614,9 @@ impl PlaceList {
                 _ => None,
             };
             let away = aways.borrow().get(index).cloned().flatten();
-            let for_away = away
-                .map(|away| album_places::menu_of_away(&actions, &sender, &reach.borrow(), &away));
+            let for_away = away.map(|away| {
+                album_places::menu_of_away(&actions, &sender, &reaches.borrow(), &away)
+            });
             if people.is_none()
                 && album.is_none()
                 && word.is_none()
@@ -2628,14 +2638,16 @@ impl PlaceList {
             chosen_people.replace(people);
             chosen_word.replace(word);
             if let Some(name) = album.as_ref().and_then(AlbumTarget::name) {
-                offer_copies(&local, &actions, &sender, &copies.all(), name);
-                album_places::offer_drives(&drives, &actions, &sender, &reach.borrow(), name);
-                album_places::offer_to_forget(&actions, &sender, &reach.borrow(), name);
+                let on = drive_of.get().zip(album.as_ref());
+                let on = on.and_then(|(drive_of, album)| drive_of(album));
+                let reach = reaches.borrow().of(on.as_deref());
+                offer_copies(&local, &actions, &sender, &copies, on.as_deref(), name);
+                album_places::offer_drives(&drives, &actions, &sender, &reach, name);
+                album_places::offer_to_forget(&actions, &sender, &reach, name);
                 offer_backups(&online, &actions, &sender, &storages.borrow(), name);
-                let said =
-                    (root.borrow().as_ref().zip(album.as_ref())).is_some_and(|(root, album)| {
-                        is_for_commons(&root.join(album.relative_path()), &sender)
-                    });
+                let said = (on.as_ref().zip(album.as_ref())).is_some_and(|(root, album)| {
+                    is_for_commons(&root.join(album.relative_path()), &sender)
+                });
                 for_commons.set_state(&said.to_variant());
             }
             if let Some(trash) = actions
@@ -6149,19 +6161,21 @@ fn in_a_row(tiles: &gtk::Grid) {
     }
 }
 
-/// What a sync of two copies would do, in one line.
-fn differences_summary(differences: &rangee_core::sync::Differences) -> String {
-    differences_told(differences).join(", ")
+/// What a sync of a copy and its original, of this name, would do, in one
+/// line.
+fn differences_summary(differences: &rangee_core::sync::Differences, original: &str) -> String {
+    differences_told(differences, original).join(", ")
 }
 
 /// The same, one thing at a time.
-fn differences_told(differences: &rangee_core::sync::Differences) -> Vec<String> {
+fn differences_told(differences: &rangee_core::sync::Differences, original: &str) -> Vec<String> {
+    let of_original = |text: String| text.replace("{}", original);
     if differences.is_empty() {
         return vec![match (differences.albums_there, differences.albums_here) {
             (Some(some), _) if some.held == 0 => tr("No album chosen yet"),
             (Some(_), _) => tr("Up to date for the albums it holds"),
-            (None, Some(_)) => tr("Up to date for the albums the active drive holds"),
-            (None, None) => tr("Same as the active working drive"),
+            (None, Some(_)) => of_original(tr("Up to date for the albums that “{}” holds")),
+            (None, None) => of_original(tr("Same as “{}”")),
         }];
     }
     let leaving =
@@ -6202,11 +6216,11 @@ fn differences_told(differences: &rangee_core::sync::Differences) -> Vec<String>
         ),
         (
             leaving_here,
-            ngettext(
-                "album to delete from the active drive",
-                "albums to delete from the active drive",
+            of_original(ngettext(
+                "album to delete from “{}”",
+                "albums to delete from “{}”",
                 leaving_here as u32,
-            ),
+            )),
         ),
     ] {
         if count > 0 {
@@ -6292,7 +6306,7 @@ fn how_they_differ(from: &str, to: &str, compared: Option<&Result<Compared, Stri
         Some(format!(
             "{} {}.",
             tr("A sync would do this:"),
-            differences_summary(differences)
+            differences_summary(differences, from)
         )),
         Some(last_synced(found.last_synced.as_deref())),
     ]
@@ -9753,7 +9767,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let copies_setup = copies_setup::Setup::new(&sender, copies.clone());
     setting_line(
         &table,
-        &left_label(&tr("Keep all the albums on the active working drive"), None),
+        &left_label(&tr("Keep all the albums on your open drives"), None),
         &copies_setup.keep_all,
     );
 
@@ -10447,7 +10461,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online.",
+            "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the original drive. The online backup is different: an album you no longer back up stays online.",
         )),
     );
     backup.passphrase.root.set_tooltip_text(Some(&tr(
@@ -11846,6 +11860,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         album_popover.unparent();
     });
 
+    let of = Rc::downgrade(&ui);
+    let drive_of = move |album: &AlbumTarget| of.upgrade()?.drive_of(album);
+    // The window is only made once.
+    let _ = ui.sidebar.drive_of.set(Box::new(drive_of));
     ui.volumes_changed();
     match start {
         Some(Place::Help) => post(&ui.sender, Message::Go(Place::Help)),
@@ -13054,17 +13072,22 @@ impl Ui {
                 root,
                 away,
                 safety,
-                reach,
+                reaches,
             } => {
                 if root != self.library_root() {
                     return;
                 }
-                let counted = reach.albums;
-                let before = self.sidebar.reach.replace(reach);
-                if before.clashes != self.sidebar.reach.borrow().clashes {
+                let counted = |reaches: &Reaches| -> HashMap<PathBuf, usize> {
+                    let drives = reaches.of.iter();
+                    let counts = drives.map(|(drive, reach)| (drive.clone(), reach.albums));
+                    counts.collect()
+                };
+                let now = counted(&reaches);
+                let before = self.sidebar.reaches.replace(reaches);
+                if before.clashes != self.sidebar.reaches.borrow().clashes {
                     self.remind();
                 }
-                if before.albums != counted
+                if counted(&before) != now
                     && *self.state.borrow().history.current() == Place::Home
                 {
                     self.fill_home();
@@ -14269,7 +14292,8 @@ impl Ui {
                 self.say_to_copy(copy, SaidToCopy::Of(album, said));
             }
             Message::CopySeen { main, copy, seen } => {
-                if self.library_root() == Some(main) {
+                let known = self.copies.find(&copy);
+                if known.is_some_and(|known| known.of == main) {
                     match seen {
                         Ok(seen) => self.copies.change(&copy, |copy| copy.seen = Some(seen)),
                         Err(why) => self.say(&format!("{}: {why}", folder_name(&copy))),
@@ -14312,7 +14336,7 @@ impl Ui {
                             whole,
                         }) => {
                             self.copies.list.replace(copies);
-                            self.copies.whole.set(whole);
+                            self.copies.whole.replace(whole);
                             self.summed.replace(Some(root));
                             self.albums_page.show(albums);
                             self.copies_setup.show();
@@ -15045,7 +15069,7 @@ impl Ui {
                 if let Some(old) = album.name() {
                     self.change_albums(Some(&album), |library| {
                         let renamed = library.rename_album(old, &name)?;
-                        let copies = self.copies.list.borrow();
+                        let copies = self.copies.of(library.root());
                         let there = copies.iter().filter(|copy| copy.connected);
                         tasks::spawn_rename_on_copies(
                             self.sender.clone(),
@@ -15077,8 +15101,7 @@ impl Ui {
             Message::DeleteAlbum(album) => self.confirm_album_deletion(album),
             Message::AlbumDeletionConfirmed(album) => {
                 if let Some(name) = album.name() {
-                    let first = self.library_root();
-                    let on_first = self.drive_of(&album) == first;
+                    let on = self.drive_of(&album);
                     self.change_albums(Some(&album), |library| {
                         let trashed = library.trash_album(name, &rangee_core::now_utc())?;
                         Ok((
@@ -15091,10 +15114,11 @@ impl Ui {
                             Some(Place::Home),
                         ))
                     });
-                    let mut left = self.albums().into_iter();
-                    // The copies known are those of the first drive.
-                    if on_first && !left.any(|known| known.target.name() == Some(name)) {
-                        self.trash_on_copies(name);
+                    if let Some(on) = on {
+                        let left = self.folders_named(name);
+                        if !left.iter().any(|folder| folder.drive() == on) {
+                            self.trash_on_copies(&on, name);
+                        }
                     }
                 }
             }
@@ -16080,19 +16104,19 @@ impl Ui {
                 }
             }
             Message::MakeCopy => {
-                if self.library_root().is_some() {
-                    self.choose_folder(
-                        tr("Choose an empty folder for the copy"),
-                        Message::CopyFolderChosen,
-                    );
-                } else {
-                    self.say(&tr("Select the working drive first: a copy is made of it."));
+                let mut open = self.open_roots();
+                match open.len() {
+                    0 => self.say(&tr("Select the working drive first: a copy is made of it.")),
+                    1 => self.handle(Message::MakeCopyOf(open.remove(0))),
+                    _ => hold_window::ask_which_drive(&self.window, open, &self.sender),
                 }
             }
-            Message::CopyFolderChosen(there) => {
-                let Some(here) = self.library_root() else {
-                    return;
-                };
+            Message::MakeCopyOf(here) => {
+                self.choose_folder(tr("Choose an empty folder for the copy"), |there| {
+                    Message::CopyFolderChosen { here, there }
+                });
+            }
+            Message::CopyFolderChosen { here, there } => {
                 tasks::spawn_albums_to_hold(self.sender.clone(), here, there);
             }
             Message::AlbumsToHold {
@@ -16121,8 +16145,8 @@ impl Ui {
                 there,
                 everything,
             } => {
-                // Another drive may be active since it was asked.
-                if self.library_root().as_ref() != Some(&here) || self.busy_with_a_task() {
+                // It may have been closed since it was asked.
+                if !self.is_open(&here) || self.busy_with_a_task() {
                     return;
                 }
                 let made = rangee_core::sync::start_copy(&here, &there).and_then(|_| {
@@ -16166,12 +16190,15 @@ impl Ui {
                 self.say_to_copy(copy, said);
             }
             Message::CopiesAsBefore => self.show_copies_again(),
-            Message::KeepAll(all) => {
-                let Some(root) = self.library_root().filter(|_| !self.busy_with_a_task()) else {
+            Message::KeepAll { drive, all } => {
+                if !self.is_open(&drive) || self.busy_with_a_task() {
                     return self.show_copies_again();
-                };
-                self.copies.whole.set(all);
-                tasks::spawn_keep_all(self.sender.clone(), root, all);
+                }
+                let mut whole = self.copies.whole.borrow_mut();
+                if let Some((_, whole)) = whole.iter_mut().find(|(of, _)| *of == drive) {
+                    *whole = all;
+                }
+                tasks::spawn_keep_all(self.sender.clone(), drive, all);
             }
             Message::KeepsAllSaid => {
                 // What a sync would do is no longer what was told.
@@ -16218,7 +16245,7 @@ impl Ui {
                 self.show_copies_again();
             }
             Message::SyncThenSwitch(to) => {
-                if let Some(from) = self.library_root() {
+                if let Some((from, _)) = self.open_original_of(&to) {
                     let then = Message::SyncedToSwitch {
                         from,
                         to: to.clone(),
@@ -16237,8 +16264,8 @@ impl Ui {
                 self.show_current();
             }
             Message::SyncedToSwitch { from, to } => {
-                // Another drive may have been taken during the sync.
-                if self.library_root() == Some(from) {
+                // It may have been closed during the sync.
+                if self.is_open(&from) {
                     self.switch_to(&to);
                 }
             }
@@ -16706,6 +16733,10 @@ impl Ui {
             | DeleteAlbum(album)
             | RenameAlbum(album) => self.drive_of(album).into_iter().collect(),
             ScriptAgreed(proposal) => vec![proposal.root.clone()],
+            SyncCopy(copy) | DeleteAlbumHere { drive: copy, .. } => {
+                let original = self.open_original_of(copy);
+                original.into_iter().map(|(open, _)| open).collect()
+            }
             Undo => match &self.state.borrow().undo {
                 Some(tasks::Undo::Move(moved)) => {
                     moved.iter().map(|moved| moved.root.clone()).collect()
@@ -16890,7 +16921,6 @@ impl Ui {
         {
             return;
         }
-        let albums = self.albums_page.photos();
         let state = self.state.borrow();
         let today = chrono::Local::now();
         let months = self.settings.late_after();
@@ -16928,8 +16958,7 @@ impl Ui {
                 let to_send = self.underway.to_send.borrow().get(&storage.id).copied();
                 // Not counted when nothing was ever sent there: all of it is.
                 let waiting = to_send.unwrap_or_else(|| {
-                    let wanted = albums
-                        .iter()
+                    let wanted = (self.albums_page.photos_on(&root).into_iter())
                         .filter(|(name, _)| storage.sends.wants(name.as_deref()));
                     wanted.map(|(_, photos)| photos).sum()
                 });
@@ -16980,7 +17009,7 @@ impl Ui {
                     Some(seen) => {
                         let waiting = match copy.connected {
                             true => seen.to_do().photos_lacking,
-                            false => seen.lacks_of(&albums),
+                            false => seen.lacks_of(&self.albums_page.photos_on(&copy.of)),
                         };
                         let last = compared
                             .and_then(|compared| compared.last_synced.as_deref())
@@ -17059,12 +17088,12 @@ impl Ui {
             }
         }
         if self.settings.tells(bell::Kind::Trouble) {
-            let reach = self.sidebar.reach.borrow();
-            if reach.clashes.is_none() {
+            let reaches = self.sidebar.reaches.borrow();
+            if reaches.clashes.is_none() {
                 let told = self.bell.reminded(SAME_NAME).into_iter();
                 now.extend(told.map(|what| (what, bell::Now::Unknown)));
             }
-            for clash in reach.clashes.iter().flatten() {
+            for clash in reaches.clashes.iter().flatten() {
                 let what = format!("{SAME_NAME}{}", clash.name.to_lowercase());
                 let found = match reminders.is_due(&what, true, today, months) {
                     false => bell::Now::Fine,
@@ -18614,18 +18643,18 @@ impl Ui {
         let Some(root) = self.library_root() else {
             return;
         };
+        let open = self.open_roots();
         let others = {
             let state = self.state.borrow();
             let recents = self.settings.recent_drives();
             working_drives(&recents, &state.libraries, &state.other_drives)
                 .into_iter()
-                .filter(|other| **other != root)
+                .filter(|other| !open.contains(other))
                 .cloned()
                 .collect()
         };
         let read_copies = self.copies_wanted.replace(false);
         let storages = self.settings.storages();
-        let open = self.open_roots();
         tasks::spawn_album_sums(
             self.sender.clone(),
             root,
@@ -18728,7 +18757,7 @@ impl Ui {
     }
 
     fn say_to_copy(self: &Rc<Self>, copy: PathBuf, said: SaidToCopy) {
-        let Some(main) = self.library_root() else {
+        let Some(LocalCopy { of: main, .. }) = self.copies.find(&copy) else {
             return;
         };
         let refused = if self.copies.is_running(&copy) {
@@ -18902,7 +18931,8 @@ impl Ui {
         if albums.len() > SHOWN {
             lines.push("…".to_string());
         }
-        let copies = self.sidebar.reach.borrow().copies.clone();
+        let reach = self.sidebar.reaches.borrow();
+        let copies = reach.of(self.library_root().as_deref()).copies;
         let sender_is_there = |root: &PathBuf| {
             let copy = Identity::read(root).ok().flatten();
             copy.is_some_and(|copy| newer().any(|one| one.copy == copy.copy))
@@ -20698,14 +20728,14 @@ impl Ui {
             .map(|folder| self.of_library(|library| library.photos_in(folder)).len())
             .sum();
         let safety = self.safeties.borrow().get(name).copied();
-        let on_first = self.drive_of(&album) == self.library_root();
-        let reach = self.sidebar.reach.borrow();
+        let on = self.drive_of(&album);
+        let reach = self.sidebar.reaches.borrow().of(on.as_deref());
         album_places::ask_to_delete(
             &self.window,
             &self.sender,
             album,
             photos as u64,
-            on_first.then_some(&*reach),
+            &reach,
             safety,
         );
     }
@@ -20720,22 +20750,35 @@ impl Ui {
         !self.used_elsewhere(drive, &said)
     }
 
-    /// Has an album be on the active drive and on this one, or leave the one
-    /// of them that holds only some albums.
+    /// Has an album be on this copy and on the open drive it is a copy of, or
+    /// leave the one of them that holds only some albums.
     fn say_then_sync(&self, drive: PathBuf, album: String, held: bool) {
         if self.busy_with_a_task() || !self.copy_is_free(&drive) {
             return;
         }
-        if let Some(here) = self.library_root() {
+        if let Some(here) = self.original_of(&drive) {
             tasks::spawn_say_then_sync(self.sender.clone(), here, drive, album, held);
         }
     }
 
-    /// Moves an album deleted here to the trash of the connected copies too.
-    /// One that cannot be changed now does it at its next sync.
-    fn trash_on_copies(&self, album: &str) {
-        let reach = self.sidebar.reach.borrow().copies.clone();
-        let copies: Vec<PathBuf> = (reach.into_iter())
+    /// The open drive a copy is synced with; says so when there is none.
+    fn original_of(&self, copy: &Path) -> Option<PathBuf> {
+        let original = self.open_original_of(copy);
+        if original.is_none() {
+            self.say(
+                &tr("“{}” is not the copy of a drive that is open: first open its original.")
+                    .replace("{}", &folder_name(copy)),
+            );
+        }
+        original.map(|(open, _)| open)
+    }
+
+    /// Moves an album deleted from the open drive `on` to the trash of its
+    /// connected copies too. One that cannot be changed now does it at its
+    /// next sync.
+    fn trash_on_copies(&self, on: &Path, album: &str) {
+        let reach = self.sidebar.reaches.borrow().of(Some(on));
+        let copies: Vec<PathBuf> = (reach.copies.into_iter())
             .filter(|root| self.copy_is_free(root))
             .collect();
         tasks::spawn_trash_on_copies(self.sender.clone(), copies, album.to_string());
@@ -21136,7 +21179,7 @@ impl Ui {
                 self.page_section(&self.info_backups, "page-sharing", &tr("Sharing"))
                     .append(&shares);
             }
-            // Copies and backups are made of the first drive only so far.
+            // Backups are made of the first drive only so far.
             let on_first = {
                 let first = self.library_root();
                 let held = self.folders_named(&album);
@@ -21154,7 +21197,9 @@ impl Ui {
                 let (sender, about) = (self.sender.clone(), album.clone());
                 move |said| post(&sender, keeper.told(Some(about.clone()), said))
             };
-            for copy in self.copies.all().iter().filter(|_| on_first) {
+            let copied = self.drive_of_album(&album);
+            for copy in (self.copies.all().iter()).filter(|copy| Some(&copy.of) == copied.as_ref())
+            {
                 let said = copy.said_of(Some(&album));
                 let to = Keeper::Copy(copy.root.clone());
                 let choice = albums_page::copy_choice(copy, said, telling(to));
@@ -21807,7 +21852,7 @@ impl Ui {
     }
 
     /// Asks for a folder and sends what `chosen` makes of it.
-    fn choose_folder(&self, title: String, chosen: fn(PathBuf) -> Message) {
+    fn choose_folder(&self, title: String, chosen: impl FnOnce(PathBuf) -> Message + 'static) {
         let dialog = gtk::FileDialog::builder().title(title).modal(true).build();
         dialog.select_folder(
             Some(&self.window),
@@ -21829,7 +21874,7 @@ impl Ui {
     /// Sends what `chosen` makes of the answer of a dialog.
     fn chosen_path(
         &self,
-        chosen: fn(PathBuf) -> Message,
+        chosen: impl FnOnce(PathBuf) -> Message + 'static,
     ) -> impl FnOnce(Result<gio::File, glib::Error>) + 'static {
         let sender = self.sender.clone();
         move |result| match result {
@@ -22029,8 +22074,6 @@ impl Ui {
         let Some((from, active)) = self.open_original_of(to) else {
             return false;
         };
-        // Sync is done with the first drive only so far.
-        let can_sync = self.library_root().as_ref() == Some(&from);
         let state = self.state.borrow();
         let names = (folder_name(&from), folder_name(to));
         if !Library::exists(&from) {
@@ -22051,11 +22094,9 @@ impl Ui {
         );
         dialog.add_response("cancel", &tr("Cancel"));
         dialog.add_response("now", &tr("Switch now"));
-        if can_sync {
-            dialog.add_response("sync", &tr("Sync, then switch"));
-            dialog.set_response_appearance("sync", adw::ResponseAppearance::Suggested);
-            dialog.set_default_response(Some("sync"));
-        }
+        dialog.add_response("sync", &tr("Sync, then switch"));
+        dialog.set_response_appearance("sync", adw::ResponseAppearance::Suggested);
+        dialog.set_default_response(Some("sync"));
         dialog.set_close_response("cancel");
         let (sender, to) = (self.sender.clone(), to.to_path_buf());
         dialog.connect_response(None, move |_, response| match response {
@@ -22958,10 +22999,11 @@ impl Ui {
 
         let (open, receives) = (self.open_roots(), self.import_root());
         let state = self.state.borrow();
-        let active_library = state
-            .library
-            .as_ref()
-            .map(|library| library.importing().identity().library.as_str());
+        // Where the original of each copy is, by their library.
+        let originals: HashMap<&str, &Path> = (state.library.iter())
+            .flat_map(OpenDrives::libraries)
+            .map(|one| (one.identity().library.as_str(), one.root()))
+            .collect();
 
         let recents = self.settings.recent_drives();
         let elsewhere = self.settings.drives_elsewhere();
@@ -22969,27 +23011,16 @@ impl Ui {
         let mut drives: Vec<HomeItem> = Vec::new();
         for root in working_drives(&recents, &state.libraries, &state.other_drives) {
             let connected = Library::exists(root);
-            // Without an active drive there is nothing to be synced with.
-            let synced = connected
-                && active_library.is_some()
-                && matches!(
-                    state.glances.get(root),
-                    Some(Ok(glance)) if glance.library.as_deref() == active_library
-                );
             let active = open.contains(root);
+            let library = match state.glances.get(root) {
+                Some(Ok(glance)) => glance.library.as_deref(),
+                _ => None,
+            };
+            // Without its original there is nothing it can be synced with.
+            let original = library.and_then(|library| originals.get(library).copied());
+            let original = original.filter(|_| connected && !active);
             let first = open.first() == Some(root);
             let imports = receives.as_ref() == Some(root);
-            // Of an open drive that is not the first.
-            let copy_of_other = connected && !active && !synced && {
-                let mut others = state.library.iter().flat_map(OpenDrives::libraries);
-                others.any(|one| {
-                    matches!(
-                        state.glances.get(root),
-                        Some(Ok(glance))
-                            if glance.library.as_ref() == Some(&one.identity().library)
-                    )
-                })
-            };
             let locked = connected && lock::is_locked(root);
             let kind = drive_kind(root);
             // A network folder that is not connected can be: a disk that is
@@ -23017,23 +23048,23 @@ impl Ui {
                     menu.push((tr("Back up everything now"), |_| Message::BackUpEverything));
                 }
             } else if connected {
-                if synced {
+                if let Some(original) = original {
                     menu.push((tr("Sync"), Message::SyncCopy));
                     buttons.push(("view-refresh-symbolic", tr(
-                        "Sync with the active working drive: bring to each what the other has more, and what is said of the photos",
-                    )));
+                        "Sync with “{}”: bring to each what the other has more, and what is said of the photos",
+                    ).replace("{}", &folder_name(original))));
                     menu.push((tr("See the albums"), |_| Message::Go(Place::Albums)));
                     menu.push((tr("Check"), Message::CheckCopy));
                     menu.push((tr("Settings"), Message::ShowCopy));
                 }
-                if synced || copy_of_other {
+                if original.is_some() {
                     // The switch is enough: Sync is the button.
                     menu.push((tr("Work on it"), Message::OpenLibrary));
                 } else {
                     buttons.push(("rangee-choose-drive-symbolic", work_on_it_why()));
                     menu.push((tr("Work on it"), Message::ImportTo));
                 }
-                if !open.is_empty() && !synced && !copy_of_other {
+                if !open.is_empty() && original.is_none() {
                     menu.push((bring_label(), Message::BringFrom));
                     menu.push((empty_label(), Message::EmptyForTrip));
                 }
@@ -23056,32 +23087,31 @@ impl Ui {
             }
             menu.push((tr("Remove from this list"), Message::RemoveDrive));
             let open_as = active.then_some(imports);
+            // Which one is only a question when several are open.
+            let status = match original.filter(|_| open.len() > 1) {
+                Some(original) => tr("Synced copy of “{}”").replace("{}", &folder_name(original)),
+                None => drive_status(kind, open_as, connected, original.is_some()),
+            };
             drives.push(HomeItem {
                 root,
                 first,
                 icon: drive_icon(kind),
                 title: drive_title(kind),
                 status: match locked {
-                    true => format!(
-                        "{} — {}",
-                        drive_status(kind, open_as, connected, synced || copy_of_other),
-                        tr("Locked")
-                    ),
-                    false => drive_status(kind, open_as, connected, synced || copy_of_other),
+                    true => format!("{status} — {}", tr("Locked")),
+                    false => status,
                 },
                 hint: (!connected).then(|| away_hint(kind)),
                 glanced: connected,
                 connected,
-                synced: synced && !active,
+                copy_of: original,
                 elsewhere: Some(elsewhere.contains(root)),
                 locked: connected.then_some(locked),
                 // Known once it was looked at: until then it may be a copy.
                 other_library: !active
-                    && active_library.is_some()
-                    && matches!(
-                        state.glances.get(root),
-                        Some(Ok(glance)) if glance.library.is_some() && !synced && !copy_of_other
-                    ),
+                    && !open.is_empty()
+                    && library.is_some()
+                    && original.is_none(),
                 corner: connected.then_some(Corner::Active(active)),
                 pressed: if active {
                     Message::OpenLastAlbum(root.clone())
@@ -23106,7 +23136,7 @@ impl Ui {
                 hint: Some(tr("Turn on its switch to keep photos on it.")),
                 glanced: false,
                 connected: true,
-                synced: false,
+                copy_of: None,
                 other_library: false,
                 elsewhere: None,
                 locked: None,
@@ -23150,7 +23180,7 @@ impl Ui {
                 hint: None,
                 glanced: true,
                 connected: true,
-                synced: false,
+                copy_of: None,
                 other_library: false,
                 elsewhere: None,
                 locked: None,
@@ -23187,7 +23217,7 @@ impl Ui {
             hint: None,
             glanced: false,
             connected: true,
-            synced: false,
+            copy_of: None,
             other_library: false,
             elsewhere: None,
             locked: None,
@@ -23236,8 +23266,10 @@ impl Ui {
             if item.glanced && glance.is_none() {
                 wanted.push((item.root.to_path_buf(), card));
             }
-            if item.synced && !state.differences.contains_key(item.root) {
-                to_compare.push(item.root.to_path_buf());
+            if let Some(original) = item.copy_of
+                && !state.differences.contains_key(item.root)
+            {
+                to_compare.push((original.to_path_buf(), item.root.to_path_buf()));
             }
             if item.other_library && !state.to_bring.contains_key(item.root) {
                 to_count.push(item.root.to_path_buf());
@@ -23292,7 +23324,9 @@ impl Ui {
             shown.push(HomeCard { root, slot, card });
         }
         for storage in self.settings.storages().iter().filter(|one| one.is_named()) {
-            let card = self.backup_card(storage, active_library);
+            let library = state.library.as_ref();
+            let library = library.map(|open| open.importing().identity().library.as_str());
+            let card = self.backup_card(storage, library);
             fall(
                 card.upcast_ref(),
                 Path::new(&format!("online-backup-{}", storage.id)),
@@ -23387,17 +23421,17 @@ impl Ui {
             self.sum_albums();
             self.ask_tally(counted, open.first().cloned());
         }
-        if let Some(here) = open.into_iter().next() {
+        if let Some(first) = open.into_iter().next() {
             let mut state = self.state.borrow_mut();
             let round = state.glance_round;
-            for there in to_compare {
+            for (here, there) in to_compare {
                 if state.comparing.insert(there.clone()) {
-                    tasks::spawn_compare(self.sender.clone(), here.clone(), there, round);
+                    tasks::spawn_compare(self.sender.clone(), here, there, round);
                 }
             }
             for there in to_count {
                 if state.comparing.insert(there.clone()) {
-                    tasks::spawn_count_to_bring(self.sender.clone(), here.clone(), there, round);
+                    tasks::spawn_count_to_bring(self.sender.clone(), first.clone(), there, round);
                 }
             }
         }
@@ -24301,20 +24335,25 @@ impl Ui {
             line.set_tooltip_text(Some(whole));
             words.append(&line);
         }
-        if item.first && self.holds_some_only(item.root) {
+        if matches!(item.corner, Some(Corner::Active(true))) && self.holds_some_only(item.root) {
             let state = self.state.borrow();
+            let copies = self.copies.of(item.root);
             // How many there are is known from the copies it was compared
             // with.
-            let some = state
-                .differences
-                .values()
+            let some = (copies.iter())
+                .filter_map(|copy| state.differences.get(&copy.root))
                 .flatten()
                 .filter_map(|found| found.differences.albums_here)
                 .max_by_key(|some| some.all);
             let line = card_line(
                 &some.map_or_else(
                     || tr("Holds only some albums"),
-                    |some| albums_held(some, self.sidebar.reach.borrow().albums),
+                    |some| {
+                        albums_held(
+                            some,
+                            self.sidebar.reaches.borrow().of(Some(item.root)).albums,
+                        )
+                    },
                 ),
                 None,
             );
@@ -24323,11 +24362,11 @@ impl Ui {
             )));
             words.append(&line);
         }
-        if item.synced {
+        if let Some(original) = item.copy_of {
             if let Some(Ok(found)) = self.state.borrow().differences.get(item.root)
                 && let Some(some) = found.differences.albums_there
             {
-                let known = self.sidebar.reach.borrow().albums;
+                let known = self.sidebar.reaches.borrow().of(Some(original)).albums;
                 let line = card_line(&albums_held(some, known), None);
                 line.set_tooltip_text(Some(&tr(
                     "This drive keeps only the albums you choose. Choose them on the page of the albums.",
@@ -24335,13 +24374,13 @@ impl Ui {
                 words.append(&line);
             }
             let lines = match self.state.borrow().differences.get(item.root) {
-                Some(Ok(found)) => differences_told(&found.differences)
+                Some(Ok(found)) => differences_told(&found.differences, &folder_name(original))
                     .iter()
                     .map(|what| card_line(what, None))
                     .collect(),
                 Some(Err(error)) => vec![card_line(error, Some("error"))],
                 None => vec![card_line(
-                    &tr("Comparing with the active working drive…"),
+                    &tr("Comparing with “{}”…").replace("{}", &folder_name(original)),
                     None,
                 )],
             };
@@ -25514,7 +25553,7 @@ impl Ui {
             if self.away_asked.borrow().as_ref().map(|(of, ..)| of) != Some(&root) {
                 self.away.take();
                 self.safeties.take();
-                self.sidebar.reach.take();
+                self.sidebar.reaches.take();
             }
             self.away_asked.replace(now);
             let drives = self.drives_to_count();
@@ -25557,7 +25596,6 @@ impl Ui {
         self.look_for_trash();
         let any_away = !self.away.borrow().is_empty();
         self.sidebar.away_shown.set(any_away.then_some(shows_away));
-        self.sidebar.root.replace(self.library_root());
         let mut categories = vec![(
             Section::Albums,
             tr("Albums"),
@@ -27084,7 +27122,8 @@ impl Ui {
             }
         };
         // Nothing can be said to a copy that is away.
-        for copy in self.copies.all().iter().filter(|c| c.answers()) {
+        let imports = self.library_root().unwrap_or_default();
+        for copy in self.copies.of(&imports).iter().filter(|c| c.answers()) {
             let to = Keeper::Copy(copy.root.clone());
             let before = said.get(&to).copied();
             let before = before.unwrap_or_else(|| copy.said_of(Some(&name)));
@@ -27621,12 +27660,13 @@ impl Ui {
         self.launch_verify(root, albums, since);
     }
 
-    /// Syncs the active working drive with the copy at `there`, as a task.
+    /// Syncs the copy at `there` with the open drive it is a copy of, as a
+    /// task.
     /// A copy another computer marked as in use is left alone.
     /// `then` is what to do once it went to its end.
     /// Whether it was begun is returned; if not, why is said.
     fn sync_copy(&self, there: PathBuf, then: Option<Message>) -> bool {
-        let Some(here) = self.library_root() else {
+        let Some(here) = self.original_of(&there) else {
             return false;
         };
         if self.used_elsewhere(
@@ -30657,28 +30697,26 @@ mod tests {
             })
         };
         let told = |albums_there, albums_here| {
-            differences_summary(&Differences {
+            let differences = Differences {
                 albums_there,
                 albums_here,
                 ..Differences::default()
-            })
+            };
+            differences_summary(&differences, "Laptop")
         };
-        assert_eq!(told(None, None), "Same as the active working drive");
+        assert_eq!(told(None, None), "Same as “Laptop”");
         assert_eq!(told(some(0), None), "Up to date for the albums it holds");
         let empty = Differences {
             albums_there: some(0).map(|some| HoldsSome { held: 0, ..some }),
             ..Differences::default()
         };
-        assert_eq!(differences_summary(&empty), "No album chosen yet");
+        assert_eq!(differences_summary(&empty, "Laptop"), "No album chosen yet");
         assert_eq!(
             told(None, some(0)),
-            "Up to date for the albums the active drive holds"
+            "Up to date for the albums that “Laptop” holds"
         );
         assert_eq!(told(some(1), None), "1 album to delete from the copy");
-        assert_eq!(
-            told(some(0), some(1)),
-            "1 album to delete from the active drive"
-        );
+        assert_eq!(told(some(0), some(1)), "1 album to delete from “Laptop”");
     }
 
     #[test]

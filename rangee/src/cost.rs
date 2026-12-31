@@ -156,6 +156,7 @@ mod tests {
                 ..AlbumSum::default()
             },
             there: vec![(1, 1)],
+            drive: None,
             on_first: true,
             away: None,
         };
@@ -171,6 +172,7 @@ mod tests {
                 &AlbumRow {
                     sum: AlbumSum::default(),
                     there: vec![],
+                    drive: None,
                     on_first: true,
                     away: None,
                 }

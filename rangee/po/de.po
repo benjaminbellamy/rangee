@@ -596,6 +596,9 @@ msgstr "Nur dieses Laufwerk: jetzt nicht möglich. Schließen Sie zuerst ein and
 msgid "No other copy of this library is connected"
 msgstr "Keine andere Kopie dieser Bibliothek ist verbunden"
 
+msgid "Copy to “{}”"
+msgstr "Auf „{}“ kopieren"
+
 msgid "Copy to this drive"
 msgstr "Auf dieses Laufwerk kopieren"
 
@@ -634,9 +637,6 @@ msgstr "Nur von diesem Laufwerk löschen"
 
 msgid "Delete from everywhere"
 msgstr "Überall löschen"
-
-msgid "This drive only: not possible now. First press “Work on it” on the card of this drive, on the home page."
-msgstr "Nur dieses Laufwerk: jetzt nicht möglich. Drücken Sie zuerst „Damit arbeiten“ auf der Karte dieses Laufwerks, auf der Startseite."
 
 msgid "Warning: as far as rangée knows, all or some of these photos are on this disk only."
 msgstr "Achtung: Soweit rangée weiß, sind diese Fotos, oder einige davon, nur auf dieser Festplatte."
@@ -1556,9 +1556,6 @@ msgstr "Frei auf ihrem Laufwerk:"
 msgid "There is not enough room: say “Do not copy” of some albums, or make room on the disk."
 msgstr "Der Platz reicht nicht: Wählen Sie für einige Alben „Nicht kopieren“ oder schaffen Sie Platz auf dem Laufwerk."
 
-msgid "On for a drive that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as the disk of a laptop: it keeps the albums it holds and those you choose"
-msgstr "Ein für ein Laufwerk, das alles enthalten soll: Jede Synchronisierung bringt ihm die fehlenden Alben. Aus für ein kleines, etwa das eines Laptops: Es behält seine Alben und die, die Sie wählen"
-
 msgid "On so that no new album is ever forgotten. Off if this disk is too small for all of them: you then choose album by album"
 msgstr "Ein, damit kein neues Album vergessen wird. Aus, wenn dieses Laufwerk für alle zu klein ist: Sie wählen dann Album für Album"
 
@@ -1567,6 +1564,9 @@ msgstr "Alben ansehen"
 
 msgid "For the albums that are not to follow the choice above, such as one too heavy for this copy"
 msgstr "Für die Alben, die der Wahl oben nicht folgen sollen, etwa eines, das für diese Kopie zu groß ist"
+
+msgid "On for a drive that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as the disk of a laptop: it keeps the albums it holds and those you choose"
+msgstr "Ein für ein Laufwerk, das alles enthalten soll: Jede Synchronisierung bringt ihm die fehlenden Alben. Aus für ein kleines, etwa das eines Laptops: Es behält seine Alben und die, die Sie wählen"
 
 msgid "No photo of this drive was shared with this code."
 msgstr "Kein Foto dieses Laufwerks wurde mit diesem Code geteilt."
@@ -2138,6 +2138,15 @@ msgstr "Karte geprüft: Alles konnte gelesen werden"
 msgid "Card checked"
 msgstr "Karte geprüft"
 
+msgid "Which drive do you want to copy?"
+msgstr "Welches Laufwerk möchten Sie kopieren?"
+
+msgid "A synced copy is the copy of one drive only. To have your other drives copied too, make a copy of each."
+msgstr "Eine synchronisierte Kopie ist die Kopie eines einzigen Laufwerks. Damit auch Ihre anderen Laufwerke kopiert werden, legen Sie von jedem eine Kopie an."
+
+msgid "Choose the folder…"
+msgstr "Ordner wählen…"
+
 msgid "Make a copy in “{}”?"
 msgstr "Eine Kopie in „{}“ anlegen?"
 
@@ -2171,11 +2180,11 @@ msgstr "Das Album „{album}“ von der Kopie „{copy}“ löschen?"
 msgid "Delete the photos filed by day from the copy “{copy}”?"
 msgstr "Die nach Tag abgelegten Fotos von der Kopie „{copy}“ löschen?"
 
-msgid "This frees {}. Nothing is deleted from the active working drive."
-msgstr "Das gibt {} frei. Vom aktiven Arbeitslaufwerk wird nichts gelöscht."
+msgid "This frees {}. Nothing is deleted from the original drive."
+msgstr "Das gibt {} frei. Vom Originallaufwerk wird nichts gelöscht."
 
-msgid "Each photo is first read on the active working drive and compared. One that is missing or damaged there stays on the copy, and you are told which."
-msgstr "Jedes Foto wird zuerst auf dem aktiven Arbeitslaufwerk gelesen und verglichen. Eines, das dort fehlt oder beschädigt ist, bleibt auf der Kopie, und rangée nennt es Ihnen."
+msgid "Each photo is first read on the original drive and compared. One that is missing or damaged there stays on the copy, and you are told which."
+msgstr "Jedes Foto wird zuerst auf dem Originallaufwerk gelesen und verglichen. Eines, das dort fehlt oder beschädigt ist, bleibt auf der Kopie, und rangée nennt es Ihnen."
 
 msgid "the other drive does not have these files, or not the same:"
 msgstr "das andere Laufwerk hat diese Dateien nicht oder nicht dieselben:"
@@ -4997,11 +5006,11 @@ msgstr "Noch kein Album ausgewählt"
 msgid "Up to date for the albums it holds"
 msgstr "Aktuell für die Alben, die sie enthält"
 
-msgid "Up to date for the albums the active drive holds"
-msgstr "Aktuell für die Alben, die das aktive Laufwerk enthält"
+msgid "Up to date for the albums that “{}” holds"
+msgstr "Aktuell für die Alben, die „{}“ enthält"
 
-msgid "Same as the active working drive"
-msgstr "Gleich wie das aktive Arbeitslaufwerk"
+msgid "Same as “{}”"
+msgstr "Wie „{}“"
 
 msgid "albums to rename or move"
 msgstr "Alben umzubenennen oder zu verschieben"
@@ -5423,8 +5432,8 @@ msgstr "Die Sprache gilt ab dem nächsten Start von rangée."
 msgid "Working drive"
 msgstr "Arbeitslaufwerk"
 
-msgid "Keep all the albums on the active working drive"
-msgstr "Alle Alben auf dem aktiven Arbeitslaufwerk behalten"
+msgid "Keep all the albums on your open drives"
+msgstr "Alle Alben auf Ihren offenen Laufwerken behalten"
 
 msgid "Other software"
 msgstr "Andere Software"
@@ -5708,8 +5717,8 @@ msgstr "Standardmäßig alle Alben kopieren"
 msgid "An album is copied whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first."
 msgstr "Ein Album wird ganz oder gar nicht kopiert: nie nur ein Teil seiner Fotos. „Standard“ gilt für die Alben, zu denen Sie nichts sagen; was Sie zu einem Album sagen, geht vor."
 
-msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online."
-msgstr "„Nicht kopieren“ löscht das Album bei der nächsten Synchronisierung von dieser Kopie, sobald jedes seiner Fotos auf dem aktiven Arbeitslaufwerk gefunden wurde. Bei der Online-Sicherung ist es anders: Ein Album, das Sie nicht mehr sichern, bleibt online."
+msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the original drive. The online backup is different: an album you no longer back up stays online."
+msgstr "„Nicht kopieren“ löscht das Album bei der nächsten Synchronisierung von dieser Kopie, sobald jedes seiner Fotos auf dem Originallaufwerk gefunden wurde. Bei der Online-Sicherung ist es anders: Ein Album, das Sie nicht mehr sichern, bleibt online."
 
 msgid "Locks your photos before they leave your computer: neither the company nor a thief can look at them"
 msgstr "Verschließt Ihre Fotos, bevor sie Ihren Rechner verlassen: Weder die Firma noch ein Dieb kann sie ansehen"
@@ -6515,11 +6524,11 @@ msgstr "Die 3-2-1-Regel"
 msgid "The room of all your drives"
 msgstr "Der Platz auf allen Ihren Laufwerken"
 
-msgid "Choose an empty folder for the copy"
-msgstr "Leeren Ordner für die Kopie wählen"
-
 msgid "Select the working drive first: a copy is made of it."
 msgstr "Wählen Sie zuerst das Arbeitslaufwerk: Von ihm wird die Kopie gemacht."
+
+msgid "Choose an empty folder for the copy"
+msgstr "Leeren Ordner für die Kopie wählen"
 
 msgid "Could not make the copy"
 msgstr "Die Kopie konnte nicht angelegt werden"
@@ -6881,6 +6890,9 @@ msgstr "Wählen Sie zuerst ein Foto in rangée aus"
 msgid "Two open drives have an album called “{}”: rename one of them first"
 msgstr "Zwei offene Laufwerke haben ein Album namens „{}“: Benennen Sie zuerst eines davon um"
 
+msgid "“{}” is not the copy of a drive that is open: first open its original."
+msgstr "„{}“ ist nicht die Kopie eines offenen Laufwerks: Öffnen Sie zuerst das Original."
+
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
 msgstr "Alben können nicht geändert werden, während eine Aufgabe läuft: Warten Sie, bis sie abgeschlossen ist."
 
@@ -7064,8 +7076,8 @@ msgstr "Jetzt alles sichern"
 msgid "Sync"
 msgstr "Synchronisierung"
 
-msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
-msgstr "Mit dem aktiven Arbeitslaufwerk synchronisieren: jedem bringen, was das andere mehr hat, und was über die Fotos gesagt wird"
+msgid "Sync with “{}”: bring to each what the other has more, and what is said of the photos"
+msgstr "Mit „{}“ synchronisieren: jedem bringen, was das andere mehr hat, und was über die Fotos gesagt wird"
 
 msgid "Check"
 msgstr "Prüfen"
@@ -7078,6 +7090,9 @@ msgstr "Nicht mehr damit arbeiten"
 
 msgid "Remove from this list"
 msgstr "Aus dieser Liste entfernen"
+
+msgid "Synced copy of “{}”"
+msgstr "Synchronisierte Kopie von „{}“"
 
 msgid "Locked"
 msgstr "Gesperrt"
@@ -7214,11 +7229,14 @@ msgstr "Dieses Laufwerk behält nur die Alben, die Sie wählen, und die, die Sie
 msgid "This drive keeps only the albums you choose. Choose them on the page of the albums."
 msgstr "Dieses Laufwerk behält nur die Alben, die Sie auswählen. Wählen Sie sie auf der Seite der Alben aus."
 
-msgid "Comparing with the active working drive…"
-msgstr "Vergleich mit dem aktiven Arbeitslaufwerk…"
+msgid "Comparing with “{}”…"
+msgstr "Vergleich mit „{}“…"
 
 msgid "What a sync would do"
 msgstr "Was eine Synchronisierung tun würde"
+
+msgid "Comparing with the active working drive…"
+msgstr "Vergleich mit dem aktiven Arbeitslaufwerk…"
 
 msgid "What this drive has that the active working drive lacks"
 msgstr "Was dieses Laufwerk hat und dem aktiven Arbeitslaufwerk fehlt"
@@ -7889,10 +7907,10 @@ msgid_plural "albums to delete from the copy"
 msgstr[0] "Album von der Kopie zu löschen"
 msgstr[1] "Alben von der Kopie zu löschen"
 
-msgid "album to delete from the active drive"
-msgid_plural "albums to delete from the active drive"
-msgstr[0] "Album vom aktiven Laufwerk zu löschen"
-msgstr[1] "Alben vom aktiven Laufwerk zu löschen"
+msgid "album to delete from “{}”"
+msgid_plural "albums to delete from “{}”"
+msgstr[0] "Album von „{}“ zu löschen"
+msgstr[1] "Alben von „{}“ zu löschen"
 
 msgid "“{lacking}” lacks {} photo of “{holding}”."
 msgid_plural "“{lacking}” lacks {} photos of “{holding}”."

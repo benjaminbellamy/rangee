@@ -1,8 +1,8 @@
-//! The copies of the active drive that hold some or all of its albums, on
+//! The copies of the open drives that hold some or all of their albums, on
 //! other disks: what each was last seen to hold, and how each album stands
 //! there.
 
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -213,7 +213,7 @@ impl Seen {
         to_do
     }
 
-    /// How many photos it lacks of the albums of the active drive, as they
+    /// How many photos it lacks of the albums of its original, as they
     /// are `now`: a copy that is away was last compared some time ago.
     pub fn lacks_of(&self, now: &[(Option<String>, usize)]) -> usize {
         now.iter()
@@ -317,6 +317,8 @@ pub fn icon_told(standing: Standing) -> String {
 #[derive(Debug, Clone)]
 pub struct LocalCopy {
     pub root: PathBuf,
+    /// The open drive it is a copy of: the only one it is ever synced with.
+    pub of: PathBuf,
     pub connected: bool,
     /// `None` until it was first read.
     pub seen: Option<Seen>,
@@ -340,14 +342,14 @@ impl LocalCopy {
     }
 }
 
-/// The copies of the active drive, as they are now.
+/// The copies of the open drives, as they are now.
 #[derive(Default)]
 pub struct Copies {
     pub list: RefCell<Vec<LocalCopy>>,
-    /// When each was last synced with the active drive, once it was compared.
+    /// When each was last synced with its original, once it was compared.
     pub synced: RefCell<BTreeMap<PathBuf, String>>,
-    /// Whether the active drive keeps all the albums.
-    pub whole: Cell<bool>,
+    /// Whether each open drive keeps all the albums, the first one first.
+    pub whole: RefCell<Vec<(PathBuf, bool)>>,
     /// Those being synced.
     pub running: RefCell<BTreeSet<PathBuf>>,
     /// Those whose photos are being read again.
@@ -366,6 +368,15 @@ impl Copies {
 
     pub fn all(&self) -> Vec<LocalCopy> {
         self.list.borrow().clone()
+    }
+
+    /// Those of the open drive at `drive`.
+    pub fn of(&self, drive: &Path) -> Vec<LocalCopy> {
+        let list = self.list.borrow();
+        list.iter()
+            .filter(|copy| copy.of == drive)
+            .cloned()
+            .collect()
     }
 
     /// Changes what is known of a copy, if it is one of them.

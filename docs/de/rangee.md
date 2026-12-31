@@ -1211,20 +1211,23 @@ was rangée berechnet hat, und die Felder, die Sie ausfüllen können.
 Ist kein Foto ausgewählt, sagt die Seitenleiste etwas über die ganze Seite:
 wie viele Fotos, wann sie aufgenommen wurden, ihre Größe, wie viele Sie und
 rangée bewertet haben, ihre Alben, ihre Kameras und die darauf benannten
-Personen. Mit einem Filter gilt das für die gezeigten Fotos. Darunter füllen
-sehr kleine Bilder den übrigen Platz, die besten Fotos zuerst: nach Ihrer
-Bewertung, dann nach der von rangée. Fotos, die einem besseren ähneln,
-kommen zuletzt. Ein Klick auf eines führt zu diesem Foto.
+Personen. Mit einem Filter gilt das für die gezeigten Fotos. Eine Karte
+zeigt, wo sie aufgenommen wurden. Am Ende zeigen sehr kleine Bilder die
+besten Fotos zuerst: nach Ihrer Bewertung, dann nach der von rangée. Fotos,
+die einem besseren ähneln, kommen zuletzt. Ein Klick auf eines führt zu
+diesem Foto.
 
 Bei einem Album sagt die Seitenleiste auch für jede Kopie, ob das Album dort
 ist, und für jeden Speicher, wie es um seine Sicherung steht und was sie
 kostet. Beide lassen Sie wählen, ob das Album dorthin geht.
 
 Die Seitenleiste hat neun Abschnitte: Anmerkungen, Qualität, Personen, Text
-im Foto, Geteilt und beschrieben, Datei, Kamera, Weitere EXIF-Felder und
-Ort. Ein Klick auf einen Titel klappt seinen Abschnitt ein oder auf, und
-jeder bleibt so, wie Sie ihn gelassen haben. Ein Abschnitt, der nichts zu
-sagen hat, wird nicht angezeigt.
+im Foto, Geteilt und beschrieben, Datei, Kamera, Weitere EXIF-Felder und Ort.
+Ein Klick auf einen Titel klappt seinen Abschnitt ein oder auf, und jeder
+bleibt so, wie Sie ihn gelassen haben. Ein Abschnitt, der nichts zu sagen
+hat, wird nicht angezeigt. Ohne ausgewähltes Foto sind die Abschnitte
+Details, Orte, Teilen, Kopien und Sicherungen, Wikimedia Commons und Beste
+Fotos.
 
 ### Anamorphotische Objektive
 

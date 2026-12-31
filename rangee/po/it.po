@@ -6674,6 +6674,15 @@ msgstr "Fotocamera, obiettivo ed esposizione sono mostrati per"
 msgid "photos or fewer."
 msgstr "foto o meno."
 
+msgid "Best photos"
+msgstr "Foto migliori"
+
+msgid "Details"
+msgstr "Dettagli"
+
+msgid "Copies and backups"
+msgstr "Copie e backup"
+
 msgid "Tick it if this album is for Wikimedia Commons: the title, the texts, the categories and the subjects are then ready to be corrected when you share. Nothing is shared by itself."
 msgstr "Spunta se questo album è per Wikimedia Commons: il titolo, i testi, le categorie e i soggetti sono allora pronti da correggere quando condividi. Nulla si condivide da solo."
 

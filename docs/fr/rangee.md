@@ -1184,23 +1184,25 @@ taille, dates, album, position avec une petite carte et le nom du lieu, ce
 que l’appareil a écrit (appareil, objectif, exposition), ce que rangée a
 calculé, et les champs que vous pouvez remplir.
 
-Quand aucune photo n’est sélectionnée, le panneau parle de toute la page :
+Quand aucune photo n’est sélectionnée, le panneau parle de toute la page :
 combien de photos, quand elles ont été prises, leur taille, combien vous et
 rangée en avez noté, leurs albums, leurs appareils et les personnes qui y
-sont nommées. Avec un filtre, il parle des photos affichées. En dessous, de
-très petites images remplissent la place qui reste, les meilleures photos
-d’abord : par votre note, puis par celle de rangée. Celles qui ressemblent à
-une meilleure viennent en dernier. Un clic sur l’une va à cette photo.
+sont nommées. Avec un filtre, il parle des photos affichées. Une carte montre
+où elles ont été prises. À la fin, de très petites images montrent les
+meilleures photos d’abord : par votre note, puis par celle de rangée. Celles
+qui ressemblent à une meilleure viennent en dernier. Un clic sur l’une va à
+cette photo.
 
 Pour un album, le panneau dit aussi, pour chaque copie, si l’album y est et,
 pour chaque stockage, où en est sa sauvegarde et ce qu’elle coûte. Les deux
 permettent de choisir si l’album y va.
 
-Le panneau a neuf sections : Annotations, Qualité, Personnes, Texte dans la
-photo, Partage et description, Fichier, Appareil, Autres champs EXIF et
-Lieu. Un clic sur un titre replie ou ouvre sa section, et chacune reste
-comme vous l’avez laissée. Une section qui n’a rien à dire n’est pas
-affichée.
+Le panneau a neuf sections : Annotations, Qualité, Personnes, Texte dans la
+photo, Partage et description, Fichier, Appareil, Autres champs EXIF et Lieu.
+Un clic sur un titre replie ou ouvre sa section, et chacune reste comme vous
+l’avez laissée. Une section qui n’a rien à dire n’est pas affichée. Sans
+photo sélectionnée, les sections sont Détails, Lieux, Partage, Copies et
+sauvegardes, Wikimedia Commons et Meilleures photos.
 
 ### Objectifs anamorphiques
 

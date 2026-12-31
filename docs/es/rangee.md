@@ -1163,10 +1163,10 @@ calculado, y los campos que puedes rellenar.
 Cuando no hay ninguna foto seleccionada, el panel habla de toda la página:
 cuántas fotos, cuándo se hicieron, su tamaño, cuántas habéis puntuado tú y
 rangée, sus álbumes, sus cámaras y las personas nombradas en ellas. Con un
-filtro, habla de las fotos mostradas. Debajo, unas imágenes muy pequeñas
-llenan el espacio que queda, las mejores fotos primero: por tu puntuación,
-luego por la de rangée. Las que se parecen a otra mejor van al final. Un
-clic en una va a esa foto.
+filtro, habla de las fotos mostradas. Un mapa muestra dónde se hicieron. Al
+final, unas imágenes muy pequeñas muestran las mejores fotos primero: por tu
+puntuación, luego por la de rangée. Las que se parecen a otra mejor van al
+final. Un clic en una va a esa foto.
 
 De un álbum, el panel dice también, para cada copia, si el álbum está allí y,
 para cada almacenamiento, cómo está su copia de seguridad y lo que cuesta. En
@@ -1174,8 +1174,10 @@ ambos casos permite elegir si el álbum va allí.
 
 El panel tiene nueve secciones: Anotaciones, Calidad, Personas, Texto en la
 foto, Compartido y descrito, Archivo, Cámara, Otros campos EXIF y Lugar. Un
-clic en un título pliega o abre su sección, y cada una queda como la
-dejaste. Una sección que no tiene nada que decir no se muestra.
+clic en un título pliega o abre su sección, y cada una queda como la dejaste.
+Una sección que no tiene nada que decir no se muestra. Sin ninguna foto
+seleccionada, las secciones son Detalles, Lugares, Compartir, Copias y copias
+de seguridad, Wikimedia Commons y Mejores fotos.
 
 ### Objetivos anamórficos
 

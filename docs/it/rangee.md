@@ -1154,21 +1154,22 @@ compilare.
 
 Quando nessuna foto è selezionata, il pannello parla di tutta la pagina:
 quante foto, quando sono state scattate, la loro dimensione, quante ne avete
-valutate tu e rangée, i loro album, le loro fotocamere e le persone
-nominate. Con un filtro, parla delle foto mostrate. Sotto, immagini molto
-piccole riempiono lo spazio rimasto, le foto migliori per prime: per la tua
-valutazione, poi per quella di rangée. Quelle simili a una migliore vengono
-per ultime. Un clic su una porta a quella foto.
+valutate tu e rangée, i loro album, le loro fotocamere e le persone nominate.
+Con un filtro, parla delle foto mostrate. Una mappa mostra dove sono state
+scattate. Alla fine, immagini molto piccole mostrano le foto migliori per
+prime: per la tua valutazione, poi per quella di rangée. Quelle simili a una
+migliore vengono per ultime. Un clic su una porta a quella foto.
 
 Per un album, il pannello dice anche, per ogni copia, se l'album è lì e, per
 ogni spazio online, a che punto è il suo backup e quanto costa. In entrambi i
 casi permette di scegliere se l'album va lì.
 
-Il pannello ha nove sezioni: Annotazioni, Qualità, Persone, Testo nella
-foto, Condivisione e descrizione, File, Fotocamera, Altri campi EXIF e
-Luogo. Un clic su un titolo ripiega o apre la sua sezione, e ciascuna resta
-come è stata lasciata. Una sezione che non ha nulla da dire non viene
-mostrata.
+Il pannello ha nove sezioni: Annotazioni, Qualità, Persone, Testo nella foto,
+Condivisione e descrizione, File, Fotocamera, Altri campi EXIF e Luogo. Un
+clic su un titolo ripiega o apre la sua sezione, e ciascuna resta come è
+stata lasciata. Una sezione che non ha nulla da dire non viene mostrata.
+Senza foto selezionate, le sezioni sono Dettagli, Luoghi, Condivisione, Copie
+e backup, Wikimedia Commons e Foto migliori.
 
 ### Obiettivi anamorfici
 

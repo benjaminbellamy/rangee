@@ -19005,7 +19005,6 @@ impl Ui {
     /// Lays the sections of the panel, each folded or open as it was left,
     /// and hidden until something is put in it.
     fn lay_info_sections(&self) {
-        let folded = self.settings.folded_info_sections();
         let mut sections = self.info_sections.borrow_mut();
         for (key, title) in [
             ("annotations", tr("Annotations")),
@@ -19018,24 +19017,39 @@ impl Ui {
             ("exif", tr("Other EXIF fields")),
             ("place", tr("Place")),
         ] {
-            let content = gtk::Box::new(gtk::Orientation::Vertical, 6);
-            content.set_margin_top(6);
-            content.set_margin_start(12);
-            let section = gtk::Expander::new(None);
-            section.set_label_widget(Some(&left_label(&title, Some("heading"))));
-            section.set_child(Some(&content));
-            section.set_expanded(!folded.iter().any(|folded| folded == key));
+            let (section, content) = self.foldable(key, &title);
             section.set_visible(false);
-            let sender = self.sender.clone();
-            section.connect_expanded_notify(move |section| {
-                post(
-                    &sender,
-                    Message::InfoSectionFolded(key, !section.is_expanded()),
-                );
-            });
             self.info_lines.append(&section);
             sections.insert(key, (section, content));
         }
+    }
+
+    /// A section of the panel, folded or open as it was left, and where its
+    /// lines go.
+    fn foldable(&self, key: &'static str, title: &str) -> (gtk::Expander, gtk::Box) {
+        let content = gtk::Box::new(gtk::Orientation::Vertical, 6);
+        content.set_margin_top(6);
+        content.set_margin_start(12);
+        let section = gtk::Expander::new(None);
+        section.set_label_widget(Some(&left_label(title, Some("heading"))));
+        section.set_child(Some(&content));
+        let folded = self.settings.folded_info_sections();
+        section.set_expanded(!folded.iter().any(|folded| folded == key));
+        let sender = self.sender.clone();
+        section.connect_expanded_notify(move |section| {
+            post(
+                &sender,
+                Message::InfoSectionFolded(key, !section.is_expanded()),
+            );
+        });
+        (section, content)
+    }
+
+    /// A section of the panel about a whole page, put at its end.
+    fn page_section(&self, of: &gtk::Box, key: &'static str, title: &str) -> gtk::Box {
+        let (section, content) = self.foldable(key, title);
+        of.append(&section);
+        content
     }
 
     /// Where the lines of a section of the panel go; the section shows
@@ -20208,6 +20222,21 @@ impl Ui {
         places_told(&names)
     }
 
+    /// Puts the small map in a section, with the names of the places under it.
+    fn lay_places(
+        &self,
+        section: &gtk::Box,
+        map: &crate::map::SmallMap,
+        rows: &[glib::BoxedAnyObject],
+    ) {
+        section.append(map.widget());
+        for name in self.names_of_places(rows) {
+            let name = left_label(&name, None);
+            name.set_selectable(true);
+            section.append(&name);
+        }
+    }
+
     fn fill_info(&self) {
         if !self.info_button.is_active() {
             return;
@@ -20230,14 +20259,25 @@ impl Ui {
         self.info_sections.borrow_mut().clear();
         let rows = selected_rows(&self.photo_selection);
         if let Some(map) = &self.info_map {
+            let whole_page = match rows.is_empty() {
+                true => self.listed_rows(),
+                false => Vec::new(),
+            };
+            let positions = |rows: &[glib::BoxedAnyObject]| -> Vec<(f64, f64)> {
+                rows.iter()
+                    .filter_map(|row| row.borrow::<ListedPhoto>().photo.position)
+                    .collect()
+            };
+            let mut pinned = positions(&rows);
             // One pin for photos taken at the very same spot.
-            let mut positions: Vec<(f64, f64)> = rows
-                .iter()
-                .filter_map(|row| row.borrow::<ListedPhoto>().photo.position)
-                .collect();
-            positions.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
-            positions.dedup();
-            map.show(&positions);
+            pinned.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+            pinned.dedup();
+            // Of a whole page, one for each place: it can hold thousands.
+            let mut places = HashSet::new();
+            let mut of_page = positions(&whole_page);
+            of_page.retain(|position| places.insert(PlaceKey::of(*position)));
+            pinned.extend(of_page);
+            map.show(&pinned);
         }
         if rows.is_empty() {
             self.fill_page_info();
@@ -20254,12 +20294,7 @@ impl Ui {
         if let Some(map) = &self.info_map
             && map.widget().is_visible()
         {
-            self.info_section("place").append(map.widget());
-            for name in self.names_of_places(&rows) {
-                let name = left_label(&name, None);
-                name.set_selectable(true);
-                self.info_section("place").append(&name);
-            }
+            self.lay_places(&self.info_section("place"), map, &rows);
         }
         self.fill_annotations();
         if let [row] = rows.as_slice() {
@@ -20389,7 +20424,7 @@ impl Ui {
                 }
             })
             .collect();
-        self.info_lines
+        self.page_section(&self.info_lines, "page-best", &tr("Best photos"))
             .append(&best_pictures(root, self.sender.clone(), photos));
     }
 
@@ -20415,9 +20450,15 @@ impl Ui {
                 &Shared::Same(written.text),
             ));
         }
+        let details = self.page_section(&self.info_lines, "page-details", &tr("Details"));
         for (name, value) in lines {
-            self.info_lines
-                .append(&info_line(&name, &Shared::Same(value)));
+            details.append(&info_line(&name, &Shared::Same(value)));
+        }
+        if let Some(map) = &self.info_map
+            && map.widget().is_visible()
+        {
+            let places = self.page_section(&self.info_lines, "page-places", &tr("Places"));
+            self.lay_places(&places, map, &self.listed_rows());
         }
         self.info_lines.append(&self.info_backups);
         self.fill_album_backups();
@@ -20438,16 +20479,16 @@ impl Ui {
                 shared_together(held.flat_map(|(_, places)| places))
             };
             if let Some(shares) = self.shares_of(Some(&album), &together) {
-                let title = left_label(&tr("Shared"), Some("caption"));
-                title.add_css_class("dim-label");
-                self.info_backups.append(&title);
-                self.info_backups.append(&shares);
+                self.page_section(&self.info_backups, "page-sharing", &tr("Sharing"))
+                    .append(&shares);
             }
+            let title = tr("Copies and backups");
+            let copies = self.page_section(&self.info_backups, "page-copies", &title);
             let title = left_label(&safety::title(), Some("caption"));
             title.add_css_class("dim-label");
-            self.info_backups.append(&title);
+            copies.append(&title);
             let known = self.safeties.borrow().get(&album).copied();
-            self.info_backups.append(&safety::lines(known));
+            copies.append(&safety::lines(known));
             let telling = |keeper: Keeper| {
                 let (sender, about) = (self.sender.clone(), album.clone());
                 move |said| post(&sender, keeper.told(Some(about.clone()), said))
@@ -20457,7 +20498,7 @@ impl Ui {
                 let to = Keeper::Copy(copy.root.clone());
                 let choice = albums_page::copy_choice(copy, said, telling(to));
                 choice.append(&self.albums_page.standing_on_copy(copy, &album));
-                self.info_backups.append(&choice);
+                copies.append(&choice);
             }
             for storage in self
                 .settings
@@ -20471,7 +20512,7 @@ impl Ui {
                 if let Some(standing) = self.albums_page.standing_of(storage, &album) {
                     choice.append(&standing);
                 }
-                self.info_backups.append(&choice);
+                copies.append(&choice);
             }
             let said = self.places_of_album(&album).iter().any(|folder| {
                 self.library_root()
@@ -20482,7 +20523,8 @@ impl Ui {
                 let album = album.clone();
                 post(&sender, Message::AlbumForCommons { album, said });
             });
-            self.info_backups.append(&box_of);
+            self.page_section(&self.info_backups, "page-commons", &tr("Wikimedia Commons"))
+                .append(&box_of);
         }
     }
 

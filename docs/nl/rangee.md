@@ -1171,10 +1171,10 @@ rangée heeft berekend, en de velden die u kunt invullen.
 Als er geen foto is geselecteerd, vertelt het paneel over de hele pagina:
 hoeveel foto’s, wanneer ze zijn gemaakt, hun grootte, hoeveel u en rangée er
 hebben gewaardeerd, hun albums, hun camera’s en de personen die erop zijn
-benoemd. Met een filter gaat het over de getoonde foto’s. Daaronder vullen
-heel kleine afbeeldingen de ruimte die over is, de beste foto’s eerst: op uw
-waardering, dan op die van rangée. Foto’s die op een betere lijken, komen
-als laatste. Een klik op een ervan gaat naar die foto.
+benoemd. Met een filter gaat het over de getoonde foto’s. Een kaart toont
+waar ze zijn gemaakt. Aan het eind tonen heel kleine afbeeldingen de beste
+foto’s eerst: op uw waardering, dan op die van rangée. Foto’s die op een
+betere lijken, komen als laatste. Een klik op een ervan gaat naar die foto.
 
 Van een album vertelt het paneel ook voor elke kopie of het album daar staat,
 en voor elke opslag hoe de back-up ervoor staat en wat die kost. In beide
@@ -1184,7 +1184,8 @@ Het paneel heeft negen secties: Aantekeningen, Kwaliteit, Personen, Tekst in
 de foto, Gedeeld en beschreven, Bestand, Camera, Andere EXIF-velden en
 Plaats. Een klik op een titel vouwt die sectie dicht of open, en elke sectie
 blijft zoals u ze hebt achtergelaten. Een sectie die niets te melden heeft,
-wordt niet getoond.
+wordt niet getoond. Zonder geselecteerde foto zijn de secties Details,
+Plaatsen, Delen, Kopieën en back-ups, Wikimedia Commons en Beste foto’s.
 
 ### Anamorfe objectieven
 

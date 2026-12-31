@@ -6668,6 +6668,15 @@ msgstr ""
 msgid "photos or fewer."
 msgstr ""
 
+msgid "Best photos"
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "Copies and backups"
+msgstr ""
+
 msgid "Tick it if this album is for Wikimedia Commons: the title, the texts, the categories and the subjects are then ready to be corrected when you share. Nothing is shared by itself."
 msgstr ""
 

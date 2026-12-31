@@ -153,7 +153,9 @@ pub fn frame(positions: &[(f64, f64)], width: f64, height: f64) -> Option<((f64,
     // room: the world is TILE × 2^zoom pixels wide.
     let level = |span: f64, room: f64| {
         if span > 0.0 {
-            ((room - 2.0 * FRAME_MARGIN).max(TILE) / (span * TILE)).log2()
+            // A map smaller than usual keeps smaller margins.
+            let margin = FRAME_MARGIN.min(room / 6.0);
+            ((room - 2.0 * margin) / (span * TILE)).log2()
         } else {
             MAX_ZOOM
         }
@@ -522,6 +524,23 @@ mod tests {
         assert_eq!(shared_place(&[Some(&pigalle), None]), None);
         assert_eq!(shared_place(&[None, Some(&pigalle)]), None);
         assert_eq!(shared_place(&[]), None);
+    }
+
+    /// The map of the panel is smaller than a tile.
+    #[test]
+    fn a_small_map_shows_its_outermost_pins_whole() {
+        let (width, height) = (262.0, 220.0);
+        // At a whole level, 250 pixels from one to the other.
+        let apart = 250.0 / (TILE * 4096.0);
+        let ends = [round((0.5, 0.35)), round((0.5, 0.35 + apart))];
+        let (centre, zoom) = frame(&ends, width, height).unwrap();
+        let pixels = TILE * zoom.exp2();
+        let (centre, pin) = (flat(centre), 24.0);
+        for end in ends {
+            let (x, y) = flat(end);
+            assert!((x - centre.0).abs() * pixels <= width / 2.0 - pin);
+            assert!((y - centre.1).abs() * pixels <= height / 2.0 - pin);
+        }
     }
 
     #[test]

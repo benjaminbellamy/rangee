@@ -1093,9 +1093,10 @@ fields you can fill.
 When no photo is selected, the panel tells of the whole page: how many
 photos, when they were taken, their size, how many you and rangée rated,
 their albums, their cameras and the people named on them. With a filter on,
-it tells of the photos shown. Under that, very small pictures fill the room
-left, the best photos first: by your rating, then by rangée's. Those that
-look like a better one come last. A click on one goes to that photo.
+it tells of the photos shown. A map shows where they were taken. At the end,
+very small pictures show the best photos first: by your rating, then by
+rangée's. Those that look like a better one come last. A click on one goes to
+that photo.
 
 For an album, the panel also tells of each copy whether the album is there,
 and of each storage how its backup stands and what it costs. Both let you
@@ -1103,8 +1104,10 @@ choose whether the album goes there.
 
 The panel is in nine sections: Annotations, Quality, People, Text in the
 photo, Shared and described, File, Camera, Other EXIF fields and Place. A
-click on a title folds or opens its section, and each stays as you left it.
-A section with nothing to say is not shown.
+click on a title folds or opens its section, and each stays as you left it. A
+section with nothing to say is not shown. Without a selected photo, the
+sections are Details, Places, Sharing, Copies and backups, Wikimedia Commons
+and Best photos.
 
 ### Anamorphic lenses
 

@@ -112,14 +112,29 @@ impl Kind {
     }
 }
 
+/// Why a task runs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Why {
+    /// rangée started it by itself.
+    ByItself,
+    Asked,
+    /// To share photos, which others are perhaps waiting for.
+    ToShare,
+}
+
 /// What the end of a task is worth telling, if anything: what went wrong
-/// always is, but not what the user stopped, nor a short task, nor one that
-/// rangée started by itself.
-pub fn worth_telling(stopped: bool, failed: bool, by_itself: bool, took: Duration) -> Option<Kind> {
+/// always is, but not what the user stopped, nor a short task unless it
+/// shared photos, nor one that rangée started by itself.
+pub fn worth_telling(stopped: bool, failed: bool, why: Why, took: Duration) -> Option<Kind> {
+    let is_told = match why {
+        Why::ByItself => false,
+        Why::Asked => took > LONG,
+        Why::ToShare => true,
+    };
     match (stopped, failed) {
         (true, _) => None,
         (false, true) => Some(Kind::Trouble),
-        (false, false) => (!by_itself && took > LONG).then_some(Kind::Done),
+        (false, false) => is_told.then_some(Kind::Done),
     }
 }
 
@@ -936,18 +951,17 @@ mod tests {
     }
 
     #[test]
-    fn only_long_tasks_and_troubles_are_told_never_what_the_user_stopped() {
+    fn long_tasks_shares_and_troubles_are_told_never_what_the_user_stopped() {
         let (short, long) = (Duration::from_secs(60), Duration::from_secs(61));
-        assert_eq!(worth_telling(false, false, false, long), Some(Kind::Done));
-        assert_eq!(worth_telling(false, false, false, short), None);
-        assert_eq!(worth_telling(false, false, true, long), None);
-        for by_itself in [false, true] {
-            assert_eq!(
-                worth_telling(false, true, by_itself, short),
-                Some(Kind::Trouble)
-            );
-            assert_eq!(worth_telling(true, true, by_itself, long), None);
-            assert_eq!(worth_telling(true, false, by_itself, long), None);
+        let told = |why, took| worth_telling(false, false, why, took);
+        assert_eq!(told(Why::Asked, long), Some(Kind::Done));
+        assert_eq!(told(Why::Asked, short), None);
+        assert_eq!(told(Why::ToShare, short), Some(Kind::Done));
+        assert_eq!(told(Why::ByItself, long), None);
+        for why in [Why::ByItself, Why::Asked, Why::ToShare] {
+            assert_eq!(worth_telling(false, true, why, short), Some(Kind::Trouble));
+            assert_eq!(worth_telling(true, true, why, long), None);
+            assert_eq!(worth_telling(true, false, why, long), None);
         }
     }
 

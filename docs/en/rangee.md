@@ -803,8 +803,8 @@ A click on it, or Ctrl+M, opens the list, grouped by nature:
 - **Albums still shared**: an album was shared as a web page, or last updated,
   more than 6 months ago, and whoever has the link still sees it. A click
   opens the list where you can stop sharing it.
-- **Finished tasks**: a task you started took more than a minute, and is
-  done.
+- **Finished tasks**: photos you shared are there, or another task you
+  started took more than a minute, and is done.
 - **Photo challenge**: the themes that Wikimedia Commons, the photo library
   of Wikipedia, proposes each month. Anyone can take part, with photos that
   are not there yet. One message a month; a click opens the page of the

@@ -2805,8 +2805,7 @@ struct TaskWidgets {
     /// Set to stop the task.
     stop: Arc<AtomicBool>,
     delete_check: Option<gtk::CheckButton>,
-    /// Whether rangée started it by itself: its end is then not told.
-    by_itself: bool,
+    why: bell::Why,
     /// The page the message about its end opens.
     about: Place,
     /// What to start again if quitting stops it, for the tasks that can.
@@ -9823,9 +9822,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ),
         (
             bell::Kind::Done,
-            tr("Tell when a long task is done"),
+            tr("Tell when photos are shared, or a long task is done"),
             tr(
-                "So that you can do something else during a long copy, and know when it is over. Only for tasks of more than one minute",
+                "So that you can do something else during a long copy, and know when it is over. Photos you share are always told, other tasks only when they take more than one minute",
             ),
         ),
         (
@@ -13494,7 +13493,7 @@ impl Ui {
             Message::SharedAlbumEdited(edited) => {
                 if self.starts_sharing() {
                     let title = format!("{} — {}", tr("Shared album"), edited.wanted.title);
-                    let (task, _) = self.add_task(&title, None, false);
+                    let (task, _) = self.add_sharing_task(&title);
                     tasks::spawn_change_shared_album(self.sender.clone(), task, *edited);
                 }
             }
@@ -15483,7 +15482,7 @@ impl Ui {
                     worth_telling = bell::worth_telling(
                         widgets.stop.load(Ordering::Relaxed),
                         failed,
-                        widgets.by_itself,
+                        widgets.why,
                         widgets.started.elapsed(),
                     )
                     .map(|kind| (kind, widgets.title.clone(), widgets.about.clone()));
@@ -17394,7 +17393,7 @@ impl Ui {
             }
         };
         let title = format!("{} — {what}", tr("Sharing on Wikimedia Commons"));
-        let (task, cancel) = self.add_task(&title, None, false);
+        let (task, cancel) = self.add_sharing_task(&title);
         tasks::spawn_share_on_commons(
             self.sender.clone(),
             task,
@@ -17645,7 +17644,7 @@ impl Ui {
             tr("Sharing on Pixelfed"),
             ngettext("{} photo", "{} photos", photos as u32).replace("{}", &photos.to_string())
         );
-        let (task, cancel) = self.add_task(&title, None, false);
+        let (task, cancel) = self.add_sharing_task(&title);
         tasks::spawn_post(self.sender.clone(), task, root, account, to_post, cancel);
     }
 
@@ -18556,7 +18555,7 @@ impl Ui {
         }
         let place = to_share.wanted.place.clone();
         let title = format!("{} — {}", tr("Sharing as a web page"), to_share.title);
-        let (task, cancel) = self.add_task(&title, None, false);
+        let (task, cancel) = self.add_sharing_task(&title);
         let language = crate::keywords::language().to_string();
         tasks::spawn_share_by_link(self.sender.clone(), task, place, to_share, language, cancel);
     }
@@ -18639,7 +18638,7 @@ impl Ui {
             tr("Sharing on Immich"),
             ngettext("{} photo", "{} photos", photos as u32).replace("{}", &photos.to_string())
         );
-        let (task, cancel) = self.add_task(&title, None, false);
+        let (task, cancel) = self.add_sharing_task(&title);
         tasks::spawn_publish(self.sender.clone(), task, to_publish, cancel);
     }
 
@@ -19288,7 +19287,7 @@ impl Ui {
             [album] => album.clone(),
             _ => format!("{} {}", albums.len(), tr("albums")),
         };
-        if let Some(kind) = bell::worth_telling(false, false, false, worked) {
+        if let Some(kind) = bell::worth_telling(false, false, bell::Why::Asked, worked) {
             self.tell(
                 kind,
                 format!("{} — {what}", tr("Analysing photos")),
@@ -25247,7 +25246,7 @@ impl Ui {
                 cancel: cancel_button,
                 stop: cancel.clone(),
                 delete_check,
-                by_itself: false,
+                why: bell::Why::Asked,
                 about,
                 plan: None,
             },
@@ -25255,10 +25254,19 @@ impl Ui {
         (id, cancel)
     }
 
+    /// Adds a task that shares photos: its end is told however short it is.
+    fn add_sharing_task(&self, title: &str) -> (u64, Arc<AtomicBool>) {
+        let (task, cancel) = self.add_task(title, None, false);
+        if let Some(widgets) = self.state.borrow_mut().tasks.get_mut(&task) {
+            widgets.why = bell::Why::ToShare;
+        }
+        (task, cancel)
+    }
+
     /// The task was not asked for by the user.
     fn by_itself(&self, task: u64) {
         if let Some(widgets) = self.state.borrow_mut().tasks.get_mut(&task) {
-            widgets.by_itself = true;
+            widgets.why = bell::Why::ByItself;
         }
     }
 

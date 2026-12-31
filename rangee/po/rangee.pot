@@ -5285,10 +5285,10 @@ msgstr ""
 msgid "Whoever has the link still sees these photos, and after 6 months you may have forgotten it"
 msgstr ""
 
-msgid "Tell when a long task is done"
+msgid "Tell when photos are shared, or a long task is done"
 msgstr ""
 
-msgid "So that you can do something else during a long copy, and know when it is over. Only for tasks of more than one minute"
+msgid "So that you can do something else during a long copy, and know when it is over. Photos you share are always told, other tasks only when they take more than one minute"
 msgstr ""
 
 msgid "Show messages from the website of rangée"

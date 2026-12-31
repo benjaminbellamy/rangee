@@ -237,7 +237,7 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   slower.
 - Tells you, behind a bell, what went wrong, which copies and backups are
   late, which drives are nearly full, which albums have long been shared as
-  a web page, and which long tasks are done.
+  a web page, and when photos are shared or a long task is done.
 - Shows there too the messages of its website: a new version, something
   important. They are read once a day, nothing is sent about you, and a
   switch turns this off. The photo challenge of Wikimedia Commons is told

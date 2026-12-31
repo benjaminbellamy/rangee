@@ -5291,11 +5291,11 @@ msgstr "Herinneren aan albums die nog als webpagina gedeeld zijn"
 msgid "Whoever has the link still sees these photos, and after 6 months you may have forgotten it"
 msgstr "Wie de link heeft, ziet deze foto’s nog steeds, en na 6 maanden bent u dat misschien vergeten"
 
-msgid "Tell when a long task is done"
-msgstr "Melden wanneer een lange taak klaar is"
+msgid "Tell when photos are shared, or a long task is done"
+msgstr "Melden wanneer foto’s zijn gedeeld of een lange taak klaar is"
 
-msgid "So that you can do something else during a long copy, and know when it is over. Only for tasks of more than one minute"
-msgstr "Zodat u iets anders kunt doen tijdens een lange kopie en weet wanneer die klaar is. Alleen voor taken van meer dan een minuut"
+msgid "So that you can do something else during a long copy, and know when it is over. Photos you share are always told, other tasks only when they take more than one minute"
+msgstr "Zodat u iets anders kunt doen tijdens een lange kopie en weet wanneer die klaar is. Foto’s die u deelt worden altijd gemeld, andere taken alleen als ze meer dan een minuut duren"
 
 msgid "Show messages from the website of rangée"
 msgstr "Berichten van de website van rangée tonen"

@@ -5291,11 +5291,11 @@ msgstr "An Alben erinnern, die noch als Webseite geteilt sind"
 msgid "Whoever has the link still sees these photos, and after 6 months you may have forgotten it"
 msgstr "Wer den Link hat, sieht diese Fotos noch immer, und nach 6 Monaten haben Sie es vielleicht vergessen"
 
-msgid "Tell when a long task is done"
-msgstr "Mitteilen, wenn eine lange Aufgabe erledigt ist"
+msgid "Tell when photos are shared, or a long task is done"
+msgstr "Mitteilen, wenn Fotos geteilt sind oder eine lange Aufgabe erledigt ist"
 
-msgid "So that you can do something else during a long copy, and know when it is over. Only for tasks of more than one minute"
-msgstr "Damit Sie während einer langen Kopie etwas anderes tun können und wissen, wann sie fertig ist. Nur für Aufgaben von mehr als einer Minute"
+msgid "So that you can do something else during a long copy, and know when it is over. Photos you share are always told, other tasks only when they take more than one minute"
+msgstr "Damit Sie während einer langen Kopie etwas anderes tun können und wissen, wann sie fertig ist. Fotos, die Sie teilen, werden immer gemeldet, andere Aufgaben nur, wenn sie mehr als eine Minute dauern"
 
 msgid "Show messages from the website of rangée"
 msgstr "Mitteilungen von der Website von rangée zeigen"

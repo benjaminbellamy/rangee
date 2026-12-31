@@ -855,8 +855,8 @@ sin leer. Un clic en ella, o Ctrl+M, abre la lista, agrupada por tipo:
 - **Álbumes aún compartidos**: un álbum se compartió como página web, o se
   actualizó, hace más de 6 meses, y quien tiene el enlace todavía lo ve. Un
   clic abre la lista donde puedes dejar de compartirlo.
-- **Tareas terminadas**: una tarea que has iniciado ha durado más de un
-  minuto, y ha terminado.
+- **Tareas terminadas**: las fotos que compartes han llegado, u otra tarea
+  que has iniciado ha durado más de un minuto, y ha terminado.
 - **Desafío fotográfico**: los temas que Wikimedia Commons, la fototeca de
   Wikipedia, propone cada mes. Cualquiera puede participar, con fotos que
   aún no estén allí. Un mensaje al mes; un clic abre la página del desafío

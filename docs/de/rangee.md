@@ -895,8 +895,9 @@ geordnet:
 - **Noch geteilte Alben**: Ein Album wurde vor mehr als 6 Monaten als
   Webseite geteilt oder zuletzt aktualisiert, und wer den Link hat, sieht es
   noch. Ein Klick öffnet die Liste, in der Sie das Teilen beenden können.
-- **Erledigte Aufgaben**: Eine Aufgabe, die Sie gestartet haben, hat mehr
-  als eine Minute gedauert und ist fertig.
+- **Erledigte Aufgaben**: Fotos, die Sie teilen, sind angekommen, oder eine
+  andere Aufgabe, die Sie gestartet haben, hat mehr als eine Minute gedauert
+  und ist fertig.
 - **Foto-Wettbewerb**: die Themen, die Wikimedia Commons, die Fotosammlung
   der Wikipedia, jeden Monat vorschlägt. Alle können mitmachen, mit Fotos,
   die dort noch nicht sind. Eine Mitteilung im Monat; ein Klick öffnet die

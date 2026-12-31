@@ -867,8 +867,8 @@ erop, of Ctrl+M, opent de lijst, gegroepeerd naar soort:
 - **Nog gedeelde albums**: een album is meer dan 6 maanden geleden als
   webpagina gedeeld of voor het laatst bijgewerkt, en wie de link heeft, ziet het
   nog. Een klik opent de lijst waar u het delen kunt stoppen.
-- **Voltooide taken**: een taak die u hebt gestart duurde langer dan een
-  minuut, en is klaar.
+- **Voltooide taken**: foto’s die u deelt zijn aangekomen, of een andere taak
+  die u hebt gestart duurde langer dan een minuut, en is klaar.
 - **Foto-uitdaging**: de thema’s die Wikimedia Commons, de fotoverzameling
   van Wikipedia, elke maand voorstelt. Iedereen kan meedoen, met foto’s die
   er nog niet staan. Eén bericht per maand; een klik opent de pagina van de

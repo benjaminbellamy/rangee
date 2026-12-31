@@ -874,8 +874,9 @@ clic dessus, ou Ctrl+M, ouvre la liste, groupée par nature :
 - **Albums toujours partagés** : un album a été partagé en page web, ou mis
   à jour, il y a plus de 6 mois, et toute personne qui a le lien le voit
   encore. Un clic ouvre la liste où vous pouvez cesser de le partager.
-- **Tâches terminées** : une tâche que vous avez lancée a pris plus d’une
-  minute, et elle est finie.
+- **Tâches terminées** : des photos que vous partagez sont arrivées, ou une
+  autre tâche que vous avez lancée a pris plus d’une minute, et elle est
+  finie.
 - **Défi photo** : les thèmes que Wikimedia Commons, la photothèque de
   Wikipédia, propose chaque mois. Tout le monde peut participer, avec des
   photos qui n’y sont pas encore. Un message par mois ; un clic ouvre la

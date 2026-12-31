@@ -849,8 +849,8 @@ tipo:
 - **Album ancora condivisi**: un album è stato condiviso come pagina web, o
   aggiornato, più di 6 mesi fa, e chi ha il link lo vede ancora. Un clic
   apre l'elenco in cui si può smettere di condividerlo.
-- **Attività terminate**: un'attività avviata a mano è durata più di un
-  minuto, ed è finita.
+- **Attività terminate**: le foto condivise sono arrivate, o un'altra
+  attività avviata a mano è durata più di un minuto, ed è finita.
 - **Sfida fotografica**: i temi che Wikimedia Commons, la raccolta di foto
   di Wikipedia, propone ogni mese. Tutti possono partecipare, con foto che
   non ci sono ancora. Un messaggio al mese; un clic apre la pagina della

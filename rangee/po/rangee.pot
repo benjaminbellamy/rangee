@@ -869,6 +869,72 @@ msgstr ""
 msgid "All the photos of this album are there."
 msgstr ""
 
+msgid "This storage holds no backup yet."
+msgstr ""
+
+msgid "Downloading…"
+msgstr ""
+
+msgid "Choose an earlier day to find a photo or an album deleted since: each backup shows the albums as they were that day"
+msgstr ""
+
+msgid "Asking the storage…"
+msgstr ""
+
+msgid "Which backup"
+msgstr ""
+
+msgid "Your kind of storage is meant for what is seldom read: opening a photo may be charged. Looking at the albums and at the small pictures is not."
+msgstr ""
+
+msgid "Browse the backup"
+msgstr ""
+
+msgid "Delete the small pictures"
+msgstr ""
+
+msgid "Use it when you are done looking: the small pictures and texts kept on your computer are deleted, and this window closes. The backup does not change"
+msgstr ""
+
+msgid "Choose an album"
+msgstr ""
+
+msgid "Its small pictures and texts are downloaded once, then kept on your computer."
+msgstr ""
+
+msgid "Back to the list (Escape)"
+msgstr ""
+
+msgid "Full screen (F11)"
+msgstr ""
+
+msgid "Previous photo (Left)"
+msgstr ""
+
+msgid "Next photo (Right)"
+msgstr ""
+
+msgid "You see what is kept on your computer."
+msgstr ""
+
+msgid "This album did not come"
+msgstr ""
+
+msgid "See the photos of this album as they were that day"
+msgstr ""
+
+msgid "This album was not in the backup that day"
+msgstr ""
+
+msgid "Choose another album, or another day."
+msgstr ""
+
+msgid "No photo in this album"
+msgstr ""
+
+msgid "Not in the storage"
+msgstr ""
+
 msgid "No album yet"
 msgstr ""
 
@@ -2864,16 +2930,10 @@ msgstr ""
 msgid "Choose an earlier day if something was deleted or changed by mistake since: each backup tells the albums as they were that day"
 msgstr ""
 
-msgid "Asking the storage…"
-msgstr ""
-
 msgid "Choose an empty folder…"
 msgstr ""
 
 msgid "Choose where the photos come back: an empty folder or an empty disk. To go on with a restore that was stopped, choose its folder again"
-msgstr ""
-
-msgid "Which backup"
 msgstr ""
 
 msgid "Which albums"
@@ -4997,9 +5057,6 @@ msgstr ""
 msgid "Different values"
 msgstr ""
 
-msgid "Full screen (F11)"
-msgstr ""
-
 msgid "Select this photo along with those already selected. With Shift: all the photos since the last one selected"
 msgstr ""
 
@@ -5154,15 +5211,6 @@ msgid "Set the position…"
 msgstr ""
 
 msgid "Type where the selected photo was taken: coordinates or a place name"
-msgstr ""
-
-msgid "Previous photo (Left)"
-msgstr ""
-
-msgid "Next photo (Right)"
-msgstr ""
-
-msgid "Back to the list (Escape)"
 msgstr ""
 
 msgid "Render with darktable"
@@ -6872,9 +6920,6 @@ msgstr ""
 msgid "Its photos are not known yet"
 msgstr ""
 
-msgid "Browse the backup"
-msgstr ""
-
 msgid "Start by choosing the working drive: the external disk or the folder that will hold your photos."
 msgstr ""
 
@@ -6924,6 +6969,9 @@ msgid "Encrypted: only your passphrase opens it."
 msgstr ""
 
 msgid "Back up now"
+msgstr ""
+
+msgid "Browse…"
 msgstr ""
 
 msgid "Finish setting up"

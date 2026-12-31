@@ -3163,7 +3163,7 @@ pub fn spawn_rename_on_copies(
 }
 
 /// Opens the backup a storage holds, with what the keyring keeps.
-fn open_backup(storage: &Storage) -> Result<Backup, String> {
+pub fn open_backup(storage: &Storage) -> Result<Backup, String> {
     let place = backup_place(storage)?;
     let lacking = tr(
         "No passphrase is saved: in the settings, under Accounts, press Edit beside the account, then type it",

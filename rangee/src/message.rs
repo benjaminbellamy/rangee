@@ -1157,6 +1157,9 @@ pub enum Message {
     },
     /// Whether photos shared on Wikimedia Commons are to hide a code.
     HiddenOnCommons(bool),
+    /// Opens the window that shows the photos of a backup.
+    BrowseBackup(u32),
+    BrowserClosed(u32),
     /// Asks what to restore from a storage, and where to.
     Restore(u32),
     /// Looks at a backup a storage holds: the one of this list, or the last.

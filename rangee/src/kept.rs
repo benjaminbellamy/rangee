@@ -19,6 +19,14 @@ pub fn covers_folder() -> PathBuf {
     glib::user_cache_dir().join("rangee").join("covers")
 }
 
+/// Where what was looked at of a backup is kept, by the name of its storage.
+pub fn backup_folder(storage: &str) -> PathBuf {
+    file(
+        &glib::user_cache_dir().join("rangee").join("backups"),
+        storage,
+    )
+}
+
 /// Where what the drives held is kept.
 pub fn drives_folder() -> PathBuf {
     glib::user_data_dir().join("rangee").join("drives")

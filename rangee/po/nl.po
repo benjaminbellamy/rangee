@@ -875,6 +875,72 @@ msgstr "Foto’s van deze opslag terughalen naar een lege map"
 msgid "All the photos of this album are there."
 msgstr "Alle foto’s van dit album staan daar."
 
+msgid "This storage holds no backup yet."
+msgstr "Deze opslag bevat nog geen back-up."
+
+msgid "Downloading…"
+msgstr "Downloaden…"
+
+msgid "Choose an earlier day to find a photo or an album deleted since: each backup shows the albums as they were that day"
+msgstr "Kies een eerdere dag om een sindsdien verwijderde foto of verwijderd album terug te vinden: elke back-up toont de albums zoals ze die dag waren"
+
+msgid "Asking the storage…"
+msgstr "De opslag raadplegen…"
+
+msgid "Which backup"
+msgstr "Welke back-up"
+
+msgid "Your kind of storage is meant for what is seldom read: opening a photo may be charged. Looking at the albums and at the small pictures is not."
+msgstr "Uw soort opslag is bedoeld voor wat zelden wordt gelezen: een foto openen kan iets kosten. De albums en de kleine afbeeldingen bekijken kost niets."
+
+msgid "Browse the backup"
+msgstr "Door de back-up bladeren"
+
+msgid "Delete the small pictures"
+msgstr "Kleine afbeeldingen verwijderen"
+
+msgid "Use it when you are done looking: the small pictures and texts kept on your computer are deleted, and this window closes. The backup does not change"
+msgstr "Gebruik dit als u klaar bent met kijken: de kleine afbeeldingen en teksten die op uw computer zijn bewaard, worden verwijderd en dit venster sluit. De back-up verandert niet"
+
+msgid "Choose an album"
+msgstr "Kies een album"
+
+msgid "Its small pictures and texts are downloaded once, then kept on your computer."
+msgstr "De kleine afbeeldingen en teksten ervan worden één keer gedownload en daarna op uw computer bewaard."
+
+msgid "Back to the list (Escape)"
+msgstr "Terug naar de lijst (Esc)"
+
+msgid "Full screen (F11)"
+msgstr "Volledig scherm (F11)"
+
+msgid "Previous photo (Left)"
+msgstr "Vorige foto (Links)"
+
+msgid "Next photo (Right)"
+msgstr "Volgende foto (Rechts)"
+
+msgid "You see what is kept on your computer."
+msgstr "U ziet wat op uw computer is bewaard."
+
+msgid "This album did not come"
+msgstr "Dit album is niet aangekomen"
+
+msgid "See the photos of this album as they were that day"
+msgstr "De foto's van dit album bekijken zoals ze die dag waren"
+
+msgid "This album was not in the backup that day"
+msgstr "Dit album zat die dag niet in de back-up"
+
+msgid "Choose another album, or another day."
+msgstr "Kies een ander album of een andere dag."
+
+msgid "No photo in this album"
+msgstr "Geen foto in dit album"
+
+msgid "Not in the storage"
+msgstr "Niet in de opslag"
+
 msgid "No album yet"
 msgstr "Nog geen album"
 
@@ -2870,17 +2936,11 @@ msgstr "De foto’s worden één voor één gedownload, ontsleuteld en gecontrol
 msgid "Choose an earlier day if something was deleted or changed by mistake since: each backup tells the albums as they were that day"
 msgstr "Kies een eerdere dag als er sindsdien iets per ongeluk is verwijderd of gewijzigd: elke back-up toont de albums zoals ze die dag waren"
 
-msgid "Asking the storage…"
-msgstr "De opslag raadplegen…"
-
 msgid "Choose an empty folder…"
 msgstr "Een lege map kiezen…"
 
 msgid "Choose where the photos come back: an empty folder or an empty disk. To go on with a restore that was stopped, choose its folder again"
 msgstr "Kies waar de foto’s terugkomen: een lege map of een lege schijf. Kies dezelfde map opnieuw om verder te gaan met terugzetten dat is gestopt"
-
-msgid "Which backup"
-msgstr "Welke back-up"
 
 msgid "Which albums"
 msgstr "Welke albums"
@@ -5003,9 +5063,6 @@ msgstr "Positie in het bestand"
 msgid "Different values"
 msgstr "Verschillende waarden"
 
-msgid "Full screen (F11)"
-msgstr "Volledig scherm (F11)"
-
 msgid "Select this photo along with those already selected. With Shift: all the photos since the last one selected"
 msgstr "Deze foto selecteren naast de al geselecteerde. Met Shift: alle foto’s vanaf de laatst geselecteerde"
 
@@ -5161,15 +5218,6 @@ msgstr "Positie instellen…"
 
 msgid "Type where the selected photo was taken: coordinates or a place name"
 msgstr "Typ waar de geselecteerde foto is gemaakt: coördinaten of een plaatsnaam"
-
-msgid "Previous photo (Left)"
-msgstr "Vorige foto (Links)"
-
-msgid "Next photo (Right)"
-msgstr "Volgende foto (Rechts)"
-
-msgid "Back to the list (Escape)"
-msgstr "Terug naar de lijst (Esc)"
 
 msgid "Render with darktable"
 msgstr "Renderen met darktable"
@@ -6878,9 +6926,6 @@ msgstr "Lezen is niet gelukt"
 msgid "Its photos are not known yet"
 msgstr "De foto’s hiervan zijn nog niet bekend"
 
-msgid "Browse the backup"
-msgstr "Door de back-up bladeren"
-
 msgid "Start by choosing the working drive: the external disk or the folder that will hold your photos."
 msgstr "Kies eerst de werkschijf: de externe schijf of de map die uw foto’s gaat bevatten."
 
@@ -6931,6 +6976,9 @@ msgstr "Versleuteld: alleen uw wachtwoordzin opent hem."
 
 msgid "Back up now"
 msgstr "Nu een back-up maken"
+
+msgid "Browse…"
+msgstr "Bladeren…"
 
 msgid "Finish setting up"
 msgstr "Instellen afmaken"

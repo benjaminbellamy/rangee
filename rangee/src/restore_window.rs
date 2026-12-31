@@ -47,7 +47,7 @@ pub struct Restored {
 }
 
 /// The day and time of a list, from its name.
-fn day_of(list: &str) -> String {
+pub fn day_of(list: &str) -> String {
     let when = match list.split_once('T') {
         Some((day, time)) => format!("{day}T{}", time.replace('-', ":")),
         None => list.to_string(),
@@ -60,7 +60,7 @@ fn photos(count: usize) -> String {
 }
 
 /// What an album would bring back, for the line under its name.
-fn told(album: &Restorable) -> String {
+pub fn told(album: &Restorable) -> String {
     let mut told = format!(
         "{}, {}",
         photos(album.photos),
@@ -523,7 +523,7 @@ impl RestoreWindow {
 }
 
 /// Why a file did not come back, in the language of the application.
-fn why_told(why: &str) -> String {
+pub fn why_told(why: &str) -> String {
     match why {
         NOT_THERE => tr("it is not in this storage"),
         NOT_AS_SENT => tr("it is damaged online"),

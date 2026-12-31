@@ -875,6 +875,72 @@ msgstr "Traer las fotos de este almacenamiento a una carpeta vacía"
 msgid "All the photos of this album are there."
 msgstr "Todas las fotos de este álbum están ahí."
 
+msgid "This storage holds no backup yet."
+msgstr "Este almacenamiento aún no contiene ninguna copia de seguridad."
+
+msgid "Downloading…"
+msgstr "Descargando…"
+
+msgid "Choose an earlier day to find a photo or an album deleted since: each backup shows the albums as they were that day"
+msgstr "Elige un día anterior para encontrar una foto o un álbum borrados desde entonces: cada copia de seguridad muestra los álbumes como estaban ese día"
+
+msgid "Asking the storage…"
+msgstr "Consultando al almacenamiento…"
+
+msgid "Which backup"
+msgstr "Qué copia de seguridad"
+
+msgid "Your kind of storage is meant for what is seldom read: opening a photo may be charged. Looking at the albums and at the small pictures is not."
+msgstr "Tu tipo de almacenamiento está pensado para lo que se lee pocas veces: abrir una foto puede tener un coste. Mirar los álbumes y las imágenes pequeñas no lo tiene."
+
+msgid "Browse the backup"
+msgstr "Explorar la copia de seguridad"
+
+msgid "Delete the small pictures"
+msgstr "Borrar las imágenes pequeñas"
+
+msgid "Use it when you are done looking: the small pictures and texts kept on your computer are deleted, and this window closes. The backup does not change"
+msgstr "Úsalo cuando termines de mirar: las imágenes pequeñas y los textos guardados en tu equipo se borran y esta ventana se cierra. La copia de seguridad no cambia"
+
+msgid "Choose an album"
+msgstr "Elige un álbum"
+
+msgid "Its small pictures and texts are downloaded once, then kept on your computer."
+msgstr "Sus imágenes pequeñas y sus textos se descargan una sola vez y luego se guardan en tu equipo."
+
+msgid "Back to the list (Escape)"
+msgstr "Volver a la lista (Esc)"
+
+msgid "Full screen (F11)"
+msgstr "Pantalla completa (F11)"
+
+msgid "Previous photo (Left)"
+msgstr "Foto anterior (Izquierda)"
+
+msgid "Next photo (Right)"
+msgstr "Foto siguiente (Derecha)"
+
+msgid "You see what is kept on your computer."
+msgstr "Ves lo que está guardado en tu equipo."
+
+msgid "This album did not come"
+msgstr "Este álbum no ha llegado"
+
+msgid "See the photos of this album as they were that day"
+msgstr "Ver las fotos de este álbum como estaban ese día"
+
+msgid "This album was not in the backup that day"
+msgstr "Este álbum no estaba en la copia de seguridad ese día"
+
+msgid "Choose another album, or another day."
+msgstr "Elige otro álbum u otro día."
+
+msgid "No photo in this album"
+msgstr "Ninguna foto en este álbum"
+
+msgid "Not in the storage"
+msgstr "No está en el almacenamiento"
+
 msgid "No album yet"
 msgstr "Ningún álbum por ahora"
 
@@ -2870,17 +2936,11 @@ msgstr "Las fotos se descargan, se descifran y se comprueban una a una. Nada cam
 msgid "Choose an earlier day if something was deleted or changed by mistake since: each backup tells the albums as they were that day"
 msgstr "Elige un día anterior si desde entonces se eliminó o cambió algo por error: cada copia da los álbumes como eran ese día"
 
-msgid "Asking the storage…"
-msgstr "Consultando al almacenamiento…"
-
 msgid "Choose an empty folder…"
 msgstr "Elegir una carpeta vacía…"
 
 msgid "Choose where the photos come back: an empty folder or an empty disk. To go on with a restore that was stopped, choose its folder again"
 msgstr "Elige adónde vuelven las fotos: una carpeta vacía o un disco vacío. Para continuar una restauración detenida, elige de nuevo su carpeta"
-
-msgid "Which backup"
-msgstr "Qué copia de seguridad"
 
 msgid "Which albums"
 msgstr "Qué álbumes"
@@ -5003,9 +5063,6 @@ msgstr "Posición en el archivo"
 msgid "Different values"
 msgstr "Valores distintos"
 
-msgid "Full screen (F11)"
-msgstr "Pantalla completa (F11)"
-
 msgid "Select this photo along with those already selected. With Shift: all the photos since the last one selected"
 msgstr "Seleccionar esta foto además de las ya seleccionadas. Con Mayús: todas las fotos desde la última seleccionada"
 
@@ -5161,15 +5218,6 @@ msgstr "Fijar la posición…"
 
 msgid "Type where the selected photo was taken: coordinates or a place name"
 msgstr "Escribe dónde se tomó la foto seleccionada: unas coordenadas o un nombre de lugar"
-
-msgid "Previous photo (Left)"
-msgstr "Foto anterior (Izquierda)"
-
-msgid "Next photo (Right)"
-msgstr "Foto siguiente (Derecha)"
-
-msgid "Back to the list (Escape)"
-msgstr "Volver a la lista (Esc)"
 
 msgid "Render with darktable"
 msgstr "Renderizar con darktable"
@@ -6878,9 +6926,6 @@ msgstr "No se pudo leer"
 msgid "Its photos are not known yet"
 msgstr "Sus fotos aún no se conocen"
 
-msgid "Browse the backup"
-msgstr "Explorar la copia de seguridad"
-
 msgid "Start by choosing the working drive: the external disk or the folder that will hold your photos."
 msgstr "Empieza por elegir la unidad de trabajo: el disco externo o la carpeta que contendrá tus fotos."
 
@@ -6931,6 +6976,9 @@ msgstr "Cifrada: solo tu frase de contraseña la abre."
 
 msgid "Back up now"
 msgstr "Hacer copia"
+
+msgid "Browse…"
+msgstr "Explorar…"
 
 msgid "Finish setting up"
 msgstr "Terminar la configuración"

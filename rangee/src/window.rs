@@ -15,6 +15,7 @@ use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::{gdk, gdk_pixbuf, gio, glib};
 use rangee_core::backup::NewerThere;
+use rangee_core::backup::look;
 use rangee_core::describe::Describer;
 use rangee_core::device::{
     DeviceFile, PictureFolder, Plugged, Usb, Who, described, is_screenshots,
@@ -60,6 +61,7 @@ use crate::albums_away;
 use crate::albums_page::{self, AlbumsPage, Keeper, Safeties, Summed};
 use crate::asked_window::{AskedWindow, Reply};
 use crate::away_page::AwayPage;
+use crate::backup_browser::{self, Browser};
 use crate::backup_status::{self, Running, Standing, Underway};
 use crate::bell::{self, Bell};
 use crate::best_pictures::{BestPhoto, best_pictures, small_texture};
@@ -3613,6 +3615,8 @@ pub struct Ui {
     script_panel: scripts::Panel,
     /// The scripts being written, each in its window.
     editors: RefCell<Vec<Rc<Editor>>>,
+    /// The backups that are looked at, one window each.
+    browsers: RefCell<Vec<Rc<Browser>>>,
     /// Those of the menu of the photos.
     script_menu: gio::Menu,
     scripts: RefCell<Vec<scripts::Script>>,
@@ -11314,8 +11318,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let style = gtk::CssProvider::new();
     style.load_from_string(&format!(
-        "{STYLE}{}{}{}{}{}{}{}",
+        "{STYLE}{}{}{}{}{}{}{}{}",
         accent::STYLE,
+        backup_browser::STYLE,
         bell::STYLE,
         dashboard::STYLE,
         memories::STYLE,
@@ -11506,6 +11511,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         sections,
         script_panel,
         editors: RefCell::default(),
+        browsers: RefCell::default(),
         script_menu,
         scripts: RefCell::default(),
         script_keys,
@@ -13936,8 +13942,15 @@ impl Ui {
                     if !still && let Err(error) = kept::forget(&kept::drives_folder(), &name) {
                         self.log_line(&format!("{name}: {error}"));
                     }
+                    let looked_at = self.browsers.borrow().iter().find(|b| b.storage == id).cloned();
+                    if let Some(browser) = looked_at {
+                        browser.close();
+                    }
                     if !still {
                         self.forget_covers(&name);
+                        if let Err(error) = look::forget(&kept::backup_folder(&name)) {
+                            self.log_line(&error.to_string());
+                        }
                     }
                     self.count_again();
                 }
@@ -14236,6 +14249,22 @@ impl Ui {
                 if let Some(window) = &*self.asked.borrow() {
                     window.tell(told);
                 }
+            }
+            Message::BrowseBackup(id) => {
+                let known = self.browsers.borrow();
+                if let Some(browser) = known.iter().find(|browser| browser.storage == id) {
+                    return browser.present();
+                }
+                drop(known);
+                if let Some(storage) = self.settings.storage(id).filter(Storage::is_ready) {
+                    let browser = Browser::open(&self.window, &self.sender, &storage);
+                    self.browsers.borrow_mut().push(browser);
+                }
+            }
+            Message::BrowserClosed(id) => {
+                self.browsers
+                    .borrow_mut()
+                    .retain(|browser| browser.storage != id);
             }
             Message::Restore(id) => {
                 let Some(storage) = self.settings.storage(id).filter(Storage::is_ready) else {
@@ -15261,6 +15290,10 @@ impl Ui {
                         post(&sender, Message::QuitNow);
                     });
                     return;
+                }
+                // A window left open would keep rangée running.
+                for browser in self.browsers.borrow().iter() {
+                    browser.close();
                 }
                 self.bell.leave_desktop();
                 self.state.borrow().stopping_said.cancel();
@@ -22558,9 +22591,7 @@ impl Ui {
         coming.set_child_spacing(8);
         coming.set_line_spacing(6);
         coming.set_halign(gtk::Align::Center);
-        for label in [tr("Browse the backup"), tr("Wikimedia Commons")] {
-            coming.append(&later_button(&label));
-        }
+        coming.append(&later_button(&tr("Wikimedia Commons")));
         self.home.append(&coming);
         let mut falling = String::new();
         // The cards come last: a row of them falls together when there are
@@ -22956,6 +22987,7 @@ impl Ui {
             Message::BackUp(Some(storage_in(&id)))
         });
         let restore: ItemAction = (tr("Restore…"), |id| Message::Restore(storage_in(&id)));
+        let browse: ItemAction = (tr("Browse…"), |id| Message::BrowseBackup(storage_in(&id)));
         let albums: ItemAction = (tr("See the albums"), |_| Message::Go(Place::Albums));
         let bring_back = (
             "document-save-symbolic",
@@ -22968,14 +23000,14 @@ impl Ui {
         } else if storage.receives {
             let tooltip = tr("Send online what the backup does not hold yet, encrypted");
             (
-                vec![send, restore, albums, check, settings],
+                vec![send, restore, browse, albums, check, settings],
                 vec![(icon, tooltip), bring_back],
             )
         } else {
             let tooltip =
                 tr("Look at which photos this storage holds, and count them in the 3-2-1 rule");
             (
-                vec![check, restore, albums, settings],
+                vec![check, restore, browse, albums, settings],
                 vec![("view-refresh-symbolic", tooltip), bring_back],
             )
         };

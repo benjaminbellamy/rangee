@@ -585,6 +585,36 @@ An icon shows how each backup stands: backed up, waiting for the next
 backup, being sent, interrupted, failed, not backed up, or no longer backed
 up but still online. The pointer over it says which.
 
+### Browsing the backup
+
+To find a photo again, you do not need to restore an album. In the **More**
+menu of the card of the backup, press **Browse…**. A window shows the albums
+that are online, with their small pictures and their texts.
+
+- **Which backup** goes back to an earlier day, to find a photo or an album
+  deleted since.
+- A double click opens a photo at its full size. Left and Right go to the
+  previous and the next one, Escape goes back to the list.
+- To get photos back, tick them and press **Bring back**. They are copied to
+  their album on the active working drive, with their raw files, your texts
+  and your hearts, and each file is checked. An album that is gone is made
+  again.
+
+A photo that is still on the drive is not copied twice, and one that is in
+the trash of its album leaves it. When another photo of the album has the
+same name, nothing is replaced, and the **Log** says so. A file that is on
+the drive but damaged is not repaired: restore its album to an empty folder
+instead.
+
+The small pictures and the texts are kept on your computer, so that an album
+opens at once the next time, even without a network. **Delete the small
+pictures** removes them. Photos seen at their full size are deleted when the
+window closes. The backup itself never changes.
+
+At OVH, with **Infrequent Access** and **Active Archive**, opening a photo or
+bringing it back is charged. Looking at the albums and at the small pictures
+is not. This window was tried on a test storage only, not yet at OVH.
+
 ### Restoring the photos
 
 Press **Restore…** on the card of the backup, on the home page. A window asks
@@ -2502,7 +2532,6 @@ installed.
 
 These are planned and not built:
 
-- Looking at what the encrypted backup holds without restoring it.
 - Sharing on Wikimedia Commons.
 
 ## Your feedback

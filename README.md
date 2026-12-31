@@ -40,7 +40,8 @@ rangée was developed with the help of generative AI.
   You say of each album whether it goes to each copy and each backup; an
   album goes whole or not at all. The copies and the backups are brought up
   to date when you ask. A backup is restored to an empty folder, all of it
-  or some albums, each file checked.
+  or some albums, each file checked. You can also browse it, and bring back
+  only the photos you miss.
 - **Sharing is apart from storage.** Chosen photos are sent to places where
   others see them: an Immich server, Pixelfed, or a web page anyone can open
   with its link; Wikimedia Commons is planned. Such a place holds copies to
@@ -216,6 +217,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Backs up the albums you choose, encrypted, to one or more S3-compatible
   storages or servers (SFTP, FTPS, FTP). Each album has its own choice for
   each backup, and an icon shows how its backup stands.
+- Shows the photos of a backup without restoring it, as they were on the day
+  you choose, and brings back to their album those deleted by mistake.
 - Keeps all your accounts online on one page, several of the same kind if you
   want: S3, SFTP, FTPS, FTP, Immich, Pixelfed. Each is tried before it is
   added, and one storage can serve both to back up and to share.
@@ -317,7 +320,6 @@ What is planned and not built yet, roughly in this order:
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.
-- **Browsing the backup** without restoring it.
 - **A new drive when the old one is full**, that still knows what was
   already imported.
 - **Drives that already hold photos**: taking them in as they are.

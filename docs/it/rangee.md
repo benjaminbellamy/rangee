@@ -614,6 +614,36 @@ Un'icona mostra a che punto è ogni backup: fatto, in attesa del prossimo
 backup, in invio, interrotto, non riuscito, non nel backup, oppure non più
 nel backup ma ancora online. Il puntatore sopra lo dice.
 
+### Sfogliare il backup
+
+Per ritrovare una foto non serve ripristinare un album. Nel menu **Altro**
+della scheda del backup, premere **Sfoglia…**. Una finestra mostra gli album
+che sono online, con le loro immagini piccole e i loro testi.
+
+- **Quale backup** torna a un giorno precedente, per ritrovare una foto o un
+  album eliminati da allora.
+- Un doppio clic apre una foto a grandezza intera. Sinistra e Destra passano
+  alla precedente e alla successiva, Esc torna all'elenco.
+- Per riavere delle foto, spuntarle e premere **Riporta**. Vengono copiate
+  nel loro album sull'unità di lavoro attiva, con i file raw, i testi e i
+  cuori, e ogni file viene controllato. Un album che non esiste più viene
+  ricreato.
+
+Una foto che è ancora sull'unità non viene copiata due volte, e una che è nel
+cestino del suo album ne esce. Quando un'altra foto dell'album ha lo stesso
+nome, non viene sostituito nulla, e il **Registro** lo dice. Un file che è
+sull'unità ma danneggiato non viene riparato: ripristinare invece il suo
+album in una cartella vuota.
+
+Le immagini piccole e i testi restano sul proprio computer, così un album si
+apre subito la volta dopo, anche senza rete. **Elimina le immagini piccole**
+li cancella. Le foto viste a grandezza intera vengono eliminate alla chiusura
+della finestra. Il backup non cambia mai.
+
+Da OVH, con **Infrequent Access** e **Active Archive**, aprire una foto o
+riportarla ha un costo. Guardare gli album e le immagini piccole no. Questa
+finestra è stata provata solo con uno spazio di prova, non ancora da OVH.
+
 ### Ripristinare le foto
 
 Premere **Ripristina…** sulla scheda del backup, nella pagina iniziale. Una
@@ -2636,8 +2666,6 @@ installato.
 
 Queste funzioni sono previste e non ancora realizzate:
 
-- La consultazione di ciò che contiene il backup cifrato, senza
-  ripristinarlo.
 - La condivisione su Wikimedia Commons.
 
 ## Opinioni e idee

@@ -653,6 +653,39 @@ nächste Sicherung, wird gesendet, unterbrochen, fehlgeschlagen, nicht
 gesichert, oder nicht mehr gesichert, aber noch online. Der Mauszeiger
 darüber sagt, was davon.
 
+### Die Sicherung durchsehen
+
+Um ein Foto wiederzufinden, müssen Sie kein Album wiederherstellen. Drücken
+Sie im Menü **Mehr** der Karte der Sicherung auf **Durchsuchen…**. Ein
+Fenster zeigt die Alben, die online sind, mit ihren kleinen Bildern und
+Texten.
+
+- **Welche Sicherung** geht zu einem früheren Tag zurück, um ein seitdem
+  gelöschtes Foto oder Album zu finden.
+- Ein Doppelklick öffnet ein Foto in voller Größe. Links und Rechts gehen zum
+  vorigen und zum nächsten, Escape geht zurück zur Liste.
+- Um Fotos zurückzubekommen, haken Sie sie an und drücken Sie
+  **Zurückholen**. Sie werden mit ihren Rohdateien, Ihren Texten und Ihren
+  Herzen in ihr Album auf dem aktiven Arbeitslaufwerk kopiert, und jede Datei
+  wird geprüft. Ein verschwundenes Album wird neu angelegt.
+
+Ein Foto, das noch auf dem Laufwerk ist, wird nicht zweimal kopiert, und
+eines im Papierkorb seines Albums kommt von dort zurück. Hat ein anderes Foto
+des Albums denselben Namen, wird nichts ersetzt, und das **Protokoll** sagt
+es. Eine Datei, die auf dem Laufwerk liegt, aber beschädigt ist, wird nicht
+repariert: Stellen Sie dafür ihr Album in einem leeren Ordner wieder her.
+
+Die kleinen Bilder und die Texte bleiben auf Ihrem Rechner, damit sich ein
+Album beim nächsten Mal sofort öffnet, auch ohne Netz. **Kleine Bilder
+löschen** entfernt sie. Fotos, die Sie in voller Größe angesehen haben,
+werden beim Schließen des Fensters gelöscht. Die Sicherung selbst ändert sich
+nie.
+
+Bei OVH kostet es mit **Infrequent Access** und **Active Archive** etwas, ein
+Foto zu öffnen oder zurückzuholen. Das Ansehen der Alben und der kleinen
+Bilder kostet nichts. Dieses Fenster wurde nur mit einem Testspeicher
+erprobt, noch nicht bei OVH.
+
 ### Die Fotos wiederherstellen
 
 Drücken Sie **Wiederherstellen…** auf der Karte der Sicherung, auf der
@@ -2747,8 +2780,6 @@ installiert ist.
 
 Das ist geplant und noch nicht gebaut:
 
-- Das Ansehen des Inhalts der verschlüsselten Sicherung, ohne sie
-  wiederherzustellen.
 - Teilen auf Wikimedia Commons.
 
 ## Ihre Rückmeldung

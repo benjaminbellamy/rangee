@@ -642,6 +642,39 @@ Une icône montre où en est chaque sauvegarde : sauvegardé, attend la
 prochaine sauvegarde, en cours d’envoi, interrompue, échec, pas sauvegardé,
 ou plus sauvegardé mais encore en ligne. Le pointeur posé dessus le dit.
 
+### Parcourir la sauvegarde
+
+Pour retrouver une photo, pas besoin de restaurer un album. Dans le menu
+**Plus** de la carte de la sauvegarde, appuyez sur **Parcourir…**. Une
+fenêtre montre les albums qui sont en ligne, avec leurs petites images et
+leurs textes.
+
+- **Quelle sauvegarde** revient à un jour plus ancien, pour retrouver une
+  photo ou un album supprimés depuis.
+- Un double-clic ouvre une photo en taille réelle. Gauche et Droite passent à
+  la précédente et à la suivante, Échap revient à la liste.
+- Pour récupérer des photos, cochez-les et appuyez sur **Ramener**. Elles
+  sont copiées dans leur album sur le disque de travail actif, avec leurs
+  fichiers bruts, vos textes et vos cœurs, et chaque fichier est vérifié. Un
+  album disparu est recréé.
+
+Une photo qui est encore sur le disque n’est pas copiée deux fois, et une
+photo qui est dans la corbeille de son album en sort. Quand une autre photo
+de l’album porte le même nom, rien n’est remplacé, et le **Journal** le dit.
+Un fichier qui est sur le disque mais abîmé n’est pas réparé : restaurez
+plutôt son album dans un dossier vide.
+
+Les petites images et les textes sont gardés sur votre ordinateur, pour que
+l’album s’ouvre tout de suite la fois suivante, même sans réseau. **Supprimer
+les petites images** les efface. Les photos vues en taille réelle sont
+supprimées à la fermeture de la fenêtre. La sauvegarde elle-même ne change
+jamais.
+
+Chez OVH, avec **Infrequent Access** et **Active Archive**, ouvrir une photo
+ou la ramener est facturé. Regarder les albums et les petites images ne l’est
+pas. Cette fenêtre n’a été essayée que sur un stockage de test, pas encore
+chez OVH.
+
 ### Restaurer les photos
 
 Appuyez sur **Restaurer…** sur la carte de la sauvegarde, sur la page
@@ -2704,8 +2737,6 @@ façon dont il est installé.
 
 Ceci est prévu et pas encore construit :
 
-- La consultation de ce que contient la sauvegarde chiffrée, sans la
-  restaurer.
 - Le partage sur Wikimedia Commons.
 
 ## Votre avis

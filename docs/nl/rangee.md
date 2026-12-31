@@ -632,6 +632,37 @@ Een pictogram toont hoe elke back-up ervoor staat: back-up gemaakt, wacht op
 de volgende back-up, wordt verzonden, onderbroken, mislukt, geen back-up, of
 geen back-up meer maar nog wel online. De aanwijzer erop zegt welke.
 
+### Door de back-up bladeren
+
+Om een foto terug te vinden hoeft u geen album terug te zetten. Druk in het
+menu **Meer** van de kaart van de back-up op **Bladeren…**. Een venster toont
+de albums die online staan, met hun kleine afbeeldingen en hun teksten.
+
+- **Welke back-up** gaat terug naar een eerdere dag, om een foto of een album
+  te vinden dat sindsdien is verwijderd.
+- Een dubbelklik opent een foto op volledige grootte. Links en Rechts gaan
+  naar de vorige en de volgende, Escape gaat terug naar de lijst.
+- Vink foto’s aan en druk op **Terughalen** om ze terug te krijgen. Ze worden
+  naar hun album op de actieve werkschijf gekopieerd, met hun raw-bestanden,
+  uw teksten en uw hartjes, en elk bestand wordt gecontroleerd. Een verdwenen
+  album wordt opnieuw gemaakt.
+
+Een foto die nog op de schijf staat, wordt niet twee keer gekopieerd, en een
+foto in de prullenbak van haar album komt daaruit terug. Heeft een andere
+foto van het album dezelfde naam, dan wordt er niets vervangen, en het
+**Logboek** zegt dat. Een bestand dat op de schijf staat maar beschadigd is,
+wordt niet hersteld: zet daarvoor het album terug in een lege map.
+
+De kleine afbeeldingen en de teksten blijven op uw computer, zodat een album
+de volgende keer meteen opent, ook zonder netwerk. **Kleine afbeeldingen
+verwijderen** wist ze. Foto’s die u op volledige grootte bekeek, worden
+verwijderd als het venster sluit. De back-up zelf verandert nooit.
+
+Bij OVH kost het met **Infrequent Access** en **Active Archive** geld om een
+foto te openen of terug te halen. De albums en de kleine afbeeldingen
+bekijken kost niets. Dit venster is alleen met een testopslag geprobeerd, nog
+niet bij OVH.
+
 ### De foto’s terugzetten
 
 Druk op **Terugzetten…** op de kaart van de back-up, op de startpagina. Een
@@ -2666,7 +2697,6 @@ het is geïnstalleerd.
 
 Dit is gepland en nog niet gebouwd:
 
-- Bekijken wat de versleutelde back-up bevat, zonder hem terug te zetten.
 - Delen op Wikimedia Commons.
 
 ## Uw mening

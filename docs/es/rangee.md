@@ -622,6 +622,38 @@ Un icono muestra cómo está cada copia de seguridad: copiado, espera la
 próxima copia, enviándose, interrumpida, fallida, sin copiar, o ya no se
 copia pero sigue en línea. El puntero encima dice cuál.
 
+### Explorar la copia de seguridad
+
+Para encontrar una foto no hace falta restaurar un álbum. En el menú **Más**
+de la ficha de la copia de seguridad, pulsa **Explorar…**. Una ventana
+muestra los álbumes que están en línea, con sus imágenes pequeñas y sus
+textos.
+
+- **Qué copia de seguridad** vuelve a un día anterior, para encontrar una
+  foto o un álbum borrados desde entonces.
+- Un doble clic abre una foto a tamaño completo. Izquierda y Derecha pasan a
+  la anterior y a la siguiente, Escape vuelve a la lista.
+- Para recuperar fotos, márcalas y pulsa **Traer de vuelta**. Se copian a su
+  álbum en la unidad de trabajo activa, con sus archivos RAW, tus textos y
+  tus corazones, y cada archivo se comprueba. Un álbum que ya no existe se
+  vuelve a crear.
+
+Una foto que sigue en la unidad no se copia dos veces, y una que está en la
+papelera de su álbum sale de ella. Cuando otra foto del álbum tiene el mismo
+nombre, no se sustituye nada, y el **Registro** lo dice. Un archivo que está
+en la unidad pero dañado no se repara: restaura su álbum en una carpeta
+vacía.
+
+Las imágenes pequeñas y los textos se guardan en tu equipo, para que un álbum
+se abra enseguida la próxima vez, incluso sin red. **Borrar las imágenes
+pequeñas** los elimina. Las fotos vistas a tamaño completo se borran al
+cerrar la ventana. La copia de seguridad nunca cambia.
+
+En OVH, con **Infrequent Access** y **Active Archive**, abrir una foto o
+traerla de vuelta tiene un coste. Mirar los álbumes y las imágenes pequeñas
+no lo tiene. Esta ventana solo se ha probado con un almacenamiento de prueba,
+todavía no en OVH.
+
 ### Restaurar las fotos
 
 Pulsa **Restaurar…** en la ficha de la copia de seguridad, en la página de
@@ -2638,7 +2670,6 @@ instalado.
 
 Esto está previsto y no está hecho:
 
-- Ver lo que contiene la copia de seguridad cifrada sin restaurarla.
 - Compartir en Wikimedia Commons.
 
 ## Tu opinión

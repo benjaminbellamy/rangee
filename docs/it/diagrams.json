@@ -11,7 +11,6 @@
  "Annotate": "Annotare",
  "stars, labels,": "stelle, etichette,",
  "texts, names": "testi, nomi",
- "the chosen photos": "le foto scelte",
  "Develop": "Sviluppare",
  "in darktable": "in darktable",
  "or another program": "o un altro programma",
@@ -301,5 +300,6 @@
  "Restore": "Ripristinare",
  "Real cost": "Costo reale",
  "Messages": "Messaggi",
- "Immich, Pixelfed or a web page": "Immich, Pixelfed o pagina web"
+ "on Immich, Pixelfed": "su Immich, Pixelfed",
+ "or a web page": "o una pagina web"
 }

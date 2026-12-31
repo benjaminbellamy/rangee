@@ -64,10 +64,10 @@ steps = [["Import", "from a card,", "a folder or a phone"], ["Analyse", "quality
 for i, s in enumerate(steps):
     d.box(30 + i * 210, 40, 170, 80, s)
     if i: d.arrow(30 + i * 210 - 40, 80, 30 + i * 210 - 3, 80)
-steps2 = [["Share", "the chosen photos", "Immich, Pixelfed or a web page"], ["Develop", "in darktable", "or another program"]]
+steps2 = [["Share", "on Immich, Pixelfed", "or a web page"], ["Develop", "in darktable", "or another program"]]
 for i, s in enumerate(steps2):
     d.box(240 + i * 210, 180, 170, 80, s)
-d.arrow(745, 120, 745, 220); d.arrow(745, 220, 623, 220)
+d.b.append(f'  <path d="M745 120V220H623" fill="none" stroke="{LINE}" stroke-width="1.5" marker-end="url(#tip)"/>')
 d.arrow(450, 220, 413, 220)
 d.box(30, 180, 170, 80, ["Verify", "the drive,", "now and then"], dashed=True)
 d.save("workflow")

@@ -11,7 +11,6 @@
  "Annotate": "Annoteren",
  "stars, labels,": "sterren, labels,",
  "texts, names": "teksten, namen",
- "the chosen photos": "de gekozen foto’s",
  "Develop": "Ontwikkelen",
  "in darktable": "in darktable",
  "or another program": "of ander programma",
@@ -301,5 +300,6 @@
  "Restore": "Terugzetten",
  "Real cost": "Echte kosten",
  "Messages": "Berichten",
- "Immich, Pixelfed or a web page": "Immich, Pixelfed, webpagina"
+ "on Immich, Pixelfed": "op Immich, Pixelfed",
+ "or a web page": "of een webpagina"
 }

@@ -10,6 +10,7 @@ use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::glib;
+use rangee_core::backup::look::NAME_TAKEN;
 use rangee_core::backup::{Begun, NOT_AS_SENT, NOT_THERE, Restorable, StorageClass, list_name};
 
 use crate::message::{Message, post};
@@ -527,6 +528,7 @@ pub fn why_told(why: &str) -> String {
     match why {
         NOT_THERE => tr("it is not in this storage"),
         NOT_AS_SENT => tr("it is damaged online"),
+        NAME_TAKEN => tr("another photo of its album has this name"),
         _ => why.to_string(),
     }
 }

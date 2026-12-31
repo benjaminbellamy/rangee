@@ -890,8 +890,26 @@ msgstr "Interrogazione dello spazio online…"
 msgid "Which backup"
 msgstr "Quale backup"
 
-msgid "Your kind of storage is meant for what is seldom read: opening a photo may be charged. Looking at the albums and at the small pictures is not."
-msgstr "Il tuo tipo di spazio è pensato per ciò che si legge di rado: aprire una foto può avere un costo. Guardare gli album e le immagini piccole no."
+msgid "Your kind of storage is meant for what is seldom read: opening a photo or bringing it back may be charged. Looking at the albums and at the small pictures is not."
+msgstr "Il tuo tipo di spazio è pensato per ciò che si legge di rado: aprire una foto o riportarla può avere un costo. Guardare gli album e le immagini piccole no."
+
+msgid "Select all"
+msgstr "Seleziona tutto"
+
+msgid "Select every photo of this album, to bring them all back"
+msgstr "Seleziona tutte le foto di questo album, per riportarle tutte"
+
+msgid "Unselect all"
+msgstr "Deseleziona tutto"
+
+msgid "Start choosing again: nothing is brought back until you press the button for it"
+msgstr "Ricomincia la scelta: niente viene riportato finché non premi il pulsante apposito"
+
+msgid "Bring back"
+msgstr "Riporta"
+
+msgid "Use it for photos deleted by mistake: those selected are copied to their album on your working drive, with their raw files, and checked. An album that is gone is made again. The backup does not change"
+msgstr "Per le foto eliminate per errore: quelle selezionate vengono copiate nel loro album sulla tua unità di lavoro, con i loro file raw, e controllate. Un album che non esiste più viene ricreato. Il backup non cambia"
 
 msgid "Browse the backup"
 msgstr "Sfoglia il backup"
@@ -907,6 +925,9 @@ msgstr "Scegli un album"
 
 msgid "Its small pictures and texts are downloaded once, then kept on your computer."
 msgstr "Le sue immagini piccole e i suoi testi vengono scaricati una sola volta, poi tenuti sul tuo computer."
+
+msgid "Photos are being brought back. Wait until that is done, then delete the small pictures."
+msgstr "Alcune foto stanno tornando. Aspetta la fine, poi elimina le immagini piccole."
 
 msgid "Back to the list (Escape)"
 msgstr "Torna all'elenco (Esc)"
@@ -938,8 +959,14 @@ msgstr "Scegli un altro album o un altro giorno."
 msgid "No photo in this album"
 msgstr "Nessuna foto in questo album"
 
+msgid "Tick the photos to bring back to their album."
+msgstr "Spunta le foto da riportare nel loro album."
+
 msgid "Not in the storage"
 msgstr "Non è nello spazio online"
+
+msgid "Select this photo along with those already selected, to bring them back together"
+msgstr "Seleziona questa foto oltre a quelle già selezionate, per riportarle insieme"
 
 msgid "No album yet"
 msgstr "Ancora nessun album"
@@ -2972,6 +2999,9 @@ msgstr "non è in questo spazio online"
 msgid "it is damaged online"
 msgstr "è danneggiato online"
 
+msgid "another photo of its album has this name"
+msgstr "un’altra foto del suo album ha questo nome"
+
 msgid "Your photos are back"
 msgstr "Le tue foto sono tornate"
 
@@ -4259,6 +4289,15 @@ msgstr "File NON ripristinati (vedi il Registro):"
 msgid "Restore failed"
 msgstr "Ripristino non riuscito"
 
+msgid "NOT brought back:"
+msgstr "NON riportato:"
+
+msgid "Bringing back failed"
+msgstr "Non è stato possibile riportare le foto"
+
+msgid "Stopped."
+msgstr "Interrotto."
+
 msgid "No key of Immich is saved: give one in the settings, under Accounts"
 msgstr "Nessuna chiave di Immich è salvata: indicane una nelle impostazioni, sotto Account"
 
@@ -5134,9 +5173,6 @@ msgstr "Script"
 
 msgid "Mark for the trash, or unmark"
 msgstr "Segna per il cestino, o togli il segno"
-
-msgid "Unselect all"
-msgstr "Deseleziona tutto"
 
 msgid "Select no photo (Escape)"
 msgstr "Non seleziona alcuna foto (Esc)"
@@ -6218,6 +6254,15 @@ msgstr "Scegli prima l'unità di lavoro."
 msgid "Choose the photo you found"
 msgstr "Scegli la foto trovata"
 
+msgid "Select a working drive first: the photos go to their album there."
+msgstr "Seleziona prima un’unità di lavoro: le foto vanno nel loro album su quella unità."
+
+msgid "Another task is running: wait for it to finish, then press the button again."
+msgstr "Un’altra attività è in corso: aspetta che finisca, poi premi di nuovo il pulsante."
+
+msgid "Bringing the photos back… The Tasks of rangée tell how far it is."
+msgstr "Le foto stanno tornando… Le Attività di rangée dicono a che punto è."
+
 msgid "A restore is running already: see the Tasks, where that can be stopped"
 msgstr "Un ripristino è già in corso: vedi le Attività, dove si può interrompere"
 
@@ -7280,6 +7325,11 @@ msgid_plural "No longer backed up, {} photos are still online"
 msgstr[0] "Backup non più fatto, {} foto è ancora online"
 msgstr[1] "Backup non più fatto, {} foto sono ancora online"
 
+msgid "{} photo selected"
+msgid_plural "{} photos selected"
+msgstr[0] "{} foto selezionata"
+msgstr[1] "{} foto selezionate"
+
 msgid "{} album"
 msgid_plural "{} albums"
 msgstr[0] "{} album"
@@ -7569,6 +7619,21 @@ msgid "{} photo moved to the trash of the drive it comes from"
 msgid_plural "{} photos moved to the trash of the drive they come from"
 msgstr[0] "{} foto spostata nel cestino della sua unità di origine"
 msgstr[1] "{} foto spostate nel cestino della loro unità di origine"
+
+msgid "{} photo is back in its album."
+msgid_plural "{} photos are back in their album."
+msgstr[0] "{} foto è di nuovo nel suo album."
+msgstr[1] "{} foto sono di nuovo nel loro album."
+
+msgid "{} photo was on the drive already."
+msgid_plural "{} photos were on the drive already."
+msgstr[0] "{} foto era già sull’unità."
+msgstr[1] "{} foto erano già sull’unità."
+
+msgid "{} file did NOT come back: the Log says why."
+msgid_plural "{} files did NOT come back: the Log says why."
+msgstr[0] "{} file NON è tornato: il Registro dice perché."
+msgstr[1] "{} file NON sono tornati: il Registro dice perché."
 
 msgid "place named"
 msgid_plural "places named"

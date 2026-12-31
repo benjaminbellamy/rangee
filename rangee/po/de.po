@@ -890,8 +890,26 @@ msgstr "Der Speicher wird befragt…"
 msgid "Which backup"
 msgstr "Welche Sicherung"
 
-msgid "Your kind of storage is meant for what is seldom read: opening a photo may be charged. Looking at the albums and at the small pictures is not."
-msgstr "Ihre Speicherart ist für selten Gelesenes gedacht: Das Öffnen eines Fotos kann etwas kosten. Das Ansehen der Alben und der kleinen Bilder kostet nichts."
+msgid "Your kind of storage is meant for what is seldom read: opening a photo or bringing it back may be charged. Looking at the albums and at the small pictures is not."
+msgstr "Ihre Speicherart ist für selten Gelesenes gedacht: Das Öffnen oder Zurückholen eines Fotos kann etwas kosten. Das Ansehen der Alben und der kleinen Bilder kostet nichts."
+
+msgid "Select all"
+msgstr "Alle auswählen"
+
+msgid "Select every photo of this album, to bring them all back"
+msgstr "Alle Fotos dieses Albums auswählen, um sie alle zurückzuholen"
+
+msgid "Unselect all"
+msgstr "Auswahl aufheben"
+
+msgid "Start choosing again: nothing is brought back until you press the button for it"
+msgstr "Neu auswählen: Es wird nichts zurückgeholt, bis Sie auf den Knopf dafür drücken"
+
+msgid "Bring back"
+msgstr "Zurückholen"
+
+msgid "Use it for photos deleted by mistake: those selected are copied to their album on your working drive, with their raw files, and checked. An album that is gone is made again. The backup does not change"
+msgstr "Für versehentlich gelöschte Fotos: Die ausgewählten werden mit ihren Rohdateien in ihr Album auf Ihrem Arbeitslaufwerk kopiert und geprüft. Ein verschwundenes Album wird neu angelegt. Die Sicherung ändert sich nicht"
 
 msgid "Browse the backup"
 msgstr "Sicherung durchsehen"
@@ -907,6 +925,9 @@ msgstr "Wählen Sie ein Album"
 
 msgid "Its small pictures and texts are downloaded once, then kept on your computer."
 msgstr "Seine kleinen Bilder und Texte werden einmal heruntergeladen und dann auf Ihrem Rechner behalten."
+
+msgid "Photos are being brought back. Wait until that is done, then delete the small pictures."
+msgstr "Es werden gerade Fotos zurückgeholt. Warten Sie, bis das fertig ist, und löschen Sie dann die kleinen Bilder."
 
 msgid "Back to the list (Escape)"
 msgstr "Zurück zur Liste (Esc)"
@@ -938,8 +959,14 @@ msgstr "Wählen Sie ein anderes Album oder einen anderen Tag."
 msgid "No photo in this album"
 msgstr "Kein Foto in diesem Album"
 
+msgid "Tick the photos to bring back to their album."
+msgstr "Haken Sie die Fotos an, die in ihr Album zurückkommen sollen."
+
 msgid "Not in the storage"
 msgstr "Nicht im Speicher"
+
+msgid "Select this photo along with those already selected, to bring them back together"
+msgstr "Dieses Foto zusätzlich zu den schon ausgewählten auswählen, um sie zusammen zurückzuholen"
 
 msgid "No album yet"
 msgstr "Noch kein Album"
@@ -2972,6 +2999,9 @@ msgstr "sie ist nicht in diesem Speicher"
 msgid "it is damaged online"
 msgstr "sie ist online beschädigt"
 
+msgid "another photo of its album has this name"
+msgstr "ein anderes Foto seines Albums hat diesen Namen"
+
 msgid "Your photos are back"
 msgstr "Ihre Fotos sind wieder da"
 
@@ -4259,6 +4289,15 @@ msgstr "NICHT wiederhergestellte Dateien (siehe Protokoll):"
 msgid "Restore failed"
 msgstr "Wiederherstellung fehlgeschlagen"
 
+msgid "NOT brought back:"
+msgstr "NICHT zurückgeholt:"
+
+msgid "Bringing back failed"
+msgstr "Das Zurückholen ist fehlgeschlagen"
+
+msgid "Stopped."
+msgstr "Angehalten."
+
 msgid "No key of Immich is saved: give one in the settings, under Accounts"
 msgstr "Kein Schlüssel von Immich ist gespeichert: Geben Sie einen in den Einstellungen unter Konten an"
 
@@ -5134,9 +5173,6 @@ msgstr "Skripte"
 
 msgid "Mark for the trash, or unmark"
 msgstr "Für den Papierkorb markieren oder Markierung aufheben"
-
-msgid "Unselect all"
-msgstr "Auswahl aufheben"
 
 msgid "Select no photo (Escape)"
 msgstr "Kein Foto auswählen (Esc)"
@@ -6218,6 +6254,15 @@ msgstr "Wählen Sie zuerst das Arbeitslaufwerk aus."
 msgid "Choose the photo you found"
 msgstr "Gefundenes Foto auswählen"
 
+msgid "Select a working drive first: the photos go to their album there."
+msgstr "Wählen Sie zuerst ein Arbeitslaufwerk: Dort kommen die Fotos in ihr Album."
+
+msgid "Another task is running: wait for it to finish, then press the button again."
+msgstr "Eine andere Aufgabe läuft: Warten Sie, bis sie fertig ist, und drücken Sie dann noch einmal auf den Knopf."
+
+msgid "Bringing the photos back… The Tasks of rangée tell how far it is."
+msgstr "Die Fotos werden zurückgeholt… Die Aufgaben von rangée zeigen, wie weit es ist."
+
 msgid "A restore is running already: see the Tasks, where that can be stopped"
 msgstr "Eine Wiederherstellung läuft bereits: siehe Aufgaben, wo sie angehalten werden kann"
 
@@ -7280,6 +7325,11 @@ msgid_plural "No longer backed up, {} photos are still online"
 msgstr[0] "Nicht mehr gesichert, {} Foto ist noch online"
 msgstr[1] "Nicht mehr gesichert, {} Fotos sind noch online"
 
+msgid "{} photo selected"
+msgid_plural "{} photos selected"
+msgstr[0] "{} Foto ausgewählt"
+msgstr[1] "{} Fotos ausgewählt"
+
 msgid "{} album"
 msgid_plural "{} albums"
 msgstr[0] "{} Album"
@@ -7569,6 +7619,21 @@ msgid "{} photo moved to the trash of the drive it comes from"
 msgid_plural "{} photos moved to the trash of the drive they come from"
 msgstr[0] "{} Foto in den Papierkorb seines Herkunftslaufwerks verschoben"
 msgstr[1] "{} Fotos in den Papierkorb ihres Herkunftslaufwerks verschoben"
+
+msgid "{} photo is back in its album."
+msgid_plural "{} photos are back in their album."
+msgstr[0] "{} Foto ist wieder in seinem Album."
+msgstr[1] "{} Fotos sind wieder in ihrem Album."
+
+msgid "{} photo was on the drive already."
+msgid_plural "{} photos were on the drive already."
+msgstr[0] "{} Foto war schon auf dem Laufwerk."
+msgstr[1] "{} Fotos waren schon auf dem Laufwerk."
+
+msgid "{} file did NOT come back: the Log says why."
+msgid_plural "{} files did NOT come back: the Log says why."
+msgstr[0] "{} Datei kam NICHT zurück: Das Protokoll sagt, warum."
+msgstr[1] "{} Dateien kamen NICHT zurück: Das Protokoll sagt, warum."
 
 msgid "place named"
 msgid_plural "places named"

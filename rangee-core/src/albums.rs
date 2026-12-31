@@ -1076,6 +1076,21 @@ impl Library {
         }
         let from_dir = self.existing_album_dir(from)?;
         let mut source = FolderDb::open_or_create(&from_dir)?;
+        let report = self.take_photos_of(&from_dir, &mut source, stems, album)?;
+        source.write_manifest_and_state()?;
+        self.refresh_from(from, &source)?;
+        Ok(report)
+    }
+
+    /// [`Library::move_photos`] out of any folder of this drive that is made
+    /// as those of albums are: `from_dir`, told by `source`.
+    pub(crate) fn take_photos_of(
+        &mut self,
+        from_dir: &Path,
+        source: &mut FolderDb,
+        stems: &[String],
+        album: Option<&str>,
+    ) -> Result<MoveReport> {
         // Names of photos are the same whatever their case.
         let stems: HashSet<String> = stems.iter().map(|stem| stem.to_lowercase()).collect();
         let wanted = |record: &FileRecord| stems.contains(&record.stem.to_lowercase());
@@ -1088,14 +1103,14 @@ impl Library {
             {
                 Some((_, files)) => files.push(record),
                 None => {
-                    let day = day_of(&record, &from_dir)?;
+                    let day = day_of(&record, from_dir)?;
                     photos.push((day, vec![record]));
                 }
             }
         }
 
         let mut report = MoveReport::default();
-        let source_thumbs = ThumbStore::open_or_create(&from_dir)?;
+        let source_thumbs = ThumbStore::open_or_create(from_dir)?;
         for (target, photos) in sort_into_folders(self, photos, album)? {
             let to_dir = self.album_dir(&target);
             // Photos filed by day that are dropped on the days: already there.
@@ -1106,7 +1121,7 @@ impl Library {
             let thumbs = ThumbStore::open_or_create(&to_dir)?;
             for group in photos.chunks(PHOTOS_PER_WRITE) {
                 let stores = Stores {
-                    from_dir: &from_dir,
+                    from_dir,
                     to_dir: &to_dir,
                     source_thumbs: &source_thumbs,
                     thumbs: &thumbs,
@@ -1121,7 +1136,7 @@ impl Library {
                     match move_photo(files, &stores, &mut destination) {
                         Ok(true) => {
                             arrived.push(files[0].stem.clone());
-                            days.push(day_of(&files[0], &from_dir)?);
+                            days.push(day_of(&files[0], from_dir)?);
                         }
                         Ok(false) => report.kept.push(files[0].stem.clone()),
                         Err(error) => {
@@ -1135,7 +1150,7 @@ impl Library {
                 thumbs.commit()?;
                 source_thumbs.commit()?;
                 destination.commit()?;
-                destination.take_known(&from_dir, &arrived)?;
+                destination.take_known(from_dir, &arrived)?;
                 source.begin()?;
                 for stem in &arrived {
                     source.remove_photo(stem)?;
@@ -1148,8 +1163,6 @@ impl Library {
             destination.write_manifest_and_state()?;
             self.refresh_from(&target, &destination)?;
         }
-        source.write_manifest_and_state()?;
-        self.refresh_from(from, &source)?;
         Ok(report)
     }
 

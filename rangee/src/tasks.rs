@@ -23,6 +23,7 @@ use rangee_core::album_memory::{
     self, AlbumAway, DriveAlbums, Gathered, Holder, albums_away, files_to_show, pictures_among,
 };
 use rangee_core::asked::{self, Meaning};
+use rangee_core::backup::look::{BroughtBack, Look};
 use rangee_core::backup::{Albums, Backup, BackupEvent, can_restore_in};
 use rangee_core::billing::ovh::{self, Ovh};
 use rangee_core::billing::{Company, Cost};
@@ -3546,6 +3547,102 @@ pub fn spawn_restore(
     });
 }
 
+/// Puts photos of a backup back in their albums on the drive at `root`, as a
+/// task.
+pub fn spawn_bring_back(
+    sender: Sender<Message>,
+    task: u64,
+    storage: Storage,
+    look: Arc<Look>,
+    photos: BTreeMap<String, Vec<String>>,
+    root: PathBuf,
+    cancel: Arc<AtomicBool>,
+) {
+    thread::spawn(move || {
+        let progress = |fraction: f64, text: String| {
+            let progress = Message::Progress {
+                task,
+                fraction,
+                text,
+            };
+            post(&sender, progress);
+        };
+        progress(0.0, tr("Asking the storage…"));
+        let (mut bytes, mut came) = (0, 0u64);
+        let mut on_event = |event: BackupEvent| match event {
+            BackupEvent::ToDo { bytes: size, .. } => bytes = size,
+            BackupEvent::Bytes(size) => {
+                came += size;
+                progress(
+                    (came as f64 / bytes.max(1) as f64).min(1.0),
+                    format!(
+                        "{} {} / {}",
+                        tr("Downloading…"),
+                        glib::format_size(came.min(bytes)),
+                        glib::format_size(bytes)
+                    ),
+                );
+            }
+            BackupEvent::Album(_) | BackupEvent::Done(_) => {}
+            BackupEvent::Failed(place, why) => {
+                let why = crate::restore_window::why_told(why);
+                let told = format!("{} {place}: {why}", tr("NOT brought back:"));
+                post(&sender, Message::Log(told));
+            }
+        };
+        let back = open_backup(&storage).and_then(|backup| {
+            let mut bring = || {
+                let mut library = Library::open_or_create(&root)?;
+                let back =
+                    look.bring_back(&backup, &mut library, &photos, &cancel, &mut on_event)?;
+                library.group_people()?;
+                Ok(back)
+            };
+            bring().map_err(|error| shared_places::trouble(&error, &storage.account))
+        });
+        let (summary, failed) = match back {
+            Ok(back) => (brought_back_summary(&back), !back.failed.is_empty()),
+            Err(why) => (format!("{}: {why}", tr("Bringing back failed")), true),
+        };
+        finish(&sender, task, summary.clone(), failed);
+        post(&sender, Message::BackInAlbums(storage.id, summary));
+    });
+}
+
+/// What is said once photos were brought back; one fact after the other.
+fn brought_back_summary(back: &BroughtBack) -> String {
+    let count = |text: String, count: usize| text.replace("{}", &count.to_string());
+    let mut told = Vec::new();
+    if back.stopped {
+        told.push(tr("Stopped."));
+    }
+    if back.photos > 0 || (back.already == 0 && back.failed.is_empty()) {
+        let text = ngettext(
+            "{} photo is back in its album.",
+            "{} photos are back in their album.",
+            back.photos as u32,
+        );
+        told.push(count(text, back.photos));
+    }
+    if back.already > 0 {
+        let text = ngettext(
+            "{} photo was on the drive already.",
+            "{} photos were on the drive already.",
+            back.already as u32,
+        );
+        told.push(count(text, back.already));
+    }
+    if !back.failed.is_empty() {
+        let text = ngettext(
+            "{} file did NOT come back: the Log says why.",
+            "{} files did NOT come back: the Log says why.",
+            back.failed.len() as u32,
+        );
+        told.push(count(text, back.failed.len()));
+    }
+    told.join(" ")
+}
+
 /// An account of Immich, with the key the keyring holds.
 fn immich_account(account: &Account) -> Result<Immich, String> {
     account_with(
@@ -6320,6 +6417,28 @@ mod tests {
     use gtk::prelude::TextureExt;
 
     use super::*;
+
+    #[test]
+    fn what_came_back_is_told_one_fact_after_the_other() {
+        let back = |photos, already, failed: usize, stopped| BroughtBack {
+            photos,
+            already,
+            failed: vec![(String::new(), String::new()); failed],
+            stopped,
+        };
+        assert_eq!(
+            brought_back_summary(&back(2, 1, 0, false)),
+            "2 photos are back in their album. 1 photo was on the drive already."
+        );
+        assert_eq!(
+            brought_back_summary(&back(0, 0, 1, false)),
+            "1 file did NOT come back: the Log says why."
+        );
+        assert_eq!(
+            brought_back_summary(&back(0, 0, 0, true)),
+            "Stopped. 0 photos are back in their album."
+        );
+    }
 
     #[test]
     fn a_backup_does_not_go_among_the_albums_shared_from_the_same_account() {

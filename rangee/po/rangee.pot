@@ -884,7 +884,25 @@ msgstr ""
 msgid "Which backup"
 msgstr ""
 
-msgid "Your kind of storage is meant for what is seldom read: opening a photo may be charged. Looking at the albums and at the small pictures is not."
+msgid "Your kind of storage is meant for what is seldom read: opening a photo or bringing it back may be charged. Looking at the albums and at the small pictures is not."
+msgstr ""
+
+msgid "Select all"
+msgstr ""
+
+msgid "Select every photo of this album, to bring them all back"
+msgstr ""
+
+msgid "Unselect all"
+msgstr ""
+
+msgid "Start choosing again: nothing is brought back until you press the button for it"
+msgstr ""
+
+msgid "Bring back"
+msgstr ""
+
+msgid "Use it for photos deleted by mistake: those selected are copied to their album on your working drive, with their raw files, and checked. An album that is gone is made again. The backup does not change"
 msgstr ""
 
 msgid "Browse the backup"
@@ -900,6 +918,9 @@ msgid "Choose an album"
 msgstr ""
 
 msgid "Its small pictures and texts are downloaded once, then kept on your computer."
+msgstr ""
+
+msgid "Photos are being brought back. Wait until that is done, then delete the small pictures."
 msgstr ""
 
 msgid "Back to the list (Escape)"
@@ -932,7 +953,13 @@ msgstr ""
 msgid "No photo in this album"
 msgstr ""
 
+msgid "Tick the photos to bring back to their album."
+msgstr ""
+
 msgid "Not in the storage"
+msgstr ""
+
+msgid "Select this photo along with those already selected, to bring them back together"
 msgstr ""
 
 msgid "No album yet"
@@ -2966,6 +2993,9 @@ msgstr ""
 msgid "it is damaged online"
 msgstr ""
 
+msgid "another photo of its album has this name"
+msgstr ""
+
 msgid "Your photos are back"
 msgstr ""
 
@@ -4253,6 +4283,15 @@ msgstr ""
 msgid "Restore failed"
 msgstr ""
 
+msgid "NOT brought back:"
+msgstr ""
+
+msgid "Bringing back failed"
+msgstr ""
+
+msgid "Stopped."
+msgstr ""
+
 msgid "No key of Immich is saved: give one in the settings, under Accounts"
 msgstr ""
 
@@ -5127,9 +5166,6 @@ msgid "Scripts"
 msgstr ""
 
 msgid "Mark for the trash, or unmark"
-msgstr ""
-
-msgid "Unselect all"
 msgstr ""
 
 msgid "Select no photo (Escape)"
@@ -6212,6 +6248,15 @@ msgstr ""
 msgid "Choose the photo you found"
 msgstr ""
 
+msgid "Select a working drive first: the photos go to their album there."
+msgstr ""
+
+msgid "Another task is running: wait for it to finish, then press the button again."
+msgstr ""
+
+msgid "Bringing the photos back… The Tasks of rangée tell how far it is."
+msgstr ""
+
 msgid "A restore is running already: see the Tasks, where that can be stopped"
 msgstr ""
 
@@ -7274,6 +7319,11 @@ msgid_plural "No longer backed up, {} photos are still online"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "{} photo selected"
+msgid_plural "{} photos selected"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "{} album"
 msgid_plural "{} albums"
 msgstr[0] ""
@@ -7561,6 +7611,21 @@ msgstr[1] ""
 
 msgid "{} photo moved to the trash of the drive it comes from"
 msgid_plural "{} photos moved to the trash of the drive they come from"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo is back in its album."
+msgid_plural "{} photos are back in their album."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo was on the drive already."
+msgid_plural "{} photos were on the drive already."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} file did NOT come back: the Log says why."
+msgid_plural "{} files did NOT come back: the Log says why."
 msgstr[0] ""
 msgstr[1] ""
 

@@ -3617,6 +3617,8 @@ pub struct Ui {
     editors: RefCell<Vec<Rc<Editor>>>,
     /// The backups that are looked at, one window each.
     browsers: RefCell<Vec<Rc<Browser>>>,
+    /// Whether photos are being brought back to their albums.
+    bringing_back: Rc<Cell<bool>>,
     /// Those of the menu of the photos.
     script_menu: gio::Menu,
     scripts: RefCell<Vec<scripts::Script>>,
@@ -11512,6 +11514,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         script_panel,
         editors: RefCell::default(),
         browsers: RefCell::default(),
+        bringing_back: Rc::default(),
         script_menu,
         scripts: RefCell::default(),
         script_keys,
@@ -14257,7 +14260,8 @@ impl Ui {
                 }
                 drop(known);
                 if let Some(storage) = self.settings.storage(id).filter(Storage::is_ready) {
-                    let browser = Browser::open(&self.window, &self.sender, &storage);
+                    let browser =
+                        Browser::open(&self.window, &self.sender, &storage, &self.bringing_back);
                     self.browsers.borrow_mut().push(browser);
                 }
             }
@@ -14265,6 +14269,47 @@ impl Ui {
                 self.browsers
                     .borrow_mut()
                     .retain(|browser| browser.storage != id);
+            }
+            Message::BringBack {
+                storage: id,
+                look,
+                photos,
+            } => {
+                let Some(storage) = self.settings.storage(id) else {
+                    return;
+                };
+                let Some(root) = self.library_root() else {
+                    return self.tell_browser(
+                        id,
+                        &tr("Select a working drive first: the photos go to their album there."),
+                    );
+                };
+                if self.a_task_runs() {
+                    return self.tell_browser(
+                        id,
+                        &tr("Another task is running: wait for it to finish, then press the button again."),
+                    );
+                }
+                self.bringing_back.set(true);
+                let count: usize = photos.values().map(Vec::len).sum();
+                let title = format!(
+                    "{} — {count} {} — {}",
+                    tr("Bring back"),
+                    ngettext("photo", "photos", count as u32),
+                    online_backup::called(&storage),
+                );
+                let (task, cancel) = self.add_task(&title, None, true);
+                self.log_line(&title);
+                self.tell_browser(
+                    id,
+                    &tr("Bringing the photos back… The Tasks of rangée tell how far it is."),
+                );
+                let sender = self.sender.clone();
+                tasks::spawn_bring_back(sender, task, storage, look, photos, root, cancel);
+            }
+            Message::BackInAlbums(id, told) => {
+                self.bringing_back.set(false);
+                self.tell_browser(id, &told);
             }
             Message::Restore(id) => {
                 let Some(storage) = self.settings.storage(id).filter(Storage::is_ready) else {
@@ -20139,6 +20184,15 @@ impl Ui {
 
     /// Whether a task is running, which may be reading or filling the
     /// folders an album change would move; says so when one is.
+    /// Says something in the window that shows the backup of a storage, when
+    /// it is open.
+    fn tell_browser(&self, storage: u32, text: &str) {
+        let known = self.browsers.borrow();
+        if let Some(browser) = known.iter().find(|browser| browser.storage == storage) {
+            browser.tell(text);
+        }
+    }
+
     fn a_task_runs(&self) -> bool {
         let state = self.state.borrow();
         state.tasks.values().any(|task| !task.finished)

@@ -1160,6 +1160,15 @@ pub enum Message {
     /// Opens the window that shows the photos of a backup.
     BrowseBackup(u32),
     BrowserClosed(u32),
+    /// Puts photos of a backup back in their albums on the working drive:
+    /// their names, by folder of the backup.
+    BringBack {
+        storage: u32,
+        look: std::sync::Arc<rangee_core::backup::look::Look>,
+        photos: std::collections::BTreeMap<String, Vec<String>>,
+    },
+    /// Bringing photos back from this storage ended, with what is said of it.
+    BackInAlbums(u32, String),
     /// Asks what to restore from a storage, and where to.
     Restore(u32),
     /// Looks at a backup a storage holds: the one of this list, or the last.

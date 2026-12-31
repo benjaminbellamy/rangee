@@ -16,10 +16,10 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use common::{card, import_card, jpeg, raf, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
-use rangee_core::backup::look::{Look, days_kept, forget};
+use rangee_core::backup::look::{BroughtBack, Look, NAME_TAKEN, days_kept, forget};
 use rangee_core::backup::{
-    Albums, Backup, BackupEvent, List, NOT_AS_SENT, Report, StorageClass, can_restore_in,
-    random_passphrase,
+    Albums, Backup, BackupEvent, List, NOT_AS_SENT, NOT_THERE, Report, StorageClass,
+    can_restore_in, random_passphrase,
 };
 use rangee_core::disk::DiskKind;
 use rangee_core::identity::Identity;
@@ -1369,6 +1369,243 @@ fn a_look_tells_what_the_storage_lost_and_leaves_nothing_when_stopped() {
     assert!(refused.to_string().contains("not in this storage"));
     assert_eq!(ask("DSCF0001.JPG", &stopped).unwrap(), None);
     assert!(ask("DSCF0001.JPG", &never()).unwrap().is_some());
+}
+
+/// The last backup, looked at with the photos of these folders brought.
+fn looked(backup: &Backup, dir: &Path, folders: &[&str]) -> Look {
+    let day = backup.lists().unwrap().pop().unwrap();
+    let look = Look::at(backup, &day, &dir.join("kept")).unwrap();
+    for folder in folders {
+        assert!(look.bring(backup, folder, &never(), &mut |_| {}).unwrap());
+    }
+    look
+}
+
+fn wanted(folder: &str, stems: &[&str]) -> BTreeMap<String, Vec<String>> {
+    let stems = stems.iter().map(|stem| stem.to_string()).collect();
+    BTreeMap::from([(folder.to_string(), stems)])
+}
+
+fn bring_back(look: &Look, backup: &Backup, library: &mut Library, stems: &[&str]) -> BroughtBack {
+    look.bring_back(
+        backup,
+        library,
+        &wanted(SHOOT, stems),
+        &never(),
+        &mut |_| {},
+    )
+    .unwrap()
+}
+
+fn back(photos: usize) -> BroughtBack {
+    BroughtBack {
+        photos,
+        ..BroughtBack::default()
+    }
+}
+
+#[test]
+fn a_photo_deleted_for_good_comes_back_as_it_was_and_stays() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut library = library(dir.path());
+    let root = library.root().to_path_buf();
+    let shoot = root.join(SHOOT);
+    ThumbStore::open_or_create(&shoot)
+        .unwrap()
+        .put("DSCF0001", b"small one")
+        .unwrap();
+    // Another drive holds the same photos.
+    let other = dir.path().join("other");
+    fs::create_dir(&other).unwrap();
+    start_copy(&root, &other).unwrap();
+    let sync_at = |when: &str| {
+        sync(&root, &other, when, &never(), &mut |_: SyncEvent| {}).unwrap();
+    };
+    sync_at("2026-12-27T19:00:00Z");
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, &root, FIRST);
+    let before = server.lock().unwrap().objects.clone();
+    let album = target(2026, 8, "Shoot");
+    let photo_files = || -> BTreeMap<String, Vec<u8>> {
+        let names = [
+            "DSCF0001.JPG",
+            "raw/DSCF0001.RAF",
+            "raw/darktable_exported/DSCF0001.jpg",
+        ];
+        names
+            .iter()
+            .filter_map(|name| Some((name.to_string(), fs::read(shoot.join(name)).ok()?)))
+            .collect()
+    };
+    let files = photo_files();
+    assert_eq!(files.len(), 3);
+    let row = |library: &Library| library.photos_in_album(SHOOT).unwrap()[0].clone();
+    let said = library.annotated().unwrap();
+    let first = row(&library);
+
+    let gone = ["DSCF0001".to_string()];
+    library
+        .trash_photos(&album, &gone, "2026-12-28T10:00:00Z")
+        .unwrap();
+    library.empty_trash(&album).unwrap();
+    assert!(photo_files().is_empty());
+
+    let look = looked(&backup, dir.path(), &[SHOOT]);
+    let report = bring_back(&look, &backup, &mut library, &["DSCF0001"]);
+    assert_eq!(report, back(1));
+    assert_eq!(photo_files(), files);
+    assert_eq!(library.annotated().unwrap(), said);
+    assert_eq!(row(&library).stem, first.stem);
+    let small = ThumbStore::open_or_create(&shoot).unwrap().get("DSCF0001");
+    assert_eq!(small.unwrap().unwrap(), b"small one");
+    assert!(!root.join(".rangee/coming-back").exists());
+    assert_eq!(server.lock().unwrap().objects, before);
+
+    // Neither the other drive, nor this one, throws it away again.
+    sync_at("2026-12-29T10:00:00Z");
+    assert_eq!(photo_files(), files);
+    assert!(other.join(SHOOT).join("DSCF0001.JPG").exists());
+    library.rebuild().unwrap();
+    assert_eq!(library.annotated().unwrap(), said);
+
+    // It is there: asked again, nothing is downloaded.
+    let asked = server.lock().unwrap().asked.len();
+    let again = bring_back(&look, &backup, &mut library, &["DSCF0001"]);
+    assert_eq!((again.photos, again.already), (0, 1));
+    assert_eq!(server.lock().unwrap().asked.len(), asked);
+}
+
+#[test]
+fn a_photo_in_the_trash_leaves_it_and_nothing_is_downloaded() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut library = library(dir.path());
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+    let album = target(2026, 8, "Shoot");
+    let gone = ["DSCF0002".to_string()];
+    library
+        .trash_photos(&album, &gone, "2026-12-28T10:00:00Z")
+        .unwrap();
+    let look = looked(&backup, dir.path(), &[SHOOT]);
+    let asked = server.lock().unwrap().asked.len();
+    let report = bring_back(&look, &backup, &mut library, &["DSCF0002"]);
+    assert_eq!(report, back(1));
+    assert_eq!(server.lock().unwrap().asked.len(), asked);
+    let trash: Vec<String> = library
+        .trashed_photos(&album)
+        .unwrap()
+        .into_iter()
+        .map(|photo| photo.stem)
+        .collect();
+    assert_eq!(trash, ["DSCF0003"]);
+    assert_eq!(library.photos_in_album(SHOOT).unwrap().len(), 2);
+}
+
+#[test]
+fn photos_come_back_to_an_album_that_was_deleted() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut library = library(dir.path());
+    let (access, _server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+    library
+        .trash_album("Shoot", "2026-12-28T10:00:00Z")
+        .unwrap();
+    let look = looked(&backup, dir.path(), &[SHOOT]);
+    let report = bring_back(&look, &backup, &mut library, &["DSCF0001", "DSCF0002"]);
+    assert_eq!(report, back(2));
+    let stems: Vec<String> = library
+        .photos_in_album(SHOOT)
+        .unwrap()
+        .into_iter()
+        .map(|photo| photo.stem)
+        .collect();
+    assert_eq!(stems, ["DSCF0001", "DSCF0002"]);
+}
+
+#[test]
+fn a_photo_does_not_take_the_place_of_another() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut library = library(dir.path());
+    let (access, _server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+    let album = target(2026, 8, "Shoot");
+    let gone = ["DSCF0002".to_string()];
+    library
+        .trash_photos(&album, &gone, "2026-12-28T10:00:00Z")
+        .unwrap();
+    library.empty_trash(&album).unwrap();
+    let newer = jpeg(AUGUST, b"of another card");
+    let card = card(
+        &dir.path().join("third"),
+        &[("DSCF0002.JPG", newer.clone())],
+    );
+    import_card(&mut library, &card, &album);
+    let look = looked(&backup, dir.path(), &[SHOOT]);
+    let report = bring_back(&look, &backup, &mut library, &["DSCF0002"]);
+    assert_eq!(report.photos, 0);
+    let place = format!("{SHOOT}/DSCF0002");
+    assert_eq!(report.failed, [(place, NAME_TAKEN.to_string())]);
+    let kept = fs::read(library.root().join(SHOOT).join("DSCF0002.JPG"));
+    assert_eq!(kept.unwrap(), newer);
+}
+
+#[test]
+fn a_file_deleted_without_rangee_is_put_back_in_its_place() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut library = library(dir.path());
+    let (access, _server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+    let raw = library.root().join(SHOOT).join("raw/DSCF0001.RAF");
+    let content = fs::read(&raw).unwrap();
+    fs::remove_file(&raw).unwrap();
+    let look = looked(&backup, dir.path(), &[SHOOT]);
+    let report = bring_back(&look, &backup, &mut library, &["DSCF0001"]);
+    assert_eq!(report, back(1));
+    assert_eq!(fs::read(&raw).unwrap(), content);
+}
+
+#[test]
+fn only_whole_files_come_back_and_a_stop_leaves_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut library = library(dir.path());
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+    let shoot = library.root().join(SHOOT);
+    let raw = fs::read(shoot.join("raw/DSCF0001.RAF")).unwrap();
+    {
+        let mut server = server.lock().unwrap();
+        let key = key_of(&server);
+        let is_raw = |body: &Vec<u8>| age::decrypt(&key, body).is_ok_and(|open| open == raw);
+        server.objects.retain(|_, body| !is_raw(body));
+    }
+    let album = target(2026, 8, "Shoot");
+    let gone = ["DSCF0001".to_string()];
+    library
+        .trash_photos(&album, &gone, "2026-12-28T10:00:00Z")
+        .unwrap();
+    library.empty_trash(&album).unwrap();
+    let look = looked(&backup, dir.path(), &[SHOOT]);
+    let asked = wanted(SHOOT, &["DSCF0001"]);
+    let stopped = AtomicBool::new(true);
+    let report = look
+        .bring_back(&backup, &mut library, &asked, &stopped, &mut |_| {})
+        .unwrap();
+    assert!(report.stopped && report.photos == 0);
+    assert!(!library.root().join(".rangee/coming-back").exists());
+    assert_eq!(library.photos_in_album(SHOOT).unwrap().len(), 1);
+
+    let report = bring_back(&look, &backup, &mut library, &["DSCF0001"]);
+    assert_eq!(report.photos, 1);
+    let place = format!("{SHOOT}/raw/DSCF0001.RAF");
+    assert_eq!(report.failed, [(place, NOT_THERE.to_string())]);
+    assert!(shoot.join("DSCF0001.JPG").exists());
+    assert!(!shoot.join("raw/DSCF0001.RAF").exists());
 }
 
 #[test]

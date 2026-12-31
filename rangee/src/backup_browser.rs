@@ -1,9 +1,10 @@
 //! The window that shows the photos of an online backup without bringing it
 //! back. What tells its albums is kept on this computer; a photo at its full
-//! size is only there while the window is open. Nothing is ever sent.
+//! size is only there while the window is open. The photos chosen come back
+//! to their albums. Nothing is ever sent.
 
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 use std::rc::{Rc, Weak};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -12,7 +13,7 @@ use std::thread;
 
 use adw::prelude::*;
 use async_channel::Sender;
-use gettextrs::gettext as tr;
+use gettextrs::{gettext as tr, ngettext};
 use gtk::{gdk, gio, glib};
 use rangee_core::backup::look::{Look, days_kept, forget};
 use rangee_core::backup::{Backup, BackupEvent, Restorable, StorageClass};
@@ -35,6 +36,7 @@ pub const STYLE: &str = "
 gridview.backup > child { padding: 3px; border-radius: 6px; }
 .backup-words { background-color: alpha(black, 0.6); color: white; padding: 10px 18px; }
 .backup-words .reading { color: black; padding: 5px 12px; }
+.backup-bar { padding: 8px 12px; }
 ";
 
 const ALBUMS_WIDTH: i32 = 300;
@@ -396,7 +398,14 @@ pub struct Browser {
     waited: gtk::Label,
     said: adw::StatusPage,
     photos: gio::ListStore,
-    selection: gtk::SingleSelection,
+    selection: gtk::MultiSelection,
+    /// The photo looked at, which is not selected for that.
+    at: Cell<u32>,
+    /// What is selected, or how bringing photos back went.
+    chosen_told: gtk::Label,
+    bring_back: gtk::Button,
+    /// Whether photos are being brought back, from any storage.
+    bringing: Rc<Cell<bool>>,
     grid: gtk::GridView,
     pages: gtk::Stack,
     picture: gtk::Picture,
@@ -423,6 +432,7 @@ impl Browser {
         parent: &impl IsA<gtk::Window>,
         sender: &Sender<Message>,
         storage: &Storage,
+        bringing: &Rc<Cell<bool>>,
     ) -> Rc<Browser> {
         let source = Source {
             storage: storage.clone(),
@@ -483,8 +493,8 @@ impl Browser {
         left.append(&bottom);
 
         let photos = gio::ListStore::new::<glib::BoxedAnyObject>();
-        let selection = gtk::SingleSelection::new(Some(photos.clone()));
-        let grid = gtk::GridView::new(Some(selection.clone()), Some(cells()));
+        let selection = gtk::MultiSelection::new(Some(photos.clone()));
+        let grid = gtk::GridView::new(Some(selection.clone()), Some(cells(&selection)));
         grid.add_css_class("backup");
         grid.set_min_columns(1);
         grid.set_max_columns(24);
@@ -494,7 +504,7 @@ impl Browser {
         let right = gtk::Box::new(gtk::Orientation::Vertical, 0);
         if storage.class != StorageClass::Standard {
             let cost = gtk::Label::new(Some(&tr(
-                "Your kind of storage is meant for what is seldom read: opening a photo may be charged. Looking at the albums and at the small pictures is not.",
+                "Your kind of storage is meant for what is seldom read: opening a photo or bringing it back may be charged. Looking at the albums and at the small pictures is not.",
             )));
             cost.set_xalign(0.0);
             cost.set_wrap(true);
@@ -512,6 +522,50 @@ impl Browser {
         sides.add_named(&waiting, Some(WAITING));
         sides.add_named(&scroller, Some(PHOTOS));
         right.append(&sides);
+        let bar = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        bar.add_css_class("backup-bar");
+        let chosen_told = gtk::Label::new(None);
+        chosen_told.set_xalign(0.0);
+        chosen_told.set_hexpand(true);
+        chosen_told.set_wrap(true);
+        bar.append(&chosen_told);
+        let choices = [
+            (
+                "edit-select-all-symbolic",
+                tr("Select all"),
+                tr("Select every photo of this album, to bring them all back"),
+                true,
+            ),
+            (
+                "edit-clear-symbolic",
+                tr("Unselect all"),
+                tr(
+                    "Start choosing again: nothing is brought back until you press the button for it",
+                ),
+                false,
+            ),
+        ];
+        for (icon, name, tooltip, all) in choices {
+            let button = gtk::Button::new();
+            dress_in_full(&button, icon, &name);
+            button.set_tooltip_text(Some(&tooltip));
+            let selection = selection.clone();
+            button.connect_clicked(move |_| {
+                match all {
+                    true => selection.select_all(),
+                    false => selection.unselect_all(),
+                };
+            });
+            bar.append(&button);
+        }
+        let bring_back = gtk::Button::new();
+        dress_in_full(&bring_back, "document-save-symbolic", &tr("Bring back"));
+        bring_back.set_tooltip_text(Some(&tr(
+            "Use it for photos deleted by mistake: those selected are copied to their album on your working drive, with their raw files, and checked. An album that is gone is made again. The backup does not change",
+        )));
+        bring_back.set_sensitive(false);
+        bar.append(&bring_back);
+        right.append(&bar);
 
         let halves = gtk::Paned::new(gtk::Orientation::Horizontal);
         halves.set_start_child(Some(&left));
@@ -597,6 +651,10 @@ impl Browser {
             said,
             photos,
             selection,
+            at: Cell::default(),
+            chosen_told,
+            bring_back,
+            bringing: bringing.clone(),
             grid,
             pages,
             picture,
@@ -668,9 +726,24 @@ impl Browser {
                 browser.choose(row.index() as usize);
             }
         });
-        let act = on(Browser::look_at_photo);
-        self.grid.connect_activate(move |_, _| act());
+        let of = Rc::downgrade(self);
+        self.grid.connect_activate(move |_, at| {
+            if let Some(browser) = of.upgrade() {
+                browser.look_at_photo(at);
+            }
+        });
+        let act = on(Browser::tell_chosen);
+        self.selection
+            .connect_selection_changed(move |_, _, _| act());
+        let act = on(Browser::ask_to_bring_back);
+        self.bring_back.connect_clicked(move |_| act());
         let act = on(|browser| {
+            // What tells the photos that come back is kept there too.
+            if browser.bringing.get() {
+                return browser.tell(&tr(
+                    "Photos are being brought back. Wait until that is done, then delete the small pictures.",
+                ));
+            }
             browser.stop();
             browser.ask(&browser.ask_photos, Wish::Forget);
             browser.window.close();
@@ -741,7 +814,14 @@ impl Browser {
                 gdk::Key::Left if on_photo => browser.step(-1),
                 gdk::Key::Right if on_photo => browser.step(1),
                 gdk::Key::F11 if on_photo => browser.toggle_full_screen(),
-                gdk::Key::F11 => browser.look_at_photo(),
+                gdk::Key::F11 => {
+                    let selected = browser.selection.selection();
+                    let at = match selected.is_empty() {
+                        true => 0,
+                        false => selected.minimum(),
+                    };
+                    browser.look_at_photo(at);
+                }
                 _ => return glib::Propagation::Proceed,
             }
             glib::Propagation::Stop
@@ -941,6 +1021,7 @@ impl Browser {
             None if chosen.is_some() && !self.is_on_photo() => {
                 self.stop();
                 self.photos.remove_all();
+                self.tell_chosen();
                 self.say(
                     &tr("This album was not in the backup that day"),
                     &tr("Choose another album, or another day."),
@@ -963,6 +1044,9 @@ impl Browser {
             return;
         };
         self.stop();
+        // They are of another album.
+        self.photos.remove_all();
+        self.tell_chosen();
         self.waited.set_text(&tr("Asking the storage…"));
         self.sides.set_visible_child_name(WAITING);
         self.ask(&self.ask_photos, Wish::Album(look, folders));
@@ -972,24 +1056,70 @@ impl Browser {
         let shown: Vec<glib::BoxedAnyObject> =
             shown.into_iter().map(glib::BoxedAnyObject::new).collect();
         self.photos.splice(0, self.photos.n_items(), &shown);
+        self.tell_chosen();
         if shown.is_empty() {
             self.say(&tr("No photo in this album"), "");
             return;
         }
         self.sides.set_visible_child_name(PHOTOS);
-        self.grid.scroll_to(0, gtk::ListScrollFlags::SELECT, None);
+        self.grid.scroll_to(0, gtk::ListScrollFlags::NONE, None);
     }
 
     fn is_on_photo(&self) -> bool {
         self.pages.visible_child_name().as_deref() == Some(PHOTO)
     }
 
-    /// Shows the photo selected on the whole screen: its small picture until
-    /// the photo itself is there.
-    fn look_at_photo(&self) {
-        let Some(item) = self.selection.selected_item() else {
+    /// Says how many photos are selected.
+    fn tell_chosen(&self) {
+        let count = self.selection.selection().size() as u32;
+        self.bring_back.set_sensitive(count > 0);
+        let told = match (count, self.photos.n_items()) {
+            (0, 0) => String::new(),
+            (0, _) => tr("Tick the photos to bring back to their album."),
+            _ => ngettext("{} photo selected", "{} photos selected", count)
+                .replace("{}", &count.to_string()),
+        };
+        self.tell(&told);
+    }
+
+    /// Says something beside the button that brings photos back.
+    pub fn tell(&self, text: &str) {
+        self.chosen_told.set_text(text);
+    }
+
+    fn ask_to_bring_back(&self) {
+        let Some(look) = self.look.borrow().clone() else {
             return;
         };
+        let selected = self.selection.selection();
+        let mut photos: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for at in 0..selected.size() {
+            let item = self.selection.item(selected.nth(at as u32));
+            let Some(item) = item.and_downcast::<glib::BoxedAnyObject>() else {
+                continue;
+            };
+            let shown = item.borrow::<Shown>();
+            let stem = shown.photo.files[0].stem.clone();
+            photos.entry(shown.folder.clone()).or_default().push(stem);
+        }
+        let storage = self.storage;
+        post(
+            &self.source.log,
+            Message::BringBack {
+                storage,
+                look,
+                photos,
+            },
+        );
+    }
+
+    /// Shows a photo on the whole screen: its small picture until the photo
+    /// itself is there.
+    fn look_at_photo(&self, at: u32) {
+        let Some(item) = self.photos.item(at) else {
+            return;
+        };
+        self.at.set(at);
         let item = item
             .downcast::<glib::BoxedAnyObject>()
             .expect("the list holds photos");
@@ -1032,10 +1162,8 @@ impl Browser {
     }
 
     fn step(&self, by: i32) {
-        let to = self.selection.selected().checked_add_signed(by);
-        if let Some(to) = to.filter(|to| *to < self.photos.n_items()) {
-            self.selection.set_selected(to);
-            self.look_at_photo();
+        if let Some(to) = self.at.get().checked_add_signed(by) {
+            self.look_at_photo(to);
         }
     }
 
@@ -1052,8 +1180,8 @@ impl Browser {
         self.picture.set_paintable(gdk::Paintable::NONE);
         self.window.unfullscreen();
         self.pages.set_visible_child_name(LISTS);
-        let at = self.selection.selected();
-        self.grid.scroll_to(at, gtk::ListScrollFlags::FOCUS, None);
+        self.grid
+            .scroll_to(self.at.get(), gtk::ListScrollFlags::FOCUS, None);
         self.grid.grab_focus();
     }
 }
@@ -1064,8 +1192,9 @@ fn small_of(shown: &Shown) -> Option<gdk::Texture> {
 }
 
 /// What draws the photos of the grid.
-fn cells() -> gtk::SignalListItemFactory {
+fn cells(selection: &gtk::MultiSelection) -> gtk::SignalListItemFactory {
     let factory = gtk::SignalListItemFactory::new();
+    let selection = selection.clone();
     let list_item = |item: &glib::Object| {
         item.clone()
             .downcast::<gtk::ListItem>()
@@ -1094,7 +1223,32 @@ fn cells() -> gtk::SignalListItemFactory {
         ] {
             frame.add_overlay(over);
         }
-        list_item(item).set_child(Some(&frame));
+        let item = list_item(item);
+        // Ticking a photo selects it along with those already selected.
+        let tick = gtk::CheckButton::new();
+        tick.add_css_class("photo-tick");
+        tick.set_tooltip_text(Some(&tr(
+            "Select this photo along with those already selected, to bring them back together",
+        )));
+        tick.set_halign(gtk::Align::End);
+        tick.set_valign(gtk::Align::End);
+        item.bind_property("selected", &tick, "active")
+            .sync_create()
+            .build();
+        let (ticked, chosen) = (item.downgrade(), selection.clone());
+        tick.connect_toggled(move |tick| {
+            // Nothing to do when the tick only follows the selection.
+            let line = ticked.upgrade();
+            let Some(line) = line.filter(|line| line.is_selected() != tick.is_active()) else {
+                return;
+            };
+            match tick.is_active() {
+                true => chosen.select_item(line.position(), false),
+                false => chosen.unselect_item(line.position()),
+            };
+        });
+        frame.add_overlay(&tick);
+        item.set_child(Some(&frame));
     });
     factory.connect_bind(move |_, item| {
         let item = list_item(item);

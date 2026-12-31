@@ -16,6 +16,7 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use common::{card, import_card, jpeg, raf, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
+use rangee_core::backup::look::{Look, days_kept, forget};
 use rangee_core::backup::{
     Albums, Backup, BackupEvent, List, NOT_AS_SENT, Report, StorageClass, can_restore_in,
     random_passphrase,
@@ -27,6 +28,7 @@ use rangee_core::library_db::Library;
 use rangee_core::s3::{Access, Bucket};
 use rangee_core::sync::{SyncEvent, start_copy, sync};
 use rangee_core::tally::{DriveSeen, Seen};
+use rangee_core::thumbs::ThumbStore;
 use sha2::{Digest, Sha256};
 
 const AUGUST: &str = "2026:08:12 20:22:40";
@@ -1230,6 +1232,143 @@ fn a_backup_tells_the_albums_that_can_be_restored() {
     let albums = backup.restorable(&list).unwrap();
     assert_eq!((albums[1].photos, albums[1].lacking), (0, 2));
     assert_eq!(albums[1].bytes, 0);
+}
+
+#[test]
+fn a_backup_is_looked_at_without_bringing_its_photos() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let shoot = library.root().join(SHOOT);
+    let pictures = ThumbStore::open_or_create(&shoot).unwrap();
+    pictures.put("DSCF0001", b"small one").unwrap();
+    drop(pictures);
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+    let before = server.lock().unwrap().objects.clone();
+    let kept = dir.path().join("kept");
+    assert!(days_kept(&kept).unwrap().is_empty());
+
+    let day = backup.lists().unwrap().pop().unwrap();
+    let look = Look::at(&backup, &day, &kept).unwrap();
+    assert_eq!(look.when(), FIRST);
+    let list = last_list(&backup);
+    assert_eq!(look.albums(), backup.restorable(&list).unwrap());
+    assert!(!look.is_kept(SHOOT));
+    let mut brought = 0;
+    let mut count = |event: BackupEvent| {
+        if let BackupEvent::ToDo { files, .. } = event {
+            brought += files;
+        }
+    };
+    assert!(look.bring(&backup, SHOOT, &never(), &mut count).unwrap());
+    assert!(look.bring(&backup, SHOOT, &never(), &mut count).unwrap());
+    // Its texts and its small pictures, once.
+    assert_eq!(brought, 2);
+
+    let photos = look.photos(SHOOT).unwrap();
+    let told: Vec<(&str, usize, &str, u8)> = photos
+        .iter()
+        .map(|photo| {
+            let said = &photo.said;
+            let first = &photo.files[0];
+            (&*first.stem, photo.files.len(), &*said.caption, said.stars)
+        })
+        .collect();
+    // Without the one in the trash.
+    assert_eq!(
+        told,
+        [("DSCF0001", 2, "Lunch & sushi", 4), ("DSCF0002", 1, "", 0)]
+    );
+    assert_eq!(photos[0].files[0].name, "DSCF0001.JPG");
+    let pictures = look.pictures(SHOOT).unwrap();
+    assert_eq!(pictures, [("DSCF0001".to_string(), b"small one".to_vec())]);
+
+    // A photo comes when it is asked for, and only once.
+    let seen = dir.path().join("seen");
+    let raw = photos[0].files[1].name.as_str();
+    let ask =
+        |look: &Look, name: &str| look.file(&backup, SHOOT, name, &seen, &never(), &mut |_| {});
+    let file = ask(&look, raw).unwrap().unwrap();
+    assert_eq!(fs::read(&file).unwrap(), fs::read(shoot.join(raw)).unwrap());
+    let asked = server.lock().unwrap().asked.len();
+    assert_eq!(ask(&look, raw).unwrap(), Some(file));
+    assert_eq!(server.lock().unwrap().asked.len(), asked);
+    assert_eq!(server.lock().unwrap().objects, before);
+
+    // The same without the storage.
+    assert_eq!(days_kept(&kept).unwrap(), std::slice::from_ref(&day));
+    let again = Look::at_kept(&day, &kept).unwrap();
+    assert_eq!(again.albums(), look.albums());
+    assert!(again.is_kept(SHOOT) && !again.is_kept(LUNCH));
+    assert_eq!(again.photos(SHOOT).unwrap(), photos);
+    assert_eq!(server.lock().unwrap().asked.len(), asked);
+    forget(&kept).unwrap();
+    assert!(!kept.exists() && days_kept(&kept).unwrap().is_empty());
+}
+
+#[test]
+fn an_earlier_backup_shows_a_photo_thrown_away_since() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut library = library(dir.path());
+    let (access, _server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+    let gone = ["DSCF0002".to_string()];
+    let when = "2026-12-28T10:00:00Z";
+    library
+        .trash_photos(&target(2026, 8, "Shoot"), &gone, when)
+        .unwrap();
+    send(&backup, library.root(), "2026-12-28T20:00:00Z");
+    let kept = dir.path().join("kept");
+    let stems = |look: &Look| -> Vec<String> {
+        assert!(look.bring(&backup, SHOOT, &never(), &mut |_| {}).unwrap());
+        let photos = look.photos(SHOOT).unwrap().into_iter();
+        photos.map(|photo| photo.files[0].stem.clone()).collect()
+    };
+    let days = backup.lists().unwrap();
+    let [first, last] = [0, 1].map(|at| Look::at(&backup, &days[at], &kept).unwrap());
+    assert_eq!(stems(&last), ["DSCF0001"]);
+    assert_eq!(stems(&first), ["DSCF0001", "DSCF0002"]);
+    // One day of each album is kept: the last looked at.
+    assert!(first.is_kept(SHOOT) && !last.is_kept(SHOOT));
+    assert!(last.photos(SHOOT).is_err() && last.pictures(SHOOT).is_err());
+}
+
+#[test]
+fn a_look_tells_what_the_storage_lost_and_leaves_nothing_when_stopped() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = library(dir.path());
+    let (access, server) = stand_in();
+    let backup = Backup::open_or_start(&access, PASSPHRASE).unwrap();
+    send(&backup, library.root(), FIRST);
+    let kept = dir.path().join("kept");
+    let day = backup.lists().unwrap().pop().unwrap();
+    let raw = fs::read(library.root().join(SHOOT).join("raw/DSCF0001.RAF")).unwrap();
+    {
+        let mut server = server.lock().unwrap();
+        let key = key_of(&server);
+        let is_raw = |body: &Vec<u8>| age::decrypt(&key, body).is_ok_and(|open| open == raw);
+        server.objects.retain(|_, body| !is_raw(body));
+    }
+    let look = Look::at(&backup, &day, &kept).unwrap();
+    assert_eq!((look.albums()[1].photos, look.albums()[1].lacking), (1, 1));
+    let stopped = AtomicBool::new(true);
+    assert!(!look.bring(&backup, SHOOT, &stopped, &mut |_| {}).unwrap());
+    assert!(!look.is_kept(SHOOT));
+    assert_eq!(fs::read_dir(kept.join("albums")).unwrap().count(), 0);
+
+    assert!(look.bring(&backup, SHOOT, &never(), &mut |_| {}).unwrap());
+    let photos = look.photos(SHOOT).unwrap();
+    assert_eq!(photos[0].lacking, ["raw/DSCF0001.RAF"]);
+    let seen = dir.path().join("seen");
+    let ask = |name: &str, cancel: &AtomicBool| {
+        look.file(&backup, SHOOT, name, &seen, cancel, &mut |_| {})
+    };
+    let refused = ask("raw/DSCF0001.RAF", &never()).unwrap_err();
+    assert!(refused.to_string().contains("not in this storage"));
+    assert_eq!(ask("DSCF0001.JPG", &stopped).unwrap(), None);
+    assert!(ask("DSCF0001.JPG", &never()).unwrap().is_some());
 }
 
 #[test]

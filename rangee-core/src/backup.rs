@@ -44,6 +44,8 @@ use crate::sync::album_of;
 use crate::tally::{Seen, seen_id};
 use crate::{Error, Result};
 
+pub mod look;
+
 const KEY: &str = "key.age";
 pub(crate) const FILES: &str = "files/";
 pub(crate) const LISTS: &str = "lists/";
@@ -345,6 +347,34 @@ impl List {
             .filter(|folder| !folder.is_empty() && !folder.starts_with(RANGEE_DIR))
     }
 
+    /// Its albums, those filed by day first, and what is held of each.
+    fn restorable(&self, is_held: impl Fn(&Listed) -> bool) -> Vec<Restorable> {
+        let mut albums: BTreeMap<Option<String>, Restorable> = BTreeMap::new();
+        for folder in self.folders() {
+            let name = album_of(folder);
+            let album = albums.entry(name.clone()).or_insert_with(|| Restorable {
+                name,
+                ..Restorable::default()
+            });
+            album.folders.push(folder.to_string());
+            // Whether all the files of each photo are there.
+            let mut photos: BTreeMap<String, bool> = BTreeMap::new();
+            for file in &self.folders[folder] {
+                let is_there = is_held(file);
+                if is_there {
+                    album.bytes += file.size;
+                }
+                if let Some(photo) = photo_of(&file.name) {
+                    *photos.entry(photo).or_insert(true) &= is_there;
+                }
+            }
+            let whole = photos.values().filter(|whole| **whole).count();
+            album.photos += whole;
+            album.lacking += photos.len() - whole;
+        }
+        albums.into_values().collect()
+    }
+
     /// The photos all the files of which are held, those of the trash apart.
     /// The day of each is that of its file: when it was taken is not told.
     fn photos(&self, is_held: impl Fn(&Listed) -> bool) -> Vec<Seen> {
@@ -596,30 +626,7 @@ impl Backup {
     /// store holds of each now.
     pub fn restorable(&self, list: &List) -> Result<Vec<Restorable>> {
         let held = self.held()?;
-        let mut albums: BTreeMap<Option<String>, Restorable> = BTreeMap::new();
-        for folder in list.folders() {
-            let name = album_of(folder);
-            let album = albums.entry(name.clone()).or_insert_with(|| Restorable {
-                name,
-                ..Restorable::default()
-            });
-            album.folders.push(folder.to_string());
-            // Whether all the files of each photo are there.
-            let mut photos: BTreeMap<String, bool> = BTreeMap::new();
-            for file in &list.folders[folder] {
-                let is_there = held.contains(&self.object_of(&file.sha256));
-                if is_there {
-                    album.bytes += file.size;
-                }
-                if let Some(photo) = photo_of(&file.name) {
-                    *photos.entry(photo).or_insert(true) &= is_there;
-                }
-            }
-            let whole = photos.values().filter(|whole| **whole).count();
-            album.photos += whole;
-            album.lacking += photos.len() - whole;
-        }
-        Ok(albums.into_values().collect())
+        Ok(list.restorable(|file| held.contains(&self.object_of(&file.sha256))))
     }
 
     fn decrypted<'a>(&self, encrypted: impl Read + 'a) -> io::Result<impl Read + 'a> {

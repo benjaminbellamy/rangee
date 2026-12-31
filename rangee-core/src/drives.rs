@@ -22,6 +22,7 @@ use crate::library_db::{
 use crate::places::{PlaceKey, PlaceName};
 use crate::publish::Published;
 use crate::search::Search;
+use crate::tally::Counts;
 use crate::xmp::Annotations;
 
 /// A folder of photos: the drive it is on, and its path there. It reads as
@@ -181,9 +182,95 @@ fn added<K: PartialEq, O: Ord>(counts: Vec<(K, u64)>, order: impl Fn(&K) -> O) -
 }
 
 impl OpenDrives {
-    /// Opens one more drive beside the others.
+    /// Opens the drives at these roots, the first one first.
+    pub fn at(roots: &[PathBuf]) -> Result<Option<OpenDrives>> {
+        let mut drives: Option<OpenDrives> = None;
+        for root in roots {
+            let library = Library::open_or_create(root)?;
+            match &mut drives {
+                Some(drives) => drives.add(library),
+                None => drives = Some(library.into()),
+            }
+        }
+        Ok(drives)
+    }
+
+    /// Opens one more drive beside the others. One that is open already, or
+    /// a copy of it, is replaced: an album is shown once, whatever holds it.
     pub fn add(&mut self, library: Library) {
-        self.others.push(Open::new(library));
+        let one = library.identity().library.clone();
+        let same = std::iter::once(&mut self.first)
+            .chain(&mut self.others)
+            .find(|open| open.library.identity().library == one);
+        match same {
+            Some(open) => *open = Open::new(library),
+            None => self.others.push(Open::new(library)),
+        }
+    }
+
+    /// Has the drive at `root`, if it is open, come first: the one that
+    /// `importing` tells of.
+    pub fn put_first(&mut self, root: &Path) {
+        if let Some(place) = self.others.iter().position(|open| *open.root == *root) {
+            let wanted = self.others.remove(place);
+            let before = std::mem::replace(&mut self.first, wanted);
+            self.others.insert(0, before);
+        }
+    }
+
+    /// The drives left open once the one at `root` is closed, if any.
+    pub fn without(self, root: &Path) -> Option<OpenDrives> {
+        let mut left = std::iter::once(self.first)
+            .chain(self.others)
+            .filter(|open| *open.root != *root);
+        Some(OpenDrives {
+            first: left.next()?,
+            others: left.collect(),
+        })
+    }
+
+    /// The open drives, the first one first.
+    pub fn libraries(&self) -> impl Iterator<Item = &Library> {
+        self.all().map(|open| &open.library)
+    }
+
+    pub fn is_open(&self, root: &Path) -> bool {
+        self.all().any(|open| *open.root == *root)
+    }
+
+    /// What the drives hold together, in numbers.
+    pub fn counts(&self, language: &str) -> Result<Counts> {
+        let mut all = self.importing().counts(language)?;
+        if !self.several() {
+            return Ok(all);
+        }
+        for open in &self.others {
+            let more = open.library.counts(language)?;
+            all.faces += more.faces;
+            all.marked += more.marked;
+            all.trashed += more.trashed;
+            all.trashed_bytes += more.trashed_bytes;
+        }
+        // What two drives have in common counts once.
+        let albums: HashSet<String> = self
+            .each(
+                |library| Ok(library.album_names()?.into_iter().collect()),
+                |_, name: String| name.to_lowercase(),
+            )?
+            .into_iter()
+            .collect();
+        let lenses = self.lenses()?.into_iter().map(|(_, lens, _)| lens);
+        let places = self.photos_by_place(language)?.into_iter();
+        let countries = places.filter_map(|(place, _)| match place {
+            Whereabouts::Named(place) => Some(place.country).filter(|name| !name.is_empty()),
+            _ => None,
+        });
+        all.albums = albums.len();
+        all.cameras = self.cameras()?.0.len();
+        all.lenses = lenses.flatten().collect::<HashSet<_>>().len();
+        all.countries = countries.collect::<HashSet<_>>().len();
+        all.keywords = self.keywords()?.len();
+        Ok(all)
     }
 
     fn all(&self) -> impl Iterator<Item = &Open> {

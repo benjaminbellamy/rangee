@@ -1706,14 +1706,14 @@ msgstr "almacenamiento en línea"
 msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
 msgstr "La regla 3-2-1: tres copias, en dos tipos de unidad, una de ellas guardada en otro lugar"
 
-msgid "See all the photos of the active working drive"
-msgstr "Ver todas las fotos de la unidad de trabajo activa"
+msgid "See all the photos of the open drives"
+msgstr "Ver todas las fotos de las unidades abiertas"
 
 msgid "Under them, the photos of the drives connected now, then those of all the drives known, also those that are away. Each photo counts once."
 msgstr "Debajo, las fotos de las unidades conectadas ahora y después las de todas las unidades conocidas, también las ausentes. Cada foto cuenta una sola vez."
 
-msgid "photos on the active drive"
-msgstr "fotos en la unidad activa"
+msgid "photos on the open drives"
+msgstr "fotos en las unidades abiertas"
 
 msgid "The room of all your drives, as it was when each was last connected"
 msgstr "El espacio de todas tus unidades, tal como estaba cuando cada una se conectó por última vez"
@@ -4598,6 +4598,9 @@ msgstr "La tarjeta está demasiado llena: hay {free} libres y hacen falta {neede
 msgid "Could not read a picture"
 msgstr "No se pudo leer una imagen"
 
+msgid "Your new photos go to this drive from now on. The other drives stay open."
+msgstr "Tus fotos nuevas van a esta unidad a partir de ahora. Las otras unidades siguen abiertas."
+
 msgid "Bring its photos to the active drive"
 msgstr "Llevar sus fotos a la unidad activa"
 
@@ -5021,8 +5024,11 @@ msgstr "Contiene todos los álbumes elegidos"
 msgid "Holds all your photos"
 msgstr "Tiene todas tus fotos"
 
-msgid "Active"
-msgstr "Activa"
+msgid "Import drive"
+msgstr "Unidad de importación"
+
+msgid "Open drive"
+msgstr "Unidad abierta"
 
 msgid "Not plugged in"
 msgstr "Sin enchufar"
@@ -5033,8 +5039,8 @@ msgstr "No conectada"
 msgid "Synced copy"
 msgstr "Copia sincronizada"
 
-msgid "Working drive"
-msgstr "Unidad de trabajo"
+msgid "Connected, not open"
+msgstr "Conectada, no abierta"
 
 msgid "Type an album name, then click the lines that go in it, or drag over them."
 msgstr "Escribe un nombre de álbum y luego haz clic en las líneas que van en él, o arrastra sobre ellas."
@@ -5383,6 +5389,9 @@ msgstr "Color de acento"
 
 msgid "The language applies the next time rangée starts."
 msgstr "El idioma se aplica la próxima vez que se inicie rangée."
+
+msgid "Working drive"
+msgstr "Unidad de trabajo"
 
 msgid "Keep all the albums on the active working drive"
 msgstr "Guardar todos los álbumes en la unidad de trabajo activa"
@@ -6161,11 +6170,11 @@ msgstr "Tailandés"
 msgid "Vietnamese"
 msgstr "Vietnamita"
 
-msgid "No active working drive"
-msgstr "Ninguna unidad de trabajo activa"
+msgid "No drive receives the imports"
+msgstr "Ninguna unidad recibe las importaciones"
 
-msgid "Photos are imported to the active working drive. Select the working drive first, then import."
-msgstr "Las fotos se importan a la unidad de trabajo activa. Elige primero la unidad de trabajo y luego importa."
+msgid "On the home page, press “Work on it” on the card of the drive your new photos should go to."
+msgstr "En la página de inicio, pulsa «Trabajar en ella» en la ficha de la unidad a la que deben ir tus fotos nuevas."
 
 msgid "Could not save the settings"
 msgstr "No se pudo guardar la configuración"
@@ -6554,6 +6563,9 @@ msgstr "No se han podido guardar los mensajes en tu equipo"
 msgid "Select this working drive first to open what the message is about:"
 msgstr "Para abrir aquello de lo que habla el mensaje, elige primero esta unidad de trabajo:"
 
+msgid "Not possible yet for photos on “{}”. Press “Work on it” on its card first."
+msgstr "Todavía no es posible con las fotos de «{}». Pulsa antes «Trabajar en ella» en su ficha."
+
 msgid "No drive"
 msgstr "Ninguna unidad"
 
@@ -6815,8 +6827,8 @@ msgstr "Detener: lo que queda por hacer en este álbum no se hace"
 msgid "Waiting"
 msgstr "En espera"
 
-msgid "The working drive is no longer connected"
-msgstr "La unidad de trabajo ya no está conectada"
+msgid "“{}” is no longer connected"
+msgstr "«{}» ya no está conectada"
 
 msgid "Another task is running, which would make the drive look slower than it is. Test the speed once it is over."
 msgstr "Hay otra tarea en marcha: la unidad parecería más lenta de lo que es. Prueba la velocidad cuando termine."
@@ -6986,6 +6998,9 @@ msgstr "Copiar fotos de una tarjeta, un teléfono, una cámara o una carpeta a l
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr "Elegir una carpeta vacía, en otro disco o en un NAS, que pasa a ser una segunda copia de la unidad de trabajo"
 
+msgid "Work on it"
+msgstr "Trabajar en ella"
+
 msgid "See the album you last opened on this drive"
 msgstr "Ver el último álbum abierto en esta unidad"
 
@@ -7000,12 +7015,6 @@ msgstr "Sincronizar con la unidad de trabajo activa: llevar a cada una lo que la
 
 msgid "Check"
 msgstr "Comprobar"
-
-msgid "Make it the active working drive, where imports go"
-msgstr "Convertirla en la unidad de trabajo activa, adonde van las importaciones"
-
-msgid "Work on it"
-msgstr "Trabajar en ella"
 
 msgid "Health reports…"
 msgstr "Informes de salud…"
@@ -7024,6 +7033,9 @@ msgstr "Conectada, sin fotos de rangée"
 
 msgid "Turn on its switch to keep photos on it."
 msgstr "Activa su interruptor para guardar fotos en ella."
+
+msgid "Make it the active working drive, where imports go"
+msgstr "Convertirla en la unidad de trabajo activa, adonde van las importaciones"
 
 msgid "Source drive"
 msgstr "Unidad de origen"
@@ -7073,8 +7085,8 @@ msgstr "No se pudo leer: mira el Registro"
 msgid "Counting the photos…"
 msgstr "Contando las fotos…"
 
-msgid "Of the active working drive"
-msgstr "De la unidad de trabajo activa"
+msgid "Of the open drives"
+msgstr "De las unidades abiertas"
 
 msgid "The trash is empty"
 msgstr "La papelera está vacía"
@@ -7160,8 +7172,8 @@ msgstr "Lo que esta unidad tiene y le falta a la unidad de trabajo activa"
 msgid "Not connected: its pictures are those of the last time it was"
 msgstr "No conectada: sus imágenes son las de la última vez que lo estuvo"
 
-msgid "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it."
-msgstr "Activada: esta es la unidad de trabajo activa, a la que van las importaciones. Desactivarla no cambia nada en la unidad y no la expulsa."
+msgid "On: you see the photos of this drive, beside those of the other open drives. Turning it off changes nothing on the drive and does not eject it."
+msgstr "Activado: ves las fotos de esta unidad junto con las de las otras unidades abiertas. Desactivarlo no cambia nada en la unidad ni la expulsa."
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr "Activa esto para usar esta unidad como unidad de trabajo, a la que van las importaciones."
@@ -7267,9 +7279,6 @@ msgstr "Usar el nombre de este álbum"
 
 msgid "Left out:"
 msgstr "Sin importar:"
-
-msgid "Select the working drive first, from Home."
-msgstr "Elige primero la unidad de trabajo, desde Inicio."
 
 msgid "files"
 msgstr "archivos"

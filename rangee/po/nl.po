@@ -1706,14 +1706,14 @@ msgstr "online opslag"
 msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
 msgstr "De 3-2-1-regel: drie kopieën, op twee soorten schijven, waarvan één op een andere plaats"
 
-msgid "See all the photos of the active working drive"
-msgstr "Alle foto’s van de actieve werkschijf bekijken"
+msgid "See all the photos of the open drives"
+msgstr "Alle foto's van de open schijven bekijken"
 
 msgid "Under them, the photos of the drives connected now, then those of all the drives known, also those that are away. Each photo counts once."
 msgstr "Daaronder de foto’s van de schijven die nu verbonden zijn, daarna die van alle bekende schijven, ook de afwezige. Elke foto telt één keer."
 
-msgid "photos on the active drive"
-msgstr "foto’s op de actieve schijf"
+msgid "photos on the open drives"
+msgstr "foto's op de open schijven"
 
 msgid "The room of all your drives, as it was when each was last connected"
 msgstr "De ruimte op al uw schijven, zoals die was toen elke schijf voor het laatst verbonden was"
@@ -4598,6 +4598,9 @@ msgstr "De kaart is te vol: {free} vrij, {needed} nodig."
 msgid "Could not read a picture"
 msgstr "Kon een afbeelding niet lezen"
 
+msgid "Your new photos go to this drive from now on. The other drives stay open."
+msgstr "Uw nieuwe foto's gaan voortaan naar deze schijf. De andere schijven blijven open."
+
 msgid "Bring its photos to the active drive"
 msgstr "Zijn foto’s naar de actieve schijf brengen"
 
@@ -5021,8 +5024,11 @@ msgstr "Bevat alle gekozen albums"
 msgid "Holds all your photos"
 msgstr "Bevat al uw foto’s"
 
-msgid "Active"
-msgstr "Actief"
+msgid "Import drive"
+msgstr "Importschijf"
+
+msgid "Open drive"
+msgstr "Open schijf"
 
 msgid "Not plugged in"
 msgstr "Niet aangesloten"
@@ -5033,8 +5039,8 @@ msgstr "Niet verbonden"
 msgid "Synced copy"
 msgstr "Gesynchroniseerde kopie"
 
-msgid "Working drive"
-msgstr "Werkschijf"
+msgid "Connected, not open"
+msgstr "Aangesloten, niet open"
 
 msgid "Type an album name, then click the lines that go in it, or drag over them."
 msgstr "Typ een albumnaam en klik dan op de regels die erin horen, of sleep eroverheen."
@@ -5383,6 +5389,9 @@ msgstr "Accentkleur"
 
 msgid "The language applies the next time rangée starts."
 msgstr "De taal wordt toegepast wanneer rangée opnieuw wordt gestart."
+
+msgid "Working drive"
+msgstr "Werkschijf"
 
 msgid "Keep all the albums on the active working drive"
 msgstr "Alle albums op de actieve werkschijf bewaren"
@@ -6161,11 +6170,11 @@ msgstr "Thais"
 msgid "Vietnamese"
 msgstr "Vietnamees"
 
-msgid "No active working drive"
-msgstr "Geen actieve werkschijf"
+msgid "No drive receives the imports"
+msgstr "Geen enkele schijf ontvangt de imports"
 
-msgid "Photos are imported to the active working drive. Select the working drive first, then import."
-msgstr "Foto’s worden naar de actieve werkschijf geïmporteerd. Kies eerst de werkschijf en importeer daarna."
+msgid "On the home page, press “Work on it” on the card of the drive your new photos should go to."
+msgstr "Druk op de startpagina op “Erop werken” op de kaart van de schijf waar uw nieuwe foto's naartoe moeten."
 
 msgid "Could not save the settings"
 msgstr "Kon de instellingen niet opslaan"
@@ -6554,6 +6563,9 @@ msgstr "De berichten konden niet op uw computer worden bewaard"
 msgid "Select this working drive first to open what the message is about:"
 msgstr "Kies eerst deze werkschijf om te openen waar het bericht over gaat:"
 
+msgid "Not possible yet for photos on “{}”. Press “Work on it” on its card first."
+msgstr "Nog niet mogelijk voor foto's op “{}”. Druk eerst op “Erop werken” op haar kaart."
+
 msgid "No drive"
 msgstr "Geen schijf"
 
@@ -6815,8 +6827,8 @@ msgstr "Stoppen: wat er voor dit album nog te doen is, wordt niet gedaan"
 msgid "Waiting"
 msgstr "Wacht"
 
-msgid "The working drive is no longer connected"
-msgstr "De werkschijf is niet meer verbonden"
+msgid "“{}” is no longer connected"
+msgstr "“{}” is niet meer aangesloten"
 
 msgid "Another task is running, which would make the drive look slower than it is. Test the speed once it is over."
 msgstr "Er loopt een andere taak: de schijf zou langzamer lijken dan ze is. Test de snelheid als die klaar is."
@@ -6986,6 +6998,9 @@ msgstr "Foto’s van een kaart, een telefoon, een camera of een map naar de werk
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr "Kies een lege map, op een andere schijf of een NAS, die een tweede kopie van de werkschijf wordt"
 
+msgid "Work on it"
+msgstr "Erop werken"
+
 msgid "See the album you last opened on this drive"
 msgstr "Het laatst geopende album op deze schijf bekijken"
 
@@ -7000,12 +7015,6 @@ msgstr "Synchroniseren met de actieve werkschijf: naar elk brengen wat de andere
 
 msgid "Check"
 msgstr "Controleren"
-
-msgid "Make it the active working drive, where imports go"
-msgstr "Er de actieve werkschijf van maken, waar imports naartoe gaan"
-
-msgid "Work on it"
-msgstr "Erop werken"
 
 msgid "Health reports…"
 msgstr "Gezondheidsrapporten…"
@@ -7024,6 +7033,9 @@ msgstr "Verbonden, geen foto’s van rangée"
 
 msgid "Turn on its switch to keep photos on it."
 msgstr "Zet de schakelaar aan om er foto’s op te bewaren."
+
+msgid "Make it the active working drive, where imports go"
+msgstr "Er de actieve werkschijf van maken, waar imports naartoe gaan"
 
 msgid "Source drive"
 msgstr "Bronschijf"
@@ -7073,8 +7085,8 @@ msgstr "Lezen is niet gelukt: zie het Logboek"
 msgid "Counting the photos…"
 msgstr "De foto’s worden geteld…"
 
-msgid "Of the active working drive"
-msgstr "Van de actieve werkschijf"
+msgid "Of the open drives"
+msgstr "Van de open schijven"
 
 msgid "The trash is empty"
 msgstr "De prullenbak is leeg"
@@ -7160,8 +7172,8 @@ msgstr "Wat deze schijf heeft en op de actieve werkschijf ontbreekt"
 msgid "Not connected: its pictures are those of the last time it was"
 msgstr "Niet verbonden: de afbeeldingen zijn die van de laatste keer dat hij dat was"
 
-msgid "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it."
-msgstr "Aan: dit is de actieve werkschijf, waar imports naartoe gaan. Uitzetten verandert niets op de schijf en werpt die niet uit."
+msgid "On: you see the photos of this drive, beside those of the other open drives. Turning it off changes nothing on the drive and does not eject it."
+msgstr "Aan: u ziet de foto's van deze schijf naast die van de andere open schijven. Uitzetten verandert niets op de schijf en werpt haar niet uit."
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
 msgstr "Zet dit aan om deze schijf als werkschijf te gebruiken, waar imports naartoe gaan."
@@ -7267,9 +7279,6 @@ msgstr "De naam van dit album gebruiken"
 
 msgid "Left out:"
 msgstr "Overgeslagen:"
-
-msgid "Select the working drive first, from Home."
-msgstr "Kies eerst de werkschijf, vanuit Start."
 
 msgid "files"
 msgstr "bestanden"

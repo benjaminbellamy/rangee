@@ -42,7 +42,7 @@ use rangee_core::describe::{
 };
 use rangee_core::device::{self, DeviceFile, Plugged, Usb, Who};
 use rangee_core::disk::DiskKind;
-use rangee_core::drives::{FaceKey, Folder, PhotoKey};
+use rangee_core::drives::{FaceKey, Folder, OpenDrives, PhotoKey};
 use rangee_core::elsewhere::{self, FilesElsewhere};
 use rangee_core::folder_db::{FolderDb, SaidOfFace};
 use rangee_core::glance::{card_glance, covers_among, drive_glance};
@@ -2989,13 +2989,19 @@ pub fn spawn_album_sums(
     root: PathBuf,
     storages: Vec<Storage>,
     others: Vec<PathBuf>,
+    open: Vec<PathBuf>,
     read_copies: bool,
 ) {
     thread::spawn(move || {
         let albums = || {
-            let sums = Library::open_or_create(&root)
-                .and_then(|library| library.album_sums())
-                .map_err(|error| error.to_string())?;
+            let mut sums = Vec::new();
+            for drive in &open {
+                let of_drive = Library::open_or_create(drive)
+                    .and_then(|library| library.album_sums())
+                    .map_err(|error| error.to_string())?;
+                let on_first = *drive == root;
+                sums.extend(of_drive.into_iter().map(|sum| (sum, on_first)));
+            }
             let mut held = Vec::new();
             for storage in &storages {
                 let seen = kept::drive(&kept::drives_folder(), &storage.name())
@@ -3010,7 +3016,7 @@ pub fn spawn_album_sums(
             let copies = copies_among(&root, others)?;
             let albums = sums
                 .into_iter()
-                .map(|sum| {
+                .map(|(sum, on_first)| {
                     let there = held
                         .iter()
                         .map(|(id, held)| {
@@ -3021,6 +3027,7 @@ pub fn spawn_album_sums(
                     AlbumRow {
                         sum,
                         there,
+                        on_first,
                         away: None,
                     }
                 })
@@ -4644,13 +4651,14 @@ fn copy_at(root: &Path) -> rangee_core::Result<Option<String>> {
 pub fn spawn_albums_away(
     sender: Sender<Message>,
     root: Option<PathBuf>,
+    open: Vec<PathBuf>,
     drives: Vec<ToCount>,
     storages: Vec<Storage>,
 ) {
     thread::spawn(move || {
         let tell = |error: String| post(&sender, Message::Log(error));
         // What was imported or thrown away since it was last read counts.
-        if let Some(Err(error)) = root.as_deref().map(remember_drive) {
+        for error in open.iter().filter_map(|root| remember_drive(root).err()) {
             tell(error);
         }
         for storage in &storages {
@@ -4687,6 +4695,19 @@ pub fn spawn_albums_away(
             post(&sender, Message::FilesElsewhere(files));
             others.retain(|drive| drive.copy != identity.copy);
         }
+        // Those of the other open drives are in the list of the albums.
+        let (mut copies_open, mut sums_of_others) = (HashSet::new(), Vec::new());
+        for other in open.iter().filter(|other| Some(*other) != root.as_ref()) {
+            let read = Library::open_or_create(other)
+                .and_then(|library| Ok((library.identity().copy.clone(), library.album_sums()?)));
+            match read {
+                Ok((copy, sums)) => {
+                    copies_open.insert(copy);
+                    sums_of_others.extend(sums);
+                }
+                Err(error) => tell(error.to_string()),
+            }
+        }
         let mut connected = HashSet::new();
         for drive in others.iter().filter(|drive| Library::exists(&drive.root)) {
             match copy_at(&drive.root) {
@@ -4715,14 +4736,15 @@ pub fn spawn_albums_away(
             connected,
         };
         let places = Whereabouts::of(&known.drives);
-        let safety = (active.iter().flat_map(|(_, albums)| albums))
+        let safety = (sums_of_others.iter())
+            .chain(active.iter().flat_map(|(_, albums)| albums))
             .filter_map(|sum| Some((sum.name.clone()?, places.safety(&sum.seen)?)))
             .collect();
         let active = active
             .as_ref()
             .map(|(identity, albums)| (identity.library.as_str(), albums.as_slice()));
         let Gathered {
-            away,
+            mut away,
             elsewhere,
             clashes,
         } = albums_away(active, others, &known);
@@ -4734,6 +4756,10 @@ pub fn spawn_albums_away(
         reach.albums =
             named.filter(|sum| sum.name.is_some()).count() + away.iter().filter(of_library).count();
         reach.elsewhere = elsewhere;
+        away.retain(|album| {
+            let mut holders = album.holders.iter();
+            !holders.any(|holder| copies_open.contains(&holder.copy))
+        });
         reach.clashes = Some(clashes);
         post(
             &sender,
@@ -4835,6 +4861,7 @@ pub fn spawn_tally(
     sender: Sender<Message>,
     drives: Vec<ToCount>,
     active: Option<PathBuf>,
+    open: Vec<PathBuf>,
     storages: Vec<Storage>,
     language: String,
     question: u64,
@@ -4880,37 +4907,40 @@ pub fn spawn_tally(
                 HashMap::new()
             }
         };
-        let counts = active.as_ref().and_then(|root| {
-            Library::open_or_create(root)
-                .and_then(|library| library.counts(&language))
-                .map_err(|error| tell(root, error.to_string()))
-                .ok()
+        let untold = |error: rangee_core::Error| {
+            tell(
+                active.as_deref().unwrap_or(Path::new("")),
+                error.to_string(),
+            );
+        };
+        let library = OpenDrives::at(&open).unwrap_or_else(|error| {
+            untold(error);
+            None
         });
-        let albums = active.as_ref().and_then(|root| {
-            Library::open_or_create(root)
-                .and_then(|library| library.album_sums())
-                .map_err(|error| tell(root, error.to_string()))
-                .ok()
-        });
+        let counts =
+            (library.as_ref()).and_then(|library| library.counts(&language).map_err(untold).ok());
+        let mut albums = Vec::new();
+        for library in library.iter().flat_map(OpenDrives::libraries) {
+            match library.album_sums() {
+                Ok(sums) => albums.extend(sums),
+                Err(error) => untold(error),
+            }
+        }
         post(
             &sender,
             Message::Tallied {
                 question,
-                tally: tally(&counted, &albums.unwrap_or_default()),
+                tally: tally(&counted, &albums),
                 counts,
                 to_back_up,
             },
         );
         // After the numbers, which do not wait for them.
-        let waiting = match active.as_ref().map(|root| waiting(root)).transpose() {
-            Ok(waiting) => waiting,
-            Err(error) => {
-                if let Some(root) = &active {
-                    tell(root, error.to_string());
-                }
-                None
-            }
-        };
+        let waiting = library.as_ref().map(waiting).transpose();
+        let waiting = waiting.unwrap_or_else(|error| {
+            untold(error);
+            None
+        });
         post(&sender, Message::WaitingSeen { question, waiting });
         let Some(root) = &active else {
             return;
@@ -5001,13 +5031,17 @@ fn tell_albums(sender: &Sender<Message>, drive: &Path) {
 /// use. `text` is the search as it was typed.
 pub fn spawn_search_elsewhere(
     sender: Sender<Message>,
-    root: PathBuf,
+    open: Vec<PathBuf>,
     text: String,
     search: Search,
 ) {
     thread::spawn(move || {
-        let found = Library::open_or_create(&root)
-            .and_then(|library| elsewhere::search(&known_drives::folder(), &library, &search));
+        let open: rangee_core::Result<Vec<Library>> =
+            (open.iter().map(|root| Library::open_or_create(root))).collect();
+        let found = open.and_then(|open| {
+            let open: Vec<&Library> = open.iter().collect();
+            elsewhere::search(&known_drives::folder(), &open, &search)
+        });
         match found {
             Ok((found, errors)) => {
                 for error in errors {
@@ -5640,13 +5674,13 @@ pub enum TrashJob {
     /// to go once it is.
     People {
         task: u64,
-        root: PathBuf,
+        open: Vec<PathBuf>,
         said: SaidOfPeople,
         go: Option<crate::place::Place>,
     },
 }
 
-/// What the user says of faces of a drive.
+/// What the user says of faces of the open drives.
 pub enum SaidOfPeople {
     Faces(Vec<FaceKey>, SaidOfFace),
     /// A person has another name.
@@ -5658,8 +5692,7 @@ const WAITING_PICTURES: usize = 4;
 
 /// The photos of the drive that wait to be thrown away, with pictures of
 /// as many as a card shows: those in the trash first.
-fn waiting(root: &Path) -> rangee_core::Result<Waiting> {
-    let library = Library::open_or_create(root)?;
+fn waiting(library: &OpenDrives) -> rangee_core::Result<Waiting> {
     let marked = library.photos_marked()?;
     let trash = library.photos_in_trash()?;
     let in_trash = trash.photos.iter().map(|photo| (photo, true));
@@ -5669,9 +5702,9 @@ fn waiting(root: &Path) -> rangee_core::Result<Waiting> {
             break;
         }
         let jpeg = if trashed {
-            library.trashed_thumbnail(&folder_named(folder)?, stem)?
+            library.trashed_thumbnail(folder, stem)?
         } else {
-            ThumbStore::open_or_create(&root.join(folder))?.get(stem)?
+            ThumbStore::open_or_create(&folder.dir())?.get(stem)?
         };
         // Kept empty when the photo has none.
         if let Some(jpeg) = jpeg.filter(|jpeg| !jpeg.is_empty()) {
@@ -5696,9 +5729,9 @@ fn folder_named(path: &str) -> rangee_core::Result<AlbumTarget> {
         .ok_or_else(|| rangee_core::Error::NoSuchAlbum(path.to_string()))
 }
 
-/// The faces as their own drive knows them.
-fn faces_there(faces: &[FaceKey]) -> Vec<rangee_core::library_db::FaceKey> {
-    let faces = faces.iter();
+/// Those of the faces that are on this drive, as it knows them.
+fn faces_there(drive: &Path, faces: &[FaceKey]) -> Vec<rangee_core::library_db::FaceKey> {
+    let faces = faces.iter().filter(|(folder, ..)| folder.drive() == drive);
     faces
         .map(|(folder, stem, rank)| (folder.path().to_string(), stem.clone(), *rank))
         .collect()
@@ -5740,13 +5773,14 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
             match job {
                 TrashJob::People {
                     task,
-                    root,
+                    open,
                     said,
                     go,
                 } => {
-                    let mut faces_done = 0;
+                    let faces_done = std::cell::Cell::new(0);
                     let mut on_face = |done: usize, of: usize| {
-                        faces_done = of;
+                        // Each drive begins at its first face again.
+                        faces_done.set(faces_done.get() + 1);
                         post(
                             &sender,
                             Message::Progress {
@@ -5756,15 +5790,25 @@ pub fn spawn_trash_worker(sender: Sender<Message>) -> mpsc::Sender<TrashJob> {
                             },
                         );
                     };
-                    let written =
-                        Library::open_or_create(&root).and_then(|mut library| match &said {
+                    let mut on_drive = |root: &Path| -> rangee_core::Result<()> {
+                        match &said {
                             SaidOfPeople::Faces(faces, said) => {
-                                library.say_of_faces(&faces_there(faces), said, &mut on_face)
+                                let here = faces_there(root, faces);
+                                if here.is_empty() {
+                                    return Ok(());
+                                }
+                                Library::open_or_create(root)?.say_of_faces(
+                                    &here,
+                                    said,
+                                    &mut on_face,
+                                )
                             }
-                            SaidOfPeople::Renamed(name, new_name) => {
-                                library.rename_person(name, new_name, &mut on_face)
-                            }
-                        });
+                            SaidOfPeople::Renamed(name, new_name) => Library::open_or_create(root)?
+                                .rename_person(name, new_name, &mut on_face),
+                        }
+                    };
+                    let written = open.iter().try_for_each(|root| on_drive(root));
+                    let faces_done = faces_done.get();
                     // Not `finish`: the photos themselves did not change.
                     let (summary, failed, go) = match written {
                         Ok(()) => (

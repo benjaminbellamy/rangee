@@ -31,6 +31,7 @@ const MAX_RECENT_ALBUMS: usize = 5;
 const HIDDEN_DRIVES: &str = "hidden-drives";
 const INFO_FOLDED: &str = "info-folded";
 const ACTIVE_DRIVE: &str = "active-drive";
+const OPEN_DRIVES: &str = "open-drives";
 const DRIVES_ELSEWHERE: &str = "drives-elsewhere";
 const COMPUTER: &str = "computer";
 const MAX_RECENT_DRIVES: usize = 50;
@@ -725,7 +726,51 @@ impl Settings {
         self.file.set_string(GROUP, key, &text.join("\n"));
     }
 
-    /// Opening a drive lists it first, and lists it again if it was removed.
+    /// Remembers that a drive is open, to open it again at the next launch
+    /// or when it is plugged in, in the place of `instead` if it takes it. It
+    /// is listed again if it was removed.
+    pub fn remember_open(&self, drive: &Path, instead: Option<&Path>) -> Result<(), glib::Error> {
+        let mut open = without(self.open_drives(), drive);
+        open.retain(|known| Some(known.as_path()) != instead);
+        open.push(drive.to_path_buf());
+        self.set_paths(OPEN_DRIVES, &open);
+        if instead.is_some() && self.active_drive().as_deref() == instead {
+            self.set_paths(ACTIVE_DRIVE, &[drive.to_path_buf()]);
+        }
+        // The cards do not change places because one is opened.
+        let mut recents = self.recent_drives();
+        if !recents.iter().any(|known| known == drive) {
+            recents.push(drive.to_path_buf());
+            self.set_paths(RECENT_DRIVES, &recents);
+        }
+        self.set_paths(HIDDEN_DRIVES, &without(self.hidden_drives(), drive));
+        self.save()
+    }
+
+    /// The drives left open, connected or not.
+    pub fn open_drives(&self) -> Vec<PathBuf> {
+        let mut open = self.paths(OPEN_DRIVES);
+        // A version that opened one drive at a time did not list it.
+        if let Some(active) = self.active_drive()
+            && !open.contains(&active)
+        {
+            open.insert(0, active);
+        }
+        open
+    }
+
+    /// Remembers that a drive was closed. When it is the one that received
+    /// the imports, no other takes its place by itself.
+    pub fn remember_closed(&self, drive: &Path) -> Result<(), glib::Error> {
+        let open = without(self.open_drives(), drive);
+        if self.active_drive().as_deref() == Some(drive) {
+            self.set_paths(ACTIVE_DRIVE, &[]);
+        }
+        self.set_paths(OPEN_DRIVES, &open);
+        self.save()
+    }
+
+    /// The drive that receives the imports is listed first.
     pub fn remember_drive(&self, drive: &Path) -> Result<(), glib::Error> {
         self.set_paths(ACTIVE_DRIVE, &[drive.to_path_buf()]);
         self.set_paths(
@@ -780,16 +825,10 @@ impl Settings {
         Ok(drawn)
     }
 
-    /// The working drive that was active when rangée was last used, if one
-    /// was: the one to use again at the next launch.
+    /// The drive that receives the imports, if one was chosen: connected or
+    /// not.
     pub fn active_drive(&self) -> Option<PathBuf> {
         self.paths(ACTIVE_DRIVE).into_iter().next()
-    }
-
-    /// Remembers that no working drive is active.
-    pub fn no_active_drive(&self) -> Result<(), glib::Error> {
-        self.set_paths(ACTIVE_DRIVE, &[]);
-        self.save()
     }
 
     /// The album last looked at, as `Place::album_key` writes it.
@@ -819,9 +858,7 @@ impl Settings {
 
     /// Removes a drive from the list. Nothing on the drive changes.
     pub fn forget_drive(&self, drive: &Path) -> Result<(), glib::Error> {
-        if self.active_drive().as_deref() == Some(drive) {
-            self.set_paths(ACTIVE_DRIVE, &[]);
-        }
+        self.remember_closed(drive)?;
         self.set_paths(RECENT_DRIVES, &without(self.recent_drives(), drive));
         let mut hidden = without(self.hidden_drives(), drive);
         hidden.push(drive.to_path_buf());
@@ -2860,6 +2897,31 @@ pub mod tests {
         assert_eq!(known(None, &THEMES), "auto");
         assert_eq!(known(Some("purple"), &THEMES), "auto");
         assert_eq!(known(Some("nl"), &LANGUAGES), "nl");
+    }
+
+    #[test]
+    fn closing_the_import_drive_gives_the_imports_to_no_other() {
+        let dir = tempfile::tempdir().unwrap();
+        // As a version that opened one drive at a time left it.
+        let settings = settings_with("[rangee]\nactive-drive=/a\n", dir.path());
+        assert_eq!(settings.open_drives(), paths(&["/a"]));
+        settings.remember_open(Path::new("/b"), None).unwrap();
+        assert_eq!(settings.open_drives(), paths(&["/a", "/b"]));
+        assert_eq!(settings.active_drive(), Some(PathBuf::from("/a")));
+        settings.remember_closed(Path::new("/a")).unwrap();
+        assert_eq!(settings.open_drives(), paths(&["/b"]));
+        assert_eq!(settings.active_drive(), None);
+    }
+
+    #[test]
+    fn a_copy_opened_instead_of_the_import_drive_receives_the_imports() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with("", dir.path());
+        settings.remember_drive(Path::new("/a")).unwrap();
+        let copy = Path::new("/copy");
+        settings.remember_open(copy, Some(Path::new("/a"))).unwrap();
+        assert_eq!(settings.open_drives(), paths(&["/copy"]));
+        assert_eq!(settings.active_drive().as_deref(), Some(copy));
     }
 
     #[test]

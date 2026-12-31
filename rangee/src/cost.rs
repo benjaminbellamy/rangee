@@ -156,6 +156,7 @@ mod tests {
                 ..AlbumSum::default()
             },
             there: vec![(1, 1)],
+            on_first: true,
             away: None,
         };
         assert_eq!(paid_for(&storage, &album), 250);
@@ -170,6 +171,7 @@ mod tests {
                 &AlbumRow {
                     sum: AlbumSum::default(),
                     there: vec![],
+                    on_first: true,
                     away: None,
                 }
             ),

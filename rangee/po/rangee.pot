@@ -1700,13 +1700,13 @@ msgstr ""
 msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
 msgstr ""
 
-msgid "See all the photos of the active working drive"
+msgid "See all the photos of the open drives"
 msgstr ""
 
 msgid "Under them, the photos of the drives connected now, then those of all the drives known, also those that are away. Each photo counts once."
 msgstr ""
 
-msgid "photos on the active drive"
+msgid "photos on the open drives"
 msgstr ""
 
 msgid "The room of all your drives, as it was when each was last connected"
@@ -4592,6 +4592,9 @@ msgstr ""
 msgid "Could not read a picture"
 msgstr ""
 
+msgid "Your new photos go to this drive from now on. The other drives stay open."
+msgstr ""
+
 msgid "Bring its photos to the active drive"
 msgstr ""
 
@@ -5015,7 +5018,10 @@ msgstr ""
 msgid "Holds all your photos"
 msgstr ""
 
-msgid "Active"
+msgid "Import drive"
+msgstr ""
+
+msgid "Open drive"
 msgstr ""
 
 msgid "Not plugged in"
@@ -5027,7 +5033,7 @@ msgstr ""
 msgid "Synced copy"
 msgstr ""
 
-msgid "Working drive"
+msgid "Connected, not open"
 msgstr ""
 
 msgid "Type an album name, then click the lines that go in it, or drag over them."
@@ -5376,6 +5382,9 @@ msgid "Accent colour"
 msgstr ""
 
 msgid "The language applies the next time rangée starts."
+msgstr ""
+
+msgid "Working drive"
 msgstr ""
 
 msgid "Keep all the albums on the active working drive"
@@ -6155,10 +6164,10 @@ msgstr ""
 msgid "Vietnamese"
 msgstr ""
 
-msgid "No active working drive"
+msgid "No drive receives the imports"
 msgstr ""
 
-msgid "Photos are imported to the active working drive. Select the working drive first, then import."
+msgid "On the home page, press “Work on it” on the card of the drive your new photos should go to."
 msgstr ""
 
 msgid "Could not save the settings"
@@ -6548,6 +6557,9 @@ msgstr ""
 msgid "Select this working drive first to open what the message is about:"
 msgstr ""
 
+msgid "Not possible yet for photos on “{}”. Press “Work on it” on its card first."
+msgstr ""
+
 msgid "No drive"
 msgstr ""
 
@@ -6809,7 +6821,7 @@ msgstr ""
 msgid "Waiting"
 msgstr ""
 
-msgid "The working drive is no longer connected"
+msgid "“{}” is no longer connected"
 msgstr ""
 
 msgid "Another task is running, which would make the drive look slower than it is. Test the speed once it is over."
@@ -6980,6 +6992,9 @@ msgstr ""
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of the working drive"
 msgstr ""
 
+msgid "Work on it"
+msgstr ""
+
 msgid "See the album you last opened on this drive"
 msgstr ""
 
@@ -6993,12 +7008,6 @@ msgid "Sync with the active working drive: bring to each what the other has more
 msgstr ""
 
 msgid "Check"
-msgstr ""
-
-msgid "Make it the active working drive, where imports go"
-msgstr ""
-
-msgid "Work on it"
 msgstr ""
 
 msgid "Health reports…"
@@ -7017,6 +7026,9 @@ msgid "Connected, no rangée photos here"
 msgstr ""
 
 msgid "Turn on its switch to keep photos on it."
+msgstr ""
+
+msgid "Make it the active working drive, where imports go"
 msgstr ""
 
 msgid "Source drive"
@@ -7067,7 +7079,7 @@ msgstr ""
 msgid "Counting the photos…"
 msgstr ""
 
-msgid "Of the active working drive"
+msgid "Of the open drives"
 msgstr ""
 
 msgid "The trash is empty"
@@ -7154,7 +7166,7 @@ msgstr ""
 msgid "Not connected: its pictures are those of the last time it was"
 msgstr ""
 
-msgid "On: this is the active working drive, where imports go. Turning it off changes nothing on the drive and does not eject it."
+msgid "On: you see the photos of this drive, beside those of the other open drives. Turning it off changes nothing on the drive and does not eject it."
 msgstr ""
 
 msgid "Turn this on to use this drive as the working drive, where imports go."
@@ -7260,9 +7272,6 @@ msgid "Use the name of this album"
 msgstr ""
 
 msgid "Left out:"
-msgstr ""
-
-msgid "Select the working drive first, from Home."
 msgstr ""
 
 msgid "files"

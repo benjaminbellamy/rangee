@@ -208,7 +208,9 @@ pub enum Message {
     OpenLibraryAnyway(PathBuf),
     /// Drops a drive from the recent ones. Nothing on the drive changes.
     /// Makes the active working drive not active any more.
-    CloseDrive,
+    CloseDrive(PathBuf),
+    /// Has the drive at this root receive the imports, once it is open.
+    ImportTo(PathBuf),
     /// Removes a working drive from the list of the home page.
     RemoveDrive(PathBuf),
     /// A network drive that is not connected was clicked: connect it.
@@ -597,7 +599,7 @@ pub enum Message {
     /// position.
     OtherXmpChosen(u32),
     /// Shows the album last looked at, or the Timeline when it is gone.
-    OpenLastAlbum,
+    OpenLastAlbum(PathBuf),
     /// Opens a web page in the browser.
     OpenLink(String),
 

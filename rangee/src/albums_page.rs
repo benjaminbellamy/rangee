@@ -38,7 +38,9 @@ pub struct AlbumRow {
     /// How many of its photos each storage holds, by the number of the
     /// storage, as far as this computer remembers.
     pub there: Vec<(u32, usize)>,
-    /// Told when the active drive does not hold it.
+    /// Whether it is on the drive the copies and the backups are made of.
+    pub on_first: bool,
+    /// Told when no open drive holds it.
     pub away: Option<Arc<AlbumAway>>,
 }
 
@@ -54,6 +56,7 @@ impl AlbumRow {
                 ..AlbumSum::default()
             },
             there: Vec::new(),
+            on_first: false,
             away: Some(away.clone()),
         }
     }
@@ -621,7 +624,7 @@ impl AlbumsPage {
             {
                 let album = row.sum.name.as_deref();
                 // Nothing is chosen for an album that is not on this drive.
-                cell.set_visible(row.away.is_none());
+                cell.set_visible(row.on_first);
                 filling.set(true);
                 let lines = match &of {
                     Keeper::Storage(id) => {
@@ -847,6 +850,7 @@ mod tests {
                 ..AlbumSum::default()
             },
             there: vec![(2, 5)],
+            on_first: true,
             away: None,
         };
         let one = row(&["2026/2026-08 Shoot"]);

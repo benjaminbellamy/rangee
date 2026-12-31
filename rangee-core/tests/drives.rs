@@ -11,6 +11,7 @@ use chrono::NaiveDate;
 use common::{card, import_card, jpeg_taken_with, target};
 use rangee_core::albums::Change;
 use rangee_core::drives::{Folder, OpenDrives};
+use rangee_core::identity::Identity;
 use rangee_core::library_db::{AlbumTarget, Library, PositionChoice};
 use rangee_core::search::Search;
 
@@ -201,4 +202,65 @@ fn one_drive_alone_answers_as_its_library_does() {
     // A folder of a drive that is not open is told, not taken for another.
     let away = Folder::new(dir.path().join("away"), DAY);
     assert!(drives.photos_in(&away).is_err());
+}
+
+#[test]
+fn a_drive_is_opened_chosen_and_closed_beside_the_others() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut drives, here, there) = two(dir.path());
+    let roots = |drives: &OpenDrives| -> Vec<_> {
+        let libraries = drives.libraries();
+        libraries.map(|one| one.root().to_path_buf()).collect()
+    };
+    let (first, second) = (here.drive().to_path_buf(), there.drive().to_path_buf());
+    assert_eq!(roots(&drives), [first.clone(), second.clone()]);
+    assert!(drives.is_open(&second));
+
+    drives.put_first(&second);
+    assert_eq!(drives.importing().root(), second);
+    assert_eq!(roots(&drives), [second.clone(), first.clone()]);
+
+    let drives = drives.without(&second).unwrap();
+    assert_eq!(roots(&drives), std::slice::from_ref(&first));
+    assert!(!drives.is_open(&second));
+    // Its photos left with it.
+    assert_eq!(drives.photos_in_album(DAY).unwrap().len(), 1);
+    assert!(drives.without(&first).is_none());
+}
+
+#[test]
+fn a_copy_takes_the_place_of_the_drive_it_is_a_copy_of() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut drives, here, there) = two(dir.path());
+    let copy = dir.path().join("copy");
+    // The same library under a copy name of its own.
+    std::fs::create_dir_all(copy.join(".rangee")).unwrap();
+    let library = Identity::read(here.drive()).unwrap().unwrap().library;
+    let identity = format!("library {library}\ncopy {}\n", "0".repeat(32));
+    std::fs::write(copy.join(".rangee/IDENTITY"), identity).unwrap();
+    drives.add(Library::open_or_create(&copy).unwrap());
+    assert!(drives.is_open(&copy));
+    assert!(!drives.is_open(here.drive()));
+    assert!(drives.is_open(there.drive()));
+    // Only the photo of the other drive is left: this copy is empty.
+    assert_eq!(drives.photos_in_album(DAY).unwrap().len(), 1);
+}
+
+#[test]
+fn what_two_drives_have_in_common_counts_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut drives, here, there) = two(dir.path());
+    for (folder, word) in [(&here, "boat"), (&there, "Boat")] {
+        let filed = AlbumTarget::from_relative_path(folder).unwrap();
+        let library = drives.holding_mut(folder).unwrap();
+        let change = Change {
+            add_keywords: vec![word.to_string()],
+            ..Change::default()
+        };
+        let stems = ["DSCF0001".to_string()];
+        library.annotate(&filed, &stems, &change).unwrap();
+    }
+    let counts = drives.counts("en").unwrap();
+    assert_eq!((counts.albums, counts.cameras, counts.lenses), (2, 1, 1));
+    assert_eq!(counts.keywords, 1);
 }

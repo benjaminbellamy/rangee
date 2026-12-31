@@ -448,7 +448,7 @@ impl Dashboard {
             sender,
             &format!(
                 "{}\n{}",
-                tr("See all the photos of the active working drive"),
+                tr("See all the photos of the open drives"),
                 tr(
                     "Under them, the photos of the drives connected now, then those of all the drives known, also those that are away. Each photo counts once."
                 )
@@ -457,7 +457,7 @@ impl Dashboard {
         );
         photos_tile.set_size_request(LARGE_WIDTH, -1);
         let numbers = shown.clone();
-        let photos = Large::new(&photos_tile, &tr("photos on the active drive"), move || {
+        let photos = Large::new(&photos_tile, &tr("photos on the open drives"), move || {
             let shown = numbers.get();
             let all = shown[PHOTOS];
             let others = shown[WITHIN_REACH] - shown[ON_ACTIVE];

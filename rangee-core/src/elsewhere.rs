@@ -348,15 +348,18 @@ pub fn backups(known: &Path) -> Result<Vec<String>> {
     Ok(names)
 }
 
-/// The databases kept of the drives but the `active` copy, each with where
+/// The databases kept of the drives but these `open` copies, each with where
 /// its drive was, and why some cannot be read.
-fn others(known: &Path, active: &str) -> (Vec<(PathBuf, Library)>, Vec<Error>) {
+fn others(known: &Path, open: &[&str]) -> (Vec<(PathBuf, Library)>, Vec<Error>) {
     let folders = match folders_in(known) {
         Ok(folders) => folders,
         Err(error) => return (Vec::new(), vec![error]),
     };
     let (mut libraries, mut errors) = (Vec::new(), Vec::new());
-    for folder in folders.iter().filter(|folder| *folder != active) {
+    for folder in folders
+        .iter()
+        .filter(|folder| !open.contains(&folder.as_str()))
+    {
         let opened = Kept::read(known, folder).and_then(|kept| {
             let kept = kept.filter(|kept| kept.about.files.contains_key(DATABASE));
             // One kept by an earlier rangée is brought up to date.
@@ -397,7 +400,7 @@ impl FilesElsewhere {
     /// Reads what the computer knows of the drives but the `active` copy.
     pub fn read(known: &Path, active: &str) -> (FilesElsewhere, Vec<Error>) {
         let mut found = FilesElsewhere::default();
-        let (libraries, mut errors) = others(known, active);
+        let (libraries, mut errors) = others(known, &[active]);
         for (root, library) in libraries {
             let files = match library.files_known() {
                 Ok(files) => files,
@@ -477,7 +480,7 @@ pub(crate) fn refuse_name_elsewhere(
     let known = library.root().join(RANGEE_DIR).join(ON_DRIVE);
     // What cannot be read of another drive is no reason to stop working on
     // this one.
-    let (others, _) = others(&known, &library.identity().copy);
+    let (others, _) = others(&known, &[&library.identity().copy]);
     for (drive, other) in others {
         let Some(there) = other.files_of_album_named(name)? else {
             continue;
@@ -520,11 +523,11 @@ pub struct FoundElsewhere {
     pub drives: Vec<(String, PathBuf)>,
 }
 
-/// Looks for photos on every drive but the active one, and leaves out those
-/// the active one holds too.
+/// Looks for photos on every drive but the open ones, and leaves out those
+/// that an open one holds too.
 pub fn search(
     known: &Path,
-    active: &Library,
+    open: &[&Library],
     search: &Search,
 ) -> Result<(Vec<FoundElsewhere>, Vec<Error>)> {
     struct Group {
@@ -533,8 +536,15 @@ pub fn search(
         photos: HashSet<u64>,
         drives: Vec<(String, PathBuf)>,
     }
-    let here: HashSet<u64> = active.photos_seen()?.iter().map(|photo| photo.id).collect();
-    let (libraries, mut errors) = others(known, &active.identity().copy);
+    let mut here: HashSet<u64> = HashSet::new();
+    for library in open {
+        here.extend(library.photos_seen()?.iter().map(|photo| photo.id));
+    }
+    let copies: Vec<&str> = open
+        .iter()
+        .map(|one| one.identity().copy.as_str())
+        .collect();
+    let (libraries, mut errors) = others(known, &copies);
     let mut groups: Vec<Group> = Vec::new();
     for (root, library) in libraries {
         let found = match library.ids_matching(search) {

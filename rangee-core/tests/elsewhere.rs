@@ -310,7 +310,7 @@ fn a_search_finds_the_photos_of_the_drives_that_are_away() {
     remember(&copy, &computer, 110).unwrap();
     let look = |words: &str| {
         let words = Search::parse(words).unwrap();
-        let (found, errors) = search(&computer, &desk.new, &words).unwrap();
+        let (found, errors) = search(&computer, &[&desk.new], &words).unwrap();
         assert!(errors.is_empty(), "{errors:?}");
         found
     };
@@ -329,7 +329,12 @@ fn a_search_finds_the_photos_of_the_drives_that_are_away() {
     assert!(look("easter").is_empty());
 
     // What the active drive holds too is not elsewhere.
-    let (found, _) = search(&computer, &desk.old, &Search::parse("christmas").unwrap()).unwrap();
+    let (found, _) = search(
+        &computer,
+        &[&desk.old],
+        &Search::parse("christmas").unwrap(),
+    )
+    .unwrap();
     assert!(found.is_empty());
 }
 

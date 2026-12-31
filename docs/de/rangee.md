@@ -1965,6 +1965,10 @@ end
 Die Namen sind die von darktable, überall wo darktable dasselbe hat. Ein für
 darktable geschriebenes Skript läuft hier nicht unverändert.
 
+Die [Lua-Referenz](lua-reference.md) erklärt jedes Wort, das ein Skript
+verwenden kann, mit einem Beispiel. In der Anwendung steht sie neben diesem
+Handbuch, oben im Fenster.
+
 - Zum Lesen und Schreiben: `image.rating`, `image.title`,
   `image.description` (die Bildunterschrift) und die Markierungen
   `image.red`, `image.yellow`, `image.green`, `image.blue`, `image.purple`.

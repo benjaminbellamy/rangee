@@ -1,6 +1,6 @@
 //! The documentation of the application, in a window of its own. It is the
-//! Markdown document of the `docs` folder, compiled into the program with
-//! its pictures, and read here: only the forms that document uses are
+//! Markdown documents of the `docs` folder, compiled into the program with
+//! their pictures, and read here: only the forms these documents use are
 //! understood (headings, paragraphs, lists, code, bold, italic, links,
 //! pictures).
 
@@ -10,7 +10,7 @@ use std::rc::Rc;
 
 use gettextrs::gettext as tr;
 use gtk::prelude::*;
-use gtk::{gdk, glib, graphene, pango};
+use gtk::{gdk, gio, glib, graphene, pango};
 
 use crate::message::{Message, post};
 use crate::settings::LANGUAGES;
@@ -20,6 +20,8 @@ use crate::window::{close_on_escape, language_names};
 struct Manual {
     text: &'static str,
     pictures: [(&'static str, &'static [u8]); 12],
+    /// All that a script can use: a document of its own, without pictures.
+    lua: &'static str,
 }
 
 macro_rules! manual {
@@ -73,6 +75,7 @@ macro_rules! manual {
                     include_bytes!(concat!("../../docs/", $language, "/features.svg")),
                 ),
             ],
+            lua: include_str!(concat!("../../docs/", $language, "/lua-reference.md")),
         }
     };
 }
@@ -323,15 +326,36 @@ fn anchor(heading: &str) -> String {
 
 type Anchors = Rc<RefCell<HashMap<String, gtk::Label>>>;
 
-/// A text of the document. A link to one of its headings scrolls to it;
-/// any other is opened as usual.
+/// The pages of the window, by the name of their file: links give it.
+const PAGES: [&str; 2] = ["rangee.md", "lua-reference.md"];
+
+/// The page a link leads to, and the heading there, if it is one of
+/// [`PAGES`].
+fn page_of(target: &str) -> Option<(&'static str, &str)> {
+    let (file, heading) = target.split_once('#').unwrap_or((target, ""));
+    let page = PAGES.iter().find(|page| **page == file)?;
+    Some((page, heading))
+}
+
+/// A text of the document. A link to one of its headings scrolls to it, one
+/// to the other page shows it; any other is opened as usual.
 fn text(markup: &str, anchors: &Anchors, scroller: &gtk::ScrolledWindow) -> gtk::Label {
     let label = gtk::Label::new(None);
     label.set_markup(markup);
     label.set_xalign(0.0);
     label.set_wrap(true);
     let (anchors, scroller) = (anchors.clone(), scroller.downgrade());
-    label.connect_activate_link(move |_, target| {
+    label.connect_activate_link(move |label, target| {
+        if page_of(target).is_some() {
+            // The page of this very text goes away: not while it is clicked.
+            let (label, target) = (label.clone(), target.to_variant());
+            glib::idle_add_local_once(move || {
+                if let Err(error) = label.activate_action("manual.page", Some(&target)) {
+                    eprintln!("the page is not shown: {error}");
+                }
+            });
+            return glib::Propagation::Stop;
+        }
         let Some(name) = target.strip_prefix('#') else {
             return glib::Propagation::Proceed;
         };
@@ -343,6 +367,24 @@ fn text(markup: &str, anchors: &Anchors, scroller: &gtk::ScrolledWindow) -> gtk:
         glib::Propagation::Stop
     });
     label
+}
+
+/// The same as [`scroll_to`], as soon as the page has its size.
+fn scroll_once_laid_out(scroller: &gtk::ScrolledWindow, text: &gtk::Label, before: f64) {
+    let ready = |scroller: &gtk::ScrolledWindow, text: &gtk::Label| {
+        text.height() > 0 && scroller.vadjustment().upper() > 1.0
+    };
+    if ready(scroller, text) {
+        return scroll_to(scroller, text, before);
+    }
+    let text = text.clone();
+    scroller.add_tick_callback(move |scroller, _| {
+        if !ready(scroller, &text) {
+            return glib::ControlFlow::Continue;
+        }
+        scroll_to(scroller, &text, before);
+        glib::ControlFlow::Break
+    });
 }
 
 /// Brings a text of the page to its top, with this much of what is before.
@@ -532,7 +574,7 @@ impl Finder {
             all => format!("{} / {all}", at + 1),
         });
         if let Some(hit) = hits.get(at) {
-            scroll_to(&page.text, &page.parts[*hit].label, ABOVE_FOUND);
+            scroll_once_laid_out(&page.text, &page.parts[*hit].label, ABOVE_FOUND);
         }
     }
 
@@ -551,8 +593,84 @@ impl Finder {
 /// right. Closed, it is only hidden: it opens again where it was left.
 pub struct ManualWindow {
     window: gtk::Window,
+    shown: Rc<Shown>,
+}
+
+/// What the window shows.
+struct Shown {
     body: gtk::Paned,
     finder: Rc<Finder>,
+    /// One of [`LANGUAGES`].
+    language: RefCell<String>,
+    /// Which of [`PAGES`], told by the choice at the top too.
+    page: gio::SimpleAction,
+}
+
+impl Shown {
+    /// Lays out the page again, in its language.
+    fn lay_out(&self) {
+        let manual = manual_for(&languages_for(&self.language.borrow()));
+        let text = match self.is_page(PAGES[0]) {
+            true => manual.text,
+            false => manual.lua,
+        };
+        let page = laid_out(manual, text);
+        self.body.set_start_child(Some(&page.index));
+        self.body.set_end_child(Some(&page.text));
+        self.finder.page.replace(Some(page));
+        self.finder.search();
+    }
+
+    fn is_page(&self, page: &str) -> bool {
+        self.page
+            .state()
+            .is_some_and(|state| state.str() == Some(page))
+    }
+
+    /// Shows one of [`PAGES`], at this heading unless it is empty.
+    fn turn_to(&self, page: &str, heading: &str) {
+        if !self.is_page(page) {
+            self.page.set_state(&page.to_variant());
+            self.lay_out();
+        }
+        // A sign alone, as `#` in Lua, has an empty name too.
+        if heading.is_empty() {
+            return;
+        }
+        let page = self.finder.page.borrow();
+        let Some(page) = &*page else {
+            return;
+        };
+        let Some(label) = page.anchors.borrow().get(&anchor(heading)).cloned() else {
+            return;
+        };
+        scroll_once_laid_out(&page.text, &label, 0.0);
+    }
+}
+
+/// The choice of the page, at the top of the window.
+fn page_choice() -> gtk::Box {
+    let choice = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    choice.add_css_class("linked");
+    for (page, name, tooltip) in [
+        (
+            PAGES[0],
+            tr("Manual"),
+            tr("When you want to know how to do something in rangée"),
+        ),
+        (
+            PAGES[1],
+            tr("Lua reference"),
+            tr("When you write a script: every word it can use, with an example"),
+        ),
+    ] {
+        let button = gtk::ToggleButton::with_label(&name);
+        button.set_tooltip_text(Some(&tooltip));
+        button.set_action_name(Some("manual.page"));
+        button.set_action_target_value(Some(&page.to_variant()));
+        choice.append(&button);
+    }
+    choice
 }
 
 impl ManualWindow {
@@ -616,6 +734,7 @@ impl ManualWindow {
             });
         }
         header.pack_start(&told);
+        header.set_title_widget(Some(&page_choice()));
         let searched = Rc::downgrade(&finder);
         field.connect_search_changed(move |_| {
             if let Some(finder) = searched.upgrade() {
@@ -684,44 +803,46 @@ impl ManualWindow {
             })),
         ));
         window.add_controller(shortcuts);
-        let manual = ManualWindow {
-            window,
+        let page = gio::SimpleAction::new_stateful(
+            "page",
+            Some(glib::VariantTy::STRING),
+            &PAGES[0].to_variant(),
+        );
+        let shown = Rc::new(Shown {
             body,
             finder,
-        };
-        manual.show(language);
-        manual
+            language: RefCell::new(language.to_string()),
+            page: page.clone(),
+        });
+        let turned = Rc::downgrade(&shown);
+        page.connect_activate(move |_, target| {
+            if let Some(shown) = turned.upgrade()
+                && let Some((page, heading)) = target.and_then(|to| to.str()).and_then(page_of)
+            {
+                shown.turn_to(page, heading);
+            }
+        });
+        let actions = gio::SimpleActionGroup::new();
+        actions.add_action(&page);
+        window.insert_action_group("manual", Some(&actions));
+        shown.lay_out();
+        ManualWindow { window, shown }
     }
 
     pub fn present(&self) {
         self.window.present();
     }
 
-    /// Goes to the part under this heading, as soon as the page has its size.
+    /// Goes to the part of the manual under this heading, as soon as the page
+    /// has its size.
     pub fn go_to(&self, heading: &str) {
-        let page = self.finder.page.borrow();
-        let Some(page) = &*page else {
-            return;
-        };
-        let Some(label) = page.anchors.borrow().get(&anchor(heading)).cloned() else {
-            return;
-        };
-        page.text.add_tick_callback(move |scroller, _| {
-            if label.height() == 0 || scroller.vadjustment().upper() <= 1.0 {
-                return glib::ControlFlow::Continue;
-            }
-            scroll_to(scroller, &label, 0.0);
-            glib::ControlFlow::Break
-        });
+        self.shown.turn_to(PAGES[0], heading);
     }
 
     /// Shows the documentation in one of [`LANGUAGES`].
     pub fn show(&self, language: &str) {
-        let page = laid_out(manual_for(&languages_for(language)));
-        self.body.set_start_child(Some(&page.index));
-        self.body.set_end_child(Some(&page.text));
-        self.finder.page.replace(Some(page));
-        self.finder.search();
+        self.shown.language.replace(language.to_string());
+        self.shown.lay_out();
     }
 }
 
@@ -742,7 +863,7 @@ fn coloured(svg: &'static [u8], dark: bool) -> glib::Bytes {
 
 /// The headings of a document, each leading to its place in the text, and
 /// that text.
-fn laid_out(manual: &'static Manual) -> Page {
+fn laid_out(manual: &'static Manual, document: &str) -> Page {
     let index = gtk::ListBox::new();
     index.set_selection_mode(gtk::SelectionMode::None);
     index.add_css_class("navigation-sidebar");
@@ -759,7 +880,7 @@ fn laid_out(manual: &'static Manual) -> Page {
     let mut parts: Vec<Part> = Vec::new();
     // The lines of the index for the part and the section being laid out.
     let mut lines: Vec<gtk::ListBoxRow> = Vec::new();
-    for block in without_contents(parse(manual.text)) {
+    for block in without_contents(parse(document)) {
         match block {
             Block::Heading { level, text: title } => {
                 let label = text(&markup(&title), &anchors, &scroller);
@@ -894,6 +1015,7 @@ fn laid_out(manual: &'static Manual) -> Page {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::script_tree::{self, Entry, Word};
 
     #[test]
     fn a_document_is_read_block_by_block() {
@@ -998,6 +1120,46 @@ mod tests {
     }
 
     #[test]
+    fn a_link_leads_to_a_page_of_the_window_or_out() {
+        assert_eq!(page_of("lua-reference.md"), Some(("lua-reference.md", "")));
+        assert_eq!(page_of("rangee.md#scripts"), Some(("rangee.md", "scripts")));
+        assert_eq!(page_of("#scripts"), None);
+        assert_eq!(page_of("https://example.org/rangee.md"), None);
+    }
+
+    #[test]
+    fn the_lua_reference_holds_all_that_the_editor_explains() {
+        fn words_of(entries: Vec<Entry>, words: &mut Vec<Word>) {
+            for entry in entries {
+                match entry {
+                    Entry::Group { under, .. } => words_of(under, words),
+                    Entry::Word(word) => words.push(word),
+                }
+            }
+        }
+        let mut words = Vec::new();
+        words_of(script_tree::tree(), &mut words);
+        for (language, manual) in &MANUALS {
+            let said = |word: &Word| {
+                let told = format!("{}.\n\n", word.about);
+                let start = format!("### `{}`\n\n", word.name);
+                let end = format!("```lua\n{}\n```\n", word.example);
+                let (_, after) = manual.lua.split_once(&start)?;
+                let (about, _) = after.split_once(&end)?;
+                (!about.contains("```") && (*language != "en" || about == told)).then_some(())
+            };
+            for word in &words {
+                assert!(
+                    said(word).is_some(),
+                    "{language}: {} is not as the editor tells it: run docs/write-lua-reference.py",
+                    word.name
+                );
+            }
+            assert_eq!(manual.lua.matches("\n### ").count(), words.len());
+        }
+    }
+
+    #[test]
     fn a_heading_is_named_as_links_name_it() {
         assert_eq!(
             anchor("Tasks, and quitting while they run"),
@@ -1034,16 +1196,21 @@ mod tests {
     #[test]
     fn every_link_and_picture_of_each_document_leads_somewhere() {
         for (language, manual) in &MANUALS {
-            let blocks = parse(manual.text);
-            let headings: Vec<String> = blocks
-                .iter()
-                .filter_map(|block| match block {
+            let texts = [manual.text, manual.lua].map(parse);
+            let headings = |page: usize| -> Vec<String> {
+                let named = texts[page].iter().filter_map(|block| match block {
                     Block::Heading { text, .. } => Some(anchor(text)),
                     _ => None,
-                })
-                .collect();
-            let (mut links, mut pictures) = (0, 0);
-            for block in &blocks {
+                });
+                named.collect()
+            };
+            let headings = [headings(0), headings(1)];
+            let (mut links, mut between, mut pictures) = (0, 0, 0);
+            for (at, block) in texts
+                .iter()
+                .enumerate()
+                .flat_map(|(at, blocks)| blocks.iter().map(move |block| (at, block)))
+            {
                 match block {
                     Block::Picture { file, .. } => {
                         assert!(
@@ -1053,11 +1220,22 @@ mod tests {
                         pictures += 1;
                     }
                     Block::Paragraph(text) | Block::Item { text, .. } => {
-                        for target in markup(text).split("<a href=\"#").skip(1) {
-                            let name = target.split('"').next().unwrap_or_default();
+                        for target in markup(text).split("<a href=\"").skip(1) {
+                            let target = target.split('"').next().unwrap_or_default();
+                            let (page, name) = match (target.strip_prefix('#'), page_of(target)) {
+                                (Some(name), _) => (at, name),
+                                (None, Some((page, name))) => {
+                                    between += 1;
+                                    (usize::from(page == PAGES[1]), name)
+                                }
+                                (None, None) => {
+                                    assert!(target.starts_with("https://"), "{language}: {target}");
+                                    continue;
+                                }
+                            };
                             assert!(
-                                headings.iter().any(|heading| heading == name),
-                                "{language}: {name}"
+                                name.is_empty() || headings[page].iter().any(|there| there == name),
+                                "{language}: {target}"
                             );
                             links += 1;
                         }
@@ -1065,6 +1243,7 @@ mod tests {
                     Block::Heading { .. } | Block::Code(_) => {}
                 }
             }
+            assert!(between >= 2, "{language}: the pages lead to each other");
             assert!(links > 20, "{language}: only {links} links to headings");
             assert_eq!(pictures, manual.pictures.len(), "{language}");
         }

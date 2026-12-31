@@ -285,6 +285,9 @@ it writes the script, and you accept it or not.
 All of it on two pages: the
 [cheat sheet](docs/en/lua-cheatsheet.md), also
 [as a PDF to print](https://github.com/benjaminbellamy/rangee/raw/main/docs/en/lua-cheatsheet.pdf).
+The [Lua reference](docs/en/lua-reference.md) explains every word a script can
+use, with an example. The application shows it too, beside its manual, in its
+six languages.
 
 ### Your AI assistant, over MCP
 
@@ -358,7 +361,8 @@ It is also written in [German](docs/de/rangee.md),
 [Spanish](docs/es/rangee.md), [French](docs/fr/rangee.md),
 [Italian](docs/it/rangee.md) and [Dutch](docs/nl/rangee.md), and the
 application shows the one of its language. `docs/draw-diagrams.py` draws
-the diagrams of each language.
+the diagrams of each language. `docs/write-lua-reference.py` writes the reference of
+the Lua scripts out of what the script editor explains.
 
 ## 📦 Dependencies
 

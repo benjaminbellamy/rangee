@@ -1904,6 +1904,10 @@ end
 De namen zijn die van darktable, overal waar darktable hetzelfde heeft. Een
 script voor darktable werkt hier niet zonder aanpassing.
 
+De [Lua-naslag](lua-reference.md) legt elk woord uit dat een script kan
+gebruiken, met een voorbeeld. In de toepassing staat hij naast deze
+handleiding, boven in het venster.
+
 - Om te lezen en te schrijven: `image.rating`, `image.title`,
   `image.description` (het bijschrift), en de labels `image.red`,
   `image.yellow`, `image.green`, `image.blue`, `image.purple`.

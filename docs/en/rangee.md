@@ -1771,6 +1771,10 @@ script made for darktable does not run here as it is.
 The [cheat sheet](https://github.com/benjaminbellamy/rangee/raw/main/docs/en/lua-cheatsheet.pdf)
 holds all of it on two pages, to print.
 
+The [Lua reference](lua-reference.md) explains every word a script can use,
+with an example. In the application, it is beside this manual, at the top of
+the window.
+
 - To read and write: `image.rating`, `image.title`, `image.description` (the
   caption), and the labels `image.red`, `image.yellow`, `image.green`,
   `image.blue`, `image.purple`.

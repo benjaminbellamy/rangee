@@ -2279,6 +2279,18 @@ msgstr "Rouvrez rangée quand il sera terminé."
 msgid "Not found"
 msgstr "Introuvable"
 
+msgid "Manual"
+msgstr "Manuel"
+
+msgid "When you want to know how to do something in rangée"
+msgstr "Quand vous voulez savoir comment faire quelque chose dans rangée"
+
+msgid "Lua reference"
+msgstr "Référence Lua"
+
+msgid "When you write a script: every word it can use, with an example"
+msgstr "Quand vous écrivez un script : chaque mot qu’il peut utiliser, avec un exemple"
+
 msgid "For when you would rather read the documentation in another language. Automatic: that of rangée"
 msgstr "Pour quand vous préférez lire la documentation dans une autre langue. Automatique : celle de rangée"
 

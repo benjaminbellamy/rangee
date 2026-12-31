@@ -1874,6 +1874,10 @@ end
 I nomi sono quelli di darktable ovunque darktable abbia la stessa cosa. Uno
 script fatto per darktable non funziona qui così com'è.
 
+Il [riferimento Lua](lua-reference.md) spiega ogni parola che uno script può
+usare, con un esempio. Nell'applicazione si trova accanto a questo manuale, in
+alto nella finestra.
+
 - Da leggere e scrivere: `image.rating`, `image.title`, `image.description`
   (la didascalia), e le etichette `image.red`, `image.yellow`,
   `image.green`, `image.blue`, `image.purple`.

@@ -17,7 +17,7 @@ use ureq::unversioned::multipart::{Form, Part};
 use crate::folder_db::{FileRecord, FolderDb, listed_exports};
 use crate::image_copy::{CopyAs, Metadata, marked_jpeg_of};
 use crate::lens_ratio;
-use crate::marks::{Codes, Marks};
+use crate::marks::{Borne, Codes, Marks};
 use crate::metadata::{read_shot, without_place};
 use crate::publish::{Files, Published, files_to_send};
 use crate::sign_in::{Said, Waiting};
@@ -692,7 +692,11 @@ fn picture_of(
         },
     };
     let unseen = Marks::unseen();
-    let marks = code.map(|code| (&unseen, Some(code)));
+    let marks = code.map(|code| Borne {
+        marks: &unseen,
+        code: Some(code),
+        author: None,
+    });
     Ok(marked_jpeg_of(path, &copy, marks)?.ok_or_else(|| "it holds no picture".to_string()))
 }
 

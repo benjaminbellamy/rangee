@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use common::{card, import_card, jpeg, picture, raf, target};
+use common::{card, import_card, jpeg, picture, raf, taken_by, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
 use rangee_core::folder_db::FolderDb;
@@ -543,6 +543,28 @@ fn a_licence_is_written_in_the_jpeg_sent_and_not_in_the_raw_file_nor_on_the_driv
 }
 
 #[test]
+fn immich_is_told_the_author_a_photo_names() {
+    let dir = tempfile::tempdir().unwrap();
+    let photo = taken_by(&picture(300, 200, [90, 90, 90], 1), "Grace");
+    let photos_on = card(&dir.path().join("card"), &[("DSCF0001.JPG", photo)]);
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    import_card(&mut library, &photos_on, &target(2026, 8, "Shoot"));
+    let (address, server) = stand_in();
+    let signed = Immich::new(&address, KEY).signed(Some(Rights {
+        author: "Ada".to_string(),
+        licence: Licence::By,
+    }));
+    assert_eq!(send_first_with(&library, &signed), (1, 0));
+    let server = server.lock().unwrap();
+    let sent = server
+        .asked
+        .iter()
+        .find(|(request, ..)| request == "POST /api/assets");
+    let (.., body) = sent.unwrap();
+    assert!(holds(body, "© Grace, CC BY 4.0") && !holds(body, "Ada"));
+}
+
+#[test]
 fn a_photo_made_smaller_goes_as_a_copy_that_immich_knows_again() {
     let dir = tempfile::tempdir().unwrap();
     let said = jpeg(AUGUST, b"");
@@ -617,7 +639,7 @@ fn marked_copies_go_without_the_raw_files_each_with_a_code_the_drive_keeps() {
     let (address, server) = stand_in();
     let marked = Immich::new(&address, KEY).marked(Some(Marks {
         corner: Corner::TopLeft,
-        name: None,
+        names: None,
         letters: Some(vec![covering(); CODE_LETTERS.len()]),
         hidden: false,
     }));
@@ -683,10 +705,14 @@ fn covering() -> Drawn {
 
 /// Sends the first photo of the album of [`album_of_two`].
 fn send_first(library: &Library, address: &str) -> (usize, usize) {
+    send_first_with(library, &Immich::new(address, KEY))
+}
+
+fn send_first_with(library: &Library, account: &Immich) -> (usize, usize) {
     let report = publish(
         library.root(),
         &photos(&["DSCF0001"]),
-        &Immich::new(address, KEY),
+        account,
         Files::BestOnly,
         None,
         &AtomicBool::new(false),

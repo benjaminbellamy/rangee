@@ -880,7 +880,6 @@ impl PostWindow {
             .filter_map(|tick| tick.label())
             .map(String::from)
             .collect();
-        let rights = self.rights.rights();
         Post {
             photos: self
                 .rows
@@ -893,7 +892,11 @@ impl PostWindow {
                     camera: chosen(&self.camera).then(|| row.camera.typed()),
                 })
                 .collect(),
-            text: whole_text(&typed_in(&self.text), &ticked, rights.as_ref()),
+            text: whole_text(
+                &typed_in(&self.text),
+                &ticked,
+                self.rights.signed().as_ref(),
+            ),
             language: TEXT_LANGUAGES[1 + self.language.selected() as usize].to_string(),
             seen_by: SEEN_BY[self.seen_by.selected() as usize],
             quoted_by: match self.quoted_by.get_sensitive() {
@@ -910,7 +913,7 @@ impl PostWindow {
                 (true, true) => Comments::Protected,
                 (true, false) => Comments::Open,
             },
-            rights,
+            rights: self.rights.rights(),
             marks: None,
             largest: self.rights.largest(),
             quality: self.rights.quality(),
@@ -1115,7 +1118,7 @@ impl PostWindow {
 
     fn tell(&self) {
         self.arrange();
-        let signed = self.rights.rights().map(|rights| rights.line());
+        let signed = self.rights.signed().map(|rights| rights.line());
         self.signed.set_visible(signed.is_some());
         self.signed.set_text(&signed.unwrap_or_default());
         let Some(limits) = self.limits.get() else {

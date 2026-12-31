@@ -2305,10 +2305,10 @@ veranderen en toont de foto zoals ze gedeeld wordt. De foto’s van uw schijf
 worden nooit gemerkt.
 
 - **Licentie**: alle rechten voorbehouden, CC0 of een van de zes licenties
-  van Creative Commons, met uw naam. Ze staat in de JPEG-bestanden die
-  verstuurd worden en, op Pixelfed, ook aan het einde van de tekst. Websites
-  halen vaak weg wat in bestanden staat. Voor kopieën die al gedeeld zijn,
-  kunt u een licentie niet intrekken.
+  van Creative Commons, met de naam van de maker. Ze staat in de
+  JPEG-bestanden die verstuurd worden en, op Pixelfed, ook aan het einde van
+  de tekst. Websites halen vaak weg wat in bestanden staat. Voor kopieën die
+  al gedeeld zijn, kunt u een licentie niet intrekken.
 - **Uw naam op de foto**: in kleine letters, vanzelf licht of donker, in de
   hoek die u kiest.
 - **Een code op de foto**: enkele letters, zoals `R7K2`, in dezelfde hoek.
@@ -2324,6 +2324,12 @@ worden nooit gemerkt.
   webpagina. Op Immich telt ze alleen als er kopieën worden verstuurd in
   plaats van uw bestanden. Na een wijziging verstuurt de volgende bijwerking
   van een gedeeld album al zijn foto’s opnieuw.
+
+De naam is die welke uw camera of een ander programma in elke foto heeft
+geschreven. Een foto zonder naam krijgt de naam uit de instellingen, of uit
+het deelvenster. Hebben samen gedeelde foto’s meerdere makers, dan noemt de
+webpagina of de tekst van het bericht ze allemaal. Op Wikimedia Commons typt
+u de maker zelf.
 
 Met een naam, een code of een kleinere grootte krijgt Immich JPEG-kopieën in
 plaats van uw bestanden, zonder de raw-bestanden. Met een code wordt een

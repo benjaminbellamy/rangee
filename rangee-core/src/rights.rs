@@ -1,7 +1,14 @@
 //! Who took a photo and what others may do with it, written in the copies
 //! that are shared, never in the photos of the drive.
 
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use crate::folder_db::{FileRecord, FolderDb, listed_exports};
+use crate::metadata::read_author;
+use crate::publish::{Files, files_to_send};
 use crate::xmp::{DC, RDF, escaped, packet};
+use crate::{Error, Result};
 
 const XMP_RIGHTS: &str = "http://ns.adobe.com/xap/1.0/rights/";
 const CC: &str = "http://creativecommons.org/ns#";
@@ -94,14 +101,66 @@ impl Licence {
     }
 }
 
+/// The name a photo of an album holds of its author. The copy other software
+/// exported of it may have lost it: its own files are then asked.
+pub(crate) fn author_of(
+    album_dir: &Path,
+    photo: &[FileRecord],
+    exports: &[String],
+) -> Result<Option<String>> {
+    for file in files_to_send(album_dir, photo, exports, Files::WithRaw)? {
+        let author = read_author(&file.path).map_err(Error::io(&file.path))?;
+        if author.is_some() {
+            return Ok(author);
+        }
+    }
+    Ok(None)
+}
+
+/// The name each of these photos holds of its author, in the same order. A
+/// photo is given by the folder that holds it and its name.
+pub fn authors_of(photos: &[(PathBuf, String)]) -> Result<Vec<Option<String>>> {
+    let mut found = vec![None; photos.len()];
+    let mut by_folder: BTreeMap<&Path, BTreeMap<&str, usize>> = BTreeMap::new();
+    for (at, (folder, stem)) in photos.iter().enumerate() {
+        by_folder.entry(folder).or_default().insert(stem, at);
+    }
+    for (folder, wanted) in by_folder {
+        let exports = listed_exports(folder)?;
+        for photo in FolderDb::open_read_only(folder)?.files_by_photo()? {
+            if let Some(at) = wanted.get(photo[0].stem.as_str()) {
+                found[*at] = author_of(folder, &photo, &exports)?;
+            }
+        }
+    }
+    Ok(found)
+}
+
 /// What a shared copy says of its author.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Rights {
+    /// The name for the photos that hold none.
     pub author: String,
     pub licence: Licence,
 }
 
 impl Rights {
+    /// The same for several photos, each with the name it holds: all their
+    /// authors, each once.
+    pub fn naming<'a>(&'a self, found: impl IntoIterator<Item = Option<&'a str>>) -> Rights {
+        let mut names: Vec<&str> = Vec::new();
+        for name in found {
+            let name = name.unwrap_or(self.author.trim());
+            if !name.is_empty() && !names.contains(&name) {
+                names.push(name);
+            }
+        }
+        Rights {
+            author: names.join(", "),
+            licence: self.licence,
+        }
+    }
+
     /// In one line that every language reads: "© Ada, CC BY 4.0".
     pub fn line(&self) -> String {
         let author = self.author.trim();
@@ -240,6 +299,17 @@ mod tests {
         for licence in Licence::ALL {
             assert_eq!(Licence::parse(licence.code()), Some(licence));
         }
+    }
+
+    #[test]
+    fn all_the_authors_of_several_photos_are_named_once() {
+        let named = |found: &[Option<&str>]| ada(Licence::By).naming(found.iter().copied()).line();
+        assert_eq!(
+            named(&[Some("Grace"), None, Some("Grace"), None]),
+            "© Grace, Ada & <Co>, CC BY 4.0"
+        );
+        // The name typed is for the photos that hold none.
+        assert_eq!(named(&[Some("Grace")]), "© Grace, CC BY 4.0");
     }
 
     #[test]

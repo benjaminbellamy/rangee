@@ -2383,10 +2383,10 @@ lässt Sie sie für dieses Mal ändern und zeigt das Foto, wie es geteilt wird.
 Die Fotos Ihres Laufwerks werden nie gekennzeichnet.
 
 - **Lizenz**: alle Rechte vorbehalten, CC0 oder eine der sechs Lizenzen von
-  Creative Commons, mit Ihrem Namen. Sie steht in den gesendeten
+  Creative Commons, mit dem Namen des Autors. Sie steht in den gesendeten
   JPEG-Dateien und auf Pixelfed auch am Ende des Textes. Websites entfernen
-  oft, was in Dateien steht. Für schon geteilte Kopien können Sie eine
-  Lizenz nicht zurücknehmen.
+  oft, was in Dateien steht. Für schon geteilte Kopien können Sie eine Lizenz
+  nicht zurücknehmen.
 - **Ihr Name auf dem Foto**: in kleinen Buchstaben, von selbst hell oder
   dunkel, in der Ecke Ihrer Wahl.
 - **Ein Code auf dem Foto**: einige Zeichen, etwa `R7K2`, in derselben Ecke.
@@ -2402,6 +2402,12 @@ Die Fotos Ihres Laufwerks werden nie gekennzeichnet.
   für eine Webseite. Auf Immich zählt sie nur, wenn Kopien an Stelle Ihrer
   Dateien gesendet werden. Nach einer Änderung sendet die nächste
   Aktualisierung eines geteilten Albums alle seine Fotos noch einmal.
+
+Der Name ist der, den Ihre Kamera oder eine andere Anwendung in jedes Foto
+geschrieben hat. Enthält ein Foto keinen, erhält es den Namen aus den
+Einstellungen oder aus dem Fenster zum Teilen. Haben zusammen geteilte Fotos
+mehrere Urheber, nennt die Webseite oder der Text des Beitrags sie alle. Auf
+Wikimedia Commons geben Sie den Autor selbst ein.
 
 Mit einem Namen, einem Code oder einer kleineren Größe erhält Immich
 JPEG-Kopien statt Ihrer Dateien, ohne die Raw-Dateien. Mit einem Code wird

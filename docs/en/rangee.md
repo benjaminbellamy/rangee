@@ -2163,10 +2163,10 @@ lets you change them for that time, and shows the photo as it will be
 shared. The photos of your drive are never marked.
 
 - **Licence**: all rights reserved, CC0, or one of the six Creative Commons
-  licences, with your name. It is written in the JPEG files that are sent
-  and, on Pixelfed, at the end of the text too. Websites often remove what
-  is written in files. You cannot take a licence back for the copies already
-  shared.
+  licences, with the name of the author. It is written in the JPEG files that
+  are sent and, on Pixelfed, at the end of the text too. Websites often
+  remove what is written in files. You cannot take a licence back for the
+  copies already shared.
 - **Your name on the photo**: in small letters, light or dark by themselves,
   in the corner you choose.
 - **A code on the photo**: a few letters, such as `R7K2`, in the same
@@ -2179,6 +2179,12 @@ shared. The photos of your drive are never marked.
   flaws. At first it is 95 on Immich, 90 on Pixelfed and 88 for a web page. On
   Immich it only counts when copies are sent in place of your files. After a
   change, the next update of a shared album sends all its photos again.
+
+The name is the one your camera or another application wrote in each photo.
+When a photo holds none, it gets the name typed in the settings, or in the
+window that shares. When photos shared together have several authors, the web
+page or the text of the post names them all. On Wikimedia Commons, you type
+the author yourself.
 
 With a name, a code or a smaller size, Immich gets JPEG copies in place of
 your files, without the raw files. With a code, a photo shared again is sent

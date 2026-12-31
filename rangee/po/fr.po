@@ -3008,6 +3008,9 @@ msgstr "Votre nom sur la photo"
 msgid "A code on the photo"
 msgstr "Un code sur la photo"
 
+msgid "So that whoever took a photo is named for it: the camera or another application wrote this name in the photos"
+msgstr "Pour que la personne qui a pris une photo soit nommée : l’appareil ou une autre application a écrit ce nom dans les photos"
+
 msgid "So that people know whose photos they are, and whom to ask before they use them"
 msgstr "Pour que l’on sache à qui sont les photos, et à qui demander avant de les utiliser"
 
@@ -3034,6 +3037,9 @@ msgstr "Qualité du JPEG (%)"
 
 msgid "This photo holds no picture to show"
 msgstr "Cette photo ne contient aucune image à montrer"
+
+msgid "Looking for the names of the authors in the photos…"
+msgstr "Recherche des noms des auteurs dans les photos…"
 
 msgid "Type your name, to write it on the photo."
 msgstr "Tapez votre nom, pour l’écrire sur la photo."
@@ -5417,8 +5423,8 @@ msgstr "Comment vos photos sont partagées : leur taille, leur licence, et ce q
 msgid "Nothing is shared by itself: select photos or open an album, then press Share."
 msgstr "Rien n’est partagé tout seul : sélectionnez des photos ou ouvrez un album, puis cliquez sur Partager."
 
-msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
-msgstr "Il accompagne la licence, dans les copies partagées. Vos photos sur le disque ne sont jamais modifiées."
+msgid "Only for the photos that hold no name: when your camera or another application wrote one in a photo, that one is used. It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
+msgstr "Seulement pour les photos qui ne contiennent aucun nom : quand votre appareil ou une autre application en a écrit un dans une photo, c’est celui-là qui sert. Il accompagne la licence, dans les copies partagées. Vos photos sur le disque ne sont jamais modifiées."
 
 msgid "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it."
 msgstr "Un album devient une page web. Qui a son lien le voit, sans compte, jusqu’à ce que vous cessiez de le partager."
@@ -7470,6 +7476,11 @@ msgid "{} photo is now in this folder, checked:"
 msgid_plural "{} photos are now in this folder, checked:"
 msgstr[0] "{} photo est maintenant dans ce dossier, vérifiée :"
 msgstr[1] "{} photos sont maintenant dans ce dossier, vérifiées :"
+
+msgid "{} photo holds no name: it gets this one."
+msgid_plural "{} photos hold no name: they get this one."
+msgstr[0] "{} photo ne contient aucun nom : elle reçoit celui-ci."
+msgstr[1] "{} photos ne contiennent aucun nom : elles reçoivent celui-ci."
 
 msgid "{} copy now"
 msgid_plural "{} copies now"

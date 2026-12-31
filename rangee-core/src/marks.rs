@@ -2,7 +2,7 @@
 //! their author, and a code that tells where a copy was shared. The photos
 //! of the drive are never marked.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use fast_image_resize::images::{Image, ImageRef};
@@ -89,12 +89,40 @@ impl Drawn {
     }
 }
 
+/// The names to write on the copies, each with what parts it from the code
+/// when there is one.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Names {
+    /// Those the photos hold of their authors.
+    pub found: BTreeMap<String, Drawn>,
+    /// The one for the photos that hold none.
+    pub typed: Option<Drawn>,
+}
+
+impl Names {
+    fn of(&self, author: Option<&str>) -> Option<&Drawn> {
+        match author {
+            Some(author) => self.found.get(author),
+            None => self.typed.as_ref(),
+        }
+    }
+}
+
+/// The marks a copy is to bear.
+#[derive(Clone, Copy)]
+pub(crate) struct Borne<'a> {
+    pub marks: &'a Marks,
+    pub code: Option<&'a str>,
+    /// The name the photo holds of its author.
+    pub author: Option<&'a str>,
+}
+
 /// What to write on the copies.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Marks {
     pub corner: Corner,
-    /// The name, with what parts it from the code when there is one.
-    pub name: Option<Drawn>,
+    /// When each copy is to bear the name of its author.
+    pub names: Option<Names>,
     /// Each of [`CODE_LETTERS`], as tall as the name, when each copy is to
     /// have its code.
     pub letters: Option<Vec<Drawn>>,
@@ -108,7 +136,7 @@ impl Marks {
     pub(crate) fn unseen() -> Marks {
         Marks {
             corner: Corner::default(),
-            name: None,
+            names: None,
             letters: None,
             hidden: true,
         }
@@ -124,11 +152,12 @@ impl Marks {
         &self,
         picture: &mut Pixels,
         code: Option<&str>,
+        author: Option<&str>,
     ) -> std::result::Result<(), String> {
         if self.hidden {
             hidden::hide(picture, code.ok_or("it was given no code")?);
         }
-        self.write_on(picture, code)
+        self.write_on(picture, code, author)
     }
 
     /// Writes what is to be seen, light or dark by what is under it.
@@ -136,8 +165,13 @@ impl Marks {
         &self,
         picture: &mut Pixels,
         code: Option<&str>,
+        author: Option<&str>,
     ) -> std::result::Result<(), String> {
-        let mut drawn: Vec<&Drawn> = self.name.iter().collect();
+        let mut drawn: Vec<&Drawn> = Vec::new();
+        if let Some(names) = &self.names {
+            // The files were read before, to draw the names.
+            drawn.push(names.of(author).ok_or("the name of its author changed")?);
+        }
         if let Some(letters) = &self.letters {
             for letter in code.unwrap_or_default().chars() {
                 let at = CODE_LETTERS.chars().position(|known| known == letter);
@@ -207,8 +241,13 @@ impl Marks {
     }
 
     /// The same picture with the marks on it.
-    pub fn tried_on(&self, mut picture: Pixels, code: &str) -> std::result::Result<Pixels, String> {
-        self.write_on(&mut picture, Some(code))?;
+    pub fn tried_on(
+        &self,
+        mut picture: Pixels,
+        code: &str,
+        author: Option<&str>,
+    ) -> std::result::Result<Pixels, String> {
+        self.write_on(&mut picture, Some(code), author)?;
         Ok(picture)
     }
 }
@@ -320,10 +359,17 @@ pub(crate) mod tests {
         found
     }
 
+    fn typed(name: Drawn) -> Option<Names> {
+        Some(Names {
+            typed: Some(name),
+            ..Names::default()
+        })
+    }
+
     fn marks(corner: Corner) -> Marks {
         Marks {
             corner,
-            name: Some(square()),
+            names: typed(square()),
             letters: Some(vec![square(); CODE_LETTERS.len()]),
             hidden: false,
         }
@@ -339,7 +385,9 @@ pub(crate) mod tests {
         ] {
             let before = grey(1500, 1000, value);
             let mut after = before.clone();
-            marks(corner).write_on(&mut after, Some("R7K2")).unwrap();
+            marks(corner)
+                .write_on(&mut after, Some("R7K2"), None)
+                .unwrap();
             // Five squares of 50 pixels, 35 from the edges.
             let across = match corner {
                 Corner::TopLeft | Corner::BottomLeft => [35, 284],
@@ -361,7 +409,7 @@ pub(crate) mod tests {
     #[test]
     fn a_long_name_fits_a_narrow_photo_and_nothing_is_written_when_nothing_is_asked() {
         let long = Marks {
-            name: Some(Drawn {
+            names: typed(Drawn {
                 width: 4000,
                 height: 40,
                 covered: vec![255; 160_000],
@@ -370,20 +418,46 @@ pub(crate) mod tests {
         };
         let before = grey(300, 1000, 20);
         let mut after = before.clone();
-        long.write_on(&mut after, None).unwrap();
+        long.write_on(&mut after, None, None).unwrap();
         let [left, right, ..] = changed(&before, &after).unwrap();
         assert!(left >= 10 && right <= 289 && right - left > 270);
 
         let none = Marks {
-            name: None,
+            names: None,
             letters: None,
             hidden: false,
             corner: Corner::TopLeft,
         };
         let mut same = before.clone();
-        none.write_on(&mut same, None).unwrap();
+        none.write_on(&mut same, None, None).unwrap();
         assert_eq!(changed(&before, &same), None);
-        assert!(long.write_on(&mut same, Some("O")).is_err());
+        assert!(long.write_on(&mut same, Some("O"), None).is_err());
+    }
+
+    #[test]
+    fn a_photo_bears_the_name_it_holds_and_never_another() {
+        let wide = |width: u32| Drawn {
+            width,
+            height: 40,
+            covered: vec![255; (width * 40) as usize],
+        };
+        let marks = Marks {
+            names: Some(Names {
+                found: BTreeMap::from([("Grace".to_string(), wide(80))]),
+                typed: Some(wide(40)),
+            }),
+            letters: None,
+            ..marks(Corner::TopLeft)
+        };
+        let before = grey(1000, 1000, 20);
+        let written = |author| {
+            let mut after = before.clone();
+            marks.write_on(&mut after, None, author)?;
+            Ok::<_, String>(changed(&before, &after).unwrap()[1])
+        };
+        assert_eq!(written(Some("Grace")), Ok(35 + 100 - 1));
+        assert_eq!(written(None), Ok(35 + 50 - 1));
+        assert!(written(Some("Bob")).is_err());
     }
 
     #[test]

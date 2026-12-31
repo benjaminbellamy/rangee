@@ -223,6 +223,12 @@ fn text_of(exif: &exif::Exif, tag: exif::Tag) -> Option<String> {
     (!text.is_empty()).then(|| text.to_string())
 }
 
+/// The name of the author, as the camera or other software wrote it in a
+/// photo.
+pub(crate) fn read_author(path: &Path) -> io::Result<Option<String>> {
+    Ok(read_exif(path)?.and_then(|exif| text_of(&exif, exif::Tag::Artist)))
+}
+
 /// Maker and model of what took the photo.
 fn camera(exif: &exif::Exif) -> Option<String> {
     match (

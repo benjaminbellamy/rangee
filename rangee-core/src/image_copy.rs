@@ -5,7 +5,7 @@ use std::path::Path;
 
 use crate::error::{Error, Result};
 use crate::heif::Pixels;
-use crate::marks::Marks;
+use crate::marks::Borne;
 use crate::metadata::exif_for_copy;
 use crate::thumbs::{encoded, picture_within, resized};
 
@@ -58,14 +58,14 @@ pub fn jpeg_of(path: &Path, copy: &CopyAs) -> Result<Option<Vec<u8>>> {
 fn marked_picture(
     path: &Path,
     longest: Option<u32>,
-    marks: Option<(&Marks, Option<&str>)>,
+    marks: Option<Borne>,
 ) -> Result<Option<Pixels>> {
     let Some(mut picture) = picture_within(path, longest.unwrap_or(u32::MAX))? else {
         return Ok(None);
     };
-    if let Some((marks, code)) = marks {
-        marks
-            .put_on(&mut picture, code)
+    if let Some(borne) = marks {
+        (borne.marks)
+            .put_on(&mut picture, borne.code, borne.author)
             .map_err(|reason| Error::Picture {
                 path: path.to_path_buf(),
                 reason,
@@ -93,7 +93,7 @@ pub(crate) fn two_sizes_of(
     path: &Path,
     longest: Option<u32>,
     quality: u8,
-    marks: Option<(&Marks, Option<&str>)>,
+    marks: Option<Borne>,
 ) -> Result<Option<TwoSizes>> {
     let Some(picture) = marked_picture(path, longest, marks)? else {
         return Ok(None);
@@ -118,7 +118,7 @@ pub(crate) fn two_sizes_of(
 pub(crate) fn marked_jpeg_of(
     path: &Path,
     copy: &CopyAs,
-    marks: Option<(&Marks, Option<&str>)>,
+    marks: Option<Borne>,
 ) -> Result<Option<Vec<u8>>> {
     let Some(picture) = marked_picture(path, copy.longest, marks)? else {
         return Ok(None);

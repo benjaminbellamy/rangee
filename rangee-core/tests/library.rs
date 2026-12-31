@@ -1,3 +1,5 @@
+// Only some of the shared helpers are used here.
+#[allow(dead_code)]
 mod common;
 
 use std::fs;

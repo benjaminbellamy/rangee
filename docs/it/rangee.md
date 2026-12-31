@@ -2276,8 +2276,8 @@ cambiarle per quella volta e mostra la foto come sarà condivisa. Le foto
 dell'unità non vengono mai segnate.
 
 - **Licenza**: tutti i diritti riservati, CC0 o una delle sei licenze
-  Creative Commons, con il proprio nome. È scritta nei file JPEG inviati e,
-  su Pixelfed, anche alla fine del testo. I siti tolgono spesso ciò che è
+  Creative Commons, con il nome dell'autore. È scritta nei file JPEG inviati
+  e, su Pixelfed, anche alla fine del testo. I siti tolgono spesso ciò che è
   scritto nei file. Non si può ritirare una licenza dalle copie già
   condivise.
 - **Il tuo nome sulla foto**: in piccolo, chiaro o scuro da sé, nell'angolo
@@ -2295,6 +2295,12 @@ dell'unità non vengono mai segnate.
   Immich conta solo quando vengono inviate copie al posto dei file. Dopo un
   cambiamento, il prossimo aggiornamento di un album condiviso invia di
   nuovo tutte le sue foto.
+
+Il nome è quello che la fotocamera o un'altra applicazione ha scritto in ogni
+foto. Una foto che non ne contiene riceve il nome scritto nelle impostazioni,
+o nella finestra di condivisione. Quando le foto condivise insieme hanno più
+autori, la pagina web o il testo del post li nomina tutti. Su Wikimedia
+Commons, l'autore si scrive a mano.
 
 Con un nome, un codice o una dimensione ridotta, Immich riceve copie JPEG al
 posto dei file, senza i file raw. Con un codice, una foto condivisa di nuovo

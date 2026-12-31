@@ -203,8 +203,9 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   own website by SFTP, FTPS or FTP.
 - Changes an album already shared as a web page, its title, its address or its
   photos, even while the drive that holds them is away.
-- Writes a licence, your name and a code on the shared copies, if you ask for
-  it. The code can be hidden in the photo, where no one sees it.
+- Writes a licence, the name of the author and a code on the shared copies, if
+  you ask for it. The name is the one your camera wrote in the photo, or yours
+  when there is none. The code can be hidden in the photo, where no one sees it.
 - Tells where a copy of your photo found on a website comes from: which photo
   it is, and where and when you shared that copy.
 - Keeps a second copy of the working drive, on another disk or a NAS, in

@@ -38,6 +38,8 @@ pub struct OnPage {
     pub size: (u32, u32),
     pub small_size: (u32, u32),
     pub said: Said,
+    /// The name it holds of its author.
+    pub author: Option<String>,
 }
 
 /// What can be said of a photo; empty for what is not known.
@@ -173,7 +175,10 @@ pub(crate) fn page(album: &SharedAlbum, photos: &[OnPage]) -> String {
     };
     let shown: String = photos.iter().map(|photo| figure(album, photo)).collect();
     let rights = match &album.rights {
-        Some(rights) => format!("<p>{}</p>\n", escaped(&rights.line())),
+        Some(rights) => {
+            let named = rights.naming(photos.iter().map(|photo| photo.author.as_deref()));
+            format!("<p>{}</p>\n", escaped(&named.line()))
+        }
         None => String::new(),
     };
     let all = match album.download {
@@ -248,6 +253,7 @@ mod tests {
             size: (3, 2),
             small_size: (3, 2),
             said,
+            author: None,
         };
         let album = SharedAlbum {
             download: true,

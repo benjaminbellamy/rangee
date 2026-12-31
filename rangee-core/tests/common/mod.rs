@@ -221,6 +221,28 @@ pub fn picture(width: u16, height: u16, colour: [u8; 3], orientation: u16) -> Ve
     jpeg
 }
 
+/// The same JPEG, whose first part says who took it, in place of what it
+/// said.
+pub fn taken_by(jpeg: &[u8], author: &str) -> Vec<u8> {
+    use exif::{Field, In, Tag, Value};
+    let field = Field {
+        tag: Tag::Artist,
+        ifd_num: In::PRIMARY,
+        value: Value::Ascii(vec![author.as_bytes().to_vec()]),
+    };
+    let mut writer = exif::experimental::Writer::new();
+    writer.push_field(&field);
+    let mut tiff = std::io::Cursor::new(Vec::new());
+    writer.write(&mut tiff, false).unwrap();
+    let tiff = tiff.into_inner();
+    let mut signed = vec![0xFF, 0xD8, 0xFF, 0xE1];
+    signed.extend_from_slice(&((2 + 6 + tiff.len()) as u16).to_be_bytes());
+    signed.extend_from_slice(b"Exif\0\0");
+    signed.extend_from_slice(&tiff);
+    signed.extend_from_slice(&jpeg[2..]);
+    signed
+}
+
 /// A Fujifilm RAF reduced to its header and the given embedded JPEG.
 pub fn raf_holding(embedded: &[u8], payload: &[u8]) -> Vec<u8> {
     const JPEG_OFFSET: u32 = 148;

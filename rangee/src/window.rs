@@ -10042,7 +10042,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed.",
+            "Only for the photos that hold no name: when your camera or another application wrote one in a photo, that one is used. It goes with the licence, in the copies that are shared. Your photos on the drive are never changed.",
         )),
     );
     let backup = online_backup::Setup::new(&sender, &settings);

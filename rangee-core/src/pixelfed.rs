@@ -13,11 +13,11 @@ use ureq::unversioned::multipart::{Form, Part};
 use crate::folder_db::{FolderDb, listed_exports};
 use crate::hash::to_hex;
 use crate::image_copy::{CopyAs, LARGEST, Metadata, marked_jpeg_of};
-use crate::marks::{Codes, Marks};
+use crate::marks::{Borne, Codes, Marks};
 use crate::metadata::{read_edited_with, read_exposure_bias, read_how_taken};
 use crate::places::PlaceName;
 use crate::publish::{Files, Published, files_to_send};
-use crate::rights::Rights;
+use crate::rights::{Rights, author_of};
 use crate::sign_in::{Said, Waiting};
 use crate::{Error, Result, now_utc};
 
@@ -783,7 +783,7 @@ fn copy_of(
     bytes: u64,
     largest: Option<u32>,
     quality: u8,
-    marks: Option<(&Marks, Option<&str>)>,
+    marks: Option<Borne>,
 ) -> Result<std::result::Result<Vec<u8>, String>> {
     let smaller = LARGEST
         .into_iter()
@@ -898,9 +898,15 @@ pub fn share(
                 album: dir.clone(),
                 stem: shown.stem.clone(),
             })?;
-        let files = files_to_send(&dir, photo, &listed_exports(&dir)?, Files::BestOnly)?;
+        let exports = listed_exports(&dir)?;
+        let files = files_to_send(&dir, photo, &exports, Files::BestOnly)?;
+        let author = author_of(&dir, photo, &exports)?;
         let code = codes.as_mut().map(Codes::another).transpose()?;
-        let marked = marks.map(|marks| (marks, code.as_deref()));
+        let marked = marks.map(|marks| Borne {
+            marks,
+            code: code.as_deref(),
+            author: author.as_deref(),
+        });
         let copy = match files.first() {
             Some(file) => copy_of(&file.path, limits.bytes, post.largest, post.quality, marked)?,
             None => Err("it has no picture file".to_string()),
@@ -908,7 +914,7 @@ pub fn share(
         .map_err(|reason| refused(format!("{}: {reason}", shown.stem)))?;
         let signed = post.rights.as_ref();
         let copy = signed
-            .and_then(|rights| rights.written_in(&copy))
+            .and_then(|rights| rights.naming([author.as_deref()]).written_in(&copy))
             .unwrap_or(copy);
         // The name of the file says nothing to who sees the post.
         let name = format!("{}.jpg", at + 1);

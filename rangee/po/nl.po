@@ -3008,6 +3008,9 @@ msgstr "Uw naam op de foto"
 msgid "A code on the photo"
 msgstr "Een code op de foto"
 
+msgid "So that whoever took a photo is named for it: the camera or another application wrote this name in the photos"
+msgstr "Zodat wie een foto maakte wordt genoemd: de camera of een ander programma schreef deze naam in de foto’s"
+
 msgid "So that people know whose photos they are, and whom to ask before they use them"
 msgstr "Zodat men weet van wie de foto’s zijn, en aan wie men het vraagt voordat men ze gebruikt"
 
@@ -3034,6 +3037,9 @@ msgstr "JPEG-kwaliteit (%)"
 
 msgid "This photo holds no picture to show"
 msgstr "Deze foto bevat geen beeld om te tonen"
+
+msgid "Looking for the names of the authors in the photos…"
+msgstr "De namen van de makers worden in de foto’s gezocht…"
 
 msgid "Type your name, to write it on the photo."
 msgstr "Typ uw naam, om die op de foto te schrijven."
@@ -5417,8 +5423,8 @@ msgstr "Hoe uw foto’s worden gedeeld: hun grootte, hun licentie en wat erop wo
 msgid "Nothing is shared by itself: select photos or open an album, then press Share."
 msgstr "Niets wordt vanzelf gedeeld: selecteer foto’s of open een album en klik dan op Delen."
 
-msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
-msgstr "Die staat bij de licentie in de gedeelde kopieën. Uw foto’s op de schijf worden nooit gewijzigd."
+msgid "Only for the photos that hold no name: when your camera or another application wrote one in a photo, that one is used. It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
+msgstr "Alleen voor de foto’s die geen naam bevatten: heeft uw camera of een ander programma er een in een foto geschreven, dan wordt die gebruikt. Hij staat bij de licentie, in de gedeelde kopieën. Uw foto’s op de schijf worden nooit gewijzigd."
 
 msgid "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it."
 msgstr "Een album wordt een webpagina. Wie de link heeft, ziet het, zonder account, tot u het niet meer deelt."
@@ -7470,6 +7476,11 @@ msgid "{} photo is now in this folder, checked:"
 msgid_plural "{} photos are now in this folder, checked:"
 msgstr[0] "{} foto staat nu in deze map, gecontroleerd:"
 msgstr[1] "{} foto’s staan nu in deze map, gecontroleerd:"
+
+msgid "{} photo holds no name: it gets this one."
+msgid_plural "{} photos hold no name: they get this one."
+msgstr[0] "{} foto bevat geen naam: ze krijgt deze."
+msgstr[1] "{} foto’s bevatten geen naam: ze krijgen deze."
 
 msgid "{} copy now"
 msgid_plural "{} copies now"

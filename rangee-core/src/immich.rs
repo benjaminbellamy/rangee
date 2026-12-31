@@ -14,7 +14,7 @@ use ureq::unversioned::multipart::{Form, Part};
 use crate::hash::{CHUNK_SIZE, to_hex};
 use crate::image_copy::{CopyAs, Metadata, marked_jpeg_of};
 use crate::lens_ratio;
-use crate::marks::Marks;
+use crate::marks::{Borne, Marks};
 use crate::names::split_extension;
 use crate::publish::{Destination, NotPublished, Outgoing, OutgoingFile, Sends, Sent, Service};
 use crate::rights::Rights;
@@ -219,7 +219,8 @@ impl Immich {
     }
 
     /// What is sent in place of a file, when it is not the file itself.
-    fn copy_of(&self, file: &Path, code: Option<&str>) -> Result<Option<Vec<u8>>> {
+    fn copy_of(&self, file: &Path, photo: &Outgoing) -> Result<Option<Vec<u8>>> {
+        let author = photo.author.as_deref();
         let copy = match self.sends() {
             Sends::Copies | Sends::CodedCopies => {
                 let copy = CopyAs {
@@ -228,8 +229,12 @@ impl Immich {
                     metadata: Metadata::All,
                 };
                 // Never sent without the marks that were asked for.
-                let marked =
-                    marked_jpeg_of(file, &copy, self.marks.as_ref().map(|marks| (marks, code)))?;
+                let borne = self.marks.as_ref().map(|marks| Borne {
+                    marks,
+                    code: photo.code.as_deref(),
+                    author,
+                });
+                let marked = marked_jpeg_of(file, &copy, borne)?;
                 Some(marked.ok_or_else(|| Error::Picture {
                     path: file.to_path_buf(),
                     reason: "it holds no picture to copy".to_string(),
@@ -247,7 +252,8 @@ impl Immich {
             None if is_jpeg(file)? => fs::read(file).map_err(Error::io(file))?,
             None => return Ok(None),
         };
-        Ok(Some(rights.written_in(&jpeg).unwrap_or(jpeg)))
+        let signed = rights.naming([author]).written_in(&jpeg);
+        Ok(Some(signed.unwrap_or(jpeg)))
     }
 
     /// The status and what the server answered; an answer that is not
@@ -395,13 +401,8 @@ impl Immich {
 
     /// Sends a file of a photo, unless the server holds it or does not
     /// take its format.
-    fn take(
-        &self,
-        file: &OutgoingFile,
-        code: Option<&str>,
-        sidecar: Option<&str>,
-    ) -> Result<Taken> {
-        let copy = match self.copy_of(&file.path, code) {
+    fn take(&self, file: &OutgoingFile, photo: &Outgoing, sidecar: Option<&str>) -> Result<Taken> {
+        let copy = match self.copy_of(&file.path, photo) {
             Err(Error::Picture { reason, .. }) => return Ok(Taken::LeftOut(reason)),
             copy => copy?,
         };
@@ -514,7 +515,7 @@ impl Service for Immich {
         let mut new = false;
         let mut left_out = Vec::new();
         for file in &photo.files {
-            match self.take(file, photo.code.as_deref(), sidecar.as_deref())? {
+            match self.take(file, photo, sidecar.as_deref())? {
                 Taken::Held { id, new: sent } => {
                     new |= sent;
                     if !ids.contains(&id) {

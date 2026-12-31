@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex};
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
-use common::{card, import_card, jpeg_at, picture, target};
+use common::{card, import_card, jpeg_at, picture, raf_holding, taken_by, target};
 use rangee_core::albums::Change;
 use rangee_core::folder_db::FolderDb;
 use rangee_core::library_db::Library;
@@ -22,10 +22,10 @@ use rangee_core::link::{
     weight,
 };
 use rangee_core::link_change::{Address, edit, rename, small_picture};
-use rangee_core::marks::{Corner, Marks};
+use rangee_core::marks::{Corner, Drawn, Marks, Names};
 use rangee_core::places::PlaceName;
 use rangee_core::publish::{Published, shared_together};
-use rangee_core::rights::{Licence, Rights};
+use rangee_core::rights::{Licence, Rights, authors_of};
 use rangee_core::s3::{Access, Bucket};
 use rangee_core::sync::{start_copy, sync};
 use rangee_core::traced::by_code;
@@ -367,6 +367,89 @@ fn the_page_says_when_and_where_photos_were_taken_only_if_asked() {
 }
 
 #[test]
+fn each_photo_is_signed_with_the_name_it_holds_and_the_page_names_all_authors() {
+    let dir = tempfile::tempdir().unwrap();
+    let plain = |colour| picture(900, 600, colour, 1);
+    let photos = card(
+        &dir.path().join("card"),
+        &[
+            ("DSCF0001.JPG", taken_by(&plain([20, 20, 20]), " Grace ")),
+            // Only its raw file kept the name.
+            ("DSCF0002.JPG", plain([20, 20, 20])),
+            (
+                "DSCF0002.RAF",
+                raf_holding(&taken_by(&plain([20, 20, 20]), "Grace"), b""),
+            ),
+            ("DSCF0003.JPG", taken_by(&plain([20, 20, 20]), " ")),
+        ],
+    );
+    let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
+    import_card(&mut library, &photos, &target(2026, 8, "Shoot"));
+    let root = library.root();
+    let asked = [3, 1, 2].map(|at| (root.join(ALBUM), format!("DSCF{at:04}")));
+    let grace = Some("Grace".to_string());
+    assert_eq!(
+        authors_of(&asked).unwrap(),
+        [None, grace.clone(), grace.clone()]
+    );
+
+    let (bucket, server) = stand_in();
+    let album = SharedAlbum {
+        rights: Some(Rights {
+            author: "Ada".to_string(),
+            licence: Licence::By,
+        }),
+        ..an_album(&bucket)
+    };
+    let wide = |width: u32| Drawn {
+        width,
+        height: 40,
+        covered: vec![255; (width * 40) as usize],
+    };
+    let marks = Marks {
+        corner: Corner::TopLeft,
+        names: Some(Names {
+            found: BTreeMap::from([("Grace".to_string(), wide(400))]),
+            typed: Some(wide(40)),
+        }),
+        letters: None,
+        hidden: false,
+    };
+    let never = AtomicBool::new(false);
+    let photos = chosen(&[1, 2, 3]);
+    let marks = Some(&marks);
+    share(root, &bucket, &album, &photos, marks, &never, &mut |_| {}).unwrap();
+
+    {
+        let server = server.lock().unwrap();
+        let (page, copies) = server.page(&album);
+        assert!(page.contains("© Grace, Ada, CC BY 4.0"));
+        for (copy, (own, other, long)) in copies.into_iter().zip([
+            ("© Grace, CC BY 4.0", "Ada", true),
+            ("© Grace, CC BY 4.0", "Ada", true),
+            ("© Ada, CC BY 4.0", "Grace", false),
+        ]) {
+            let holds = |text: &str| {
+                copy.body
+                    .windows(text.len())
+                    .any(|at| at == text.as_bytes())
+            };
+            assert!(holds(own) && !holds(other));
+            // The name is written on the photo too: the long one, or the short.
+            let rgb = jpeg_decoder::Decoder::new(&copy.body[..]).decode().unwrap();
+            assert_eq!(rgb[(30 * 800 + 200) * 3] > 128, long);
+            assert!(rgb[(30 * 800 + 30) * 3] > 128);
+        }
+    }
+    // The page forgets who took the photos that left it.
+    let known = read(root).unwrap().remove(0);
+    let last = known.on_page[2].name.clone();
+    edit(root, &bucket, &known, &[last]).unwrap();
+    let server = server.lock().unwrap();
+    assert!(server.page(&album).0.contains("© Grace, CC BY 4.0"));
+}
+
+#[test]
 fn the_copies_say_neither_where_nor_when_nor_with_what() {
     let dir = tempfile::tempdir().unwrap();
     let mut photo = picture(900, 600, [90, 90, 90], 1);
@@ -549,7 +632,7 @@ fn an_album_the_line_cut_is_remembered_and_goes_on_with_the_same_codes() {
     let album = an_album(&bucket);
     let marks = Marks {
         corner: Corner::default(),
-        name: None,
+        names: None,
         letters: None,
         hidden: true,
     };

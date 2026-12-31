@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex};
 use common::{card, import_card, jpeg_at, jpeg_taken_with, picture, target};
 use rangee_core::folder_db::FolderDb;
 use rangee_core::library_db::Library;
-use rangee_core::marks::{CODE_LETTERS, Corner, Drawn, Marks};
+use rangee_core::marks::{CODE_LETTERS, Corner, Drawn, Marks, Names};
 use rangee_core::pixelfed::{
     Camera, CameraField, Comments, Connecting, Pixelfed, Post, QuotedBy, Says, SeenBy, Shown,
     TooMuch, share, too_much,
@@ -260,7 +260,10 @@ fn each_photo_of_a_post_has_its_own_code() {
     let asked = Post {
         marks: Some(Marks {
             corner: Corner::BottomRight,
-            name: Some(letter.clone()),
+            names: Some(Names {
+                typed: Some(letter.clone()),
+                ..Names::default()
+            }),
             letters: Some(vec![letter; CODE_LETTERS.len()]),
             hidden: false,
         }),
@@ -343,7 +346,7 @@ fn a_part_of_a_shared_copy_tells_which_photo_it_is_and_where_it_was_shared() {
     }
     asked.marks = Some(Marks {
         corner: Corner::BottomRight,
-        name: None,
+        names: None,
         letters: None,
         hidden: true,
     });

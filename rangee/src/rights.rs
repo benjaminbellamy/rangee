@@ -7,12 +7,12 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use async_channel::Sender;
-use gettextrs::gettext as tr;
+use gettextrs::{gettext as tr, ngettext};
 use gtk::{cairo, gdk, gio, glib, graphene, pango};
 use rangee_core::heif::Pixels;
 use rangee_core::image_copy::LARGEST;
-use rangee_core::marks::{CODE_LETTERS, Corner, Drawn, Marks};
-use rangee_core::rights::{Licence, Rights};
+use rangee_core::marks::{CODE_LETTERS, Corner, Drawn, Marks, Names};
+use rangee_core::rights::{Licence, Rights, authors_of};
 
 use crate::heading;
 use crate::message::{Message, post};
@@ -69,23 +69,33 @@ impl Asked {
     }
 }
 
-/// What is asked, drawn: `fonts` is any widget.
+/// What is asked, drawn: `fonts` is any widget. The names are the one typed,
+/// and those the photos hold.
 fn drawn(
     fonts: &impl IsA<gtk::Widget>,
     asked: Asked,
-    author: &str,
+    typed: &str,
+    found: &[&str],
 ) -> Result<Option<Marks>, String> {
     if !asked.any() {
         return Ok(None);
     }
     heading::add_fonts(fonts)?;
-    // Nothing is typed yet: the window says that a name is needed.
-    let name = match (asked.name && !author.is_empty(), asked.code) {
-        (true, true) => Some(format!("{author} · ")),
-        (true, false) => Some(author.to_string()),
-        (false, _) => None,
+    let name = |author: &str| match asked.code {
+        true => letters(fonts, &format!("{author} · ")),
+        false => letters(fonts, author),
     };
-    let name = name.map(|name| letters(fonts, &name)).transpose()?;
+    let typed = Some(typed).filter(|typed| !typed.is_empty());
+    // Nothing is typed yet: the window says that a name is needed.
+    let names = match asked.name && (typed.is_some() || !found.is_empty()) {
+        true => Some(Names {
+            found: (found.iter())
+                .map(|author| Ok((author.to_string(), name(author)?)))
+                .collect::<Result<_, String>>()?,
+            typed: typed.map(name).transpose()?,
+        }),
+        false => None,
+    };
     let each = || {
         CODE_LETTERS
             .chars()
@@ -94,7 +104,7 @@ fn drawn(
     };
     Ok(Some(Marks {
         corner: asked.corner,
-        name,
+        names,
         letters: asked.code.then(each).transpose()?,
         hidden: asked.hidden,
     }))
@@ -367,12 +377,43 @@ pub fn beside(own: &gtk::Box, rights: &Fields) -> (gtk::Box, gtk::Label) {
     (whole, why_not)
 }
 
+/// The names photos hold of their authors, one by one.
+struct Authors(Vec<Option<String>>);
+
+impl Authors {
+    /// Each name once, the first met first.
+    fn names(&self) -> Vec<&str> {
+        let mut names: Vec<&str> = Vec::new();
+        for name in self.0.iter().flatten() {
+            if !names.contains(&name.as_str()) {
+                names.push(name);
+            }
+        }
+        names
+    }
+
+    /// How many photos hold no name.
+    fn nameless(&self) -> usize {
+        self.0.iter().filter(|name| name.is_none()).count()
+    }
+}
+
 /// The licence, the name and the marks, in a window that shares.
 pub struct Fields {
     pub root: gtk::Box,
     licence: gtk::DropDown,
+    /// The names found in the photos.
+    found: gtk::Label,
+    found_line: gtk::Box,
+    /// The name typed, for the photos that hold none.
     author: gtk::Entry,
     named: gtk::Box,
+    nameless: gtk::Label,
+    /// What the photos say of who took them, or why it cannot be read;
+    /// `None` until they were.
+    authors: RefCell<Option<Result<Authors, String>>>,
+    /// Those to tell when a choice changes, for what is no widget.
+    listening: RefCell<Vec<Box<dyn Fn()>>>,
     name: gtk::CheckButton,
     code: gtk::CheckButton,
     hidden: gtk::CheckButton,
@@ -447,6 +488,13 @@ impl Fields {
             .sync_create()
             .build();
         root.append(&hidden_said);
+        let found = left_label("", None);
+        found.set_xalign(1.0);
+        found.set_tooltip_text(Some(&tr(
+            "So that whoever took a photo is named for it: the camera or another application wrote this name in the photos",
+        )));
+        let found_line = line(&tr("Author"), &found);
+        root.append(&found_line);
         let author = gtk::Entry::new();
         author.set_text(&proposed.author);
         author.set_tooltip_text(Some(&tr(
@@ -454,6 +502,8 @@ impl Fields {
         )));
         let named = line(&tr("Your name"), &author);
         root.append(&named);
+        let nameless = setting_note("");
+        root.append(&nameless);
 
         let marked = gtk::Box::new(gtk::Orientation::Vertical, 6);
         let corner = corner_list(asked.corner);
@@ -497,8 +547,13 @@ impl Fields {
         let fields = Rc::new(Fields {
             root,
             licence,
+            found,
+            found_line,
             author,
             named,
+            nameless,
+            authors: RefCell::default(),
+            listening: RefCell::default(),
             name,
             code,
             hidden,
@@ -532,7 +587,55 @@ impl Fields {
             }
         });
         fields.show();
+        fields.read_authors();
         fields
+    }
+
+    /// Reads the names the photos hold, then has the window follow.
+    fn read_authors(self: &Rc<Self>) {
+        let photos = self.photos.clone();
+        let asking = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            let read = gio::spawn_blocking(move || authors_of(&photos)).await;
+            let Some(fields) = asking.upgrade() else {
+                return;
+            };
+            fields.authors.replace(Some(match read {
+                Ok(Ok(authors)) => Ok(Authors(authors)),
+                Ok(Err(error)) => Err(error.to_string()),
+                Err(_) => Err(tr("The photo could not be read")),
+            }));
+            for told in fields.listening.borrow().iter() {
+                told();
+            }
+        });
+    }
+
+    /// Whether the copies are to say who took the photos.
+    fn names_authors(&self) -> bool {
+        self.name.is_active() || licence_in(&self.licence).is_some()
+    }
+
+    /// Shows the names found in the photos, and asks for one when some hold
+    /// none.
+    fn show_names(&self) {
+        let authors = self.authors.borrow();
+        let known = authors.as_ref().and_then(|authors| authors.as_ref().ok());
+        let known = known.filter(|_| self.names_authors());
+        let names = known.map(Authors::names).unwrap_or_default();
+        self.found.set_text(&names.join(", "));
+        self.found_line.set_visible(!names.is_empty());
+        let nameless = known.map_or(0, Authors::nameless);
+        self.named.set_visible(nameless > 0);
+        self.nameless.set_visible(nameless > 0 && !names.is_empty());
+        self.nameless.set_text(
+            &ngettext(
+                "{} photo holds no name: it gets this one.",
+                "{} photos hold no name: they get this one.",
+                nameless as u32,
+            )
+            .replace("{}", &nameless.to_string()),
+        );
     }
 
     pub fn asked(&self) -> Asked {
@@ -551,8 +654,7 @@ impl Fields {
     /// Shows the fields there is a use for, and the photo with its marks.
     fn show(self: &Rc<Self>) {
         let asked = self.asked();
-        self.named
-            .set_visible(asked.name || licence_in(&self.licence).is_some());
+        self.show_names();
         self.marked.set_visible(asked.seen());
         if let Some(copies) = &self.copies {
             copies.set_visible(self.makes_copies());
@@ -565,8 +667,17 @@ impl Fields {
         let Some(picture) = self.picture.borrow().clone() else {
             return self.read_picture();
         };
-        let tried = drawn(&self.root, asked, &self.typed()).and_then(|marks| match marks {
-            Some(marks) => marks.tried_on(picture, EXAMPLE),
+        let authors = self.authors.borrow();
+        let known = authors.as_ref().and_then(|authors| authors.as_ref().ok());
+        let author = known.and_then(|known| known.0.get(self.shown.get())?.as_deref());
+        // No name is shown before it is known whose it is.
+        let asked = Asked {
+            name: asked.name && known.is_some(),
+            ..asked
+        };
+        let found: Vec<&str> = author.into_iter().collect();
+        let tried = drawn(&self.root, asked, &self.typed(), &found).and_then(|marks| match marks {
+            Some(marks) => marks.tried_on(picture, EXAMPLE, author),
             None => Ok(picture),
         });
         self.say(tried.as_ref().err());
@@ -617,6 +728,7 @@ impl Fields {
     }
 
     pub fn connect_changed(&self, changed: impl Fn() + Clone + 'static) {
+        self.listening.borrow_mut().push(Box::new(changed.clone()));
         let typed = changed.clone();
         self.author.connect_changed(move |_| typed());
         for tick in [&self.name, &self.code, &self.hidden] {
@@ -652,18 +764,40 @@ impl Fields {
         })
     }
 
+    /// What a text that goes with all the photos is to say of their authors.
+    pub fn signed(&self) -> Option<Rights> {
+        let rights = self.rights()?;
+        Some(match &*self.authors.borrow() {
+            Some(Ok(Authors(found))) => rights.naming(found.iter().map(Option::as_deref)),
+            _ => rights,
+        })
+    }
+
     /// The marks to write on the photos, once they are to be shared: the
     /// name is then kept for the next time.
     pub fn marks(&self, sender: &Sender<Message>) -> Result<Option<Marks>, String> {
         let author = self.typed();
-        if !author.is_empty() {
+        if self.named.get_visible() && !author.is_empty() {
             post(sender, Message::AuthorUsed(author.clone()));
         }
-        drawn(&self.root, self.asked(), &author)
+        match &*self.authors.borrow() {
+            Some(Ok(authors)) => drawn(&self.root, self.asked(), &author, &authors.names()),
+            // Only when no name is asked: see `why_not`.
+            _ => drawn(&self.root, self.asked(), &author, &[]),
+        }
     }
 
     /// Why the photos cannot be shared as chosen.
     pub fn why_not(&self) -> Option<String> {
+        if !self.names_authors() {
+            return None;
+        }
+        match &*self.authors.borrow() {
+            None => return Some(tr("Looking for the names of the authors in the photos…")),
+            Some(Err(error)) => return Some(error.clone()),
+            Some(Ok(authors)) if authors.nameless() == 0 => return None,
+            Some(Ok(_)) => {}
+        }
         if !self.typed().is_empty() {
             return None;
         }
@@ -679,6 +813,14 @@ impl Fields {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_author_is_named_once_and_photos_without_one_are_counted() {
+        let found = [Some("Grace"), None, Some("Ada"), Some("Grace"), None];
+        let authors = Authors(found.map(|name| name.map(str::to_string)).to_vec());
+        assert_eq!(authors.names(), ["Grace", "Ada"]);
+        assert_eq!(authors.nameless(), 2);
+    }
 
     #[test]
     fn the_marks_asked_are_kept_as_they_were() {

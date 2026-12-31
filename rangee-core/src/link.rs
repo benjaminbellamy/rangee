@@ -27,9 +27,9 @@ use crate::library_db::Library;
 use crate::link_change::settle;
 use crate::link_page::page;
 pub use crate::link_page::{OnPage, Said};
-use crate::marks::{Codes, Marks};
+use crate::marks::{Borne, Codes, Marks};
 use crate::publish::{Files, NotPublished, Published, files_to_send};
-use crate::rights::{Licence, Rights};
+use crate::rights::{Licence, Rights, author_of};
 use crate::s3::{Bucket, Object};
 use crate::web_space::{PART, Refusal};
 use crate::written::plain;
@@ -452,6 +452,7 @@ fn photo_written(photo: &OnPage) -> Value {
         "taken": said.taken,
         "at": said.place.as_ref().map(|((a, b), _)| format!("{a:.5} {b:.5}")),
         "place": said.place.as_ref().map(|(_, name)| name),
+        "author": photo.author,
     })
 }
 
@@ -481,6 +482,7 @@ fn photo_of(written: &Value) -> Option<OnPage> {
             taken: text("taken")?,
             place,
         },
+        author: text("author"),
     };
     // What these name may be deleted online.
     (is_ours(&photo.name) && is_ours(&photo.small)).then_some(photo)
@@ -621,9 +623,12 @@ fn named(
     rights: Option<&Rights>,
     of: String,
     said: Said,
+    author: Option<String>,
 ) -> ([(String, Vec<u8>); 2], OnPage) {
+    let rights = rights.map(|rights| rights.naming([author.as_deref()]));
     let signed = |jpeg: Vec<u8>| {
         rights
+            .as_ref()
             .and_then(|rights| rights.written_in(&jpeg))
             .unwrap_or(jpeg)
     };
@@ -637,6 +642,7 @@ fn named(
         size: copy.size,
         small_size: copy.small_size,
         said,
+        author,
     };
     (
         [(shown.name.clone(), large), (shown.small.clone(), small)],
@@ -697,7 +703,9 @@ impl Sending<'_> {
         if self.album.taken_out.contains(&of) {
             return Ok(Err("it was taken out of the page".to_string()));
         }
-        let files = files_to_send(&dir, photo, &listed_exports(&dir)?, Files::BestOnly)?;
+        let exports = listed_exports(&dir)?;
+        let files = files_to_send(&dir, photo, &exports, Files::BestOnly)?;
+        let author = author_of(&dir, photo, &exports)?;
         // A photo keeps its code in an album: the same copy is there already.
         let before = folder
             .published()?
@@ -709,7 +717,11 @@ impl Sending<'_> {
             (Some(_), Some(code)) => Some(code),
             (Some(codes), None) => Some(codes.another()?),
         };
-        let marked = self.marks.map(|marks| (marks, code.as_deref()));
+        let marked = self.marks.map(|marks| Borne {
+            marks,
+            code: code.as_deref(),
+            author: author.as_deref(),
+        });
         let copy = match files.first() {
             Some(file) => {
                 match two_sizes_of(&file.path, self.album.largest, self.album.quality, marked) {
@@ -723,7 +735,7 @@ impl Sending<'_> {
             return Ok(Err("it holds no picture".to_string()));
         };
         let said = self.said(chosen, &folder, &photo[0])?;
-        let (files, shown) = named(copy, self.album.rights.as_ref(), of, said);
+        let (files, shown) = named(copy, self.album.rights.as_ref(), of, said, author);
         let mut new = false;
         for (name, body) in files {
             let key = self.album.key(&name);

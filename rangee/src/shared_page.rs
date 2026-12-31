@@ -133,6 +133,7 @@ mod tests {
             size: (3, 2),
             small_size: (3, 2),
             said: Said::default(),
+            author: None,
         });
         SharedAlbum {
             photos,

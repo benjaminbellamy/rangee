@@ -3002,6 +3002,9 @@ msgstr ""
 msgid "A code on the photo"
 msgstr ""
 
+msgid "So that whoever took a photo is named for it: the camera or another application wrote this name in the photos"
+msgstr ""
+
 msgid "So that people know whose photos they are, and whom to ask before they use them"
 msgstr ""
 
@@ -3027,6 +3030,9 @@ msgid "JPEG quality (%)"
 msgstr ""
 
 msgid "This photo holds no picture to show"
+msgstr ""
+
+msgid "Looking for the names of the authors in the photos…"
 msgstr ""
 
 msgid "Type your name, to write it on the photo."
@@ -5411,7 +5417,7 @@ msgstr ""
 msgid "Nothing is shared by itself: select photos or open an album, then press Share."
 msgstr ""
 
-msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
+msgid "Only for the photos that hold no name: when your camera or another application wrote one in a photo, that one is used. It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
 msgstr ""
 
 msgid "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it."
@@ -7462,6 +7468,11 @@ msgstr[1] ""
 
 msgid "{} photo is now in this folder, checked:"
 msgid_plural "{} photos are now in this folder, checked:"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} photo holds no name: it gets this one."
+msgid_plural "{} photos hold no name: they get this one."
 msgstr[0] ""
 msgstr[1] ""
 

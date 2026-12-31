@@ -12,6 +12,7 @@ use std::time::UNIX_EPOCH;
 use crate::folder_db::{FileRecord, FolderDb, listed_exports};
 use crate::marks::Codes;
 use crate::names::{file_part, is_export_of};
+use crate::rights::author_of;
 use crate::scan::Kind;
 use crate::xmp::Annotations;
 use crate::{Error, Result, now_utc};
@@ -111,6 +112,8 @@ pub struct Outgoing {
     pub before: Option<String>,
     /// The code to write on it, when the service marks what it sends so.
     pub code: Option<String>,
+    /// The name it holds of its author.
+    pub author: Option<String>,
 }
 
 /// A photo or a file that was not published, and why.
@@ -283,6 +286,7 @@ fn publish_album(
                 said: folder.annotations_of(stem)?,
                 before: before.clone(),
                 code: codes.as_mut().map(Codes::another).transpose()?,
+                author: author_of(album_dir, photo, &exports)?,
             };
             let sent = if outgoing.files.is_empty() {
                 Err("it has no picture file".to_string())

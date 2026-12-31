@@ -2341,8 +2341,8 @@ page web : 2048 pixels. La fenêtre de partage les reprend, vous laisse les
 changer pour cette fois, et montre la photo telle qu’elle sera partagée. Les
 photos de votre disque ne sont jamais marquées.
 
-- **Licence** : tous droits réservés, CC0, ou l’une des six licences
-  Creative Commons, avec votre nom. Elle est écrite dans les fichiers JPEG
+- **Licence** : tous droits réservés, CC0, ou l’une des six licences Creative
+  Commons, avec le nom de l’auteur. Elle est écrite dans les fichiers JPEG
   envoyés et, sur Pixelfed, à la fin du texte aussi. Les sites retirent
   souvent ce qui est écrit dans les fichiers. Vous ne pouvez pas retirer une
   licence aux copies déjà partagées.
@@ -2361,6 +2361,12 @@ photos de votre disque ne sont jamais marquées.
   Pixelfed et de 88 pour une page web. Sur Immich, elle ne compte que quand des
   copies sont envoyées à la place de vos fichiers. Après un changement, la
   prochaine mise à jour d’un album partagé renvoie toutes ses photos.
+
+Le nom est celui que votre appareil ou une autre application a écrit dans
+chaque photo. Une photo qui n’en contient aucun reçoit le nom tapé dans les
+paramètres, ou dans la fenêtre de partage. Quand des photos partagées
+ensemble ont plusieurs auteurs, la page web ou le texte de la publication les
+nomme tous. Sur Wikimedia Commons, vous tapez l’auteur vous-même.
 
 Avec un nom, un code ou une taille réduite, Immich reçoit des copies JPEG à
 la place de vos fichiers, sans les fichiers bruts. Avec un code, une photo

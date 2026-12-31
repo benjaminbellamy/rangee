@@ -72,7 +72,9 @@ pub fn ask(
     let list = gtk::Box::new(gtk::Orientation::Vertical, 6);
     let all = gtk::CheckButton::with_label(&tr("All the albums"));
     all.set_active(true);
-    all.set_tooltip_text(Some(&tr("Tick every album, or none")));
+    all.set_tooltip_text(Some(&tr(
+        "Quicker than one by one: untick it, then tick the few you want",
+    )));
     let boxes: Rc<Vec<gtk::CheckButton>> = Rc::new(
         albums
             .iter()
@@ -91,7 +93,7 @@ pub fn ask(
                 let check = gtk::CheckButton::new();
                 check.set_child(Some(&texts));
                 check.set_active(true);
-                check.set_tooltip_text(Some(&tr("Bring the photos of this album")));
+                check.set_tooltip_text(Some(&tr("Untick it to leave this album where it is, for example when there is not enough room")));
                 list.append(&check);
                 check
             })

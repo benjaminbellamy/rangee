@@ -23,6 +23,7 @@ use crate::settings::{Settings, Storage};
 use crate::shared_places;
 use crate::takeaway::{Source, Takeaway};
 use crate::tasks;
+use crate::window::tell_why;
 
 /// How OVH explains what the steps below say shortly.
 pub const GUIDE: &str = "https://docs.ovhcloud.com/en/guides/storage-and-backup/object-storage/s3-getting-started-with-object-storage";
@@ -229,7 +230,7 @@ pub fn folder_field() -> gtk::Entry {
     folder.set_width_chars(FIELD_WIDTH);
     folder.set_valign(gtk::Align::Center);
     folder.set_tooltip_text(Some(&tr(
-        "The folder of the server the backup goes in. Best is one that no website shows. rangée makes it if it is not there",
+        "Keeps the backup apart from your website and your other files. Best is a folder that no website shows. rangée makes it if it is not there",
     )));
     folder
 }
@@ -303,6 +304,7 @@ pub fn secret_field(of: &gtk::Box, name: &str, tooltip: &str) -> gtk::PasswordEn
     field.set_width_chars(FIELD_WIDTH);
     field.set_show_peek_icon(true);
     field.set_tooltip_text(Some(tooltip));
+    tell_why(&label, &field);
     of.append(&label);
     of.append(&field);
     field
@@ -350,12 +352,16 @@ impl PassphraseFields {
         let first = secret_field(
             &root,
             &tr("Passphrase"),
-            &tr("At least 12 characters: four words that do not go together are a good one"),
+            &tr(
+                "Locks your photos before they leave your computer: neither the company nor a thief can look at them. At least 12 characters; four words that do not go together are a good one",
+            ),
         );
         let second = secret_field(
             &root,
             &tr("The same again"),
-            &tr("Type it a second time, to be sure of it"),
+            &tr(
+                "You do not see what you type, and with a wrong letter nobody could ever open the backup",
+            ),
         );
         let hint = note();
         hint.add_css_class("dim-label");
@@ -481,7 +487,7 @@ impl Setup {
         by_default.set_halign(gtk::Align::End);
         by_default.set_valign(gtk::Align::Center);
         by_default.set_tooltip_text(Some(&tr(
-            "Whether an album goes to this storage when nothing else is said of it",
+            "On so that no new album is ever forgotten. Off to pay only for the albums that matter most: you then choose album by album",
         )));
         let (asked, being_filled) = (sender.clone(), filling.clone());
         by_default.connect_active_notify(move |switch| {
@@ -491,7 +497,9 @@ impl Setup {
         });
         let choose = button(
             &tr("See the albums"),
-            &tr("Show all the albums, and say of each whether it goes to this storage"),
+            &tr(
+                "For the albums that are not to follow the choice above, such as one not worth paying for",
+            ),
         );
         let asked = sender.clone();
         choose.connect_clicked(move |_| post(&asked, Message::Go(Place::Albums)));
@@ -501,7 +509,7 @@ impl Setup {
         let class = gtk::DropDown::from_strings(&StorageClass::ALL.map(class_name));
         class.set_valign(gtk::Align::Center);
         class.set_tooltip_text(Some(&tr(
-            "How the storage keeps the photos sent from now on. The cheaper kinds charge for getting them back",
+            "To pay less each month for a backup you hope never to need. The cheaper kinds charge you when you get photos back",
         )));
         let (asked, being_filled) = (sender.clone(), filling.clone());
         class.connect_selected_notify(move |list| {
@@ -528,7 +536,7 @@ impl Setup {
         price.set_max_width_chars(8);
         price.set_valign(gtk::Align::Center);
         price.set_tooltip_text(Some(&tr(
-            "What the storage asks for keeping 1 GiB for a month. Empty for the price of OVH that rangée knows",
+            "So that rangée can tell what your backup costs each month. Leave it empty at OVH: rangée knows its price",
         )));
         let (asked, being_filled) = (sender.clone(), filling.clone());
         price.connect_changed(move |entry| {
@@ -549,7 +557,9 @@ impl Setup {
 
         let forget = button(
             &tr("Forget"),
-            &tr("Remove the passphrase from the keyring of your computer"),
+            &tr(
+                "For a computer you lend or give away: nobody can then open the backup from it. Write the passphrase down first",
+            ),
         );
         let asked = sender.clone();
         forget.connect_clicked(move |_| post(&asked, Message::ForgetBackup));
@@ -659,7 +669,7 @@ impl Setup {
                 name: called(storage),
                 kind: storage.account.kind.name().to_string(),
                 ticked: used,
-                about_tick: tr("Send the backups to this storage"),
+                about_tick: tr("Untick it to stop sending to this account for a while, without losing what you set here"),
                 standing: used.then_some(standing),
                 stands: match used {
                     true => state_of(storage, standing),

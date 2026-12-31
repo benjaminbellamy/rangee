@@ -164,12 +164,14 @@ fn choice_list(tooltip: &str) -> gtk::DropDown {
 }
 
 fn about_storage() -> String {
-    tr("Whether this album goes to this storage. An album goes whole or not at all")
+    tr(
+        "Back up the albums you could not bear to lose; leave out those not worth paying for. An album goes whole or not at all",
+    )
 }
 
 fn about_copy() -> String {
     tr(
-        "Whether this album is on this copy. The next sync does it: “Do not copy” deletes the album from this copy",
+        "Leave out the albums you do not need there, to save room. The next sync does it: “Do not copy” deletes the album from this copy",
     )
 }
 
@@ -551,7 +553,7 @@ impl AlbumsPage {
         let show_away = gtk::CheckButton::with_label(&albums_away::about_showing());
         show_away.set_halign(gtk::Align::Start);
         show_away.set_tooltip_text(Some(&tr(
-            "rangée remembers the albums of all your drives. Those that are not on the drive you use now are grey.",
+            "To find which drive an album is on, even when it is not connected. Those that are not on the drive you use now are grey.",
         )));
         show_away.set_visible(false);
         let to = sender.clone();

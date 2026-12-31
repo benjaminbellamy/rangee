@@ -15,7 +15,7 @@ use rangee_core::link_change::{Address, small_picture};
 use crate::address::AddressFields;
 use crate::message::{Message, post};
 use crate::settings::SharedPlace;
-use crate::window::{left_label, setting_note};
+use crate::window::{left_label, setting_note, tell_why};
 
 /// The size of the small pictures, and how many a line holds.
 const PICTURE: (i32, i32) = (132, 100);
@@ -160,15 +160,21 @@ pub fn ask(
         let entry = gtk::Entry::new();
         entry.set_text(held);
         entry.set_tooltip_text(Some(tooltip));
-        fields.append(&left_label(name, None));
+        let label = left_label(name, None);
+        tell_why(&label, &entry);
+        fields.append(&label);
         fields.append(&entry);
         entry
     };
-    let title = typed(&tr("Title"), &album.title, &tr("The title of the page"));
+    let title = typed(
+        &tr("Title"),
+        &album.title,
+        &tr("The first thing visitors read: it tells them what they are looking at"),
+    );
     let text = typed(
         &tr("A line of text, if you like"),
         &album.text,
-        &tr("Shown under the title of the page"),
+        &tr("To say a word to the people you send the link to. It is under the title"),
     );
     let shows = left_label(&tr("The page shows:"), None);
     shows.set_margin_top(12);
@@ -180,16 +186,24 @@ pub fn ask(
         fields.append(&tick);
         tick
     };
-    let dates = tick(&tr("Dates"), album.dates, &tr("When each photo was taken"));
+    let dates = tick(
+        &tr("Dates"),
+        album.dates,
+        &tr("So that visitors can follow the days of a trip or a party"),
+    );
     let texts = tick(
         &tr("Titles and captions"),
         album.texts,
-        &tr("What you or a model wrote about each photo"),
+        &tr(
+            "So that visitors who were not there understand what they see. Untick it if something private is written there",
+        ),
     );
     let places = tick(
         &tr("Places"),
         album.places,
-        &tr("Where each photo was taken"),
+        &tr(
+            "So that visitors see where you went. Untick it if some photos were taken at your home",
+        ),
     );
     let warning = left_label(&tr("Places can show where you live."), Some("warning"));
     warning.set_margin_start(28);
@@ -201,7 +215,7 @@ pub fn ask(
     let download = tick(
         &tr("A download button"),
         album.download,
-        &tr("Lets visitors save a photo with one click"),
+        &tr("For family or friends who want to keep or print the photos: one click saves one"),
     );
     let address = AddressFields::new(&place, album.words(), album.letters);
     address.root.set_margin_top(12);
@@ -209,7 +223,7 @@ pub fn ask(
     let leads = tick(
         &tr("Send the old link to the new one"),
         false,
-        &tr("Whoever has the old link finds the album at its new address"),
+        &tr("For the people who already have the old link: it takes them to the new address"),
     );
     let old = setting_note(&tr("Else the old link shows nothing any more."));
     old.set_margin_start(28);

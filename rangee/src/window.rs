@@ -2872,6 +2872,27 @@ fn at_import_name(job: Job) -> String {
     }
 }
 
+/// What a job is for, where it is chosen for the imports to come.
+fn why_at_import(job: Job) -> String {
+    match job {
+        Job::Measure => tr(
+            "On to find the best photos of each import quickly: those that are sharp and well exposed. Off to import faster",
+        ),
+        Job::People => tr(
+            "On if you look for photos by the people on them. Off if you mostly photograph places or things",
+        ),
+        Job::Text => tr(
+            "On if you look for photos by what is written on them, such as signs or menus. It takes about 2 seconds per photo",
+        ),
+        Job::Describe => tr(
+            "On to find photos by what they show without typing it yourself. It takes from a few seconds to tens of seconds per photo",
+        ),
+        Job::Commons => tr(
+            "On if most of your photos are for Wikimedia Commons: their fields are ready when you share them. Off if most are for yourself: imports are then faster",
+        ),
+    }
+}
+
 /// How what a job works out is called where it is erased.
 fn worked_out_name(job: Job) -> String {
     match job {
@@ -4337,7 +4358,9 @@ fn assistant_settings(
     let why = why_off_label(sender);
     let looks = switch(
         Assistant::Look,
-        &tr("Without it, an assistant sees nothing of your photos"),
+        &tr(
+            "So that you can ask your assistant for “my best photos of last summer” instead of looking for them. Off, it sees nothing of your photos",
+        ),
     );
     setting_line(
         table,
@@ -4348,28 +4371,36 @@ fn assistant_settings(
         (
             Assistant::SeePeople,
             tr("Who is on the photos"),
-            tr("Let it see the names you gave to people"),
+            tr(
+                "So that you can ask for the photos of somebody by name. Leave it off with an online assistant if you want to keep these names to yourself",
+            ),
         ),
         (
             Assistant::SeePlaces,
             tr("Where the photos were taken"),
-            tr("Let it see the places and the positions"),
+            tr(
+                "So that you can ask for the photos of a place. Places can show where you live: leave it off with an online assistant",
+            ),
         ),
         (
             Assistant::SeeText,
             tr("The text read on the photos"),
-            tr("Let it see what is written on signs, menus or documents"),
+            tr(
+                "So that you can ask for a photo by the words on it. Documents can be private: leave it off with an online assistant",
+            ),
         ),
         (
             Assistant::SeePictures,
             tr("The photos themselves"),
-            tr("Let it look at small copies of the photos"),
+            tr(
+                "So that it can choose or describe photos by looking at them. With an online assistant, small copies of your photos leave your computer",
+            ),
         ),
         (
             Assistant::Propose,
             tr("Let it propose changes"),
             tr(
-                "Hearts, labels, titles, captions, keywords, albums and marks for the trash. rangée must be open, and nothing is written unless you agree",
+                "To have it sort many photos for you: hearts, labels, titles, captions, keywords, albums and marks for the trash. rangée must be open, and nothing is written unless you agree",
             ),
         ),
     ] {
@@ -4388,7 +4419,9 @@ fn assistant_settings(
     let copy = gtk::Button::new();
     button_face::dress(&copy, "edit-copy-symbolic", &tr("Copy"));
     copy.set_valign(gtk::Align::Center);
-    copy.set_tooltip_text(Some(&tr("Copy these lines")));
+    copy.set_tooltip_text(Some(&tr(
+        "Your assistant does not know rangée until these lines are in its settings",
+    )));
     copy.connect_clicked(move |copy| copy.clipboard().set_text(&to_add));
     setting_line(table, &shown, &copy);
     setting_span(
@@ -4444,7 +4477,24 @@ fn name_and_why(name: &str, why: &gtk::Label) -> gtk::Box {
     both
 }
 
-/// Adds a line to the settings: what is set, then its control.
+/// Has the name of a field tell what the field itself tells: why it is there
+/// and when it is of use. That of a line of several controls is that of the
+/// first one.
+pub fn tell_why(name: &impl IsA<gtk::Widget>, control: &impl IsA<gtk::Widget>) {
+    let mut told = control.clone().upcast::<gtk::Widget>();
+    while told.tooltip_text().is_none() {
+        match told.first_child() {
+            Some(child) => told = child,
+            None => return,
+        }
+    }
+    told.bind_property("tooltip-text", name, "tooltip-text")
+        .sync_create()
+        .build();
+}
+
+/// Adds a line to the settings: what is set, then its control, that tells
+/// why it is there.
 fn setting_line(
     table: &SettingRows,
     name: &impl IsA<gtk::Widget>,
@@ -4458,6 +4508,7 @@ fn setting_line(
     name.set_hexpand(true);
     line.append(name);
     line.append(control);
+    tell_why(&line, control);
     let row = gtk::ListBoxRow::new();
     row.set_activatable(false);
     row.set_child(Some(&line));
@@ -9529,7 +9580,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let choices: [SettingChoice; 3] = [
         (
             tr("Theme"),
-            tr("Light, dark, or as the system is"),
+            tr("A dark window tires your eyes less in the evening. Automatic follows your system"),
             &theme_names,
             &THEMES,
             settings.theme(),
@@ -9538,7 +9589,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         (
             tr("Buttons"),
             tr(
-                "What buttons show. Those of the top bar are always icons, those of the bottom bar and the links of the home page always both",
+                "Words help while you do not know the icons yet; icons alone take less room. The top bar always has icons, the bottom bar and the links of the home page always both",
             ),
             &face_names,
             &FACES,
@@ -9547,7 +9598,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ),
         (
             tr("Language"),
-            tr("The language rangée speaks, from its next start"),
+            tr(
+                "For when your system is not in the language you read best. It changes the next time rangée starts",
+            ),
             &language_names,
             &LANGUAGES,
             settings.language(),
@@ -9592,7 +9645,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let rule_names: Vec<&str> = rule_names.iter().map(String::as_str).collect();
     let rules = setting_list(&lists, &rule_names);
     rules.set_tooltip_text(Some(&tr(
-        "What rangée does with what other software wrote about a photo",
+        "If you also sort photos in darktable or in other software, the two can disagree about a photo. This says which one wins",
     )));
     let current = settings.other_xmp();
     let position = crate::settings::OTHER_XMP_RULES
@@ -9623,7 +9676,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let action_names: Vec<String> = OpenWith::ALL.into_iter().map(action_name).collect();
     let action_names: Vec<&str> = action_names.iter().map(String::as_str).collect();
     let double_click = setting_list(&lists, &action_names);
-    double_click.set_tooltip_text(Some(&tr("What a double click on a photo does")));
+    double_click.set_tooltip_text(Some(&tr("Choose what you do most often, to save clicks: look at the photo here, or open it in the program you edit with")));
     let current = settings.default_action();
     double_click.set_selected(
         OpenWith::ALL
@@ -9648,7 +9701,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
         let list = setting_list(&lists, &names);
         // Nothing to choose from: no installed program reads such files.
-        list.set_tooltip_text(Some(&tr("The installed program this is done with")));
+        list.set_tooltip_text(Some(&tr("For when several programs can do this, and the usual one of your system is not the one you like")));
         list.set_sensitive(!programs.is_empty());
         let current = chosen_program(&settings, action).and_then(|chosen| {
             programs
@@ -9676,7 +9729,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let copy_size = rights::LargestSize::new(
         copy_as.longest,
         &tr(
-            "The most pixels of the longer side of the copied image; a smaller photo is not enlarged",
+            "A smaller image is easier to paste into an email or a chat, which often refuse heavy ones. A small photo is never enlarged",
         ),
     );
     let copy_quality = rights::quality_field(copy_as.quality);
@@ -9688,7 +9741,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let metadata_names: Vec<&str> = metadata_names.iter().map(String::as_str).collect();
     let copy_metadata = setting_list(&lists, &metadata_names);
     copy_metadata.set_tooltip_text(Some(&tr(
-        "Whether the copied image says when, with what and where it was taken",
+        "An image you paste can tell strangers where you live. Remove the location, or everything, before you send it to people you do not know",
     )));
     copy_metadata.set_selected(
         Metadata::ALL
@@ -9740,7 +9793,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     table.heading(&tr("Working drive"));
     let rebuild = text_button(&sender, tr("Rebuild"), || Message::RebuildMaster);
     rebuild.set_tooltip_text(Some(&tr(
-        "Read every album of the working drive again and write its index anew",
+        "For when albums are missing or numbers look wrong. Every album is read again; no photo is touched",
     )));
     setting_line(
         &table,
@@ -9760,7 +9813,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     let stays = setting_list(&lists, &seconds_names.each_ref().map(String::as_str));
     stays.set_tooltip_text(Some(&tr(
-        "How long a slideshow shows a photo before the next one",
+        "Longer if you talk about the photos while you show them, shorter if you only look",
     )));
     let chosen_time = settings.slideshow_seconds();
     stays.set_selected(
@@ -9786,40 +9839,50 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         (
             bell::Kind::Trouble,
             tr("Tell when something went wrong"),
-            tr("A task failed, or a check found a damaged photo"),
+            tr(
+                "So that you do not find out too late that a copy failed or that a photo is damaged",
+            ),
         ),
         (
             bell::Kind::Late,
             tr("Remind of late copies and backups"),
-            tr("Photos have been waiting for longer than the time chosen below"),
+            tr(
+                "Photos that are only in one place can be lost. It is easy to forget a backup for months: this reminds you after the time chosen below",
+            ),
         ),
         (
             bell::Kind::Full,
             tr("Tell when a drive is nearly full"),
-            tr("Less than 5 % of the working drive or of a copy is free"),
+            tr(
+                "So that you have time to get another drive before an import stops for lack of room. It warns when less than 5 % is free",
+            ),
         ),
         (
             bell::Kind::Shared,
             tr("Remind of albums still shared as a web page"),
-            tr("Shared or updated more than 6 months ago"),
+            tr(
+                "Whoever has the link still sees these photos, and after 6 months you may have forgotten it",
+            ),
         ),
         (
             bell::Kind::Done,
             tr("Tell when a long task is done"),
-            tr("A task that took more than one minute"),
+            tr(
+                "So that you can do something else during a long copy, and know when it is over. Only for tasks of more than one minute",
+            ),
         ),
         (
             bell::Kind::News,
             tr("Show messages from the website of rangée"),
             tr(
-                "New versions and important messages, read once a day. Nothing is sent about you or your photos.",
+                "To hear of new versions and of serious problems. It is read once a day; nothing is sent about you or your photos.",
             ),
         ),
         (
             bell::Kind::Challenge,
             tr("Tell the photo challenge of the month"),
             tr(
-                "The themes that Wikimedia Commons proposes each month, looked for once a day. Nothing is sent about you or your photos.",
+                "For ideas of what to photograph, and to take part if you like. Wikimedia Commons proposes themes each month. Nothing is sent about you or your photos.",
             ),
         ),
     ] {
@@ -9836,7 +9899,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     }
     let on_desktop = gtk::Switch::new();
     on_desktop.set_tooltip_text(Some(&tr(
-        "As a notification of your desktop, only while you are not using the window of rangée",
+        "So that you see them while you work in another program. Nothing is shown there while you use the window of rangée",
     )));
     on_desktop.set_halign(gtk::Align::Start);
     on_desktop.set_valign(gtk::Align::Center);
@@ -9849,7 +9912,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         .map(|months| ngettext("{} month", "{} months", months).replace("{}", &months.to_string()));
     let late_after = setting_list(&lists, &delay_names.each_ref().map(String::as_str));
     late_after.set_tooltip_text(Some(&tr(
-        "Counted from the last backup or sync, and only when photos are waiting",
+        "Short if you take photos every week, long if you take few. It only counts when photos are waiting",
     )));
     let chosen_delay = settings.late_after();
     late_after.set_selected(
@@ -9888,7 +9951,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let reset = text_button(&sender, tr("Reset rangée…"), || Message::AskReset);
     reset.add_css_class("destructive-action");
     reset.set_tooltip_text(Some(&tr(
-        "Say what would be erased, and ask twice before erasing it",
+        "For when you give your computer away, or want to start again as on the first day. You are told what would be erased, and asked twice",
     )));
     setting_line(
         &table,
@@ -9909,10 +9972,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         "Delete the files from the source drive, once each is copied and verified",
     ));
     keep.set_tooltip_text(Some(&tr(
-        "An import leaves the card, phone or camera as it was",
+        "Safer: the card stays a second copy of your photos until you empty it yourself",
     )));
     delete.set_tooltip_text(Some(&tr(
-        "An import removes each file from the card, phone or camera once its copy is verified",
+        "Saves you emptying the card yourself before the next photos. A file is deleted only once its copy is verified",
     )));
     // Two buttons in one group: exactly one of the two is always chosen.
     delete.set_group(Some(&keep));
@@ -9926,6 +9989,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         post(&changed, Message::DeleteDefaultChanged(delete.is_active()));
     });
     let after_import = gtk::Box::new(gtk::Orientation::Vertical, 4);
+    after_import.set_tooltip_text(Some(&tr(
+        "Deleting saves you emptying the card yourself. Keeping leaves you a second copy until you empty it",
+    )));
     after_import.append(&keep);
     after_import.append(&delete);
     let after_import_name = left_label(&tr("After an import from a source drive"), None);
@@ -9942,12 +10008,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         (
             Sound::ImportDone,
             tr("Play a sound when an import is done"),
-            tr("A sound tells the card can be taken out"),
+            tr("So that you can do something else, and hear when the card can be taken out"),
         ),
         (
             Sound::Error,
             tr("Play a sound when a task meets a problem"),
-            tr("A sound tells a task needs to be looked at"),
+            tr("So that you can do something else, and hear when a task needs you"),
         ),
     ] {
         let played = gtk::Switch::new();
@@ -10006,7 +10072,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let author = gtk::Entry::new();
     author.set_text(&settings.author());
     author.set_width_chars(30);
-    author.set_tooltip_text(Some(&tr("The name the shared photos give as their author")));
+    author.set_tooltip_text(Some(&tr(
+        "So that people know whose photos they are, and whom to ask before they use them",
+    )));
     let typed = sender.clone();
     author.connect_changed(move |entry| {
         post(
@@ -10051,7 +10119,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(&table, no_immich);
     let raw_to_immich = gtk::Switch::new();
     raw_to_immich.set_tooltip_text(Some(&tr(
-        "Whether this box starts ticked when you share on Immich",
+        "On if you also want your raw files on Immich, to download or edit them from there. Off if you only look at photos there: raw files are heavy",
     )));
     raw_to_immich.set_halign(gtk::Align::Start);
     raw_to_immich.set_valign(gtk::Align::Center);
@@ -10087,7 +10155,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let languages: Vec<&str> = languages.iter().map(String::as_str).collect();
     let post_language = gtk::DropDown::from_strings(&languages);
     post_language.set_tooltip_text(Some(&tr(
-        "The language of the text, the descriptions and the hashtags of your posts",
+        "The people who follow you may not read the language of your captions: choose theirs",
     )));
     let chosen = settings.post_language();
     if let Some(at) = TEXT_LANGUAGES.iter().position(|known| *known == chosen) {
@@ -10151,9 +10219,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &hidden,
     );
     let ticked = gtk::Switch::new();
-    ticked.set_tooltip_text(Some(&tr(
-        "Whether this box starts ticked when you import to a new album",
-    )));
+    ticked.set_tooltip_text(Some(&why_at_import(Job::Commons)));
     ticked.set_halign(gtk::Align::Start);
     ticked.set_valign(gtk::Align::Center);
     ticked.set_active(settings.at_import(Job::Commons));
@@ -10198,7 +10264,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     let wikiportraits = gtk::Switch::new();
     wikiportraits.set_tooltip_text(Some(&tr(
-        "Whether the Share window asks for the event of WikiPortraits",
+        "Only for the volunteers of WikiPortraits: it saves adding the banner and the category of the event by hand",
     )));
     wikiportraits.set_halign(gtk::Align::Start);
     wikiportraits.set_valign(gtk::Align::Center);
@@ -10268,6 +10334,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         buttons.append(&button);
     }
     setting_span(&table, &buttons);
+    copies_setup.folder.set_tooltip_text(Some(&tr(
+        "To find your photos there without rangée: they are ordinary files",
+    )));
+    copies_setup.room.set_tooltip_text(Some(&tr(
+        "To know, before you press “Sync”, how much is waiting and whether there is room for it",
+    )));
     let table = page(
         &backup_pages,
         setting_pages::COPY,
@@ -10304,6 +10376,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online.",
         )),
     );
+    backup.account.root.set_tooltip_text(Some(&tr(
+        "To know where this backup goes, and to change its address or its keys",
+    )));
+    backup.passphrase.root.set_tooltip_text(Some(&tr(
+        "Locks your photos before they leave your computer: neither the company nor a thief can look at them",
+    )));
     let table = page(
         &backup_pages,
         setting_pages::STORAGE,
@@ -10399,7 +10477,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let place_service = gtk::Entry::new();
     place_service.set_text(&settings.place_service());
     place_service.set_tooltip_text(Some(&tr(
-        "The address of the service that names places; empty to ask none",
+        "Your photos only hold numbers for where they were taken: this service turns them into names, such as “Paris”. Leave it empty to send nothing",
     )));
     place_service.set_width_chars(44);
     let changed = sender.clone();
@@ -10435,7 +10513,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     table.heading(&tr("Photos without a position"));
     let borrow = gtk::Switch::new();
     borrow.set_tooltip_text(Some(&tr(
-        "A photo without a position takes that of the photo taken nearest in time",
+        "A camera can lose its position for a while. The photo taken a minute later was most likely taken nearby: it lends its position",
     )));
     borrow.set_halign(gtk::Align::Start);
     borrow.set_valign(gtk::Align::Center);
@@ -10454,7 +10532,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     let borrow_minutes = gtk::SpinButton::with_range(1.0, MAX_BORROW_MINUTES.into(), 1.0);
     borrow_minutes.set_tooltip_text(Some(&tr(
-        "Beyond this many minutes between two photos, no position is borrowed",
+        "Fewer minutes if you travel fast, such as by car or by train: the position of an older photo would be wrong",
     )));
     borrow_minutes.set_halign(gtk::Align::Start);
     borrow_minutes.set_value(settings.borrow_minutes().into());
@@ -10481,9 +10559,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     table.heading(&tr("After an import"));
     for job in SHOWN_JOBS {
         let ticked = gtk::Switch::new();
-        ticked.set_tooltip_text(Some(&tr(
-            "Whether this box starts ticked on the Import page",
-        )));
+        ticked.set_tooltip_text(Some(&why_at_import(job)));
         ticked.set_halign(gtk::Align::Start);
         ticked.set_valign(gtk::Align::Center);
         ticked.set_active(settings.at_import(job));
@@ -10531,7 +10607,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     alike_difference.set_value(f64::from(settings.alike_difference()));
     alike_difference.set_tooltip_text(Some(&tr(
-        "How much two photos may differ and still be taken as look-alikes",
+        "Move it to the left if different photos end up in one group, to the right if nearly the same ones stay apart",
     )));
     alike_difference.set_size_request(260, -1);
     alike_difference.set_halign(gtk::Align::Start);
@@ -10597,13 +10673,17 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     };
     let shown = switch(
         settings.memories(),
-        tr("Without it, nothing comes back, and the bell tells of none"),
+        tr(
+            "To see again photos you would not have looked for. Off if some are hard to look at, or if others see your screen",
+        ),
         Box::new(Message::MemoriesChosen),
     );
     setting_line(&table, &left_label(&tr("Show memories"), None), &shown);
     let bell_tells = switch(
         settings.tells(bell::Kind::Memory),
-        tr("One message a day, that takes the place of the one of the day before"),
+        tr(
+            "Reminds you to look at them if you do not open the home page every day. One message a day, in place of the one of the day before",
+        ),
         Box::new(|told| Message::ToldChosen(bell::Kind::Memory, told)),
     );
     let mut with_memories = vec![(tr("Tell of them in the bell"), bell_tells)];
@@ -10611,29 +10691,31 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         (
             rangee_core::memories::Kind::Day,
             tr("On this day, the years before"),
-            tr("Photos taken around the same date, one year ago or more"),
+            tr("To remember what you did at this time of the year, one year ago or more"),
         ),
         (
             rangee_core::memories::Kind::People,
             tr("People over the years"),
-            tr("One person you named, in at least two different years"),
+            tr(
+                "To see how somebody changed over the years. Only people you named, in at least two different years",
+            ),
         ),
         (
             rangee_core::memories::Kind::Together,
             tr("People often together"),
             tr(
-                "Two people or more you named, on the same photos on at least three different days. Those together over the most years come first.",
+                "To find the good times of a family or of friends again. Two people or more you named, together on at least three different days.",
             ),
         ),
         (
             rangee_core::memories::Kind::Event,
             tr("Trips and albums"),
-            tr("An album, or a few days in one city, at least six months old"),
+            tr("To go back to a trip or a party once some time has passed: at least six months"),
         ),
         (
             rangee_core::memories::Kind::Period,
             tr("Years and seasons"),
-            tr("A year or a season that is over"),
+            tr("To look back at a whole year or season, once it is over"),
         ),
     ] {
         let remembers = switch(
@@ -10648,7 +10730,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let ways: Vec<&str> = ways.iter().map(String::as_str).collect();
     let opens = setting_list(&lists, &ways);
     opens.set_tooltip_text(Some(&tr(
-        "What a click on a memory shows. After a slideshow, Escape shows the page with its photos.",
+        "A slideshow to enjoy the photos, the page to sort or share them. After a slideshow, Escape shows the page.",
     )));
     let chosen_way = settings.memories_play();
     let modes = slideshow::Mode::ALL;
@@ -10674,7 +10756,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     table.heading(&tr("Small line under the title"));
     let written = switch(
         settings.memories_written(),
-        tr("Without it, the small line tells the dates"),
+        tr("A few words about what you did can bring back more than a date"),
         Box::new(Message::MemoriesWrittenChosen),
     );
     let why = why_off_label(&sender);
@@ -10774,13 +10856,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     local.set_max_width_chars(80);
     setting_span(&table, &local);
     let mut first: Option<gtk::CheckButton> = None;
-    for (ai, name, about) in [
+    for (ai, name, about, why) in [
         (
             Ai::Off,
             tr("Disable all AI"),
             tr(
                 "AI recognises no faces, reads no text on photos and writes nothing. You write captions, keywords and posts yourself.",
             ),
+            tr("For people who want no AI at all"),
         ),
         (
             Ai::BuiltIn,
@@ -10788,12 +10871,16 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             tr(
                 "AI recognises faces and reads the text on photos, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used.",
             ),
+            tr("To find photos by the people and the text on them, with nothing to install"),
         ),
         (
             Ai::NoTexts,
             tr("Enable LLM, but not to write texts"),
             tr(
                 "AI recognises faces and reads the text on photos. The LLM finds and sorts keywords, understands what you type in the address bar, and helps with scripts. You write captions, titles and posts yourself. Ollama must be installed.",
+            ),
+            tr(
+                "To find photos by what they show without typing keywords, when you want every sentence to be your own",
             ),
         ),
         (
@@ -10802,12 +10889,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             tr(
                 "The same, and the LLM also writes texts: captions, titles, posts and the lines of memories. Ollama must be installed.",
             ),
+            tr("To save the most time: you correct texts instead of writing them"),
         ),
     ] {
         let choice = gtk::CheckButton::new();
         choice.set_group(first.as_ref());
         choice.set_active(settings.ai() == ai);
-        choice.set_tooltip_text(Some(&about));
+        choice.set_tooltip_text(Some(&why));
         let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
         words.append(&left_label(&name, None));
         words.append(&setting_note(&about));
@@ -10832,7 +10920,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let describe_address = gtk::Entry::new();
     describe_address.set_text(&settings.describe_address());
     describe_address.set_tooltip_text(Some(&tr(
-        "The address of the service on your computer that writes descriptions",
+        "Change it only if Ollama runs on another computer of yours, such as a faster one. Your photos are then sent to that computer",
     )));
     describe_address.set_width_chars(44);
     let changed = sender.clone();
@@ -10864,7 +10952,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &sender,
         &filling_models,
         &tr(
-            "The model that looks at your photos and describes them, among those installed that can see",
+            "A larger model often describes better, but it is slower and needs more memory. Only the installed ones that can see are listed",
         ),
         Message::DescribeModelChosen,
     );
@@ -10877,7 +10965,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &sender,
         &filling_models,
         &tr(
-            "The model that writes and translates your posts, sorts keywords and writes about your memories, among those installed",
+            "The best model to look at photos is not always the best to write. This one writes and translates your posts, sorts keywords and writes about your memories",
         ),
         Message::PostModelChosen,
     );
@@ -10890,7 +10978,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &sender,
         &filling_models,
         &tr(
-            "The model that writes, corrects and explains your scripts, among those installed. It is the one for posts until you choose another",
+            "Some models are better at writing code than at writing texts. Until you choose one, it is the model for posts",
         ),
         Message::ScriptModelChosen,
     );
@@ -10908,7 +10996,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     // The first of the list is none.
     let describe_language = gtk::DropDown::from_strings(&languages[1..]);
     describe_language.set_tooltip_text(Some(&tr(
-        "The language titles and captions are written in, among those the usual models know well",
+        "Choose the language you search in: photos are also found by the words of their titles and captions",
     )));
     let chosen = settings.describe_language();
     if let Some(at) = IN_ENGLISH[1..].iter().position(|known| *known == chosen) {
@@ -10929,7 +11017,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let why = why_off_label(&sender);
     let asks = gtk::Switch::new();
     asks.set_tooltip_text(Some(&tr(
-        "Without it, the address bar only looks for the words you type",
+        "So that you can ask in your own words, instead of learning what to type. Off, the address bar only looks for the words you type",
     )));
     asks.set_halign(gtk::Align::Start);
     asks.set_valign(gtk::Align::Center);
@@ -10948,7 +11036,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     temperature.set_value(settings.rewrite_temperature());
     temperature.set_tooltip_text(Some(&tr(
-        "How different the text is each time you have a post written again",
+        "Raise it if the texts you get look too much alike. Lower it if they say things that are not true",
     )));
     temperature.set_size_request(260, -1);
     // The words of its two ends are wider than the ends themselves.
@@ -11774,16 +11862,16 @@ fn build_import_page(
         );
     }
     after[0].set_tooltip_text(Some(&tr(
-        "Once imported, photos get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked.",
+        "To find the best photos quickly: once imported, they get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked.",
     )));
     after[1].set_tooltip_text(Some(&tr(
-        "Once imported, the faces of the photos are looked for, to name the people",
+        "To find all the photos of somebody later: once imported, faces are looked for, and you name them",
     )));
     after[2].set_tooltip_text(Some(&tr(
-        "Once imported, the text written on the photos (signs, menus, posters…) is read, to find them by it. It takes about 2 seconds per photo.",
+        "To find a photo by what is written on it, such as a sign, a menu or a poster. It takes about 2 seconds per photo.",
     )));
     after[3].set_tooltip_text(Some(&tr(
-        "Once imported, a model writes a title, a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked.",
+        "To find photos by what they show without typing it yourself: a model writes a title, a caption and keywords for photos that have none. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked.",
     )));
     // Describing leans on which photos look alike.
     let measure = after[0].clone();
@@ -11831,7 +11919,7 @@ fn build_import_page(
     name(tr("From"), 0);
     let sources = gtk::DropDown::from_strings(&[]);
     sources.set_tooltip_text(Some(&tr(
-        "The card, phone, camera or folder to import from",
+        "For when several cards, phones or cameras are connected: choose the one to import from",
     )));
     let selected = sender.clone();
     sources.connect_selected_notify(move |_| post(&selected, Message::SourceSelected));
@@ -11850,7 +11938,7 @@ fn build_import_page(
         gtk::DropDown::from_strings(&[&tr("By date, then place"), &tr("By place, then date")]);
     order.set_selected(u32::from(by_place));
     order.set_tooltip_text(Some(&tr(
-        "How the photos to import are grouped in the list below",
+        "By date to find the photos of a day, by place to put a whole trip in one album",
     )));
     let chosen = sender.clone();
     order.connect_selected_notify(move |order| {
@@ -11866,11 +11954,19 @@ fn build_import_page(
     let boxes = [
         (
             tr("JPEG/HEIF"),
-            tr("Import the JPEG and HEIF files"),
+            tr("Untick it if you only work from raw files"),
             takes.pictures,
         ),
-        (tr("Raw"), tr("Import the raw files"), takes.raws),
-        (tr("Videos"), tr("Import the videos"), takes.films),
+        (
+            tr("Raw"),
+            tr("Untick it to save room if you never edit your photos"),
+            takes.raws,
+        ),
+        (
+            tr("Videos"),
+            tr("Untick it if you only want photos on this drive: videos take much room"),
+            takes.films,
+        ),
     ]
     .map(|(name, tooltip, taken)| {
         let check = gtk::CheckButton::with_label(&name);
@@ -11903,7 +11999,7 @@ fn build_import_page(
     name(tr("Album"), 2);
     let brush_name = gtk::Entry::new();
     brush_name.set_placeholder_text(Some(&tr("Album name")));
-    brush_name.set_tooltip_text(Some(&tr("The name of the album photos are imported into")));
+    brush_name.set_tooltip_text(Some(&tr("An album keeps the photos of an event together, so that you find, share and back them up as a whole. Without one, they are filed by day")));
     brush_name.set_width_chars(28);
     let typed = sender.clone();
     brush_name.connect_changed(move |_| post(&typed, Message::AlbumNameTyped));
@@ -11918,7 +12014,7 @@ fn build_import_page(
     let said_fields = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     said_fields.set_sensitive(false);
     said_fields.set_tooltip_text(Some(&tr(
-        "Optional: written on every photo imported into the album named above. Photos already on the drive are left as they are.",
+        "To find these photos by these words later, without typing them on each one. They are written on every photo imported into this album; those already on the drive are left as they are.",
     )));
     let fields: [gtk::Entry; 3] = [
         tr("Title"),
@@ -12071,14 +12167,16 @@ fn build_verify_page(sender: &Sender<Message>) -> VerifyPage {
         None,
     ));
     let scope = gtk::DropDown::from_strings(&[]);
-    scope.set_tooltip_text(Some(&tr("What to verify")));
+    scope.set_tooltip_text(Some(&tr(
+        "Reading a whole drive takes hours. Choose one album to check it now",
+    )));
     page.append(&scope);
     let resume = gtk::CheckButton::with_label(&tr(
         "Resume the previous check (skip the files it already verified)",
     ));
     page.append(&resume);
     resume.set_tooltip_text(Some(&tr(
-        "Files the stopped check had verified are not read again",
+        "Saves you the hours already spent: the files the stopped check had verified are not read again",
     )));
     let start = gtk::Button::with_label(&tr("Verify"));
     start.add_css_class("suggested-action");
@@ -13261,6 +13359,7 @@ impl Ui {
                     FaceSet::Person(name) => self.ask_album_name(
                         &format!("{} “{name}”", tr("Rename")),
                         &tr("Giving the name of someone else makes one person of the two."),
+                        &tr("With a name, you find all the photos of this person at once"),
                         name,
                         &tr("Rename"),
                         named,
@@ -13268,6 +13367,7 @@ impl Ui {
                     _ => self.ask_album_name(
                         &tr("Name these faces"),
                         &tr("All the faces of this group are given the name."),
+                        &tr("With a name, you find all the photos of this person at once"),
                         "",
                         &tr("Name"),
                         named,
@@ -13347,6 +13447,7 @@ impl Ui {
                     self.ask_album_name(
                         &tr("Name these faces"),
                         &tr("The selected faces are given the name."),
+                        &tr("With a name, you find all the photos of this person at once"),
                         "",
                         &tr("Name"),
                         move |name| Message::FacesNamed {
@@ -14718,6 +14819,7 @@ impl Ui {
             Message::NewAlbum => self.ask_album_name(
                 &tr("New album"),
                 &tr("The album is filed under the current month."),
+&tr("An album keeps the photos of an event together, so that you find, share and back them up as a whole"),
                 "",
                 &tr("Create"),
                 Message::NewAlbumNamed,
@@ -14739,6 +14841,7 @@ impl Ui {
                     self.ask_album_name(
                         &format!("{} “{name}”", tr("Rename the album")),
                         &tr("Its folder on the drive is renamed; its photos are not touched."),
+&tr("The name is what you look for later: choose the words you will remember"),
                         name,
                         &tr("Rename"),
                         move |name| Message::AlbumRenamed {
@@ -16757,7 +16860,9 @@ impl Ui {
         dialog.set_extra_child(Some(&entry));
         dialog.add_response("cancel", &tr("Cancel"));
         dialog.add_response("set", &tr("Set the position"));
-        entry.set_tooltip_text(Some(&tr("Coordinates, or the name of a place")));
+        entry.set_tooltip_text(Some(&tr(
+            "With a position, the photo shows on the map and is found by its place",
+        )));
         dialog.set_response_appearance("set", adw::ResponseAppearance::Suggested);
         dialog.set_default_response(Some("set"));
         dialog.set_close_response("cancel");
@@ -16862,7 +16967,9 @@ impl Ui {
         let names: Vec<&str> = others.iter().map(String::as_str).collect();
         let choice = gtk::DropDown::from_strings(&names);
         dialog.set_extra_child(Some(&choice));
-        choice.set_tooltip_text(Some(&tr("The person these faces are faces of")));
+        choice.set_tooltip_text(Some(&tr(
+            "For when the same person was found twice: choose the name all the faces go under",
+        )));
         dialog.add_response("cancel", &tr("Cancel"));
         dialog.add_response("accept", &tr("Merge"));
         dialog.set_response_appearance("accept", adw::ResponseAppearance::Suggested);
@@ -17100,7 +17207,7 @@ impl Ui {
         let to = gtk::DropDown::from_strings(&names);
         to.set_enable_search(true);
         to.set_tooltip_text(Some(&tr(
-            "The branch, or the group of a branch, it goes to",
+            "Choose where you would look for this keyword in the left panel",
         )));
         let (branch, group) = tree.place(&word);
         let now = places
@@ -17110,7 +17217,7 @@ impl Ui {
         let made = gtk::Entry::new();
         made.set_placeholder_text(Some(&tr("New group in this branch, if you want one")));
         made.set_tooltip_text(Some(&tr(
-            "A name typed here makes a group in the branch chosen above, and puts the keyword in it",
+            "For when no group fits: a name typed here makes one in the branch chosen above",
         )));
         made.set_activates_default(true);
         fields.append(&to);
@@ -19589,6 +19696,7 @@ impl Ui {
         &self,
         title: &str,
         explanation: &str,
+        why: &str,
         name: &str,
         accept: &str,
         named: impl Fn(String) -> Message + 'static,
@@ -19597,7 +19705,7 @@ impl Ui {
         let entry = gtk::Entry::new();
         entry.set_text(name);
         entry.set_activates_default(true);
-        entry.set_tooltip_text(Some(&tr("Type the name, then press Enter")));
+        entry.set_tooltip_text(Some(why));
         dialog.set_extra_child(Some(&entry));
         // The name is typed at once, without a click in the field first.
         dialog.set_focus(Some(&entry));
@@ -20434,7 +20542,7 @@ impl Ui {
         box_of.set_active(said && can);
         box_of.set_sensitive(can);
         box_of.set_tooltip_text(Some(&tr(
-            "For the photos of this album, a model prepares the title, the texts, the categories and the subjects. You read them in the Share window. Nothing is shared by itself.",
+            "Tick it if this album is for Wikimedia Commons: the title, the texts, the categories and the subjects are then ready to be corrected when you share. Nothing is shared by itself.",
         )));
         box_of.connect_toggled(move |box_of| chosen(box_of.is_active()));
         let why = why_off_label(&self.sender);
@@ -20682,64 +20790,69 @@ impl Ui {
                 &shared_text(models.into_iter()).map_or(Shared::Differ, Shared::Same),
             ));
         }
-        let field =
-            |name: String, shown: Option<String>, change_for: Rc<dyn Fn(&str) -> Change>| {
-                let line = gtk::Box::new(gtk::Orientation::Vertical, 2);
-                let title = left_label(&name, Some("caption"));
-                title.add_css_class("dim-label");
-                line.append(&title);
-                let entry = gtk::TextView::new();
-                entry.set_wrap_mode(gtk::WrapMode::WordChar);
-                entry.set_accepts_tab(false);
-                entry.set_tooltip_text(Some(&tr(
+        let field = |name: String,
+                     why: String,
+                     shown: Option<String>,
+                     change_for: Rc<dyn Fn(&str) -> Change>| {
+            let line = gtk::Box::new(gtk::Orientation::Vertical, 2);
+            let title = left_label(&name, Some("caption"));
+            title.add_css_class("dim-label");
+            line.append(&title);
+            let entry = gtk::TextView::new();
+            entry.set_wrap_mode(gtk::WrapMode::WordChar);
+            entry.set_accepts_tab(false);
+            let how = tr(
                 "Type, then press Enter or click elsewhere: it is written on the selected photos",
-            )));
-                match &shown {
-                    Some(shown) => entry.buffer().set_text(shown),
-                    None => title.set_text(&format!("{name} — {}", tr("Different values"))),
+            );
+            entry.set_tooltip_text(Some(&format!("{why} {how}")));
+            tell_why(&title, &entry);
+            match &shown {
+                Some(shown) => entry.buffer().set_text(shown),
+                None => title.set_text(&format!("{name} — {}", tr("Different values"))),
+            }
+            let (sender, photos) = (self.sender.clone(), photos.clone());
+            let shown = shown.unwrap_or_default();
+            let keep = move |entry: &gtk::TextView| {
+                let buffer = entry.buffer();
+                let typed = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
+                if typed.trim() != shown.trim() {
+                    post(
+                        &sender,
+                        Message::Annotate {
+                            photos: photos.clone(),
+                            change: change_for(&typed),
+                        },
+                    );
                 }
-                let (sender, photos) = (self.sender.clone(), photos.clone());
-                let shown = shown.unwrap_or_default();
-                let keep = move |entry: &gtk::TextView| {
-                    let buffer = entry.buffer();
-                    let typed = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
-                    if typed.trim() != shown.trim() {
-                        post(
-                            &sender,
-                            Message::Annotate {
-                                photos: photos.clone(),
-                                change: change_for(&typed),
-                            },
-                        );
-                    }
-                };
-                let keys = gtk::EventControllerKey::new();
-                // Before the field, which would start a new line.
-                keys.set_propagation_phase(gtk::PropagationPhase::Capture);
-                let entered = keep.clone();
-                keys.connect_key_pressed(move |keys, key, _, _| {
-                    if !matches!(key, gdk::Key::Return | gdk::Key::KP_Enter) {
-                        return glib::Propagation::Proceed;
-                    }
-                    if let Some(entry) = keys.widget().and_downcast::<gtk::TextView>() {
-                        entered(&entry);
-                    }
-                    glib::Propagation::Stop
-                });
-                entry.add_controller(keys);
-                let leaving = gtk::EventControllerFocus::new();
-                let left = entry.downgrade();
-                leaving.connect_leave(move |_| {
-                    if let Some(entry) = left.upgrade() {
-                        keep(&entry);
-                    }
-                });
-                entry.add_controller(leaving);
-                line.append(&as_high_as_its_text(&entry));
-                self.info_section("annotations").append(&line);
             };
+            let keys = gtk::EventControllerKey::new();
+            // Before the field, which would start a new line.
+            keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+            let entered = keep.clone();
+            keys.connect_key_pressed(move |keys, key, _, _| {
+                if !matches!(key, gdk::Key::Return | gdk::Key::KP_Enter) {
+                    return glib::Propagation::Proceed;
+                }
+                if let Some(entry) = keys.widget().and_downcast::<gtk::TextView>() {
+                    entered(&entry);
+                }
+                glib::Propagation::Stop
+            });
+            entry.add_controller(keys);
+            let leaving = gtk::EventControllerFocus::new();
+            let left = entry.downgrade();
+            leaving.connect_leave(move |_| {
+                if let Some(entry) = left.upgrade() {
+                    keep(&entry);
+                }
+            });
+            entry.add_controller(leaving);
+            line.append(&as_high_as_its_text(&entry));
+            self.info_section("annotations").append(&line);
+        };
         field(
             tr("Title"),
+            tr("A few words to find and recognise the photo."),
             shared_text(said.iter().map(|said| said.title.clone())),
             Rc::new(|typed| Change {
                 title: Some(typed.to_string()),
@@ -20748,6 +20861,7 @@ impl Ui {
         );
         field(
             tr("Caption"),
+            tr("To remember what happened, long after. It is proposed when you share the photo."),
             shared_text(said.iter().map(|said| said.caption.clone())),
             Rc::new(|typed| Change {
                 caption: Some(typed.to_string()),
@@ -20758,6 +20872,7 @@ impl Ui {
         let words: Vec<&str> = shared.iter().map(String::as_str).collect();
         field(
             tr("Keywords, with commas between them"),
+            tr("To find the photo together with others like it."),
             Some(keywords::told_apart(&words, keywords::language()).join(", ")),
             Rc::new({
                 let shared = shared.clone();
@@ -23818,7 +23933,7 @@ impl Ui {
         let name = adw::EntryRow::new();
         name.set_title(&tr("Name"));
         name.set_tooltip_text(Some(&tr(
-            "The name of the lens, such as Helios 44-2 58mm f/2",
+            "So that you find the photos taken with it by its name, such as Helios 44-2 58mm f/2",
         )));
         name.set_activates_default(true);
         let focal = adw::EntryRow::new();
@@ -25191,7 +25306,7 @@ impl Ui {
                 "Delete files from the origin once copied and verified",
             ));
             check.set_tooltip_text(Some(&tr(
-                "Each file is removed from where it came from once its copy is verified; this can be changed until the import ends",
+                "Saves you emptying the card yourself. Each file is deleted only once its copy is verified, and you can change your mind until the import ends",
             )));
             check.set_active(flag.load(Ordering::Relaxed));
             check.connect_toggled(move |check| flag.store(check.is_active(), Ordering::Relaxed));
@@ -27484,7 +27599,7 @@ impl Ui {
             line.set_text(&ratio.to_string());
             line.set_show_apply_button(true);
             line.set_tooltip_text(Some(&tr(
-                "By how much this lens squeezes the picture, such as 1.6. Press Enter to keep it",
+                "With a wrong ratio, people look too thin or too wide. It is often written on the lens, such as 1.6. Press Enter to keep it",
             )));
             let (sender, lens) = (self.sender.clone(), name.clone());
             line.connect_apply(move |line| {
@@ -27539,10 +27654,12 @@ impl Ui {
         let names: Vec<&str> = others.iter().map(String::as_str).collect();
         let which = gtk::DropDown::from_strings(&names);
         which.set_enable_search(true);
-        which.set_tooltip_text(Some(&tr("The lens that squeezes the picture")));
+        which.set_tooltip_text(Some(&tr(
+            "Choose the lens whose photos look squeezed, with people too thin",
+        )));
         let ratio = gtk::Entry::new();
         ratio.set_placeholder_text(Some(&tr("Ratio, such as 1.6")));
-        ratio.set_tooltip_text(Some(&tr("The ratio of a lens is a number from 1 to 2.5")));
+        ratio.set_tooltip_text(Some(&tr("rangée uses it to show the photos as they should be. It is often written on the lens: a number from 1 to 2.5")));
         ratio.set_activates_default(true);
         fields.append(&which);
         fields.append(&ratio);

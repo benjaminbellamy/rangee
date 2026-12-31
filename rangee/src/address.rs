@@ -7,7 +7,7 @@ use rangee_core::link_change::Address;
 
 use crate::settings::SharedPlace;
 use crate::tasks;
-use crate::window::{left_label, setting_note};
+use crate::window::{left_label, setting_note, tell_why};
 
 /// The words of an address, whether random letters follow, and what comes of
 /// it.
@@ -24,17 +24,19 @@ pub struct AddressFields {
 impl AddressFields {
     pub fn new(place: &SharedPlace, words: &str, letters: bool) -> AddressFields {
         let root = gtk::Box::new(gtk::Orientation::Vertical, 6);
-        root.append(&left_label(&tr("Address of the page"), None));
+        let label = left_label(&tr("Address of the page"), None);
+        root.append(&label);
         let entry = gtk::Entry::new();
         entry.set_text(words);
         entry.set_tooltip_text(Some(&tr(
-            "The words the link is made of, without spaces nor accents",
+            "People see these words in the link you send them: short and clear ones are easier to trust and to remember. Without spaces nor accents",
         )));
+        tell_why(&label, &entry);
         root.append(&entry);
         let tick = gtk::CheckButton::with_label(&tr("Add random letters"));
         tick.set_active(letters);
         tick.set_tooltip_text(Some(&tr(
-            "Ten letters at the end of the link, so that nobody finds it by chance",
+            "So that nobody finds the album by guessing its link. Untick it only for photos that anyone may see",
         )));
         root.append(&tick);
         let guessed = left_label(

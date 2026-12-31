@@ -101,7 +101,9 @@ impl CopyWindow {
         let code = gtk::Entry::new();
         code.set_hexpand(true);
         code.set_placeholder_text(Some("R7K2"));
-        code.set_tooltip_text(Some(&tr("The letters written in a corner of the photo")));
+        code.set_tooltip_text(Some(&tr(
+            "Each shared copy has its own code: it tells which share this one comes from",
+        )));
         let look = button(
             "system-search-symbolic",
             &tr("Look for this code"),

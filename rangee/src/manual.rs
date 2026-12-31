@@ -558,7 +558,7 @@ impl ManualWindow {
         let header = gtk::HeaderBar::new();
         let choice = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         choice.set_tooltip_text(Some(&tr(
-            "The language of the documentation. Automatic: that of rangée",
+            "For when you would rather read the documentation in another language. Automatic: that of rangée",
         )));
         choice.append(&gtk::Image::from_icon_name("rangee-language-symbolic"));
         choice.append(&languages);

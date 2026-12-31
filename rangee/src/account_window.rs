@@ -17,7 +17,7 @@ use crate::button_face::dress_in_full;
 use crate::message::{Message, post};
 use crate::online_backup::{DOTS, FIELD_WIDTH, GUIDE, note, say, secret_field};
 use crate::tasks;
-use crate::window::{block_spinner, close_on_escape, left_label, setting_note};
+use crate::window::{block_spinner, close_on_escape, left_label, setting_note, tell_why};
 
 const WIDTH: i32 = 860;
 const HEIGHT: i32 = 700;
@@ -100,6 +100,7 @@ pub fn field(example: &str, tooltip: &str) -> gtk::Entry {
 fn named(of: &gtk::Box, name: &str, control: &impl IsA<gtk::Widget>) {
     let label = left_label(name, Some("caption"));
     label.add_css_class("dim-label");
+    tell_why(&label, control);
     of.append(&label);
     of.append(control);
 }
@@ -158,15 +159,15 @@ fn ovh_fields(column: &gtk::Box, sender: &Sender<Message>) -> [gtk::PasswordEntr
     let fields = [
         (
             tr("Application key"),
-            tr("The first of the three codes OVH gives"),
+            tr("OVH wants three codes together, to be sure of who asks. This is the first it shows"),
         ),
         (
             tr("Application secret"),
-            tr("The second of the three codes OVH gives"),
+            tr("OVH wants three codes together, to be sure of who asks. This is the second it shows"),
         ),
         (
             tr("Consumer key"),
-            tr("The third of the three codes OVH gives"),
+            tr("OVH wants three codes together, to be sure of who asks. This is the third it shows"),
         ),
     ]
     .map(|(name, tooltip)| secret_field(column, &name, &tooltip));
@@ -330,20 +331,29 @@ pub fn open(
     let (column, sides) = page(Kind::S3.code());
     let endpoint = field(
         "https://s3.gra.io.cloud.ovh.net",
-        &tr("The endpoint of the storage: the address its company gives for it"),
+        &tr("Tells rangée where your container is. The company that rents it gives this address"),
     );
-    let bucket = field("", &tr("The name you gave to the container"));
+    let bucket = field(
+        "",
+        &tr(
+            "You can have several containers at the same address: this says which one your files go to",
+        ),
+    );
     named(&column, &tr("Endpoint"), &endpoint);
     named(&column, &tr("Name of the container"), &bucket);
     let key_id = secret_field(
         &column,
         &tr("Access key"),
-        &tr("The first of the two keys the company gives for this container"),
+        &tr(
+            "Tells the company who is asking, as a user name does. It gives you two keys: this is the first",
+        ),
     );
     let secret = secret_field(
         &column,
         &tr("Secret key"),
-        &tr("The second of the two keys the company gives for this container"),
+        &tr(
+            "Proves that it is you, as a password does: never give it to anybody. It is the second of the two keys",
+        ),
     );
     column.append(&setting_note(&tr(
         "A container is the place your files go to. Others say bucket. The keys are kept in the keyring of your computer, never on the drive.",
@@ -354,29 +364,38 @@ pub fn open(
     let (column, _) = page(SERVER);
     let server = field(
         "ftp.example.org",
-        &tr("The name of the server, as the company that hosts it gives it"),
+        &tr(
+            "Tells rangée where to send your files. The company that hosts the server gives this name",
+        ),
     );
     let port = field(
         "",
         &tr(
-            "The port of the server. Leave it empty for the usual one, unless the company that hosts it gives another",
+            "Some companies do not use the usual port: rangée then finds the server only with the number they give. Otherwise leave it empty",
         ),
     );
     port.set_width_chars(6);
     port.set_max_width_chars(6);
     port.set_input_purpose(gtk::InputPurpose::Digits);
-    let user = field("", &tr("Your name on this server"));
+    let user = field(
+        "",
+        &tr(
+            "The server only lets in the users it knows. The company that hosts it gives this name",
+        ),
+    );
     let folder = field(
         "www/photos",
-        &tr("The folder of the server the shared albums go in"),
+        &tr("Keeps your shared albums apart from the rest of your website"),
     );
     let site = field(
         "https://www.example.org",
-        &tr("The address people type in their browser to see your website"),
+        &tr("The links you send begin with it. It is often not the name of the server"),
     );
     let site_folder = field(
         "photos",
-        &tr("What follows the web address to see that same folder in a browser"),
+        &tr(
+            "A folder often has a longer name on the server than on the website. Without the right one, the links show nothing",
+        ),
     );
     let pair = |first: &gtk::Box, second: (String, &gtk::Entry)| {
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
@@ -400,10 +419,12 @@ pub fn open(
     )));
     named(&column, &tr("User"), &user);
     let by_password = gtk::CheckButton::with_label(&tr("Password"));
-    by_password.set_tooltip_text(Some(&tr("Sign in with the password of this user")));
+    by_password.set_tooltip_text(Some(&tr(
+        "The simplest way: hosting companies usually give a password",
+    )));
     let by_key = gtk::CheckButton::with_label(&tr("SSH key"));
     by_key.set_tooltip_text(Some(&tr(
-        "Sign in with a private key that is on your computer. No password is sent",
+        "Safer than a password, as nothing that can be stolen is sent. Only if the server knows your key",
     )));
     by_key.set_group(Some(&by_password));
     by_password.set_active(true);
@@ -417,7 +438,7 @@ pub fn open(
     let password = secret_field(
         &of_password,
         &tr("Password"),
-        &tr("The password of this user on the server"),
+        &tr("The server asks for it to be sure that it is you"),
     );
     of_password.append(&setting_note(&format!(
         "{} {}",
@@ -428,7 +449,9 @@ pub fn open(
     let of_key = gtk::Box::new(gtk::Orientation::Vertical, 8);
     let key_file = field(
         "~/.ssh/id_ed25519",
-        &tr("The file of your private key, the one whose name does not end with “.pub”"),
+        &tr(
+            "rangée signs in with it, in place of a password. Choose the file whose name does not end with “.pub”",
+        ),
     );
     key_file.set_hexpand(true);
     let choose_key = gtk::Button::new();
@@ -441,7 +464,9 @@ pub fn open(
     let passphrase = secret_field(
         &of_key,
         &tr("Passphrase of the key"),
-        &tr("What you type when you use this key. Leave it empty if the key has none"),
+        &tr(
+            "Some keys are locked with a passphrase, in case somebody steals the file. Leave it empty if yours has none",
+        ),
     );
     of_key.append(&setting_note(&tr(
         "rangée remembers where this file is, and never copies it. The passphrase is kept in the keyring of your computer, never on the drive.",
@@ -452,13 +477,17 @@ pub fn open(
     let (column, _) = page(Kind::Immich.code());
     let immich = field(
         "https://immich.example.org",
-        &tr("The address of your Immich server"),
+        &tr(
+            "Tells rangée where to send your photos: it is the address you type in your browser to open Immich",
+        ),
     );
     named(&column, &tr("Address of Immich"), &immich);
     let immich_key = secret_field(
         &column,
         &tr("Key of Immich"),
-        &tr("An API key made in your Immich account"),
+        &tr(
+            "Lets rangée send photos without knowing your password. You can delete it in Immich at any time, and rangée can no longer get in",
+        ),
     );
     column.append(&setting_note(&format!(
         "{} {}",
@@ -474,7 +503,7 @@ pub fn open(
     let pixelfed = field(
         "https://pixelfed.social",
         &tr(
-            "The address of the Pixelfed server your account is on, such as https://pixelfed.social",
+            "Pixelfed is many servers: this says which one holds your account, such as https://pixelfed.social",
         ),
     );
     named(&column, &tr("Address of your Pixelfed server"), &pixelfed);
@@ -489,7 +518,9 @@ pub fn open(
     let about = left_label("", None);
     let name = field(
         "",
-        &tr("What you call this account. You can leave it empty"),
+        &tr(
+            "To tell your accounts apart in the Share menu and in your backups. You can leave it empty",
+        ),
     );
     let naming = gtk::Box::new(gtk::Orientation::Vertical, 8);
     named(&naming, &tr("Name, as you like it"), &name);

@@ -21,7 +21,7 @@ use crate::settings::SharedPlace;
 use crate::shared_albums::link_buttons;
 use crate::shared_places;
 use crate::tasks;
-use crate::window::{left_label, setting_note};
+use crate::window::{left_label, setting_note, tell_why};
 
 /// How long the size must stay the same before the copies are weighed again.
 const SETTLED: Duration = Duration::from_millis(300);
@@ -145,17 +145,22 @@ pub fn ask(
         let label = gtk::Label::new(Some(name));
         label.set_xalign(0.0);
         entry.set_tooltip_text(Some(tooltip));
+        tell_why(&label, entry);
         fields.append(&label);
         fields.append(entry);
     };
     let title = gtk::Entry::new();
     title.set_text(&wanted.proposed_title);
-    named(&tr("Title"), &title, &tr("The title of the page"));
+    named(
+        &tr("Title"),
+        &title,
+        &tr("The first thing visitors read: it tells them what they are looking at"),
+    );
     let text = gtk::Entry::new();
     named(
         &tr("A line of text, if you like"),
         &text,
-        &tr("Shown under the title of the page"),
+        &tr("To say a word to the people you send the link to. It is under the title"),
     );
     let address = AddressFields::new(&wanted.place, &wanted.proposed_title, true);
     address.root.set_visible(!again);
@@ -176,17 +181,21 @@ pub fn ask(
     let dates = tick(
         &tr("Dates"),
         said(|album| album.dates, true),
-        &tr("When each photo was taken"),
+        &tr("So that visitors can follow the days of a trip or a party"),
     );
     let texts = tick(
         &tr("Titles and captions"),
         said(|album| album.texts, true),
-        &tr("What you or a model wrote about each photo"),
+        &tr(
+            "So that visitors who were not there understand what they see. Untick it if something private is written there",
+        ),
     );
     let places = tick(
         &tr("Places"),
         said(|album| album.places, true),
-        &tr("Where each photo was taken"),
+        &tr(
+            "So that visitors see where you went. Untick it if some photos were taken at your home",
+        ),
     );
     let warning = left_label(&tr("Places can show where you live."), Some("warning"));
     warning.set_margin_start(28);
@@ -198,7 +207,7 @@ pub fn ask(
     let download = tick(
         &tr("A download button"),
         said(|album| album.download, false),
-        &tr("Lets visitors save a photo with one click"),
+        &tr("For family or friends who want to keep or print the photos: one click saves one"),
     );
     if let Some(before) = before {
         text.set_text(&before.text);

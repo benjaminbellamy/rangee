@@ -16,7 +16,7 @@ use rangee_core::rights::{Licence, Rights};
 
 use crate::heading;
 use crate::message::{Message, post};
-use crate::window::{left_label, setting_note};
+use crate::window::{left_label, setting_note, tell_why};
 
 /// The code shown where none is given yet.
 const EXAMPLE: &str = "R7K2";
@@ -201,7 +201,9 @@ impl LargestSize {
 }
 
 pub fn largest_tooltip() -> String {
-    tr("The most pixels of the longer side of the shared photos")
+    tr(
+        "Smaller photos load faster, and nobody can print them large. Keep the full size for people who will print or edit them",
+    )
 }
 
 /// The quality of the JPEG copies, in percent.
@@ -211,7 +213,7 @@ pub fn quality_field(quality: u8) -> gtk::SpinButton {
     field.set_halign(gtk::Align::Start);
     field.set_valign(gtk::Align::Center);
     field.set_tooltip_text(Some(&tr(
-        "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws",
+        "Lower it when the photos are too heavy to send or slow to load: they weigh less, but show more flaws",
     )));
     field
 }
@@ -220,7 +222,9 @@ pub fn quality_field(quality: u8) -> gtk::SpinButton {
 pub fn corner_list(chosen: Corner) -> gtk::DropDown {
     let names = corner_names();
     let list = gtk::DropDown::from_strings(&names.each_ref().map(String::as_str));
-    list.set_tooltip_text(Some(&tr("Where the marks are written on the photos")));
+    list.set_tooltip_text(Some(&tr(
+        "Choose the corner where they hide nothing important",
+    )));
     let at = Corner::ALL.iter().position(|corner| *corner == chosen);
     list.set_selected(at.unwrap_or_default() as u32);
     list
@@ -234,15 +238,21 @@ pub fn corner_in(list: &gtk::DropDown) -> Corner {
 }
 
 pub fn name_tooltip() -> String {
-    tr("Write your name in small letters on the shared photos")
+    tr(
+        "Copied from site to site, a photo often loses what is written in its file. A name on the picture itself stays: people still know who took it",
+    )
 }
 
 pub fn code_tooltip() -> String {
-    tr("Write a few letters on each shared photo, never the same twice")
+    tr(
+        "When you find a copy of your photo somewhere, its code tells which share it comes from. Useful when you share the same photo in several places, or with several people",
+    )
 }
 
 pub fn hidden_tooltip() -> String {
-    tr("Hide a code in each shared photo, never the same twice: no one sees it")
+    tr(
+        "Also tells where a copy of your photo comes from. Choose it when you do not want letters on the picture, or when somebody could cut them off",
+    )
 }
 
 /// What the hidden code is for.
@@ -301,7 +311,7 @@ pub fn licence_list(chosen: Option<Licence>) -> (gtk::DropDown, gtk::Label) {
         .collect();
     let names: Vec<&str> = names.iter().map(String::as_str).collect();
     let list = gtk::DropDown::from_strings(&names);
-    list.set_tooltip_text(Some(&tr("What others may do with the photos you share")));
+    list.set_tooltip_text(Some(&tr("People who like a photo wonder whether they may use it. A licence tells them; “All rights reserved” tells them to ask you first")));
     let at = Licence::ALL
         .iter()
         .position(|licence| Some(*licence) == chosen);
@@ -388,6 +398,7 @@ fn line(name: &str, control: &impl IsA<gtk::Widget>) -> gtk::Box {
     title.set_hexpand(true);
     line.append(&title);
     line.append(control);
+    tell_why(&title, control);
     line
 }
 
@@ -438,7 +449,9 @@ impl Fields {
         root.append(&hidden_said);
         let author = gtk::Entry::new();
         author.set_text(&proposed.author);
-        author.set_tooltip_text(Some(&tr("The name the shared photos give as their author")));
+        author.set_tooltip_text(Some(&tr(
+            "So that people know whose photos they are, and whom to ask before they use them",
+        )));
         let named = line(&tr("Your name"), &author);
         root.append(&named);
 

@@ -80,7 +80,9 @@ fn ask_again(window: &adw::ApplicationWindow, sender: &async_channel::Sender<Mes
         Some(&tr("Type {} to erase it all. rangée then closes.").replace("{}", WORD)),
     );
     let typed = gtk::Entry::new();
-    typed.set_tooltip_text(Some(&tr("The word to type, in capital letters")));
+    typed.set_tooltip_text(Some(&tr(
+        "A click can be a mistake, a word typed in capital letters cannot",
+    )));
     second.set_extra_child(Some(&typed));
     second.add_response("cancel", &tr("Cancel"));
     second.add_response("reset", &tr("Reset rangée"));

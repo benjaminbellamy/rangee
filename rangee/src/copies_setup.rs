@@ -106,7 +106,7 @@ impl Setup {
         keep_all.set_halign(gtk::Align::End);
         keep_all.set_valign(gtk::Align::Center);
         keep_all.set_tooltip_text(Some(&tr(
-            "On: every sync brings here the albums this drive lacks. Off: this drive keeps those it holds now, and those you choose",
+            "On for a drive that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as the disk of a laptop: it keeps the albums it holds and those you choose",
         )));
         let (asked, being_filled) = (sender.clone(), filling.clone());
         keep_all.connect_active_notify(move |switch| {
@@ -118,11 +118,13 @@ impl Setup {
         by_default.set_halign(gtk::Align::End);
         by_default.set_valign(gtk::Align::Center);
         by_default.set_tooltip_text(Some(&tr(
-            "Whether an album is on this copy when nothing else is said of it",
+            "On so that no new album is ever forgotten. Off if this disk is too small for all of them: you then choose album by album",
         )));
         let choose = button(
             &tr("See the albums"),
-            &tr("Show all the albums, and say of each whether it is on this copy"),
+            &tr(
+                "For the albums that are not to follow the choice above, such as one too heavy for this copy",
+            ),
         );
         let asked = sender.clone();
         choose.connect_clicked(move |_| post(&asked, Message::Go(Place::Albums)));
@@ -235,7 +237,7 @@ impl Setup {
                     false => tr("Disk"),
                 },
                 ticked: copy.used,
-                about_tick: tr("Sync this copy with the others, and show it with the albums"),
+                about_tick: tr("Untick it to leave this copy as it is for a while, without losing what you set here"),
                 standing: copy
                     .seen
                     .as_ref()

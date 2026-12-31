@@ -8,6 +8,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "To tell the window of rangée from the others at a glance, or because you like this colour"
+msgstr "Para reconocer la ventana de rangée entre las demás de un vistazo, o porque te gusta este color"
+
 msgid "Automatic"
 msgstr "Automático"
 
@@ -65,20 +68,20 @@ msgstr "Abrir en tu navegador la página que crea la clave"
 msgid "Application key"
 msgstr "Clave de aplicación (application key)"
 
-msgid "The first of the three codes OVH gives"
-msgstr "El primero de los tres códigos que da OVH"
+msgid "OVH wants three codes together, to be sure of who asks. This is the first it shows"
+msgstr "OVH quiere tres códigos juntos, para estar seguro de quién pregunta. Este es el primero que muestra"
 
 msgid "Application secret"
 msgstr "Secreto de aplicación (application secret)"
 
-msgid "The second of the three codes OVH gives"
-msgstr "El segundo de los tres códigos que da OVH"
+msgid "OVH wants three codes together, to be sure of who asks. This is the second it shows"
+msgstr "OVH quiere tres códigos juntos, para estar seguro de quién pregunta. Este es el segundo que muestra"
 
 msgid "Consumer key"
 msgstr "Clave de usuario (consumer key)"
 
-msgid "The third of the three codes OVH gives"
-msgstr "El tercero de los tres códigos que da OVH"
+msgid "OVH wants three codes together, to be sure of who asks. This is the third it shows"
+msgstr "OVH quiere tres códigos juntos, para estar seguro de quién pregunta. Este es el tercero que muestra"
 
 msgid "The three codes are kept in the keyring of your computer, never on the drive."
 msgstr "Los tres códigos se guardan en el depósito de claves de tu equipo, nunca en la unidad."
@@ -110,11 +113,11 @@ msgstr "Abrir la guía de OVH"
 msgid "Read these steps in the documentation of OVH, in your browser"
 msgstr "Leer estos pasos en la documentación de OVH, en tu navegador"
 
-msgid "The endpoint of the storage: the address its company gives for it"
-msgstr "El endpoint del almacenamiento: la dirección que da su empresa"
+msgid "Tells rangée where your container is. The company that rents it gives this address"
+msgstr "Le dice a rangée dónde está tu contenedor. La empresa que lo alquila da esta dirección"
 
-msgid "The name you gave to the container"
-msgstr "El nombre que le diste al contenedor"
+msgid "You can have several containers at the same address: this says which one your files go to"
+msgstr "Puedes tener varios contenedores en la misma dirección: esto dice a cuál van tus archivos"
 
 msgid "Endpoint"
 msgstr "Endpoint"
@@ -125,35 +128,35 @@ msgstr "Nombre del contenedor"
 msgid "Access key"
 msgstr "Clave de acceso (Access key)"
 
-msgid "The first of the two keys the company gives for this container"
-msgstr "La primera de las dos claves que da la empresa para este contenedor"
+msgid "Tells the company who is asking, as a user name does. It gives you two keys: this is the first"
+msgstr "Le dice a la empresa quién pregunta, como un nombre de usuario. Te da dos claves: esta es la primera"
 
 msgid "Secret key"
 msgstr "Clave secreta (Secret key)"
 
-msgid "The second of the two keys the company gives for this container"
-msgstr "La segunda de las dos claves que da la empresa para este contenedor"
+msgid "Proves that it is you, as a password does: never give it to anybody. It is the second of the two keys"
+msgstr "Demuestra que eres tú, como una contraseña: no se la des nunca a nadie. Es la segunda de las dos claves"
 
 msgid "A container is the place your files go to. Others say bucket. The keys are kept in the keyring of your computer, never on the drive."
 msgstr "Un contenedor es el lugar al que van tus archivos. Otros dicen bucket. Las claves se guardan en el depósito de claves de tu equipo, nunca en la unidad."
 
-msgid "The name of the server, as the company that hosts it gives it"
-msgstr "El nombre del servidor, tal como lo da la empresa que lo aloja"
+msgid "Tells rangée where to send your files. The company that hosts the server gives this name"
+msgstr "Le dice a rangée adónde enviar tus archivos. La empresa que aloja el servidor da este nombre"
 
-msgid "The port of the server. Leave it empty for the usual one, unless the company that hosts it gives another"
-msgstr "El puerto del servidor. Déjalo vacío para usar el habitual, salvo que la empresa que lo aloja dé otro"
+msgid "Some companies do not use the usual port: rangée then finds the server only with the number they give. Otherwise leave it empty"
+msgstr "Algunas empresas no usan el puerto habitual: rangée solo encuentra entonces el servidor con el número que dan. Si no, déjalo vacío"
 
-msgid "Your name on this server"
-msgstr "Tu nombre en este servidor"
+msgid "The server only lets in the users it knows. The company that hosts it gives this name"
+msgstr "El servidor solo deja entrar a los usuarios que conoce. La empresa que lo aloja da este nombre"
 
-msgid "The folder of the server the shared albums go in"
-msgstr "La carpeta del servidor a la que van los álbumes compartidos"
+msgid "Keeps your shared albums apart from the rest of your website"
+msgstr "Mantiene tus álbumes compartidos aparte del resto de tu sitio web"
 
-msgid "The address people type in their browser to see your website"
-msgstr "La dirección que se escribe en el navegador para ver tu sitio web"
+msgid "The links you send begin with it. It is often not the name of the server"
+msgstr "Los enlaces que envías empiezan por ella. A menudo no es el nombre del servidor"
 
-msgid "What follows the web address to see that same folder in a browser"
-msgstr "Lo que sigue a la dirección web para ver esa misma carpeta en un navegador"
+msgid "A folder often has a longer name on the server than on the website. Without the right one, the links show nothing"
+msgstr "Una carpeta suele tener un nombre más largo en el servidor que en el sitio web. Sin el correcto, los enlaces no muestran nada"
 
 msgid "Server, to send the files"
 msgstr "Servidor, para enviar los archivos"
@@ -179,20 +182,20 @@ msgstr "Usuario"
 msgid "Password"
 msgstr "Contraseña"
 
-msgid "Sign in with the password of this user"
-msgstr "Iniciar sesión con la contraseña de este usuario"
+msgid "The simplest way: hosting companies usually give a password"
+msgstr "Lo más sencillo: las empresas de alojamiento suelen dar una contraseña"
 
 msgid "SSH key"
 msgstr "Clave SSH"
 
-msgid "Sign in with a private key that is on your computer. No password is sent"
-msgstr "Iniciar sesión con una clave privada que está en tu equipo. No se envía ninguna contraseña"
+msgid "Safer than a password, as nothing that can be stolen is sent. Only if the server knows your key"
+msgstr "Más seguro que una contraseña, porque no se envía nada que se pueda robar. Solo si el servidor conoce tu clave"
 
 msgid "Sign in with"
 msgstr "Iniciar sesión con"
 
-msgid "The password of this user on the server"
-msgstr "La contraseña de este usuario en el servidor"
+msgid "The server asks for it to be sure that it is you"
+msgstr "El servidor la pide para estar seguro de que eres tú"
 
 msgid "The company that hosts your website gives the server, the user and the password, often under “FTP access”."
 msgstr "La empresa que aloja tu sitio web da el servidor, el usuario y la contraseña, a menudo en «Acceso FTP»."
@@ -200,8 +203,8 @@ msgstr "La empresa que aloja tu sitio web da el servidor, el usuario y la contra
 msgid "The password is kept in the keyring of your computer, never on the drive."
 msgstr "La contraseña se guarda en el depósito de claves de tu equipo, nunca en la unidad."
 
-msgid "The file of your private key, the one whose name does not end with “.pub”"
-msgstr "El archivo de tu clave privada, aquel cuyo nombre no termina en «.pub»"
+msgid "rangée signs in with it, in place of a password. Choose the file whose name does not end with “.pub”"
+msgstr "rangée entra con ella, en lugar de una contraseña. Elige el archivo cuyo nombre no termina en «.pub»"
 
 msgid "Choose…"
 msgstr "Elegir…"
@@ -215,14 +218,14 @@ msgstr "Archivo de la clave privada"
 msgid "Passphrase of the key"
 msgstr "Frase de contraseña de la clave"
 
-msgid "What you type when you use this key. Leave it empty if the key has none"
-msgstr "Lo que escribes cuando usas esta clave. Déjalo vacío si la clave no tiene"
+msgid "Some keys are locked with a passphrase, in case somebody steals the file. Leave it empty if yours has none"
+msgstr "Algunas claves están protegidas con una frase de contraseña, por si alguien roba el archivo. Déjalo vacío si la tuya no tiene"
 
 msgid "rangée remembers where this file is, and never copies it. The passphrase is kept in the keyring of your computer, never on the drive."
 msgstr "rangée recuerda dónde está este archivo y nunca lo copia. La frase de contraseña se guarda en el depósito de claves de tu equipo, nunca en la unidad."
 
-msgid "The address of your Immich server"
-msgstr "La dirección de tu servidor Immich"
+msgid "Tells rangée where to send your photos: it is the address you type in your browser to open Immich"
+msgstr "Le dice a rangée adónde enviar tus fotos: es la dirección que escribes en el navegador para abrir Immich"
 
 msgid "Address of Immich"
 msgstr "Dirección de Immich"
@@ -230,8 +233,8 @@ msgstr "Dirección de Immich"
 msgid "Key of Immich"
 msgstr "Clave de Immich"
 
-msgid "An API key made in your Immich account"
-msgstr "Una clave de API creada en tu cuenta de Immich"
+msgid "Lets rangée send photos without knowing your password. You can delete it in Immich at any time, and rangée can no longer get in"
+msgstr "Permite a rangée enviar fotos sin conocer tu contraseña. Puedes eliminarla en Immich cuando quieras: rangée ya no podrá entrar"
 
 msgid "Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create."
 msgstr "Crea la clave en Immich, en la configuración de tu cuenta, con estos permisos y ningún otro: asset.upload, album.read, album.create, albumAsset.create, stack.create."
@@ -242,14 +245,14 @@ msgstr "Se guarda en el depósito de claves de tu equipo, nunca en la unidad."
 msgid "Connect opens it in your browser: say yes there, and rangée is connected. rangée never sees your password. The key it is given is kept in the keyring of your computer, never on the drive."
 msgstr "Conectar lo abre en tu navegador: di que sí allí, y rangée queda conectado. rangée nunca ve tu contraseña. La clave que recibe se guarda en el depósito de claves de tu equipo, nunca en la unidad."
 
-msgid "The address of the Pixelfed server your account is on, such as https://pixelfed.social"
-msgstr "La dirección del servidor Pixelfed donde está tu cuenta, como https://pixelfed.social"
+msgid "Pixelfed is many servers: this says which one holds your account, such as https://pixelfed.social"
+msgstr "Pixelfed son muchos servidores: esto dice cuál tiene tu cuenta, como https://pixelfed.social"
 
 msgid "Address of your Pixelfed server"
 msgstr "Dirección de tu servidor Pixelfed"
 
-msgid "What you call this account. You can leave it empty"
-msgstr "Cómo llamas a esta cuenta. Puedes dejarlo vacío"
+msgid "To tell your accounts apart in the Share menu and in your backups. You can leave it empty"
+msgstr "Para distinguir tus cuentas en el menú Compartir y en tus copias de seguridad. Puedes dejarlo vacío"
 
 msgid "Name, as you like it"
 msgstr "Nombre, el que quieras"
@@ -485,14 +488,14 @@ msgstr "Ninguna por ahora"
 msgid "Address of the page"
 msgstr "Dirección de la página"
 
-msgid "The words the link is made of, without spaces nor accents"
-msgstr "Las palabras que forman el enlace, sin espacios ni acentos"
+msgid "People see these words in the link you send them: short and clear ones are easier to trust and to remember. Without spaces nor accents"
+msgstr "La gente ve estas palabras en el enlace que envías: cortas y claras, dan más confianza y se recuerdan mejor. Sin espacios ni acentos"
 
 msgid "Add random letters"
 msgstr "Añadir letras al azar"
 
-msgid "Ten letters at the end of the link, so that nobody finds it by chance"
-msgstr "Diez letras al final del enlace, para que nadie lo encuentre por casualidad"
+msgid "So that nobody finds the album by guessing its link. Untick it only for photos that anyone may see"
+msgstr "Para que nadie encuentre el álbum adivinando su enlace. Desmárcalo solo para fotos que cualquiera puede ver"
 
 msgid "Without them, anybody can guess the link and see the photos."
 msgstr "Sin ellas, cualquiera puede adivinar el enlace y ver las fotos."
@@ -653,11 +656,11 @@ msgstr "Copiar"
 msgid "Do not copy"
 msgstr "No copiar"
 
-msgid "Whether this album goes to this storage. An album goes whole or not at all"
-msgstr "Si este álbum va a este almacenamiento. Un álbum va entero o no va"
+msgid "Back up the albums you could not bear to lose; leave out those not worth paying for. An album goes whole or not at all"
+msgstr "Haz copia de los álbumes que no soportarías perder; deja fuera los que no valen lo que cuestan. Un álbum va entero o no va"
 
-msgid "Whether this album is on this copy. The next sync does it: “Do not copy” deletes the album from this copy"
-msgstr "Si este álbum está en esta copia. Lo hace la próxima sincronización: «No copiar» borra el álbum de esta copia"
+msgid "Leave out the albums you do not need there, to save room. The next sync does it: “Do not copy” deletes the album from this copy"
+msgstr "Deja fuera los álbumes que no necesitas ahí, para ahorrar espacio. Lo hace la próxima sincronización: «No copiar» elimina el álbum de esta copia"
 
 msgid "Backup:"
 msgstr "Copia:"
@@ -728,8 +731,8 @@ msgstr "Analizadas"
 msgid "Marked for the trash"
 msgstr "Marcada para la papelera"
 
-msgid "rangée remembers the albums of all your drives. Those that are not on the drive you use now are grey."
-msgstr "rangée recuerda los álbumes de todas tus unidades. Los que no están en la unidad que usas ahora aparecen en gris."
+msgid "To find which drive an album is on, even when it is not connected. Those that are not on the drive you use now are grey."
+msgstr "Para saber en qué unidad está un álbum, aunque no esté conectada. Los que no están en la unidad que usas ahora aparecen en gris."
 
 msgid "Settings"
 msgstr "Configuración"
@@ -1004,11 +1007,11 @@ msgstr "Marca los álbumes que quieres traer. Nada cambia en su unidad de origen
 msgid "All the albums"
 msgstr "Todos los álbumes"
 
-msgid "Tick every album, or none"
-msgstr "Marcar todos los álbumes, o ninguno"
+msgid "Quicker than one by one: untick it, then tick the few you want"
+msgstr "Más rápido que uno por uno: desmárcalo y marca los pocos que quieras"
 
-msgid "Bring the photos of this album"
-msgstr "Traer las fotos de este álbum"
+msgid "Untick it to leave this album where it is, for example when there is not enough room"
+msgstr "Desmárcalo para dejar este álbum donde está, por ejemplo cuando no hay espacio suficiente"
 
 msgid "Bring"
 msgstr "Traer"
@@ -1052,8 +1055,8 @@ msgstr "No se ha cambiado nada"
 msgid "The test site"
 msgstr "El sitio de pruebas"
 
-msgid "Try on the test site first, then choose Wikimedia Commons"
-msgstr "Prueba primero en el sitio de pruebas y luego elige Wikimedia Commons"
+msgid "Everyone sees a photo on Wikimedia Commons, and you cannot delete it yourself. Learn on the test site first, where mistakes do not matter"
+msgstr "Todo el mundo ve una foto en Wikimedia Commons, y no puedes eliminarla tú. Aprende primero en el sitio de pruebas, donde los errores no importan"
 
 msgid "Everyone may reuse the photo if they name you, and share what they make of it under the same licence."
 msgstr "Todos pueden reutilizar la foto si te citan y comparten lo que hagan con ella bajo la misma licencia."
@@ -1064,8 +1067,20 @@ msgstr "Todos pueden reutilizar la foto si te citan."
 msgid "Everyone may reuse the photo in any way, without naming you."
 msgstr "Todos pueden reutilizar la foto de cualquier manera, sin citarte."
 
-msgid "AI writes a caption and a description in this language. Each language takes a few more seconds per photo."
-msgstr "La IA escribe un pie de foto y una descripción en este idioma. Cada idioma tarda unos segundos más por foto."
+msgid "If you want what others make of your photo to stay free too"
+msgstr "Si quieres que lo que otros hagan con tu foto también siga siendo libre"
+
+msgid "If you want your photo used as much as possible, with your name"
+msgstr "Si quieres que tu foto se use lo más posible, con tu nombre"
+
+msgid "If you want nothing in return, not even your name"
+msgstr "Si no quieres nada a cambio, ni siquiera tu nombre"
+
+msgid "Saves you choosing it for each photo. Wikimedia Commons only takes photos that everyone may reuse."
+msgstr "Te ahorra elegirla para cada foto. Wikimedia Commons solo acepta fotos que todo el mundo puede reutilizar."
+
+msgid "People all over the world look for photos on Wikimedia Commons, and find them more easily in their own language. Each language takes a few more seconds per photo."
+msgstr "Gente de todo el mundo busca fotos en Wikimedia Commons, y las encuentra más fácilmente en su propio idioma. Cada idioma tarda unos segundos más por foto."
 
 msgid "Another of these photos has this title."
 msgstr "Otra de estas fotos tiene este título."
@@ -1094,17 +1109,17 @@ msgstr "El pie de foto es demasiado largo: Commons acepta {} letras."
 msgid "Two texts are in the same language, under Description."
 msgstr "Dos textos están en el mismo idioma, en Descripción."
 
-msgid "The language the caption and the description are written in"
-msgstr "El idioma en que están escritos el pie de foto y la descripción"
+msgid "So that each reader gets the text in a language they know"
+msgstr "Para que cada persona lea el texto en un idioma que conoce"
 
 msgid "Remove the texts in this language"
 msgstr "Quitar los textos en este idioma"
 
-msgid "What the photo shows, in one line"
-msgstr "Lo que muestra la foto, en una línea"
+msgid "Tells people at once whether it is the photo they need. In one line"
+msgstr "Dice enseguida si es la foto que se busca. En una línea"
 
-msgid "A longer text, if you want one"
-msgstr "Un texto más largo, si quieres"
+msgid "For what does not fit in one line: who, where, when and why"
+msgstr "Para lo que no cabe en una línea: quién, dónde, cuándo y por qué"
 
 msgid "Language"
 msgstr "Idioma"
@@ -1127,20 +1142,20 @@ msgstr "{} caracteres de {most}"
 msgid "Search Wikidata"
 msgstr "Buscar en Wikidata"
 
-msgid "Type a name, then choose among what Wikidata knows; Enter takes the first"
-msgstr "Escribe un nombre y elige entre lo que conoce Wikidata; Intro toma el primero"
+msgid "So that people who look for this person, place or thing find your photo. Type a name, then choose; Enter takes the first"
+msgstr "Para que quien busque a esta persona, este lugar o esta cosa encuentre tu foto. Escribe un nombre y elige; Intro toma el primero"
 
 msgid "Search the categories"
 msgstr "Buscar en las categorías"
 
-msgid "Type how the category starts, then choose one; Enter takes the first"
-msgstr "Escribe cómo empieza la categoría y elige una; Intro toma la primera"
+msgid "Without a category, few people find a photo on Commons. Type how it starts, then choose one; Enter takes the first"
+msgstr "Sin categoría, poca gente encuentra una foto en Commons. Escribe cómo empieza y elige una; Intro toma la primera"
 
 msgid "Search the events of WikiPortraits"
 msgstr "Buscar entre los eventos de WikiPortraits"
 
-msgid "Type words of the event or its year, then choose one; Enter takes the first"
-msgstr "Escribe palabras del evento o su año y elige uno; Intro toma el primero"
+msgid "Puts the photo with the others of the same event. Type words of the event or its year, then choose one; Enter takes the first"
+msgstr "Pone la foto con las demás del mismo evento. Escribe palabras del evento o su año y elige uno; Intro toma el primero"
 
 msgid "Not found? Create it in Wikidata…"
 msgstr "¿No aparece? Crearlo en Wikidata…"
@@ -1175,8 +1190,8 @@ msgstr "Igual para todas las fotos"
 msgid "Title"
 msgstr "Título"
 
-msgid "The title of the photo on Commons"
-msgstr "El título de la foto en Commons"
+msgid "People search Commons by the title, and choose a photo by it"
+msgstr "En Commons la gente busca por el título, y elige una foto por él"
 
 msgid "It becomes the name of the file. It says what the photo shows, and no other file on Commons has it."
 msgstr "Será el nombre del archivo. Dice lo que muestra la foto, y ningún otro archivo de Commons lo tiene."
@@ -1232,8 +1247,8 @@ msgstr "Licencia"
 msgid "What others may do with the photo"
 msgstr "Lo que los demás pueden hacer con la foto"
 
-msgid "The name shown as the author of the photo"
-msgstr "El nombre que aparece como autor de la foto"
+msgid "People who use the photo are to name its author: this is the name they will write"
+msgstr "Quien use la foto debe nombrar a su autor: este es el nombre que escribirá"
 
 msgid "Author"
 msgstr "Autor"
@@ -1253,8 +1268,8 @@ msgstr "Dar esta licencia, este autor y esta elección de código escondido a to
 msgid "Date and place"
 msgstr "Fecha y lugar"
 
-msgid "When the photo was taken: year, month, day, then the time if it is known"
-msgstr "Cuándo se hizo la foto: año, mes, día, y luego la hora si se conoce"
+msgid "People look for photos of a given time or event. Year, month, day, then the time if it is known"
+msgstr "La gente busca fotos de una época o de un evento. Año, mes, día y luego la hora si se conoce"
 
 msgid "Left empty, the page says that the date is not known."
 msgstr "Si se deja vacío, la página dice que no se conoce la fecha."
@@ -1262,8 +1277,8 @@ msgstr "Si se deja vacío, la página dice que no se conoce la fecha."
 msgid "Show the place where it was taken"
 msgstr "Mostrar el lugar donde se hizo"
 
-msgid "Whether the page and the file say where the photo was taken"
-msgstr "Si la página y el archivo dicen dónde se hizo la foto"
+msgid "Helps people who look for photos of this place. Untick it if it shows where somebody lives"
+msgstr "Ayuda a quien busca fotos de este lugar. Desmárcalo si muestra dónde vive alguien"
 
 msgid "Place"
 msgstr "Lugar"
@@ -1307,29 +1322,29 @@ msgstr "No se encontró nada."
 msgid "Show this photo on the page of {} in Wikidata"
 msgstr "Mostrar esta foto en la página de {} en Wikidata"
 
-msgid "Put this photo there once it is on Commons. Only one photo can be chosen."
-msgstr "Poner esta foto ahí una vez que esté en Commons. Solo se puede elegir una foto."
+msgid "Wikipedia articles often show that picture: many more people then see your photo. Only one photo can be chosen."
+msgstr "Los artículos de Wikipedia suelen mostrar esa imagen: mucha más gente ve entonces tu foto. Solo se puede elegir una foto."
 
 msgid "That page has no picture yet. Wikipedia articles often show the picture of Wikidata: choose a good one."
 msgstr "Esa página aún no tiene imagen. Los artículos de Wikipedia muestran a menudo la imagen de Wikidata: elige una buena."
 
-msgid "The name, as it is usually written"
-msgstr "El nombre, como se escribe normalmente"
+msgid "People find this person or thing by its name: write it as it is usually written"
+msgstr "Se encuentra a esta persona o cosa por su nombre: escríbelo como se suele escribir"
 
-msgid "What this person or thing is, to tell it from others of the same name"
-msgstr "Qué es esta persona o cosa, para distinguirla de otras con el mismo nombre"
+msgid "Many people and things share a name: these words tell them apart"
+msgstr "Muchas personas y cosas se llaman igual: estas palabras las distinguen"
 
 msgid "French film director"
 msgstr "Cineasta francés"
 
-msgid "The language of the two fields above"
-msgstr "El idioma de los dos campos de arriba"
+msgid "Wikidata keeps names in many languages, and must know which one this is"
+msgstr "Wikidata guarda los nombres en muchos idiomas, y debe saber cuál es este"
 
 msgid "It is a person"
 msgstr "Es una persona"
 
-msgid "Whether Wikidata is told that this is a human being"
-msgstr "Si se le dice a Wikidata que es un ser humano"
+msgid "So that Wikidata does not take a person for a place or a thing"
+msgstr "Para que Wikidata no tome a una persona por un lugar o una cosa"
 
 msgid "What it is, in a few words"
 msgstr "Qué es, en pocas palabras"
@@ -1421,17 +1436,17 @@ msgstr "Libre en su disco:"
 msgid "There is not enough room: say “Do not copy” of some albums, or make room on the disk."
 msgstr "No hay sitio suficiente: elige «No copiar» para algunos álbumes o haz sitio en el disco."
 
-msgid "On: every sync brings here the albums this drive lacks. Off: this drive keeps those it holds now, and those you choose"
-msgstr "Activado: cada sincronización trae aquí los álbumes que le faltan a esta unidad. Desactivado: esta unidad guarda los que contiene ahora y los que elijas"
+msgid "On for a drive that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as the disk of a laptop: it keeps the albums it holds and those you choose"
+msgstr "Sí para una unidad que debe tenerlo todo: cada sincronización le trae los álbumes que le faltan. No para una pequeña, como la de un portátil: conserva los que tiene y los que elijas"
 
-msgid "Whether an album is on this copy when nothing else is said of it"
-msgstr "Si un álbum está en esta copia cuando no se dice nada más de él"
+msgid "On so that no new album is ever forgotten. Off if this disk is too small for all of them: you then choose album by album"
+msgstr "Sí para no olvidar nunca un álbum nuevo. No si este disco es demasiado pequeño para todos: eliges entonces álbum por álbum"
 
 msgid "See the albums"
 msgstr "Ver los álbumes"
 
-msgid "Show all the albums, and say of each whether it is on this copy"
-msgstr "Mostrar todos los álbumes y decir de cada uno si está en esta copia"
+msgid "For the albums that are not to follow the choice above, such as one too heavy for this copy"
+msgstr "Para los álbumes que no deben seguir la elección de arriba, como uno demasiado pesado para esta copia"
 
 msgid "This copy is synced with the others."
 msgstr "Esta copia se sincroniza con las demás."
@@ -1445,8 +1460,8 @@ msgstr "Carpeta de red"
 msgid "Disk"
 msgstr "Disco"
 
-msgid "Sync this copy with the others, and show it with the albums"
-msgstr "Sincronizar esta copia con las demás y mostrarla con los álbumes"
+msgid "Untick it to leave this copy as it is for a while, without losing what you set here"
+msgstr "Desmárcalo para dejar esta copia como está un tiempo, sin perder lo que ajustas aquí"
 
 msgid "Sync"
 msgstr "Sincronización"
@@ -1478,8 +1493,8 @@ msgstr "¿Has encontrado una de tus fotos en alguna parte? rangée te dice cuál
 msgid "A code is written on the photo"
 msgstr "Hay un código escrito en la foto"
 
-msgid "The letters written in a corner of the photo"
-msgstr "Las letras escritas en una esquina de la foto"
+msgid "Each shared copy has its own code: it tells which share this one comes from"
+msgstr "Cada copia compartida tiene su propio código: dice de qué vez que compartiste viene esta"
 
 msgid "Look for this code"
 msgstr "Buscar este código"
@@ -1706,29 +1721,29 @@ msgstr "Editar «{}»"
 msgid "This changes the page online. Your own photos are not touched, and their drive is not needed."
 msgstr "Esto cambia la página en línea. Tus propias fotos no se tocan, y su unidad no hace falta."
 
-msgid "The title of the page"
-msgstr "El título de la página"
+msgid "The first thing visitors read: it tells them what they are looking at"
+msgstr "Lo primero que leen los visitantes: les dice qué están viendo"
 
 msgid "A line of text, if you like"
 msgstr "Una línea de texto, si quieres"
 
-msgid "Shown under the title of the page"
-msgstr "Se muestra bajo el título de la página"
+msgid "To say a word to the people you send the link to. It is under the title"
+msgstr "Para decir unas palabras a quienes envías el enlace. Está debajo del título"
 
 msgid "The page shows:"
 msgstr "La página muestra:"
 
-msgid "When each photo was taken"
-msgstr "Cuándo se tomó cada foto"
+msgid "So that visitors can follow the days of a trip or a party"
+msgstr "Para que los visitantes sigan los días de un viaje o de una fiesta"
 
 msgid "Titles and captions"
 msgstr "Títulos y pies de foto"
 
-msgid "What you or a model wrote about each photo"
-msgstr "Lo que tú o un modelo escribisteis sobre cada foto"
+msgid "So that visitors who were not there understand what they see. Untick it if something private is written there"
+msgstr "Para que los visitantes que no estuvieron entiendan lo que ven. Desmárcalo si hay algo privado escrito"
 
-msgid "Where each photo was taken"
-msgstr "Dónde se tomó cada foto"
+msgid "So that visitors see where you went. Untick it if some photos were taken at your home"
+msgstr "Para que los visitantes vean adónde fuiste. Desmárcalo si hay fotos tomadas en tu casa"
 
 msgid "Places can show where you live."
 msgstr "Los lugares pueden mostrar dónde vives."
@@ -1736,14 +1751,14 @@ msgstr "Los lugares pueden mostrar dónde vives."
 msgid "A download button"
 msgstr "Un botón para descargar"
 
-msgid "Lets visitors save a photo with one click"
-msgstr "Permite a los visitantes guardar una foto con un clic"
+msgid "For family or friends who want to keep or print the photos: one click saves one"
+msgstr "Para la familia o los amigos que quieran guardar o imprimir las fotos: un clic guarda una"
 
 msgid "Send the old link to the new one"
 msgstr "Llevar del enlace antiguo al nuevo"
 
-msgid "Whoever has the old link finds the album at its new address"
-msgstr "Quien tenga el enlace antiguo encuentra el álbum en su nueva dirección"
+msgid "For the people who already have the old link: it takes them to the new address"
+msgstr "Para quienes ya tienen el enlace antiguo: los lleva a la nueva dirección"
 
 msgid "Else the old link shows nothing any more."
 msgstr "Si no, el enlace antiguo ya no muestra nada."
@@ -1760,8 +1775,8 @@ msgstr "No quedaría ninguna foto: mejor deja de compartir el álbum."
 msgid "Empty “{}” for the next trip?"
 msgstr "¿Vaciar «{}» para el próximo viaje?"
 
-msgid "They are in the trash of this drive. Deleted, they cannot be put back."
-msgstr "Están en la papelera de esta unidad. Una vez eliminadas, no se pueden recuperar."
+msgid "Tick it if you are sure you do not want them: it makes room for the next trip. Deleted, they cannot be put back."
+msgstr "Márcalo si seguro que no las quieres: deja espacio para el próximo viaje. Una vez eliminadas, no se pueden recuperar."
 
 msgid "Delete for good"
 msgstr "Eliminar definitivamente"
@@ -1772,8 +1787,8 @@ msgstr "Espacio que se libera:"
 msgid "Name of the person"
 msgstr "Nombre de la persona"
 
-msgid "Type who this is, then press Enter; an empty name takes it away"
-msgstr "Escribe quién es y pulsa Intro; un nombre vacío lo quita"
+msgid "With a name, you find all the photos of this person at once. Press Enter to keep it; an empty name takes it away"
+msgstr "Con un nombre, encuentras de una vez todas las fotos de esta persona. Pulsa Intro para guardarlo; un nombre vacío lo quita"
 
 msgid "Save name"
 msgstr "Guardar el nombre"
@@ -1793,8 +1808,8 @@ msgstr "No, no es ella"
 msgid "This face is not that person: the name will not be proposed again"
 msgstr "Esta cara no es de esa persona: el nombre no se volverá a proponer"
 
-msgid "Type who this is, then press Enter: the faces shown take that name"
-msgstr "Escribe quién es y luego pulsa Intro: las caras mostradas toman ese nombre"
+msgid "With a name, you find all the photos of this person at once. Press Enter: the faces shown take that name"
+msgstr "Con un nombre, encuentras de una vez todas las fotos de esta persona. Pulsa Intro: las caras mostradas toman ese nombre"
 
 msgid "Give this name to the selected faces, or to all the faces of the page when none is selected"
 msgstr "Dar este nombre a las caras seleccionadas, o a todas las caras de la página si no hay ninguna seleccionada"
@@ -1862,8 +1877,8 @@ msgstr "Cámara"
 msgid "Unknown camera"
 msgstr "Cámara desconocida"
 
-msgid "Show the photos taken with this camera"
-msgstr "Mostrar las fotos hechas con esta cámara"
+msgid "To see only the photos of one camera, when several people or devices took photos"
+msgstr "Para ver solo las fotos de una cámara, cuando varias personas o aparatos hicieron fotos"
 
 msgid "Lens"
 msgstr "Objetivo"
@@ -1871,23 +1886,23 @@ msgstr "Objetivo"
 msgid "Unknown lens"
 msgstr "Objetivo desconocido"
 
-msgid "Show the photos taken with this lens"
-msgstr "Mostrar las fotos hechas con este objetivo"
+msgid "To see what you do with a lens, or to find a photo when you remember which lens you used"
+msgstr "Para ver qué haces con un objetivo, o encontrar una foto cuando recuerdas el objetivo"
 
 msgid "Probably wrong lens"
 msgstr "Probablemente el objetivo equivocado"
 
-msgid "Show the photos that seem to have been taken with another lens than the one the camera wrote"
-msgstr "Mostrar las fotos que parecen tomadas con otro objetivo que el que escribió la cámara"
+msgid "A manual lens does not tell its name: the camera then writes a wrong one. This shows the photos to correct"
+msgstr "Un objetivo manual no dice su nombre: la cámara escribe entonces uno equivocado. Esto muestra las fotos por corregir"
 
-msgid "Show the photos with these keywords"
-msgstr "Mostrar las fotos con estas palabras clave"
+msgid "To find photos by what they show"
+msgstr "Para encontrar fotos por lo que muestran"
 
 msgid "Person"
 msgstr "Persona"
 
-msgid "Show the photos of these people"
-msgstr "Mostrar las fotos de estas personas"
+msgid "To find the photos of somebody among all the others"
+msgstr "Para encontrar las fotos de alguien entre todas las demás"
 
 msgid "Any"
 msgstr "Todas"
@@ -2102,14 +2117,14 @@ msgstr "Las fotos que el servidor ya tiene no se envían de nuevo."
 msgid "Name of an album"
 msgstr "Nombre de un álbum"
 
-msgid "Type part of the name of an album of Immich, or the name of a new one"
-msgstr "Escribe parte del nombre de un álbum de Immich, o el nombre de uno nuevo"
+msgid "An album keeps these photos together on Immich too. Type part of its name, or the name of a new one"
+msgstr "Un álbum mantiene juntas estas fotos también en Immich. Escribe parte de su nombre, o el nombre de uno nuevo"
 
 msgid "Send the raw files too, stacked under the picture"
 msgstr "Enviar también los archivos RAW, apilados bajo la imagen"
 
-msgid "Each raw file is sent with its picture, which stays the one shown"
-msgstr "Cada archivo RAW se envía con su imagen, que sigue siendo la que se muestra"
+msgid "Tick it if you also want your raw files on Immich, to download or edit them from there. They are heavy; the picture stays the one shown"
+msgstr "Márcalo si también quieres tus archivos RAW en Immich, para descargarlos o editarlos desde allí. Pesan mucho; se sigue mostrando la imagen"
 
 msgid "Written in the JPEG files that are sent. The other files are sent as they are."
 msgstr "Se escribe en los archivos JPEG que se envían. Los demás archivos se envían tal cual."
@@ -2177,8 +2192,8 @@ msgstr "Vuelve a abrir rangée cuando haya terminado."
 msgid "Not found"
 msgstr "No encontrada"
 
-msgid "The language of the documentation. Automatic: that of rangée"
-msgstr "El idioma de la documentación. Automático: el de rangée"
+msgid "For when you would rather read the documentation in another language. Automatic: that of rangée"
+msgstr "Para cuando prefieras leer la documentación en otro idioma. Automático: el de rangée"
 
 msgid "Search the documentation"
 msgstr "Buscar en la documentación"
@@ -2252,8 +2267,8 @@ msgstr "Sacar las fotos de su álbum: van a la carpeta del día en que se hicier
 msgid "A photo is in one album only: it leaves the one it is in."
 msgstr "Una foto está en un solo álbum: deja aquel en el que está."
 
-msgid "Type part of the name of an album, or the name of a new one"
-msgstr "Escribe parte del nombre de un álbum, o el nombre de uno nuevo"
+msgid "An album keeps the photos of an event together. Type part of its name, or the name of a new one"
+msgstr "Un álbum mantiene juntas las fotos de un evento. Escribe parte de su nombre, o el nombre de uno nuevo"
 
 msgid "Move"
 msgstr "Mover"
@@ -2339,20 +2354,20 @@ msgstr "El reloj de tu equipo no está en hora. Ajústalo y vuelve a intentarlo.
 msgid "This container is in another region. Copy its endpoint again."
 msgstr "Este contenedor está en otra región. Copia de nuevo su endpoint."
 
-msgid "The folder of the server the backup goes in. Best is one that no website shows. rangée makes it if it is not there"
-msgstr "La carpeta del servidor donde va la copia de seguridad. Lo mejor es una que ningún sitio web muestre. rangée la crea si no existe"
+msgid "Keeps the backup apart from your website and your other files. Best is a folder that no website shows. rangée makes it if it is not there"
+msgstr "Mantiene la copia de seguridad aparte de tu sitio web y de tus otros archivos. Lo mejor es una carpeta que ningún sitio web muestre. rangée la crea si no existe"
 
 msgid "Passphrase"
 msgstr "Frase de contraseña"
 
-msgid "At least 12 characters: four words that do not go together are a good one"
-msgstr "Al menos 12 caracteres: cuatro palabras que no tengan que ver entre sí son una buena"
+msgid "Locks your photos before they leave your computer: neither the company nor a thief can look at them. At least 12 characters; four words that do not go together are a good one"
+msgstr "Cierra tus fotos con llave antes de que salgan de tu equipo: ni la empresa ni un ladrón pueden verlas. Al menos 12 caracteres; cuatro palabras sin relación entre sí van bien"
 
 msgid "The same again"
 msgstr "La misma otra vez"
 
-msgid "Type it a second time, to be sure of it"
-msgstr "Escribirla una segunda vez, para estar seguro"
+msgid "You do not see what you type, and with a wrong letter nobody could ever open the backup"
+msgstr "No ves lo que escribes, y con una letra equivocada nadie podría abrir nunca la copia de seguridad"
 
 msgid "Generate"
 msgstr "Generar"
@@ -2360,23 +2375,23 @@ msgstr "Generar"
 msgid "Draw six English words at random, and show them so that you can write them on paper"
 msgstr "Sacar al azar seis palabras inglesas y mostrarlas para que puedas escribirlas en papel"
 
-msgid "Whether an album goes to this storage when nothing else is said of it"
-msgstr "Si un álbum va a este almacenamiento cuando no se dice otra cosa de él"
+msgid "On so that no new album is ever forgotten. Off to pay only for the albums that matter most: you then choose album by album"
+msgstr "Sí para no olvidar nunca un álbum nuevo. No para pagar solo por los álbumes que más importan: eliges entonces álbum por álbum"
 
-msgid "Show all the albums, and say of each whether it goes to this storage"
-msgstr "Mostrar todos los álbumes y decir de cada uno si va a este almacenamiento"
+msgid "For the albums that are not to follow the choice above, such as one not worth paying for"
+msgstr "Para los álbumes que no deben seguir la elección de arriba, como uno que no vale lo que cuesta"
 
-msgid "How the storage keeps the photos sent from now on. The cheaper kinds charge for getting them back"
-msgstr "Cómo guarda el almacenamiento las fotos enviadas a partir de ahora. Los tipos más baratos cobran por recuperarlas"
+msgid "To pay less each month for a backup you hope never to need. The cheaper kinds charge you when you get photos back"
+msgstr "Para pagar menos cada mes por una copia que esperas no necesitar nunca. Los tipos más baratos cobran cuando recuperas fotos"
 
-msgid "What the storage asks for keeping 1 GiB for a month. Empty for the price of OVH that rangée knows"
-msgstr "Lo que pide el almacenamiento por guardar 1 GiB durante un mes. Vacío para el precio de OVH que rangée conoce"
+msgid "So that rangée can tell what your backup costs each month. Leave it empty at OVH: rangée knows its price"
+msgstr "Para que rangée diga cuánto cuesta tu copia cada mes. Déjalo vacío en OVH: rangée conoce su precio"
 
-msgid "Remove the passphrase from the keyring of your computer"
-msgstr "Quitar la frase de contraseña del depósito de claves de tu equipo"
+msgid "For a computer you lend or give away: nobody can then open the backup from it. Write the passphrase down first"
+msgstr "Para un equipo que prestas o regalas: nadie puede abrir entonces la copia desde él. Anota antes la frase de contraseña"
 
-msgid "Send the backups to this storage"
-msgstr "Enviar las copias de seguridad a este almacenamiento"
+msgid "Untick it to stop sending to this account for a while, without losing what you set here"
+msgstr "Desmárcalo para dejar de enviar a esta cuenta un tiempo, sin perder lo que ajustas aquí"
 
 msgid "Back up now"
 msgstr "Hacer copia"
@@ -2444,8 +2459,8 @@ msgstr "Exposición, EV"
 msgid "Edited with"
 msgstr "Editada con"
 
-msgid "{}: shown with the photo; leave it empty to tell nothing"
-msgstr "{}: se muestra con la foto; déjalo vacío para no decir nada"
+msgid "{}: for people who wonder how the photo was taken. Correct it if it is wrong, or leave it empty to tell nothing"
+msgstr "{}: para quien se pregunte cómo se hizo la foto. Corrígelo si está mal, o déjalo vacío para no decir nada"
 
 msgid "Not said"
 msgstr "Sin indicar"
@@ -2456,8 +2471,8 @@ msgstr "Disparado"
 msgid "Did not fire"
 msgstr "No disparó"
 
-msgid "Whether the flash fired"
-msgstr "Si el flash disparó"
+msgid "For people who wonder how the photo was lit"
+msgstr "Para quien se pregunte cómo se iluminó la foto"
 
 msgid "Flash"
 msgstr "Flash"
@@ -2480,8 +2495,8 @@ msgstr "Tu servidor no acepta lo que está escrito para {photo} en «{}»."
 msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when. They name you only if you ask for it below."
 msgstr "Una publicación, con una copia de cada foto. Solo se envía lo que ves aquí: las copias no dicen ni dónde ni cuándo. Solo te nombran si lo pides más abajo."
 
-msgid "The text of the post"
-msgstr "El texto de la publicación"
+msgid "People read it with the photos, and find the post by its hashtags"
+msgstr "La gente lo lee con las fotos, y encuentra la publicación por sus hashtags"
 
 msgid "Go back to the text as it was before, as many times as you want (Ctrl+Z)"
 msgstr "Volver al texto anterior, tantas veces como quieras (Ctrl+Z)"
@@ -2507,8 +2522,8 @@ msgstr "Quien tenga el enlace"
 msgid "Followers only"
 msgstr "Solo seguidores"
 
-msgid "Who can see the post"
-msgstr "Quién puede ver la publicación"
+msgid "Choose it before you share: what people have seen cannot be taken back"
+msgstr "Elígelo antes de compartir: lo que la gente ha visto no se puede retirar"
 
 msgid "Shown to all, also in the public lists of the server."
 msgstr "Visible para todos, también en las listas públicas del servidor."
@@ -2522,14 +2537,14 @@ msgstr "Solo para las personas que te siguen."
 msgid "Tell the camera and its settings"
 msgstr "Decir la cámara y sus ajustes"
 
-msgid "Show under each photo what is written here of its camera; empty fields tell nothing"
-msgstr "Mostrar bajo cada foto lo que se escribe aquí de su cámara; un campo vacío no dice nada"
+msgid "For people who wonder how the photos were taken. Empty fields tell nothing"
+msgstr "Para quien se pregunte cómo se hicieron las fotos. Los campos vacíos no dicen nada"
 
 msgid "A town"
 msgstr "Una ciudad"
 
-msgid "Type a town and press Enter: your server lists the places of that name"
-msgstr "Escribe una ciudad y pulsa Intro: tu servidor muestra los lugares con ese nombre"
+msgid "People who look at the posts of this town find yours. Type it and press Enter: your server lists the places of that name"
+msgstr "Quien mire las publicaciones de esta ciudad encuentra la tuya. Escríbela y pulsa Intro: tu servidor muestra los lugares con ese nombre"
 
 msgid "Ask your server for the places of that name"
 msgstr "Pedir a tu servidor los lugares con ese nombre"
@@ -2537,14 +2552,14 @@ msgstr "Pedir a tu servidor los lugares con ese nombre"
 msgid "No place"
 msgstr "Ningún lugar"
 
-msgid "The place shown with the post"
-msgstr "El lugar que se muestra con la publicación"
+msgid "Many towns share a name: choose the right one, or no place to keep it to yourself"
+msgstr "Muchas ciudades se llaman igual: elige la correcta, o ningún lugar para guardártelo"
 
-msgid "People on other servers cannot see it, answer it or share it"
-msgstr "En otros servidores nadie puede verla, responderla ni compartirla"
+msgid "For a post meant for the people of your own server only: others cannot see it, answer it or share it"
+msgstr "Para una publicación solo para la gente de tu servidor: los demás no pueden verla, responderla ni compartirla"
 
-msgid "The language of the post: choose another and the texts are written again in it"
-msgstr "El idioma de la publicación: elige otro y los textos se vuelven a escribir en él"
+msgid "Choose the language of the people who follow you: the texts are written again in it"
+msgstr "Elige el idioma de quienes te siguen: los textos se vuelven a escribir en él"
 
 msgid "As set in your account"
 msgstr "Como en tu cuenta"
@@ -2552,32 +2567,32 @@ msgstr "Como en tu cuenta"
 msgid "Nobody"
 msgstr "Nadie"
 
-msgid "Who can show your post inside one of theirs"
-msgstr "Quién puede mostrar tu publicación dentro de una suya"
+msgid "Your post can reach people who do not follow you when someone shows it inside theirs. Limit it if you do not want that"
+msgstr "Tu publicación puede llegar a gente que no te sigue cuando alguien la muestra dentro de la suya. Limítalo si no quieres eso"
 
 msgid "Sensitive content"
 msgstr "Contenido sensible"
 
-msgid "Hide the photos behind a warning until people press it"
-msgstr "Ocultar las fotos tras un aviso hasta que se pulse"
+msgid "For photos that can shock: they stay hidden behind a warning until people press it"
+msgstr "Para fotos que pueden impactar: quedan ocultas tras un aviso hasta que alguien lo pulsa"
 
 msgid "Why, if you want to say"
 msgstr "Por qué, si quieres decirlo"
 
-msgid "The warning shown over the photos"
-msgstr "El aviso que se muestra sobre las fotos"
+msgid "So that people know what they are about to see"
+msgstr "Para que la gente sepa lo que va a ver"
 
 msgid "Allow comments"
 msgstr "Permitir comentarios"
 
-msgid "People can comment on the post"
-msgstr "Se puede comentar la publicación"
+msgid "Untick it if you do not want to read and answer comments"
+msgstr "Desmárcalo si no quieres leer ni responder comentarios"
 
 msgid "Protect comments"
 msgstr "Proteger los comentarios"
 
-msgid "Only the comments you let in are shown. Not for a post to followers only"
-msgstr "Solo se muestran los comentarios que aceptas. No en una publicación solo para seguidores"
+msgid "If you fear unkind comments: only those you let in are shown. Not for a post to followers only"
+msgstr "Si temes comentarios desagradables: solo se muestran los que aceptas. No para una publicación solo para seguidores"
 
 msgid "The post"
 msgstr "La publicación"
@@ -2597,8 +2612,8 @@ msgstr "Preguntando a tu servidor qué acepta…"
 msgid "description for blind people"
 msgstr "descripción para personas ciegas"
 
-msgid "What the photo shows, read aloud to those who cannot see it"
-msgstr "Lo que muestra la foto, leído en voz alta a quienes no pueden verla"
+msgid "So that people who cannot see it know what the photo shows: it is read aloud to them"
+msgstr "Para que quienes no pueden verla sepan qué muestra la foto: se les lee en voz alta"
 
 msgid "Show this photo earlier"
 msgstr "Mostrar esta foto antes"
@@ -2879,8 +2894,8 @@ msgstr "¿Seguro?"
 msgid "Type {} to erase it all. rangée then closes."
 msgstr "Escribe {} para borrarlo todo. rangée se cierra después."
 
-msgid "The word to type, in capital letters"
-msgstr "La palabra que hay que escribir, en mayúsculas"
+msgid "A click can be a mistake, a word typed in capital letters cannot"
+msgstr "Un clic puede ser un error; una palabra escrita en mayúsculas, no"
 
 msgid "Reset rangée"
 msgstr "Restablecer rangée"
@@ -2897,8 +2912,8 @@ msgstr "Restaurar desde «{}»"
 msgid "The photos are downloaded, decrypted and checked one by one. Nothing changes on the working drive, nor online."
 msgstr "Las fotos se descargan, se descifran y se comprueban una a una. Nada cambia en la unidad de trabajo ni en línea."
 
-msgid "Each backup tells the albums as they were that day"
-msgstr "Cada copia de seguridad muestra los álbumes como eran ese día"
+msgid "Choose an earlier day if something was deleted or changed by mistake since: each backup tells the albums as they were that day"
+msgstr "Elige un día anterior si desde entonces se eliminó o cambió algo por error: cada copia da los álbumes como eran ese día"
 
 msgid "Asking the storage…"
 msgstr "Consultando al almacenamiento…"
@@ -2969,23 +2984,23 @@ msgstr "{} píxeles"
 msgid "Full size"
 msgstr "Tamaño completo"
 
-msgid "The most pixels of the longer side of the shared photos"
-msgstr "El máximo de píxeles del lado más largo de las fotos compartidas"
+msgid "Smaller photos load faster, and nobody can print them large. Keep the full size for people who will print or edit them"
+msgstr "Las fotos más pequeñas se cargan antes, y nadie puede imprimirlas en grande. Conserva el tamaño completo para quien vaya a imprimirlas o editarlas"
 
-msgid "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws"
-msgstr "La calidad del JPEG, en tanto por ciento: una menor pesa menos y muestra más defectos"
+msgid "Lower it when the photos are too heavy to send or slow to load: they weigh less, but show more flaws"
+msgstr "Bájala cuando las fotos pesen demasiado para enviarlas o tarden en cargarse: pesan menos, pero muestran más defectos"
 
-msgid "Where the marks are written on the photos"
-msgstr "En qué lugar de las fotos se escriben las marcas"
+msgid "Choose the corner where they hide nothing important"
+msgstr "Elige la esquina donde no tapen nada importante"
 
-msgid "Write your name in small letters on the shared photos"
-msgstr "Escribir tu nombre en letras pequeñas en las fotos compartidas"
+msgid "Copied from site to site, a photo often loses what is written in its file. A name on the picture itself stays: people still know who took it"
+msgstr "Copiada de sitio en sitio, una foto suele perder lo que está escrito en su archivo. Un nombre en la propia imagen se queda: aún se sabe quién la hizo"
 
-msgid "Write a few letters on each shared photo, never the same twice"
-msgstr "Escribir unas letras en cada foto compartida, nunca dos veces las mismas"
+msgid "When you find a copy of your photo somewhere, its code tells which share it comes from. Useful when you share the same photo in several places, or with several people"
+msgstr "Cuando encuentras en algún sitio una copia de tu foto, su código dice de qué vez que la compartiste viene. Útil si compartes la misma foto en varios sitios o con varias personas"
 
-msgid "Hide a code in each shared photo, never the same twice: no one sees it"
-msgstr "Esconder un código en cada foto compartida, nunca dos veces el mismo: nadie lo ve"
+msgid "Also tells where a copy of your photo comes from. Choose it when you do not want letters on the picture, or when somebody could cut them off"
+msgstr "También dice de dónde viene una copia de tu foto. Elígelo cuando no quieras letras en la imagen, o cuando alguien pueda recortarlas"
 
 msgid "The hidden code changes the photo too little to be seen. rangée finds it again in most copies, even smaller, cut or taken as a screenshot: in the menu, choose “Where does this copy come from?”."
 msgstr "El código escondido cambia tan poco la foto que no se ve. rangée lo encuentra en la mayoría de las copias, aunque sean más pequeñas, estén recortadas o sean una captura de pantalla: en el menú, elige «¿De dónde viene esta copia?»."
@@ -3029,8 +3044,8 @@ msgstr "No podrás retirar esta licencia de las copias ya compartidas."
 msgid "No licence"
 msgstr "Ninguna licencia"
 
-msgid "What others may do with the photos you share"
-msgstr "Lo que los demás pueden hacer con las fotos que compartes"
+msgid "People who like a photo wonder whether they may use it. A licence tells them; “All rights reserved” tells them to ask you first"
+msgstr "A quien le gusta una foto se pregunta si puede usarla. Una licencia se lo dice; «Todos los derechos reservados» le dice que te pregunte antes"
 
 msgid "Your name on the photo"
 msgstr "Tu nombre en la foto"
@@ -3038,8 +3053,8 @@ msgstr "Tu nombre en la foto"
 msgid "A code on the photo"
 msgstr "Un código en la foto"
 
-msgid "The name the shared photos give as their author"
-msgstr "El nombre que las fotos compartidas dan como autor"
+msgid "So that people know whose photos they are, and whom to ask before they use them"
+msgstr "Para que la gente sepa de quién son las fotos, y a quién preguntar antes de usarlas"
 
 msgid "Your name"
 msgstr "Tu nombre"
@@ -3602,8 +3617,8 @@ msgstr "Di aquí lo que hace"
 msgid "Choose the scripts…"
 msgstr "Elegir los scripts…"
 
-msgid "A key belongs to one script only: another one that has it loses it"
-msgstr "Una tecla pertenece a un solo script: otro que la tenga la pierde"
+msgid "For a script you use often: quicker than the menu. A key belongs to one script only: another one that has it loses it"
+msgstr "Para un script que usas a menudo: más rápido que el menú. Una tecla pertenece a un solo script: el que la tenía la pierde"
 
 msgid "There is no script yet"
 msgstr "Aún no hay ningún script"
@@ -3611,14 +3626,14 @@ msgstr "Aún no hay ningún script"
 msgid "Write this script, and try it on the selected photos"
 msgstr "Escribir este script y probarlo en las fotos seleccionadas"
 
-msgid "Use this script: it is in the right-click menu of the photos"
-msgstr "Usar este script: está en el menú del clic derecho de las fotos"
+msgid "On for the scripts you use: only those are in the right-click menu of the photos"
+msgstr "Sí para los scripts que usas: solo esos están en el menú del clic derecho de las fotos"
 
-msgid "Run this script on the photos of each import"
-msgstr "Ejecutar este script en las fotos de cada importación"
+msgid "For work you would do after each import anyway, such as adding a keyword"
+msgstr "Para un trabajo que harías de todos modos después de cada importación, como añadir una palabra clave"
 
-msgid "Only switch it on for a script you trust"
-msgstr "Actívalo solo para un script de confianza"
+msgid "For a script that hands your photos to another program. Only switch it on for a script you trust"
+msgstr "Para un script que entrega tus fotos a otro programa. Actívalo solo para un script de confianza"
 
 msgid "After each import"
 msgstr "Después de cada importación"
@@ -4544,6 +4559,21 @@ msgstr "Leer el texto"
 msgid "Describe photos"
 msgstr "Describir las fotos"
 
+msgid "On to find the best photos of each import quickly: those that are sharp and well exposed. Off to import faster"
+msgstr "Sí para encontrar rápido las mejores fotos de cada importación: las nítidas y bien expuestas. No para importar más rápido"
+
+msgid "On if you look for photos by the people on them. Off if you mostly photograph places or things"
+msgstr "Sí si buscas fotos por las personas que salen. No si fotografías sobre todo lugares o cosas"
+
+msgid "On if you look for photos by what is written on them, such as signs or menus. It takes about 2 seconds per photo"
+msgstr "Sí si buscas fotos por lo que hay escrito en ellas, como letreros o menús. Tarda unos 2 segundos por foto"
+
+msgid "On to find photos by what they show without typing it yourself. It takes from a few seconds to tens of seconds per photo"
+msgstr "Sí para encontrar fotos por lo que muestran sin escribirlo tú. Tarda de unos segundos a decenas de segundos por foto"
+
+msgid "On if most of your photos are for Wikimedia Commons: their fields are ready when you share them. Off if most are for yourself: imports are then faster"
+msgstr "Sí si la mayoría de tus fotos son para Wikimedia Commons: sus campos están listos al compartirlas. No si son sobre todo para ti: las importaciones son entonces más rápidas"
+
 msgid "People found"
 msgstr "Personas encontradas"
 
@@ -4631,8 +4661,8 @@ msgstr "Un asistente es un programa de IA tuyo, con el que hablas. rangée puede
 msgid "Be careful: rangée keeps everything on your computer, but your assistant may not. If it is an online one, all it sees leaves your computer. Once you let it look, it sees the names of your albums, the dates, cameras, ratings, titles, captions and keywords. The rest is for you to choose below."
 msgstr "Cuidado: rangée lo guarda todo en tu equipo, pero tu asistente quizá no. Si está en línea, todo lo que ve sale de tu equipo. Cuando le permites mirar, ve los nombres de tus álbumes, las fechas, las cámaras, las puntuaciones, los títulos, los pies de foto y las palabras clave. El resto lo eliges abajo."
 
-msgid "Without it, an assistant sees nothing of your photos"
-msgstr "Sin esto, un asistente no ve nada de tus fotos"
+msgid "So that you can ask your assistant for “my best photos of last summer” instead of looking for them. Off, it sees nothing of your photos"
+msgstr "Para pedirle a tu asistente «mis mejores fotos del verano pasado» en vez de buscarlas. Si no, no ve nada de tus fotos"
 
 msgid "Let an AI assistant look at your photos (MCP)"
 msgstr "Permitir que un asistente de IA mire tus fotos (MCP)"
@@ -4640,35 +4670,35 @@ msgstr "Permitir que un asistente de IA mire tus fotos (MCP)"
 msgid "Who is on the photos"
 msgstr "Quién sale en las fotos"
 
-msgid "Let it see the names you gave to people"
-msgstr "Permitirle ver los nombres que diste a las personas"
+msgid "So that you can ask for the photos of somebody by name. Leave it off with an online assistant if you want to keep these names to yourself"
+msgstr "Para pedir las fotos de alguien por su nombre. Con un asistente en línea, déjalo apagado si quieres guardarte esos nombres"
 
 msgid "Where the photos were taken"
 msgstr "Dónde se hicieron las fotos"
 
-msgid "Let it see the places and the positions"
-msgstr "Permitirle ver los lugares y las posiciones"
+msgid "So that you can ask for the photos of a place. Places can show where you live: leave it off with an online assistant"
+msgstr "Para pedir las fotos de un lugar. Los lugares pueden mostrar dónde vives: déjalo apagado con un asistente en línea"
 
 msgid "The text read on the photos"
 msgstr "El texto leído en las fotos"
 
-msgid "Let it see what is written on signs, menus or documents"
-msgstr "Permitirle ver lo que está escrito en carteles, menús o documentos"
+msgid "So that you can ask for a photo by the words on it. Documents can be private: leave it off with an online assistant"
+msgstr "Para pedir una foto por las palabras que tiene. Los documentos pueden ser privados: déjalo apagado con un asistente en línea"
 
 msgid "The photos themselves"
 msgstr "Las fotos mismas"
 
-msgid "Let it look at small copies of the photos"
-msgstr "Permitirle mirar copias pequeñas de las fotos"
+msgid "So that it can choose or describe photos by looking at them. With an online assistant, small copies of your photos leave your computer"
+msgstr "Para que elija o describa fotos mirándolas. Con un asistente en línea, pequeñas copias de tus fotos salen de tu equipo"
 
 msgid "Let it propose changes"
 msgstr "Permitirle proponer cambios"
 
-msgid "Hearts, labels, titles, captions, keywords, albums and marks for the trash. rangée must be open, and nothing is written unless you agree"
-msgstr "Corazones, etiquetas, títulos, pies de foto, palabras clave, álbumes y marcas para la papelera. rangée debe estar abierto, y nada se escribe sin tu acuerdo"
+msgid "To have it sort many photos for you: hearts, labels, titles, captions, keywords, albums and marks for the trash. rangée must be open, and nothing is written unless you agree"
+msgstr "Para que ordene muchas fotos por ti: corazones, etiquetas, títulos, pies de foto, palabras clave, álbumes y marcas para la papelera. rangée debe estar abierto, y no se escribe nada sin tu acuerdo"
 
-msgid "Copy these lines"
-msgstr "Copiar estas líneas"
+msgid "Your assistant does not know rangée until these lines are in its settings"
+msgstr "Tu asistente no conoce rangée hasta que estas líneas estén en su configuración"
 
 msgid "Add these lines to the settings of your assistant, where it lists its MCP servers. Its own documentation says where that is."
 msgstr "Añade estas líneas a la configuración de tu asistente, donde enumera sus servidores MCP. Su propia documentación dice dónde está."
@@ -5207,17 +5237,17 @@ msgstr "Iconos"
 msgid "Theme"
 msgstr "Tema"
 
-msgid "Light, dark, or as the system is"
-msgstr "Claro, oscuro, o como el sistema"
+msgid "A dark window tires your eyes less in the evening. Automatic follows your system"
+msgstr "Una ventana oscura cansa menos la vista por la noche. Automático sigue a tu sistema"
 
 msgid "Buttons"
 msgstr "Botones"
 
-msgid "What buttons show. Those of the top bar are always icons, those of the bottom bar and the links of the home page always both"
-msgstr "Lo que muestran los botones. Los de la barra superior son siempre iconos; los de la barra inferior y los enlaces de la página de inicio muestran siempre ambos"
+msgid "Words help while you do not know the icons yet; icons alone take less room. The top bar always has icons, the bottom bar and the links of the home page always both"
+msgstr "Las palabras ayudan mientras no conoces los iconos; los iconos solos ocupan menos. La barra de arriba siempre tiene iconos, la de abajo y los enlaces del inicio siempre ambos"
 
-msgid "The language rangée speaks, from its next start"
-msgstr "El idioma que habla rangée, a partir de su próximo inicio"
+msgid "For when your system is not in the language you read best. It changes the next time rangée starts"
+msgstr "Para cuando tu sistema no está en el idioma que mejor lees. Cambia la próxima vez que se abre rangée"
 
 msgid "Accent colour"
 msgstr "Color de acento"
@@ -5240,8 +5270,8 @@ msgstr "Gana el archivo más reciente"
 msgid "Show only, copy nothing"
 msgstr "Solo mostrar, no copiar nada"
 
-msgid "What rangée does with what other software wrote about a photo"
-msgstr "Qué hace rangée con lo que otros programas han escrito sobre una foto"
+msgid "If you also sort photos in darktable or in other software, the two can disagree about a photo. This says which one wins"
+msgstr "Si también ordenas fotos en darktable u otro programa, los dos pueden no coincidir. Esto dice cuál gana"
 
 msgid "Stars, labels, texts and keywords set in darktable or other software"
 msgstr "Estrellas, etiquetas, textos y palabras clave puestos en darktable u otros programas"
@@ -5252,20 +5282,20 @@ msgstr "Se aplica cada vez que se abre una unidad, a los archivos XMP nuevos o m
 msgid "Opening photos"
 msgstr "Apertura de las fotos"
 
-msgid "What a double click on a photo does"
-msgstr "Qué hace un doble clic en una foto"
+msgid "Choose what you do most often, to save clicks: look at the photo here, or open it in the program you edit with"
+msgstr "Elige lo que haces más a menudo, para ahorrar clics: ver la foto aquí, o abrirla en el programa con el que editas"
 
 msgid "Double-clicking a photo"
 msgstr "Doble clic en una foto"
 
-msgid "The installed program this is done with"
-msgstr "El programa instalado con el que se hace"
+msgid "For when several programs can do this, and the usual one of your system is not the one you like"
+msgstr "Para cuando varios programas pueden hacerlo, y el habitual de tu sistema no es el que te gusta"
 
 msgid "Copy image to clipboard"
 msgstr "Copiar la imagen al portapapeles"
 
-msgid "The most pixels of the longer side of the copied image; a smaller photo is not enlarged"
-msgstr "El máximo de píxeles del lado más largo de la imagen copiada; una foto más pequeña no se agranda"
+msgid "A smaller image is easier to paste into an email or a chat, which often refuse heavy ones. A small photo is never enlarged"
+msgstr "Una imagen más pequeña se pega mejor en un correo o un chat, que suelen rechazar las pesadas. Una foto pequeña nunca se agranda"
 
 msgid "Copy all metadata"
 msgstr "Copiar todos los metadatos"
@@ -5276,8 +5306,8 @@ msgstr "Copiar los metadatos sin la ubicación"
 msgid "Remove all metadata"
 msgstr "Quitar todos los metadatos"
 
-msgid "Whether the copied image says when, with what and where it was taken"
-msgstr "Si la imagen copiada dice cuándo, con qué y dónde se tomó"
+msgid "An image you paste can tell strangers where you live. Remove the location, or everything, before you send it to people you do not know"
+msgstr "Una imagen pegada puede decir a desconocidos dónde vives. Quita el lugar, o todo, antes de enviarla a gente que no conoces"
 
 msgid "Metadata"
 msgstr "Metadatos"
@@ -5288,8 +5318,8 @@ msgstr "La imagen se copia como JPEG, sea cual sea el formato de la foto, con la
 msgid "Rebuild"
 msgstr "Reconstruir"
 
-msgid "Read every album of the working drive again and write its index anew"
-msgstr "Volver a leer todos los álbumes del disco de trabajo y escribir de nuevo su índice"
+msgid "For when albums are missing or numbers look wrong. Every album is read again; no photo is touched"
+msgstr "Para cuando faltan álbumes o los números parecen mal. Se vuelve a leer cada álbum; no se toca ninguna foto"
 
 msgid "Rebuild the master database"
 msgstr "Reconstruir la base de datos principal"
@@ -5297,8 +5327,8 @@ msgstr "Reconstruir la base de datos principal"
 msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
 msgstr "La base de datos principal es un índice de los álbumes, guardado en la raíz del disco. rangée la mantiene al día por sí sola; reconstrúyala solo si parece incorrecta."
 
-msgid "How long a slideshow shows a photo before the next one"
-msgstr "Cuánto tiempo muestra una foto el pase de diapositivas antes de la siguiente"
+msgid "Longer if you talk about the photos while you show them, shorter if you only look"
+msgstr "Más si hablas de las fotos mientras las enseñas, menos si solo miras"
 
 msgid "Each photo stays for"
 msgstr "Cada foto permanece"
@@ -5306,50 +5336,50 @@ msgstr "Cada foto permanece"
 msgid "Tell when something went wrong"
 msgstr "Avisar cuando algo ha salido mal"
 
-msgid "A task failed, or a check found a damaged photo"
-msgstr "Una tarea ha fallado, o una comprobación ha encontrado una foto dañada"
+msgid "So that you do not find out too late that a copy failed or that a photo is damaged"
+msgstr "Para no descubrir demasiado tarde que una copia falló o que una foto está dañada"
 
 msgid "Remind of late copies and backups"
 msgstr "Recordar las copias y copias de seguridad atrasadas"
 
-msgid "Photos have been waiting for longer than the time chosen below"
-msgstr "Hay fotos que esperan desde hace más tiempo del elegido abajo"
+msgid "Photos that are only in one place can be lost. It is easy to forget a backup for months: this reminds you after the time chosen below"
+msgstr "Las fotos que solo están en un sitio se pueden perder. Es fácil olvidar una copia durante meses: esto te la recuerda pasado el plazo elegido abajo"
 
 msgid "Tell when a drive is nearly full"
 msgstr "Avisar cuando una unidad está casi llena"
 
-msgid "Less than 5 % of the working drive or of a copy is free"
-msgstr "Queda menos del 5 % de espacio en la unidad de trabajo o en una copia"
+msgid "So that you have time to get another drive before an import stops for lack of room. It warns when less than 5 % is free"
+msgstr "Para que tengas tiempo de conseguir otra unidad antes de que una importación se pare por falta de espacio. Avisa cuando queda menos del 5 % libre"
 
 msgid "Remind of albums still shared as a web page"
 msgstr "Recordar los álbumes aún compartidos como página web"
 
-msgid "Shared or updated more than 6 months ago"
-msgstr "Compartidos o actualizados hace más de 6 meses"
+msgid "Whoever has the link still sees these photos, and after 6 months you may have forgotten it"
+msgstr "Quien tiene el enlace sigue viendo estas fotos, y a los 6 meses quizá lo hayas olvidado"
 
 msgid "Tell when a long task is done"
 msgstr "Avisar cuando termina una tarea larga"
 
-msgid "A task that took more than one minute"
-msgstr "Una tarea que ha durado más de un minuto"
+msgid "So that you can do something else during a long copy, and know when it is over. Only for tasks of more than one minute"
+msgstr "Para hacer otra cosa durante una copia larga, y saber cuándo termina. Solo para tareas de más de un minuto"
 
 msgid "Show messages from the website of rangée"
 msgstr "Mostrar los mensajes del sitio web de rangée"
 
-msgid "New versions and important messages, read once a day. Nothing is sent about you or your photos."
-msgstr "Versiones nuevas y mensajes importantes, leídos una vez al día. No se envía nada sobre ti ni sobre tus fotos."
+msgid "To hear of new versions and of serious problems. It is read once a day; nothing is sent about you or your photos."
+msgstr "Para enterarte de nuevas versiones y de problemas graves. Se lee una vez al día; no se envía nada sobre ti ni tus fotos."
 
 msgid "Tell the photo challenge of the month"
 msgstr "Avisar del desafío fotográfico del mes"
 
-msgid "The themes that Wikimedia Commons proposes each month, looked for once a day. Nothing is sent about you or your photos."
-msgstr "Los temas que Wikimedia Commons propone cada mes, buscados una vez al día. No se envía nada sobre ti ni sobre tus fotos."
+msgid "For ideas of what to photograph, and to take part if you like. Wikimedia Commons proposes themes each month. Nothing is sent about you or your photos."
+msgstr "Para tener ideas de qué fotografiar, y participar si quieres. Wikimedia Commons propone temas cada mes. No se envía nada sobre ti ni tus fotos."
 
-msgid "As a notification of your desktop, only while you are not using the window of rangée"
-msgstr "Con una notificación del escritorio, solo mientras no usas la ventana de rangée"
+msgid "So that you see them while you work in another program. Nothing is shown there while you use the window of rangée"
+msgstr "Para verlos mientras trabajas en otro programa. No se muestra nada ahí mientras usas la ventana de rangée"
 
-msgid "Counted from the last backup or sync, and only when photos are waiting"
-msgstr "Se cuenta desde la última copia de seguridad o sincronización, y solo si hay fotos en espera"
+msgid "Short if you take photos every week, long if you take few. It only counts when photos are waiting"
+msgstr "Corto si haces fotos cada semana, largo si haces pocas. Solo cuenta cuando hay fotos esperando"
 
 msgid "A copy or a backup is late after"
 msgstr "Una copia o copia de seguridad está atrasada después de"
@@ -5366,8 +5396,8 @@ msgstr "Restablecer"
 msgid "Reset rangée…"
 msgstr "Restablecer rangée…"
 
-msgid "Say what would be erased, and ask twice before erasing it"
-msgstr "Decir qué se borraría, y preguntar dos veces antes de borrarlo"
+msgid "For when you give your computer away, or want to start again as on the first day. You are told what would be erased, and asked twice"
+msgstr "Para cuando regalas tu equipo, o quieres empezar como el primer día. Se te dice qué se borraría, y se te pregunta dos veces"
 
 msgid "Erase all that rangée keeps on your computer"
 msgstr "Borrar todo lo que rangée guarda en tu equipo"
@@ -5381,11 +5411,14 @@ msgstr "Conservar los archivos en la unidad de origen"
 msgid "Delete the files from the source drive, once each is copied and verified"
 msgstr "Eliminar los archivos de la unidad de origen, una vez copiado y verificado cada uno"
 
-msgid "An import leaves the card, phone or camera as it was"
-msgstr "Una importación deja la tarjeta, el teléfono o la cámara como estaba"
+msgid "Safer: the card stays a second copy of your photos until you empty it yourself"
+msgstr "Más seguro: la tarjeta queda como segunda copia de tus fotos hasta que la vacíes tú"
 
-msgid "An import removes each file from the card, phone or camera once its copy is verified"
-msgstr "Una importación quita cada archivo de la tarjeta, el teléfono o la cámara una vez verificada su copia"
+msgid "Saves you emptying the card yourself before the next photos. A file is deleted only once its copy is verified"
+msgstr "Te ahorra vaciar la tarjeta tú antes de las próximas fotos. Un archivo solo se elimina cuando su copia está verificada"
+
+msgid "Deleting saves you emptying the card yourself. Keeping leaves you a second copy until you empty it"
+msgstr "Eliminar te ahorra vaciar la tarjeta tú. Conservar te deja una segunda copia hasta que la vacíes"
 
 msgid "After an import from a source drive"
 msgstr "Después de una importación desde una unidad de origen"
@@ -5396,14 +5429,14 @@ msgstr "Así empieza cada importación: la elección aún se puede cambiar mient
 msgid "Play a sound when an import is done"
 msgstr "Reproducir un sonido cuando termina una importación"
 
-msgid "A sound tells the card can be taken out"
-msgstr "Un sonido avisa de que se puede sacar la tarjeta"
+msgid "So that you can do something else, and hear when the card can be taken out"
+msgstr "Para hacer otra cosa, y oír cuándo se puede sacar la tarjeta"
 
 msgid "Play a sound when a task meets a problem"
 msgstr "Reproducir un sonido cuando una tarea encuentra un problema"
 
-msgid "A sound tells a task needs to be looked at"
-msgstr "Un sonido avisa de que hay que revisar una tarea"
+msgid "So that you can do something else, and hear when a task needs you"
+msgstr "Para hacer otra cosa, y oír cuándo una tarea te necesita"
 
 msgid "Accounts"
 msgstr "Cuentas"
@@ -5441,8 +5474,8 @@ msgstr "En las fotos compartidas"
 msgid "Albums shared now, from the drive in use"
 msgstr "Álbumes compartidos ahora, desde la unidad en uso"
 
-msgid "Whether this box starts ticked when you share on Immich"
-msgstr "Si esta casilla aparece marcada de entrada cuando compartes en Immich"
+msgid "On if you also want your raw files on Immich, to download or edit them from there. Off if you only look at photos there: raw files are heavy"
+msgstr "Sí si también quieres tus archivos RAW en Immich, para descargarlos o editarlos desde allí. No si allí solo miras fotos: los archivos RAW pesan mucho"
 
 msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again."
 msgstr "El botón Compartir situado encima de las fotos envía las fotos seleccionadas a tu servidor Immich, con su pie de foto, sus estrellas, sus palabras clave y los nombres de las personas que aparecen en ellas; una foto que el servidor ya tiene no se envía de nuevo."
@@ -5450,8 +5483,8 @@ msgstr "El botón Compartir situado encima de las fotos envía las fotos selecci
 msgid "Select a few photos, press Share and choose your Pixelfed account: they go in one post, with a text."
 msgstr "Selecciona unas pocas fotos, pulsa Compartir y elige tu cuenta de Pixelfed: van en una sola publicación, con un texto."
 
-msgid "The language of the text, the descriptions and the hashtags of your posts"
-msgstr "El idioma del texto, las descripciones y los hashtags de tus publicaciones"
+msgid "The people who follow you may not read the language of your captions: choose theirs"
+msgstr "Quizá quienes te siguen no lean el idioma de tus pies de foto: elige el suyo"
 
 msgid "Language of your posts"
 msgstr "Idioma de tus publicaciones"
@@ -5468,9 +5501,6 @@ msgstr "Adónde van tus fotos"
 msgid "The test site works like Wikimedia Commons and is only there to try. Share a photo on it first, look at its page, then choose Wikimedia Commons. Your account is the same on both."
 msgstr "El sitio de pruebas funciona como Wikimedia Commons y solo sirve para probar. Comparte primero una foto en él, mira su página y luego elige Wikimedia Commons. Tu cuenta es la misma en los dos."
 
-msgid "Whether this box starts ticked when you import to a new album"
-msgstr "Si esta casilla empieza marcada cuando importas a un álbum nuevo"
-
 msgid "For new albums, fill in the fields with AI"
 msgstr "En los álbumes nuevos, rellenar los campos con IA"
 
@@ -5480,8 +5510,8 @@ msgstr "Para cada foto, la IA prepara un título, textos, categorías y temas. L
 msgid "Languages of the texts AI writes"
 msgstr "Idiomas de los textos que escribe la IA"
 
-msgid "Whether the Share window asks for the event of WikiPortraits"
-msgstr "Si la ventana Compartir pregunta por el evento de WikiPortraits"
+msgid "Only for the volunteers of WikiPortraits: it saves adding the banner and the category of the event by hand"
+msgstr "Solo para los voluntarios de WikiPortraits: ahorra añadir a mano el aviso y la categoría del evento"
 
 msgid "I take photos for WikiPortraits"
 msgstr "Hago fotos para WikiPortraits"
@@ -5501,6 +5531,12 @@ msgstr "Hacer ahora todas las copias"
 msgid "Sync every ticked disk and network folder that is connected, then send what is new to every ticked account. You can stop it: the next one goes on from there"
 msgstr "Sincronizar cada disco y carpeta de red marcados y conectados, y luego enviar lo nuevo a cada cuenta marcada. Puedes pararlo: la próxima vez sigue desde ahí"
 
+msgid "To find your photos there without rangée: they are ordinary files"
+msgstr "Para encontrar allí tus fotos sin rangée: son archivos normales"
+
+msgid "To know, before you press “Sync”, how much is waiting and whether there is room for it"
+msgstr "Para saber, antes de pulsar «Sincronización», cuánto está esperando y si hay sitio"
+
 msgid "Its folder"
 msgstr "Su carpeta"
 
@@ -5518,6 +5554,12 @@ msgstr "Un álbum se copia entero o no se copia: nunca solo una parte de sus fot
 
 msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online."
 msgstr "«No copiar» borra el álbum de esta copia en la próxima sincronización, una vez encontrada cada una de sus fotos en la unidad de trabajo activa. La copia de seguridad en línea es distinta: un álbum que ya no copias sigue en línea."
+
+msgid "To know where this backup goes, and to change its address or its keys"
+msgstr "Para saber adónde va esta copia, y cambiar su dirección o sus claves"
+
+msgid "Locks your photos before they leave your computer: neither the company nor a thief can look at them"
+msgstr "Cierra tus fotos con llave antes de que salgan de tu equipo: ni la empresa ni un ladrón pueden verlas"
 
 msgid "Account"
 msgstr "Cuenta"
@@ -5552,8 +5594,8 @@ msgstr "Para OVH, rangée usa sus precios públicos de diciembre de 2026, sin im
 msgid "Place names"
 msgstr "Nombres de lugares"
 
-msgid "The address of the service that names places; empty to ask none"
-msgstr "La dirección del servicio que da nombre a los lugares; vacía para no consultar ninguno"
+msgid "Your photos only hold numbers for where they were taken: this service turns them into names, such as “Paris”. Leave it empty to send nothing"
+msgstr "Tus fotos solo guardan números para decir dónde se hicieron: este servicio los convierte en nombres, como «París». Déjalo vacío para no enviar nada"
 
 msgid "Put back the address of the usual service, of OpenStreetMap"
 msgstr "Volver a poner la dirección del servicio habitual, el de OpenStreetMap"
@@ -5567,14 +5609,14 @@ msgstr "rangée envía a este servicio las posiciones de las fotos de una unidad
 msgid "Photos without a position"
 msgstr "Fotos sin posición"
 
-msgid "A photo without a position takes that of the photo taken nearest in time"
-msgstr "Una foto sin posición toma la de la foto tomada en el momento más cercano"
+msgid "A camera can lose its position for a while. The photo taken a minute later was most likely taken nearby: it lends its position"
+msgstr "Una cámara puede perder su posición un rato. La foto hecha un minuto después seguramente se hizo cerca: presta su posición"
 
 msgid "When importing, give them the position of the photo nearest in time"
 msgstr "Al importar, darles la posición de la foto más cercana en el tiempo"
 
-msgid "Beyond this many minutes between two photos, no position is borrowed"
-msgstr "Por encima de este número de minutos entre dos fotos, no se toma prestada ninguna posición"
+msgid "Fewer minutes if you travel fast, such as by car or by train: the position of an older photo would be wrong"
+msgstr "Menos minutos si te mueves rápido, en coche o en tren: la posición de una foto anterior sería errónea"
 
 msgid "Longest time between the two photos, in minutes"
 msgstr "Tiempo máximo entre las dos fotos, en minutos"
@@ -5585,17 +5627,14 @@ msgstr "A veces una cámara pierde su posición durante un rato. Una foto que ha
 msgid "After an import"
 msgstr "Después de una importación"
 
-msgid "Whether this box starts ticked on the Import page"
-msgstr "Si esta casilla aparece marcada de entrada en la página Importar"
-
 msgid "These tick the boxes of the Import page, where each import can still choose. No photo is analysed unless asked: there, or by Analyse, above the photos and in the menu of an album."
 msgstr "Estos ajustes marcan las casillas de la página Importar, donde cada importación aún puede elegir. Ninguna foto se analiza sin pedirlo: allí, o con Analizar, encima de las fotos y en el menú de un álbum."
 
 msgid "Photos that look alike"
 msgstr "Fotos parecidas"
 
-msgid "How much two photos may differ and still be taken as look-alikes"
-msgstr "Cuánto pueden diferir dos fotos y seguir considerándose parecidas"
+msgid "Move it to the left if different photos end up in one group, to the right if nearly the same ones stay apart"
+msgstr "Hacia la izquierda si fotos distintas acaban en un mismo grupo, hacia la derecha si las casi iguales quedan separadas"
 
 msgid "usual"
 msgstr "habitual"
@@ -5615,14 +5654,14 @@ msgstr "Un objetivo anamórfico comprime la imagen a lo largo. Añádelo aquí c
 msgid "Each day, a few of your old photos come back on the home page and in the left panel. rangée picks them by their dates, places, people and ratings, without AI."
 msgstr "Cada día, algunas de tus fotos antiguas vuelven a la página de inicio y al panel izquierdo. rangée las elige por sus fechas, lugares, personas y puntuaciones, sin IA."
 
-msgid "Without it, nothing comes back, and the bell tells of none"
-msgstr "Sin esto no vuelve nada, y la campana no avisa de ninguno"
+msgid "To see again photos you would not have looked for. Off if some are hard to look at, or if others see your screen"
+msgstr "Para volver a ver fotos que no habrías buscado. No si algunas son duras de mirar, o si otros ven tu pantalla"
 
 msgid "Show memories"
 msgstr "Mostrar recuerdos"
 
-msgid "One message a day, that takes the place of the one of the day before"
-msgstr "Un mensaje al día, que sustituye al del día anterior"
+msgid "Reminds you to look at them if you do not open the home page every day. One message a day, in place of the one of the day before"
+msgstr "Te recuerda mirarlos si no abres la página de inicio cada día. Un mensaje al día, en lugar del de la víspera"
 
 msgid "Tell of them in the bell"
 msgstr "Avisar de ellos en la campana"
@@ -5630,38 +5669,38 @@ msgstr "Avisar de ellos en la campana"
 msgid "On this day, the years before"
 msgstr "En esta fecha, en años anteriores"
 
-msgid "Photos taken around the same date, one year ago or more"
-msgstr "Fotos hechas alrededor de la misma fecha, hace un año o más"
+msgid "To remember what you did at this time of the year, one year ago or more"
+msgstr "Para recordar qué hacías por estas fechas, hace un año o más"
 
 msgid "People over the years"
 msgstr "Las personas a lo largo de los años"
 
-msgid "One person you named, in at least two different years"
-msgstr "Una persona a la que diste nombre, en al menos dos años distintos"
+msgid "To see how somebody changed over the years. Only people you named, in at least two different years"
+msgstr "Para ver cómo ha cambiado alguien con los años. Solo personas a las que pusiste nombre, en al menos dos años distintos"
 
 msgid "People often together"
 msgstr "Personas que suelen estar juntas"
 
-msgid "Two people or more you named, on the same photos on at least three different days. Those together over the most years come first."
-msgstr "Dos personas o más a las que diste nombre, en las mismas fotos en al menos tres días distintos. Primero van las que llevan más años juntas."
+msgid "To find the good times of a family or of friends again. Two people or more you named, together on at least three different days."
+msgstr "Para reencontrar los buenos momentos de una familia o de amigos. Dos o más personas a las que pusiste nombre, juntas al menos tres días distintos."
 
 msgid "Trips and albums"
 msgstr "Viajes y álbumes"
 
-msgid "An album, or a few days in one city, at least six months old"
-msgstr "Un álbum, o unos días en una misma ciudad, de hace al menos seis meses"
+msgid "To go back to a trip or a party once some time has passed: at least six months"
+msgstr "Para volver a un viaje o a una fiesta cuando ha pasado un tiempo: al menos seis meses"
 
 msgid "Years and seasons"
 msgstr "Años y estaciones"
 
-msgid "A year or a season that is over"
-msgstr "Un año o una estación que ha terminado"
+msgid "To look back at a whole year or season, once it is over"
+msgstr "Para repasar todo un año o una estación, cuando ha terminado"
 
 msgid "Its page only"
 msgstr "Solo su página"
 
-msgid "What a click on a memory shows. After a slideshow, Escape shows the page with its photos."
-msgstr "Lo que muestra un clic en un recuerdo. Tras un pase de diapositivas, Escape muestra la página con sus fotos."
+msgid "A slideshow to enjoy the photos, the page to sort or share them. After a slideshow, Escape shows the page."
+msgstr "Una presentación para disfrutar de las fotos, la página para ordenarlas o compartirlas. Tras una presentación, Escape muestra la página."
 
 msgid "A memory opens as"
 msgstr "Un recuerdo se abre como"
@@ -5669,8 +5708,8 @@ msgstr "Un recuerdo se abre como"
 msgid "Small line under the title"
 msgstr "Línea pequeña bajo el título"
 
-msgid "Without it, the small line tells the dates"
-msgstr "Sin esto, la línea pequeña indica las fechas"
+msgid "A few words about what you did can bring back more than a date"
+msgstr "Unas palabras sobre lo que hiciste pueden traer más recuerdos que una fecha"
 
 msgid "Have the LLM write the small line"
 msgstr "Que el LLM escriba la línea pequeña"
@@ -5729,11 +5768,17 @@ msgstr "Desactivar toda la IA"
 msgid "AI recognises no faces, reads no text on photos and writes nothing. You write captions, keywords and posts yourself."
 msgstr "La IA no reconoce las caras, no lee el texto de las fotos y no escribe nada. Escribes tú los pies de foto, las palabras clave y las publicaciones."
 
+msgid "For people who want no AI at all"
+msgstr "Para quien no quiere nada de IA"
+
 msgid "Disable LLM"
 msgstr "Desactivar los LLM"
 
 msgid "AI recognises faces and reads the text on photos, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
 msgstr "La IA reconoce las caras y lee el texto de las fotos, pero no escribe nada. Escribes tú los pies de foto, las palabras clave y las publicaciones. No se usa Ollama."
+
+msgid "To find photos by the people and the text on them, with nothing to install"
+msgstr "Para encontrar fotos por las personas y el texto que tienen, sin instalar nada"
 
 msgid "Enable LLM, but not to write texts"
 msgstr "Activar los LLM, pero no para escribir textos"
@@ -5741,11 +5786,17 @@ msgstr "Activar los LLM, pero no para escribir textos"
 msgid "AI recognises faces and reads the text on photos. The LLM finds and sorts keywords, understands what you type in the address bar, and helps with scripts. You write captions, titles and posts yourself. Ollama must be installed."
 msgstr "La IA reconoce las caras y lee el texto de las fotos. El LLM encuentra y ordena las palabras clave, comprende lo que escribes en la barra de direcciones, y ayuda con los scripts. Escribes tú los pies de foto, los títulos y las publicaciones. Ollama tiene que estar instalado."
 
+msgid "To find photos by what they show without typing keywords, when you want every sentence to be your own"
+msgstr "Para encontrar fotos por lo que muestran sin escribir palabras clave, cuando quieres que cada frase sea tuya"
+
 msgid "Enable LLM for everything"
 msgstr "Activar los LLM para todo"
 
 msgid "The same, and the LLM also writes texts: captions, titles, posts and the lines of memories. Ollama must be installed."
 msgstr "Lo mismo, y el LLM también escribe textos: pies de foto, títulos, publicaciones y las líneas de los recuerdos. Ollama tiene que estar instalado."
+
+msgid "To save the most time: you correct texts instead of writing them"
+msgstr "Para ahorrar más tiempo: corriges textos en vez de escribirlos"
 
 msgid "Sharpness, light, the automatic rating and look-alikes work in all four cases: they are calculated, without AI. Turning AI off erases nothing: names, captions and keywords stay."
 msgstr "La nitidez, la luz, la puntuación automática y las fotos parecidas funcionan en los cuatro casos: se calculan, sin IA. Desactivar la IA no borra nada: los nombres, los pies de foto y las palabras clave se quedan."
@@ -5753,8 +5804,8 @@ msgstr "La nitidez, la luz, la puntuación automática y las fotos parecidas fun
 msgid "Ollama"
 msgstr "Ollama"
 
-msgid "The address of the service on your computer that writes descriptions"
-msgstr "La dirección del servicio que, en tu equipo, escribe las descripciones"
+msgid "Change it only if Ollama runs on another computer of yours, such as a faster one. Your photos are then sent to that computer"
+msgstr "Cámbiala solo si Ollama funciona en otro equipo tuyo, por ejemplo uno más rápido. Tus fotos se envían entonces a ese equipo"
 
 msgid "Ask Ollama again which models it holds"
 msgstr "Volver a preguntar a Ollama qué modelos tiene"
@@ -5762,20 +5813,20 @@ msgstr "Volver a preguntar a Ollama qué modelos tiene"
 msgid "Address of Ollama"
 msgstr "Dirección de Ollama"
 
-msgid "The model that looks at your photos and describes them, among those installed that can see"
-msgstr "El modelo que mira tus fotos y las describe, entre los instalados que saben ver"
+msgid "A larger model often describes better, but it is slower and needs more memory. Only the installed ones that can see are listed"
+msgstr "Un modelo más grande suele describir mejor, pero es más lento y necesita más memoria. Solo aparecen los instalados que pueden ver"
 
 msgid "Model for titles, captions and keywords"
 msgstr "Modelo para los títulos, los pies de foto y las palabras clave"
 
-msgid "The model that writes and translates your posts, sorts keywords and writes about your memories, among those installed"
-msgstr "El modelo que escribe y traduce tus publicaciones, ordena las palabras clave y escribe sobre tus recuerdos, entre los instalados"
+msgid "The best model to look at photos is not always the best to write. This one writes and translates your posts, sorts keywords and writes about your memories"
+msgstr "El mejor modelo para mirar fotos no siempre es el mejor para escribir. Este escribe y traduce tus publicaciones, ordena palabras clave y escribe sobre tus recuerdos"
 
 msgid "Model for posts and translations"
 msgstr "Modelo para las publicaciones y las traducciones"
 
-msgid "The model that writes, corrects and explains your scripts, among those installed. It is the one for posts until you choose another"
-msgstr "El modelo que escribe, corrige y explica tus scripts, entre los instalados. Es el de las publicaciones hasta que elijas otro"
+msgid "Some models are better at writing code than at writing texts. Until you choose one, it is the model for posts"
+msgstr "Algunos modelos escriben mejor código que textos. Hasta que elijas uno, es el modelo de las publicaciones"
 
 msgid "Model for scripts"
 msgstr "Modelo para los scripts"
@@ -5783,17 +5834,17 @@ msgstr "Modelo para los scripts"
 msgid "Texts"
 msgstr "Textos"
 
-msgid "The language titles and captions are written in, among those the usual models know well"
-msgstr "El idioma de los títulos y los pies de foto, entre los que los modelos habituales conocen bien"
+msgid "Choose the language you search in: photos are also found by the words of their titles and captions"
+msgstr "Elige el idioma en el que buscas: las fotos también se encuentran por las palabras de sus títulos y pies de foto"
 
 msgid "Language of the titles and captions"
 msgstr "Idioma de los títulos y los pies de foto"
 
-msgid "Without it, the address bar only looks for the words you type"
-msgstr "Sin esto, la barra de direcciones solo busca las palabras que escribes"
+msgid "So that you can ask in your own words, instead of learning what to type. Off, the address bar only looks for the words you type"
+msgstr "Para pedir con tus propias palabras, en vez de aprender qué escribir. Si no, la barra de direcciones solo busca las palabras que escribes"
 
-msgid "How different the text is each time you have a post written again"
-msgstr "Cuánto cambia el texto cada vez que haces reescribir una publicación"
+msgid "Raise it if the texts you get look too much alike. Lower it if they say things that are not true"
+msgstr "Súbela si los textos que obtienes se parecen demasiado. Bájala si dicen cosas que no son verdad"
 
 msgid "plain"
 msgstr "sencillo"
@@ -5852,17 +5903,17 @@ msgstr "Mostrar u ocultar lo que rangée ha ido anotando mientras trabajaba"
 msgid "Put the photos back as they were"
 msgstr "Dejar las fotos como estaban"
 
-msgid "Once imported, photos get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
-msgstr "Una vez importadas, las fotos reciben estrellas según su nitidez y su exposición, y las que se parecen se agrupan. Describir las fotos lo necesita: la casilla sigue marcada mientras «Describir las fotos» lo esté."
+msgid "To find the best photos quickly: once imported, they get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
+msgstr "Para encontrar rápido las mejores fotos: una vez importadas, reciben estrellas según la nitidez y la exposición, y las parecidas van juntas. «Describir las fotos» necesita esta casilla: sigue marcada mientras lo esté la otra."
 
-msgid "Once imported, the faces of the photos are looked for, to name the people"
-msgstr "Una vez importadas las fotos, se buscan sus caras, para nombrar a las personas"
+msgid "To find all the photos of somebody later: once imported, faces are looked for, and you name them"
+msgstr "Para encontrar más tarde todas las fotos de alguien: una vez importadas, se buscan las caras, y tú les pones nombre"
 
-msgid "Once imported, the text written on the photos (signs, menus, posters…) is read, to find them by it. It takes about 2 seconds per photo."
-msgstr "Tras la importación, se lee el texto escrito en las fotos (letreros, menús, carteles…), para encontrarlas por él. Tarda unos 2 segundos por foto."
+msgid "To find a photo by what is written on it, such as a sign, a menu or a poster. It takes about 2 seconds per photo."
+msgstr "Para encontrar una foto por lo que hay escrito en ella, como un letrero, un menú o un cartel. Tarda unos 2 segundos por foto."
 
-msgid "Once imported, a model writes a title, a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
-msgstr "Una vez importadas las fotos, un modelo escribe un título, un pie de foto y palabras clave para las que no los tienen; las fotos casi idénticas reciben los mismos. Esto necesita «Calidad y fotos parecidas», que esta casilla marca y mantiene marcada."
+msgid "To find photos by what they show without typing it yourself: a model writes a title, a caption and keywords for photos that have none. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
+msgstr "Para encontrar fotos por lo que muestran sin escribirlo tú: un modelo escribe un título, un pie de foto y palabras clave para las que no tienen. Necesita «Calidad y fotos parecidas», así que marca esa casilla y la mantiene marcada."
 
 msgid "Copy the chosen photos to the working drive and verify each copy"
 msgstr "Copiar las fotos elegidas a la unidad de trabajo y verificar cada copia"
@@ -5870,8 +5921,8 @@ msgstr "Copiar las fotos elegidas a la unidad de trabajo y verificar cada copia"
 msgid "From"
 msgstr "Desde"
 
-msgid "The card, phone, camera or folder to import from"
-msgstr "La tarjeta, el teléfono, la cámara o la carpeta desde donde importar"
+msgid "For when several cards, phones or cameras are connected: choose the one to import from"
+msgstr "Para cuando hay varias tarjetas, teléfonos o cámaras conectados: elige desde cuál importar"
 
 msgid "Choose a folder…"
 msgstr "Elegir una carpeta…"
@@ -5891,23 +5942,23 @@ msgstr "Por fecha, luego lugar"
 msgid "By place, then date"
 msgstr "Por lugar, luego fecha"
 
-msgid "How the photos to import are grouped in the list below"
-msgstr "Cómo se agrupan en la lista de abajo las fotos por importar"
+msgid "By date to find the photos of a day, by place to put a whole trip in one album"
+msgstr "Por fecha para encontrar las fotos de un día, por lugar para poner todo un viaje en un álbum"
 
 msgid "JPEG/HEIF"
 msgstr "JPEG/HEIF"
 
-msgid "Import the JPEG and HEIF files"
-msgstr "Importar los archivos JPEG y HEIF"
+msgid "Untick it if you only work from raw files"
+msgstr "Desmárcalo si solo trabajas con archivos RAW"
 
 msgid "Raw"
 msgstr "Raw"
 
-msgid "Import the raw files"
-msgstr "Importar los archivos raw"
+msgid "Untick it to save room if you never edit your photos"
+msgstr "Desmárcalo para ahorrar espacio si nunca editas tus fotos"
 
-msgid "Import the videos"
-msgstr "Importar los vídeos"
+msgid "Untick it if you only want photos on this drive: videos take much room"
+msgstr "Desmárcalo si solo quieres fotos en esta unidad: los vídeos ocupan mucho"
 
 msgid "What is not ticked stays where it is, and is never deleted"
 msgstr "Lo que no está marcado se queda donde está y nunca se elimina"
@@ -5915,11 +5966,11 @@ msgstr "Lo que no está marcado se queda donde está y nunca se elimina"
 msgid "Album name"
 msgstr "Nombre del álbum"
 
-msgid "The name of the album photos are imported into"
-msgstr "El nombre del álbum al que se importan las fotos"
+msgid "An album keeps the photos of an event together, so that you find, share and back them up as a whole. Without one, they are filed by day"
+msgstr "Un álbum mantiene juntas las fotos de un evento: las encuentras, compartes y copias en bloque. Sin álbum, se guardan por día"
 
-msgid "Optional: written on every photo imported into the album named above. Photos already on the drive are left as they are."
-msgstr "Opcional: se escribe en cada foto importada al álbum indicado arriba. Las fotos que ya están en la unidad se dejan como están."
+msgid "To find these photos by these words later, without typing them on each one. They are written on every photo imported into this album; those already on the drive are left as they are."
+msgstr "Para encontrar después estas fotos por estas palabras, sin escribirlas en cada una. Se escriben en todas las fotos importadas a este álbum; las que ya están en la unidad se quedan como están."
 
 msgid "Keywords, separated by commas"
 msgstr "Palabras clave, separadas por comas"
@@ -5933,14 +5984,14 @@ msgstr "Una línea por evento: las fotos tomadas una tras otra en el mismo lugar
 msgid "Every file is read again from the drive and compared with the checksum recorded when it was imported. A full drive takes hours; the check can be stopped and resumed."
 msgstr "Cada archivo se lee de nuevo desde la unidad y se compara con la suma de verificación registrada al importarlo. Una unidad llena tarda horas; la comprobación se puede detener y reanudar."
 
-msgid "What to verify"
-msgstr "Qué verificar"
+msgid "Reading a whole drive takes hours. Choose one album to check it now"
+msgstr "Leer una unidad entera lleva horas. Elige un álbum para comprobar solo ese ahora"
 
 msgid "Resume the previous check (skip the files it already verified)"
 msgstr "Reanudar la comprobación anterior (omitir los archivos que ya verificó)"
 
-msgid "Files the stopped check had verified are not read again"
-msgstr "Los archivos que la comprobación detenida había verificado no se leen de nuevo"
+msgid "Saves you the hours already spent: the files the stopped check had verified are not read again"
+msgstr "Te ahorra las horas ya dedicadas: los archivos verificados antes de parar no se vuelven a leer"
 
 msgid "Read every file again and compare it with its checksum"
 msgstr "Leer de nuevo cada archivo y compararlo con su suma de verificación"
@@ -6122,6 +6173,9 @@ msgstr "Renombrar"
 msgid "Giving the name of someone else makes one person of the two."
 msgstr "Dar el nombre de otra persona hace de las dos una sola."
 
+msgid "With a name, you find all the photos of this person at once"
+msgstr "Con un nombre, encuentras de una vez todas las fotos de esta persona"
+
 msgid "All the faces of this group are given the name."
 msgstr "Todas las caras de este grupo reciben el nombre."
 
@@ -6185,6 +6239,9 @@ msgstr "Álbum nuevo"
 msgid "The album is filed under the current month."
 msgstr "El álbum se clasifica en el mes en curso."
 
+msgid "An album keeps the photos of an event together, so that you find, share and back them up as a whole"
+msgstr "Un álbum mantiene juntas las fotos de un evento: las encuentras, compartes y copias en bloque"
+
 msgid "Album created:"
 msgstr "Álbum creado:"
 
@@ -6193,6 +6250,9 @@ msgstr "Renombrar el álbum"
 
 msgid "Its folder on the drive is renamed; its photos are not touched."
 msgstr "Su carpeta en la unidad cambia de nombre; sus fotos no se tocan."
+
+msgid "The name is what you look for later: choose the words you will remember"
+msgstr "El nombre es lo que buscarás más tarde: elige palabras que vayas a recordar"
 
 msgid "Album renamed:"
 msgstr "Álbum renombrado:"
@@ -6377,8 +6437,8 @@ msgstr "Escribe unas coordenadas, como 48.8822, 2.3372, o un nombre de lugar, co
 msgid "A place name is sent to the place-name service to find where it is."
 msgstr "Un nombre de lugar se envía al servicio de nombres de lugares para averiguar dónde está."
 
-msgid "Coordinates, or the name of a place"
-msgstr "Coordenadas, o el nombre de un lugar"
+msgid "With a position, the photo shows on the map and is found by its place"
+msgstr "Con una posición, la foto sale en el mapa y se encuentra por su lugar"
 
 msgid "There is nobody else to merge with: name someone first"
 msgstr "No hay nadie más con quien fusionar: nombra primero a alguien"
@@ -6389,8 +6449,8 @@ msgstr "Fusionar"
 msgid "These faces become faces of the person chosen, under that person's name."
 msgstr "Estas caras pasan a ser caras de la persona elegida, con el nombre de esa persona."
 
-msgid "The person these faces are faces of"
-msgstr "La persona a la que pertenecen estas caras"
+msgid "For when the same person was found twice: choose the name all the faces go under"
+msgstr "Para cuando la misma persona se encontró dos veces: elige el nombre que llevarán todas las caras"
 
 msgid "Select a face first"
 msgstr "Selecciona primero una cara"
@@ -6407,14 +6467,14 @@ msgstr "Mover la palabra clave"
 msgid "It stays where you put it: the model never moves it again. The XMP files of its photos follow."
 msgstr "Se queda donde la pones: el modelo no vuelve a moverla. Los archivos XMP de sus fotos la siguen."
 
-msgid "The branch, or the group of a branch, it goes to"
-msgstr "La rama, o el grupo de una rama, a la que va"
+msgid "Choose where you would look for this keyword in the left panel"
+msgstr "Elige dónde buscarías esta palabra clave en el panel izquierdo"
 
 msgid "New group in this branch, if you want one"
 msgstr "Nuevo grupo en esta rama, si quieres uno"
 
-msgid "A name typed here makes a group in the branch chosen above, and puts the keyword in it"
-msgstr "Un nombre escrito aquí crea un grupo en la rama elegida arriba y pone en él la palabra clave"
+msgid "For when no group fits: a name typed here makes one in the branch chosen above"
+msgstr "Para cuando ningún grupo sirve: un nombre escrito aquí crea uno en la rama elegida arriba"
 
 msgid "These photos will be analysed after those being analysed now"
 msgstr "Estas fotos se analizarán después de las que se están analizando"
@@ -6632,9 +6692,6 @@ msgstr "Probando la velocidad: 30 segundos como máximo. El resultado se muestra
 msgid "Open a working drive first: the reports of a memory card are kept on it."
 msgstr "Abre primero una unidad de trabajo: los informes de una tarjeta de memoria se guardan en ella."
 
-msgid "Type the name, then press Enter"
-msgstr "Escribe el nombre y luego pulsa Intro"
-
 msgid "Script"
 msgstr "Script"
 
@@ -6659,8 +6716,8 @@ msgstr "La cámara, el objetivo y la exposición se muestran para"
 msgid "photos or fewer."
 msgstr "fotos o menos."
 
-msgid "For the photos of this album, a model prepares the title, the texts, the categories and the subjects. You read them in the Share window. Nothing is shared by itself."
-msgstr "Para las fotos de este álbum, un modelo prepara el título, los textos, las categorías y los temas. Los lees en la ventana Compartir. Nada se comparte solo."
+msgid "Tick it if this album is for Wikimedia Commons: the title, the texts, the categories and the subjects are then ready to be corrected when you share. Nothing is shared by itself."
+msgstr "Márcalo si este álbum es para Wikimedia Commons: el título, los textos, las categorías y los temas están entonces listos para corregirlos al compartir. Nada se comparte solo."
 
 msgid "Copy the text written on the photo"
 msgstr "Copiar el texto escrito en la foto"
@@ -6686,8 +6743,17 @@ msgstr "Título, pie de foto o palabras clave escritos por el modelo"
 msgid "Type, then press Enter or click elsewhere: it is written on the selected photos"
 msgstr "Escribe y luego pulsa Intro o haz clic en otro sitio: se escribe en las fotos seleccionadas"
 
+msgid "A few words to find and recognise the photo."
+msgstr "Unas palabras para encontrar y reconocer la foto."
+
+msgid "To remember what happened, long after. It is proposed when you share the photo."
+msgstr "Para recordar qué pasó, mucho después. Se propone cuando compartes la foto."
+
 msgid "Keywords, with commas between them"
 msgstr "Palabras clave, con comas entre ellas"
+
+msgid "To find the photo together with others like it."
+msgstr "Para encontrar la foto junto con otras parecidas."
 
 msgid "Not read"
 msgstr "No leído"
@@ -6938,8 +7004,8 @@ msgstr "Añadir un objetivo"
 msgid "It can then be chosen for the other photos too. When its name says “anamorphic” and a ratio, such as 1.6, its photos are put right."
 msgstr "Después se puede elegir también para las demás fotos. Cuando su nombre dice «anamorphic» y una proporción, como 1.6, sus fotos se corrigen."
 
-msgid "The name of the lens, such as Helios 44-2 58mm f/2"
-msgstr "El nombre del objetivo, como Helios 44-2 58mm f/2"
+msgid "So that you find the photos taken with it by its name, such as Helios 44-2 58mm f/2"
+msgstr "Para encontrar por su nombre las fotos hechas con él, como Helios 44-2 58mm f/2"
 
 msgid "Focal length in mm, if you know it"
 msgstr "Distancia focal en mm, si la sabes"
@@ -6983,8 +7049,8 @@ msgstr "Detener esta tarea; lo que ha hecho queda hecho"
 msgid "Delete files from the origin once copied and verified"
 msgstr "Eliminar los archivos del origen una vez copiados y verificados"
 
-msgid "Each file is removed from where it came from once its copy is verified; this can be changed until the import ends"
-msgstr "Cada archivo se quita de donde venía una vez verificada su copia; esto se puede cambiar hasta que termine la importación"
+msgid "Saves you emptying the card yourself. Each file is deleted only once its copy is verified, and you can change your mind until the import ends"
+msgstr "Te ahorra vaciar la tarjeta tú. Cada archivo solo se elimina cuando su copia está verificada, y puedes cambiar de idea hasta que termine la importación"
 
 msgid "Master database"
 msgstr "Base de datos principal"
@@ -7115,8 +7181,8 @@ msgstr "Selecciona de 2 a 16 fotos para compararlas"
 msgid "Films cannot be compared: unselect them first"
 msgstr "Los vídeos no se pueden comparar: deselecciónalos primero"
 
-msgid "By how much this lens squeezes the picture, such as 1.6. Press Enter to keep it"
-msgstr "Cuánto comprime la imagen este objetivo, por ejemplo 1,6. Pulsa Intro para guardarlo"
+msgid "With a wrong ratio, people look too thin or too wide. It is often written on the lens, such as 1.6. Press Enter to keep it"
+msgstr "Con una relación equivocada, la gente parece demasiado delgada o ancha. Suele estar escrita en el objetivo, como 1,6. Pulsa Intro para guardarla"
 
 msgid "Take this lens out of the table: its photos are shown as the camera wrote them"
 msgstr "Quitar este objetivo de la tabla: sus fotos se muestran como las escribió la cámara"
@@ -7133,17 +7199,20 @@ msgstr "Añadir un objetivo anamórfico"
 msgid "These are the lenses of the photos you imported."
 msgstr "Estos son los objetivos de las fotos que has importado."
 
-msgid "The lens that squeezes the picture"
-msgstr "El objetivo que comprime la imagen"
+msgid "Choose the lens whose photos look squeezed, with people too thin"
+msgstr "Elige el objetivo cuyas fotos parecen comprimidas, con gente demasiado delgada"
 
 msgid "Ratio, such as 1.6"
 msgstr "Relación, por ejemplo 1,6"
 
-msgid "The ratio of a lens is a number from 1 to 2.5"
-msgstr "La relación de un objetivo es un número de 1 a 2,5"
+msgid "rangée uses it to show the photos as they should be. It is often written on the lens: a number from 1 to 2.5"
+msgstr "rangée la usa para mostrar las fotos como deben ser. Suele estar escrita en el objetivo: un número de 1 a 2,5"
 
 msgid "Working out what an image weighs…"
 msgstr "Calculando cuánto pesa una imagen…"
+
+msgid "The ratio of a lens is a number from 1 to 2.5"
+msgstr "La relación de un objetivo es un número de 1 a 2,5"
 
 msgid "no installed program reads such files"
 msgstr "ningún programa instalado lee este tipo de archivos"

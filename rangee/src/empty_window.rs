@@ -118,7 +118,7 @@ pub fn ask(
     words.set_xalign(0.0);
     check.set_child(Some(&words));
     check.set_tooltip_text(Some(&tr(
-        "They are in the trash of this drive. Deleted, they cannot be put back.",
+        "Tick it if you are sure you do not want them: it makes room for the next trip. Deleted, they cannot be put back.",
     )));
     check.set_visible(thrown > 0);
     let sum = gtk::Label::new(None);

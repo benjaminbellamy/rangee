@@ -2,6 +2,9 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
+msgid "To tell the window of rangée from the others at a glance, or because you like this colour"
+msgstr ""
+
 msgid "Automatic"
 msgstr ""
 
@@ -59,19 +62,19 @@ msgstr ""
 msgid "Application key"
 msgstr ""
 
-msgid "The first of the three codes OVH gives"
+msgid "OVH wants three codes together, to be sure of who asks. This is the first it shows"
 msgstr ""
 
 msgid "Application secret"
 msgstr ""
 
-msgid "The second of the three codes OVH gives"
+msgid "OVH wants three codes together, to be sure of who asks. This is the second it shows"
 msgstr ""
 
 msgid "Consumer key"
 msgstr ""
 
-msgid "The third of the three codes OVH gives"
+msgid "OVH wants three codes together, to be sure of who asks. This is the third it shows"
 msgstr ""
 
 msgid "The three codes are kept in the keyring of your computer, never on the drive."
@@ -104,10 +107,10 @@ msgstr ""
 msgid "Read these steps in the documentation of OVH, in your browser"
 msgstr ""
 
-msgid "The endpoint of the storage: the address its company gives for it"
+msgid "Tells rangée where your container is. The company that rents it gives this address"
 msgstr ""
 
-msgid "The name you gave to the container"
+msgid "You can have several containers at the same address: this says which one your files go to"
 msgstr ""
 
 msgid "Endpoint"
@@ -119,34 +122,34 @@ msgstr ""
 msgid "Access key"
 msgstr ""
 
-msgid "The first of the two keys the company gives for this container"
+msgid "Tells the company who is asking, as a user name does. It gives you two keys: this is the first"
 msgstr ""
 
 msgid "Secret key"
 msgstr ""
 
-msgid "The second of the two keys the company gives for this container"
+msgid "Proves that it is you, as a password does: never give it to anybody. It is the second of the two keys"
 msgstr ""
 
 msgid "A container is the place your files go to. Others say bucket. The keys are kept in the keyring of your computer, never on the drive."
 msgstr ""
 
-msgid "The name of the server, as the company that hosts it gives it"
+msgid "Tells rangée where to send your files. The company that hosts the server gives this name"
 msgstr ""
 
-msgid "The port of the server. Leave it empty for the usual one, unless the company that hosts it gives another"
+msgid "Some companies do not use the usual port: rangée then finds the server only with the number they give. Otherwise leave it empty"
 msgstr ""
 
-msgid "Your name on this server"
+msgid "The server only lets in the users it knows. The company that hosts it gives this name"
 msgstr ""
 
-msgid "The folder of the server the shared albums go in"
+msgid "Keeps your shared albums apart from the rest of your website"
 msgstr ""
 
-msgid "The address people type in their browser to see your website"
+msgid "The links you send begin with it. It is often not the name of the server"
 msgstr ""
 
-msgid "What follows the web address to see that same folder in a browser"
+msgid "A folder often has a longer name on the server than on the website. Without the right one, the links show nothing"
 msgstr ""
 
 msgid "Server, to send the files"
@@ -173,19 +176,19 @@ msgstr ""
 msgid "Password"
 msgstr ""
 
-msgid "Sign in with the password of this user"
+msgid "The simplest way: hosting companies usually give a password"
 msgstr ""
 
 msgid "SSH key"
 msgstr ""
 
-msgid "Sign in with a private key that is on your computer. No password is sent"
+msgid "Safer than a password, as nothing that can be stolen is sent. Only if the server knows your key"
 msgstr ""
 
 msgid "Sign in with"
 msgstr ""
 
-msgid "The password of this user on the server"
+msgid "The server asks for it to be sure that it is you"
 msgstr ""
 
 msgid "The company that hosts your website gives the server, the user and the password, often under “FTP access”."
@@ -194,7 +197,7 @@ msgstr ""
 msgid "The password is kept in the keyring of your computer, never on the drive."
 msgstr ""
 
-msgid "The file of your private key, the one whose name does not end with “.pub”"
+msgid "rangée signs in with it, in place of a password. Choose the file whose name does not end with “.pub”"
 msgstr ""
 
 msgid "Choose…"
@@ -209,13 +212,13 @@ msgstr ""
 msgid "Passphrase of the key"
 msgstr ""
 
-msgid "What you type when you use this key. Leave it empty if the key has none"
+msgid "Some keys are locked with a passphrase, in case somebody steals the file. Leave it empty if yours has none"
 msgstr ""
 
 msgid "rangée remembers where this file is, and never copies it. The passphrase is kept in the keyring of your computer, never on the drive."
 msgstr ""
 
-msgid "The address of your Immich server"
+msgid "Tells rangée where to send your photos: it is the address you type in your browser to open Immich"
 msgstr ""
 
 msgid "Address of Immich"
@@ -224,7 +227,7 @@ msgstr ""
 msgid "Key of Immich"
 msgstr ""
 
-msgid "An API key made in your Immich account"
+msgid "Lets rangée send photos without knowing your password. You can delete it in Immich at any time, and rangée can no longer get in"
 msgstr ""
 
 msgid "Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create."
@@ -236,13 +239,13 @@ msgstr ""
 msgid "Connect opens it in your browser: say yes there, and rangée is connected. rangée never sees your password. The key it is given is kept in the keyring of your computer, never on the drive."
 msgstr ""
 
-msgid "The address of the Pixelfed server your account is on, such as https://pixelfed.social"
+msgid "Pixelfed is many servers: this says which one holds your account, such as https://pixelfed.social"
 msgstr ""
 
 msgid "Address of your Pixelfed server"
 msgstr ""
 
-msgid "What you call this account. You can leave it empty"
+msgid "To tell your accounts apart in the Share menu and in your backups. You can leave it empty"
 msgstr ""
 
 msgid "Name, as you like it"
@@ -479,13 +482,13 @@ msgstr ""
 msgid "Address of the page"
 msgstr ""
 
-msgid "The words the link is made of, without spaces nor accents"
+msgid "People see these words in the link you send them: short and clear ones are easier to trust and to remember. Without spaces nor accents"
 msgstr ""
 
 msgid "Add random letters"
 msgstr ""
 
-msgid "Ten letters at the end of the link, so that nobody finds it by chance"
+msgid "So that nobody finds the album by guessing its link. Untick it only for photos that anyone may see"
 msgstr ""
 
 msgid "Without them, anybody can guess the link and see the photos."
@@ -647,10 +650,10 @@ msgstr ""
 msgid "Do not copy"
 msgstr ""
 
-msgid "Whether this album goes to this storage. An album goes whole or not at all"
+msgid "Back up the albums you could not bear to lose; leave out those not worth paying for. An album goes whole or not at all"
 msgstr ""
 
-msgid "Whether this album is on this copy. The next sync does it: “Do not copy” deletes the album from this copy"
+msgid "Leave out the albums you do not need there, to save room. The next sync does it: “Do not copy” deletes the album from this copy"
 msgstr ""
 
 msgid "Backup:"
@@ -722,7 +725,7 @@ msgstr ""
 msgid "Marked for the trash"
 msgstr ""
 
-msgid "rangée remembers the albums of all your drives. Those that are not on the drive you use now are grey."
+msgid "To find which drive an album is on, even when it is not connected. Those that are not on the drive you use now are grey."
 msgstr ""
 
 msgid "Settings"
@@ -998,10 +1001,10 @@ msgstr ""
 msgid "All the albums"
 msgstr ""
 
-msgid "Tick every album, or none"
+msgid "Quicker than one by one: untick it, then tick the few you want"
 msgstr ""
 
-msgid "Bring the photos of this album"
+msgid "Untick it to leave this album where it is, for example when there is not enough room"
 msgstr ""
 
 msgid "Bring"
@@ -1046,7 +1049,7 @@ msgstr ""
 msgid "The test site"
 msgstr ""
 
-msgid "Try on the test site first, then choose Wikimedia Commons"
+msgid "Everyone sees a photo on Wikimedia Commons, and you cannot delete it yourself. Learn on the test site first, where mistakes do not matter"
 msgstr ""
 
 msgid "Everyone may reuse the photo if they name you, and share what they make of it under the same licence."
@@ -1058,7 +1061,19 @@ msgstr ""
 msgid "Everyone may reuse the photo in any way, without naming you."
 msgstr ""
 
-msgid "AI writes a caption and a description in this language. Each language takes a few more seconds per photo."
+msgid "If you want what others make of your photo to stay free too"
+msgstr ""
+
+msgid "If you want your photo used as much as possible, with your name"
+msgstr ""
+
+msgid "If you want nothing in return, not even your name"
+msgstr ""
+
+msgid "Saves you choosing it for each photo. Wikimedia Commons only takes photos that everyone may reuse."
+msgstr ""
+
+msgid "People all over the world look for photos on Wikimedia Commons, and find them more easily in their own language. Each language takes a few more seconds per photo."
 msgstr ""
 
 msgid "Another of these photos has this title."
@@ -1088,16 +1103,16 @@ msgstr ""
 msgid "Two texts are in the same language, under Description."
 msgstr ""
 
-msgid "The language the caption and the description are written in"
+msgid "So that each reader gets the text in a language they know"
 msgstr ""
 
 msgid "Remove the texts in this language"
 msgstr ""
 
-msgid "What the photo shows, in one line"
+msgid "Tells people at once whether it is the photo they need. In one line"
 msgstr ""
 
-msgid "A longer text, if you want one"
+msgid "For what does not fit in one line: who, where, when and why"
 msgstr ""
 
 msgid "Language"
@@ -1121,19 +1136,19 @@ msgstr ""
 msgid "Search Wikidata"
 msgstr ""
 
-msgid "Type a name, then choose among what Wikidata knows; Enter takes the first"
+msgid "So that people who look for this person, place or thing find your photo. Type a name, then choose; Enter takes the first"
 msgstr ""
 
 msgid "Search the categories"
 msgstr ""
 
-msgid "Type how the category starts, then choose one; Enter takes the first"
+msgid "Without a category, few people find a photo on Commons. Type how it starts, then choose one; Enter takes the first"
 msgstr ""
 
 msgid "Search the events of WikiPortraits"
 msgstr ""
 
-msgid "Type words of the event or its year, then choose one; Enter takes the first"
+msgid "Puts the photo with the others of the same event. Type words of the event or its year, then choose one; Enter takes the first"
 msgstr ""
 
 msgid "Not found? Create it in Wikidata…"
@@ -1169,7 +1184,7 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
-msgid "The title of the photo on Commons"
+msgid "People search Commons by the title, and choose a photo by it"
 msgstr ""
 
 msgid "It becomes the name of the file. It says what the photo shows, and no other file on Commons has it."
@@ -1226,7 +1241,7 @@ msgstr ""
 msgid "What others may do with the photo"
 msgstr ""
 
-msgid "The name shown as the author of the photo"
+msgid "People who use the photo are to name its author: this is the name they will write"
 msgstr ""
 
 msgid "Author"
@@ -1247,7 +1262,7 @@ msgstr ""
 msgid "Date and place"
 msgstr ""
 
-msgid "When the photo was taken: year, month, day, then the time if it is known"
+msgid "People look for photos of a given time or event. Year, month, day, then the time if it is known"
 msgstr ""
 
 msgid "Left empty, the page says that the date is not known."
@@ -1256,7 +1271,7 @@ msgstr ""
 msgid "Show the place where it was taken"
 msgstr ""
 
-msgid "Whether the page and the file say where the photo was taken"
+msgid "Helps people who look for photos of this place. Untick it if it shows where somebody lives"
 msgstr ""
 
 msgid "Place"
@@ -1301,28 +1316,28 @@ msgstr ""
 msgid "Show this photo on the page of {} in Wikidata"
 msgstr ""
 
-msgid "Put this photo there once it is on Commons. Only one photo can be chosen."
+msgid "Wikipedia articles often show that picture: many more people then see your photo. Only one photo can be chosen."
 msgstr ""
 
 msgid "That page has no picture yet. Wikipedia articles often show the picture of Wikidata: choose a good one."
 msgstr ""
 
-msgid "The name, as it is usually written"
+msgid "People find this person or thing by its name: write it as it is usually written"
 msgstr ""
 
-msgid "What this person or thing is, to tell it from others of the same name"
+msgid "Many people and things share a name: these words tell them apart"
 msgstr ""
 
 msgid "French film director"
 msgstr ""
 
-msgid "The language of the two fields above"
+msgid "Wikidata keeps names in many languages, and must know which one this is"
 msgstr ""
 
 msgid "It is a person"
 msgstr ""
 
-msgid "Whether Wikidata is told that this is a human being"
+msgid "So that Wikidata does not take a person for a place or a thing"
 msgstr ""
 
 msgid "What it is, in a few words"
@@ -1415,16 +1430,16 @@ msgstr ""
 msgid "There is not enough room: say “Do not copy” of some albums, or make room on the disk."
 msgstr ""
 
-msgid "On: every sync brings here the albums this drive lacks. Off: this drive keeps those it holds now, and those you choose"
+msgid "On for a drive that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as the disk of a laptop: it keeps the albums it holds and those you choose"
 msgstr ""
 
-msgid "Whether an album is on this copy when nothing else is said of it"
+msgid "On so that no new album is ever forgotten. Off if this disk is too small for all of them: you then choose album by album"
 msgstr ""
 
 msgid "See the albums"
 msgstr ""
 
-msgid "Show all the albums, and say of each whether it is on this copy"
+msgid "For the albums that are not to follow the choice above, such as one too heavy for this copy"
 msgstr ""
 
 msgid "This copy is synced with the others."
@@ -1439,7 +1454,7 @@ msgstr ""
 msgid "Disk"
 msgstr ""
 
-msgid "Sync this copy with the others, and show it with the albums"
+msgid "Untick it to leave this copy as it is for a while, without losing what you set here"
 msgstr ""
 
 msgid "Sync"
@@ -1472,7 +1487,7 @@ msgstr ""
 msgid "A code is written on the photo"
 msgstr ""
 
-msgid "The letters written in a corner of the photo"
+msgid "Each shared copy has its own code: it tells which share this one comes from"
 msgstr ""
 
 msgid "Look for this code"
@@ -1700,28 +1715,28 @@ msgstr ""
 msgid "This changes the page online. Your own photos are not touched, and their drive is not needed."
 msgstr ""
 
-msgid "The title of the page"
+msgid "The first thing visitors read: it tells them what they are looking at"
 msgstr ""
 
 msgid "A line of text, if you like"
 msgstr ""
 
-msgid "Shown under the title of the page"
+msgid "To say a word to the people you send the link to. It is under the title"
 msgstr ""
 
 msgid "The page shows:"
 msgstr ""
 
-msgid "When each photo was taken"
+msgid "So that visitors can follow the days of a trip or a party"
 msgstr ""
 
 msgid "Titles and captions"
 msgstr ""
 
-msgid "What you or a model wrote about each photo"
+msgid "So that visitors who were not there understand what they see. Untick it if something private is written there"
 msgstr ""
 
-msgid "Where each photo was taken"
+msgid "So that visitors see where you went. Untick it if some photos were taken at your home"
 msgstr ""
 
 msgid "Places can show where you live."
@@ -1730,13 +1745,13 @@ msgstr ""
 msgid "A download button"
 msgstr ""
 
-msgid "Lets visitors save a photo with one click"
+msgid "For family or friends who want to keep or print the photos: one click saves one"
 msgstr ""
 
 msgid "Send the old link to the new one"
 msgstr ""
 
-msgid "Whoever has the old link finds the album at its new address"
+msgid "For the people who already have the old link: it takes them to the new address"
 msgstr ""
 
 msgid "Else the old link shows nothing any more."
@@ -1754,7 +1769,7 @@ msgstr ""
 msgid "Empty “{}” for the next trip?"
 msgstr ""
 
-msgid "They are in the trash of this drive. Deleted, they cannot be put back."
+msgid "Tick it if you are sure you do not want them: it makes room for the next trip. Deleted, they cannot be put back."
 msgstr ""
 
 msgid "Delete for good"
@@ -1766,7 +1781,7 @@ msgstr ""
 msgid "Name of the person"
 msgstr ""
 
-msgid "Type who this is, then press Enter; an empty name takes it away"
+msgid "With a name, you find all the photos of this person at once. Press Enter to keep it; an empty name takes it away"
 msgstr ""
 
 msgid "Save name"
@@ -1787,7 +1802,7 @@ msgstr ""
 msgid "This face is not that person: the name will not be proposed again"
 msgstr ""
 
-msgid "Type who this is, then press Enter: the faces shown take that name"
+msgid "With a name, you find all the photos of this person at once. Press Enter: the faces shown take that name"
 msgstr ""
 
 msgid "Give this name to the selected faces, or to all the faces of the page when none is selected"
@@ -1856,7 +1871,7 @@ msgstr ""
 msgid "Unknown camera"
 msgstr ""
 
-msgid "Show the photos taken with this camera"
+msgid "To see only the photos of one camera, when several people or devices took photos"
 msgstr ""
 
 msgid "Lens"
@@ -1865,22 +1880,22 @@ msgstr ""
 msgid "Unknown lens"
 msgstr ""
 
-msgid "Show the photos taken with this lens"
+msgid "To see what you do with a lens, or to find a photo when you remember which lens you used"
 msgstr ""
 
 msgid "Probably wrong lens"
 msgstr ""
 
-msgid "Show the photos that seem to have been taken with another lens than the one the camera wrote"
+msgid "A manual lens does not tell its name: the camera then writes a wrong one. This shows the photos to correct"
 msgstr ""
 
-msgid "Show the photos with these keywords"
+msgid "To find photos by what they show"
 msgstr ""
 
 msgid "Person"
 msgstr ""
 
-msgid "Show the photos of these people"
+msgid "To find the photos of somebody among all the others"
 msgstr ""
 
 msgid "Any"
@@ -2096,13 +2111,13 @@ msgstr ""
 msgid "Name of an album"
 msgstr ""
 
-msgid "Type part of the name of an album of Immich, or the name of a new one"
+msgid "An album keeps these photos together on Immich too. Type part of its name, or the name of a new one"
 msgstr ""
 
 msgid "Send the raw files too, stacked under the picture"
 msgstr ""
 
-msgid "Each raw file is sent with its picture, which stays the one shown"
+msgid "Tick it if you also want your raw files on Immich, to download or edit them from there. They are heavy; the picture stays the one shown"
 msgstr ""
 
 msgid "Written in the JPEG files that are sent. The other files are sent as they are."
@@ -2171,7 +2186,7 @@ msgstr ""
 msgid "Not found"
 msgstr ""
 
-msgid "The language of the documentation. Automatic: that of rangée"
+msgid "For when you would rather read the documentation in another language. Automatic: that of rangée"
 msgstr ""
 
 msgid "Search the documentation"
@@ -2246,7 +2261,7 @@ msgstr ""
 msgid "A photo is in one album only: it leaves the one it is in."
 msgstr ""
 
-msgid "Type part of the name of an album, or the name of a new one"
+msgid "An album keeps the photos of an event together. Type part of its name, or the name of a new one"
 msgstr ""
 
 msgid "Move"
@@ -2333,19 +2348,19 @@ msgstr ""
 msgid "This container is in another region. Copy its endpoint again."
 msgstr ""
 
-msgid "The folder of the server the backup goes in. Best is one that no website shows. rangée makes it if it is not there"
+msgid "Keeps the backup apart from your website and your other files. Best is a folder that no website shows. rangée makes it if it is not there"
 msgstr ""
 
 msgid "Passphrase"
 msgstr ""
 
-msgid "At least 12 characters: four words that do not go together are a good one"
+msgid "Locks your photos before they leave your computer: neither the company nor a thief can look at them. At least 12 characters; four words that do not go together are a good one"
 msgstr ""
 
 msgid "The same again"
 msgstr ""
 
-msgid "Type it a second time, to be sure of it"
+msgid "You do not see what you type, and with a wrong letter nobody could ever open the backup"
 msgstr ""
 
 msgid "Generate"
@@ -2354,22 +2369,22 @@ msgstr ""
 msgid "Draw six English words at random, and show them so that you can write them on paper"
 msgstr ""
 
-msgid "Whether an album goes to this storage when nothing else is said of it"
+msgid "On so that no new album is ever forgotten. Off to pay only for the albums that matter most: you then choose album by album"
 msgstr ""
 
-msgid "Show all the albums, and say of each whether it goes to this storage"
+msgid "For the albums that are not to follow the choice above, such as one not worth paying for"
 msgstr ""
 
-msgid "How the storage keeps the photos sent from now on. The cheaper kinds charge for getting them back"
+msgid "To pay less each month for a backup you hope never to need. The cheaper kinds charge you when you get photos back"
 msgstr ""
 
-msgid "What the storage asks for keeping 1 GiB for a month. Empty for the price of OVH that rangée knows"
+msgid "So that rangée can tell what your backup costs each month. Leave it empty at OVH: rangée knows its price"
 msgstr ""
 
-msgid "Remove the passphrase from the keyring of your computer"
+msgid "For a computer you lend or give away: nobody can then open the backup from it. Write the passphrase down first"
 msgstr ""
 
-msgid "Send the backups to this storage"
+msgid "Untick it to stop sending to this account for a while, without losing what you set here"
 msgstr ""
 
 msgid "Back up now"
@@ -2438,7 +2453,7 @@ msgstr ""
 msgid "Edited with"
 msgstr ""
 
-msgid "{}: shown with the photo; leave it empty to tell nothing"
+msgid "{}: for people who wonder how the photo was taken. Correct it if it is wrong, or leave it empty to tell nothing"
 msgstr ""
 
 msgid "Not said"
@@ -2450,7 +2465,7 @@ msgstr ""
 msgid "Did not fire"
 msgstr ""
 
-msgid "Whether the flash fired"
+msgid "For people who wonder how the photo was lit"
 msgstr ""
 
 msgid "Flash"
@@ -2474,7 +2489,7 @@ msgstr ""
 msgid "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when. They name you only if you ask for it below."
 msgstr ""
 
-msgid "The text of the post"
+msgid "People read it with the photos, and find the post by its hashtags"
 msgstr ""
 
 msgid "Go back to the text as it was before, as many times as you want (Ctrl+Z)"
@@ -2501,7 +2516,7 @@ msgstr ""
 msgid "Followers only"
 msgstr ""
 
-msgid "Who can see the post"
+msgid "Choose it before you share: what people have seen cannot be taken back"
 msgstr ""
 
 msgid "Shown to all, also in the public lists of the server."
@@ -2516,13 +2531,13 @@ msgstr ""
 msgid "Tell the camera and its settings"
 msgstr ""
 
-msgid "Show under each photo what is written here of its camera; empty fields tell nothing"
+msgid "For people who wonder how the photos were taken. Empty fields tell nothing"
 msgstr ""
 
 msgid "A town"
 msgstr ""
 
-msgid "Type a town and press Enter: your server lists the places of that name"
+msgid "People who look at the posts of this town find yours. Type it and press Enter: your server lists the places of that name"
 msgstr ""
 
 msgid "Ask your server for the places of that name"
@@ -2531,13 +2546,13 @@ msgstr ""
 msgid "No place"
 msgstr ""
 
-msgid "The place shown with the post"
+msgid "Many towns share a name: choose the right one, or no place to keep it to yourself"
 msgstr ""
 
-msgid "People on other servers cannot see it, answer it or share it"
+msgid "For a post meant for the people of your own server only: others cannot see it, answer it or share it"
 msgstr ""
 
-msgid "The language of the post: choose another and the texts are written again in it"
+msgid "Choose the language of the people who follow you: the texts are written again in it"
 msgstr ""
 
 msgid "As set in your account"
@@ -2546,31 +2561,31 @@ msgstr ""
 msgid "Nobody"
 msgstr ""
 
-msgid "Who can show your post inside one of theirs"
+msgid "Your post can reach people who do not follow you when someone shows it inside theirs. Limit it if you do not want that"
 msgstr ""
 
 msgid "Sensitive content"
 msgstr ""
 
-msgid "Hide the photos behind a warning until people press it"
+msgid "For photos that can shock: they stay hidden behind a warning until people press it"
 msgstr ""
 
 msgid "Why, if you want to say"
 msgstr ""
 
-msgid "The warning shown over the photos"
+msgid "So that people know what they are about to see"
 msgstr ""
 
 msgid "Allow comments"
 msgstr ""
 
-msgid "People can comment on the post"
+msgid "Untick it if you do not want to read and answer comments"
 msgstr ""
 
 msgid "Protect comments"
 msgstr ""
 
-msgid "Only the comments you let in are shown. Not for a post to followers only"
+msgid "If you fear unkind comments: only those you let in are shown. Not for a post to followers only"
 msgstr ""
 
 msgid "The post"
@@ -2591,7 +2606,7 @@ msgstr ""
 msgid "description for blind people"
 msgstr ""
 
-msgid "What the photo shows, read aloud to those who cannot see it"
+msgid "So that people who cannot see it know what the photo shows: it is read aloud to them"
 msgstr ""
 
 msgid "Show this photo earlier"
@@ -2873,7 +2888,7 @@ msgstr ""
 msgid "Type {} to erase it all. rangée then closes."
 msgstr ""
 
-msgid "The word to type, in capital letters"
+msgid "A click can be a mistake, a word typed in capital letters cannot"
 msgstr ""
 
 msgid "Reset rangée"
@@ -2891,7 +2906,7 @@ msgstr ""
 msgid "The photos are downloaded, decrypted and checked one by one. Nothing changes on the working drive, nor online."
 msgstr ""
 
-msgid "Each backup tells the albums as they were that day"
+msgid "Choose an earlier day if something was deleted or changed by mistake since: each backup tells the albums as they were that day"
 msgstr ""
 
 msgid "Asking the storage…"
@@ -2963,22 +2978,22 @@ msgstr ""
 msgid "Full size"
 msgstr ""
 
-msgid "The most pixels of the longer side of the shared photos"
+msgid "Smaller photos load faster, and nobody can print them large. Keep the full size for people who will print or edit them"
 msgstr ""
 
-msgid "The quality of the JPEG, in percent: a lower one weighs less and shows more flaws"
+msgid "Lower it when the photos are too heavy to send or slow to load: they weigh less, but show more flaws"
 msgstr ""
 
-msgid "Where the marks are written on the photos"
+msgid "Choose the corner where they hide nothing important"
 msgstr ""
 
-msgid "Write your name in small letters on the shared photos"
+msgid "Copied from site to site, a photo often loses what is written in its file. A name on the picture itself stays: people still know who took it"
 msgstr ""
 
-msgid "Write a few letters on each shared photo, never the same twice"
+msgid "When you find a copy of your photo somewhere, its code tells which share it comes from. Useful when you share the same photo in several places, or with several people"
 msgstr ""
 
-msgid "Hide a code in each shared photo, never the same twice: no one sees it"
+msgid "Also tells where a copy of your photo comes from. Choose it when you do not want letters on the picture, or when somebody could cut them off"
 msgstr ""
 
 msgid "The hidden code changes the photo too little to be seen. rangée finds it again in most copies, even smaller, cut or taken as a screenshot: in the menu, choose “Where does this copy come from?”."
@@ -3023,7 +3038,7 @@ msgstr ""
 msgid "No licence"
 msgstr ""
 
-msgid "What others may do with the photos you share"
+msgid "People who like a photo wonder whether they may use it. A licence tells them; “All rights reserved” tells them to ask you first"
 msgstr ""
 
 msgid "Your name on the photo"
@@ -3032,7 +3047,7 @@ msgstr ""
 msgid "A code on the photo"
 msgstr ""
 
-msgid "The name the shared photos give as their author"
+msgid "So that people know whose photos they are, and whom to ask before they use them"
 msgstr ""
 
 msgid "Your name"
@@ -3596,7 +3611,7 @@ msgstr ""
 msgid "Choose the scripts…"
 msgstr ""
 
-msgid "A key belongs to one script only: another one that has it loses it"
+msgid "For a script you use often: quicker than the menu. A key belongs to one script only: another one that has it loses it"
 msgstr ""
 
 msgid "There is no script yet"
@@ -3605,13 +3620,13 @@ msgstr ""
 msgid "Write this script, and try it on the selected photos"
 msgstr ""
 
-msgid "Use this script: it is in the right-click menu of the photos"
+msgid "On for the scripts you use: only those are in the right-click menu of the photos"
 msgstr ""
 
-msgid "Run this script on the photos of each import"
+msgid "For work you would do after each import anyway, such as adding a keyword"
 msgstr ""
 
-msgid "Only switch it on for a script you trust"
+msgid "For a script that hands your photos to another program. Only switch it on for a script you trust"
 msgstr ""
 
 msgid "After each import"
@@ -4538,6 +4553,21 @@ msgstr ""
 msgid "Describe photos"
 msgstr ""
 
+msgid "On to find the best photos of each import quickly: those that are sharp and well exposed. Off to import faster"
+msgstr ""
+
+msgid "On if you look for photos by the people on them. Off if you mostly photograph places or things"
+msgstr ""
+
+msgid "On if you look for photos by what is written on them, such as signs or menus. It takes about 2 seconds per photo"
+msgstr ""
+
+msgid "On to find photos by what they show without typing it yourself. It takes from a few seconds to tens of seconds per photo"
+msgstr ""
+
+msgid "On if most of your photos are for Wikimedia Commons: their fields are ready when you share them. Off if most are for yourself: imports are then faster"
+msgstr ""
+
 msgid "People found"
 msgstr ""
 
@@ -4625,7 +4655,7 @@ msgstr ""
 msgid "Be careful: rangée keeps everything on your computer, but your assistant may not. If it is an online one, all it sees leaves your computer. Once you let it look, it sees the names of your albums, the dates, cameras, ratings, titles, captions and keywords. The rest is for you to choose below."
 msgstr ""
 
-msgid "Without it, an assistant sees nothing of your photos"
+msgid "So that you can ask your assistant for “my best photos of last summer” instead of looking for them. Off, it sees nothing of your photos"
 msgstr ""
 
 msgid "Let an AI assistant look at your photos (MCP)"
@@ -4634,34 +4664,34 @@ msgstr ""
 msgid "Who is on the photos"
 msgstr ""
 
-msgid "Let it see the names you gave to people"
+msgid "So that you can ask for the photos of somebody by name. Leave it off with an online assistant if you want to keep these names to yourself"
 msgstr ""
 
 msgid "Where the photos were taken"
 msgstr ""
 
-msgid "Let it see the places and the positions"
+msgid "So that you can ask for the photos of a place. Places can show where you live: leave it off with an online assistant"
 msgstr ""
 
 msgid "The text read on the photos"
 msgstr ""
 
-msgid "Let it see what is written on signs, menus or documents"
+msgid "So that you can ask for a photo by the words on it. Documents can be private: leave it off with an online assistant"
 msgstr ""
 
 msgid "The photos themselves"
 msgstr ""
 
-msgid "Let it look at small copies of the photos"
+msgid "So that it can choose or describe photos by looking at them. With an online assistant, small copies of your photos leave your computer"
 msgstr ""
 
 msgid "Let it propose changes"
 msgstr ""
 
-msgid "Hearts, labels, titles, captions, keywords, albums and marks for the trash. rangée must be open, and nothing is written unless you agree"
+msgid "To have it sort many photos for you: hearts, labels, titles, captions, keywords, albums and marks for the trash. rangée must be open, and nothing is written unless you agree"
 msgstr ""
 
-msgid "Copy these lines"
+msgid "Your assistant does not know rangée until these lines are in its settings"
 msgstr ""
 
 msgid "Add these lines to the settings of your assistant, where it lists its MCP servers. Its own documentation says where that is."
@@ -5201,16 +5231,16 @@ msgstr ""
 msgid "Theme"
 msgstr ""
 
-msgid "Light, dark, or as the system is"
+msgid "A dark window tires your eyes less in the evening. Automatic follows your system"
 msgstr ""
 
 msgid "Buttons"
 msgstr ""
 
-msgid "What buttons show. Those of the top bar are always icons, those of the bottom bar and the links of the home page always both"
+msgid "Words help while you do not know the icons yet; icons alone take less room. The top bar always has icons, the bottom bar and the links of the home page always both"
 msgstr ""
 
-msgid "The language rangée speaks, from its next start"
+msgid "For when your system is not in the language you read best. It changes the next time rangée starts"
 msgstr ""
 
 msgid "Accent colour"
@@ -5234,7 +5264,7 @@ msgstr ""
 msgid "Show only, copy nothing"
 msgstr ""
 
-msgid "What rangée does with what other software wrote about a photo"
+msgid "If you also sort photos in darktable or in other software, the two can disagree about a photo. This says which one wins"
 msgstr ""
 
 msgid "Stars, labels, texts and keywords set in darktable or other software"
@@ -5246,19 +5276,19 @@ msgstr ""
 msgid "Opening photos"
 msgstr ""
 
-msgid "What a double click on a photo does"
+msgid "Choose what you do most often, to save clicks: look at the photo here, or open it in the program you edit with"
 msgstr ""
 
 msgid "Double-clicking a photo"
 msgstr ""
 
-msgid "The installed program this is done with"
+msgid "For when several programs can do this, and the usual one of your system is not the one you like"
 msgstr ""
 
 msgid "Copy image to clipboard"
 msgstr ""
 
-msgid "The most pixels of the longer side of the copied image; a smaller photo is not enlarged"
+msgid "A smaller image is easier to paste into an email or a chat, which often refuse heavy ones. A small photo is never enlarged"
 msgstr ""
 
 msgid "Copy all metadata"
@@ -5270,7 +5300,7 @@ msgstr ""
 msgid "Remove all metadata"
 msgstr ""
 
-msgid "Whether the copied image says when, with what and where it was taken"
+msgid "An image you paste can tell strangers where you live. Remove the location, or everything, before you send it to people you do not know"
 msgstr ""
 
 msgid "Metadata"
@@ -5282,7 +5312,7 @@ msgstr ""
 msgid "Rebuild"
 msgstr ""
 
-msgid "Read every album of the working drive again and write its index anew"
+msgid "For when albums are missing or numbers look wrong. Every album is read again; no photo is touched"
 msgstr ""
 
 msgid "Rebuild the master database"
@@ -5291,7 +5321,7 @@ msgstr ""
 msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
 msgstr ""
 
-msgid "How long a slideshow shows a photo before the next one"
+msgid "Longer if you talk about the photos while you show them, shorter if you only look"
 msgstr ""
 
 msgid "Each photo stays for"
@@ -5300,49 +5330,49 @@ msgstr ""
 msgid "Tell when something went wrong"
 msgstr ""
 
-msgid "A task failed, or a check found a damaged photo"
+msgid "So that you do not find out too late that a copy failed or that a photo is damaged"
 msgstr ""
 
 msgid "Remind of late copies and backups"
 msgstr ""
 
-msgid "Photos have been waiting for longer than the time chosen below"
+msgid "Photos that are only in one place can be lost. It is easy to forget a backup for months: this reminds you after the time chosen below"
 msgstr ""
 
 msgid "Tell when a drive is nearly full"
 msgstr ""
 
-msgid "Less than 5 % of the working drive or of a copy is free"
+msgid "So that you have time to get another drive before an import stops for lack of room. It warns when less than 5 % is free"
 msgstr ""
 
 msgid "Remind of albums still shared as a web page"
 msgstr ""
 
-msgid "Shared or updated more than 6 months ago"
+msgid "Whoever has the link still sees these photos, and after 6 months you may have forgotten it"
 msgstr ""
 
 msgid "Tell when a long task is done"
 msgstr ""
 
-msgid "A task that took more than one minute"
+msgid "So that you can do something else during a long copy, and know when it is over. Only for tasks of more than one minute"
 msgstr ""
 
 msgid "Show messages from the website of rangée"
 msgstr ""
 
-msgid "New versions and important messages, read once a day. Nothing is sent about you or your photos."
+msgid "To hear of new versions and of serious problems. It is read once a day; nothing is sent about you or your photos."
 msgstr ""
 
 msgid "Tell the photo challenge of the month"
 msgstr ""
 
-msgid "The themes that Wikimedia Commons proposes each month, looked for once a day. Nothing is sent about you or your photos."
+msgid "For ideas of what to photograph, and to take part if you like. Wikimedia Commons proposes themes each month. Nothing is sent about you or your photos."
 msgstr ""
 
-msgid "As a notification of your desktop, only while you are not using the window of rangée"
+msgid "So that you see them while you work in another program. Nothing is shown there while you use the window of rangée"
 msgstr ""
 
-msgid "Counted from the last backup or sync, and only when photos are waiting"
+msgid "Short if you take photos every week, long if you take few. It only counts when photos are waiting"
 msgstr ""
 
 msgid "A copy or a backup is late after"
@@ -5360,7 +5390,7 @@ msgstr ""
 msgid "Reset rangée…"
 msgstr ""
 
-msgid "Say what would be erased, and ask twice before erasing it"
+msgid "For when you give your computer away, or want to start again as on the first day. You are told what would be erased, and asked twice"
 msgstr ""
 
 msgid "Erase all that rangée keeps on your computer"
@@ -5375,10 +5405,13 @@ msgstr ""
 msgid "Delete the files from the source drive, once each is copied and verified"
 msgstr ""
 
-msgid "An import leaves the card, phone or camera as it was"
+msgid "Safer: the card stays a second copy of your photos until you empty it yourself"
 msgstr ""
 
-msgid "An import removes each file from the card, phone or camera once its copy is verified"
+msgid "Saves you emptying the card yourself before the next photos. A file is deleted only once its copy is verified"
+msgstr ""
+
+msgid "Deleting saves you emptying the card yourself. Keeping leaves you a second copy until you empty it"
 msgstr ""
 
 msgid "After an import from a source drive"
@@ -5390,13 +5423,13 @@ msgstr ""
 msgid "Play a sound when an import is done"
 msgstr ""
 
-msgid "A sound tells the card can be taken out"
+msgid "So that you can do something else, and hear when the card can be taken out"
 msgstr ""
 
 msgid "Play a sound when a task meets a problem"
 msgstr ""
 
-msgid "A sound tells a task needs to be looked at"
+msgid "So that you can do something else, and hear when a task needs you"
 msgstr ""
 
 msgid "Accounts"
@@ -5435,7 +5468,7 @@ msgstr ""
 msgid "Albums shared now, from the drive in use"
 msgstr ""
 
-msgid "Whether this box starts ticked when you share on Immich"
+msgid "On if you also want your raw files on Immich, to download or edit them from there. Off if you only look at photos there: raw files are heavy"
 msgstr ""
 
 msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again."
@@ -5444,7 +5477,7 @@ msgstr ""
 msgid "Select a few photos, press Share and choose your Pixelfed account: they go in one post, with a text."
 msgstr ""
 
-msgid "The language of the text, the descriptions and the hashtags of your posts"
+msgid "The people who follow you may not read the language of your captions: choose theirs"
 msgstr ""
 
 msgid "Language of your posts"
@@ -5462,9 +5495,6 @@ msgstr ""
 msgid "The test site works like Wikimedia Commons and is only there to try. Share a photo on it first, look at its page, then choose Wikimedia Commons. Your account is the same on both."
 msgstr ""
 
-msgid "Whether this box starts ticked when you import to a new album"
-msgstr ""
-
 msgid "For new albums, fill in the fields with AI"
 msgstr ""
 
@@ -5474,7 +5504,7 @@ msgstr ""
 msgid "Languages of the texts AI writes"
 msgstr ""
 
-msgid "Whether the Share window asks for the event of WikiPortraits"
+msgid "Only for the volunteers of WikiPortraits: it saves adding the banner and the category of the event by hand"
 msgstr ""
 
 msgid "I take photos for WikiPortraits"
@@ -5495,6 +5525,12 @@ msgstr ""
 msgid "Sync every ticked disk and network folder that is connected, then send what is new to every ticked account. You can stop it: the next one goes on from there"
 msgstr ""
 
+msgid "To find your photos there without rangée: they are ordinary files"
+msgstr ""
+
+msgid "To know, before you press “Sync”, how much is waiting and whether there is room for it"
+msgstr ""
+
 msgid "Its folder"
 msgstr ""
 
@@ -5511,6 +5547,12 @@ msgid "An album is copied whole or not at all: never only some of its photos. By
 msgstr ""
 
 msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online."
+msgstr ""
+
+msgid "To know where this backup goes, and to change its address or its keys"
+msgstr ""
+
+msgid "Locks your photos before they leave your computer: neither the company nor a thief can look at them"
 msgstr ""
 
 msgid "Account"
@@ -5546,7 +5588,7 @@ msgstr ""
 msgid "Place names"
 msgstr ""
 
-msgid "The address of the service that names places; empty to ask none"
+msgid "Your photos only hold numbers for where they were taken: this service turns them into names, such as “Paris”. Leave it empty to send nothing"
 msgstr ""
 
 msgid "Put back the address of the usual service, of OpenStreetMap"
@@ -5561,13 +5603,13 @@ msgstr ""
 msgid "Photos without a position"
 msgstr ""
 
-msgid "A photo without a position takes that of the photo taken nearest in time"
+msgid "A camera can lose its position for a while. The photo taken a minute later was most likely taken nearby: it lends its position"
 msgstr ""
 
 msgid "When importing, give them the position of the photo nearest in time"
 msgstr ""
 
-msgid "Beyond this many minutes between two photos, no position is borrowed"
+msgid "Fewer minutes if you travel fast, such as by car or by train: the position of an older photo would be wrong"
 msgstr ""
 
 msgid "Longest time between the two photos, in minutes"
@@ -5579,16 +5621,13 @@ msgstr ""
 msgid "After an import"
 msgstr ""
 
-msgid "Whether this box starts ticked on the Import page"
-msgstr ""
-
 msgid "These tick the boxes of the Import page, where each import can still choose. No photo is analysed unless asked: there, or by Analyse, above the photos and in the menu of an album."
 msgstr ""
 
 msgid "Photos that look alike"
 msgstr ""
 
-msgid "How much two photos may differ and still be taken as look-alikes"
+msgid "Move it to the left if different photos end up in one group, to the right if nearly the same ones stay apart"
 msgstr ""
 
 msgid "usual"
@@ -5609,13 +5648,13 @@ msgstr ""
 msgid "Each day, a few of your old photos come back on the home page and in the left panel. rangée picks them by their dates, places, people and ratings, without AI."
 msgstr ""
 
-msgid "Without it, nothing comes back, and the bell tells of none"
+msgid "To see again photos you would not have looked for. Off if some are hard to look at, or if others see your screen"
 msgstr ""
 
 msgid "Show memories"
 msgstr ""
 
-msgid "One message a day, that takes the place of the one of the day before"
+msgid "Reminds you to look at them if you do not open the home page every day. One message a day, in place of the one of the day before"
 msgstr ""
 
 msgid "Tell of them in the bell"
@@ -5624,37 +5663,37 @@ msgstr ""
 msgid "On this day, the years before"
 msgstr ""
 
-msgid "Photos taken around the same date, one year ago or more"
+msgid "To remember what you did at this time of the year, one year ago or more"
 msgstr ""
 
 msgid "People over the years"
 msgstr ""
 
-msgid "One person you named, in at least two different years"
+msgid "To see how somebody changed over the years. Only people you named, in at least two different years"
 msgstr ""
 
 msgid "People often together"
 msgstr ""
 
-msgid "Two people or more you named, on the same photos on at least three different days. Those together over the most years come first."
+msgid "To find the good times of a family or of friends again. Two people or more you named, together on at least three different days."
 msgstr ""
 
 msgid "Trips and albums"
 msgstr ""
 
-msgid "An album, or a few days in one city, at least six months old"
+msgid "To go back to a trip or a party once some time has passed: at least six months"
 msgstr ""
 
 msgid "Years and seasons"
 msgstr ""
 
-msgid "A year or a season that is over"
+msgid "To look back at a whole year or season, once it is over"
 msgstr ""
 
 msgid "Its page only"
 msgstr ""
 
-msgid "What a click on a memory shows. After a slideshow, Escape shows the page with its photos."
+msgid "A slideshow to enjoy the photos, the page to sort or share them. After a slideshow, Escape shows the page."
 msgstr ""
 
 msgid "A memory opens as"
@@ -5663,7 +5702,7 @@ msgstr ""
 msgid "Small line under the title"
 msgstr ""
 
-msgid "Without it, the small line tells the dates"
+msgid "A few words about what you did can bring back more than a date"
 msgstr ""
 
 msgid "Have the LLM write the small line"
@@ -5723,10 +5762,16 @@ msgstr ""
 msgid "AI recognises no faces, reads no text on photos and writes nothing. You write captions, keywords and posts yourself."
 msgstr ""
 
+msgid "For people who want no AI at all"
+msgstr ""
+
 msgid "Disable LLM"
 msgstr ""
 
 msgid "AI recognises faces and reads the text on photos, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used."
+msgstr ""
+
+msgid "To find photos by the people and the text on them, with nothing to install"
 msgstr ""
 
 msgid "Enable LLM, but not to write texts"
@@ -5735,10 +5780,16 @@ msgstr ""
 msgid "AI recognises faces and reads the text on photos. The LLM finds and sorts keywords, understands what you type in the address bar, and helps with scripts. You write captions, titles and posts yourself. Ollama must be installed."
 msgstr ""
 
+msgid "To find photos by what they show without typing keywords, when you want every sentence to be your own"
+msgstr ""
+
 msgid "Enable LLM for everything"
 msgstr ""
 
 msgid "The same, and the LLM also writes texts: captions, titles, posts and the lines of memories. Ollama must be installed."
+msgstr ""
+
+msgid "To save the most time: you correct texts instead of writing them"
 msgstr ""
 
 msgid "Sharpness, light, the automatic rating and look-alikes work in all four cases: they are calculated, without AI. Turning AI off erases nothing: names, captions and keywords stay."
@@ -5747,7 +5798,7 @@ msgstr ""
 msgid "Ollama"
 msgstr ""
 
-msgid "The address of the service on your computer that writes descriptions"
+msgid "Change it only if Ollama runs on another computer of yours, such as a faster one. Your photos are then sent to that computer"
 msgstr ""
 
 msgid "Ask Ollama again which models it holds"
@@ -5756,19 +5807,19 @@ msgstr ""
 msgid "Address of Ollama"
 msgstr ""
 
-msgid "The model that looks at your photos and describes them, among those installed that can see"
+msgid "A larger model often describes better, but it is slower and needs more memory. Only the installed ones that can see are listed"
 msgstr ""
 
 msgid "Model for titles, captions and keywords"
 msgstr ""
 
-msgid "The model that writes and translates your posts, sorts keywords and writes about your memories, among those installed"
+msgid "The best model to look at photos is not always the best to write. This one writes and translates your posts, sorts keywords and writes about your memories"
 msgstr ""
 
 msgid "Model for posts and translations"
 msgstr ""
 
-msgid "The model that writes, corrects and explains your scripts, among those installed. It is the one for posts until you choose another"
+msgid "Some models are better at writing code than at writing texts. Until you choose one, it is the model for posts"
 msgstr ""
 
 msgid "Model for scripts"
@@ -5777,16 +5828,16 @@ msgstr ""
 msgid "Texts"
 msgstr ""
 
-msgid "The language titles and captions are written in, among those the usual models know well"
+msgid "Choose the language you search in: photos are also found by the words of their titles and captions"
 msgstr ""
 
 msgid "Language of the titles and captions"
 msgstr ""
 
-msgid "Without it, the address bar only looks for the words you type"
+msgid "So that you can ask in your own words, instead of learning what to type. Off, the address bar only looks for the words you type"
 msgstr ""
 
-msgid "How different the text is each time you have a post written again"
+msgid "Raise it if the texts you get look too much alike. Lower it if they say things that are not true"
 msgstr ""
 
 msgid "plain"
@@ -5846,16 +5897,16 @@ msgstr ""
 msgid "Put the photos back as they were"
 msgstr ""
 
-msgid "Once imported, photos get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
+msgid "To find the best photos quickly: once imported, they get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
 msgstr ""
 
-msgid "Once imported, the faces of the photos are looked for, to name the people"
+msgid "To find all the photos of somebody later: once imported, faces are looked for, and you name them"
 msgstr ""
 
-msgid "Once imported, the text written on the photos (signs, menus, posters…) is read, to find them by it. It takes about 2 seconds per photo."
+msgid "To find a photo by what is written on it, such as a sign, a menu or a poster. It takes about 2 seconds per photo."
 msgstr ""
 
-msgid "Once imported, a model writes a title, a caption and keywords for photos that have none; nearly identical photos get the same. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
+msgid "To find photos by what they show without typing it yourself: a model writes a title, a caption and keywords for photos that have none. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
 msgstr ""
 
 msgid "Copy the chosen photos to the working drive and verify each copy"
@@ -5864,7 +5915,7 @@ msgstr ""
 msgid "From"
 msgstr ""
 
-msgid "The card, phone, camera or folder to import from"
+msgid "For when several cards, phones or cameras are connected: choose the one to import from"
 msgstr ""
 
 msgid "Choose a folder…"
@@ -5885,22 +5936,22 @@ msgstr ""
 msgid "By place, then date"
 msgstr ""
 
-msgid "How the photos to import are grouped in the list below"
+msgid "By date to find the photos of a day, by place to put a whole trip in one album"
 msgstr ""
 
 msgid "JPEG/HEIF"
 msgstr ""
 
-msgid "Import the JPEG and HEIF files"
+msgid "Untick it if you only work from raw files"
 msgstr ""
 
 msgid "Raw"
 msgstr ""
 
-msgid "Import the raw files"
+msgid "Untick it to save room if you never edit your photos"
 msgstr ""
 
-msgid "Import the videos"
+msgid "Untick it if you only want photos on this drive: videos take much room"
 msgstr ""
 
 msgid "What is not ticked stays where it is, and is never deleted"
@@ -5909,10 +5960,10 @@ msgstr ""
 msgid "Album name"
 msgstr ""
 
-msgid "The name of the album photos are imported into"
+msgid "An album keeps the photos of an event together, so that you find, share and back them up as a whole. Without one, they are filed by day"
 msgstr ""
 
-msgid "Optional: written on every photo imported into the album named above. Photos already on the drive are left as they are."
+msgid "To find these photos by these words later, without typing them on each one. They are written on every photo imported into this album; those already on the drive are left as they are."
 msgstr ""
 
 msgid "Keywords, separated by commas"
@@ -5927,13 +5978,13 @@ msgstr ""
 msgid "Every file is read again from the drive and compared with the checksum recorded when it was imported. A full drive takes hours; the check can be stopped and resumed."
 msgstr ""
 
-msgid "What to verify"
+msgid "Reading a whole drive takes hours. Choose one album to check it now"
 msgstr ""
 
 msgid "Resume the previous check (skip the files it already verified)"
 msgstr ""
 
-msgid "Files the stopped check had verified are not read again"
+msgid "Saves you the hours already spent: the files the stopped check had verified are not read again"
 msgstr ""
 
 msgid "Read every file again and compare it with its checksum"
@@ -6116,6 +6167,9 @@ msgstr ""
 msgid "Giving the name of someone else makes one person of the two."
 msgstr ""
 
+msgid "With a name, you find all the photos of this person at once"
+msgstr ""
+
 msgid "All the faces of this group are given the name."
 msgstr ""
 
@@ -6179,6 +6233,9 @@ msgstr ""
 msgid "The album is filed under the current month."
 msgstr ""
 
+msgid "An album keeps the photos of an event together, so that you find, share and back them up as a whole"
+msgstr ""
+
 msgid "Album created:"
 msgstr ""
 
@@ -6186,6 +6243,9 @@ msgid "Rename the album"
 msgstr ""
 
 msgid "Its folder on the drive is renamed; its photos are not touched."
+msgstr ""
+
+msgid "The name is what you look for later: choose the words you will remember"
 msgstr ""
 
 msgid "Album renamed:"
@@ -6371,7 +6431,7 @@ msgstr ""
 msgid "A place name is sent to the place-name service to find where it is."
 msgstr ""
 
-msgid "Coordinates, or the name of a place"
+msgid "With a position, the photo shows on the map and is found by its place"
 msgstr ""
 
 msgid "There is nobody else to merge with: name someone first"
@@ -6383,7 +6443,7 @@ msgstr ""
 msgid "These faces become faces of the person chosen, under that person's name."
 msgstr ""
 
-msgid "The person these faces are faces of"
+msgid "For when the same person was found twice: choose the name all the faces go under"
 msgstr ""
 
 msgid "Select a face first"
@@ -6401,13 +6461,13 @@ msgstr ""
 msgid "It stays where you put it: the model never moves it again. The XMP files of its photos follow."
 msgstr ""
 
-msgid "The branch, or the group of a branch, it goes to"
+msgid "Choose where you would look for this keyword in the left panel"
 msgstr ""
 
 msgid "New group in this branch, if you want one"
 msgstr ""
 
-msgid "A name typed here makes a group in the branch chosen above, and puts the keyword in it"
+msgid "For when no group fits: a name typed here makes one in the branch chosen above"
 msgstr ""
 
 msgid "These photos will be analysed after those being analysed now"
@@ -6626,9 +6686,6 @@ msgstr ""
 msgid "Open a working drive first: the reports of a memory card are kept on it."
 msgstr ""
 
-msgid "Type the name, then press Enter"
-msgstr ""
-
 msgid "Script"
 msgstr ""
 
@@ -6653,7 +6710,7 @@ msgstr ""
 msgid "photos or fewer."
 msgstr ""
 
-msgid "For the photos of this album, a model prepares the title, the texts, the categories and the subjects. You read them in the Share window. Nothing is shared by itself."
+msgid "Tick it if this album is for Wikimedia Commons: the title, the texts, the categories and the subjects are then ready to be corrected when you share. Nothing is shared by itself."
 msgstr ""
 
 msgid "Copy the text written on the photo"
@@ -6680,7 +6737,16 @@ msgstr ""
 msgid "Type, then press Enter or click elsewhere: it is written on the selected photos"
 msgstr ""
 
+msgid "A few words to find and recognise the photo."
+msgstr ""
+
+msgid "To remember what happened, long after. It is proposed when you share the photo."
+msgstr ""
+
 msgid "Keywords, with commas between them"
+msgstr ""
+
+msgid "To find the photo together with others like it."
 msgstr ""
 
 msgid "Not read"
@@ -6932,7 +6998,7 @@ msgstr ""
 msgid "It can then be chosen for the other photos too. When its name says “anamorphic” and a ratio, such as 1.6, its photos are put right."
 msgstr ""
 
-msgid "The name of the lens, such as Helios 44-2 58mm f/2"
+msgid "So that you find the photos taken with it by its name, such as Helios 44-2 58mm f/2"
 msgstr ""
 
 msgid "Focal length in mm, if you know it"
@@ -6977,7 +7043,7 @@ msgstr ""
 msgid "Delete files from the origin once copied and verified"
 msgstr ""
 
-msgid "Each file is removed from where it came from once its copy is verified; this can be changed until the import ends"
+msgid "Saves you emptying the card yourself. Each file is deleted only once its copy is verified, and you can change your mind until the import ends"
 msgstr ""
 
 msgid "Master database"
@@ -7109,7 +7175,7 @@ msgstr ""
 msgid "Films cannot be compared: unselect them first"
 msgstr ""
 
-msgid "By how much this lens squeezes the picture, such as 1.6. Press Enter to keep it"
+msgid "With a wrong ratio, people look too thin or too wide. It is often written on the lens, such as 1.6. Press Enter to keep it"
 msgstr ""
 
 msgid "Take this lens out of the table: its photos are shown as the camera wrote them"
@@ -7127,16 +7193,19 @@ msgstr ""
 msgid "These are the lenses of the photos you imported."
 msgstr ""
 
-msgid "The lens that squeezes the picture"
+msgid "Choose the lens whose photos look squeezed, with people too thin"
 msgstr ""
 
 msgid "Ratio, such as 1.6"
 msgstr ""
 
-msgid "The ratio of a lens is a number from 1 to 2.5"
+msgid "rangée uses it to show the photos as they should be. It is often written on the lens: a number from 1 to 2.5"
 msgstr ""
 
 msgid "Working out what an image weighs…"
+msgstr ""
+
+msgid "The ratio of a lens is a number from 1 to 2.5"
 msgstr ""
 
 msgid "no installed program reads such files"

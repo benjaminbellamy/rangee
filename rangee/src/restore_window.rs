@@ -172,7 +172,7 @@ impl RestoreWindow {
         );
         let dates = gtk::DropDown::from_strings(&[]);
         dates.set_tooltip_text(Some(&tr(
-            "Each backup tells the albums as they were that day",
+            "Choose an earlier day if something was deleted or changed by mistake since: each backup tells the albums as they were that day",
         )));
         // Nothing to choose from until the storage answers.
         dates.set_visible(false);
@@ -181,7 +181,9 @@ impl RestoreWindow {
         waiting.append(&gtk::Label::new(Some(&tr("Asking the storage…"))));
         let all = gtk::CheckButton::with_label(&tr("All the albums"));
         all.set_active(true);
-        all.set_tooltip_text(Some(&tr("Tick every album, or none")));
+        all.set_tooltip_text(Some(&tr(
+            "Quicker than one by one: untick it, then tick the few you want",
+        )));
         all.set_sensitive(false);
         let list = gtk::Box::new(gtk::Orientation::Vertical, 6);
         // The bar of the list must not lie over it.

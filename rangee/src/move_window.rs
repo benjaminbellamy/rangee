@@ -137,7 +137,7 @@ pub fn ask(
     let entry = gtk::SearchEntry::new();
     entry.set_placeholder_text(Some(&tr("Name of an album")));
     entry.set_tooltip_text(Some(&tr(
-        "Type part of the name of an album, or the name of a new one",
+        "An album keeps the photos of an event together. Type part of its name, or the name of a new one",
     )));
     let list = gtk::ListBox::new();
     list.set_activate_on_single_click(false);

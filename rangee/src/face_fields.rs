@@ -139,7 +139,7 @@ fn name_field(sender: &Sender<Message>, key: &FaceKey, kept: &str) -> gtk::Entry
     entry.set_width_chars(8);
     entry.set_placeholder_text(Some(&tr("Name of the person")));
     entry.set_tooltip_text(Some(&tr(
-        "Type who this is, then press Enter; an empty name takes it away",
+        "With a name, you find all the photos of this person at once. Press Enter to keep it; an empty name takes it away",
     )));
     // Seen while the name typed is not the one kept.
     let save = kept.to_string();

@@ -287,7 +287,7 @@ impl FilterPanel {
             let camera = camera.clone();
             self.add_box(
                 &name,
-                &tr("Show the photos taken with this camera"),
+                &tr("To see only the photos of one camera, when several people or devices took photos"),
                 filter.cameras.contains(&camera),
                 Box::new(move |filter| toggle(&mut filter.cameras, camera.clone())),
             );
@@ -300,7 +300,7 @@ impl FilterPanel {
             let lens = lens.clone();
             self.add_box(
                 &name,
-                &tr("Show the photos taken with this lens"),
+                &tr("To see what you do with a lens, or to find a photo when you remember which lens you used"),
                 filter.lenses.contains(&lens),
                 Box::new(move |filter| toggle(&mut filter.lenses, lens.clone())),
             );
@@ -309,19 +309,19 @@ impl FilterPanel {
         if offered.lens_doubted || filter.lens_doubted {
             self.add_box(
                 &tr("Probably wrong lens"),
-                &tr("Show the photos that seem to have been taken with another lens than the one the camera wrote"),
+                &tr("A manual lens does not tell its name: the camera then writes a wrong one. This shows the photos to correct"),
                 filter.lens_doubted,
                 Box::new(|filter| filter.lens_doubted = !filter.lens_doubted),
             );
         }
         if !offered.keywords.is_empty() {
             self.inside.append(&heading(&tr("Keywords")));
-            let about = tr("Show the photos with these keywords");
+            let about = tr("To find photos by what they show");
             self.add_tree(&offered.keywords, &about, |filter| &mut filter.keywords);
         }
         if !offered.people.is_empty() {
             self.inside.append(&heading(&tr("Person")));
-            let about = tr("Show the photos of these people");
+            let about = tr("To find the photos of somebody among all the others");
             self.add_tree(&people_tree(&offered.people), &about, |filter| {
                 &mut filter.people
             });

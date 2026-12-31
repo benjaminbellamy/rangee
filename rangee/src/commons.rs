@@ -20,7 +20,7 @@ use crate::accounts::Account;
 use crate::message::{Message, post};
 use crate::rights::{hidden_note, hidden_tooltip};
 use crate::settings::{ON_COMMONS, TEXT_LANGUAGES};
-use crate::window::{as_high_as_its_text, text_language_names};
+use crate::window::{as_high_as_its_text, tell_why, text_language_names};
 
 const WIDTH: i32 = 700;
 const PICTURE_WIDTH: i32 = 200;
@@ -72,7 +72,7 @@ pub fn site_list(live: bool, sender: &Sender<Message>) -> gtk::DropDown {
     let list = gtk::DropDown::from_strings(&[&tr("The test site"), "Wikimedia Commons"]);
     list.set_selected(live.into());
     list.set_tooltip_text(Some(&tr(
-        "Try on the test site first, then choose Wikimedia Commons",
+        "Everyone sees a photo on Wikimedia Commons, and you cannot delete it yourself. Learn on the test site first, where mistakes do not matter",
     )));
     let changed = sender.clone();
     list.connect_selected_notify(move |list| {
@@ -104,16 +104,35 @@ fn licence_says(licence: Licence) -> String {
     }
 }
 
+/// When to choose a licence.
+fn why_licence(licence: Licence) -> String {
+    match licence {
+        Licence::BySa4 => tr("If you want what others make of your photo to stay free too"),
+        Licence::By4 => tr("If you want your photo used as much as possible, with your name"),
+        Licence::Zero => tr("If you want nothing in return, not even your name"),
+    }
+}
+
 /// A list of the licences, for the settings.
 pub fn licence_list(chosen: Licence, sender: &Sender<Message>) -> gtk::DropDown {
     let list = gtk::DropDown::from_strings(&Licence::ALL.map(Licence::name));
     let at = Licence::ALL.iter().position(|licence| *licence == chosen);
     list.set_selected(at.unwrap_or_default() as u32);
-    list.set_tooltip_text(Some(&licence_says(chosen)));
+    let why = |licence| {
+        let why = tr(
+            "Saves you choosing it for each photo. Wikimedia Commons only takes photos that everyone may reuse.",
+        );
+        format!(
+            "{why}\n{}: {}",
+            Licence::name(licence),
+            licence_says(licence)
+        )
+    };
+    list.set_tooltip_text(Some(&why(chosen)));
     let changed = sender.clone();
     list.connect_selected_notify(move |list| {
         let licence = Licence::ALL[list.selected() as usize];
-        list.set_tooltip_text(Some(&licence_says(licence)));
+        list.set_tooltip_text(Some(&why(licence)));
         post(&changed, Message::CommonsLicence(licence));
     });
     list
@@ -133,7 +152,7 @@ pub fn languages(ticked: &[&str], sender: &Sender<Message>) -> adw::WrapBox {
                 let choice = gtk::CheckButton::with_label(&names[at.unwrap_or_default()]);
                 choice.set_active(ticked.contains(code));
                 choice.set_tooltip_text(Some(&tr(
-                    "AI writes a caption and a description in this language. Each language takes a few more seconds per photo.",
+                    "People all over the world look for photos on Wikimedia Commons, and find them more easily in their own language. Each language takes a few more seconds per photo.",
                 )));
                 boxes.append(&choice);
                 choice
@@ -499,7 +518,7 @@ impl TextBlock {
     fn new(told: &Told) -> Rc<TextBlock> {
         let language = language_list(
             &told.language,
-            &tr("The language the caption and the description are written in"),
+            &tr("So that each reader gets the text in a language they know"),
         );
         let remove = gtk::Button::with_label(&tr("Remove"));
         remove.set_tooltip_text(Some(&tr("Remove the texts in this language")));
@@ -507,14 +526,19 @@ impl TextBlock {
         line.append(&language);
         line.append(&remove);
 
-        let caption = entry(&told.caption, &tr("What the photo shows, in one line"));
+        let caption = entry(
+            &told.caption,
+            &tr("Tells people at once whether it is the photo they need. In one line"),
+        );
         let letters = label("", "caption");
         letters.add_css_class("dim-label");
         let description = gtk::TextView::new();
         description.set_wrap_mode(gtk::WrapMode::WordChar);
         description.set_accepts_tab(false);
         description.buffer().set_text(&told.description);
-        description.set_tooltip_text(Some(&tr("A longer text, if you want one")));
+        description.set_tooltip_text(Some(&tr(
+            "For what does not fit in one line: who, where, when and why",
+        )));
 
         let root = column(0);
         let fields = Fields(root.clone());
@@ -600,15 +624,21 @@ impl Picker {
         let (placeholder, tooltip) = match sought {
             Sought::Subjects => (
                 tr("Search Wikidata"),
-                tr("Type a name, then choose among what Wikidata knows; Enter takes the first"),
+                tr(
+                    "So that people who look for this person, place or thing find your photo. Type a name, then choose; Enter takes the first",
+                ),
             ),
             Sought::Categories => (
                 tr("Search the categories"),
-                tr("Type how the category starts, then choose one; Enter takes the first"),
+                tr(
+                    "Without a category, few people find a photo on Commons. Type how it starts, then choose one; Enter takes the first",
+                ),
             ),
             Sought::Events => (
                 tr("Search the events of WikiPortraits"),
-                tr("Type words of the event or its year, then choose one; Enter takes the first"),
+                tr(
+                    "Puts the photo with the others of the same event. Type words of the event or its year, then choose one; Enter takes the first",
+                ),
             ),
         };
         search.set_placeholder_text(Some(&placeholder));
@@ -882,6 +912,7 @@ impl Fields {
         if self.0.first_child().is_some() {
             heading.set_margin_top(12);
         }
+        tell_why(&heading, control);
         self.0.append(&heading);
         self.0.append(control);
         if !note.is_empty() {
@@ -970,7 +1001,10 @@ impl PageWindow {
         tab_bar.set_halign(gtk::Align::Center);
 
         let fields = Fields::new(&tabs, "title", &tr("Title"));
-        let title = entry("", &tr("The title of the photo on Commons"));
+        let title = entry(
+            "",
+            &tr("People search Commons by the title, and choose a photo by it"),
+        );
         fields.put(
             &tr("Title"),
             &title,
@@ -1050,7 +1084,7 @@ impl PageWindow {
             says.append(&label(licence.name(), "body"));
             says.append(&label(&licence_says(licence), "dim-label"));
             choice.set_child(Some(&says));
-            choice.set_tooltip_text(Some(&licence_says(licence)));
+            choice.set_tooltip_text(Some(&why_licence(licence)));
             choices.append(&choice);
             choice
         });
@@ -1058,7 +1092,12 @@ impl PageWindow {
             choice.set_group(Some(&licences[0]));
         }
         fields.put(&tr("What others may do with the photo"), &choices, "");
-        let author = entry("", &tr("The name shown as the author of the photo"));
+        let author = entry(
+            "",
+            &tr(
+                "People who use the photo are to name its author: this is the name they will write",
+            ),
+        );
         fields.put(&tr("Author"), &author, "");
         fields
             .0
@@ -1084,7 +1123,9 @@ impl PageWindow {
         let fields = Fields::new(&tabs, "date", &tr("Date and place"));
         let taken = entry(
             "",
-            &tr("When the photo was taken: year, month, day, then the time if it is known"),
+            &tr(
+                "People look for photos of a given time or event. Year, month, day, then the time if it is known",
+            ),
         );
         taken.set_placeholder_text(Some("2026-12-28"));
         fields.put(
@@ -1094,7 +1135,7 @@ impl PageWindow {
         );
         let place = gtk::CheckButton::with_label(&tr("Show the place where it was taken"));
         place.set_tooltip_text(Some(&tr(
-            "Whether the page and the file say where the photo was taken",
+            "Helps people who look for photos of this place. Untick it if it shows where somebody lives",
         )));
         fields.put(&tr("Place"), &place, "");
         let place_note = label("", "dim-label");
@@ -1606,7 +1647,7 @@ impl PageWindow {
                 &tr("Show this photo on the page of {} in Wikidata").replace("{}", &subject.name),
             );
             shown.set_tooltip_text(Some(&tr(
-                "Put this photo there once it is on Commons. Only one photo can be chosen.",
+                "Wikipedia articles often show that picture: many more people then see your photo. Only one photo can be chosen.",
             )));
             shown.set_active(page.shown_for.contains(&subject.id));
             let (ticked, id) = (Rc::downgrade(self), subject.id.clone());
@@ -1639,10 +1680,13 @@ impl PageWindow {
     /// Asks what is to be said of the subject typed, that Wikidata lacks.
     fn ask_new(self: &Rc<Self>) {
         let typed = self.subjects.search.text().trim().to_string();
-        let name = entry(&typed, &tr("The name, as it is usually written"));
+        let name = entry(
+            &typed,
+            &tr("People find this person or thing by its name: write it as it is usually written"),
+        );
         let what = entry(
             "",
-            &tr("What this person or thing is, to tell it from others of the same name"),
+            &tr("Many people and things share a name: these words tell them apart"),
         );
         what.set_placeholder_text(Some(&tr("French film director")));
         let language = self
@@ -1650,10 +1694,13 @@ impl PageWindow {
             .borrow()
             .first()
             .map_or("en", |text| language_of(&text.language));
-        let language = language_list(language, &tr("The language of the two fields above"));
+        let language = language_list(
+            language,
+            &tr("Wikidata keeps names in many languages, and must know which one this is"),
+        );
         let person = gtk::CheckButton::with_label(&tr("It is a person"));
         person.set_tooltip_text(Some(&tr(
-            "Whether Wikidata is told that this is a human being",
+            "So that Wikidata does not take a person for a place or a thing",
         )));
         let is_named = self.photos.borrow()[self.at.get()].people.contains(&typed);
         person.set_active(is_named);

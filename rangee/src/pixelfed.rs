@@ -18,7 +18,7 @@ use crate::accounts::{Account, bare, goes_to};
 use crate::message::{Message, PostTexts, post};
 use crate::rights;
 use crate::settings::TEXT_LANGUAGES;
-use crate::window::{as_high_as_its_text, sparkle_spinner, text_language_names};
+use crate::window::{as_high_as_its_text, sparkle_spinner, tell_why, text_language_names};
 
 /// The most photos the window lists. How many a post holds is for each
 /// server to say, and it is asked once the window is open.
@@ -95,6 +95,7 @@ impl CameraFields {
             let cell = gtk::Box::new(gtk::Orientation::Vertical, 0);
             let title = label(name, "caption");
             title.add_css_class("dim-label");
+            tell_why(&title, control);
             cell.append(&title);
             cell.append(control);
             root.attach(&cell, column, row, wide, 1);
@@ -107,7 +108,7 @@ impl CameraFields {
             entry.set_hexpand(true);
             let name = camera_field_name(field);
             entry.set_tooltip_text(Some(
-                &tr("{}: shown with the photo; leave it empty to tell nothing")
+                &tr("{}: for people who wonder how the photo was taken. Correct it if it is wrong, or leave it empty to tell nothing")
                     .replace("{}", &name),
             ));
             put(&name, entry.upcast_ref(), place);
@@ -123,7 +124,7 @@ impl CameraFields {
         let names = [tr("Not said"), tr("Fired"), tr("Did not fire")];
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
         let flash = gtk::DropDown::from_strings(&names);
-        flash.set_tooltip_text(Some(&tr("Whether the flash fired")));
+        flash.set_tooltip_text(Some(&tr("For people who wonder how the photo was lit")));
         put(&tr("Flash"), flash.upcast_ref(), (1, 2, 1));
         let edited_with = entry(CameraField::EditedWith, "darktable", (2, 2, 2));
         CameraFields {
@@ -287,6 +288,7 @@ fn choice(name: &str, control: &impl IsA<gtk::Widget>) -> gtk::Box {
     title.set_hexpand(true);
     line.append(&title);
     line.append(control);
+    tell_why(&title, control);
     line
 }
 
@@ -409,7 +411,10 @@ impl PostWindow {
                 "One post, with a copy of each photo. Only what you see here is sent: the copies themselves say neither where, nor when. They name you only if you ask for it below.",
             )),
         );
-        let text = field(&proposal.text, &tr("The text of the post"));
+        let text = field(
+            &proposal.text,
+            &tr("People read it with the photos, and find the post by its hashtags"),
+        );
         let count = label("", "caption");
         count.add_css_class("dim-label");
         count.set_visible(false);
@@ -471,7 +476,10 @@ impl PostWindow {
             tr("Anyone with the link"),
             tr("Followers only"),
         ];
-        let who = names_list(&names, &tr("Who can see the post"));
+        let who = names_list(
+            &names,
+            &tr("Choose it before you share: what people have seen cannot be taken back"),
+        );
         who.set_selected(seen_by.min(SEEN_BY.len() - 1) as u32);
         let who_note = label("", "dim-label");
         let explain = {
@@ -491,16 +499,14 @@ impl PostWindow {
         let with_camera = tick(
             &tr("Tell the camera and its settings"),
             camera,
-            &tr(
-                "Show under each photo what is written here of its camera; empty fields tell nothing",
-            ),
+            &tr("For people who wonder how the photos were taken. Empty fields tell nothing"),
         );
 
         let place_typed = gtk::Entry::new();
         place_typed.set_placeholder_text(Some(&tr("A town")));
         place_typed.set_width_chars(14);
         place_typed.set_tooltip_text(Some(&tr(
-            "Type a town and press Enter: your server lists the places of that name",
+            "People who look at the posts of this town find yours. Type it and press Enter: your server lists the places of that name",
         )));
         let search = icon_button(
             "system-search-symbolic",
@@ -512,7 +518,9 @@ impl PostWindow {
         // The names of places can be long: whole in the list, cut on the button.
         places.set_list_factory(places.factory().as_ref());
         places.set_factory(Some(&cut_when_long()));
-        places.set_tooltip_text(Some(&tr("The place shown with the post")));
+        places.set_tooltip_text(Some(&tr(
+            "Many towns share a name: choose the right one, or no place to keep it to yourself",
+        )));
         let place_line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         place_line.append(&place_typed);
         place_line.append(&search);
@@ -523,12 +531,16 @@ impl PostWindow {
         let only_here = tick(
             &only_on(&proposal.account),
             false,
-            &tr("People on other servers cannot see it, answer it or share it"),
+            &tr(
+                "For a post meant for the people of your own server only: others cannot see it, answer it or share it",
+            ),
         );
         // A post is in one language: the first of the list is none.
         let language = names_list(
             &text_language_names()[1..],
-            &tr("The language of the post: choose another and the texts are written again in it"),
+            &tr(
+                "Choose the language of the people who follow you: the texts are written again in it",
+            ),
         );
         let place = TEXT_LANGUAGES[1..]
             .iter()
@@ -548,26 +560,32 @@ impl PostWindow {
                 tr("Followers only"),
                 tr("Nobody"),
             ],
-            &tr("Who can show your post inside one of theirs"),
+            &tr(
+                "Your post can reach people who do not follow you when someone shows it inside theirs. Limit it if you do not want that",
+            ),
         );
         let sensitive = tick(
             &tr("Sensitive content"),
             false,
-            &tr("Hide the photos behind a warning until people press it"),
+            &tr(
+                "For photos that can shock: they stay hidden behind a warning until people press it",
+            ),
         );
         let warning = gtk::Entry::new();
         warning.set_placeholder_text(Some(&tr("Why, if you want to say")));
-        warning.set_tooltip_text(Some(&tr("The warning shown over the photos")));
+        warning.set_tooltip_text(Some(&tr("So that people know what they are about to see")));
         warning.set_visible(false);
         let allow_comments = tick(
             &tr("Allow comments"),
             true,
-            &tr("People can comment on the post"),
+            &tr("Untick it if you do not want to read and answer comments"),
         );
         let protect_comments = tick(
             &tr("Protect comments"),
             false,
-            &tr("Only the comments you let in are shown. Not for a post to followers only"),
+            &tr(
+                "If you fear unkind comments: only those you let in are shown. Not for a post to followers only",
+            ),
         );
         let older_note = label("", "dim-label");
         older_note.set_visible(false);
@@ -791,7 +809,9 @@ impl PostWindow {
         words.append(&title);
         let described = field(
             &photo.described,
-            &tr("What the photo shows, read aloud to those who cannot see it"),
+            &tr(
+                "So that people who cannot see it know what the photo shows: it is read aloud to them",
+            ),
         );
         words.append(&as_high_as_its_text(&described));
         let camera = CameraFields::new();

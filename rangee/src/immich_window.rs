@@ -127,7 +127,7 @@ impl ImmichWindow {
         let entry = gtk::SearchEntry::new();
         entry.set_placeholder_text(Some(&tr("Name of an album")));
         entry.set_tooltip_text(Some(&tr(
-            "Type part of the name of an album of Immich, or the name of a new one",
+            "An album keeps these photos together on Immich too. Type part of its name, or the name of a new one",
         )));
         let list = gtk::ListBox::new();
         list.set_activate_on_single_click(false);
@@ -145,7 +145,7 @@ impl ImmichWindow {
             gtk::CheckButton::with_label(&tr("Send the raw files too, stacked under the picture"));
         raw.set_active(with_raw);
         raw.set_tooltip_text(Some(&tr(
-            "Each raw file is sent with its picture, which stays the one shown",
+            "Tick it if you also want your raw files on Immich, to download or edit them from there. They are heavy; the picture stays the one shown",
         )));
         let fields = gtk::Box::new(gtk::Orientation::Vertical, 12);
         fields.append(&accounts::goes_to(account));

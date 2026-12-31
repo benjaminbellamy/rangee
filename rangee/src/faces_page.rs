@@ -118,7 +118,7 @@ impl FacesPage {
         let name = gtk::Entry::new();
         name.set_placeholder_text(Some(&tr("Name of the person")));
         name.set_tooltip_text(Some(&tr(
-            "Type who this is, then press Enter: the faces shown take that name",
+            "With a name, you find all the photos of this person at once. Press Enter: the faces shown take that name",
         )));
         name.set_width_chars(24);
         let typed = sender.clone();

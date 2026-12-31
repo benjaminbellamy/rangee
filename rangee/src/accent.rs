@@ -87,6 +87,9 @@ fn rules(fill: &str, words: &str) -> String {
 pub fn choices(current: &str, sender: &Sender<Message>) -> gtk::Box {
     let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
     line.set_valign(gtk::Align::Center);
+    line.set_tooltip_text(Some(&tr(
+        "To tell the window of rangée from the others at a glance, or because you like this colour",
+    )));
     let automatic = gtk::ToggleButton::with_label(&tr("Automatic"));
     automatic.set_tooltip_text(Some(&tr("The colour chosen in the settings of the system")));
     let names = [

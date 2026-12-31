@@ -16,6 +16,7 @@ use rangee_core::script::{Agreed, Header, Wish};
 use crate::message::{Message, post};
 use crate::settings::{Scripts, Settings};
 use crate::tasks::Proposal;
+use crate::window::tell_why;
 
 /// The tab of the settings that lists them.
 pub const TAB: &str = "scripts";
@@ -293,7 +294,7 @@ impl Panel {
         let keys = gtk::DropDown::from_strings(&names);
         keys.set_valign(gtk::Align::Center);
         keys.set_tooltip_text(Some(&tr(
-            "A key belongs to one script only: another one that has it loses it",
+            "For a script you use often: quicker than the menu. A key belongs to one script only: another one that has it loses it",
         )));
         let mine = chosen.key(file);
         let at = KEYS.iter().position(|key| Some(*key) == mine);
@@ -334,20 +335,20 @@ impl Panel {
                 Scripts::On,
                 file,
                 chosen.is_on(file),
-                &tr("Use this script: it is in the right-click menu of the photos"),
+                &tr("On for the scripts you use: only those are in the right-click menu of the photos"),
             );
             row.add_suffix(&used);
             let after_import = self.switch(
                 Scripts::AfterImport,
                 file,
                 chosen.after_import.contains(file),
-                &tr("Run this script on the photos of each import"),
+                &tr("For work you would do after each import anyway, such as adding a keyword"),
             );
             let programs = self.switch(
                 Scripts::Programs,
                 file,
                 chosen.may_run_programs(file),
-                &tr("Only switch it on for a script you trust"),
+                &tr("For a script that hands your photos to another program. Only switch it on for a script you trust"),
             );
             for (name, about, control) in [
                 (
@@ -373,6 +374,7 @@ impl Panel {
                 let line = adw::ActionRow::new();
                 line.set_title(&name);
                 line.set_subtitle(&about);
+                tell_why(&line, &control);
                 line.add_suffix(&control);
                 // None of it counts for a script that is not in use.
                 used.bind_property("active", &line, "sensitive")

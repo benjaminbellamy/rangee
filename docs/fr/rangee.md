@@ -268,18 +268,16 @@ vous demandez chaque synchronisation.
 - **Faire une copie synchronisée…**, sur la page d’accueil, demande un
   dossier vide. **Tout copier** copie aussitôt tous les albums et, à chaque
   synchronisation, ceux que vous ferez plus tard. **Choisir les albums** ne
-  copie encore rien : vous dites d’abord lesquels. **Ajouter une
-  sauvegarde**, dans les paramètres, sous Sauvegarde, fait la même chose :
-  choisissez **Un disque ou un dossier réseau**.
+  copie encore rien : vous dites d’abord lesquels.
 - La carte d’une copie porte la mention **Copie synchronisée**. Elle dit ce
   qu’une synchronisation ferait : fichiers à apporter, fichiers à mettre à
   la corbeille, choses dites des photos à reporter ; ou qu’elle est
   identique au disque de travail actif.
 - **Synchronisation**, sur cette carte, lance une synchronisation. Elle
-  tourne comme une tâche, montre son avancement et peut être arrêtée ; le
-  reste est fait la fois suivante. **Tout sauvegarder maintenant**, dans les
-  paramètres, sous Sauvegarde, synchronise l’une après l’autre toutes les
-  copies cochées qui sont connectées, puis envoie les sauvegardes en ligne.
+  tourne comme une tâche, montre son avancement et peut être arrêtée ; le
+  reste est fait la fois suivante. **Tout sauvegarder maintenant**, sous
+  **Plus** sur la carte du disque de travail actif, synchronise l’une après
+  l’autre toutes les copies connectées, puis envoie les sauvegardes en ligne.
 - **Vérifier**, sous **Plus** sur cette carte, relit chaque photo de la
   copie et la compare à sa somme de contrôle. Les fichiers abîmés ou
   manquants sont listés dans le Journal. Cela peut prendre des heures et
@@ -328,8 +326,8 @@ Chaque album a un état pour chaque copie, comme pour chaque sauvegarde en
 ligne :
 
 - **Par défaut** : il fait ce que dit la copie. **Copier tous les albums par
-  défaut**, sur la page de la copie, est oui ou non, et vaut aussi pour les
-  albums que vous ferez plus tard.
+  défaut**, dans les paramètres de la copie, est oui ou non, et vaut aussi
+  pour les albums que vous ferez plus tard.
 - **Copier** : il y va, quel que soit le choix par défaut.
 - **Ne pas copier** : il n’y est pas gardé, quel que soit le choix par
   défaut.
@@ -357,15 +355,13 @@ est différente : un album que vous ne sauvegardez plus y reste.
   garde tous les albums, et reste sur la copie.
 - Un album qui doit quitter les deux disques reste sur l’un d’eux.
 
-Les paramètres, sous Sauvegarde, ont un bloc pour chaque copie, à côté de
-ceux des sauvegardes en ligne. Une copie cochée est synchronisée par **Tout
-sauvegarder maintenant** et montrée avec les albums. **Paramètres**, dans le
-bloc, ouvre la page de la copie, avec son dossier, sa place et ce que fera la
-prochaine synchronisation ; celle-ci ne commence pas s’il n’y a pas assez de
-place. **Retirer**, sous **Plus**, ôte une copie de la liste, et ce qu’elle
-contient reste sur son disque. Quand une copie est absente, les albums
-montrent ce qui y a été vu en dernier, avec la date, et rien ne peut être
-choisi pour elle.
+**Paramètres**, sous **Plus** sur la carte d’une copie, ouvre une fenêtre
+avec son dossier, sa place, ce que fera la prochaine synchronisation, et si
+tous les albums y vont par défaut. Une synchronisation ne commence pas s’il
+n’y a pas assez de place. **Retirer de cette liste**, sous **Plus** aussi,
+ôte une copie de la page d’accueil, et ce qu’elle contient reste sur son
+disque. Quand une copie est absente, les albums montrent ce qui y a été vu en
+dernier, avec la date, et rien ne peut être choisi pour elle.
 
 Pas encore reporté : le contenu de la corbeille, les fichiers que d’autres
 logiciels écrivent à côté des photos, et les copies retouchées.
@@ -436,8 +432,8 @@ Un compte est un endroit en ligne que rangée peut atteindre. Vous ajoutez vos
 comptes dans les paramètres, sous **Comptes**. La liste est vide au départ :
 rangée n’en a pas besoin pour importer, trier et annoter vos photos.
 
-Ce qui va vers un compte se choisit ailleurs : sous **Sauvegarde** pour la
-sauvegarde en ligne, sous **Partage** pour les photos que vous partagez.
+Les albums à sauvegarder se choisissent sur chaque album. Ce qui accompagne
+les photos que vous partagez se règle sous **Partage**.
 
 - **S3** : du stockage que vous louez, chez OVH ou ailleurs. Pour la
   sauvegarde, et pour les albums partagés en page web.
@@ -520,23 +516,21 @@ essayée avec un vrai hébergeur. D’ici là, n’en faites pas votre seule cop
 
 ### Configurer la sauvegarde
 
-Ouvrez les paramètres, sous Sauvegarde, et appuyez sur **Ajouter une
-sauvegarde**. Une fenêtre demande :
+Dans les paramètres, sous Comptes, [ajoutez le compte](#ajouter-un-compte)
+s’il n’y est pas. Appuyez ensuite sur **Modifier** à côté de lui, puis sur
+**Sauvegarder sur ce compte…**. Une fenêtre demande :
 
-1. Où va la sauvegarde. Elle propose **Un disque ou un dossier réseau**, qui
-   fait une [copie du disque de travail](#copies-du-disque-de-travail), puis
-   ceux de vos comptes qui n’ont pas encore de sauvegarde, puis **Un nouveau
-   compte**, qui ouvre la fenêtre pour [en ajouter un](#ajouter-un-compte).
-2. Pour un serveur, le dossier où va la sauvegarde. Le mieux est un dossier
+1. Pour un serveur, le dossier où va la sauvegarde. Le mieux est un dossier
    qu’aucun site web ne montre. rangée le crée s’il n’existe pas.
-3. La phrase secrète, de 12 caractères ou plus, tapée deux fois. Ou appuyez
-   sur **Générer** : rangée tire six mots anglais au hasard et les montre. Si
+2. La phrase secrète, de 12 caractères ou plus, tapée deux fois. Ou appuyez
+   sur **Générer** : rangée tire six mots anglais au hasard et les montre. Si
    le compte contient déjà une sauvegarde de ces photos, tapez la phrase
    secrète de celle-là.
 
-Appuyez sur **Ajouter cette sauvegarde**. La page de la sauvegarde s’ouvre :
-choisissez-y [quels albums](#choisir-les-albums) y vont. Aucune photo n’est
-encore envoyée : pour cela, appuyez sur **Sauvegarder**.
+Appuyez sur **Ajouter cette sauvegarde**. La fenêtre du compte s’ouvre à
+nouveau, avec sa sauvegarde : choisissez-y [quels
+albums](#choisir-les-albums) y vont. Aucune photo n’est encore envoyée : pour
+cela, appuyez sur **Sauvegarder**.
 
 Un conteneur, ou un dossier d’un serveur, contient la sauvegarde d’une seule
 photothèque.
@@ -546,10 +540,10 @@ Personne ne peut ouvrir la sauvegarde sans elle, pas même vous, et rien ne
 peut la remplacer.
 
 **Copier** et **Enregistrer en texte…** emportent la phrase secrète
-ailleurs : dans un gestionnaire de mots de passe, à l’imprimante, sur une clé
-USB. Ils sont à côté d’elle dans la fenêtre et sur la page de la sauvegarde,
-tant que le trousseau la garde. N’importe qui peut lire le fichier texte : ne
-le laissez pas sur l’ordinateur.
+ailleurs : dans un gestionnaire de mots de passe, à l’imprimante, sur une clé
+USB. Ils sont à côté d’elle dans cette fenêtre et dans celle du compte, tant
+que le trousseau la garde. N’importe qui peut lire le fichier texte : ne le
+laissez pas sur l’ordinateur.
 
 La phrase secrète est gardée dans le trousseau de l’ordinateur, jamais sur le
 disque. **Oublier** l’en retire. La sauvegarde reste en ligne, mais rangée ne
@@ -562,22 +556,22 @@ S3.
 
 ### Plusieurs sauvegardes
 
-Les paramètres, sous Sauvegarde, disent d’abord si vos albums suivent la
-règle 3-2-1. En dessous, chaque sauvegarde a son bloc : vos copies sur des
-disques et des dossiers réseau, puis vos sauvegardes en ligne. Un bloc dit de
-quelle sorte de sauvegarde il s’agit, quels albums elle contient et où elle
-en est.
+Chaque sauvegarde en ligne a sa carte sur la page d’accueil, à côté de celles
+de vos copies : elle dit de quelle sorte de stockage il s’agit, combien
+d’albums elle contient et où elle en est.
 
-**Tout sauvegarder maintenant** lance toutes celles qui sont cochées :
-d’abord les copies, puis les sauvegardes en ligne, l’une après l’autre. Un
-stockage qui coûte peu peut tout contenir, et un plus rapide quelques albums
-seulement : chacun a sa propre phrase secrète et ses propres albums.
+**Tout sauvegarder maintenant**, sous **Plus** sur la carte du disque de
+travail actif, les lance toutes : d’abord les copies connectées, puis les
+sauvegardes en ligne, l’une après l’autre. Un stockage qui coûte peu peut
+tout contenir, et un plus rapide quelques albums seulement : chacun a sa
+propre phrase secrète et ses propres albums.
 
-**Paramètres**, dans un bloc, ouvre la page de la sauvegarde, où tout peut
-être changé. **Retirer**, sous **Plus**, ôte une sauvegarde de la liste, avec
-sa phrase secrète. Ce qu’elle contient reste en ligne, et son compte reste
-sous Comptes. Dans la règle 3-2-1, les photos envoyées à chaque sauvegarde en
-ligne de la liste comptent.
+**Paramètres**, sous **Plus** sur la carte, ouvre la fenêtre du compte, où
+tout peut être changé : la phrase secrète, si tous les albums y vont par
+défaut et, sur S3, la sorte de stockage et son prix. **Retirer**, à la fin de
+cette fenêtre, arrête cette sauvegarde et oublie sa phrase secrète. Ce
+qu’elle contient reste en ligne, et son compte reste sous Comptes. Dans la
+règle 3-2-1, les photos envoyées à chaque sauvegarde en ligne comptent.
 
 ### Choisir les albums
 
@@ -586,11 +580,12 @@ ses vidéos partent, avec ce que vous en dites. Il est impossible de
 sauvegarder seulement une partie des photos d’un album : pour en laisser de
 côté, déplacez-les dans un autre album.
 
-Chaque album a un statut pour chaque stockage coché. Un stockage qui n’est
-pas coché n’est pas montré avec les albums.
+Chaque album a un statut pour chaque stockage. Un stockage rempli par un
+autre conteneur n’est pas montré avec les albums : il contient ce que l’autre
+lui envoie.
 
-- **Par défaut** : il fait comme le stockage le dit. **Sauvegarder tous les
-  albums par défaut**, sur la page de la sauvegarde, est oui ou non, et vaut
+- **Par défaut** : il fait comme le stockage le dit. **Sauvegarder tous les
+  albums par défaut**, dans la fenêtre de son compte, est oui ou non, et vaut
   aussi pour les albums que vous créerez plus tard. C’est non au départ.
 - **Sauvegarder** : il y va, quel que soit le choix par défaut.
 - **Ne pas sauvegarder** : il n’y va pas, quel que soit le choix par défaut.
@@ -652,9 +647,8 @@ ou plus sauvegardé mais encore en ligne. Le pointeur posé dessus le dit.
 
 ### Restaurer les photos
 
-Appuyez sur **Restaurer…** dans le bloc de la sauvegarde, dans les
-paramètres, ou sur sa carte, sur la page d’accueil. Une fenêtre demande trois
-choses :
+Appuyez sur **Restaurer…** sur la carte de la sauvegarde, sur la page
+d’accueil. Une fenêtre demande trois choses :
 
 - **Quelle sauvegarde** : la dernière, ou une plus ancienne, par sa date.
 - **Quels albums** : tous, ou ceux que vous cochez. Chacun montre son nombre
@@ -689,8 +683,8 @@ y coûterait.
 
 L’estimation compte tout ce qui doit s’y trouver une fois la sauvegarde
 complète. Pour OVH, rangée utilise ses prix publics de décembre 2026, hors
-taxes. Pour une autre entreprise, tapez le prix de 1 Gio pendant un mois sur
-la page de la sauvegarde ; ce que vous y tapez remplace aussi le prix d’OVH.
+taxes. Pour une autre entreprise, tapez le prix de 1 Gio pendant un mois dans
+la fenêtre de son compte ; ce que vous y tapez remplace aussi le prix d’OVH.
 Rien n’est estimé pour un serveur par SFTP, FTPS ou FTP.
 
 Récupérer des photos, les anciennes versions qu’un conteneur garde et la
@@ -736,22 +730,22 @@ par exemple à cause des taxes.
 ### Un conteneur qu’OVH copie dans une autre région
 
 OVH peut copier un conteneur dans une autre région tout seul, ce qu’il
-appelle réplication. Vous l’activez chez OVH. Dans les paramètres, sous
-Sauvegarde, appuyez sur **Dupliquer**, sous **Plus** dans le bloc de cette
-sauvegarde, puis tapez l’endpoint et le nom de l’autre conteneur. Il devient
-un compte de plus. Tout le reste est copié ; les clés doivent pouvoir lire
-l’autre conteneur.
+appelle réplication. Vous l’activez chez OVH. Dans la fenêtre du compte,
+appuyez sur **Dupliquer**, puis tapez l’endpoint et le nom de l’autre
+conteneur. Il devient un compte de plus. Tout le reste est copié ; les clés
+doivent pouvoir lire l’autre conteneur.
 
-Le double est un stockage comme les autres, mais il n’est pas coché : c’est
-OVH qui le remplit, pas rangée. Après chaque sauvegarde, rangée regarde
-quelles photos y sont arrivées, et regarde à nouveau toutes les cinq minutes
-pendant une heure jusqu’à ce qu’elles y soient toutes. **Vérifier** regarde
-tout de suite. Une photo y compte, comme une copie de plus dans la règle
-3-2-1, quand tous ses fichiers sont arrivés. Les deux conteneurs dépendent
-toujours de votre seul compte chez OVH.
+Le double est un stockage comme les autres, mais **OVH le remplit depuis un
+autre conteneur** est activé : rangée n’y envoie rien. Après chaque
+sauvegarde, rangée regarde quelles photos y sont arrivées, et regarde à
+nouveau toutes les cinq minutes pendant une heure jusqu’à ce qu’elles y
+soient toutes. **Vérifier** regarde tout de suite. Une photo y compte, comme
+une copie de plus dans la règle 3-2-1, quand tous ses fichiers sont arrivés.
+Les deux conteneurs dépendent toujours de votre seul compte chez OVH.
 
-Si le premier conteneur est perdu, décochez-le et cochez le double : les
-sauvegardes continuent là. Le premier n’est pas nécessaire pour cela.
+Si le premier conteneur est perdu, ouvrez la fenêtre du compte du double et
+désactivez **OVH le remplit depuis un autre conteneur** : les sauvegardes
+continuent là. Le premier n’est pas nécessaire pour cela.
 
 OVH ne copie pas tout seul ce qui a été envoyé avant l’activation de la
 réplication : demandez-lui là-bas de répliquer les objets existants. Quand
@@ -1076,13 +1070,13 @@ première photo de la page à la dernière.
 
 ### La page des albums
 
-Un tableau de tous les albums : leurs dates, leurs photos, leur taille,
+Un tableau de tous les albums : leurs dates, leurs photos, leur taille,
 combien de photos sont analysées et combien sont marquées pour la corbeille.
-Pour chaque copie cochée, une colonne dit si l’album y est ; pour chaque
-stockage coché, une colonne dit où en est sa sauvegarde et ce qu’elle coûte.
-Les deux permettent de choisir si l’album y va. Un clic sur un album
-l’ouvre ; un clic sur le titre d’une des premières colonnes trie le tableau.
-La colonne **Règle 3-2-1** dit si chaque album la suit.
+Pour chaque copie, une colonne dit si l’album y est ; pour chaque stockage,
+une colonne dit où en est sa sauvegarde et ce qu’elle coûte. Les deux
+permettent de choisir si l’album y va. Un clic sur un album l’ouvre ; un clic
+sur le titre d’une des premières colonnes trie le tableau. La colonne **Règle
+3-2-1** dit si chaque album la suit.
 
 ### La liste des photos
 
@@ -1198,9 +1192,9 @@ très petites images remplissent la place qui reste, les meilleures photos
 d’abord : par votre note, puis par celle de rangée. Celles qui ressemblent à
 une meilleure viennent en dernier. Un clic sur l’une va à cette photo.
 
-Pour un album, le panneau dit aussi, pour chaque copie cochée, si l’album y
-est et, pour chaque stockage coché, où en est sa sauvegarde et ce qu’elle
-coûte. Les deux permettent de choisir si l’album y va.
+Pour un album, le panneau dit aussi, pour chaque copie, si l’album y est et,
+pour chaque stockage, où en est sa sauvegarde et ce qu’elle coûte. Les deux
+permettent de choisir si l’album y va.
 
 Le panneau a neuf sections : Annotations, Qualité, Personnes, Texte dans la
 photo, Partage et description, Fichier, Appareil, Autres champs EXIF et
@@ -2614,21 +2608,16 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.
-- **Comptes** : les endroits en ligne que rangée peut atteindre : S3, SFTP,
+- **Comptes** : les endroits en ligne que rangée peut atteindre : S3, SFTP,
   FTPS, FTP, Immich, Pixelfed et Wikimedia Commons, avec leurs adresses,
-  leurs clés et leurs mots de passe, et ce qui utilise chacun d’eux.
+  leurs clés et leurs mots de passe, ce qui utilise chacun d’eux et, pour la
+  sauvegarde, sa phrase secrète, si tous les albums y vont par défaut et, sur
+  S3, la sorte de stockage et son prix.
 - **Partage** : votre nom d’abord ; puis, sur la même page, tout ce qui se
   règle pour **Page web**, **Immich**, **Pixelfed** et **Wikimedia
   Commons** : la licence, votre nom, les codes, la taille maximale et la
   qualité du JPEG des photos partagées. Page web a aussi la liste des albums
   partagés.
-- **Sauvegarde** : si vos albums suivent la règle 3-2-1, et un bloc pour
-  chaque sauvegarde : vos copies sur d’autres disques ou un NAS, et vos
-  sauvegardes en ligne. Chacune a sa page. Pour une copie : si tous les
-  albums y vont par défaut, sa place et ce que fera la prochaine
-  synchronisation. Pour une sauvegarde en ligne : son compte, sa phrase
-  secrète, si tous les albums y vont par défaut et, sur S3, la sorte de
-  stockage et son prix.
 - **Lieux** : le service de noms de lieux, avec un bouton qui remet le service
   habituel ; si les photos sans position en empruntent une, et dans quelle
   limite de minutes.

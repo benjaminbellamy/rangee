@@ -244,18 +244,17 @@ A copy is a second drive, or a folder on a NAS, that holds the same library
 as the working drive: the same folders, readable without rangée like the
 first. Nothing moves between the two by itself: you ask for each sync.
 
-- **Make a synced copy…**, on the home page, asks for an empty folder.
-  **Copy everything** copies all the albums at once, and at each sync those
-  you make later. **Choose the albums** copies nothing yet: you say first
-  which ones. **Add a backup**, in the settings, under Backup, does the same:
-  choose **A disk or a network folder**.
+- **Make a synced copy…**, on the home page, asks for an empty folder. **Copy
+  everything** copies all the albums at once, and at each sync those you make
+  later. **Choose the albums** copies nothing yet: you say first which ones.
 - The card of a copy says **Synced copy**. It tells what a sync would do:
   files to bring, files to move to the trash, things said of photos to
   carry; or that it is the same as the active working drive.
 - **Sync**, on that card, starts a sync. It runs as a task, shows its
   progress and can be stopped; what is left is done the next time. **Back up
-  everything now**, in the settings, under Backup, syncs every ticked copy
-  that is connected, one after the other, then sends the online backups.
+  everything now**, under **More** on the card of the active working drive,
+  syncs every copy that is connected, one after the other, then sends the
+  online backups.
 - **Check**, under **More** on that card, reads every photo of the copy
   again and compares it with its checksum. Damaged and missing files are
   listed in the Log. It can take hours, and can be stopped; the next check
@@ -299,8 +298,8 @@ those you choose.
 Each album has a status for each copy, as it has for each online backup:
 
 - **Default**: it does as the copy says. **Copy all the albums by default**,
-  on the page of the copy, is yes or no, and holds for the albums you make
-  later too.
+  in the settings of the copy, is yes or no, and holds for the albums you
+  make later too.
 - **Copy**: it goes there, whatever the default is.
 - **Do not copy**: it is not kept there, whatever the default is.
 
@@ -325,14 +324,13 @@ different: there, an album you no longer back up stays online.
   keeps all the albums, and stays on the copy.
 - An album that is to leave both drives stays on one of them.
 
-The settings, under Backup, have a block for each copy, beside those of the
-online backups. A ticked one is synced by **Back up everything now** and
-shown with the albums. **Settings**, in the block, opens the page of the
-copy, with its folder, its room and what the next sync does; a sync does not
-start when there is not enough room. **Remove**, under **More**, takes a
-copy off the list, and what it holds stays on its disk. While a copy is
-away, the albums show what was last seen on it, with the date, and nothing
-can be chosen for it.
+**Settings**, under **More** on the card of a copy, opens a window with its
+folder, its room, what the next sync does, and whether all the albums go
+there by default. A sync does not start when there is not enough room.
+**Remove from this list**, under **More** too, takes a copy off the home
+page, and what it holds stays on its disk. While a copy is away, the albums
+show what was last seen on it, with the date, and nothing can be chosen for
+it.
 
 Not carried yet: what is in the trash, the files other software writes
 beside the photos, and edited copies.
@@ -397,8 +395,8 @@ An account is a place online that rangée can reach. You add your accounts in
 the settings, under **Accounts**. The list is empty at first: rangée needs
 none to import, sort and annotate your photos.
 
-What goes to an account is chosen elsewhere: under **Backup** for the online
-backup, under **Sharing** for the photos you share.
+Which albums are backed up is chosen on each album. What goes with the photos
+you share is set under **Sharing**.
 
 - **S3**: storage you rent, at OVH or elsewhere. For the backup, and for
   albums shared as a web page.
@@ -474,22 +472,20 @@ then, do not make it your only copy.
 
 ### Setting up the backup
 
-Open the settings, under Backup, and press **Add a backup**. A window asks:
+In the settings, under Accounts, [add the account](#adding-an-account) if it
+is not there. Then press **Edit** beside it, and **Back up to this
+account…**. A window asks:
 
-1. Where the backup goes. It lists **A disk or a network folder**, which
-   makes a [copy of the working drive](#copies-of-the-working-drive), then
-   your accounts that have no backup yet, then **A new account**, which opens
-   the window that [adds one](#adding-an-account).
-2. For a server, the folder the backup goes in. Best is a folder that no
+1. For a server, the folder the backup goes in. Best is a folder that no
    website shows. rangée makes it if it is not there.
-3. The passphrase, of 12 characters or more, typed twice. Or press
+2. The passphrase, of 12 characters or more, typed twice. Or press
    **Generate**: rangée draws six English words at random and shows them. If
    the account already holds a backup of these photos, type the passphrase of
    that one.
 
-Press **Add this backup**. The page of the backup opens: choose there [which
-albums](#choosing-the-albums) go to it. No photo is sent yet: press **Back up
-now** for that.
+Press **Add this backup**. The window of the account opens again, with its
+backup: choose from there [which albums](#choosing-the-albums) go to it. No
+photo is sent yet: press **Back up now** for that.
 
 One container, or one folder of a server, holds the backup of one library.
 
@@ -497,9 +493,9 @@ Write the passphrase on paper and keep it away from the computer. Nobody can
 open the backup without it, not even you, and nothing can replace it.
 
 **Copy** and **Save as text…** take the passphrase elsewhere: to a password
-manager, to a printer, to a USB stick. They are beside it in the window and
-on the page of the backup, as long as the keyring keeps it. Anybody can
-read the text file: do not leave it on the computer.
+manager, to a printer, to a USB stick. They are beside it in this window and
+in that of the account, as long as the keyring keeps it. Anybody can read the
+text file: do not leave it on the computer.
 
 The passphrase is kept in the keyring of the computer, never on the drive.
 **Forget** takes it out. The backup stays online, but rangée cannot use it
@@ -510,21 +506,22 @@ after sending it by SFTP, FTPS or FTP: this is slower than an S3 storage.
 
 ### Several backups
 
-The settings, under Backup, first tell how your albums follow the 3-2-1
-rule. Below, each backup has its block: your copies on disks and network
-folders, then your online backups. A block tells the kind of backup, which
-albums it holds and how it stands.
+Each online backup has its card on the home page, beside those of your
+copies: it tells which kind of storage it is, how many albums it holds and
+how it stands.
 
-**Back up everything now** runs every one that is ticked: the copies first,
-then the online backups, one after the other. A storage that costs little can
-hold everything, and a faster one only a few albums: each has its own
-passphrase and its own albums.
+**Back up everything now**, under **More** on the card of the active working
+drive, runs them all: the copies that are connected first, then the online
+backups, one after the other. A storage that costs little can hold
+everything, and a faster one only a few albums: each has its own passphrase
+and its own albums.
 
-**Settings**, in a block, opens the page of the backup, where all of it can
-be changed. **Remove**, under **More**, takes a backup off the list, with its
-passphrase. What it holds stays online, and its account stays under
-Accounts. In the 3-2-1 rule, the photos sent to each online backup of the
-list count.
+**Settings**, under **More** on the card, opens the window of the account,
+where all of it can be changed: the passphrase, whether all the albums go
+there by default and, on S3, the kind of storage and its price. **Remove**,
+at the end of that window, stops this backup and forgets its passphrase. What
+it holds stays online, and its account stays under Accounts. In the 3-2-1
+rule, the photos sent to each online backup count.
 
 ### Choosing the albums
 
@@ -532,11 +529,11 @@ list count.
 with what you say of them. There is no way to back up only some of the
 photos of an album: to keep some of them out, move them to another album.
 
-Each album has a status for each storage that is ticked. One that is not
-ticked is not shown with the albums.
+Each album has a status for each storage. One that another container fills is
+not shown with the albums: it holds what the other sends it.
 
 - **Default**: it does as the storage says. **Back up all the albums by
-  default**, on the page of the backup, is yes or no, and holds for the
+  default**, in the window of its account, is yes or no, and holds for the
   albums you make later too. It is no at first.
 - **Back up**: it goes there, whatever the default is.
 - **Do not back up**: it does not go there, whatever the default is.
@@ -593,9 +590,8 @@ up but still online. The pointer over it says which.
 
 ### Restoring the photos
 
-Press **Restore…** in the block of the backup, in the settings, or on its
-card, on the home page.
-A window asks three things:
+Press **Restore…** on the card of the backup, on the home page. A window asks
+three things:
 
 - **Which backup**: the last one, or an earlier one by its date.
 - **Which albums**: all of them, or those you tick. Each shows its number of
@@ -629,9 +625,9 @@ that does not go to a storage, the page says what it would cost there.
 
 The estimate counts everything that is to be there once the backup is
 complete. For OVH, rangée uses its public prices of December 2026, without
-tax. For another company, type the price of 1 GiB for a month on the page of
-the backup; what you type there also replaces the price of OVH. Nothing is
-estimated for a server by SFTP, FTPS or FTP.
+tax. For another company, type the price of 1 GiB for a month in the window
+of its account; what you type there also replaces the price of OVH. Nothing
+is estimated for a server by SFTP, FTPS or FTP.
 
 Getting photos back, the older versions a container keeps, and the days OVH
 charges at least are not counted. The bill of the company is the one that is
@@ -672,21 +668,21 @@ example by the tax.
 ### A container OVH copies to another region
 
 OVH can copy a container to another region by itself, which it calls
-replication. You turn it on at OVH. In the settings, under Backup, press
-**Duplicate**, under **More** in the block of this backup, then type the
-endpoint and the name of the other container. It becomes one more account.
-Everything else is copied; the keys must be able to read the other
-container.
+replication. You turn it on at OVH. In the window of the account, press
+**Duplicate**, then type the endpoint and the name of the other container. It
+becomes one more account. Everything else is copied; the keys must be able to
+read the other container.
 
-The duplicate is a storage like the others, but it is not ticked: OVH fills
-it, not rangée. After each backup, rangée looks at which photos arrived
-there, and looks again every five minutes for an hour until all have.
-**Check** looks at once. A photo counts there, as one more copy in the 3-2-1
-rule, once all its files have arrived. Both containers still depend on your
-one account at OVH.
+The duplicate is a storage like the others, but **OVH fills it from another
+container** is on: rangée sends nothing there. After each backup, rangée
+looks at which photos arrived there, and looks again every five minutes for
+an hour until all have. **Check** looks at once. A photo counts there, as one
+more copy in the 3-2-1 rule, once all its files have arrived. Both containers
+still depend on your one account at OVH.
 
-Should the first container be lost, untick it and tick the duplicate: the
-backups go on there. The first one is not needed for that.
+Should the first container be lost, open the window of the duplicate's
+account and turn off **OVH fills it from another container**: the backups go
+on there. The first one is not needed for that.
 
 OVH does not copy by itself what was sent before replication was on: ask it
 there to replicate the existing objects. When you change the passphrase of
@@ -988,12 +984,12 @@ the page to the last.
 ### The page of the albums
 
 A table of all the albums: their dates, their photos, their size, how many
-photos are analysed and how many are marked for the trash. For each ticked
-copy, a column tells whether the album is there; for each ticked storage, a
-column tells how its backup stands and what it costs. Both let you choose
-whether the album goes there. A click on an album opens it; a click on the
-title of one of the first columns sorts the table. The **3-2-1 rule** column
-tells whether each album follows it.
+photos are analysed and how many are marked for the trash. For each copy, a
+column tells whether the album is there; for each storage, a column tells how
+its backup stands and what it costs. Both let you choose whether the album
+goes there. A click on an album opens it; a click on the title of one of the
+first columns sorts the table. The **3-2-1 rule** column tells whether each
+album follows it.
 
 ### The list of photos
 
@@ -1101,9 +1097,9 @@ it tells of the photos shown. Under that, very small pictures fill the room
 left, the best photos first: by your rating, then by rangée's. Those that
 look like a better one come last. A click on one goes to that photo.
 
-For an album, the panel also tells of each ticked copy whether the album is
-there, and of each ticked storage how its backup stands and what it costs.
-Both let you choose whether the album goes there.
+For an album, the panel also tells of each copy whether the album is there,
+and of each storage how its backup stands and what it costs. Both let you
+choose whether the album goes there.
 
 The panel is in nine sections: Annotations, Quality, People, Text in the
 photo, Shared and described, File, Camera, Other EXIF fields and Place. A
@@ -2418,17 +2414,13 @@ place or draw a map.
   the source; sounds when an import is done or a task meets a problem.
 - **Accounts**: the places online rangée can reach: S3, SFTP, FTPS, FTP,
   Immich, Pixelfed and Wikimedia Commons, with their addresses, keys and
-  passwords, and what uses each of them.
+  passwords, what uses each of them and, for the backup, its passphrase,
+  whether all the albums go there by default and, on S3, the kind of storage
+  and its price.
 - **Sharing**: your name first; then, on the same page, all that is set for
   **Web page**, **Immich**, **Pixelfed** and **Wikimedia Commons**: the
   licence, your name, the codes, the largest size and the JPEG quality of the
   shared photos. Web page also has the list of the shared albums.
-- **Backup**: how your albums follow the 3-2-1 rule, and a block for each
-  backup: your copies on other disks or a NAS, and your online backups. Each
-  has a page. For a copy: whether all the albums go there by default, its
-  room and what the next sync does. For an online backup: its account, its
-  passphrase, whether all the albums go there by default and, on S3, the kind
-  of storage and its price.
 - **Places**: the place-name service, with a button that puts back the
   usual one; whether photos without a position borrow one, and within how
   many minutes.

@@ -260,17 +260,16 @@ elke synchronisatie.
 - **Gesynchroniseerde kopie maken…**, op de startpagina, vraagt om een lege
   map. **Alles kopiëren** kopieert meteen alle albums, en bij elke
   synchronisatie de albums die u later maakt. **De albums kiezen** kopieert
-  nog niets: u zegt eerst welke. **Back-up toevoegen**, in de instellingen,
-  onder Back-up, doet hetzelfde: kies **Een schijf of een netwerkmap**.
+  nog niets: u zegt eerst welke.
 - Op de kaart van een kopie staat **Gesynchroniseerde kopie**. Ze zegt wat
   een synchronisatie zou doen: bestanden over te brengen, bestanden naar de
   prullenbak te verplaatsen, dingen over foto’s gezegd om over te nemen; of
   dat ze gelijk is aan de actieve werkschijf.
 - **Synchronisatie**, op die kaart, start een synchronisatie. Ze loopt als
   een taak, toont haar voortgang en kan worden gestopt; de rest gebeurt de
-  volgende keer. **Nu alles back-uppen**, in de instellingen, onder Back-up,
-  synchroniseert een voor een alle aangevinkte kopieën die verbonden zijn,
-  en verstuurt daarna de online back-ups.
+  volgende keer. **Nu alles back-uppen**, onder **Meer** op de kaart van de
+  actieve werkschijf, synchroniseert een voor een alle kopieën die verbonden
+  zijn, en verstuurt daarna de online back-ups.
 - **Controleren**, onder **Meer** op die kaart, leest elke foto van de kopie
   opnieuw en vergelijkt haar met haar controlesom. Beschadigde en
   ontbrekende bestanden staan in het Logboek. Dat kan uren duren en kan
@@ -318,8 +317,8 @@ Elk album heeft een status voor elke kopie, net als voor elke online
 back-up:
 
 - **Standaard**: het doet wat de kopie zegt. **Standaard alle albums
-  kopiëren**, op de pagina van de kopie, is ja of nee, en geldt ook voor de
-  albums die u later maakt.
+  kopiëren**, in de instellingen van de kopie, is ja of nee, en geldt ook
+  voor de albums die u later maakt.
 - **Kopiëren**: het gaat erheen, wat de standaard ook is.
 - **Niet kopiëren**: het wordt daar niet bewaard, wat de standaard ook is.
 
@@ -347,15 +346,13 @@ staan.
   die alle albums bewaart, en blijft op de kopie.
 - Een album dat van beide schijven weg moet, blijft op een ervan.
 
-De instellingen hebben onder Back-up een blok voor elke kopie, naast die van
-de online back-ups. Een aangevinkte kopie wordt door **Nu alles back-uppen**
-gesynchroniseerd en bij de albums getoond. **Instellingen**, in het blok,
-opent de pagina van de kopie, met haar map, haar ruimte en wat de volgende
-synchronisatie doet; die begint niet als er te weinig ruimte is.
-**Verwijderen**, onder **Meer**, haalt een kopie uit de lijst, en wat ze
-bevat blijft op haar schijf. Is een kopie niet verbonden, dan tonen de
-albums wat er het laatst op is gezien, met de datum, en kan er niets voor
-worden gekozen.
+**Instellingen**, onder **Meer** op de kaart van een kopie, opent een venster
+met haar map, haar ruimte, wat de volgende synchronisatie doet, en of alle
+albums er standaard heen gaan. Een synchronisatie begint niet als er te
+weinig ruimte is. **Uit deze lijst verwijderen**, ook onder **Meer**, haalt
+een kopie van de startpagina, en wat ze bevat blijft op haar schijf. Is een
+kopie niet verbonden, dan tonen de albums wat er het laatst op is gezien, met
+de datum, en kan er niets voor worden gekozen.
 
 Nog niet overgenomen: de inhoud van de prullenbak, de bestanden die andere
 software naast de foto’s schrijft, en bewerkte kopieën.
@@ -424,8 +421,8 @@ accounts toe in de instellingen, onder **Accounts**. De lijst is eerst leeg:
 rangée heeft er geen nodig om uw foto’s te importeren, te sorteren en te
 beschrijven.
 
-Wat naar een account gaat, kiest u elders: onder **Back-up** voor de online
-back-up, onder **Delen** voor de foto’s die u deelt.
+Van welke albums een back-up wordt gemaakt, kiest u bij elk album. Wat er met
+de foto’s meegaat die u deelt, stelt u in onder **Delen**.
 
 - **S3**: opslag die u huurt, bij OVH of elders. Voor de back-up, en voor
   albums die u als webpagina deelt.
@@ -506,23 +503,21 @@ Reken er tot dan niet op als uw enige kopie.
 
 ### De back-up instellen
 
-Open de instellingen, onder Back-up, en druk op **Back-up toevoegen**. Een
-venster vraagt:
+[Voeg het account toe](#een-account-toevoegen) in de instellingen, onder
+Accounts, als het er nog niet staat. Druk er daarna naast op **Bewerken**, en
+op **Back-uppen naar dit account…**. Een venster vraagt:
 
-1. Waar de back-up heen gaat. Het toont **Een schijf of een netwerkmap**,
-   die een [kopie van de werkschijf](#kopieën-van-de-werkschijf) maakt, dan
-   uw accounts die nog geen back-up hebben, en dan **Een nieuw account**,
-   dat het venster opent waarin u er [een toevoegt](#een-account-toevoegen).
-2. Voor een server, de map waarin de back-up komt. Het best is dat een map
+1. Voor een server, de map waarin de back-up komt. Het best is dat een map
    die geen website toont. rangée maakt hem als hij er niet is.
-3. De wachtwoordzin, van 12 tekens of meer, twee keer getypt. Of druk op
+2. De wachtwoordzin, van 12 tekens of meer, twee keer getypt. Of druk op
    **Genereren**: rangée trekt willekeurig zes Engelse woorden en toont ze.
    Staat er in het account al een back-up van deze foto’s, typ dan de
    wachtwoordzin daarvan.
 
-Druk op **Deze back-up toevoegen**. De pagina van de back-up gaat open: kies
-daar [welke albums](#de-albums-kiezen) erheen gaan. Er wordt nog geen foto
-verstuurd: druk daarvoor op **Nu een back-up maken**.
+Druk op **Deze back-up toevoegen**. Het venster van het account gaat weer
+open, met de back-up: kies van daaruit [welke albums](#de-albums-kiezen)
+erheen gaan. Er wordt nog geen foto verstuurd: druk daarvoor op **Nu een
+back-up maken**.
 
 Eén container, of één map van een server, bevat de back-up van één
 fotoverzameling.
@@ -531,11 +526,11 @@ Schrijf de wachtwoordzin op papier en bewaar hem niet bij de computer.
 Niemand kan de back-up zonder die zin openen, ook u niet, en niets kan hem
 vervangen.
 
-**Kopiëren** en **Opslaan als tekst…** brengen de wachtwoordzin ergens
-anders heen: naar een wachtwoordbeheerder, naar de printer, naar een
-USB-stick. Ze staan erbij in het venster en op de pagina van de back-up,
-zolang de sleutelbos hem bewaart. Iedereen kan het tekstbestand lezen: laat
-het niet op de computer staan.
+**Kopiëren** en **Opslaan als tekst…** brengen de wachtwoordzin ergens anders
+heen: naar een wachtwoordbeheerder, naar de printer, naar een USB-stick. Ze
+staan erbij in dit venster en in dat van het account, zolang de sleutelbos
+hem bewaart. Iedereen kan het tekstbestand lezen: laat het niet op de
+computer staan.
 
 De wachtwoordzin staat in de sleutelbos van de computer, nooit op de schijf.
 **Vergeten** haalt hem eruit. De back-up blijft online, maar rangée kan hem
@@ -547,21 +542,23 @@ dan S3-opslag.
 
 ### Meerdere back-ups
 
-De instellingen zeggen onder Back-up eerst hoe uw albums de 3-2-1-regel
-volgen. Daaronder heeft elke back-up een eigen blok: eerst uw kopieën op
-schijven en netwerkmappen, dan uw online back-ups. Een blok zegt wat voor
-back-up het is, welke albums erin staan en hoe het ermee staat.
+Elke online back-up heeft een kaart op de startpagina, naast die van uw
+kopieën: ze zegt wat voor opslag het is, hoeveel albums erin staan en hoe het
+ermee staat.
 
-**Nu alles back-uppen** start alle aangevinkte back-ups: eerst de kopieën,
-dan de online back-ups, de ene na de andere. Een goedkope opslag kan alles
-bevatten, en een snellere maar enkele albums: elke opslag heeft een eigen
-wachtwoordzin en eigen albums.
+**Nu alles back-uppen**, onder **Meer** op de kaart van de actieve
+werkschijf, start ze allemaal: eerst de kopieën die verbonden zijn, dan de
+online back-ups, de ene na de andere. Een goedkope opslag kan alles bevatten,
+en een snellere maar enkele albums: elke opslag heeft een eigen wachtwoordzin
+en eigen albums.
 
-**Instellingen**, in een blok, opent de pagina van de back-up, waar u alles
-kunt wijzigen. **Verwijderen**, onder **Meer**, haalt een back-up uit de
-lijst, met de wachtwoordzin. Wat erin staat, blijft online, en het account
-blijft onder Accounts staan. In de 3-2-1-regel tellen de foto’s mee die naar
-elke online back-up in de lijst zijn verstuurd.
+**Instellingen**, onder **Meer** op de kaart, opent het venster van het
+account, waar u alles kunt wijzigen: de wachtwoordzin, of alle albums er
+standaard heen gaan en, bij S3, het soort opslag en de prijs ervan.
+**Verwijderen**, onderaan dat venster, stopt deze back-up en vergeet de
+wachtwoordzin. Wat erin staat, blijft online, en het account blijft onder
+Accounts staan. In de 3-2-1-regel tellen de foto’s mee die naar elke online
+back-up zijn verstuurd.
 
 ### De albums kiezen
 
@@ -570,12 +567,13 @@ en video’s gaan mee, met wat u erover zegt. Een back-up van maar een deel
 van de foto’s van een album is niet mogelijk: verplaats foto’s die u
 erbuiten wilt laten naar een ander album.
 
-Elk album heeft een status voor elke aangevinkte opslag. Een
-niet-aangevinkte wordt niet bij de albums getoond.
+Elk album heeft een status voor elke opslag. Een opslag die door een andere
+container wordt gevuld, wordt niet bij de albums getoond: er staat in wat de
+andere erheen stuurt.
 
-- **Standaard**: het doet wat de opslag zegt. **Standaard van alle albums
-  een back-up maken**, op de pagina van de back-up, is ja of nee, en geldt
-  ook voor de albums die u later maakt. In het begin is het nee.
+- **Standaard**: het doet wat de opslag zegt. **Standaard van alle albums een
+  back-up maken**, in het venster van het account, is ja of nee, en geldt ook
+  voor de albums die u later maakt. In het begin is het nee.
 - **Wel back-uppen**: het gaat daarheen, wat de standaard ook is.
 - **Niet back-uppen**: het gaat daar niet heen, wat de standaard ook is.
 
@@ -639,8 +637,8 @@ geen back-up meer maar nog wel online. De aanwijzer erop zegt welke.
 
 ### De foto’s terugzetten
 
-Druk op **Terugzetten…** in het blok van de back-up, in de instellingen, of
-op de kaart ervan, op de startpagina. Een venster vraagt drie dingen:
+Druk op **Terugzetten…** op de kaart van de back-up, op de startpagina. Een
+venster vraagt drie dingen:
 
 - **Welke back-up**: de laatste, of een eerdere op datum.
 - **Welke albums**: allemaal, of de albums die u aanvinkt. Bij elk staan het
@@ -675,9 +673,9 @@ naar een opslag gaat, zegt de pagina wat het daar zou kosten.
 
 De schatting telt alles wat er moet staan als de back-up volledig is. Voor
 OVH gebruikt rangée de openbare prijzen van december 2026, zonder belasting.
-Typ voor een ander bedrijf de prijs van 1 GiB per maand op de pagina van de
-back-up; wat u daar typt, vervangt ook de prijs van OVH. Voor een server via
-SFTP, FTPS of FTP wordt niets geschat.
+Typ voor een ander bedrijf de prijs van 1 GiB per maand in het venster van
+het account; wat u daar typt, vervangt ook de prijs van OVH. Voor een server
+via SFTP, FTPS of FTP wordt niets geschat.
 
 Foto’s terughalen, de oudere versies die een container bewaart en de dagen
 die OVH minstens rekent, zijn niet meegeteld. De rekening van het bedrijf is
@@ -721,21 +719,22 @@ bijvoorbeeld door de belasting.
 ### Een container die OVH naar een andere regio kopieert
 
 OVH kan een container vanzelf naar een andere regio kopiëren, wat daar
-replicatie heet. U zet dat aan bij OVH. Druk in de instellingen, onder
-Back-up, op **Dupliceren**, onder **Meer** in het blok van deze back-up, en
-typ het endpoint en de naam van de andere container. Die wordt een extra
-account. Al het andere wordt overgenomen; de sleutels moeten de andere
-container kunnen lezen.
+replicatie heet. U zet dat aan bij OVH. Druk in het venster van het account
+op **Dupliceren**, en typ het endpoint en de naam van de andere container.
+Die wordt een extra account. Al het andere wordt overgenomen; de sleutels
+moeten de andere container kunnen lezen.
 
-Het duplicaat is een opslag als de andere, maar niet aangevinkt: OVH vult
-het, niet rangée. Na elke back-up kijkt rangée welke foto’s daar zijn
-aangekomen, en kijkt een uur lang elke vijf minuten opnieuw tot ze er
-allemaal zijn. **Controleren** kijkt meteen. Een foto telt daar, als extra
-kopie in de 3-2-1-regel, zodra al haar bestanden zijn aangekomen. Beide
-containers hangen nog steeds af van uw ene account bij OVH.
+Het duplicaat is een opslag als de andere, maar **OVH vult hem vanuit een
+andere container** staat aan: rangée stuurt er niets heen. Na elke back-up
+kijkt rangée welke foto’s daar zijn aangekomen, en kijkt een uur lang elke
+vijf minuten opnieuw tot ze er allemaal zijn. **Controleren** kijkt meteen.
+Een foto telt daar, als extra kopie in de 3-2-1-regel, zodra al haar
+bestanden zijn aangekomen. Beide containers hangen nog steeds af van uw ene
+account bij OVH.
 
-Gaat de eerste container verloren, vink hem dan uit en vink het duplicaat
-aan: de back-ups gaan daar verder. De eerste is daar niet voor nodig.
+Gaat de eerste container verloren, open dan het venster van het account van
+het duplicaat en zet **OVH vult hem vanuit een andere container** uit: de
+back-ups gaan daar verder. De eerste is daar niet voor nodig.
 
 OVH kopieert niet vanzelf wat is verstuurd voordat replicatie aanstond: laat
 OVH daar de bestaande objecten repliceren. Wijzigt u de wachtwoordzin van de
@@ -1058,11 +1057,11 @@ de pagina tot de laatste.
 
 Een tabel van alle albums: hun datums, hun foto’s, hun grootte, hoeveel
 foto’s zijn geanalyseerd en hoeveel er zijn gemarkeerd voor de prullenbak.
-Voor elke aangevinkte kopie vertelt een kolom of het album daar staat; voor
-elke aangevinkte opslag vertelt een kolom hoe de back-up ervoor staat en wat
-die kost. Beide laten u kiezen of het album daarheen gaat. Een klik op een
-album opent het; een klik op de titel van een van de eerste kolommen
-sorteert de tabel. De kolom **3-2-1-regel** vertelt of elk album die volgt.
+Voor elke kopie vertelt een kolom of het album daar staat; voor elke opslag
+vertelt een kolom hoe de back-up ervoor staat en wat die kost. Beide laten u
+kiezen of het album daarheen gaat. Een klik op een album opent het; een klik
+op de titel van een van de eerste kolommen sorteert de tabel. De kolom
+**3-2-1-regel** vertelt of elk album die volgt.
 
 ### De lijst met foto’s
 
@@ -1177,10 +1176,9 @@ heel kleine afbeeldingen de ruimte die over is, de beste foto’s eerst: op uw
 waardering, dan op die van rangée. Foto’s die op een betere lijken, komen
 als laatste. Een klik op een ervan gaat naar die foto.
 
-Van een album vertelt het paneel ook voor elke aangevinkte kopie of het
-album daar staat, en voor elke aangevinkte opslag hoe de back-up ervoor
-staat en wat die kost. In beide gevallen kunt u kiezen of het album daarheen
-gaat.
+Van een album vertelt het paneel ook voor elke kopie of het album daar staat,
+en voor elke opslag hoe de back-up ervoor staat en wat die kost. In beide
+gevallen kunt u kiezen of het album daarheen gaat.
 
 Het paneel heeft negen secties: Aantekeningen, Kwaliteit, Personen, Tekst in
 de foto, Gedeeld en beschreven, Bestand, Camera, Andere EXIF-velden en
@@ -2574,18 +2572,14 @@ tekenen.
   taak op een probleem stuit.
 - **Accounts**: de plaatsen online die rangée kan bereiken: S3, SFTP, FTPS,
   FTP, Immich, Pixelfed en Wikimedia Commons, met hun adressen, sleutels en
-  wachtwoorden, en waarvoor elk account wordt gebruikt.
+  wachtwoorden, waarvoor elk account wordt gebruikt en, voor de back-up, de
+  wachtwoordzin, of alle albums er standaard heen gaan en, bij S3, het soort
+  opslag en de prijs ervan.
 - **Delen**: eerst uw naam; daarna, op dezelfde pagina, alles wat wordt
   ingesteld voor **Webpagina**, **Immich**, **Pixelfed** en **Wikimedia
   Commons**: de licentie, uw naam, de codes, de maximale grootte en de
   JPEG-kwaliteit van de gedeelde foto’s. Webpagina heeft ook de lijst van de
   gedeelde albums.
-- **Back-up**: hoe uw albums de 3-2-1-regel volgen, en een blok voor elke
-  back-up: uw kopieën op andere schijven of een NAS, en uw online back-ups.
-  Elk heeft een pagina. Voor een kopie: of alle albums er standaard heen
-  gaan, de ruimte en wat de volgende synchronisatie doet. Voor een online
-  back-up: het account, de wachtwoordzin, of alle albums er standaard heen
-  gaan en, bij S3, het soort opslag en de prijs ervan.
 - **Plaatsen**: de plaatsnamendienst, met een knop die de gebruikelijke
   terugzet; of foto’s zonder positie er een lenen, en binnen hoeveel
   minuten.

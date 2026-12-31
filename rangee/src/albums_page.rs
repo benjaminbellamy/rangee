@@ -680,7 +680,7 @@ impl AlbumsPage {
     /// before the storages.
     fn show_keepers(&self) {
         let mut wanted: Vec<(Keeper, String)> = Vec::new();
-        for copy in &self.copies.used() {
+        for copy in &self.copies.all() {
             wanted.push((Keeper::Copy(copy.root.clone()), copy_title(copy)));
         }
         for storage in self.storages.borrow().iter() {

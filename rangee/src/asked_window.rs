@@ -136,10 +136,11 @@ pub fn features() -> Vec<Feature> {
             "which memories come back, speed of the slideshow",
             || Message::ShowSettings("memories"),
         ),
-        setting(
-            tr("Backup"),
+        feature(
+            "rangee-online-backup-symbolic",
+            tr("Add a backup"),
             "copies of the photos on another disk or a NAS, encrypted backup of the photos online",
-            || Message::ShowSettings(crate::setting_pages::BACKUP),
+            || Message::AddBackup,
         ),
         setting(
             tr("AI"),

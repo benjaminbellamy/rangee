@@ -120,7 +120,7 @@ use crate::shared_page::{self, SharedPage};
 use crate::shared_places;
 use crate::slideshow::{self, Slideshow};
 use crate::tasks::{self, SaidToCopy};
-use crate::{backup_blocks, backup_window, costs_window};
+use crate::{backup_window, costs_window};
 use rangee_core::album_memory::AlbumAway;
 use rangee_core::memories::{Memory, Subject};
 
@@ -597,10 +597,6 @@ fn apply_theme(theme: &str) {
 /// The order the jobs are offered in: describing beside the quality and
 /// look-alikes it needs, which is not the order they are done in.
 const SHOWN_JOBS: [Job; 4] = [Job::Measure, Job::Describe, Job::People, Job::Text];
-
-/// A button of the settings: its icon, its words, its tooltip, and what it
-/// asks for.
-type Pressed = (&'static str, String, String, fn() -> Message);
 
 type SettingChoice<'a> = (
     String,
@@ -2241,8 +2237,7 @@ fn offer_backups(
     if menu.n_items() == 0 {
         let set_up = gio::SimpleAction::new("backup-settings", None);
         let to = sender.clone();
-        set_up
-            .connect_activate(move |_, _| post(&to, Message::ShowSettings(setting_pages::BACKUP)));
+        set_up.connect_activate(move |_, _| post(&to, Message::AddBackup));
         actions.add_action(&set_up);
         menu.append(Some(&tr("Set up…")), Some("album.backup-settings"));
     }
@@ -2566,7 +2561,7 @@ impl PlaceList {
             chosen_people.replace(people);
             chosen_word.replace(word);
             if let Some(name) = album.as_ref().and_then(AlbumTarget::name) {
-                offer_copies(&local, &actions, &sender, &copies.used(), name);
+                offer_copies(&local, &actions, &sender, &copies.all(), name);
                 album_places::offer_drives(&drives, &actions, &sender, &reach.borrow(), name);
                 album_places::offer_to_forget(&actions, &sender, &reach.borrow(), name);
                 offer_backups(&online, &actions, &sender, &storages.borrow(), name);
@@ -3612,13 +3607,10 @@ pub struct Ui {
     /// Stops waiting for the user to say yes in the browser.
     connecting: RefCell<Arc<AtomicBool>>,
     settings_tabs: gtk::Stack,
-    /// The pages of the tabs that have some.
-    backup_pages: gtk::Stack,
     settings_scroller: gtk::ScrolledWindow,
     /// The places photos are shared on, by the names of their settings, and
     /// the title of each in the Sharing tab.
     sections: [(&'static str, gtk::Label); 4],
-    safety: dashboard::Safe,
     script_panel: scripts::Panel,
     /// The scripts being written, each in its window.
     editors: RefCell<Vec<Rc<Editor>>>,
@@ -4644,13 +4636,6 @@ pub fn local_time(utc: &str) -> Option<String> {
     )
 }
 
-/// The same, as this system writes a date and a time.
-pub fn when_told(utc: &str) -> Option<String> {
-    let time = chrono::NaiveDateTime::parse_from_str(utc, "%Y-%m-%dT%H:%M:%SZ").ok()?;
-    let here = time.and_utc().with_timezone(&chrono::Local);
-    Some(bell::when_said(here.naive_local()))
-}
-
 /// What follows "already imported" to say when: nothing when it is unknown.
 fn on_day(imported_at: Option<&str>) -> String {
     match imported_at.and_then(local_time) {
@@ -5177,11 +5162,6 @@ fn network_address(path: &Path) -> Option<String> {
             .find_map(|pair| pair.strip_prefix(key)?.strip_prefix('='))
     };
     Some(format!("smb://{}/{}", value("server")?, value("share")?))
-}
-
-/// Whether a folder is on another machine of the network.
-pub fn is_on_network(folder: &Path) -> bool {
-    drive_kind(folder) == DiskKind::Network
 }
 
 /// Of the plugged-in drives that hold no library, those rangée knows: the
@@ -9547,29 +9527,6 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         tabs.add_titled(&middle, Some(name), &title);
         table
     };
-    // A tab with pages of its own, the first one having its name.
-    let tab_of_pages = |name: &str, title: String| {
-        let table = SettingRows::new();
-        let pages = gtk::Stack::new();
-        pages.set_vhomogeneous(false);
-        pages.add_named(&table.column, Some(name));
-        let middle = adw::Clamp::new();
-        middle.set_maximum_size(820);
-        middle.set_child(Some(&pages));
-        tabs.add_titled(&middle, Some(name), &title);
-        // It is left on its first page.
-        let (first, left) = (table.column.clone(), pages.clone());
-        tabs.connect_visible_child_notify(move |_| left.set_visible_child(&first));
-        (table, pages)
-    };
-    let page =
-        |pages: &gtk::Stack, name: &str, title: &gtk::Label, back: (String, &'static str)| {
-            let table = SettingRows::new();
-            let top = setting_pages::top(&sender, title, &back.0, back.1);
-            table.column.append(&top);
-            pages.add_named(&table.column, Some(name));
-            table
-        };
     let lists = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
     let table = tab("general", tr("General"));
 
@@ -10089,7 +10046,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed.",
         )),
     );
-    let backup = online_backup::Setup::new(&sender, &settings, underway.clone());
+    let backup = online_backup::Setup::new(&sender, &settings);
     let web_section = table.section(&tr("Web page"));
     setting_span(
         &table,
@@ -10291,61 +10248,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         (setting_pages::COMMONS, commons_section),
     ];
 
-    let (table, backup_pages) = tab_of_pages(setting_pages::BACKUP, tr("Backup"));
-    let back_to_backup = || (tr("Backup"), setting_pages::BACKUP);
-    let safety = dashboard::Safe::new(&sender);
-    safety.root.set_margin_top(18);
-    setting_span(&table, &safety.root);
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "Each backup below holds your albums a second time: all of them, or only those you choose. Nothing goes there until you press “Sync” or “Back up now”.",
-        )),
-    );
-    let backups = backup_blocks::blocks();
-    backups.append(&copies_setup.none);
-    backups.append(&copies_setup.list);
-    backups.append(&backup.list);
-    setting_span(&table, &backups);
-    setting_span(&table, &backup.total);
-    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    let pressed: [Pressed; 2] = [
-        (
-            "list-add-symbolic",
-            tr("Add a backup"),
-            tr("Choose a disk, a network folder or an account for one more backup"),
-            || Message::AddBackup,
-        ),
-        (
-            "document-send-symbolic",
-            tr("Back up everything now"),
-            tr(
-                "Sync every ticked disk and network folder that is connected, then send what is new to every ticked account. You can stop it: the next one goes on from there",
-            ),
-            || Message::BackUpEverything,
-        ),
-    ];
-    for (icon, words, tooltip, message) in pressed {
-        let button = gtk::Button::new();
-        button_face::dress(&button, icon, &words);
-        button.set_tooltip_text(Some(&tooltip));
-        let asked = sender.clone();
-        button.connect_clicked(move |_| post(&asked, message()));
-        buttons.append(&button);
-    }
-    setting_span(&table, &buttons);
     copies_setup.folder.set_tooltip_text(Some(&tr(
         "To find your photos there without rangée: they are ordinary files",
     )));
     copies_setup.room.set_tooltip_text(Some(&tr(
         "To know, before you press “Sync”, how much is waiting and whether there is room for it",
     )));
-    let table = page(
-        &backup_pages,
-        setting_pages::COPY,
-        &copies_setup.title,
-        back_to_backup(),
-    );
+    let table = SettingRows::new();
+    copies_setup.panel.append(&table.column);
     setting_span(&table, &copies_setup.stands);
     setting_line(
         &table,
@@ -10376,24 +10286,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online.",
         )),
     );
-    backup.account.root.set_tooltip_text(Some(&tr(
-        "To know where this backup goes, and to change its address or its keys",
-    )));
     backup.passphrase.root.set_tooltip_text(Some(&tr(
         "Locks your photos before they leave your computer: neither the company nor a thief can look at them",
     )));
-    let table = page(
-        &backup_pages,
-        setting_pages::STORAGE,
-        &backup.title,
-        back_to_backup(),
-    );
+    let table = SettingRows::new();
+    backup.panel.append(&table.column);
     setting_span(&table, &backup.stands);
-    setting_line(
-        &table,
-        &left_label(&tr("Account"), None),
-        &backup.account.root,
-    );
     let details = SettingRows::new();
     setting_line(
         &details,
@@ -10423,6 +10321,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     warning.set_max_width_chars(80);
     setting_span(&table, &warning);
     table.heading(&tr("What is sent"));
+    let details = SettingRows::new();
+    setting_line(
+        &details,
+        &left_label(&tr("OVH fills it from another container"), None),
+        &backup.filled,
+    );
+    backup.filling.append(&details.column);
+    setting_span(&table, &backup.filling);
     setting_line(
         &table,
         &left_label(&tr("Back up all the albums by default"), None),
@@ -10469,8 +10375,14 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let replication = left_label(&online_backup::replication(), None);
     replication.set_max_width_chars(80);
     setting_span(&details, &replication);
+    setting_span(&details, &backup.duplicate);
     backup.told_of_ovh.append(&details.column);
     setting_span(&table, &backup.told_of_ovh);
+    setting_line(
+        &table,
+        &left_label(&tr("Stop backing up to this account"), None),
+        &backup.remove,
+    );
 
     let table = tab("places", tr("Places"));
     table.heading(&tr("Place names"));
@@ -11591,10 +11503,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         connecting: RefCell::default(),
         writing: RefCell::default(),
         settings_tabs: tabs,
-        backup_pages,
         settings_scroller,
         sections,
-        safety,
         script_panel,
         editors: RefCell::default(),
         script_menu,
@@ -14008,10 +13918,10 @@ impl Ui {
                     self.open_account_window(like_it, Some(AccountKind::S3), Then::Duplicate(id));
                 }
             }
-            Message::ReceiveBackups(id, receives) => {
-                if let Some(storage) = self.settings.storage(id) {
+            Message::FilledByAnother(filled) => {
+                if let Some(storage) = self.edited_storage() {
                     self.storage_changed(Storage {
-                        receives,
+                        receives: !filled,
                         ..storage
                     });
                 }
@@ -14035,8 +13945,9 @@ impl Ui {
             }
             Message::CheckStorage { id, again } => {
                 if let Some(storage) = self.settings.storage(id) {
-                    self.backup.say_of_check(id, &tr("Asking the storage…"));
-                    self.backup.show(&self.settings);
+                    if again == 0 {
+                        self.say(&tr("Asking the storage…"));
+                    }
                     let root = self.library_root();
                     let expected = self.settings.albums_expected_in(&storage);
                     tasks::spawn_check_storage(self.sender.clone(), storage, expected, root, again);
@@ -14048,14 +13959,13 @@ impl Ui {
                 left,
                 again,
             } => {
-                // How many it lacks is said by how it stands.
-                let mut said = match held {
-                    Checked::AllBut(_) => Vec::new(),
-                    _ => vec![held.told()],
-                };
-                said.extend(left.map(shared_places::space_said));
+                let said = [Some(held.told()), left.map(shared_places::space_said)];
+                let said: Vec<String> = said.into_iter().flatten().collect();
                 let said = said.join(" ");
-                self.backup.say_of_check(of.id, &said);
+                // Those that follow a backup are only told at the last one.
+                if again == 0 {
+                    self.say(&format!("{}: {said}", online_backup::called(&of)));
+                }
                 if matches!(held, Checked::Failed(_)) {
                     self.log_line(&format!("{}: {said}", of.name()));
                 }
@@ -14167,18 +14077,14 @@ impl Ui {
                     match albums {
                         Ok(Summed {
                             albums,
-                            mut copies,
+                            copies,
                             whole,
                         }) => {
-                            let aside = self.settings.copies_aside();
-                            for copy in &mut copies {
-                                copy.used = !aside.contains(&copy.root);
-                            }
                             self.copies.list.replace(copies);
                             self.copies.whole.set(whole);
                             self.summed.replace(Some(root));
                             self.albums_page.show(albums);
-                            self.copies_setup.show(&self.why_no_copy());
+                            self.copies_setup.show();
                             self.fill_album_backups();
                             if *self.state.borrow().history.current() == Place::Import {
                                 self.ask_backups_of_new_album();
@@ -14240,8 +14146,13 @@ impl Ui {
                 self.show_backups_again();
             }
             Message::ShowStorage(id) => {
-                self.handle(Message::ShowSettings(setting_pages::STORAGE));
-                self.backup.edit(id, &self.settings);
+                if let Some(storage) = self.settings.storage(id) {
+                    let kind = Some(storage.account.kind);
+                    self.open_account_window(storage.account, kind, Then::Nothing);
+                    if let Some(window) = self.account_window.borrow().upgrade() {
+                        window.go_to_backup();
+                    }
+                }
             }
             Message::SharedCovers(id, covers) => {
                 if let Some((_, come)) = self.shared_covers.borrow_mut().get_mut(&id) {
@@ -14262,9 +14173,6 @@ impl Ui {
                 self.handle(Message::Go(Place::Settings));
                 self.settings_tabs
                     .set_visible_child_name(setting_pages::tab_of(page));
-                if let Some(shown) = self.backup_pages.child_by_name(page) {
-                    self.backup_pages.set_visible_child(&shown);
-                }
                 self.settings_scroller.vadjustment().set_value(0.0);
                 if let Some((_, title)) = self.sections.iter().find(|(name, _)| *name == page) {
                     setting_pages::scroll_to(title, &self.settings_scroller);
@@ -15790,7 +15698,6 @@ impl Ui {
             } => {
                 if question == self.tally_question.get() {
                     self.dashboard.show(&tally, counts.as_ref());
-                    self.safety.show(&tally);
                     self.tally.replace(Some(tally));
                     self.tallied.replace(self.tally_asked_of.borrow().clone());
                     if self.underway.to_send.replace(to_back_up.clone()) != to_back_up {
@@ -15929,15 +15836,7 @@ impl Ui {
                 }
             }
             Message::ShowCopy(copy) => {
-                self.handle(Message::ShowSettings(setting_pages::COPY));
-                self.copies_setup.edit(&copy, &self.why_no_copy());
-            }
-            Message::CopyTicked(root, used) => {
-                if let Err(error) = self.settings.set_copy_aside(&root, !used) {
-                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
-                }
-                self.copies.change(&root, |copy| copy.used = used);
-                self.show_copies_again();
+                self.copies_setup.open(&copy, &self.window);
             }
             Message::CopyByDefault(copy, by_default) => {
                 self.choose_by_default_for_copy(copy, by_default);
@@ -15968,7 +15867,7 @@ impl Ui {
             }
             Message::BackUpEverything => {
                 let ready = |copy: &LocalCopy| copy.answers() && self.copies.is_free(&copy.root);
-                let copies = self.copies.used().into_iter().filter(ready);
+                let copies = self.copies.all().into_iter().filter(ready);
                 let copies: VecDeque<PathBuf> = copies.map(|copy| copy.root).collect();
                 let sends = |storage: &Storage| {
                     storage.receives && storage.is_ready() && storage.sends.sends_any()
@@ -15976,7 +15875,7 @@ impl Ui {
                 let sends = self.settings.storages().iter().any(sends);
                 if copies.is_empty() && !sends {
                     self.say(&tr(
-                        "Nothing to back up to now: tick a backup that is ready, connect its disk, and choose its albums",
+                        "Nothing to back up to now: add a backup, connect its disk, or choose its albums",
                     ));
                     return;
                 }
@@ -16208,7 +16107,7 @@ impl Ui {
                     }
                     state.differences.insert(root, result);
                 }
-                self.copies_setup.show(&self.why_no_copy());
+                self.copies_setup.show();
                 self.remind();
                 if *self.state.borrow().history.current() == Place::Home {
                     self.fill_home();
@@ -16549,7 +16448,7 @@ impl Ui {
         };
         let today = today.date_naive();
 
-        let copies = self.copies.used();
+        let copies = self.copies.all();
         if self.settings.tells(bell::Kind::Late) {
             let library = state
                 .glances
@@ -17760,6 +17659,7 @@ impl Ui {
     fn open_account_window(&self, first: Account, kind: Option<AccountKind>, then: Then) {
         let known = self.settings.accounts();
         let wikimedia = commons::site(self.settings.commons_live());
+        let edited = first.clone();
         let window = account_window::open(
             &self.window,
             &self.sender,
@@ -17769,6 +17669,14 @@ impl Ui {
             then,
             wikimedia,
         );
+        if edited.id != 0 && edited.kind.holds_files() {
+            let storages = self.settings.backups_on(edited.id);
+            let panel = storages.first().map(|storage| {
+                self.backup.edit(storage.id, &self.settings);
+                &self.backup.panel
+            });
+            window.add_backup(panel);
+        }
         self.account_window.replace(Rc::downgrade(&window));
     }
 
@@ -18149,7 +18057,7 @@ impl Ui {
 
     /// The same of all of them, once what is known of a copy changed.
     fn show_copies_again(self: &Rc<Self>) {
-        self.copies_setup.show(&self.why_no_copy());
+        self.copies_setup.show();
         self.albums_page.show_copies_again();
         self.fill_album_backups();
         if *self.state.borrow().history.current() == Place::Import {
@@ -18271,7 +18179,10 @@ impl Ui {
             .filter(|backup| ready(backup.storage).is_some())
             .collect();
         if wanted.is_empty() {
-            self.handle(Message::ShowSettings(setting_pages::BACKUP));
+            match self.settings.storages().first() {
+                Some(unready) => self.handle(Message::ShowStorage(unready.id)),
+                None => self.handle(Message::AddBackup),
+            }
             return;
         }
         wanted.retain(|backup| {
@@ -20489,7 +20400,7 @@ impl Ui {
                 let (sender, about) = (self.sender.clone(), album.clone());
                 move |said| post(&sender, keeper.told(Some(about.clone()), said))
             };
-            for copy in &self.copies.used() {
+            for copy in &self.copies.all() {
                 let said = copy.said_of(Some(&album));
                 let to = Keeper::Copy(copy.root.clone());
                 let choice = albums_page::copy_choice(copy, said, telling(to));
@@ -22232,7 +22143,7 @@ impl Ui {
                     tr("See the album you last opened on this drive"),
                 ));
                 buttons.push(("rangee-import-card-symbolic", tr("Import to working drive")));
-                menu.push((tr("Back up now"), |_| Message::BackUp(None)));
+                menu.push((tr("Back up everything now"), |_| Message::BackUpEverything));
             } else if connected {
                 if synced {
                     menu.push((tr("Sync"), Message::SyncCopy));
@@ -26273,7 +26184,7 @@ impl Ui {
             }
         };
         // Nothing can be said to a copy that is away.
-        for copy in self.copies.used().iter().filter(|c| c.answers()) {
+        for copy in self.copies.all().iter().filter(|c| c.answers()) {
             let to = Keeper::Copy(copy.root.clone());
             let before = said.get(&to).copied();
             let before = before.unwrap_or_else(|| copy.said_of(Some(&name)));
@@ -26880,14 +26791,6 @@ impl Ui {
         }
         if self.back_up_after_syncs.take() {
             post(&self.sender, Message::BackUp(None));
-        }
-    }
-
-    /// Why no copy is shown in the settings.
-    fn why_no_copy(&self) -> String {
-        match self.library_root() {
-            None => tr("Select the working drive first: a copy is made of it."),
-            Some(_) => String::new(),
         }
     }
 

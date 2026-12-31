@@ -8,7 +8,6 @@ mod albums_away;
 mod albums_page;
 mod asked_window;
 mod away_page;
-mod backup_blocks;
 mod backup_status;
 mod backup_window;
 mod bell;

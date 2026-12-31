@@ -290,6 +290,9 @@ msgstr ""
 msgid "Keep this account as it is, to correct it later"
 msgstr ""
 
+msgid "The backup on this account"
+msgstr ""
+
 msgid "Add an account"
 msgstr ""
 
@@ -297,6 +300,15 @@ msgid "Change an account"
 msgstr ""
 
 msgid "You have this account already: it is “{}”."
+msgstr ""
+
+msgid "Back up to this account…"
+msgstr ""
+
+msgid "So that your photos survive a fire or a theft at home. You choose a passphrase, then which albums go there"
+msgstr ""
+
+msgid "No backup goes there yet."
 msgstr ""
 
 msgid "Choose your private key"
@@ -434,12 +446,6 @@ msgstr ""
 msgid "It goes to:"
 msgstr ""
 
-msgid "See the account"
-msgstr ""
-
-msgid "Go to this account, under Accounts: its address, and its keys or its password"
-msgstr ""
-
 msgid "Go to Accounts"
 msgstr ""
 
@@ -474,9 +480,6 @@ msgid "Remove"
 msgstr ""
 
 msgid "Take this account off the list. You are first told what uses it"
-msgstr ""
-
-msgid "None yet"
 msgstr ""
 
 msgid "Address of the page"
@@ -551,7 +554,7 @@ msgstr ""
 msgid "Sort the dates"
 msgstr ""
 
-msgid "This drive only: not possible, because this drive keeps all the albums. You can change that in the settings, under Backup."
+msgid "This drive only: not possible, because this drive keeps all the albums. You can change that in the settings, under General."
 msgstr ""
 
 msgid "This drive only: not possible now. First plug in another drive that holds this album."
@@ -764,6 +767,9 @@ msgstr ""
 msgid "Analysis"
 msgstr ""
 
+msgid "Add a backup"
+msgstr ""
+
 msgid "AI"
 msgstr ""
 
@@ -845,21 +851,6 @@ msgstr ""
 msgid "All the photos of this album are there."
 msgstr ""
 
-msgid "Ordinary files: any program opens them"
-msgstr ""
-
-msgid "Encrypted on your computer before it leaves"
-msgstr ""
-
-msgid "Not used: it is not ticked"
-msgstr ""
-
-msgid "More"
-msgstr ""
-
-msgid "What else can be done with this backup"
-msgstr ""
-
 msgid "No album yet"
 msgstr ""
 
@@ -873,6 +864,12 @@ msgid "Interrupted: the next backup goes on from there"
 msgstr ""
 
 msgid "Failed: see the Log"
+msgstr ""
+
+msgid "Ordinary files: any program opens them"
+msgstr ""
+
+msgid "Encrypted on your computer before it leaves"
 msgstr ""
 
 msgid "A disk or a network folder"
@@ -897,9 +894,6 @@ msgid "Close this window. No backup is added"
 msgstr ""
 
 msgid "Choose another place for the backup"
-msgstr ""
-
-msgid "Add a backup"
 msgstr ""
 
 msgid "Where does this backup go?"
@@ -1415,9 +1409,6 @@ msgstr ""
 msgid "Waiting for the next sync"
 msgstr ""
 
-msgid "Last synced:"
-msgstr ""
-
 msgid "To copy:"
 msgstr ""
 
@@ -1440,33 +1431,6 @@ msgid "See the albums"
 msgstr ""
 
 msgid "For the albums that are not to follow the choice above, such as one too heavy for this copy"
-msgstr ""
-
-msgid "This copy is synced with the others."
-msgstr ""
-
-msgid "This copy is NOT synced with the others: it is not ticked."
-msgstr ""
-
-msgid "Network folder"
-msgstr ""
-
-msgid "Disk"
-msgstr ""
-
-msgid "Untick it to leave this copy as it is for a while, without losing what you set here"
-msgstr ""
-
-msgid "Sync"
-msgstr ""
-
-msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
-msgstr ""
-
-msgid "Open the page of this copy: its folder, its albums and its room"
-msgstr ""
-
-msgid "Take this copy off the list. What it holds stays on its disk"
 msgstr ""
 
 msgid "No photo of this drive was shared with this code."
@@ -1589,7 +1553,7 @@ msgstr ""
 msgid "all your photos"
 msgstr ""
 
-msgid "For three copies: tick two backups in the settings, under Backup, then run them."
+msgid "For three copies: add two backups, one on a disk and one online, then run them."
 msgstr ""
 
 msgid "For two kinds of disk: sync a copy on another disk or a NAS, or back up online."
@@ -1599,15 +1563,6 @@ msgid "For one somewhere else: back up online, or keep a copy away from home and
 msgstr ""
 
 msgid "Nothing is missing: all your photos follow the rule."
-msgstr ""
-
-msgid "Details…"
-msgstr ""
-
-msgid "How many photos have one copy, two or three, what counts as a copy, and what is missing"
-msgstr ""
-
-msgid "The 3-2-1 rule"
 msgstr ""
 
 msgid "What your storages really cost, all together, as OVH counts it. See each of them, month by month"
@@ -2240,6 +2195,9 @@ msgstr ""
 msgid "Do not show {} again"
 msgstr ""
 
+msgid "More"
+msgstr ""
+
 msgid "See the photos of this memory"
 msgstr ""
 
@@ -2276,16 +2234,7 @@ msgstr ""
 msgid "The backups go to this storage."
 msgstr ""
 
-msgid "The backups do NOT go to this storage."
-msgstr ""
-
-msgid "Its passphrase is lacking"
-msgstr ""
-
-msgid "Ready, nothing sent yet"
-msgstr ""
-
-msgid "Last backup:"
+msgid "Another container fills this storage: rangée sends nothing there."
 msgstr ""
 
 msgid "Too short: type at least 12 characters."
@@ -2315,7 +2264,7 @@ msgstr ""
 msgid "A server does not check what it receives. So rangée reads each file back after sending it: this is slower than an S3 storage."
 msgstr ""
 
-msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate”, under More in the block of this backup, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other."
+msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate”, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, turn off “OVH fills it from another container” for the other: rangée then sends your photos there."
 msgstr ""
 
 msgid "The storage does not answer. Check its endpoint, and your Internet connection."
@@ -2339,7 +2288,7 @@ msgstr ""
 msgid "These keys may not use this container. At OVH, let their user read and write in it."
 msgstr ""
 
-msgid "This region does not offer the kind of storage you chose. Choose another one in the settings, under Backup."
+msgid "This region does not offer the kind of storage you chose. Choose another one in the settings, under Accounts: press Edit beside this account."
 msgstr ""
 
 msgid "The clock of your computer is wrong. Set it right, then try again."
@@ -2381,25 +2330,7 @@ msgstr ""
 msgid "So that rangée can tell what your backup costs each month. Leave it empty at OVH: rangée knows its price"
 msgstr ""
 
-msgid "For a computer you lend or give away: nobody can then open the backup from it. Write the passphrase down first"
-msgstr ""
-
-msgid "Untick it to stop sending to this account for a while, without losing what you set here"
-msgstr ""
-
-msgid "Back up now"
-msgstr ""
-
-msgid "Send online what the backup does not hold yet, encrypted"
-msgstr ""
-
-msgid "Check"
-msgstr ""
-
-msgid "Look at which photos this storage holds, and count them in the 3-2-1 rule"
-msgstr ""
-
-msgid "Open the page of this storage: its passphrase, its albums and its price"
+msgid "On when OVH copies another container to this one by itself: rangée then sends nothing there, and only looks at which photos it holds"
 msgstr ""
 
 msgid "Duplicate"
@@ -2408,10 +2339,10 @@ msgstr ""
 msgid "Add a storage that is the same but for its endpoint and its name, which you then type: for a container OVH copies this one to"
 msgstr ""
 
-msgid "Stop backing up there. What it holds stays online, and its account stays in your list"
+msgid "For a backup you no longer need. What it holds stays online, and its account stays in your list"
 msgstr ""
 
-msgid "All your storages together:"
+msgid "For a computer you lend or give away: nobody can then open the backup from it. Write the passphrase down first"
 msgstr ""
 
 msgid "Forget the passphrase of “{}” on your computer. The backup stays online, but rangée cannot use it until you type the passphrase again"
@@ -3680,9 +3611,6 @@ msgstr ""
 msgid "Change the photos"
 msgstr ""
 
-msgid "Back to “{}”"
-msgstr ""
-
 msgid "Copy the link"
 msgstr ""
 
@@ -4178,7 +4106,7 @@ msgstr ""
 msgid "Album deleted:"
 msgstr ""
 
-msgid "No passphrase is saved: give it in the settings, under Backup"
+msgid "No passphrase is saved: in the settings, under Accounts, press Edit beside the account, then type it"
 msgstr ""
 
 msgid "No working drive is active"
@@ -4836,6 +4764,9 @@ msgid "things said of photos to carry"
 msgstr ""
 
 msgid "files that differ and are left alone"
+msgstr ""
+
+msgid "Last synced:"
 msgstr ""
 
 msgid "When they were last synced is not known."
@@ -5513,18 +5444,6 @@ msgstr ""
 msgid "WikiPortraits is a group of volunteers who photograph people at events for Wikipedia. The Share window then asks for the event, under Categories, and adds its banner and its category to the page of the photo."
 msgstr ""
 
-msgid "Each backup below holds your albums a second time: all of them, or only those you choose. Nothing goes there until you press “Sync” or “Back up now”."
-msgstr ""
-
-msgid "Choose a disk, a network folder or an account for one more backup"
-msgstr ""
-
-msgid "Back up everything now"
-msgstr ""
-
-msgid "Sync every ticked disk and network folder that is connected, then send what is new to every ticked account. You can stop it: the next one goes on from there"
-msgstr ""
-
 msgid "To find your photos there without rangée: they are ordinary files"
 msgstr ""
 
@@ -5549,13 +5468,7 @@ msgstr ""
 msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online."
 msgstr ""
 
-msgid "To know where this backup goes, and to change its address or its keys"
-msgstr ""
-
 msgid "Locks your photos before they leave your computer: neither the company nor a thief can look at them"
-msgstr ""
-
-msgid "Account"
 msgstr ""
 
 msgid "The passphrase"
@@ -5565,6 +5478,9 @@ msgid "You choose it and type it twice, or have it generated. It locks the backu
 msgstr ""
 
 msgid "What is sent"
+msgstr ""
+
+msgid "OVH fills it from another container"
 msgstr ""
 
 msgid "Back up all the albums by default"
@@ -5583,6 +5499,9 @@ msgid "Price of 1 GiB for a month, in euros"
 msgstr ""
 
 msgid "For OVH, rangée uses its public prices of December 2026, without tax. For another company, type its price. The costs shown are estimates: getting photos back and the older versions a container keeps are not counted."
+msgstr ""
+
+msgid "Stop backing up to this account"
 msgstr ""
 
 msgid "Place names"
@@ -6338,6 +6257,9 @@ msgstr ""
 msgid "Reading the files:"
 msgstr ""
 
+msgid "The 3-2-1 rule"
+msgstr ""
+
 msgid "The room of all your drives"
 msgstr ""
 
@@ -6353,7 +6275,7 @@ msgstr ""
 msgid "Say here which albums go to the copy, then sync it from the home page"
 msgstr ""
 
-msgid "Nothing to back up to now: tick a backup that is ready, connect its disk, and choose its albums"
+msgid "Nothing to back up to now: add a backup, connect its disk, or choose its albums"
 msgstr ""
 
 msgid "The others are in the Log."
@@ -6405,6 +6327,9 @@ msgid "erased"
 msgstr ""
 
 msgid "The themes of the month on Wikimedia Commons. Anyone can take part, with their own photos that are not on Wikimedia Commons yet."
+msgstr ""
+
+msgid "Last backup:"
 msgstr ""
 
 msgid "Only {} left for your photos."
@@ -6839,6 +6764,18 @@ msgstr ""
 msgid "See the album you last opened on this drive"
 msgstr ""
 
+msgid "Back up everything now"
+msgstr ""
+
+msgid "Sync"
+msgstr ""
+
+msgid "Sync with the active working drive: bring to each what the other has more, and what is said of the photos"
+msgstr ""
+
+msgid "Check"
+msgstr ""
+
 msgid "Make it the active working drive, where imports go"
 msgstr ""
 
@@ -6938,10 +6875,19 @@ msgstr ""
 msgid "Encrypted: only your passphrase opens it."
 msgstr ""
 
+msgid "Back up now"
+msgstr ""
+
 msgid "Finish setting up"
 msgstr ""
 
 msgid "Open the settings of the backup, where what is lacking is typed"
+msgstr ""
+
+msgid "Send online what the backup does not hold yet, encrypted"
+msgstr ""
+
+msgid "Look at which photos this storage holds, and count them in the 3-2-1 rule"
 msgstr ""
 
 msgid "Ready"

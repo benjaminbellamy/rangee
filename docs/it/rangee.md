@@ -257,18 +257,16 @@ chiedere ogni sincronizzazione.
 - **Fai una copia sincronizzata…**, nella pagina iniziale, chiede una
   cartella vuota. **Copia tutto** copia subito tutti gli album e, a ogni
   sincronizzazione, quelli che farai dopo. **Scegli gli album** non copia
-  ancora nulla: prima dici quali. **Aggiungi un backup**, nelle
-  impostazioni, sotto Backup, fa la stessa cosa: scegli **Un disco o una
-  cartella di rete**.
+  ancora nulla: prima dici quali.
 - La scheda di una copia porta la dicitura **Copia sincronizzata**. Dice che
   cosa farebbe una sincronizzazione: file da portare, file da spostare nel
   cestino, cose dette delle foto da riportare; oppure che è uguale all'unità
   di lavoro attiva.
 - **Sincronizzazione**, su quella scheda, avvia una sincronizzazione. Gira
   come un'attività, mostra l'avanzamento e si può fermare; il resto viene
-  fatto la volta dopo. **Fai tutti i backup adesso**, nelle impostazioni,
-  sotto Backup, sincronizza una dopo l'altra tutte le copie spuntate che
-  sono collegate, poi invia i backup online.
+  fatto la volta dopo. **Fai tutti i backup adesso**, sotto **Altro** sulla
+  scheda dell'unità di lavoro attiva, sincronizza una dopo l'altra tutte le
+  copie collegate, poi invia i backup online.
 - **Controlla**, sotto **Altro** su quella scheda, rilegge ogni foto della
   copia e la confronta con la sua somma di controllo. I file danneggiati o
   mancanti sono elencati nel Registro. Può richiedere ore e si può fermare;
@@ -315,8 +313,8 @@ album che contiene e riceve solo quelli che scegli.
 Ogni album ha uno stato per ogni copia, come per ogni backup online:
 
 - **Predefinito**: fa quello che dice la copia. **Copia tutti gli album in
-  modo predefinito**, nella pagina della copia, è sì o no, e vale anche per
-  gli album che farai dopo.
+  modo predefinito**, nelle impostazioni della copia, è sì o no, e vale anche
+  per gli album che farai dopo.
 - **Copia**: ci va, qualunque sia la scelta predefinita.
 - **Non copiare**: non viene tenuto lì, qualunque sia la scelta predefinita.
 
@@ -343,15 +341,14 @@ lì un album di cui non fai più il backup resta online.
   conserva tutti gli album, e resta sulla copia.
 - Un album che deve lasciare entrambe le unità resta su una di esse.
 
-Le impostazioni, sotto Backup, hanno un blocco per ogni copia, accanto a
-quelli dei backup online. Una copia spuntata viene sincronizzata da **Fai
-tutti i backup adesso** e mostrata con gli album. **Impostazioni**, nel
-blocco, apre la pagina della copia, con la sua cartella, il suo spazio e che
-cosa farà la prossima sincronizzazione; questa non parte se lo spazio non
-basta. **Rimuovi**, sotto **Altro**, toglie una copia dall'elenco, e ciò che
-contiene resta sul suo disco. Quando una copia non è collegata, gli album
-mostrano che cosa vi è stato visto l'ultima volta, con la data, e per quella
-copia non si può scegliere nulla.
+**Impostazioni**, sotto **Altro** sulla scheda di una copia, apre una
+finestra con la sua cartella, il suo spazio, che cosa farà la prossima
+sincronizzazione, e se tutti gli album ci vanno per impostazione predefinita.
+Una sincronizzazione non parte se lo spazio non basta. **Rimuovi da questo
+elenco**, sempre sotto **Altro**, toglie una copia dalla pagina iniziale, e
+ciò che contiene resta sul suo disco. Quando una copia non è collegata, gli
+album mostrano che cosa vi è stato visto l'ultima volta, con la data, e per
+quella copia non si può scegliere nulla.
 
 Non ancora riportato: il contenuto del cestino, i file che altri programmi
 scrivono accanto alle foto, e le copie modificate.
@@ -418,8 +415,8 @@ Un account è un posto online che rangée può raggiungere. Gli account si
 aggiungono nelle impostazioni, sotto **Account**. All'inizio l'elenco è
 vuoto: rangée non ne ha bisogno per importare, ordinare e annotare le foto.
 
-Che cosa va in un account si sceglie altrove: sotto **Backup** per il backup
-online, sotto **Condivisione** per le foto da condividere.
+Di quali album fare il backup si sceglie su ogni album. Che cosa accompagna
+le foto condivise si imposta sotto **Condivisione**.
 
 - **S3**: uno spazio in affitto, da OVH o altrove. Per il backup e per gli
   album condivisi come pagina web.
@@ -500,23 +497,20 @@ di hosting. Fino ad allora, non considerarlo l'unica copia.
 
 ### Configurare il backup
 
-Aprire le impostazioni, sotto Backup, e premere **Aggiungi un backup**. Una
-finestra chiede:
+Nelle impostazioni, sotto Account, [aggiungere
+l'account](#aggiungere-un-account) se non c'è. Poi premere **Modifica**
+accanto, e **Fai il backup su questo account…**. Una finestra chiede:
 
-1. Dove va il backup. Elenca **Un disco o una cartella di rete**, che crea
-   una [copia dell'unità di lavoro](#copie-dellunità-di-lavoro), poi gli
-   account che non hanno ancora un backup, poi **Un nuovo account**, che
-   apre la finestra per [aggiungerne uno](#aggiungere-un-account).
-2. Per un server, la cartella in cui va il backup. È meglio una cartella che
+1. Per un server, la cartella in cui va il backup. È meglio una cartella che
    nessun sito web mostra. Se non c'è, rangée la crea.
-3. La passphrase, di 12 caratteri o più, scritta due volte. Oppure premere
+2. La passphrase, di 12 caratteri o più, scritta due volte. Oppure premere
    **Genera**: rangée estrae a caso sei parole inglesi e le mostra. Se
-   l'account contiene già un backup di queste foto, scrivere la passphrase
-   di quello.
+   l'account contiene già un backup di queste foto, scrivere la passphrase di
+   quello.
 
-Premere **Aggiungi questo backup**. Si apre la pagina del backup: scegliere
-lì [quali album](#scegliere-gli-album) vi vanno. Non viene ancora inviata
-nessuna foto: per questo, premere **Fai backup**.
+Premere **Aggiungi questo backup**. Si riapre la finestra dell'account, con
+il suo backup: scegliere da lì [quali album](#scegliere-gli-album) vi vanno.
+Non viene ancora inviata nessuna foto: per questo, premere **Fai backup**.
 
 Un contenitore, o una cartella di un server, contiene il backup di una sola
 raccolta di foto.
@@ -527,7 +521,7 @@ sostituirla.
 
 **Copia** e **Salva come testo…** portano la passphrase altrove: in un
 gestore di password, alla stampante, su una chiavetta USB. Sono accanto a
-essa nella finestra e nella pagina del backup, finché il portachiavi la
+essa in questa finestra e in quella dell'account, finché il portachiavi la
 conserva. Chiunque può leggere il file di testo: non lasciarlo sul computer.
 
 La passphrase è conservata nel portachiavi del computer, mai sull'unità.
@@ -539,21 +533,21 @@ averlo inviato via SFTP, FTPS o FTP: è più lento di uno spazio S3.
 
 ### Più backup
 
-Le impostazioni, sotto Backup, dicono prima come gli album seguono la regola
-3-2-1. Sotto, ogni backup ha il suo blocco: le copie su dischi e cartelle di
-rete, poi i backup online. Un blocco dice il tipo di backup, quali album
-contiene e a che punto è.
+Ogni backup online ha la sua scheda nella pagina iniziale, accanto a quelle
+delle copie: dice il tipo di spazio, quanti album contiene e a che punto è.
 
-**Fai tutti i backup adesso** esegue tutti quelli spuntati: prima le copie,
-poi i backup online, uno dopo l'altro. Uno spazio che costa poco può
-contenere tutto, e uno più veloce solo alcuni album: ognuno ha la sua
-passphrase e i suoi album.
+**Fai tutti i backup adesso**, sotto **Altro** sulla scheda dell'unità di
+lavoro attiva, li esegue tutti: prima le copie collegate, poi i backup
+online, uno dopo l'altro. Uno spazio che costa poco può contenere tutto, e
+uno più veloce solo alcuni album: ognuno ha la sua passphrase e i suoi album.
 
-**Impostazioni**, in un blocco, apre la pagina del backup, dove si può
-cambiare tutto. **Rimuovi**, sotto **Altro**, toglie un backup dall'elenco,
-con la sua passphrase. Ciò che contiene resta online, e il suo account resta
-sotto Account. Nella regola 3-2-1 contano le foto inviate a ogni backup
-online dell'elenco.
+**Impostazioni**, sotto **Altro** sulla scheda, apre la finestra
+dell'account, dove si può cambiare tutto: la passphrase, se tutti gli album
+ci vanno per impostazione predefinita e, su S3, il tipo di spazio e il suo
+prezzo. **Rimuovi**, in fondo a quella finestra, ferma questo backup e ne
+dimentica la passphrase. Ciò che contiene resta online, e il suo account
+resta sotto Account. Nella regola 3-2-1 contano le foto inviate a ogni backup
+online.
 
 ### Scegliere gli album
 
@@ -562,11 +556,11 @@ foto e i suoi video, con ciò che se ne dice. Non è possibile fare il backup
 solo di una parte delle foto di un album: per lasciarne fuori alcune,
 spostarle in un altro album.
 
-Ogni album ha uno stato per ogni spazio spuntato. Uno non spuntato non è
-mostrato con gli album.
+Ogni album ha uno stato per ogni spazio. Uno riempito da un altro contenitore
+non è mostrato con gli album: contiene ciò che l'altro gli invia.
 
-- **Predefinito**: fa come dice lo spazio. **Fai il backup di tutti gli
-  album per impostazione predefinita**, nella pagina del backup, è sì o no,
+- **Predefinito**: fa come dice lo spazio. **Fai il backup di tutti gli album
+  per impostazione predefinita**, nella finestra del suo account, è sì o no,
   e vale anche per gli album creati in seguito. All'inizio è no.
 - **Fai il backup**: va lì, qualunque sia il valore predefinito.
 - **Non fare il backup**: non va lì, qualunque sia il valore predefinito.
@@ -625,8 +619,8 @@ nel backup ma ancora online. Il puntatore sopra lo dice.
 
 ### Ripristinare le foto
 
-Premere **Ripristina…** nel blocco del backup, nelle impostazioni, o sulla
-sua scheda, nella pagina iniziale. Una finestra chiede tre cose:
+Premere **Ripristina…** sulla scheda del backup, nella pagina iniziale. Una
+finestra chiede tre cose:
 
 - **Quale backup**: l'ultimo, o uno precedente secondo la data.
 - **Quali album**: tutti, o quelli spuntati. Ognuno mostra il numero di foto
@@ -661,8 +655,8 @@ costerebbe lì.
 
 La stima conta tutto ciò che deve trovarsi lì a backup completo. Per OVH,
 rangée usa i suoi prezzi pubblici di dicembre 2026, tasse escluse. Per
-un'altra azienda, scrivere il prezzo di 1 GiB per un mese nella pagina del
-backup; ciò che si scrive lì sostituisce anche il prezzo di OVH. Per un
+un'altra azienda, scrivere il prezzo di 1 GiB per un mese nella finestra del
+suo account; ciò che si scrive lì sostituisce anche il prezzo di OVH. Per un
 server via SFTP, FTPS o FTP non viene stimato nulla.
 
 Il recupero delle foto, le vecchie versioni che un contenitore conserva e i
@@ -707,21 +701,21 @@ per esempio per le imposte.
 ### Un contenitore che OVH copia in un'altra regione
 
 OVH può copiare da solo un contenitore in un'altra regione, cosa che chiama
-replica. Si attiva su OVH. Nelle impostazioni, sotto Backup, premere
-**Duplica**, sotto **Altro** nel blocco di questo backup, poi scrivere
-l'endpoint e il nome dell'altro contenitore. Diventa un account in più.
-Tutto il resto viene copiato; le chiavi devono poter leggere l'altro
+replica. Si attiva su OVH. Nella finestra dell'account, premere **Duplica**,
+poi scrivere l'endpoint e il nome dell'altro contenitore. Diventa un account
+in più. Tutto il resto viene copiato; le chiavi devono poter leggere l'altro
 contenitore.
 
-Il duplicato è uno spazio come gli altri, ma non è spuntato: lo riempie OVH,
-non rangée. Dopo ogni backup, rangée guarda quali foto sono arrivate lì, e
-guarda di nuovo ogni cinque minuti per un'ora finché ci sono tutte.
-**Controlla** guarda subito. Una foto conta lì, come una copia in più nella
-regola 3-2-1, quando tutti i suoi file sono arrivati. I due contenitori
-dipendono sempre dallo stesso account su OVH.
+Il duplicato è uno spazio come gli altri, ma **OVH lo riempie da un altro
+contenitore** è attivo: rangée non ci invia nulla. Dopo ogni backup, rangée
+guarda quali foto sono arrivate lì, e guarda di nuovo ogni cinque minuti per
+un'ora finché ci sono tutte. **Controlla** guarda subito. Una foto conta lì,
+come una copia in più nella regola 3-2-1, quando tutti i suoi file sono
+arrivati. I due contenitori dipendono sempre dallo stesso account su OVH.
 
-Se il primo contenitore va perso, togliere la spunta al primo e metterla al
-duplicato: i backup continuano lì. Il primo non serve per questo.
+Se il primo contenitore va perso, aprire la finestra dell'account del
+duplicato e disattivare **OVH lo riempie da un altro contenitore**: i backup
+continuano lì. Il primo non serve per questo.
 
 OVH non copia da solo ciò che è stato inviato prima di attivare la replica:
 chiedere lì di replicare gli oggetti esistenti. Quando si cambia la
@@ -1046,12 +1040,12 @@ foto della pagina all'ultima.
 ### La pagina degli album
 
 Una tabella di tutti gli album: le date, le foto, la dimensione, quante foto
-sono analizzate e quante sono contrassegnate per il cestino. Per ogni copia
-spuntata, una colonna dice se l'album è lì; per ogni spazio online spuntato,
-una colonna dice a che punto è il suo backup e quanto costa. Entrambe
-permettono di scegliere se l'album va lì. Un clic su un album lo apre; un
-clic sul titolo di una delle prime colonne ordina la tabella. La colonna
-**Regola 3-2-1** dice se ogni album la segue.
+sono analizzate e quante sono contrassegnate per il cestino. Per ogni copia,
+una colonna dice se l'album è lì; per ogni spazio online, una colonna dice a
+che punto è il suo backup e quanto costa. Entrambe permettono di scegliere se
+l'album va lì. Un clic su un album lo apre; un clic sul titolo di una delle
+prime colonne ordina la tabella. La colonna **Regola 3-2-1** dice se ogni
+album la segue.
 
 ### L'elenco delle foto
 
@@ -1167,9 +1161,9 @@ piccole riempiono lo spazio rimasto, le foto migliori per prime: per la tua
 valutazione, poi per quella di rangée. Quelle simili a una migliore vengono
 per ultime. Un clic su una porta a quella foto.
 
-Per un album, il pannello dice anche, per ogni copia spuntata, se l'album è
-lì e, per ogni spazio online spuntato, a che punto è il suo backup e quanto
-costa. In entrambi i casi permette di scegliere se l'album va lì.
+Per un album, il pannello dice anche, per ogni copia, se l'album è lì e, per
+ogni spazio online, a che punto è il suo backup e quanto costa. In entrambi i
+casi permette di scegliere se l'album va lì.
 
 Il pannello ha nove sezioni: Annotazioni, Qualità, Persone, Testo nella
 foto, Condivisione e descrizione, File, Fotocamera, Altri campi EXIF e
@@ -2551,19 +2545,14 @@ una mappa.
   un'attività incontra un problema.
 - **Account**: i posti online che rangée può raggiungere: S3, SFTP, FTPS,
   FTP, Immich, Pixelfed e Wikimedia Commons, con i loro indirizzi, chiavi e
-  password, e che cosa usa ognuno di essi.
+  password, che cosa usa ognuno di essi e, per il backup, la passphrase, se
+  tutti gli album ci vanno per impostazione predefinita e, su S3, il tipo di
+  spazio e il suo prezzo.
 - **Condivisione**: prima il proprio nome; poi, nella stessa pagina, tutto
   ciò che si imposta per **Pagina web**, **Immich**, **Pixelfed** e
   **Wikimedia Commons**: la licenza, il proprio nome, i codici, la dimensione
   massima e la qualità del JPEG delle foto condivise. Pagina web ha anche
   l'elenco degli album condivisi.
-- **Backup**: come gli album seguono la regola 3-2-1, e un blocco per ogni
-  backup: le copie su altri dischi o su un NAS, e i backup online. Ognuno ha
-  una pagina. Per una copia: se tutti gli album ci vanno per impostazione
-  predefinita, il suo spazio e che cosa farà la prossima sincronizzazione.
-  Per un backup online: il suo account, la sua passphrase, se tutti gli
-  album ci vanno per impostazione predefinita e, su S3, il tipo di spazio e
-  il suo prezzo.
 - **Luoghi**: il servizio di nomi dei luoghi, con un pulsante che
   ripristina quello abituale; se le foto senza posizione ne prendono una
   in prestito, ed entro quanti minuti.

@@ -254,20 +254,18 @@ misma biblioteca que la unidad de trabajo: las mismas carpetas, legibles sin
 rangée como las primeras. Nada pasa de una a otra por sí solo: tú pides cada
 sincronización.
 
-- **Hacer una copia sincronizada…**, en la página de inicio, pide una
-  carpeta vacía. **Copiar todo** copia enseguida todos los álbumes y, en
-  cada sincronización, los que hagas después. **Elegir los álbumes** no
-  copia nada todavía: primero dices cuáles. **Añadir una copia de
-  seguridad**, en la configuración, en Copia de seguridad, hace lo mismo:
-  elige **Un disco o una carpeta de red**.
+- **Hacer una copia sincronizada…**, en la página de inicio, pide una carpeta
+  vacía. **Copiar todo** copia enseguida todos los álbumes y, en cada
+  sincronización, los que hagas después. **Elegir los álbumes** no copia nada
+  todavía: primero dices cuáles.
 - La tarjeta de una copia lleva la mención **Copia sincronizada**. Dice lo
   que haría una sincronización: archivos por traer, archivos por mover a la
   papelera, cosas dichas de las fotos por llevar; o que es igual que la
   unidad de trabajo activa.
 - **Sincronización**, en esa ficha, inicia una sincronización. Funciona como
   una tarea, muestra su avance y se puede detener; lo que queda se hace la
-  próxima vez. **Hacer ahora todas las copias**, en la configuración, en
-  Copia de seguridad, sincroniza una tras otra todas las copias marcadas que
+  próxima vez. **Hacer ahora todas las copias**, en **Más** de la ficha de la
+  unidad de trabajo activa, sincroniza una tras otra todas las copias que
   están conectadas, y luego envía las copias de seguridad en línea.
 - **Comprobar**, en **Más** de esa tarjeta, vuelve a leer cada foto de la
   copia y la compara con su suma de comprobación. Los archivos dañados o que
@@ -315,8 +313,8 @@ Cada álbum tiene un estado para cada copia, como para cada copia de
 seguridad en línea:
 
 - **Predeterminado**: hace lo que dice la copia. **Copiar todos los álbumes
-  de forma predeterminada**, en la página de la copia, es sí o no, y vale
-  también para los álbumes que hagas después.
+  de forma predeterminada**, en la configuración de la copia, es sí o no, y
+  vale también para los álbumes que hagas después.
 - **Copiar**: va allí, sea cual sea la opción predeterminada.
 - **No copiar**: no se guarda allí, sea cual sea la opción predeterminada.
 
@@ -344,15 +342,13 @@ es distinta: allí, un álbum que ya no copias sigue en línea.
   todos los álbumes, y se queda en la copia.
 - Un álbum que debe salir de las dos unidades se queda en una de ellas.
 
-La configuración, en Copia de seguridad, tiene un bloque para cada copia,
-junto a los de las copias de seguridad en línea. Una copia marcada se
-sincroniza con **Hacer ahora todas las copias** y se muestra con los
-álbumes. **Configuración**, en el bloque, abre la página de la copia, con su
-carpeta, su espacio y lo que hará la próxima sincronización; esta no empieza
-si no hay espacio suficiente. **Quitar**, en **Más**, saca una copia de la
-lista, y lo que contiene se queda en su disco. Cuando una copia no está
-conectada, los álbumes muestran lo último que se vio en ella, con la fecha,
-y no se puede elegir nada para ella.
+**Configuración**, en **Más** de la ficha de una copia, abre una ventana con
+su carpeta, su espacio, lo que hará la próxima sincronización y si todos los
+álbumes van allí de forma predeterminada. Una sincronización no empieza si no
+hay espacio suficiente. **Quitar de esta lista**, también en **Más**, saca
+una copia de la página de inicio, y lo que contiene se queda en su disco.
+Cuando una copia no está conectada, los álbumes muestran lo último que se vio
+en ella, con la fecha, y no se puede elegir nada para ella.
 
 Aún no se lleva: el contenido de la papelera, los archivos que otros
 programas escriben junto a las fotos, y las copias editadas.
@@ -420,9 +416,8 @@ añaden en la configuración, en **Cuentas**. Al principio la lista está
 vacía: rangée no necesita ninguna para importar, clasificar y anotar tus
 fotos.
 
-Lo que va a una cuenta se elige en otra parte: en **Copia de seguridad**
-para la copia de seguridad en línea, en **Compartir** para las fotos que
-compartes.
+Qué álbumes se copian se elige en cada álbum. Lo que acompaña a las fotos que
+compartes se configura en **Compartir**.
 
 - **S3**: almacenamiento que alquilas, en OVH o en otra empresa. Para la
   copia de seguridad y para los álbumes compartidos como página web.
@@ -503,24 +498,21 @@ alojamiento real. Hasta entonces, no la tengas como única copia.
 
 ### Configurar la copia de seguridad
 
-Abre la configuración, en Copia de seguridad, y pulsa **Añadir una copia de
-seguridad**. Una ventana pregunta:
+En la configuración, en Cuentas, [añade la cuenta](#añadir-una-cuenta) si no
+está. Luego pulsa **Editar** junto a ella, y **Hacer copias en esta
+cuenta…**. Una ventana pregunta:
 
-1. Adónde va la copia de seguridad. La lista muestra **Un disco o una
-   carpeta de red**, que hace una [copia de la unidad de
-   trabajo](#copias-de-la-unidad-de-trabajo), luego tus cuentas que aún no
-   tienen copia de seguridad, y luego **Una cuenta nueva**, que abre la
-   ventana para [añadir una](#añadir-una-cuenta).
-2. Para un servidor, la carpeta donde va la copia de seguridad. Lo mejor es
+1. Para un servidor, la carpeta donde va la copia de seguridad. Lo mejor es
    una que ningún sitio web muestre. rangée la crea si no existe.
-3. La frase de contraseña, de 12 caracteres o más, escrita dos veces. O
-   pulsa **Generar**: rangée saca al azar seis palabras inglesas y las
-   muestra. Si la cuenta ya contiene una copia de seguridad de estas fotos,
-   escribe la frase de contraseña de esa.
+2. La frase de contraseña, de 12 caracteres o más, escrita dos veces. O pulsa
+   **Generar**: rangée saca al azar seis palabras inglesas y las muestra. Si
+   la cuenta ya contiene una copia de seguridad de estas fotos, escribe la
+   frase de contraseña de esa.
 
-Pulsa **Añadir esta copia de seguridad**. Se abre la página de la copia de
-seguridad: elige en ella [qué álbumes](#elegir-los-álbumes) van allí.
-Todavía no se envía ninguna foto: para eso, pulsa **Hacer copia**.
+Pulsa **Añadir esta copia de seguridad**. Se abre de nuevo la ventana de la
+cuenta, con su copia de seguridad: elige desde ella [qué
+álbumes](#elegir-los-álbumes) van allí. Todavía no se envía ninguna foto:
+para eso, pulsa **Hacer copia**.
 
 Un contenedor, o una carpeta de un servidor, tiene la copia de seguridad de
 una sola fototeca.
@@ -531,9 +523,9 @@ puede sustituirla.
 
 **Copiar** y **Guardar como texto…** llevan la frase de contraseña a otro
 sitio: a un gestor de contraseñas, a la impresora, a una memoria USB. Están
-junto a ella en la ventana y en la página de la copia de seguridad, mientras
-el depósito de claves la guarde. Cualquiera puede leer el archivo de texto:
-no lo dejes en el equipo.
+junto a ella en esta ventana y en la de la cuenta, mientras el depósito de
+claves la guarde. Cualquiera puede leer el archivo de texto: no lo dejes en
+el equipo.
 
 La frase de contraseña se guarda en el depósito de claves del ordenador,
 nunca en la unidad. **Olvidar** la quita de ahí. La copia de seguridad sigue
@@ -546,23 +538,24 @@ almacenamiento S3.
 
 ### Varias copias de seguridad
 
-La configuración, en Copia de seguridad, dice primero si tus álbumes siguen
-la regla 3-2-1. Debajo, cada copia de seguridad tiene su bloque: tus copias
-en discos y carpetas de red, y luego tus copias de seguridad en línea. Un
-bloque dice de qué tipo es la copia de seguridad, qué álbumes contiene y
-cómo está.
+Cada copia de seguridad en línea tiene su ficha en la página de inicio, junto
+a las de tus copias: dice de qué tipo de almacenamiento se trata, cuántos
+álbumes contiene y cómo está.
 
-**Hacer ahora todas las copias** hace todas las que están marcadas: primero
-las copias en discos y carpetas de red, luego las copias de seguridad en
-línea, una tras otra. Un almacenamiento barato puede contenerlo todo, y uno
-más rápido solo algunos álbumes: cada uno tiene su propia frase de
-contraseña y sus propios álbumes.
+**Hacer ahora todas las copias**, en **Más** de la ficha de la unidad de
+trabajo activa, las hace todas: primero las copias en discos y carpetas de
+red que están conectadas, luego las copias de seguridad en línea, una tras
+otra. Un almacenamiento barato puede contenerlo todo, y uno más rápido solo
+algunos álbumes: cada uno tiene su propia frase de contraseña y sus propios
+álbumes.
 
-**Configuración**, en un bloque, abre la página de la copia de seguridad,
-donde se puede cambiar todo. **Quitar**, en **Más**, saca una copia de
-seguridad de la lista, con su frase de contraseña. Lo que contiene sigue en
-línea, y su cuenta sigue en Cuentas. En la regla 3-2-1 cuentan las fotos
-enviadas a cada copia de seguridad en línea de la lista.
+**Configuración**, en **Más** de la ficha, abre la ventana de la cuenta,
+donde se puede cambiar todo: la frase de contraseña, si todos los álbumes van
+allí de forma predeterminada y, en S3, el tipo de almacenamiento y su precio.
+**Quitar**, al final de esa ventana, detiene esta copia de seguridad y olvida
+su frase de contraseña. Lo que contiene sigue en línea, y su cuenta sigue en
+Cuentas. En la regla 3-2-1 cuentan las fotos enviadas a cada copia de
+seguridad en línea.
 
 ### Elegir los álbumes
 
@@ -570,13 +563,12 @@ enviadas a cada copia de seguridad en línea de la lista.
 vídeos, con lo que dices de ellos. No es posible copiar solo una parte de
 las fotos de un álbum: para dejar algunas fuera, muévelas a otro álbum.
 
-Cada álbum tiene un estado para cada almacenamiento marcado. Uno sin marcar
-no se muestra con los álbumes.
+Cada álbum tiene un estado para cada almacenamiento. Uno que llena otro
+contenedor no se muestra con los álbumes: contiene lo que el otro le envía.
 
 - **Predeterminado**: hace lo que diga el almacenamiento. **Copiar todos los
-  álbumes de forma predeterminada**, en la página de la copia de seguridad,
-  es sí o no, y vale también para los álbumes que crees después. Al
-  principio es no.
+  álbumes de forma predeterminada**, en la ventana de su cuenta, es sí o no,
+  y vale también para los álbumes que crees después. Al principio es no.
 - **Copiar**: va allí, sea cual sea el valor predeterminado.
 - **No copiar**: no va allí, sea cual sea el valor predeterminado.
 
@@ -635,9 +627,8 @@ copia pero sigue en línea. El puntero encima dice cuál.
 
 ### Restaurar las fotos
 
-Pulsa **Restaurar…** en el bloque de la copia de seguridad, en la
-configuración, o en su ficha, en la página de inicio. Una ventana pregunta
-tres cosas:
+Pulsa **Restaurar…** en la ficha de la copia de seguridad, en la página de
+inicio. Una ventana pregunta tres cosas:
 
 - **Qué copia de seguridad**: la última, o una anterior por su fecha.
 - **Qué álbumes**: todos, o los que marques. Cada uno muestra su número de
@@ -670,12 +661,11 @@ en la configuración y en la página de inicio. La configuración también los
 suma. De un álbum que no va a un almacenamiento, la página dice lo que
 costaría allí.
 
-La estimación cuenta todo lo que debe estar allí cuando la copia de
-seguridad esté completa. Para OVH, rangée usa sus precios públicos de
-diciembre de 2026, sin impuestos. Para otra empresa, escribe el precio de 1
-GiB durante un mes en la página de la copia de seguridad; lo que escribas
-ahí también sustituye el precio de OVH. No se estima nada para un servidor
-por SFTP, FTPS o FTP.
+La estimación cuenta todo lo que debe estar allí cuando la copia de seguridad
+esté completa. Para OVH, rangée usa sus precios públicos de diciembre de
+2026, sin impuestos. Para otra empresa, escribe el precio de 1 GiB durante un
+mes en la ventana de su cuenta; lo que escribas ahí también sustituye el
+precio de OVH. No se estima nada para un servidor por SFTP, FTPS o FTP.
 
 No se cuentan la recuperación de fotos, las versiones antiguas que guarda un
 contenedor ni los días que OVH cobra como mínimo. La factura de la empresa
@@ -718,21 +708,22 @@ ejemplo por los impuestos.
 ### Un contenedor que OVH copia a otra región
 
 OVH puede copiar un contenedor a otra región por sí solo, lo que llama
-replicación. Se activa en OVH. En la configuración, en Copia de seguridad,
-pulsa **Duplicar**, en **Más** en el bloque de esta copia de seguridad, y
-escribe el endpoint y el nombre del otro contenedor. Se convierte en una
-cuenta más. Todo lo demás se copia; las claves deben poder leer el otro
-contenedor.
+replicación. Se activa en OVH. En la ventana de la cuenta, pulsa
+**Duplicar**, y escribe el endpoint y el nombre del otro contenedor. Se
+convierte en una cuenta más. Todo lo demás se copia; las claves deben poder
+leer el otro contenedor.
 
-El duplicado es un almacenamiento como los demás, pero no está marcado: lo
-llena OVH, no rangée. Después de cada copia de seguridad, rangée mira qué
-fotos han llegado allí, y vuelve a mirar cada cinco minutos durante una hora
-hasta que estén todas. **Comprobar** mira enseguida. Una foto cuenta allí,
-como una copia más en la regla 3-2-1, cuando han llegado todos sus archivos.
-Los dos contenedores siguen dependiendo de tu única cuenta en OVH.
+El duplicado es un almacenamiento como los demás, pero **OVH lo llena desde
+otro contenedor** está activado: rangée no envía nada allí. Después de cada
+copia de seguridad, rangée mira qué fotos han llegado allí, y vuelve a mirar
+cada cinco minutos durante una hora hasta que estén todas. **Comprobar** mira
+enseguida. Una foto cuenta allí, como una copia más en la regla 3-2-1, cuando
+han llegado todos sus archivos. Los dos contenedores siguen dependiendo de tu
+única cuenta en OVH.
 
-Si se pierde el primer contenedor, desmárcalo y marca el duplicado: las
-copias de seguridad continúan allí. El primero no hace falta para eso.
+Si se pierde el primer contenedor, abre la ventana de la cuenta del duplicado
+y desactiva **OVH lo llena desde otro contenedor**: las copias de seguridad
+continúan allí. El primero no hace falta para eso.
 
 OVH no copia por sí solo lo que se envió antes de activar la replicación:
 pídele allí que replique los objetos existentes. Cuando cambies la frase de
@@ -1060,11 +1051,11 @@ foto de la página hasta la última.
 
 Una tabla de todos los álbumes: sus fechas, sus fotos, su tamaño, cuántas
 fotos están analizadas y cuántas están marcadas para la papelera. Para cada
-copia marcada, una columna dice si el álbum está allí; para cada
-almacenamiento marcado, una columna dice cómo está su copia de seguridad y
-lo que cuesta. Ambas permiten elegir si el álbum va allí. Un clic en un
-álbum lo abre; un clic en el título de una de las primeras columnas ordena
-la tabla. La columna **Regla 3-2-1** dice si cada álbum la sigue.
+copia, una columna dice si el álbum está allí; para cada almacenamiento, una
+columna dice cómo está su copia de seguridad y lo que cuesta. Ambas permiten
+elegir si el álbum va allí. Un clic en un álbum lo abre; un clic en el título
+de una de las primeras columnas ordena la tabla. La columna **Regla 3-2-1**
+dice si cada álbum la sigue.
 
 ### La lista de fotos
 
@@ -1178,10 +1169,9 @@ llenan el espacio que queda, las mejores fotos primero: por tu puntuación,
 luego por la de rangée. Las que se parecen a otra mejor van al final. Un
 clic en una va a esa foto.
 
-De un álbum, el panel dice también, para cada copia marcada, si el álbum
-está allí y, para cada almacenamiento marcado, cómo está su copia de
-seguridad y lo que cuesta. En ambos casos permite elegir si el álbum va
-allí.
+De un álbum, el panel dice también, para cada copia, si el álbum está allí y,
+para cada almacenamiento, cómo está su copia de seguridad y lo que cuesta. En
+ambos casos permite elegir si el álbum va allí.
 
 El panel tiene nueve secciones: Anotaciones, Calidad, Personas, Texto en la
 foto, Compartido y descrito, Archivo, Cámara, Otros campos EXIF y Lugar. Un
@@ -2556,19 +2546,14 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
   encuentra un problema.
 - **Cuentas**: los lugares en línea a los que rangée puede llegar: S3, SFTP,
   FTPS, FTP, Immich, Pixelfed y Wikimedia Commons, con sus direcciones,
-  claves y contraseñas, y qué usa cada uno.
+  claves y contraseñas, qué usa cada uno y, para la copia de seguridad, su
+  frase de contraseña, si todos los álbumes van allí de forma predeterminada
+  y, en S3, el tipo de almacenamiento y su precio.
 - **Compartir**: primero tu nombre; después, en la misma página, todo lo que
   se ajusta para **Página web**, **Immich**, **Pixelfed** y **Wikimedia
   Commons**: la licencia, tu nombre, los códigos, el tamaño máximo y la
   calidad del JPEG de las fotos compartidas. Página web tiene además la lista
   de los álbumes compartidos.
-- **Copia de seguridad**: si tus álbumes siguen la regla 3-2-1, y un bloque
-  para cada copia de seguridad: tus copias en otros discos o en un NAS, y
-  tus copias de seguridad en línea. Cada una tiene una página. De una copia:
-  si todos los álbumes van allí de forma predeterminada, su espacio y lo que
-  hará la próxima sincronización. De una copia de seguridad en línea: su
-  cuenta, su frase de contraseña, si todos los álbumes van allí de forma
-  predeterminada y, en S3, el tipo de almacenamiento y su precio.
 - **Lugares**: el servicio de nombres de lugares, con un botón que vuelve
   a poner el habitual; si las fotos sin posición toman una prestada, y
   dentro de cuántos minutos.

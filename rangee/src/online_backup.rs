@@ -1,8 +1,7 @@
 //! What is shown of the encrypted backup online: how to set it up, in the
 //! settings, and what to do when the storage refuses.
 
-use std::cell::{Cell, RefCell};
-use std::collections::BTreeMap;
+use std::cell::Cell;
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -12,13 +11,10 @@ use gtk::{gio, glib};
 use rangee_core::Error;
 use rangee_core::backup::{Albums, StorageClass, random_passphrase};
 
-use crate::accounts::{self, Kind};
-use crate::backup_blocks::{self, Action, Told, about_encrypted, not_used};
-use crate::backup_status::{self, Standing, Underway};
+use crate::accounts::Kind;
 use crate::cost;
 use crate::message::{Message, post};
 use crate::place::Place;
-use crate::setting_pages;
 use crate::settings::{Settings, Storage};
 use crate::shared_places;
 use crate::takeaway::{Source, Takeaway};
@@ -47,37 +43,8 @@ fn stands(storage: &Storage) -> String {
     } else if storage.receives {
         tr("The backups go to this storage.")
     } else {
-        tr("The backups do NOT go to this storage.")
+        tr("Another container fills this storage: rangée sends nothing there.")
     }
-}
-
-/// What a storage of the list lacks to be backed up to, or how it stands.
-fn state_of(storage: &Storage, standing: Standing) -> String {
-    if let Some(lacking) = storage.account.lacks() {
-        lacking
-    } else if !storage.passphrase_saved {
-        tr("Its passphrase is lacking")
-    } else if let Standing::Ongoing | Standing::Interrupted | Standing::Failed = standing {
-        standing.told()
-    } else if let Some(lacking) = storage.lacking {
-        Checked::AllBut(lacking).told()
-    } else {
-        match standing {
-            Standing::Done => tr("Up to date"),
-            _ if storage.last_backup.is_none() => tr("Ready, nothing sent yet"),
-            _ => standing.told(),
-        }
-    }
-}
-
-/// When a storage was last backed up to.
-fn last_backup(storage: &Storage) -> Option<String> {
-    let (_, when) = storage.last_backup.as_ref()?;
-    Some(format!(
-        "{} {}",
-        tr("Last backup:"),
-        crate::window::when_told(when)?
-    ))
 }
 
 /// What is wrong with two passphrases typed, if anything.
@@ -179,7 +146,7 @@ pub fn read_back() -> String {
 /// How to have OVH keep a second copy of a container.
 pub fn replication() -> String {
     tr(
-        "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate”, under More in the block of this backup, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, untick it in the list and tick the other.",
+        "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate”, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, turn off “OVH fills it from another container” for the other: rangée then sends your photos there.",
     )
 }
 
@@ -212,7 +179,7 @@ pub fn trouble(error: &Error) -> String {
             "These keys may not use this container. At OVH, let their user read and write in it.",
         ),
         "InvalidStorageClass" => tr(
-            "This region does not offer the kind of storage you chose. Choose another one in the settings, under Backup.",
+            "This region does not offer the kind of storage you chose. Choose another one in the settings, under Accounts: press Edit beside this account.",
         ),
         "RequestTimeTooSkewed" => {
             tr("The clock of your computer is wrong. Set it right, then try again.")
@@ -221,6 +188,13 @@ pub fn trouble(error: &Error) -> String {
             tr("This container is in another region. Copy its endpoint again.")
         }
         _ => error.to_string(),
+    }
+}
+
+/// Closes the window a button is in: what it leads to is in another one.
+fn close_window_of(button: &gtk::Button) {
+    if let Some(window) = button.root().and_downcast::<gtk::Window>() {
+        window.close();
     }
 }
 
@@ -237,19 +211,14 @@ pub fn folder_field() -> gtk::Entry {
 
 /// The fields and buttons of the settings.
 pub struct Setup {
-    /// The storages, those the backups go to being ticked.
-    pub list: gtk::Box,
-    /// What the page of a storage is about.
-    pub title: gtk::Label,
+    /// All that is set of a storage, shown in the window of its account.
+    pub panel: gtk::Box,
     /// Whether the backups go to that storage.
     pub stands: gtk::Label,
     pub about_forget: gtk::Label,
-    sender: Sender<Message>,
     edited: Rc<Cell<Option<u32>>>,
-    underway: Rc<Underway>,
     /// Set while the fields are filled by rangée, not by the user.
-    filling: Rc<Cell<bool>>,
-    pub account: accounts::Shown,
+    being_filled: Rc<Cell<bool>>,
     /// Hold what is asked of a server, what is asked of S3, and what is told
     /// of it.
     pub fields_of_server: gtk::Box,
@@ -258,8 +227,6 @@ pub struct Setup {
     pub folder: gtk::Entry,
     /// What is left on the server.
     pub room: gtk::Label,
-    /// What came of looking at what is in a storage, by its number.
-    checked: RefCell<BTreeMap<u32, String>>,
     /// The passphrase, typed twice.
     pub passphrase: Rc<PassphraseFields>,
     pub by_default: gtk::Switch,
@@ -268,8 +235,11 @@ pub struct Setup {
     pub chosen: gtk::Label,
     pub class: gtk::DropDown,
     pub price: gtk::Entry,
-    /// What all the storages cost together.
-    pub total: gtk::Label,
+    /// Whether another container fills it, and what holds that switch.
+    pub filled: gtk::Switch,
+    pub filling: gtk::Box,
+    pub duplicate: gtk::Button,
+    pub remove: gtk::Button,
     pub forget: gtk::Button,
     /// What the storage answered about the passphrase.
     pub said_of_passphrase: gtk::Label,
@@ -454,7 +424,7 @@ impl PassphraseFields {
 }
 
 impl Setup {
-    pub fn new(sender: &Sender<Message>, settings: &Settings, underway: Rc<Underway>) -> Setup {
+    pub fn new(sender: &Sender<Message>, settings: &Settings) -> Setup {
         let filling = Rc::new(Cell::new(false));
 
         let edited = Rc::new(Cell::new(None));
@@ -502,7 +472,10 @@ impl Setup {
             ),
         );
         let asked = sender.clone();
-        choose.connect_clicked(move |_| post(&asked, Message::Go(Place::Albums)));
+        choose.connect_clicked(move |button| {
+            close_window_of(button);
+            post(&asked, Message::Go(Place::Albums));
+        });
         let chosen = gtk::Label::new(None);
         chosen.set_xalign(0.0);
         chosen.set_wrap(true);
@@ -550,10 +523,43 @@ impl Setup {
                 entry.add_css_class("error");
             }
         });
-        let total = gtk::Label::new(None);
-        total.set_xalign(0.0);
-        total.set_wrap(true);
-        total.set_tooltip_text(Some(&cost::how()));
+        let filled = gtk::Switch::new();
+        filled.set_halign(gtk::Align::End);
+        filled.set_valign(gtk::Align::Center);
+        filled.set_tooltip_text(Some(&tr(
+            "On when OVH copies another container to this one by itself: rangée then sends nothing there, and only looks at which photos it holds",
+        )));
+        let (asked, being_filled) = (sender.clone(), filling.clone());
+        filled.connect_active_notify(move |switch| {
+            if !being_filled.get() {
+                post(&asked, Message::FilledByAnother(switch.is_active()));
+            }
+        });
+        // What these ask next is asked above the window of rangée.
+        let leaving = |button: &gtk::Button, message: fn(u32) -> Message| {
+            button.set_halign(gtk::Align::Start);
+            let (asked, edited) = (sender.clone(), edited.clone());
+            button.connect_clicked(move |button| {
+                close_window_of(button);
+                if let Some(id) = edited.get() {
+                    post(&asked, message(id));
+                }
+            });
+        };
+        let duplicate = button(
+            &tr("Duplicate"),
+            &tr(
+                "Add a storage that is the same but for its endpoint and its name, which you then type: for a container OVH copies this one to",
+            ),
+        );
+        leaving(&duplicate, Message::DuplicateStorage);
+        let remove = button(
+            &tr("Remove"),
+            &tr(
+                "For a backup you no longer need. What it holds stays online, and its account stays in your list",
+            ),
+        );
+        leaving(&remove, Message::RemoveStorage);
 
         let forget = button(
             &tr("Forget"),
@@ -562,7 +568,10 @@ impl Setup {
             ),
         );
         let asked = sender.clone();
-        forget.connect_clicked(move |_| post(&asked, Message::ForgetBackup));
+        forget.connect_clicked(move |button| {
+            close_window_of(button);
+            post(&asked, Message::ForgetBackup);
+        });
 
         let about_forget = gtk::Label::new(None);
         about_forget.set_xalign(0.0);
@@ -573,28 +582,26 @@ impl Setup {
         stands.add_css_class("heading");
 
         let setup = Setup {
-            title: setting_pages::title(""),
+            panel: column(),
             stands,
-            list: backup_blocks::blocks(),
             about_forget,
-            sender: sender.clone(),
             edited,
-            underway,
-            filling,
-            account: accounts::Shown::new(sender),
+            being_filled: filling,
             fields_of_server: column(),
             fields_of_s3: column(),
             told_of_ovh: column(),
             folder,
             room,
-            checked: RefCell::default(),
             passphrase,
             by_default,
             choose,
             chosen,
             class,
             price,
-            total,
+            filled,
+            filling: column(),
+            duplicate,
+            remove,
             forget,
             said_of_passphrase: note(),
             save_passphrase: save,
@@ -637,128 +644,30 @@ impl Setup {
     }
 
     fn fill(&self, storage: Storage) {
-        self.filling.set(true);
+        self.being_filled.set(true);
         let class = StorageClass::ALL
             .iter()
             .position(|class| *class == storage.class);
         self.by_default.set_active(storage.sends.by_default);
+        self.filled.set_active(!storage.receives);
         self.price.set_text(&storage.price);
         self.folder.set_text(&storage.folder);
         self.class.set_selected(class.unwrap_or(0) as u32);
         self.passphrase.clear();
-        self.filling.set(false);
+        self.being_filled.set(false);
         self.say_of_passphrase("");
     }
 
-    /// Shows a block for each storage, those the backups go to being ticked.
-    fn fill_list(&self, storages: &[Storage]) {
-        let checked = self.checked.borrow();
-        let blocks = storages.iter().map(|storage| {
-            let id = storage.id;
-            let standing = backup_status::of_storage(storage, &self.underway);
-            let used = storage.receives;
-            let is_container = storage.account.kind.way().is_none();
-            let mut lines = vec![
-                (about_encrypted(), None),
-                (sends_told(&storage.sends), None),
-            ];
-            lines.extend(self.underway.cost_told(storage).map(|cost| (cost, Some(cost::how()))));
-            lines.extend(last_backup(storage).map(|when| (when, None)));
-            lines.extend(checked.get(&id).map(|said| (said.clone(), None)));
-            let told = Told {
-                name: called(storage),
-                kind: storage.account.kind.name().to_string(),
-                ticked: used,
-                about_tick: tr("Untick it to stop sending to this account for a while, without losing what you set here"),
-                standing: used.then_some(standing),
-                stands: match used {
-                    true => state_of(storage, standing),
-                    false => not_used(),
-                },
-                lines,
-                buttons: vec![
-                    Action {
-                        icon: "document-send-symbolic",
-                        words: tr("Back up now"),
-                        tooltip: tr("Send online what the backup does not hold yet, encrypted"),
-                        ready: used && storage.is_ready(),
-                        message: Box::new(move || Message::BackUp(Some(id))),
-                    },
-                    Action {
-                        icon: "object-select-symbolic",
-                        words: tr("Check"),
-                        tooltip: tr(
-                            "Look at which photos this storage holds, and count them in the 3-2-1 rule",
-                        ),
-                        ready: storage.is_ready(),
-                        message: Box::new(move || Message::CheckStorage { id, again: 0 }),
-                    },
-                    Action {
-                        icon: "document-save-symbolic",
-                        words: tr("Restore…"),
-                        tooltip: tr("Bring back photos from this storage to an empty folder"),
-                        ready: storage.is_ready(),
-                        message: Box::new(move || Message::Restore(id)),
-                    },
-                    Action {
-                        icon: "rangee-settings-symbolic",
-                        words: tr("Settings"),
-                        tooltip: tr(
-                            "Open the page of this storage: its passphrase, its albums and its price",
-                        ),
-                        ready: true,
-                        message: Box::new(move || Message::ShowStorage(id)),
-                    },
-                ],
-                more: Vec::from_iter(is_container.then(|| Action {
-                        icon: "edit-copy-symbolic",
-                        words: tr("Duplicate"),
-                        tooltip: tr(
-                            "Add a storage that is the same but for its endpoint and its name, which you then type: for a container OVH copies this one to",
-                        ),
-                        ready: true,
-                        message: Box::new(move || Message::DuplicateStorage(id)),
-                    })).into_iter().chain([Action {
-                        icon: "list-remove-symbolic",
-                        words: tr("Remove"),
-                        tooltip: tr(
-                            "Stop backing up there. What it holds stays online, and its account stays in your list",
-                        ),
-                        ready: true,
-                        message: Box::new(move || Message::RemoveStorage(id)),
-                    }])
-                    .collect(),
-            };
-            backup_blocks::block(&self.sender, told, move |receives| {
-                Message::ReceiveBackups(id, receives)
-            })
-        });
-        backup_blocks::replace(&self.list, blocks.collect());
-    }
-
-    /// Shows the storages and which secrets are kept, never the secrets, and
-    /// lets be done what can be.
+    /// Shows the storage being edited and which secrets are kept, never the
+    /// secrets, and lets be done what can be.
     pub fn show(&self, settings: &Settings) {
         let storages = settings.storages();
-        self.fill_list(&storages);
-        let costs: Vec<f64> = storages
-            .iter()
-            .filter_map(|storage| self.underway.cost(storage))
-            .collect();
-        self.total.set_text(&format!(
-            "{} {}",
-            tr("All your storages together:"),
-            cost::told(costs.iter().sum())
-        ));
-        self.total.set_visible(costs.len() > 1);
-
         let edited = storages
             .iter()
             .find(|storage| Some(storage.id) == self.edited());
         let Some(storage) = edited else { return };
         let known = cost::known_price(storage).map(|price| cost::number(price, 4));
         self.price.set_placeholder_text(known.as_deref());
-        self.title.set_text(&called(storage));
         self.stands.set_text(&stands(storage));
         self.about_forget.set_text(
             &tr(
@@ -766,11 +675,13 @@ impl Setup {
             )
             .replace("{}", &called(storage)),
         );
-        self.account.show(std::slice::from_ref(&storage.account));
         let is_server = storage.account.kind.way().is_some();
         self.fields_of_server.set_visible(is_server);
         self.fields_of_s3.set_visible(!is_server);
         self.told_of_ovh.set_visible(!is_server);
+        self.filling.set_visible(!is_server || !storage.receives);
+        self.by_default.set_sensitive(storage.receives);
+        self.choose.set_sensitive(storage.receives);
         // The backup that is there would not follow.
         self.folder.set_sensitive(!storage.passphrase_saved);
         let passphrase = storage.passphrase_saved;
@@ -802,16 +713,6 @@ impl Setup {
         self.save_passphrase.set_label(&label);
         self.save_passphrase.set_tooltip_text(Some(&tooltip));
         self.forget.set_sensitive(passphrase);
-    }
-
-    /// Says in the block of a storage what came of looking at it, once it is
-    /// shown again; nothing when `said` is empty.
-    pub fn say_of_check(&self, id: u32, said: &str) {
-        let mut checked = self.checked.borrow_mut();
-        match said.is_empty() {
-            true => checked.remove(&id),
-            false => checked.insert(id, said.to_string()),
-        };
     }
 
     pub fn say_of_passphrase(&self, said: &str) {
@@ -873,7 +774,7 @@ mod tests {
             receives: false,
             ..first
         };
-        assert!(stands(&filled).contains("do NOT go"));
+        assert!(stands(&filled).contains("sends nothing"));
         assert!(stands(&Storage::default()).contains("not ready"));
     }
 
@@ -905,43 +806,6 @@ mod tests {
         sends.by_default = true;
         assert_eq!(sends_told(&sends), "All the albums but 1");
         assert!(sends_told(&Albums::all()).starts_with("All the albums, and"));
-    }
-
-    #[test]
-    fn a_storage_says_what_it_lacks_first() {
-        let mut storage = Storage::default();
-        assert!(state_of(&storage, Standing::Pending).contains("endpoint"));
-        storage.account = account("https://s3.example", "photos", false);
-        assert!(state_of(&storage, Standing::Pending).contains("keys"));
-        storage.account.secret_saved = true;
-        assert!(state_of(&storage, Standing::Pending).contains("passphrase"));
-        assert!(!storage.is_ready());
-        storage.passphrase_saved = true;
-        assert!(state_of(&storage, Standing::Pending).contains("nothing sent"));
-        assert!(storage.is_ready());
-        storage.last_backup = Some(("one".to_string(), "2026-12-27T10:00:00Z".to_string()));
-        assert_eq!(
-            state_of(&storage, Standing::Pending),
-            "Waiting for the next backup"
-        );
-        assert_eq!(state_of(&storage, Standing::Done), "Up to date");
-        assert!(last_backup(&storage).unwrap().contains("2026"));
-    }
-
-    #[test]
-    fn a_storage_looked_at_says_how_many_photos_it_lacks() {
-        let mut storage = Storage {
-            account: account("https://s3.example", "photos", true),
-            passphrase_saved: true,
-            lacking: Some(1),
-            ..Storage::default()
-        };
-        assert!(state_of(&storage, Standing::Pending).contains("1 photo is not"));
-        storage.lacking = Some(12);
-        assert!(state_of(&storage, Standing::Pending).contains("12 photos are not"));
-        storage.lacking = Some(0);
-        assert!(state_of(&storage, Standing::Pending).contains("All the photos"));
-        assert!(state_of(&storage, Standing::Interrupted).contains("goes on from there"));
     }
 
     #[test]

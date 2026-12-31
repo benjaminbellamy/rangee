@@ -275,18 +275,16 @@ stoßen jede Synchronisierung an.
 - **Synchronisierte Kopie anlegen…** auf der Startseite fragt nach einem
   leeren Ordner. **Alles kopieren** kopiert sofort alle Alben und bei jeder
   Synchronisierung die, die Sie später anlegen. **Alben auswählen** kopiert
-  noch nichts: Sie sagen zuerst, welche. **Sicherung hinzufügen** in den
-  Einstellungen unter Sicherung tut dasselbe: Wählen Sie dort **Eine
-  Festplatte oder ein Netzwerkordner**.
+  noch nichts: Sie sagen zuerst, welche.
 - Auf der Karte einer Kopie steht **Synchronisierte Kopie**. Sie sagt, was
   eine Synchronisierung täte: Dateien zu übertragen, Dateien in den
   Papierkorb zu verschieben, Angaben zu Fotos zu übernehmen; oder dass sie
   dem aktiven Arbeitslaufwerk gleicht.
 - **Synchronisierung** auf dieser Karte startet eine Synchronisierung. Sie
   läuft als Aufgabe, zeigt ihren Fortschritt und lässt sich anhalten; der
-  Rest folgt beim nächsten Mal. **Jetzt alles sichern** in den Einstellungen
-  unter Sicherung synchronisiert nacheinander alle angekreuzten Kopien, die
-  verbunden sind, und sendet dann die Online-Sicherungen.
+  Rest folgt beim nächsten Mal. **Jetzt alles sichern** unter **Mehr** auf
+  der Karte des aktiven Arbeitslaufwerks synchronisiert nacheinander alle
+  Kopien, die verbunden sind, und sendet dann die Online-Sicherungen.
 - **Prüfen**, unter **Mehr** auf dieser Karte, liest jedes Foto der Kopie
   erneut und vergleicht es mit seiner Prüfsumme. Beschädigte und fehlende
   Dateien stehen im Protokoll. Das kann Stunden dauern und lässt sich
@@ -334,8 +332,8 @@ auswählen.
 Jedes Album hat für jede Kopie einen Status, wie für jede Online-Sicherung:
 
 - **Standard**: Es richtet sich nach der Kopie. **Standardmäßig alle Alben
-  kopieren**, auf der Seite der Kopie, ist ja oder nein und gilt auch für
-  Alben, die Sie später anlegen.
+  kopieren**, in den Einstellungen der Kopie, ist ja oder nein und gilt auch
+  für Alben, die Sie später anlegen.
 - **Kopieren**: Es kommt dorthin, was auch immer der Standard ist.
 - **Nicht kopieren**: Es bleibt nicht dort, was auch immer der Standard ist.
 
@@ -362,15 +360,14 @@ ist anders: Dort bleibt ein Album online, das Sie nicht mehr sichern.
   wenn dieses alle Alben behält, und bleibt auf der Kopie.
 - Ein Album, das beide Laufwerke verlassen soll, bleibt auf einem von ihnen.
 
-Die Einstellungen haben unter Sicherung einen Block für jede Kopie, neben
-denen der Online-Sicherungen. Eine angekreuzte wird von **Jetzt alles
-sichern** synchronisiert und bei den Alben gezeigt. **Einstellungen** in
-ihrem Block öffnet die Seite der Kopie, mit ihrem Ordner, ihrem Platz und
-dem, was die nächste Synchronisierung tut; diese beginnt nicht, wenn der
-Platz nicht reicht. **Entfernen**, unter **Mehr**, nimmt eine Kopie aus der
-Liste, und was sie enthält, bleibt auf ihrem Laufwerk. Ist eine Kopie nicht
-verbunden, zeigen die Alben, was zuletzt auf ihr gesehen wurde, mit dem
-Datum, und für sie lässt sich nichts auswählen.
+**Einstellungen**, unter **Mehr** auf der Karte einer Kopie, öffnet ein
+Fenster mit ihrem Ordner, ihrem Platz, dem, was die nächste Synchronisierung
+tut, und ob standardmäßig alle Alben dorthin gehen. Eine Synchronisierung
+beginnt nicht, wenn der Platz nicht reicht. **Aus dieser Liste entfernen**,
+ebenfalls unter **Mehr**, nimmt eine Kopie von der Startseite, und was sie
+enthält, bleibt auf ihrem Laufwerk. Ist eine Kopie nicht verbunden, zeigen
+die Alben, was zuletzt auf ihr gesehen wurde, mit dem Datum, und für sie
+lässt sich nichts auswählen.
 
 Noch nicht übernommen: der Inhalt des Papierkorbs, die Dateien, die andere
 Software neben die Fotos schreibt, und bearbeitete Kopien.
@@ -439,8 +436,8 @@ Konten in den Einstellungen unter **Konten** hinzu. Am Anfang ist die Liste
 leer: Um Ihre Fotos zu importieren, zu sortieren und zu beschreiben, braucht
 rangée keines.
 
-Was an ein Konto geht, wählen Sie anderswo: unter **Sicherung** für die
-Online-Sicherung, unter **Teilen** für die Fotos, die Sie teilen.
+Welche Alben gesichert werden, wählen Sie bei jedem Album. Was die Fotos
+begleitet, die Sie teilen, stellen Sie unter **Teilen** ein.
 
 - **S3**: Speicher, den Sie mieten, bei OVH oder anderswo. Für die Sicherung
   und für Alben, die als Webseite geteilt werden.
@@ -526,25 +523,22 @@ dahin nicht auf sie als einzige Kopie.
 
 ### Die Sicherung einrichten
 
-Öffnen Sie die Einstellungen, unter Sicherung, und drücken Sie **Sicherung
-hinzufügen**. Ein Fenster fragt:
+[Fügen Sie das Konto](#ein-konto-hinzufügen) in den Einstellungen unter
+Konten hinzu, wenn es dort fehlt. Drücken Sie dann daneben auf **Bearbeiten**
+und auf **Auf diesem Konto sichern…**. Ein Fenster fragt:
 
-1. Wohin die Sicherung geht. Es führt **Eine Festplatte oder ein
-   Netzwerkordner** auf, was eine [Kopie des
-   Arbeitslaufwerks](#kopien-des-arbeitslaufwerks) anlegt, dann Ihre Konten,
-   die noch keine Sicherung haben, dann **Ein neues Konto**, was das Fenster
-   öffnet, das [eines hinzufügt](#ein-konto-hinzufügen).
-2. Bei einem Server: in welchen Ordner die Sicherung kommt. Am besten in
+1. Bei einem Server: in welchen Ordner die Sicherung kommt. Am besten in
    einen, den keine Website zeigt. rangée legt ihn an, wenn es ihn nicht
    gibt.
-3. Die Passphrase mit 12 Zeichen oder mehr, zweimal eingegeben. Oder drücken
+2. Die Passphrase mit 12 Zeichen oder mehr, zweimal eingegeben. Oder drücken
    Sie **Erzeugen**: rangée zieht sechs englische Wörter zufällig und zeigt
    sie. Enthält das Konto schon eine Sicherung dieser Fotos, geben Sie deren
    Passphrase ein.
 
-Drücken Sie **Diese Sicherung hinzufügen**. Die Seite der Sicherung öffnet
-sich: Wählen Sie dort, [welche Alben](#die-alben-auswählen) dorthin gehen.
-Noch wird kein Foto gesendet: Drücken Sie dafür **Jetzt sichern**.
+Drücken Sie **Diese Sicherung hinzufügen**. Das Fenster des Kontos öffnet
+sich wieder, mit seiner Sicherung: Wählen Sie von dort aus, [welche
+Alben](#die-alben-auswählen) dorthin gehen. Noch wird kein Foto gesendet:
+Drücken Sie dafür **Jetzt sichern**.
 
 Ein Container oder ein Ordner eines Servers enthält die Sicherung einer
 einzigen Fotosammlung.
@@ -555,8 +549,8 @@ nichts kann sie ersetzen.
 
 **Kopieren** und **Als Text speichern…** bringen die Passphrase anderswohin:
 in einen Passwortmanager, zum Drucker, auf einen USB-Stick. Sie stehen bei
-ihr im Fenster und auf der Seite der Sicherung, solange der Schlüsselbund
-sie aufbewahrt. Jeder kann die Textdatei lesen: Lassen Sie sie nicht auf dem
+ihr in diesem Fenster und in dem des Kontos, solange der Schlüsselbund sie
+aufbewahrt. Jeder kann die Textdatei lesen: Lassen Sie sie nicht auf dem
 Rechner.
 
 Die Passphrase liegt im Schlüsselbund des Rechners, nie auf dem Laufwerk.
@@ -569,22 +563,23 @@ länger als bei einem S3-Speicher.
 
 ### Mehrere Sicherungen
 
-Die Einstellungen sagen unter Sicherung zuerst, wie Ihre Alben der
-3-2-1-Regel folgen. Darunter hat jede Sicherung ihren Block: Ihre Kopien auf
-Festplatten und in Netzwerkordnern, dann Ihre Online-Sicherungen. Ein Block
-nennt die Art der Sicherung, welche Alben sie enthält und wie es um sie
-steht.
+Jede Online-Sicherung hat ihre Karte auf der Startseite, neben denen Ihrer
+Kopien: Sie nennt die Art des Speichers, wie viele Alben sie enthält und wie
+es um sie steht.
 
-**Jetzt alles sichern** führt alle angekreuzten aus: zuerst die Kopien, dann
+**Jetzt alles sichern**, unter **Mehr** auf der Karte des aktiven
+Arbeitslaufwerks, führt alle aus: zuerst die Kopien, die verbunden sind, dann
 die Online-Sicherungen, eine nach der anderen. Ein günstiger Speicher kann
 alles enthalten und ein schnellerer nur einige Alben: Jeder hat eine eigene
 Passphrase und eigene Alben.
 
-**Einstellungen** in einem Block öffnet die Seite der Sicherung, auf der
-sich alles ändern lässt. **Entfernen**, unter **Mehr**, nimmt eine Sicherung
-aus der Liste, mit ihrer Passphrase. Was sie enthält, bleibt online, und ihr
-Konto bleibt unter Konten. In der 3-2-1-Regel zählen die Fotos, die an jede
-Online-Sicherung der Liste gesendet wurden.
+**Einstellungen**, unter **Mehr** auf der Karte, öffnet das Fenster des
+Kontos, in dem sich alles ändern lässt: die Passphrase, ob standardmäßig alle
+Alben dorthin gehen und, bei S3, die Art des Speichers und sein Preis.
+**Entfernen** am Ende dieses Fensters beendet diese Sicherung und vergisst
+ihre Passphrase. Was sie enthält, bleibt online, und ihr Konto bleibt unter
+Konten. In der 3-2-1-Regel zählen die Fotos, die an jede Online-Sicherung
+gesendet wurden.
 
 ### Die Alben auswählen
 
@@ -593,12 +588,13 @@ Videos gehen mit, samt dem, was Sie dazu sagen. Nur einen Teil der Fotos
 eines Albums zu sichern ist nicht möglich: Um einige auszunehmen,
 verschieben Sie sie in ein anderes Album.
 
-Jedes Album hat für jeden angekreuzten Speicher einen Status. Ein nicht
-angekreuzter wird bei den Alben nicht gezeigt.
+Jedes Album hat für jeden Speicher einen Status. Einer, den ein anderer
+Container füllt, wird bei den Alben nicht gezeigt: Er enthält, was der andere
+ihm schickt.
 
-- **Standard**: Es richtet sich nach dem Speicher. **Standardmäßig alle
-  Alben sichern**, auf der Seite der Sicherung, ist ja oder nein und gilt
-  auch für die Alben, die Sie später anlegen. Am Anfang ist es nein.
+- **Standard**: Es richtet sich nach dem Speicher. **Standardmäßig alle Alben
+  sichern**, im Fenster ihres Kontos, ist ja oder nein und gilt auch für die
+  Alben, die Sie später anlegen. Am Anfang ist es nein.
 - **Sichern**: Es geht dorthin, was auch immer der Standard ist.
 - **Nicht sichern**: Es geht nicht dorthin, was auch immer der Standard ist.
 
@@ -662,9 +658,8 @@ darüber sagt, was davon.
 
 ### Die Fotos wiederherstellen
 
-Drücken Sie **Wiederherstellen…** im Block der Sicherung, in den
-Einstellungen, oder auf ihrer Karte, auf der Startseite. Ein Fenster fragt
-drei Dinge:
+Drücken Sie **Wiederherstellen…** auf der Karte der Sicherung, auf der
+Startseite. Ein Fenster fragt drei Dinge:
 
 - **Welche Sicherung**: die letzte oder eine frühere, nach Datum.
 - **Welche Alben**: alle oder die, die Sie ankreuzen. Bei jedem stehen die
@@ -700,10 +695,9 @@ was es dort kosten würde.
 
 Die Schätzung zählt alles, was nach der vollständigen Sicherung dort sein
 soll. Für OVH nimmt rangée dessen öffentliche Preise vom Dezember 2026, ohne
-Steuern. Für ein anderes Unternehmen geben Sie auf der Seite der Sicherung
-den Preis für 1 GiB im Monat ein; was Sie dort eingeben, ersetzt auch den
-Preis von OVH. Für einen Server über SFTP, FTPS oder FTP wird nichts
-geschätzt.
+Steuern. Für ein anderes Unternehmen geben Sie im Fenster ihres Kontos den
+Preis für 1 GiB im Monat ein; was Sie dort eingeben, ersetzt auch den Preis
+von OVH. Für einen Server über SFTP, FTPS oder FTP wird nichts geschätzt.
 
 Das Zurückholen von Fotos, die älteren Versionen, die ein Container behält,
 und die Mindestdauer, die OVH berechnet, sind nicht mitgezählt. Es gilt die
@@ -749,20 +743,21 @@ abweichen, zum Beispiel durch die Steuer.
 ### Ein Container, den OVH in eine andere Region kopiert
 
 OVH kann einen Container von selbst in eine andere Region kopieren, was dort
-Replikation heißt. Sie schalten sie bei OVH ein. Drücken Sie in den
-Einstellungen unter Sicherung **Duplizieren**, unter **Mehr** im Block
-dieser Sicherung, und geben Sie Endpoint und Name des anderen Containers
-ein. Er wird zu einem weiteren Konto. Alles andere wird übernommen; die
-Schlüssel müssen den anderen Container lesen können.
+Replikation heißt. Sie schalten sie bei OVH ein. Drücken Sie im Fenster des
+Kontos **Duplizieren**, und geben Sie Endpoint und Name des anderen
+Containers ein. Er wird zu einem weiteren Konto. Alles andere wird
+übernommen; die Schlüssel müssen den anderen Container lesen können.
 
-Das Duplikat ist ein Speicher wie die anderen, aber nicht angekreuzt: OVH
-füllt es, nicht rangée. Nach jeder Sicherung sieht rangée nach, welche Fotos
-dort angekommen sind, und danach eine Stunde lang alle fünf Minuten, bis
-alle da sind. **Prüfen** sieht sofort nach. Ein Foto zählt dort, als weitere
-Kopie in der 3-2-1-Regel, sobald alle seine Dateien angekommen sind. Beide
-Container hängen weiterhin an Ihrem einen Konto bei OVH.
+Das Duplikat ist ein Speicher wie die anderen, aber **OVH füllt ihn aus einem
+anderen Container** ist eingeschaltet: rangée sendet nichts dorthin. Nach
+jeder Sicherung sieht rangée nach, welche Fotos dort angekommen sind, und
+danach eine Stunde lang alle fünf Minuten, bis alle da sind. **Prüfen** sieht
+sofort nach. Ein Foto zählt dort, als weitere Kopie in der 3-2-1-Regel,
+sobald alle seine Dateien angekommen sind. Beide Container hängen weiterhin
+an Ihrem einen Konto bei OVH.
 
-Geht der erste Container verloren, kreuzen Sie ihn ab und das Duplikat an:
+Geht der erste Container verloren, öffnen Sie das Fenster des Kontos des
+Duplikats und schalten Sie **OVH füllt ihn aus einem anderen Container** aus:
 Die Sicherungen gehen dort weiter. Der erste wird dafür nicht gebraucht.
 
 OVH kopiert nicht von selbst, was vor dem Einschalten der Replikation
@@ -1099,13 +1094,12 @@ vom ersten Foto der Seite bis zum letzten.
 ### Die Seite der Alben
 
 Eine Tabelle aller Alben: ihr Datum, ihre Fotos, ihre Größe, wie viele Fotos
-analysiert und wie viele für den Papierkorb markiert sind. Für jede
-angekreuzte Kopie sagt eine Spalte, ob das Album dort ist; für jeden
-angekreuzten Speicher sagt eine Spalte, wie es um seine Sicherung steht und
-was sie kostet. Beide lassen Sie wählen, ob das Album dorthin geht. Ein
-Klick auf ein Album öffnet es; ein Klick auf den Titel einer der ersten
-Spalten sortiert die Tabelle. Die Spalte **3-2-1-Regel** sagt, ob jedes
-Album ihr folgt.
+analysiert und wie viele für den Papierkorb markiert sind. Für jede Kopie
+sagt eine Spalte, ob das Album dort ist; für jeden Speicher sagt eine Spalte,
+wie es um seine Sicherung steht und was sie kostet. Beide lassen Sie wählen,
+ob das Album dorthin geht. Ein Klick auf ein Album öffnet es; ein Klick auf
+den Titel einer der ersten Spalten sortiert die Tabelle. Die Spalte
+**3-2-1-Regel** sagt, ob jedes Album ihr folgt.
 
 ### Die Fotoliste
 
@@ -1222,10 +1216,9 @@ sehr kleine Bilder den übrigen Platz, die besten Fotos zuerst: nach Ihrer
 Bewertung, dann nach der von rangée. Fotos, die einem besseren ähneln,
 kommen zuletzt. Ein Klick auf eines führt zu diesem Foto.
 
-Bei einem Album sagt die Seitenleiste auch für jede angekreuzte Kopie, ob
-das Album dort ist, und für jeden angekreuzten Speicher, wie es um seine
-Sicherung steht und was sie kostet. Beide lassen Sie wählen, ob das Album
-dorthin geht.
+Bei einem Album sagt die Seitenleiste auch für jede Kopie, ob das Album dort
+ist, und für jeden Speicher, wie es um seine Sicherung steht und was sie
+kostet. Beide lassen Sie wählen, ob das Album dorthin geht.
 
 Die Seitenleiste hat neun Abschnitte: Anmerkungen, Qualität, Personen, Text
 im Foto, Geteilt und beschrieben, Datei, Kamera, Weitere EXIF-Felder und
@@ -2658,20 +2651,15 @@ oder eine Karte zu zeichnen.
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.
 - **Konten**: die Orte online, die rangée erreichen kann: S3, SFTP, FTPS,
-  FTP, Immich, Pixelfed und Wikimedia Commons, mit ihren Adressen,
-  Schlüsseln und Passwörtern, und wofür jedes verwendet wird.
+  FTP, Immich, Pixelfed und Wikimedia Commons, mit ihren Adressen, Schlüsseln
+  und Passwörtern, wofür jedes verwendet wird und, für die Sicherung, ihre
+  Passphrase, ob standardmäßig alle Alben dorthin gehen und, bei S3, die Art
+  des Speichers und sein Preis.
 - **Teilen**: zuerst Ihr Name; dann auf derselben Seite alles, was für
   **Webseite**, **Immich**, **Pixelfed** und **Wikimedia Commons**
   eingestellt wird: die Lizenz, Ihr Name, die Codes, die maximale Größe und
   die JPEG-Qualität der geteilten Fotos. Webseite hat auch die Liste der
   geteilten Alben.
-- **Sicherung**: wie Ihre Alben der 3-2-1-Regel folgen, und ein Block für
-  jede Sicherung: Ihre Kopien auf anderen Laufwerken oder einem NAS und Ihre
-  Online-Sicherungen. Jede hat eine Seite. Für eine Kopie: ob standardmäßig
-  alle Alben dorthin gehen, ihr Platz und was die nächste Synchronisierung
-  tut. Für eine Online-Sicherung: ihr Konto, ihre Passphrase, ob
-  standardmäßig alle Alben dorthin gehen und, bei S3, die Art des Speichers
-  und sein Preis.
 - **Orte**: der Ortsnamendienst, mit einer Schaltfläche, die den üblichen
   wieder einträgt; ob Fotos ohne Position eine übernehmen, und innerhalb
   von wie vielen Minuten.

@@ -2962,7 +2962,6 @@ fn copies_among(main: &Path, others: Vec<PathBuf>) -> Result<Vec<LocalCopy>, Str
             copies.push(LocalCopy {
                 root,
                 connected,
-                used: true,
                 seen,
             });
         }
@@ -3180,7 +3179,9 @@ pub fn spawn_rename_on_copies(
 /// Opens the backup a storage holds, with what the keyring keeps.
 fn open_backup(storage: &Storage) -> Result<Backup, String> {
     let place = backup_place(storage)?;
-    let lacking = tr("No passphrase is saved: give it in the settings, under Backup");
+    let lacking = tr(
+        "No passphrase is saved: in the settings, under Accounts, press Edit beside the account, then type it",
+    );
     let passphrase = backup_secret(&kept_under(BACKUP_PASSPHRASE, storage.id), &lacking)?;
     // Never begun here: were this container to be filled by another one, the
     // key begun would not be the one that comes later.

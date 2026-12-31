@@ -16,6 +16,7 @@ use crate::accounts::{Account, Connected, Kind};
 use crate::button_face::dress_in_full;
 use crate::message::{Message, post};
 use crate::online_backup::{DOTS, FIELD_WIDTH, GUIDE, note, say, secret_field};
+use crate::setting_pages;
 use crate::tasks;
 use crate::window::{block_spinner, close_on_escape, left_label, setting_note, tell_why};
 
@@ -248,6 +249,10 @@ struct Fields {
 }
 
 pub struct AccountWindow {
+    /// What is set of its backup, under its title.
+    backup: gtk::Box,
+    backup_title: gtk::Label,
+    scrolled: gtk::ScrolledWindow,
     window: adw::Window,
     sender: Sender<Message>,
     /// The accounts there are.
@@ -590,6 +595,12 @@ pub fn open(
     content.append(&about);
     content.append(&naming);
     content.append(&pages);
+    let backup_title = setting_pages::title(&tr("The backup on this account"));
+    backup_title.set_margin_top(24);
+    let backup = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    backup.append(&backup_title);
+    backup.set_visible(false);
+    content.append(&backup);
     // Beside the buttons, not among the fields: seen wherever these are
     // scrolled to.
     let below = gtk::Box::new(gtk::Orientation::Vertical, 12);
@@ -627,6 +638,9 @@ pub fn open(
     close_on_escape(window.upcast_ref());
 
     let this = Rc::new(AccountWindow {
+        backup,
+        backup_title,
+        scrolled,
         window,
         sender: sender.clone(),
         known,
@@ -719,6 +733,31 @@ fn kind_row(kind: Kind, about: &str) -> gtk::ListBoxRow {
 
 fn there_already(account: &Account) -> String {
     tr("You have this account already: it is “{}”.").replace("{}", &account.called())
+}
+
+/// Says that an account has no backup, and lets one begin.
+fn no_backup(sender: &Sender<Message>, id: u32) -> gtk::Box {
+    let start = gtk::Button::new();
+    dress_in_full(
+        &start,
+        "rangee-online-backup-symbolic",
+        &tr("Back up to this account…"),
+    );
+    start.set_tooltip_text(Some(&tr(
+        "So that your photos survive a fire or a theft at home. You choose a passphrase, then which albums go there",
+    )));
+    start.set_halign(gtk::Align::Start);
+    let sender = sender.clone();
+    start.connect_clicked(move |button| {
+        if let Some(window) = button.root().and_downcast::<gtk::Window>() {
+            window.close();
+        }
+        post(&sender, Message::BackUpTo(id));
+    });
+    let whole = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    whole.append(&left_label(&tr("No backup goes there yet."), None));
+    whole.append(&start);
+    whole
 }
 
 /// A file as it is typed: `~` is the folder of the user.
@@ -1321,6 +1360,26 @@ impl AccountWindow {
                 self.anyway.set_visible(!self.only_tests.get());
             }
         }
+    }
+
+    /// Shows, under what the account needs, what is set of its backup; or how
+    /// to begin one.
+    pub fn add_backup(&self, panel: Option<&gtk::Box>) {
+        match panel {
+            Some(panel) => {
+                if let Some(before) = panel.parent().and_downcast::<gtk::Box>() {
+                    before.remove(panel);
+                }
+                self.backup.append(panel);
+            }
+            None => self.backup.append(&no_backup(&self.sender, self.first.id)),
+        }
+        self.backup.set_visible(true);
+    }
+
+    /// Goes to what is set of its backup.
+    pub fn go_to_backup(&self) {
+        setting_pages::scroll_to(&self.backup_title, &self.scrolled);
     }
 
     /// Has this done once the window is closed, whatever was done there.

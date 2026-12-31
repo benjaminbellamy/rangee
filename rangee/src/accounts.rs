@@ -268,16 +268,6 @@ fn full_button(
     button
 }
 
-/// The way to an account, from what uses it.
-pub fn see(sender: &Sender<Message>, id: u32) -> gtk::Button {
-    link(
-        sender,
-        &tr("See the account"),
-        &tr("Go to this account, under Accounts: its address, and its keys or its password"),
-        move || Message::ShowAccount(id),
-    )
-}
-
 /// Says that an account is lacking, and leads to where one is added.
 pub fn none(sender: &Sender<Message>, said: &str) -> gtk::Box {
     let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
@@ -444,40 +434,6 @@ impl List {
         row.set_activatable(false);
         row.set_child(Some(&line));
         row
-    }
-}
-
-/// Which account a page of the backup uses, with the way to it.
-pub struct Shown {
-    pub root: gtk::Box,
-    sender: Sender<Message>,
-}
-
-impl Shown {
-    pub fn new(sender: &Sender<Message>) -> Shown {
-        Shown {
-            root: gtk::Box::new(gtk::Orientation::Vertical, 6),
-            sender: sender.clone(),
-        }
-    }
-
-    /// Names these accounts, or says where one is added.
-    pub fn show(&self, accounts: &[Account]) {
-        while let Some(child) = self.root.first_child() {
-            self.root.remove(&child);
-        }
-        for account in accounts {
-            let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-            line.set_halign(gtk::Align::End);
-            let name = left_label(&account.called(), None);
-            name.set_wrap_mode(gtk::pango::WrapMode::WordChar);
-            line.append(&name);
-            line.append(&see(&self.sender, account.id));
-            self.root.append(&line);
-        }
-        if accounts.is_empty() {
-            self.root.append(&none(&self.sender, &tr("None yet")));
-        }
     }
 }
 

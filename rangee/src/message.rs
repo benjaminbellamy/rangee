@@ -1030,8 +1030,8 @@ pub enum Message {
     /// The storages of the settings: one more like this one, whether the
     /// backups go there, and one to take off, which is asked first.
     DuplicateStorage(u32),
-    /// Whether the backups are to go to a storage.
-    ReceiveBackups(u32, bool),
+    /// Whether another container fills the storage the fields are about.
+    FilledByAnother(bool),
     RemoveStorage(u32),
     /// The keyring holds nothing more of this storage.
     StorageForgotten(u32),
@@ -1403,8 +1403,6 @@ pub enum Message {
     },
     /// The settings of a copy are to be shown, on their page or from anywhere.
     ShowCopy(PathBuf),
-    /// Whether a copy is synced with the others, and shown with the albums.
-    CopyTicked(PathBuf, bool),
     /// Whether the albums nothing is said of are to be on a copy.
     CopyByDefault(PathBuf, bool),
     /// The same, once it is known whether those it holds are kept.

@@ -318,9 +318,6 @@ pub fn icon_told(standing: Standing) -> String {
 pub struct LocalCopy {
     pub root: PathBuf,
     pub connected: bool,
-    /// Whether it is ticked in the settings: synced with the others, and shown
-    /// with the albums.
-    pub used: bool,
     /// `None` until it was first read.
     pub seen: Option<Seen>,
 }
@@ -367,10 +364,8 @@ impl Copies {
         !self.is_running(root) && !self.checked.borrow().contains(root)
     }
 
-    /// Those shown with the albums.
-    pub fn used(&self) -> Vec<LocalCopy> {
-        let list = self.list.borrow();
-        list.iter().filter(|copy| copy.used).cloned().collect()
+    pub fn all(&self) -> Vec<LocalCopy> {
+        self.list.borrow().clone()
     }
 
     /// Changes what is known of a copy, if it is one of them.

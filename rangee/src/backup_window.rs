@@ -11,7 +11,6 @@ use gtk::glib;
 
 use crate::account_window::Then;
 use crate::accounts::{Account, Kind};
-use crate::backup_blocks::{about_encrypted, about_files};
 use crate::button_face::dress_in_full;
 use crate::message::{Message, post};
 use crate::online_backup::{PassphraseFields, folder_field, read_back};
@@ -23,6 +22,15 @@ const WHERE: &str = "where";
 const PASSPHRASE: &str = "passphrase";
 /// The folder of a server, until the user types another one.
 const USUAL_FOLDER: &str = "rangee-backup";
+
+/// What a disk or a network folder holds, and what goes to an account.
+fn about_files() -> String {
+    tr("Ordinary files: any program opens them")
+}
+
+fn about_encrypted() -> String {
+    tr("Encrypted on your computer before it leaves")
+}
 
 /// Where a backup can go.
 #[derive(Clone)]

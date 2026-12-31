@@ -13,7 +13,7 @@ use crate::{Error, Result};
 
 const LATEST_COVERS: usize = 3;
 /// How many photos stand for a drive or a card, when it holds that many.
-pub(crate) const COVERS: usize = 4;
+pub const COVERS: usize = 4;
 
 /// Adds photos from `more` to `covers` until there are `COVERS` of them. A
 /// photo already there is not added again, were it by its other file (the

@@ -5090,6 +5090,12 @@ msgstr "Escribe un nombre de álbum y luego haz clic en las líneas que van en �
 msgid "Now click a line, or drag over several, to put them in"
 msgstr "Ahora haz clic en una línea, o arrastra sobre varias, para ponerlas en"
 
+msgid "All the open drives"
+msgstr "Todas las unidades abiertas"
+
+msgid "The whole drive"
+msgstr "La unidad entera"
+
 msgid "Took"
 msgstr "Duró"
 
@@ -6743,6 +6749,9 @@ msgstr "Elige primero la unidad de trabajo: es la que se copia."
 msgid "A backup is running already: see the Tasks, where that can be stopped"
 msgstr "Ya hay una copia de seguridad en curso: consulta las Tareas, donde se puede detener"
 
+msgid "Not plugged in, so nothing new is sent from there: {}"
+msgstr "Sin conectar, así que de ahí no se envía nada nuevo: {}"
+
 msgid "What goes to {place} weighs {weighs}, and your subscription allows {allowed}."
 msgstr "Lo que va a {place} ocupa {weighs}, y tu suscripción permite {allowed}."
 
@@ -7387,9 +7396,6 @@ msgstr "El teléfono o la cámara ya no está conectado."
 
 msgid "not possible: the origin is write-protected (on a card, check the lock switch)"
 msgstr "no es posible: el origen está protegido contra escritura (en una tarjeta, comprueba la pestaña de bloqueo)"
-
-msgid "The whole drive"
-msgstr "La unidad entera"
 
 msgid "Verification started. Follow it in Tasks, at the bottom."
 msgstr "Verificación iniciada. Síguela en Tareas, abajo."

@@ -120,20 +120,22 @@ pub struct Waiting {
     pub pictures: Vec<Thumbnail>,
 }
 
-/// A backup to do: to which storage, and of one album or of all those that
-/// go there.
+/// A backup to do: to which storage, of which drive, and of one album of it
+/// or of all those that go there.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ToBackUp {
     pub storage: u32,
+    pub drive: PathBuf,
     pub album: Option<String>,
     /// Also where the storage holds newer words, sent from another drive.
     pub anyway: bool,
 }
 
 impl ToBackUp {
-    pub fn all_to(storage: u32) -> ToBackUp {
+    pub fn all_to(storage: u32, drive: PathBuf) -> ToBackUp {
         ToBackUp {
             storage,
+            drive,
             album: None,
             anyway: false,
         }
@@ -1107,9 +1109,9 @@ pub enum Message {
     ShowStorage(u32),
     /// Pictures of the albums shared from this connection.
     SharedCovers(u32, Result<Vec<Thumbnail>, String>),
-    /// The albums of the active drive at `root`, for their page.
+    /// The albums of the `open` drives, for their page.
     AlbumsSummed {
-        root: PathBuf,
+        open: Vec<PathBuf>,
         albums: Result<Summed, String>,
     },
     /// A copy of the drive at `main` was read again.
@@ -1390,12 +1392,12 @@ pub enum Message {
     /// A section of the panel about photos was folded or opened.
     InfoSectionFolded(&'static str, bool),
     /// What all the drives hold was counted, in answer to the question of
-    /// this number, and what the active one holds.
+    /// this number, and what the open ones hold.
     Tallied {
         question: u64,
         tally: Tally,
         counts: Option<Counts>,
-        /// How many photos of the active drive each storage lacks, by its
+        /// How many photos of the open drives each storage lacks, by its
         /// number, of those something was sent to from this computer.
         to_back_up: HashMap<u32, usize>,
     },

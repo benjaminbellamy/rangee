@@ -3551,8 +3551,8 @@ struct State {
     /// The width of the photo grid.
     grid_room: i32,
     scan_round: u64,
-    /// The albums the Verify page offers, in the order of its list.
-    verify_albums: Vec<AlbumTarget>,
+    /// What the Verify page offers to check, in the order of its list.
+    verify_choices: Vec<ToVerify>,
     tasks: HashMap<u64, TaskWidgets>,
     next_task: u64,
     /// Quitting was decided: the window closes once the tasks have stopped.
@@ -3656,9 +3656,9 @@ pub struct Ui {
     dashboard: Dashboard,
     tally: RefCell<Option<Tally>>,
     tally_question: Cell<u64>,
-    /// The drive the last question was about, that of the last answer, and
-    /// that of the albums last counted.
-    tally_asked_of: RefCell<Option<PathBuf>>,
+    /// The open drives the last question was about, those of the last answer,
+    /// and those of the albums last counted.
+    tally_asked_of: RefCell<Vec<PathBuf>>,
     /// The memories shown, of which drive, and for which one and on which
     /// day they were last asked for.
     memories: RefCell<Option<(PathBuf, memories::Today)>>,
@@ -3671,8 +3671,8 @@ pub struct Ui {
     recalled: RefCell<Option<(PathBuf, Subject, Option<Memory>)>>,
     /// A memory was just opened: it plays as soon as its photos are known.
     memory_opened: Cell<bool>,
-    tallied: RefCell<Option<PathBuf>>,
-    summed: RefCell<Option<PathBuf>>,
+    tallied: RefCell<Vec<PathBuf>>,
+    summed: RefCell<Vec<PathBuf>>,
     tally_wanted: Cell<bool>,
     /// The photos that wait to be thrown away, as last seen.
     /// `None` until they are counted, and within when they could not be read.
@@ -3811,9 +3811,11 @@ pub struct Ui {
     open_next: RefCell<Option<(PathBuf, String)>>,
     /// The drive that is to receive the imports once it is open.
     to_import_to: RefCell<Option<PathBuf>>,
-    /// The backups to run after it: to which storage, and of which album
-    /// when it is of one only.
+    /// The backups to run after it, one for each storage and drive.
     backups_to_do: RefCell<VecDeque<ToBackUp>>,
+    /// How a backup failed to each storage, by its number, since they were
+    /// asked for: that of another drive going well does not hide it.
+    backups_failed: RefCell<HashMap<u32, settings::Unfinished>>,
     /// Those that wait for an answer, with the newer albums of each.
     backups_waiting: RefCell<Vec<(ToBackUp, Vec<NewerThere>)>>,
     restore_window: RefCell<Weak<RestoreWindow>>,
@@ -6486,6 +6488,36 @@ fn challenge_path() -> PathBuf {
 
 /// What reminders of two albums of one name are about begins so.
 const SAME_NAME: &str = "same name ";
+
+/// Albums to verify, each with those of its drive.
+type ToVerify = Vec<(PathBuf, Vec<AlbumTarget>)>;
+
+/// What can be verified of the open drives, and how the list calls it: all of
+/// them, each one, then each album. A drive alone is not named.
+fn verify_choices(drives: ToVerify) -> Vec<(String, ToVerify)> {
+    let several = drives.len() > 1;
+    let mut choices = Vec::new();
+    if several {
+        choices.push((tr("All the open drives"), drives.clone()));
+    }
+    for one in &drives {
+        let name = match several {
+            true => folder_name(&one.0),
+            false => tr("The whole drive"),
+        };
+        choices.push((name, vec![one.clone()]));
+    }
+    for (root, albums) in &drives {
+        for album in albums {
+            let mut name = album.relative_path();
+            if several {
+                name = format!("{} — {name}", folder_name(root));
+            }
+            choices.push((name, vec![(root.clone(), vec![album.clone()])]));
+        }
+    }
+    choices
+}
 
 fn reminder_of_storage(storage: &Storage) -> String {
     format!("backup {}", storage.name())
@@ -11702,6 +11734,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         to_post: RefCell::default(),
         backup,
         backups_to_do: RefCell::default(),
+        backups_failed: RefCell::default(),
         backups_waiting: RefCell::default(),
         restore_window: RefCell::default(),
         restoring: Cell::new(false),
@@ -11832,7 +11865,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             preview_room: 0,
             grid_room: 0,
             scan_round: 0,
-            verify_albums: Vec::new(),
+            verify_choices: Vec::new(),
             tasks: HashMap::new(),
             next_task: 0,
             stopping: false,
@@ -14195,11 +14228,11 @@ impl Ui {
                     if again == 0 {
                         self.say(&tr("Asking the storage…"));
                     }
-                    let root = self.library_root();
+                    let open = self.open_roots();
                     let expected = self.settings.albums_expected_in(&storage);
                     let allowance = self.settings.allowance(&storage.account);
                     let sender = self.sender.clone();
-                    tasks::spawn_check_storage(sender, storage, expected, root, allowance, again);
+                    tasks::spawn_check_storage(sender, storage, expected, open, allowance, again);
                 }
             }
             Message::StorageChecked {
@@ -14316,14 +14349,16 @@ impl Ui {
                         of.sends.say(Some(&album), Some(true));
                         self.storage_changed(of);
                     }
-                    self.back_up(vec![ToBackUp {
-                        album: Some(album),
-                        ..ToBackUp::all_to(storage)
-                    }]);
+                    let folders = self.folders_named(&album);
+                    let of_drive = |drive: &Path| ToBackUp {
+                        album: Some(album.clone()),
+                        ..ToBackUp::all_to(storage, drive.to_path_buf())
+                    };
+                    self.back_up(drives_of(&folders).into_iter().map(of_drive).collect());
                 }
             }
-            Message::AlbumsSummed { root, albums } => {
-                if self.library_root().as_ref() == Some(&root) {
+            Message::AlbumsSummed { open, albums } => {
+                if !open.is_empty() && self.open_roots() == open {
                     match albums {
                         Ok(Summed {
                             albums,
@@ -14332,7 +14367,7 @@ impl Ui {
                         }) => {
                             self.copies.list.replace(copies);
                             self.copies.whole.replace(whole);
-                            self.summed.replace(Some(root));
+                            self.summed.replace(open);
                             self.albums_page.show(albums);
                             self.copies_setup.show();
                             self.fill_album_backups();
@@ -14366,13 +14401,13 @@ impl Ui {
                     self.backup_kept(self.settings.keep_storage(&Storage { price, ..storage }));
                 }
             }
-            Message::BackUp(Some(id)) => self.back_up(vec![ToBackUp::all_to(id)]),
+            Message::BackUp(Some(id)) => self.back_up(self.backups_to(id)),
             Message::BackUp(None) => {
                 let storages = self.settings.storages().into_iter();
                 self.back_up(
                     storages
                         .filter(|storage| storage.receives && storage.is_ready())
-                        .map(|storage| ToBackUp::all_to(storage.id))
+                        .flat_map(|storage| self.backups_to(storage.id))
                         .collect(),
                 );
             }
@@ -14633,7 +14668,15 @@ impl Ui {
                 if stopped {
                     self.backups_to_do.borrow_mut().clear();
                     self.backups_waiting.borrow_mut().clear();
-                } else if !failed {
+                }
+                let album = run.and_then(|run| run.album);
+                if failed {
+                    let why = WhyUnfinished::Failed;
+                    let mut failures = self.backups_failed.borrow_mut();
+                    failures.insert(to.id, settings::Unfinished { why, album: album.clone() });
+                }
+                let failure = self.backups_failed.borrow().get(&to.id).cloned();
+                if !stopped && failure.is_none() {
                     self.bell
                         .reminders
                         .borrow_mut()
@@ -14643,20 +14686,20 @@ impl Ui {
                 // It may have been changed or removed meanwhile.
                 let storage = self.settings.storage(to.id);
                 if let Some(storage) = storage.filter(|now| now.name() == to.name()) {
-                    let why = match (stopped, failed) {
-                        (true, _) => Some(WhyUnfinished::Interrupted),
-                        (false, true) => Some(WhyUnfinished::Failed),
-                        (false, false) => None,
+                    let interrupted = settings::Unfinished {
+                        why: WhyUnfinished::Interrupted,
+                        album,
                     };
-                    let album = run.and_then(|run| run.album);
-                    let (last_backup, lacking) = match whole {
-                        Some(whole) => (Some(whole), None),
-                        None => (storage.last_backup.clone(), storage.lacking),
-                    };
+                    let mut last_backups = storage.last_backups.clone();
+                    let mut lacking = storage.lacking;
+                    if let Some((library, when)) = whole {
+                        last_backups.insert(library, when);
+                        lacking = None;
+                    }
                     self.backup_kept(self.settings.keep_storage(&Storage {
-                        last_backup,
+                        last_backups,
                         lacking,
-                        unfinished: why.map(|why| settings::Unfinished { why, album }),
+                        unfinished: if stopped { Some(interrupted) } else { failure },
                         ..storage
                     }));
                     // Those that receive nothing are filled by another one.
@@ -16910,13 +16953,13 @@ impl Ui {
         let Some(root) = self.library_root() else {
             return;
         };
+        let open = self.open_roots();
         // Until the copies and the shared albums are known, theirs would
         // pass for done.
-        if self.summed.borrow().as_ref() != Some(&root)
-            || self.shared_from.borrow().as_ref() != Some(&self.open_roots())
-        {
+        if *self.summed.borrow() != open || self.shared_from.borrow().as_ref() != Some(&open) {
             return;
         }
+        let libraries = self.open_libraries();
         let state = self.state.borrow();
         let today = chrono::Local::now();
         let months = self.settings.late_after();
@@ -16939,12 +16982,7 @@ impl Ui {
 
         let copies = self.copies.all();
         if self.settings.tells(bell::Kind::Late) {
-            let library = state
-                .glances
-                .get(&root)
-                .and_then(|glance| glance.as_ref().ok())
-                .and_then(|glance| glance.library.as_deref());
-            let counted = self.tallied.borrow().as_ref() == Some(&root);
+            let counted = *self.tallied.borrow() == open;
             // Another container fills those that receive nothing.
             for storage in self.settings.storages() {
                 if !storage.is_ready() || !storage.receives {
@@ -16954,19 +16992,15 @@ impl Ui {
                 let to_send = self.underway.to_send.borrow().get(&storage.id).copied();
                 // Not counted when nothing was ever sent there: all of it is.
                 let waiting = to_send.unwrap_or_else(|| {
-                    let wanted = (self.albums_page.photos_on(&root).into_iter())
+                    let wanted = (open.iter())
+                        .flat_map(|root| self.albums_page.photos_on(root))
                         .filter(|(name, _)| storage.sends.wants(name.as_deref()));
                     wanted.map(|(_, photos)| photos).sum()
                 });
-                let found = match (counted && library.is_some()).then_some(waiting) {
+                let found = match counted.then_some(waiting) {
                     None => bell::Now::Unknown,
                     Some(waiting) => {
-                        // Of another library, it says nothing of this one.
-                        let last = storage
-                            .last_backup
-                            .as_ref()
-                            .filter(|(of, _)| Some(of.as_str()) == library)
-                            .and_then(|(_, when)| local_time(when));
+                        let last = storage.last_backup_of(&libraries).and_then(local_time);
                         let done = last.as_deref().and_then(day_in);
                         match reminders.is_late(&what, waiting, done, today, months) {
                             false => bell::Now::Fine,
@@ -17190,6 +17224,15 @@ impl Ui {
         let state = self.state.borrow();
         let libraries = state.library.iter().flat_map(OpenDrives::libraries);
         libraries.map(|one| one.root().to_path_buf()).collect()
+    }
+
+    /// What the open drives are copies of, in the same order.
+    fn open_libraries(&self) -> Vec<String> {
+        let state = self.state.borrow();
+        let libraries = state.library.iter().flat_map(OpenDrives::libraries);
+        libraries
+            .map(|one| one.identity().library.clone())
+            .collect()
     }
 
     fn is_open(&self, root: &Path) -> bool {
@@ -18616,18 +18659,17 @@ impl Ui {
         if *self.state.borrow().history.current() == Place::Settings
             && self.tally_wanted.replace(false)
         {
-            self.ask_tally(self.drives_to_count(), self.library_root());
+            self.ask_tally(self.drives_to_count());
         }
     }
 
-    fn ask_tally(&self, drives: Vec<tasks::ToCount>, open: Option<PathBuf>) {
+    fn ask_tally(&self, drives: Vec<tasks::ToCount>) {
         let question = self.tally_question.get() + 1;
         self.tally_question.set(question);
-        self.tally_asked_of.replace(open.clone());
+        self.tally_asked_of.replace(self.open_roots());
         tasks::spawn_tally(
             self.sender.clone(),
             drives,
-            open,
             self.open_roots(),
             self.settings.storages(),
             self.place_language(),
@@ -18636,10 +18678,10 @@ impl Ui {
     }
 
     fn sum_albums(&self) {
-        let Some(root) = self.library_root() else {
-            return;
-        };
         let open = self.open_roots();
+        if open.is_empty() {
+            return;
+        }
         let others = {
             let state = self.state.borrow();
             let recents = self.settings.recent_drives();
@@ -18651,14 +18693,7 @@ impl Ui {
         };
         let read_copies = self.copies_wanted.replace(false);
         let storages = self.settings.storages();
-        tasks::spawn_album_sums(
-            self.sender.clone(),
-            root,
-            storages,
-            others,
-            open,
-            read_copies,
-        );
+        tasks::spawn_album_sums(self.sender.clone(), storages, others, open, read_copies);
     }
 
     /// Shows an album again where it is told how it is copied and backed up.
@@ -18783,8 +18818,24 @@ impl Ui {
         tasks::spawn_say_to_copy(self.sender.clone(), main, copy, said);
     }
 
-    /// Sends to these storages, one after the other, what they lack of the
-    /// active drive, or of one of its albums. What lacks for that is shown
+    /// All that is to go to a storage: a backup for each open drive. One
+    /// that has nothing for it is left out, when the others have.
+    fn backups_to(&self, storage: u32) -> Vec<ToBackUp> {
+        let open = self.open_roots();
+        let sends = self.settings.storage(storage).map(|one| one.sends);
+        let known = *self.summed.borrow() == open;
+        let has_some = |drive: &PathBuf| {
+            let mut albums = self.albums_page.photos_on(drive).into_iter();
+            let sends = sends.as_ref();
+            !known || albums.any(|(name, _)| sends.is_some_and(|all| all.wants(name.as_deref())))
+        };
+        let (some, none): (Vec<_>, Vec<_>) = open.into_iter().partition(has_some);
+        let drives = if some.is_empty() { none } else { some };
+        let of_drive = |drive| ToBackUp::all_to(storage, drive);
+        drives.into_iter().map(of_drive).collect()
+    }
+
+    /// Does these backups one after the other. What lacks for that is shown
     /// where it is set.
     fn back_up(self: &Rc<Self>, wanted: Vec<ToBackUp>) {
         let ready = |id| self.settings.storage(id).filter(Storage::is_ready);
@@ -18792,7 +18843,10 @@ impl Ui {
             .into_iter()
             .filter(|backup| ready(backup.storage).is_some())
             .collect();
-        if wanted.is_empty() {
+        let no_drive = self.library_root().is_none();
+        if wanted.is_empty()
+            && !(no_drive && self.settings.storages().iter().any(Storage::is_ready))
+        {
             match self.settings.storages().first() {
                 Some(unready) => self.handle(Message::ShowStorage(unready.id)),
                 None => self.handle(Message::AddBackup),
@@ -18803,14 +18857,14 @@ impl Ui {
             backup.album.is_some()
                 || ready(backup.storage).is_some_and(|storage| storage.sends.sends_any())
         });
-        if wanted.is_empty() {
+        if wanted.is_empty() && !no_drive {
             self.handle(Message::Go(Place::Albums));
             self.say(&tr(
                 "No album is to be backed up yet: say here which ones are",
             ));
             return;
         }
-        if self.library_root().is_none() {
+        if no_drive {
             self.say(&tr(
                 "Select the working drive first: it is what is backed up.",
             ));
@@ -18830,20 +18884,36 @@ impl Ui {
 
     fn back_up_now(self: &Rc<Self>, wanted: VecDeque<ToBackUp>) {
         self.backups_to_do.replace(wanted);
+        self.backups_failed.borrow_mut().clear();
         self.back_up_next();
         self.show_backups_again();
+    }
+
+    /// Which drives a backup of all of them left out, if some are not there.
+    fn unplugged_told(&self) -> Option<String> {
+        let open = self.settings.open_drives().into_iter();
+        let unplugged: Vec<String> = open
+            .filter(|drive| !self.is_open(drive))
+            .map(|drive| folder_name(&drive))
+            .collect();
+        let text = tr("Not plugged in, so nothing new is sent from there: {}");
+        (!unplugged.is_empty()).then(|| text.replace("{}", &unplugged.join(", ")))
     }
 
     /// Tells which backups are heavier than what the user said a server has
     /// room for, if some are.
     fn does_not_fit(&self, wanted: &VecDeque<ToBackUp>) -> Option<String> {
         let weights = self.albums_page.weights();
-        let told: Vec<String> = wanted
-            .iter()
-            .filter_map(|backup| {
-                let storage = self.settings.storage(backup.storage)?;
+        // Those of all the drives share the room of a storage.
+        let backups: BTreeSet<_> = (wanted.iter())
+            .map(|backup| (backup.storage, &backup.album))
+            .collect();
+        let told: Vec<String> = backups
+            .into_iter()
+            .filter_map(|(storage, album)| {
+                let storage = self.settings.storage(storage)?;
                 let allowed = self.settings.allowance(&storage.account)?.allowed;
-                let weighs = match &backup.album {
+                let weighs = match album {
                     Some(album) => self.albums_page.weight_of(Some(album)),
                     None => weights.get(&storage.id).copied().unwrap_or(0),
                 };
@@ -18884,9 +18954,9 @@ impl Ui {
         };
         let (id, album) = (backup.storage, backup.album.clone());
         let storage = self.settings.storage(id).filter(Storage::is_ready);
-        let (Some(storage), Some(root)) = (storage, self.library_root()) else {
-            self.back_up_next();
-            return;
+        // The drive may have been unplugged since.
+        let Some(storage) = storage.filter(|_| self.is_open(&backup.drive)) else {
+            return self.back_up_next();
         };
         self.underway.running.replace(Some(Running {
             storage: id,
@@ -18900,7 +18970,7 @@ impl Ui {
             }),
             ..storage.clone()
         }));
-        let what = album.clone().unwrap_or_else(|| folder_name(&root));
+        let what = album.unwrap_or_else(|| folder_name(&backup.drive));
         let title = format!(
             "{} — {what} → {}",
             tr("Online backup"),
@@ -18908,7 +18978,11 @@ impl Ui {
         );
         let (task, cancel) = self.add_task(&title, None, true);
         self.log_line(&title);
-        tasks::spawn_backup(self.sender.clone(), task, root, storage, backup, cancel);
+        // Told once, by the last one.
+        let is_last = backup.album.is_none() && self.backups_to_do.borrow().is_empty();
+        let left_out = is_last.then(|| self.unplugged_told()).flatten();
+        let sender = self.sender.clone();
+        tasks::spawn_backup(sender, task, storage, backup, left_out, cancel);
     }
 
     /// Asks what to do of the backups that would replace what another drive
@@ -18928,12 +19002,14 @@ impl Ui {
             lines.push("…".to_string());
         }
         let reach = self.sidebar.reaches.borrow();
-        let copies = reach.of(self.library_root().as_deref()).copies;
-        let sender_is_there = |root: &PathBuf| {
-            let copy = Identity::read(root).ok().flatten();
-            copy.is_some_and(|copy| newer().any(|one| one.copy == copy.copy))
-        };
-        let other = copies.into_iter().find(sender_is_there);
+        // Each drive syncs with its own copies.
+        let other = waiting.iter().find_map(|(backup, newer)| {
+            let copies = reach.of(Some(&backup.drive)).copies;
+            copies.into_iter().find(|root| {
+                let copy = Identity::read(root).ok().flatten();
+                copy.is_some_and(|copy| newer.iter().any(|one| one.copy == copy.copy))
+            })
+        });
         let what_to_do = match &other {
             Some(root) => tr("“{}” has them: sync it with this drive first.")
                 .replace("{}", &folder_name(root)),
@@ -21175,13 +21251,6 @@ impl Ui {
                 self.page_section(&self.info_backups, "page-sharing", &tr("Sharing"))
                     .append(&shares);
             }
-            // Backups are made of the first drive only so far.
-            let on_first = {
-                let first = self.library_root();
-                let held = self.folders_named(&album);
-                held.iter()
-                    .all(|folder| Some(folder.drive()) == first.as_deref())
-            };
             let title = tr("Copies and backups");
             let copies = self.page_section(&self.info_backups, "page-copies", &title);
             let title = left_label(&safety::title(), Some("caption"));
@@ -21206,7 +21275,7 @@ impl Ui {
                 .settings
                 .storages()
                 .iter()
-                .filter(|one| on_first && one.takes_albums())
+                .filter(|one| one.takes_albums())
             {
                 let said = storage.sends.said_of(Some(&album));
                 let to = Keeper::Storage(storage.id);
@@ -23313,10 +23382,9 @@ impl Ui {
             }
             shown.push(HomeCard { root, slot, card });
         }
+        let libraries = self.open_libraries();
         for storage in self.settings.storages().iter().filter(|one| one.is_named()) {
-            let library = state.library.as_ref();
-            let library = library.map(|open| open.importing().identity().library.as_str());
-            let card = self.backup_card(storage, library);
+            let card = self.backup_card(storage, &libraries);
             fall(
                 card.upcast_ref(),
                 Path::new(&format!("online-backup-{}", storage.id)),
@@ -23409,7 +23477,7 @@ impl Ui {
         self.dashboard.root.set_visible(!counted.is_empty());
         if self.tally_wanted.replace(false) {
             self.sum_albums();
-            self.ask_tally(counted, open.first().cloned());
+            self.ask_tally(counted);
         }
         if let Some(first) = open.into_iter().next() {
             let mut state = self.state.borrow_mut();
@@ -23698,8 +23766,8 @@ impl Ui {
     }
 
     /// The card of the encrypted backup online: where it is, when it was last
-    /// done, and how many photos of the active drive it lacks.
-    fn backup_card(&self, storage: &Storage, library: Option<&str>) -> gtk::Overlay {
+    /// done, and how many photos of the open drives it lacks.
+    fn backup_card(&self, storage: &Storage, libraries: &[String]) -> gtk::Overlay {
         let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
         words.set_margin_top(CARD_PADDING);
         words.set_margin_start(CARD_PADDING);
@@ -23760,13 +23828,8 @@ impl Ui {
         identity.append(&path);
         name.append(&identity);
         words.append(&name);
-        // Of another library, it says nothing of this one.
-        let last = storage
-            .last_backup
-            .as_ref()
-            .filter(|(of, _)| Some(of.as_str()) == library)
-            .and_then(|(_, when)| local_time(when));
-        if let Some(when) = last {
+        let last = storage.last_backup_of(libraries);
+        if let Some(when) = last.and_then(local_time) {
             words.append(&card_line(&format!("{} {when}", tr("Last backup:")), None));
         }
         words.append(&card_line(&self.underway.albums_told(storage), None));
@@ -27606,34 +27669,34 @@ impl Ui {
     // ----- verify --------------------------------------------------------
 
     fn fill_verify(&self) {
-        // The first of the open drives is the one that is checked.
-        let of_first = match &self.state.borrow().library {
-            Some(library) => self.checked(library.importing().albums()),
-            None => Vec::new(),
+        let drives = {
+            let state = self.state.borrow();
+            let libraries = state.library.iter().flat_map(OpenDrives::libraries);
+            let albums = |library: &Library| {
+                let albums = self.checked(library.albums()).into_iter();
+                albums.map(|album| album.target).collect()
+            };
+            libraries
+                .map(|library| (library.root().to_path_buf(), albums(library)))
+                .collect()
         };
-        let albums: Vec<AlbumTarget> = of_first.into_iter().map(|a| a.target).collect();
-        let mut names = vec![tr("The whole drive")];
-        names.extend(albums.iter().map(AlbumTarget::relative_path));
-        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let choices = verify_choices(drives);
+        let names: Vec<&str> = choices.iter().map(|(name, _)| name.as_str()).collect();
         self.verify
             .scope
             .set_model(Some(&gtk::StringList::new(&names)));
         self.verify
             .resume
             .set_sensitive(self.settings.verify_started().is_some());
-        self.state.borrow_mut().verify_albums = albums;
+        self.state.borrow_mut().verify_choices =
+            choices.into_iter().map(|(_, what)| what).collect();
     }
 
     fn start_verify(&self) {
-        let Some(root) = self.library_root() else {
-            return;
-        };
-        let all = self.state.borrow().verify_albums.clone();
-        // Entry 0 of the list is the whole drive.
         let chosen = self.verify.scope.selected() as usize;
-        let albums = match chosen.checked_sub(1).and_then(|index| all.get(index)) {
-            Some(album) => vec![album.clone()],
-            None => all,
+        let chosen = self.state.borrow().verify_choices.get(chosen).cloned();
+        let Some(drives) = chosen else {
+            return;
         };
         let since = if self.verify.resume.is_active() {
             self.settings.verify_started()
@@ -27647,7 +27710,9 @@ impl Ui {
         self.verify.status.set_text(&tr(
             "Verification started. Follow it in Tasks, at the bottom.",
         ));
-        self.launch_verify(root, albums, since);
+        for (root, albums) in drives {
+            self.launch_verify(root, albums, since.clone());
+        }
     }
 
     /// Syncs the copy at `there` with the open drive it is a copy of, as a
@@ -27801,7 +27866,13 @@ impl Ui {
     /// Starts a verification as a task; files found intact since `since`
     /// are not read again.
     fn launch_verify(&self, root: PathBuf, albums: Vec<AlbumTarget>, since: Option<String>) {
-        let title = format!("{} — {} {}", tr("Verify"), albums.len(), tr("albums"));
+        let title = format!(
+            "{} — {} — {} {}",
+            tr("Verify"),
+            folder_name(&root),
+            albums.len(),
+            tr("albums")
+        );
         let (task, cancel) = self.add_task(&title, None, true);
         if let Some(widgets) = self.state.borrow_mut().tasks.get_mut(&task) {
             widgets.plan = Some(Plan {
@@ -28633,6 +28704,48 @@ mod tests {
         Folder::new(Path::new("/drive"), path)
     }
     use rangee_core::library_db::Stars;
+
+    #[test]
+    fn all_the_open_drives_can_be_verified_or_one_or_an_album() {
+        let album = |path: &str| AlbumTarget::from_relative_path(path).unwrap();
+        let home = (
+            PathBuf::from("/media/Home disk"),
+            vec![album("2026/2026-06 Family"), album("2026/2026-07 Rome")],
+        );
+        let laptop = (
+            PathBuf::from("/media/Laptop"),
+            vec![album("2025/2025-01 Snow")],
+        );
+        let names = |choices: &[(String, ToVerify)]| -> Vec<String> {
+            choices.iter().map(|(name, _)| name.clone()).collect()
+        };
+        assert_eq!(verify_choices(Vec::new()), []);
+
+        let alone = verify_choices(vec![home.clone()]);
+        let expected = [
+            "The whole drive",
+            "2026/2026-06 Family",
+            "2026/2026-07 Rome",
+        ];
+        assert_eq!(names(&alone), expected);
+        assert_eq!(alone[0].1, std::slice::from_ref(&home));
+
+        let both = verify_choices(vec![home.clone(), laptop.clone()]);
+        assert_eq!(
+            names(&both),
+            [
+                "All the open drives",
+                "Home disk",
+                "Laptop",
+                "Home disk — 2026/2026-06 Family",
+                "Home disk — 2026/2026-07 Rome",
+                "Laptop — 2025/2025-01 Snow",
+            ]
+        );
+        assert_eq!(both[0].1, [home, laptop.clone()]);
+        assert_eq!(both[2].1, std::slice::from_ref(&laptop));
+        assert_eq!(both[5].1, [laptop]);
+    }
 
     #[test]
     fn a_bar_goes_from_red_through_yellow_to_green() {

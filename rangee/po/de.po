@@ -5090,6 +5090,12 @@ msgstr "Geben Sie einen Albumnamen ein und klicken Sie dann auf die Zeilen, die 
 msgid "Now click a line, or drag over several, to put them in"
 msgstr "Klicken Sie jetzt auf eine Zeile oder ziehen Sie über mehrere, zum Ablegen in"
 
+msgid "All the open drives"
+msgstr "Alle offenen Laufwerke"
+
+msgid "The whole drive"
+msgstr "Das ganze Laufwerk"
+
 msgid "Took"
 msgstr "Dauerte"
 
@@ -6743,6 +6749,9 @@ msgstr "Wählen Sie zuerst das Arbeitslaufwerk: Es wird gesichert."
 msgid "A backup is running already: see the Tasks, where that can be stopped"
 msgstr "Es läuft bereits eine Sicherung: siehe die Aufgaben, wo sie sich anhalten lässt"
 
+msgid "Not plugged in, so nothing new is sent from there: {}"
+msgstr "Nicht angeschlossen, daher wird von dort nichts Neues gesendet: {}"
+
 msgid "What goes to {place} weighs {weighs}, and your subscription allows {allowed}."
 msgstr "Was zu {place} geht, ist {weighs} groß, und Ihr Vertrag erlaubt {allowed}."
 
@@ -7387,9 +7396,6 @@ msgstr "Das Telefon oder die Kamera ist nicht mehr angeschlossen."
 
 msgid "not possible: the origin is write-protected (on a card, check the lock switch)"
 msgstr "nicht möglich: Der Ursprung ist schreibgeschützt (bei einer Karte den Schreibschutzschalter prüfen)"
-
-msgid "The whole drive"
-msgstr "Das ganze Laufwerk"
 
 msgid "Verification started. Follow it in Tasks, at the bottom."
 msgstr "Überprüfung gestartet. Verfolgen Sie sie unten in den Aufgaben."

@@ -5090,6 +5090,12 @@ msgstr "Tapez un nom d’album, puis cliquez sur les lignes qui y vont, ou faite
 msgid "Now click a line, or drag over several, to put them in"
 msgstr "Cliquez maintenant sur une ligne, ou faites glisser sur plusieurs, pour les mettre dans"
 
+msgid "All the open drives"
+msgstr "Tous les disques ouverts"
+
+msgid "The whole drive"
+msgstr "Le disque entier"
+
 msgid "Took"
 msgstr "A pris"
 
@@ -6743,6 +6749,9 @@ msgstr "Choisissez d’abord le disque de travail : c’est lui qui est sauvega
 msgid "A backup is running already: see the Tasks, where that can be stopped"
 msgstr "Une sauvegarde est déjà en cours : voyez les Tâches, où elle peut être arrêtée"
 
+msgid "Not plugged in, so nothing new is sent from there: {}"
+msgstr "Pas branché, donc rien de nouveau n’est envoyé de là : {}"
+
 msgid "What goes to {place} weighs {weighs}, and your subscription allows {allowed}."
 msgstr "Ce qui va vers {place} pèse {weighs}, et votre abonnement permet {allowed}."
 
@@ -7387,9 +7396,6 @@ msgstr "Le téléphone ou l’appareil n’est plus branché."
 
 msgid "not possible: the origin is write-protected (on a card, check the lock switch)"
 msgstr "impossible : l’origine est protégée en écriture (sur une carte, vérifiez le verrou)"
-
-msgid "The whole drive"
-msgstr "Le disque entier"
 
 msgid "Verification started. Follow it in Tasks, at the bottom."
 msgstr "Vérification démarrée. Suivez-la dans Tâches, en bas."

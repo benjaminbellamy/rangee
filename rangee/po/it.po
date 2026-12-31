@@ -5090,6 +5090,12 @@ msgstr "Digitare un nome di album, quindi fare clic sulle righe da inserirvi, o 
 msgid "Now click a line, or drag over several, to put them in"
 msgstr "Ora fare clic su una riga, o trascinare su più righe, per inserirle in"
 
+msgid "All the open drives"
+msgstr "Tutte le unità aperte"
+
+msgid "The whole drive"
+msgstr "L'intera unità"
+
 msgid "Took"
 msgstr "Durata"
 
@@ -6743,6 +6749,9 @@ msgstr "Scegli prima l'unità di lavoro: è quella di cui si fa il backup."
 msgid "A backup is running already: see the Tasks, where that can be stopped"
 msgstr "È già in corso un backup: vedere le Attività, dove può essere interrotto"
 
+msgid "Not plugged in, so nothing new is sent from there: {}"
+msgstr "Non collegata, quindi da lì non viene inviato nulla di nuovo: {}"
+
 msgid "What goes to {place} weighs {weighs}, and your subscription allows {allowed}."
 msgstr "Ciò che va a {place} pesa {weighs}, e il tuo abbonamento permette {allowed}."
 
@@ -7387,9 +7396,6 @@ msgstr "Il telefono o la fotocamera non è più collegato."
 
 msgid "not possible: the origin is write-protected (on a card, check the lock switch)"
 msgstr "non possibile: l'origine è protetta da scrittura (su una scheda, controllare il blocco di protezione)"
-
-msgid "The whole drive"
-msgstr "L'intera unità"
 
 msgid "Verification started. Follow it in Tasks, at the bottom."
 msgstr "Verifica avviata. Seguirla in Attività, in basso."

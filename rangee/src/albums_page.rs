@@ -40,8 +40,6 @@ pub struct AlbumRow {
     pub there: Vec<(u32, usize)>,
     /// The open drive that holds it: none for an album that is away.
     pub drive: Option<PathBuf>,
-    /// Whether that is the drive the backups are made of.
-    pub on_first: bool,
     /// Told when no open drive holds it.
     pub away: Option<Arc<AlbumAway>>,
 }
@@ -59,7 +57,6 @@ impl AlbumRow {
             },
             there: Vec::new(),
             drive: None,
-            on_first: false,
             away: Some(away.clone()),
         }
     }
@@ -628,7 +625,7 @@ impl AlbumsPage {
                 let album = row.sum.name.as_deref();
                 // A copy only takes the albums of the drive it is a copy of.
                 cell.set_visible(match &of {
-                    Keeper::Storage(_) => row.on_first,
+                    Keeper::Storage(_) => row.drive.is_some(),
                     Keeper::Copy(root) => copies.find(root).map(|copy| copy.of) == row.drive,
                 });
                 filling.set(true);
@@ -859,7 +856,6 @@ mod tests {
             },
             there: vec![(2, 5)],
             drive: Some(PathBuf::from("/media/Photos")),
-            on_first: true,
             away: None,
         };
         let one = row(&["2026/2026-08 Shoot"]);

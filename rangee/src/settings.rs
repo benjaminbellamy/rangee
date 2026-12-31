@@ -12,6 +12,7 @@ use rangee_core::commons::Licence;
 use rangee_core::memories;
 use rangee_core::photo_challenge;
 use rangee_core::rights;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use gtk::glib;
@@ -198,9 +199,8 @@ pub struct Storage {
     pub folder: String,
     /// Whether the keyring held its passphrase when it was last asked.
     pub passphrase_saved: bool,
-    /// Which library was last backed up whole there from this computer, and
-    /// when.
-    pub last_backup: Option<(String, String)>,
+    /// When each library was last backed up whole there from this computer.
+    pub last_backups: BTreeMap<String, String>,
     /// How many of the photos to send were not there when it was last looked
     /// at, if it was since the last backup.
     pub lacking: Option<usize>,
@@ -225,6 +225,13 @@ impl Storage {
     /// ticked, as nothing is sent there.
     pub fn takes_albums(&self) -> bool {
         self.receives && self.is_named()
+    }
+
+    /// When these libraries were last backed up there: the day of the one that
+    /// has waited the longest, of those that were.
+    pub fn last_backup_of(&self, libraries: &[String]) -> Option<&str> {
+        let each = libraries.iter().filter_map(|of| self.last_backups.get(of));
+        each.min().map(String::as_str)
     }
 
     /// Whether everything needed to back up was given, as far as is known
@@ -1801,7 +1808,13 @@ impl Settings {
                     account: self.account_in(&group, &accounts),
                     folder: kept(STORAGE_FOLDER).unwrap_or_default(),
                     passphrase_saved: saved(STORAGE_PASSPHRASE_SAVED),
-                    last_backup: kept(STORAGE_LIBRARY).zip(kept(STORAGE_DONE)),
+                    last_backups: {
+                        let libraries = kept(STORAGE_LIBRARY).unwrap_or_default();
+                        let done = kept(STORAGE_DONE).unwrap_or_default();
+                        let each = libraries.lines().zip(done.lines());
+                        each.map(|(library, when)| (library.to_string(), when.to_string()))
+                            .collect()
+                    },
                     lacking: kept(STORAGE_LACKING).and_then(|count| count.parse().ok()),
                     unfinished: match kept(STORAGE_UNFINISHED).as_deref() {
                         Some(INTERRUPTED) => Some(WhyUnfinished::Interrupted),
@@ -1888,7 +1901,7 @@ impl Settings {
             id,
             account: account.clone(),
             passphrase_saved: false,
-            last_backup: None,
+            last_backups: BTreeMap::new(),
             lacking: None,
             unfinished: None,
             receives: false,
@@ -1908,10 +1921,14 @@ impl Settings {
             .set_integer(&group, ACCOUNT, storage.account.id.cast_signed());
         self.file
             .set_boolean(&group, STORAGE_PASSPHRASE_SAVED, storage.passphrase_saved);
-        if let Some((library, when)) = &storage.last_backup {
-            self.file.set_string(&group, STORAGE_LIBRARY, library);
-            self.file.set_string(&group, STORAGE_DONE, when);
-        }
+        // A line for each library.
+        let lines = |all: Vec<&str>| all.join("\n");
+        let libraries = storage.last_backups.keys().map(String::as_str);
+        let done = storage.last_backups.values().map(String::as_str);
+        self.file
+            .set_string(&group, STORAGE_LIBRARY, &lines(libraries.collect()));
+        self.file
+            .set_string(&group, STORAGE_DONE, &lines(done.collect()));
         // Empty when it is not known.
         let lacking = storage.lacking.map(|count| count.to_string());
         self.file
@@ -2453,7 +2470,7 @@ pub mod tests {
                 ..Account::default()
             },
             passphrase_saved: false,
-            last_backup: Some(("one".to_string(), "2026-12-27T10:00:00Z".to_string())),
+            last_backups: BTreeMap::from([("one".to_string(), "2026-12-27T10:00:00Z".to_string())]),
             receives: true,
             ..Storage::default()
         };
@@ -2467,6 +2484,39 @@ pub mod tests {
     }
 
     #[test]
+    fn a_storage_knows_the_last_backup_of_each_library() {
+        let dir = tempfile::tempdir().unwrap();
+        let settings = settings_with("", dir.path());
+        let account = container(&settings, "https://s3.rbx.example", "photos");
+        let id = settings.add_storage(&account).unwrap();
+        let mut storage = settings.storage(id).unwrap();
+        let of =
+            |names: &[&str]| -> Vec<String> { names.iter().map(|one| one.to_string()).collect() };
+        assert_eq!(storage.last_backup_of(&of(&["one"])), None);
+        for (library, when) in [
+            ("two", "2026-12-20T10:00:00Z"),
+            ("one", "2026-12-27T10:00:00Z"),
+        ] {
+            storage
+                .last_backups
+                .insert(library.to_string(), when.to_string());
+        }
+        settings.keep_storage(&storage).unwrap();
+        let kept = settings.storage(id).unwrap();
+        assert_eq!(kept, storage);
+        assert_eq!(
+            kept.last_backup_of(&of(&["one"])),
+            Some("2026-12-27T10:00:00Z")
+        );
+        // The one that has waited the longest is told, of the open ones only.
+        assert_eq!(
+            kept.last_backup_of(&of(&["one", "two", "three"])),
+            Some("2026-12-20T10:00:00Z")
+        );
+        assert_eq!(kept.last_backup_of(&of(&["three"])), None);
+    }
+
+    #[test]
     fn a_duplicate_is_a_storage_of_its_own() {
         let dir = tempfile::tempdir().unwrap();
         let settings = settings_with("", dir.path());
@@ -2477,7 +2527,7 @@ pub mod tests {
             account,
             folder: String::new(),
             passphrase_saved: true,
-            last_backup: Some(("one".to_string(), "2026-12-27T10:00:00Z".to_string())),
+            last_backups: BTreeMap::from([("one".to_string(), "2026-12-27T10:00:00Z".to_string())]),
             lacking: Some(3),
             unfinished: Some(Unfinished {
                 why: WhyUnfinished::Failed,
@@ -2497,7 +2547,10 @@ pub mod tests {
         // of what it holds.
         let second = settings.storage(id).unwrap();
         assert!(!second.passphrase_saved);
-        assert_eq!((&second.last_backup, second.lacking), (&None, None));
+        assert_eq!(
+            (&second.last_backups, second.lacking),
+            (&BTreeMap::new(), None)
+        );
         assert_eq!(second.unfinished, None);
         assert_eq!(second.account, other);
         assert_eq!((&second.sends, second.class), (&first.sends, first.class));

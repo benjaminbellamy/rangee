@@ -46,7 +46,7 @@ use rangee_core::drives::can_start_in;
 use rangee_core::drives::{FaceKey, Folder, OpenDrives, PhotoKey};
 use rangee_core::elsewhere::{self, FilesElsewhere};
 use rangee_core::folder_db::{FolderDb, SaidOfFace};
-use rangee_core::glance::{card_glance, covers_among, drive_glance};
+use rangee_core::glance::{COVERS, card_glance, covers_among, drive_glance};
 use rangee_core::groups::borrow_positions;
 use rangee_core::identity::Identity;
 use rangee_core::image_copy::{CopyAs, jpeg_of};
@@ -2911,7 +2911,7 @@ pub fn spawn_forget_backup(sender: Sender<Message>, storage: u32, remove: bool) 
     });
 }
 
-/// Sums up the albums of the active drive at `root`, and how many photos of
+/// Sums up the albums of the open drives, and how many photos of
 /// each every storage holds.
 ///
 /// Tells too which of the drives at `others` are copies of this one, and what
@@ -2996,7 +2996,6 @@ pub fn spawn_recall(
 
 pub fn spawn_album_sums(
     sender: Sender<Message>,
-    root: PathBuf,
     storages: Vec<Storage>,
     others: Vec<PathBuf>,
     open: Vec<PathBuf>,
@@ -3038,7 +3037,6 @@ pub fn spawn_album_sums(
                     AlbumRow {
                         sum,
                         there,
-                        on_first: drive == root,
                         drive: Some(drive),
                         away: None,
                     }
@@ -3058,7 +3056,7 @@ pub fn spawn_album_sums(
             let unread = copies.filter(|copy| read_copies || copy.seen.is_none());
             to_read.extend(unread.map(|copy| (copy.of.clone(), copy.root.clone())));
         }
-        post(&sender, Message::AlbumsSummed { root, albums });
+        post(&sender, Message::AlbumsSummed { open, albums });
         for (main, copy) in to_read {
             tell_of_copy(&sender, &main, &copy);
         }
@@ -3324,43 +3322,50 @@ pub fn open_backup(storage: &Storage) -> Result<Backup, String> {
         .ok_or_else(|| online_backup::empty(storage.account.kind))
 }
 
-/// Looks at which photos of the active drive, at `root`, a storage holds, and
-/// remembers it for the 3-2-1 rule. Those of the `expected` albums should be
-/// there.
+/// Looks at which photos of the `open` drives a storage holds, and remembers
+/// it for the 3-2-1 rule. Those of the `expected` albums should be there.
 pub fn spawn_check_storage(
     sender: Sender<Message>,
     storage: Storage,
     expected: Vec<Albums>,
-    root: Option<PathBuf>,
+    open: Vec<PathBuf>,
     allowance: Option<Allowance>,
     again: u8,
 ) {
     thread::spawn(move || {
         let look = || {
-            let root = root.ok_or_else(|| tr("No working drive is active"))?;
             let backup = open_backup(&storage)?;
-            let Some(held) = backup
-                .held_of(&root)
-                .map_err(|error| shared_places::trouble(&error, &storage.account))?
-            else {
-                return Ok(Checked::Nothing);
-            };
-            let library = Library::open_or_create(&root).map_err(|error| error.to_string())?;
             let name = storage.name();
-            let seen = DriveSeen::online(&library, &name, &held.lacking, &held.photos)
-                .map_err(|error| error.to_string())?;
-            kept::keep_drive(&kept::drives_folder(), &name, &seen)
-                .map_err(|error| error.to_string())?;
+            let mut all: Option<DriveSeen> = None;
+            let mut there: HashSet<u64> = HashSet::new();
             let mut wanted: HashSet<u64> = HashSet::new();
-            for albums in &expected {
-                let photos = library.photos_seen_in(albums);
-                let photos = photos.map_err(|error| error.to_string())?;
-                wanted.extend(photos.iter().map(|photo| photo.id));
+            for root in &open {
+                let Some(held) = backup
+                    .held_of(root)
+                    .map_err(|error| shared_places::trouble(&error, &storage.account))?
+                else {
+                    return Ok(Checked::Nothing);
+                };
+                let library = Library::open_or_create(root).map_err(|error| error.to_string())?;
+                let mut seen = DriveSeen::online(&library, &name, &held.lacking, &held.photos)
+                    .map_err(|error| error.to_string())?;
+                seen.photos.retain(|photo| there.insert(photo.id));
+                match &mut all {
+                    Some(all) => all.photos.append(&mut seen.photos),
+                    None => all = Some(seen),
+                }
+                for albums in &expected {
+                    let photos = library.photos_seen_in(albums);
+                    let photos = photos.map_err(|error| error.to_string())?;
+                    wanted.extend(photos.iter().map(|photo| photo.id));
+                }
             }
+            let all = all.ok_or_else(|| tr("No working drive is active"))?;
+            kept::keep_drive(&kept::drives_folder(), &name, &all)
+                .map_err(|error| error.to_string())?;
             if wanted.is_empty() {
                 return Ok(Checked::NoAlbum);
             }
-            let there: HashSet<u64> = seen.photos.iter().map(|photo| photo.id).collect();
             Ok(Checked::AllBut(wanted.difference(&there).count()))
         };
         let held = look().unwrap_or_else(Checked::Failed);
@@ -3395,17 +3400,19 @@ pub fn spawn_duplicate_passphrase(sender: Sender<Message>, from: u32, to: u32) {
     });
 }
 
-/// Sends to the backup what it lacks of the library at `root`, as a task.
+/// Sends to the backup what it lacks of a drive, as a task. `left_out` is told
+/// at the end.
 pub fn spawn_backup(
     sender: Sender<Message>,
     task: u64,
-    root: PathBuf,
     storage: Storage,
     backup: ToBackUp,
+    left_out: Option<String>,
     cancel: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
         let name = storage.name();
+        let root = backup.drive.clone();
         let one = backup.album.clone();
         let albums = match &one {
             Some(album) => Albums::only(album),
@@ -3522,6 +3529,9 @@ pub fn spawn_backup(
                         tr("Files NOT backed up (see the Log):"),
                         report.failed.len()
                     );
+                }
+                if let Some(left_out) = left_out {
+                    summary = format!("{summary}. {left_out}");
                 }
                 (summary, !report.failed.is_empty())
             }
@@ -4900,11 +4910,10 @@ fn held_by(drives: &[ToCount], storages: &[Storage], tell: &dyn Fn(&Path, String
 }
 
 /// Counts what the drives and the backup `online` hold together, from what is
-/// remembered of them, and what the `active` drive holds.
+/// remembered of them, and what the `open` drives hold.
 pub fn spawn_tally(
     sender: Sender<Message>,
     drives: Vec<ToCount>,
-    active: Option<PathBuf>,
     open: Vec<PathBuf>,
     storages: Vec<Storage>,
     language: String,
@@ -4926,36 +4935,27 @@ pub fn spawn_tally(
                 None
             })
         };
-        let lacks = |root: &Path| {
-            let library = Library::open_or_create(root)?;
+        let lacks = |libraries: &[&Library]| {
             let mut to_back_up = HashMap::new();
             for storage in &storages {
                 let Some(held) = held_online(storage.name()) else {
                     continue;
                 };
                 let held: HashSet<u64> = held.photos.iter().map(|photo| photo.id).collect();
-                let photos = library.photos_seen_in(&storage.sends)?;
-                let lacking = photos.iter().filter(|photo| !held.contains(&photo.id));
-                to_back_up.insert(storage.id, lacking.count());
+                let mut lacking = 0;
+                for library in libraries {
+                    let photos = library.photos_seen_in(&storage.sends)?;
+                    lacking += (photos.iter())
+                        .filter(|photo| !held.contains(&photo.id))
+                        .count();
+                }
+                to_back_up.insert(storage.id, lacking);
             }
             Ok(to_back_up)
         };
-        let to_back_up = match active.as_deref().map(lacks).transpose() {
-            Ok(lacking) => lacking.unwrap_or_default(),
-            Err(error) => {
-                let error: rangee_core::Error = error;
-                tell(
-                    active.as_deref().unwrap_or(Path::new("")),
-                    error.to_string(),
-                );
-                HashMap::new()
-            }
-        };
         let untold = |error: rangee_core::Error| {
-            tell(
-                active.as_deref().unwrap_or(Path::new("")),
-                error.to_string(),
-            );
+            let first = open.first().map_or(Path::new(""), PathBuf::as_path);
+            tell(first, error.to_string());
         };
         let library = OpenDrives::at(&open).unwrap_or_else(|error| {
             untold(error);
@@ -4963,8 +4963,13 @@ pub fn spawn_tally(
         });
         let counts =
             (library.as_ref()).and_then(|library| library.counts(&language).map_err(untold).ok());
+        let libraries: Vec<&Library> = (library.iter()).flat_map(OpenDrives::libraries).collect();
+        let to_back_up = lacks(&libraries).unwrap_or_else(|error| {
+            untold(error);
+            HashMap::new()
+        });
         let mut albums = Vec::new();
-        for library in library.iter().flat_map(OpenDrives::libraries) {
+        for library in &libraries {
             match library.album_sums() {
                 Ok(sums) => albums.extend(sums),
                 Err(error) => untold(error),
@@ -4986,17 +4991,17 @@ pub fn spawn_tally(
             None
         });
         post(&sender, Message::WaitingSeen { question, waiting });
-        let Some(root) = &active else {
-            return;
-        };
         let online_covers = || {
-            let library = Library::open_or_create(root)?;
             let mut covers = Vec::new();
             let online = |held: &&Held| held.seen.disk.kind == DiskKind::Online;
             for Held { seen: held, .. } in held.iter().filter(online) {
                 let ids = held.photos.iter().map(|photo| photo.id).collect();
-                let some = covers_among(&library, &ids)?;
-                // Of another library, those seen before stay.
+                let mut some = Vec::new();
+                for library in &libraries {
+                    some.extend(covers_among(library, &ids)?);
+                }
+                some.truncate(COVERS);
+                // Of other drives, those seen before stay.
                 if !some.is_empty() {
                     covers.push((held.disk.id.clone(), some));
                 }
@@ -5005,10 +5010,7 @@ pub fn spawn_tally(
         };
         match online_covers() {
             Ok(covers) => post(&sender, Message::OnlineCovers(covers)),
-            Err(error) => {
-                let error: rangee_core::Error = error;
-                tell(root, error.to_string());
-            }
+            Err(error) => untold(error),
         }
     });
 }

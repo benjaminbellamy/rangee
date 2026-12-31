@@ -36,13 +36,13 @@ pub struct Running {
 pub struct Underway {
     /// One at a time.
     pub running: RefCell<Option<Running>>,
-    /// How many photos of the active drive each storage lacks, by its
+    /// How many photos of the open drives each storage lacks, by its
     /// number, as last counted.
     pub to_send: RefCell<HashMap<u32, usize>>,
     /// How many bytes are paid for on each storage, once all that is to go
     /// there is sent.
     pub weights: RefCell<HashMap<u32, u64>>,
-    /// How many albums of the active drive each storage holds something of.
+    /// How many albums of the open drives each storage holds something of.
     pub albums_there: RefCell<HashMap<u32, usize>>,
 }
 

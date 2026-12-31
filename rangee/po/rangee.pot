@@ -5084,6 +5084,12 @@ msgstr ""
 msgid "Now click a line, or drag over several, to put them in"
 msgstr ""
 
+msgid "All the open drives"
+msgstr ""
+
+msgid "The whole drive"
+msgstr ""
+
 msgid "Took"
 msgstr ""
 
@@ -6737,6 +6743,9 @@ msgstr ""
 msgid "A backup is running already: see the Tasks, where that can be stopped"
 msgstr ""
 
+msgid "Not plugged in, so nothing new is sent from there: {}"
+msgstr ""
+
 msgid "What goes to {place} weighs {weighs}, and your subscription allows {allowed}."
 msgstr ""
 
@@ -7380,9 +7389,6 @@ msgid "The phone or the camera is no longer plugged."
 msgstr ""
 
 msgid "not possible: the origin is write-protected (on a card, check the lock switch)"
-msgstr ""
-
-msgid "The whole drive"
 msgstr ""
 
 msgid "Verification started. Follow it in Tasks, at the bottom."

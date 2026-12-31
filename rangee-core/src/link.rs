@@ -792,19 +792,6 @@ pub fn weight(root: &Path, photos: &[Chosen], largest: Option<u32>, quality: u8)
         .unwrap_or(0))
 }
 
-/// Puts a small file in a container, looks at it as anyone does, and takes it
-/// away: tells whether albums can be shared from there.
-pub fn check(bucket: &Bucket) -> Result<()> {
-    let key = format!("{}/{PAGE}", folder_name("rangee", true)?);
-    bucket.put_open(&key, b"rangee", "text/plain", ASK_AGAIN)?;
-    let open = bucket.is_open(&key);
-    bucket.delete(&key)?;
-    match open? {
-        true => Ok(()),
-        false => Err(Error::WebSpace(Refusal::Closed)),
-    }
-}
-
 /// The files rangée put in the folder of an album.
 pub(crate) fn held(host: &dyn Host, folder: &str) -> Result<BTreeSet<String>> {
     let names = host.names_in(folder)?;

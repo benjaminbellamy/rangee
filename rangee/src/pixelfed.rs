@@ -14,7 +14,7 @@ use rangee_core::pixelfed::{
 use rangee_core::places::PlaceName;
 use rangee_core::rights::Rights;
 
-use crate::accounts::{Account, Chooser, bare};
+use crate::accounts::{Account, bare, goes_to};
 use crate::message::{Message, PostTexts, post};
 use crate::rights;
 use crate::settings::TEXT_LANGUAGES;
@@ -43,7 +43,7 @@ pub struct Proposal {
     pub hashtags: Vec<String>,
     /// How many of the photos are on Pixelfed already.
     pub already: usize,
-    pub account: Chooser,
+    pub account: Account,
     /// The code of the language the texts are to be in.
     pub language: &'static str,
     /// Whether a model can write another text.
@@ -202,7 +202,6 @@ struct Row {
 /// The window that asks what to post.
 pub struct PostWindow {
     dialog: adw::AlertDialog,
-    account: Chooser,
     list: gtk::Box,
     rows: RefCell<Vec<Row>>,
     text: gtk::TextView,
@@ -522,7 +521,7 @@ impl PostWindow {
         place_note.set_visible(false);
 
         let only_here = tick(
-            &only_on(proposal.account.chosen()),
+            &only_on(&proposal.account),
             false,
             &tr("People on other servers cannot see it, answer it or share it"),
         );
@@ -621,7 +620,7 @@ impl PostWindow {
         fields.append(&allow_comments);
         fields.append(&protect_comments);
         fields.append(&older_note);
-        content.append(&proposal.account.root);
+        content.append(&goes_to(&proposal.account));
         content.append(&text_line);
         content.append(&fields);
         let scroller = gtk::ScrolledWindow::builder()
@@ -652,7 +651,6 @@ impl PostWindow {
 
         let window = Rc::new(PostWindow {
             dialog,
-            account: proposal.account,
             list,
             rows: RefCell::default(),
             text,
@@ -753,25 +751,12 @@ impl PostWindow {
             post(&answered, Message::PostDecided(post_it));
         });
         window.wait_for_server();
-        let (changed, asked) = (Rc::downgrade(&window), sender.clone());
-        window.account.connect_changed(move || {
-            if let Some(window) = changed.upgrade() {
-                window.wait_for_server();
-                post(&asked, Message::PostTo(window.account.chosen().id));
-            }
-        });
         window.dialog.present(Some(parent));
         window
     }
 
-    /// What another server takes and the places it knows are of no use: the
-    /// one of the account chosen is asked.
+    /// Nothing can be shared until the server says what it takes.
     fn wait_for_server(&self) {
-        self.limits.set(None);
-        self.show_found(Vec::new(), None, "");
-        self.only_here
-            .set_label(Some(&only_on(self.account.chosen())));
-        self.count.set_visible(false);
         self.note.set_text(&tr("Asking your server what it takes…"));
         self.note.remove_css_class("error");
         self.note.set_visible(true);

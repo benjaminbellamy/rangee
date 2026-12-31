@@ -2051,19 +2051,19 @@ Si possono aggiungere più account, su più server o sullo stesso. Due account
 sullo stesso server devono avere nomi diversi, e rangée non può sapere quale
 dei due ha ricevuto una foto. La pagina iniziale ha una scheda per ogni
 account. Ciò che viene proposto quando si condivide si imposta sotto
-Condivisione, nella pagina di Immich.
+Condivisione, in **Immich**.
 
 ### Condividere le foto
 
-Selezionare delle foto e premere Condividi, o scegliere «Condividi…» nel
-menù di un album. Senza foto selezionate, la condivisione su Immich prende
-tutte le foto mostrate. Se ci sono più account, sceglierne prima uno: viene
-proposto l'ultimo usato. La finestra elenca gli album di Immich, l'ultimo
-creato per primo: sceglierne uno, scrivere il nome di uno nuovo, o «Nessun
-album» per la sola cronologia. Chiede anche se inviare i file raw: le
-impostazioni, in Condivisione, dicono se quella casella è inizialmente
-spuntata. Con ogni file va ciò che è stato detto della foto: la didascalia,
-le stelle, le parole chiave e i nomi delle persone.
+Selezionare delle foto, premere **Condividi** e scegliere l'account sotto
+Immich. Oppure fare lo stesso da **Condividi** nel menù di un album. Senza
+foto selezionate, la condivisione su Immich prende tutte le foto mostrate. La
+finestra elenca gli album di Immich, l'ultimo creato per primo: sceglierne
+uno, scrivere il nome di uno nuovo, o «Nessun album» per la sola cronologia.
+Chiede anche se inviare i file raw: le impostazioni, in Condivisione, dicono
+se quella casella è inizialmente spuntata. Con ogni file va ciò che è stato
+detto della foto: la didascalia, le stelle, le parole chiave e i nomi delle
+persone.
 
 Le foto contrassegnate per il cestino, o già nel cestino, non vengono mai
 condivise.
@@ -2103,10 +2103,9 @@ lo stesso account, e rangée lo dice.
 
 ### Condividere foto in un post
 
-Selezionare delle foto, poi **Condividi**, **Su Pixelfed…**. Una finestra
-chiede:
+Selezionare delle foto, poi premere **Condividi** e scegliere l'account sotto
+Pixelfed. Una finestra chiede:
 
-- L'account, se ce n'è più di uno. Viene proposto l'ultimo usato.
 - Il testo. Un modello ne scrive uno breve a partire dalle didascalie delle
   foto e dal nome del loro album. Senza modello, sono i loro titoli e le
   loro didascalie. Le parole chiave seguono come hashtag: togliere la spunta
@@ -2177,11 +2176,11 @@ di hosting reali.
 
 ### Scegliere dove vanno gli album condivisi
 
-Nelle impostazioni, sotto Condivisione, premere **Configura** nella riga
-**Pagina web**. Scegliere l'account in cui vanno i nuovi album condivisi, o
-premere **Aggiungi un account**: gli account S3, SFTP, FTPS e FTP possono
-contenere album condivisi. Può servire anche l'account del backup. Si apre
-allora la pagina dell'account scelto.
+Non c'è nulla da scegliere in anticipo. **Condividi** elenca tutti i posti in
+cui si può condividere, sotto Pagina web, Immich, Pixelfed e Wikimedia
+Commons: se ne sceglie uno ogni volta. Tutti gli account S3, SFTP, FTPS e FTP
+possono contenere album condivisi, anche quello del backup. Si aggiungono
+sotto Account.
 
 - **S3**: i link iniziano con l'indirizzo che dà l'azienda. È meglio un
   contenitore solo per gli album condivisi, con Versioning disattivato: ciò
@@ -2192,22 +2191,20 @@ allora la pagina dell'account scelto.
   contenitore: altrimenti nessuno può aprire le foto. Il nome del
   contenitore si vede nei link: sceglierne uno che non dica nulla di
   privato.
-- **SFTP, FTPS e FTP**: i link iniziano con l'indirizzo web dell'account. La
-  pagina mostra dove vanno gli album e con che cosa iniziano i loro link. Per
+- **SFTP, FTPS e FTP**: i link iniziano con l'indirizzo web dell'account. Per
   cambiarlo, modificare l'account.
 
-Poi premere **Prova**: rangée invia una pagina minuscola, la guarda come
-farebbe chiunque, e la toglie. Molti server SFTP dicono anche quanto spazio
-resta; può essere quello di un intero disco condiviso con altri clienti.
-
-**Smetti di usare questo account** toglie l'account dalla pagina **Pagina
-web**. Gli album condivisi lì restano online, e l'account resta sotto Account.
+Per provare un account su un server, modificarlo e premere **Prova**: rangée
+invia una pagina minuscola, la guarda come farebbe chiunque, e la toglie.
+Molti server SFTP dicono anche quanto spazio resta; può essere quello di un
+intero disco condiviso con altri clienti.
 
 ### Condividere un album o alcune foto
 
-Scegliere **Condividi come pagina web…** nel menù di un album. Oppure
-selezionare delle foto, poi **Condividi**, **Come pagina web…**: se nessuna foto
-è selezionata, vengono prese tutte le foto mostrate. Una finestra chiede:
+Nel menù di un album, aprire **Condividi** e scegliere l'account sotto Pagina
+web. Oppure selezionare delle foto e fare lo stesso con il pulsante
+**Condividi**: se nessuna foto è selezionata, vengono prese tutte le foto
+mostrate. Una finestra chiede:
 
 - Il titolo della pagina, e una riga di testo se si vuole.
 - L'indirizzo della pagina: le parole di cui è fatto il link. **Aggiungi
@@ -2246,8 +2243,8 @@ Gli album condivisi si trovano in tre posti:
   gli album condivisi lì, qualunque sia l'unità che ha le loro foto.
 - Il pannello destro di un album dice dove è condiviso, anche quando la sua
   unità non è collegata.
-- Le impostazioni, sotto Condivisione, nella pagina **Pagina web**,
-  elencano gli album condivisi dall'unità in uso.
+- Le impostazioni, sotto Condivisione, in **Pagina web**, elencano gli album
+  condivisi dall'unità in uso.
 
 Un altro computer conosce questi album dopo aver letto un'unità su cui sono
 annotati. Ci sono tre pulsanti:
@@ -2555,11 +2552,11 @@ una mappa.
 - **Account**: i posti online che rangée può raggiungere: S3, SFTP, FTPS,
   FTP, Immich, Pixelfed e Wikimedia Commons, con i loro indirizzi, chiavi e
   password, e che cosa usa ognuno di essi.
-- **Condivisione**: il proprio nome, e una riga per ogni modo di
-  condividere, che dice che cosa è scelto per le sue foto e apre la sua pagina. Lì: gli account
-  che usa, e la licenza, il proprio nome, i codici, la dimensione massima e
-  la qualità del JPEG delle foto condivise; per gli album condivisi come
-  pagina web, l'account in cui vanno e il loro elenco.
+- **Condivisione**: prima il proprio nome; poi, nella stessa pagina, tutto
+  ciò che si imposta per **Pagina web**, **Immich**, **Pixelfed** e
+  **Wikimedia Commons**: la licenza, il proprio nome, i codici, la dimensione
+  massima e la qualità del JPEG delle foto condivise. Pagina web ha anche
+  l'elenco degli album condivisi.
 - **Backup**: come gli album seguono la regola 3-2-1, e un blocco per ogni
   backup: le copie su altri dischi o su un NAS, e i backup online. Ognuno ha
   una pagina. Per una copia: se tutti gli album ci vanno per impostazione

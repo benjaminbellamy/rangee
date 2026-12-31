@@ -13,6 +13,7 @@ use gettextrs::{gettext as tr, ngettext};
 use gtk::{gio, glib};
 use rangee_core::link::{Chosen, SharedAlbum, weight};
 
+use crate::accounts::goes_to;
 use crate::address::AddressFields;
 use crate::message::{Message, post};
 use crate::rights::{self, Asked};
@@ -36,8 +37,9 @@ pub struct Wanted {
     pub whole: Option<String>,
     /// How it is shared already, to bring that up to date.
     pub before: Option<SharedAlbum>,
-    /// The connection it goes to.
+    /// The connection it goes to, and whether the backup goes there too.
     pub place: SharedPlace,
+    pub for_backup: bool,
 }
 
 /// How it is to be shared, as it was said.
@@ -211,8 +213,10 @@ pub fn ask(
             &left_out.replace("{}", &wanted.videos.to_string()),
         ));
     }
-    let called = wanted.place.account.called();
-    fields.append(&setting_note(&format!("{} {called}", tr("It goes to:"))));
+    fields.append(&goes_to(&wanted.place.account));
+    if wanted.for_backup && wanted.place.way().is_none() {
+        fields.append(&setting_note(&shared_places::versions_kept()));
+    }
     if wanted.place.way().is_some() {
         fields.append(&space_note(wanted.place.clone()));
     }

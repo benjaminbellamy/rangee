@@ -305,9 +305,6 @@ msgstr ""
 msgid "What kind of account?"
 msgstr ""
 
-msgid "Shared albums are web pages: they go to a storage or to a server."
-msgstr ""
-
 msgid "You can add several, also of the same kind."
 msgstr ""
 
@@ -354,9 +351,6 @@ msgid "Choose the file of your key first."
 msgstr ""
 
 msgid "Type the password first."
-msgstr ""
-
-msgid "Type the web address first: the links of your albums begin with it."
 msgstr ""
 
 msgid "Give the address of Immich first"
@@ -434,10 +428,19 @@ msgstr ""
 msgid "You did not accept its server yet"
 msgstr ""
 
-msgid "The account the photos are shared with"
+msgid "It goes to:"
 msgstr ""
 
-msgid "Account"
+msgid "See the account"
+msgstr ""
+
+msgid "Go to this account, under Accounts: its address, and its keys or its password"
+msgstr ""
+
+msgid "Go to Accounts"
+msgstr ""
+
+msgid "Open the list of your accounts, where you can add one"
 msgstr ""
 
 msgid "Open the window that asks what kind of account it is, then what this kind needs"
@@ -450,9 +453,6 @@ msgid "Costs"
 msgstr ""
 
 msgid "Sharing"
-msgstr ""
-
-msgid "Not used yet"
 msgstr ""
 
 msgid "Used by:"
@@ -473,10 +473,7 @@ msgstr ""
 msgid "Take this account off the list. You are first told what uses it"
 msgstr ""
 
-msgid "See the account"
-msgstr ""
-
-msgid "Go to this account, under Accounts: its address, and its keys or its password"
+msgid "None yet"
 msgstr ""
 
 msgid "Address of the page"
@@ -2141,9 +2138,6 @@ msgstr ""
 msgid "Whoever has the link sees these photos, with no account, until you stop sharing them. They can also pass the link on, and save the photos."
 msgstr ""
 
-msgid "It goes to:"
-msgstr ""
-
 msgid "Written in the copies, and shown at the bottom of the page."
 msgstr ""
 
@@ -3674,51 +3668,6 @@ msgstr ""
 msgid "Back to “{}”"
 msgstr ""
 
-msgid "Not set up"
-msgstr ""
-
-msgid "{} pixels at most"
-msgstr ""
-
-msgid "Nothing on the photo"
-msgstr ""
-
-msgid "New shared albums go to {}"
-msgstr ""
-
-msgid "Your photos go to the test site"
-msgstr ""
-
-msgid "Web page"
-msgstr ""
-
-msgid "An album on a web page: whoever has the link sees it, without an account"
-msgstr ""
-
-msgid "Immich"
-msgstr ""
-
-msgid "Photos on your own server, for those who have an account there"
-msgstr ""
-
-msgid "Pixelfed"
-msgstr ""
-
-msgid "A few photos in a post, on a social network"
-msgstr ""
-
-msgid "Wikimedia Commons"
-msgstr ""
-
-msgid "Photos that everyone can see and reuse, for Wikipedia"
-msgstr ""
-
-msgid "Open the page of “{}”"
-msgstr ""
-
-msgid "Set up"
-msgstr ""
-
 msgid "Copy the link"
 msgstr ""
 
@@ -3779,7 +3728,7 @@ msgstr ""
 msgid "The albums you share from here as a web page, whatever drive holds their photos."
 msgstr ""
 
-msgid "Open the settings of this place"
+msgid "Open the settings of the albums shared as web pages"
 msgstr ""
 
 msgid "Reading…"
@@ -3791,10 +3740,7 @@ msgstr ""
 msgid "Its web address is lacking: type it in the account"
 msgstr ""
 
-msgid "Ready. New shared albums go there"
-msgstr ""
-
-msgid "Ready"
+msgid "Your backup is in this container too, and needs “Versioning” on: what you stop sharing can no longer be seen, but the container keeps it, and you go on paying for it. A second container only for shared albums avoids that."
 msgstr ""
 
 msgid "{} left on the server"
@@ -3843,33 +3789,6 @@ msgid "The server says:"
 msgstr ""
 
 msgid "The server or the website does not answer. Check their names, and your Internet connection."
-msgstr ""
-
-msgid "Send a tiny page, look at it as anyone would, then take it away"
-msgstr ""
-
-msgid "Stop using this account"
-msgstr ""
-
-msgid "New albums no longer go there. The albums shared there stay online"
-msgstr ""
-
-msgid "The account used for the albums you share as a web page from now on"
-msgstr ""
-
-msgid "Choose an account…"
-msgstr ""
-
-msgid "The account has no web address yet"
-msgstr ""
-
-msgid "Leave “Versioning” off for this container: what you stop sharing is then really deleted. The name of the container shows in the links."
-msgstr ""
-
-msgid "Your backup is in this container too, and needs “Versioning” on: what you stop sharing can no longer be seen, but the container keeps it, and you go on paying for it. A second container only for shared albums avoids that."
-msgstr ""
-
-msgid "Open the page of this account: where its shared albums go, and its test"
 msgstr ""
 
 msgid "Moving photos"
@@ -4185,12 +4104,6 @@ msgid "The passphrase is no longer in the keyring of your computer"
 msgstr ""
 
 msgid "No key of the storage is saved: give both in the settings, under Accounts"
-msgstr ""
-
-msgid "It works: albums can be shared from there."
-msgstr ""
-
-msgid "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH."
 msgstr ""
 
 msgid "not shared"
@@ -4586,9 +4499,6 @@ msgstr ""
 msgid "Open folder"
 msgstr ""
 
-msgid "Share as a web page…"
-msgstr ""
-
 msgid "Analyse"
 msgstr ""
 
@@ -4661,16 +4571,19 @@ msgstr ""
 msgid "Planned, not built yet"
 msgstr ""
 
-msgid "On Immich…"
+msgid "Web page"
 msgstr ""
 
-msgid "On Wikimedia Commons…"
+msgid "Immich"
 msgstr ""
 
-msgid "On Pixelfed…"
+msgid "Pixelfed"
 msgstr ""
 
-msgid "As a web page…"
+msgid "Wikimedia Commons"
+msgstr ""
+
+msgid "No account to share with yet"
 msgstr ""
 
 msgid "Image to clipboard"
@@ -5489,13 +5402,22 @@ msgstr ""
 msgid "Accounts"
 msgstr ""
 
-msgid "An account is a place online that rangée can reach. What goes there is chosen under Sharing and under Backup."
+msgid "An account is a place online that rangée can reach: to share your photos, to back them up, or to read what that costs."
+msgstr ""
+
+msgid "You have no account that can hold shared albums yet."
+msgstr ""
+
+msgid "You have no Immich account yet."
+msgstr ""
+
+msgid "You have no Pixelfed account yet."
+msgstr ""
+
+msgid "You have no Wikimedia account yet."
 msgstr ""
 
 msgid "How your photos are shared: their size, their licence, and what is written on them. You can change it each time you share."
-msgstr ""
-
-msgid "Ways to share"
 msgstr ""
 
 msgid "Nothing is shared by itself: select photos or open an album, then press Share."
@@ -5504,13 +5426,34 @@ msgstr ""
 msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
 msgstr ""
 
+msgid "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it."
+msgstr ""
+
+msgid "On the shared photos"
+msgstr ""
+
+msgid "Albums shared now, from the drive in use"
+msgstr ""
+
 msgid "Whether this box starts ticked when you share on Immich"
 msgstr ""
 
 msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again."
 msgstr ""
 
-msgid "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo."
+msgid "Select a few photos, press Share and choose your Pixelfed account: they go in one post, with a text."
+msgstr ""
+
+msgid "The language of the text, the descriptions and the hashtags of your posts"
+msgstr ""
+
+msgid "Language of your posts"
+msgstr ""
+
+msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
+msgstr ""
+
+msgid "Select a photo, press Share and choose your Wikimedia account: you write its page, and everyone can see and reuse the photo."
 msgstr ""
 
 msgid "Where your photos go"
@@ -5538,45 +5481,6 @@ msgid "I take photos for WikiPortraits"
 msgstr ""
 
 msgid "WikiPortraits is a group of volunteers who photograph people at events for Wikipedia. The Share window then asks for the event, under Categories, and adds its banner and its category to the page of the photo."
-msgstr ""
-
-msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text."
-msgstr ""
-
-msgid "The language of the text, the descriptions and the hashtags of your posts"
-msgstr ""
-
-msgid "Language of your posts"
-msgstr ""
-
-msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
-msgstr ""
-
-msgid "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it."
-msgstr ""
-
-msgid "Account that new shared albums go to"
-msgstr ""
-
-msgid "S3, SFTP, FTPS and FTP accounts can hold shared albums. With all but S3, the links begin with the address of your own website."
-msgstr ""
-
-msgid "On the shared photos"
-msgstr ""
-
-msgid "Albums shared now, from the drive in use"
-msgstr ""
-
-msgid "The albums go to"
-msgstr ""
-
-msgid "The links begin with"
-msgstr ""
-
-msgid "Check that rangée can put an album there, and that others can see it"
-msgstr ""
-
-msgid "The albums shared there stay online, and the account stays in your list"
 msgstr ""
 
 msgid "Each backup below holds your albums a second time: all of them, or only those you choose. Nothing goes there until you press “Sync” or “Back up now”."
@@ -5607,6 +5511,9 @@ msgid "An album is copied whole or not at all: never only some of its photos. By
 msgstr ""
 
 msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online."
+msgstr ""
+
+msgid "Account"
 msgstr ""
 
 msgid "The passphrase"
@@ -6248,9 +6155,6 @@ msgstr ""
 msgid "Not connected: the server was told no."
 msgstr ""
 
-msgid "Trying this place…"
-msgstr ""
-
 msgid "Select the working drive first."
 msgstr ""
 
@@ -6524,6 +6428,12 @@ msgstr ""
 msgid "A post holds a few photos: select {} at most"
 msgstr ""
 
+msgid "“{}” is not ready yet"
+msgstr ""
+
+msgid "Edit the account"
+msgstr ""
+
 msgid "Sharing on Pixelfed"
 msgstr ""
 
@@ -6572,12 +6482,6 @@ msgstr ""
 msgid "What it holds stays online, and its account stays in your list. To use it again, you will have to type its passphrase."
 msgstr ""
 
-msgid "Stop using “{}” for shared albums?"
-msgstr ""
-
-msgid "The albums already shared there stay online: whoever has their link still sees them. rangée can change them or stop sharing them only once you choose this account again."
-msgstr ""
-
 msgid "This copy is being synced: wait for the end."
 msgstr ""
 
@@ -6612,15 +6516,6 @@ msgid "Back up anyway"
 msgstr ""
 
 msgid "Sync, then back up"
-msgstr ""
-
-msgid "Choose an account for shared albums first"
-msgstr ""
-
-msgid "A shared album is a web page: it goes to one of your accounts, of S3, SFTP, FTPS or FTP. Choose which one in the settings, under Sharing."
-msgstr ""
-
-msgid "Open the settings"
 msgstr ""
 
 msgid "Sharing as a web page"
@@ -6981,6 +6876,9 @@ msgid "Finish setting up"
 msgstr ""
 
 msgid "Open the settings of the backup, where what is lacking is typed"
+msgstr ""
+
+msgid "Ready"
 msgstr ""
 
 msgid "No album shared yet"

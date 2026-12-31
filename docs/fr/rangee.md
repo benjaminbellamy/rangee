@@ -2106,20 +2106,19 @@ Vous pouvez ajouter plusieurs comptes, sur plusieurs serveurs ou sur le même.
 Deux comptes du même serveur doivent avoir des noms différents, et rangée ne
 peut pas savoir lequel des deux a reçu une photo. La page d’accueil a une
 carte pour chaque compte. Ce qui est proposé quand vous partagez se règle
-sous Partage, à la page d’Immich.
+sous Partage, à **Immich**.
 
 ### Partager des photos
 
-Sélectionnez des photos et appuyez sur Partager, ou choisissez « Partager… »
-dans le menu d’un album. Sans photo sélectionnée, le partage sur Immich prend
-toutes les photos affichées. Si vous avez plusieurs comptes, choisissez-en
-d’abord un : le dernier utilisé est proposé. La fenêtre liste les albums
-d’Immich, le dernier créé en premier : choisissez-en un, tapez le nom d’un
-nouveau, ou « Aucun album » pour la chronologie seule. Elle demande aussi
-s’il faut envoyer les fichiers bruts : les paramètres, sous Partage, disent
-si cette case est cochée au départ. Avec chaque fichier part ce que vous avez
-dit de la photo : la légende, les étoiles, les mots-clés et les noms des
-personnes.
+Sélectionnez des photos, appuyez sur **Partager** et choisissez le compte
+sous Immich. Ou faites de même depuis **Partager** dans le menu d’un album.
+Sans photo sélectionnée, le partage sur Immich prend toutes les photos
+affichées. La fenêtre liste les albums d’Immich, le dernier créé en premier :
+choisissez-en un, tapez le nom d’un nouveau, ou « Aucun album » pour la
+chronologie seule. Elle demande aussi s’il faut envoyer les fichiers bruts :
+les paramètres, sous Partage, disent si cette case est cochée au départ. Avec
+chaque fichier part ce que vous avez dit de la photo : la légende, les
+étoiles, les mots-clés et les noms des personnes.
 
 Les photos marquées pour la corbeille, ou qui y sont, ne sont jamais
 partagées.
@@ -2161,10 +2160,9 @@ redonne le même compte, et rangée le dit.
 
 ### Partager des photos dans une publication
 
-Sélectionnez des photos, puis **Partager**, **Sur Pixelfed…**. Une fenêtre
-demande :
+Sélectionnez des photos, puis appuyez sur **Partager** et choisissez le
+compte sous Pixelfed. Une fenêtre demande :
 
-- Le compte, si vous en avez plusieurs. Le dernier utilisé est proposé.
 - Le texte. Un modèle en écrit un court à partir des légendes des photos et
   du nom de leur album. Sans modèle, ce sont leurs titres et leurs légendes.
   Vos mots-clés suivent en hashtags : décochez ceux dont vous ne voulez pas.
@@ -2239,11 +2237,11 @@ Cela n’a pas encore été essayé avec un vrai stockage ni un vrai hébergeur.
 
 ### Choisir où vont les albums partagés
 
-Dans les paramètres, sous Partage, appuyez sur **Configurer** à la ligne
-**Page web**. Choisissez le compte où vont les nouveaux albums partagés,
-ou appuyez sur **Ajouter un compte** : les comptes S3, SFTP, FTPS et FTP
-peuvent contenir des albums partagés. Le compte de votre sauvegarde peut
-servir aussi. La page du compte choisi s’ouvre alors.
+Il n’y a rien à choisir à l’avance. **Partager** liste tous les endroits où
+vous pouvez partager, sous Page web, Immich, Pixelfed et Wikimedia Commons :
+vous en choisissez un à chaque fois. Tous les comptes S3, SFTP, FTPS et FTP
+peuvent contenir des albums partagés, y compris celui de votre sauvegarde.
+Vous les ajoutez sous Comptes.
 
 - **S3** : les liens commencent par l’adresse que donne l’entreprise. Le
   mieux est un conteneur réservé aux albums partagés, avec Versioning
@@ -2255,24 +2253,20 @@ servir aussi. La page du compte choisi s’ouvre alors.
   Le nom du conteneur se voit dans les liens : choisissez-en un qui ne dit
   rien de privé.
 - **SFTP, FTPS et FTP** : les liens commencent par l’adresse web du compte.
-  La page montre où vont les albums et par quoi commencent leurs liens. Pour
-  les changer, modifiez le compte.
+  Pour la changer, modifiez le compte.
 
-Appuyez ensuite sur **Tester** : rangée envoie une toute petite page, la
-regarde comme n’importe qui le ferait, puis l’enlève. Beaucoup de serveurs
-SFTP disent aussi combien de place il reste ; c’est parfois celle d’un disque
-entier que vous partagez avec d’autres clients.
-
-**Ne plus utiliser ce compte** enlève le compte de la page **Page web**.
-Les albums qui y sont partagés restent en ligne, et le compte reste sous
-Comptes.
+Pour essayer un compte sur un serveur, modifiez-le et appuyez sur
+**Tester** : rangée envoie une toute petite page, la regarde comme n’importe
+qui le ferait, puis l’enlève. Beaucoup de serveurs SFTP disent aussi combien
+de place il reste ; c’est parfois celle d’un disque entier que vous partagez
+avec d’autres clients.
 
 ### Partager un album ou des photos
 
-Choisissez **Partager en page web…** dans le menu d’un album. Ou
-sélectionnez des photos, puis **Partager**, **En page web…** : si aucune
-photo n’est sélectionnée, toutes les photos affichées sont prises. Une
-fenêtre demande :
+Dans le menu d’un album, ouvrez **Partager** et choisissez le compte sous
+Page web. Ou sélectionnez des photos et faites de même avec le bouton
+**Partager** : si aucune photo n’est sélectionnée, toutes les photos
+affichées sont prises. Une fenêtre demande :
 
 - Le titre de la page, et une ligne de texte si vous voulez.
 - L’adresse de la page : les mots dont le lien est fait. **Ajouter des
@@ -2314,8 +2308,8 @@ Vous retrouvez vos albums partagés à trois endroits :
   photos.
 - Le panneau de droite d’un album dit où il est partagé, même quand son
   disque est absent.
-- Les paramètres, sous Partage, à la page **Page web**, donnent la liste
-  des albums partagés depuis le disque utilisé.
+- Les paramètres, sous Partage, à **Page web**, donnent la liste des albums
+  partagés depuis le disque utilisé.
 
 Un autre ordinateur connaît ces albums une fois qu’il a lu un disque où ils
 sont notés. Il y a trois boutons :
@@ -2623,11 +2617,11 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 - **Comptes** : les endroits en ligne que rangée peut atteindre : S3, SFTP,
   FTPS, FTP, Immich, Pixelfed et Wikimedia Commons, avec leurs adresses,
   leurs clés et leurs mots de passe, et ce qui utilise chacun d’eux.
-- **Partage** : votre nom, et une ligne pour chaque façon de partager, qui
-  dit ce qui est choisi pour ses photos et ouvre sa page. On y trouve les comptes qu’elle
-  utilise, et la licence, votre nom, les codes, la taille maximale et la
-  qualité du JPEG des photos partagées ; pour les albums partagés en
-  page web, le compte où ils vont et leur liste.
+- **Partage** : votre nom d’abord ; puis, sur la même page, tout ce qui se
+  règle pour **Page web**, **Immich**, **Pixelfed** et **Wikimedia
+  Commons** : la licence, votre nom, les codes, la taille maximale et la
+  qualité du JPEG des photos partagées. Page web a aussi la liste des albums
+  partagés.
 - **Sauvegarde** : si vos albums suivent la règle 3-2-1, et un bloc pour
   chaque sauvegarde : vos copies sur d’autres disques ou un NAS, et vos
   sauvegardes en ligne. Chacune a sa page. Pour une copie : si tous les

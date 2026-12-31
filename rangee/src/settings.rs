@@ -160,7 +160,6 @@ const SHARED_SITE: &str = "site";
 const SHARED_SERVER_KEY: &str = "server-key";
 const SHARED_SECRET_SAVED: &str = "secret-saved";
 const LARGEST_ON_A_PAGE: u32 = 2048;
-const SHARED_ALBUMS_GO_TO: &str = "shared-albums-go-to";
 
 fn shared_place_group(id: u32) -> String {
     format!("{SHARED_PLACE_GROUP}{id}")
@@ -246,8 +245,7 @@ impl Storage {
 /// A place albums shared by a link can go to.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SharedPlace {
-    pub id: u32,
-    /// The account the albums go to. It is changed on its own, not here.
+    /// Of a kind that holds files.
     pub account: Account,
 }
 
@@ -640,10 +638,6 @@ impl Scripts {
 }
 
 /// Where the largest size on a service is kept.
-fn last_account_key(kind: Kind) -> String {
-    format!("last-{}-account", kind.code())
-}
-
 fn largest_key(service: &str) -> String {
     format!("largest-{service}")
 }
@@ -1539,25 +1533,6 @@ impl Settings {
         accounts
     }
 
-    /// The account of a service that photos go to unless another is chosen:
-    /// the one last shared with, or the first.
-    pub fn account_to_share(&self, kind: Kind) -> Option<Account> {
-        let last = self.file.integer(GROUP, &last_account_key(kind)).ok();
-        let mut accounts = self.accounts_of(kind);
-        let is_last = |account: &Account| last == Some(account.id.cast_signed());
-        let at = accounts.iter().position(is_last).unwrap_or(0);
-        (!accounts.is_empty()).then(|| accounts.swap_remove(at))
-    }
-
-    pub fn shared_with(&self, account: &Account) -> Result<(), glib::Error> {
-        self.file.set_integer(
-            GROUP,
-            &last_account_key(account.kind),
-            account.id.cast_signed(),
-        );
-        self.save()
-    }
-
     /// Keeps an account, or adds it when it has no number yet. Returns it as
     /// it is kept.
     pub fn keep_account(&self, account: &Account) -> Result<Account, glib::Error> {
@@ -1600,25 +1575,18 @@ impl Settings {
         account
     }
 
-    /// What an account is used for: the storages of the backup, and the
-    /// places for shared albums.
-    pub fn uses_of(&self, account: u32) -> (Vec<Storage>, Vec<SharedPlace>) {
+    /// The storages of the backup that are reached with an account.
+    pub fn backups_on(&self, account: u32) -> Vec<Storage> {
         let mut storages = self.storages();
         storages.retain(|storage| storage.account.id == account);
-        let mut places = self.shared_places();
-        places.retain(|place| place.account.id == account);
-        (storages, places)
+        storages
     }
 
     /// Takes an account off the list, and with it what used it. Their secrets
     /// are to have left the keyring: their numbers may be given to others.
     pub fn remove_account(&self, id: u32) -> Result<(), glib::Error> {
-        let (storages, places) = self.uses_of(id);
-        for storage in storages {
+        for storage in self.backups_on(id) {
             self.file.remove_group(&storage_group(storage.id))?;
-        }
-        for place in places {
-            self.file.remove_group(&shared_place_group(place.id))?;
         }
         self.file.remove_group(&account_group(id))?;
         self.save()
@@ -1755,15 +1723,13 @@ impl Settings {
         self.save()
     }
 
-    /// The places albums can be shared from, in the order they were added.
+    /// The places albums can be shared from: every account that holds files.
     pub fn shared_places(&self) -> Vec<SharedPlace> {
-        let accounts = self.accounts();
-        let ids = self.numbers(SHARED_PLACE_GROUP).into_iter();
-        ids.map(|id| {
-            let account = self.account_in(&shared_place_group(id), &accounts);
-            SharedPlace { id, account }
-        })
-        .collect()
+        let accounts = self.accounts().into_iter();
+        accounts
+            .filter(|account| account.kind.holds_files())
+            .map(|account| SharedPlace { account })
+            .collect()
     }
 
     /// The account a group is reached with, among these.
@@ -1774,51 +1740,10 @@ impl Settings {
         found.cloned().unwrap_or_default()
     }
 
+    /// The place of the account that has this number.
     pub fn shared_place(&self, id: u32) -> Option<SharedPlace> {
-        let places = self.shared_places().into_iter();
-        places.into_iter().find(|place| place.id == id)
-    }
-
-    /// The place for shared albums of an account, added when it has none.
-    pub fn share_from(&self, account: &Account) -> Result<u32, glib::Error> {
-        let (_, places) = self.uses_of(account.id);
-        if let Some(place) = places.first() {
-            return Ok(place.id);
-        }
-        let last = self.numbers(SHARED_PLACE_GROUP).last().copied();
-        let id = last.map_or(1, |last| last + 1);
-        self.keep_shared_place(&SharedPlace {
-            id,
-            account: account.clone(),
-        })?;
-        Ok(id)
-    }
-
-    pub fn keep_shared_place(&self, place: &SharedPlace) -> Result<(), glib::Error> {
-        let group = shared_place_group(place.id);
-        self.file
-            .set_integer(&group, ACCOUNT, place.account.id.cast_signed());
-        self.save()
-    }
-
-    /// Takes a place off the list. Its account stays.
-    pub fn remove_shared_place(&self, id: u32) -> Result<(), glib::Error> {
-        self.file.remove_group(&shared_place_group(id))?;
-        self.save()
-    }
-
-    /// Where the albums shared from now on go: the first place, until another
-    /// one is chosen.
-    pub fn shared_albums_go_to(&self) -> Option<SharedPlace> {
-        let chosen = self.file.integer(GROUP, SHARED_ALBUMS_GO_TO).ok();
-        let places = self.shared_places();
-        let chosen = places.iter().find(|place| Some(place.id as i32) == chosen);
-        chosen.or(places.first()).cloned()
-    }
-
-    pub fn set_shared_albums_go_to(&self, id: u32) -> Result<(), glib::Error> {
-        self.file.set_integer(GROUP, SHARED_ALBUMS_GO_TO, id as i32);
-        self.save()
+        let mut places = self.shared_places().into_iter();
+        places.find(|place| place.account.id == id)
     }
 
     /// The storages the encrypted backup can go to, in the order they were
@@ -2714,50 +2639,26 @@ pub mod tests {
     }
 
     #[test]
-    fn a_place_for_shared_albums_is_kept_apart_from_the_backup() {
+    fn albums_can_be_shared_from_every_account_that_holds_files() {
         let dir = tempfile::tempdir().unwrap();
         let settings = settings_with("", dir.path());
-        let account = server(&settings, "ftp.example.org");
-        let id = settings.share_from(&account).unwrap();
-        let place = SharedPlace {
-            id,
-            account: account.clone(),
-        };
-        settings.keep_shared_place(&place).unwrap();
-        // An account has one place only.
-        assert_eq!(settings.share_from(&account).unwrap(), id);
-        assert_eq!(settings.shared_places(), [place]);
-        assert_eq!(settings.storages(), []);
-        settings.add_storage(&account).unwrap();
-        settings.remove_shared_place(id).unwrap();
         assert_eq!(settings.shared_places(), []);
-        assert_eq!(settings.storages().len(), 1);
-        assert_eq!(settings.accounts(), [account]);
-    }
-
-    #[test]
-    fn photos_go_to_the_account_last_shared_with() {
-        let dir = tempfile::tempdir().unwrap();
-        let settings = settings_with("", dir.path());
-        assert_eq!(settings.account_to_share(Kind::Pixelfed), None);
-        let [first, second] = ["ada", "grace"].map(|user| {
-            let account = Account {
-                kind: Kind::Pixelfed,
-                address: "https://pixelfed.example".to_string(),
-                user: user.to_string(),
-                ..Account::default()
-            };
-            settings.keep_account(&account).unwrap()
-        });
-        // Each has a key of its own.
-        assert_ne!(first.kept_under, second.kept_under);
-        let used = || settings.account_to_share(Kind::Pixelfed);
-        assert_eq!(used().as_ref(), Some(&first));
-        settings.shared_with(&second).unwrap();
-        assert_eq!(used(), Some(second.clone()));
-        assert_eq!(settings.account_to_share(Kind::Immich), None);
-        settings.remove_account(second.id).unwrap();
-        assert_eq!(used(), Some(first));
+        let first = server(&settings, "ftp.example.org");
+        let immich = Account {
+            kind: Kind::Immich,
+            address: "https://photos.example".to_string(),
+            ..Account::default()
+        };
+        let immich = settings.keep_account(&immich).unwrap();
+        let second = container(&settings, "https://s3.example", "photos");
+        // Whether the backup uses it too or not.
+        settings.add_storage(&second).unwrap();
+        let places = settings.shared_places().into_iter();
+        let accounts: Vec<Account> = places.map(|place| place.account).collect();
+        assert_eq!(accounts, [first.clone(), second]);
+        assert_eq!(settings.shared_place(immich.id), None);
+        settings.remove_account(first.id).unwrap();
+        assert_eq!(settings.shared_place(first.id), None);
     }
 
     #[test]
@@ -2783,19 +2684,10 @@ pub mod tests {
         let used = container(&settings, "https://s3.example", "photos");
         let other = container(&settings, "https://s3.example", "shared");
         settings.add_storage(&used).unwrap();
-        settings.share_from(&used).unwrap();
-        settings.share_from(&other).unwrap();
-        let (storages, places) = settings.uses_of(used.id);
-        assert_eq!((storages.len(), places.len()), (1, 1));
+        assert_eq!(settings.backups_on(used.id).len(), 1);
         settings.remove_account(used.id).unwrap();
         assert_eq!(settings.accounts(), std::slice::from_ref(&other));
         assert_eq!(settings.storages(), []);
-        let left: Vec<Account> = settings
-            .shared_places()
-            .into_iter()
-            .map(|place| place.account)
-            .collect();
-        assert_eq!(left, [other]);
     }
 
     #[test]
@@ -2843,7 +2735,7 @@ pub mod tests {
         let storage = settings.storage(3).unwrap();
         assert_eq!(storage.account.bucket, "copy");
         assert!(settings.storage(1).unwrap().passphrase_saved);
-        let place = settings.shared_place(2).unwrap();
+        let place = settings.shared_place(gathered[2].id).unwrap();
         assert_eq!(place.account.server_key.as_deref(), Some("SHA256:one"));
         assert_eq!(place.account.folder, "www");
         assert_eq!(place.account.links(), "https://photos.example.org");
@@ -2895,25 +2787,6 @@ pub mod tests {
         for whole in ["https://example.org", "https://example.org/a+b", ""] {
             assert_eq!(parted(whole), both(whole, ""));
         }
-    }
-
-    #[test]
-    fn shared_albums_go_to_the_first_place_until_another_is_chosen() {
-        let dir = tempfile::tempdir().unwrap();
-        let settings = settings_with("", dir.path());
-        assert_eq!(settings.shared_albums_go_to(), None);
-        let share_from = |address| {
-            let account = server(&settings, address);
-            settings.share_from(&account).unwrap()
-        };
-        let first = share_from("one.example.org");
-        let second = share_from("two.example.org");
-        let used = || settings.shared_albums_go_to().map(|place| place.id);
-        assert_eq!(used(), Some(first));
-        settings.set_shared_albums_go_to(second).unwrap();
-        assert_eq!(used(), Some(second));
-        settings.remove_shared_place(second).unwrap();
-        assert_eq!(used(), Some(first));
     }
 
     fn paths(names: &[&str]) -> Vec<PathBuf> {

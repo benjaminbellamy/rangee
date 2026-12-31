@@ -1945,18 +1945,18 @@ keyring of the computer, never on the drive of the photos.
 You can add several accounts, on several servers or on the same one. Two
 accounts on the same server need different names, and rangée cannot tell
 which of them received a photo. The home page has a card for each account.
-What is proposed when you share is set under Sharing, on the page of Immich.
+What is proposed when you share is set in the Sharing settings, at **Immich**.
 
 ### Sharing photos
 
-Select photos and press Share, or choose "Share…" in the menu of an album.
-With no photo selected, Share on Immich takes all the photos shown. If you
-have several accounts, choose one first: the last one used is proposed. The
-window lists the albums of Immich, the last made first: choose one, type the name
-of a new one, or "No album" for the timeline only. It also asks whether to
-send the raw files too: the settings, under Sharing, say whether that box
-starts ticked. With each file goes what you said of the photo: the caption,
-the stars, the keywords and the names of the people.
+Select photos, press **Share** and choose the account under Immich. Or do the
+same from **Share** in the menu of an album. With no photo selected, Share on
+Immich takes all the photos shown. The window lists the albums of Immich, the
+last made first: choose one, type the name of a new one, or "No album" for
+the timeline only. It also asks whether to send the raw files too: the
+settings, under Sharing, say whether that box starts ticked. With each file
+goes what you said of the photo: the caption, the stars, the keywords and the
+names of the people.
 
 Photos marked for the trash, or in it, are never shared.
 
@@ -1994,9 +1994,9 @@ account again, and rangée says so.
 
 ### Sharing photos in a post
 
-Select photos, then **Share**, **On Pixelfed…**. A window asks:
+Select photos, then press **Share** and choose the account under Pixelfed. A
+window asks:
 
-- The account, if you have several. The last one used is proposed.
 - The text. A model writes a short one from the captions of the photos and
   the name of their album. Without a model, it is their titles and captions.
   Your keywords follow as hashtags: untick those you do not want.
@@ -2064,10 +2064,10 @@ This has not been tried yet with a real storage or hosting company.
 
 ### Choosing where shared albums go
 
-In the settings, under Sharing, press **Set up** on the line **Web page**.
-Choose the account that new shared albums go to, or press **Add an account**:
-S3, SFTP, FTPS and FTP accounts can hold shared albums. The account of your
-backup can serve too. The page of the account you chose then opens.
+There is nothing to choose in advance. **Share** lists all the places where
+you can share, under Web page, Immich, Pixelfed and Wikimedia Commons: you
+choose one each time. Every S3, SFTP, FTPS and FTP account can hold shared
+albums, also the one of your backup. You add them under Accounts.
 
 - **S3**: the links begin with the address the company gives. Best is a
   container only for shared albums, with Versioning off: what you stop
@@ -2077,21 +2077,18 @@ backup can serve too. The page of the account you chose then opens.
   container: without that, nobody can open the photos. The name of the
   container shows in the links: choose one that says nothing private.
 - **SFTP, FTPS and FTP**: the links begin with the web address of the
-  account. The page shows where the albums go and what their links begin
-  with. To change them, edit the account.
+  account. To change it, edit the account.
 
-Then press **Test**: rangée sends a tiny page, looks at it as anyone would,
-and takes it away. Many SFTP servers also tell how much space is left; it can
-be that of a whole disk you share with other customers.
-
-**Stop using this account** takes the account off the page **Web page**. The
-albums shared there stay online, and the account stays under Accounts.
+To try an account on a server, edit it and press **Test**: rangée sends a
+tiny page, looks at it as anyone would, and takes it away. Many SFTP servers
+also tell how much space is left; it can be that of a whole disk you share
+with other customers.
 
 ### Sharing an album or some photos
 
-Choose **Share as a web page…** in the menu of an album. Or select photos, then
-**Share**, **As a web page…**: with no photo selected, all the photos shown are
-taken. A window asks:
+In the menu of an album, open **Share** and choose the account under Web
+page. Or select photos and do the same with the **Share** button: with no
+photo selected, all the photos shown are taken. A window asks:
 
 - The title of the page, and a line of text if you like.
 - The address of the page: the words the link is made of. **Add random
@@ -2130,8 +2127,8 @@ You find your shared albums at three places:
   drive holds their photos.
 - The right panel of an album lists where it is shared, even while its drive
   is away.
-- The settings, under Sharing, on the page **Web page**, list the albums
-  shared from the drive in use.
+- The Sharing settings list, at **Web page**, the albums shared from the
+  drive in use.
 
 Another computer knows of these albums once it has read a drive they are
 written on. There are three buttons:
@@ -2422,11 +2419,10 @@ place or draw a map.
 - **Accounts**: the places online rangée can reach: S3, SFTP, FTPS, FTP,
   Immich, Pixelfed and Wikimedia Commons, with their addresses, keys and
   passwords, and what uses each of them.
-- **Sharing**: your name, and a line for each way to share, which tells
-  what is chosen for its photos and opens its page. There: the accounts it uses, and
-  the licence, your name, the codes, the largest size and the JPEG quality of
-  the shared photos; for the albums shared as a web page, the account they go to
-  and their list.
+- **Sharing**: your name first; then, on the same page, all that is set for
+  **Web page**, **Immich**, **Pixelfed** and **Wikimedia Commons**: the
+  licence, your name, the codes, the largest size and the JPEG quality of the
+  shared photos. Web page also has the list of the shared albums.
 - **Backup**: how your albums follow the 3-2-1 rule, and a block for each
   backup: your copies on other disks or a NAS, and your online backups. Each
   has a page. For a copy: whether all the albums go there by default, its

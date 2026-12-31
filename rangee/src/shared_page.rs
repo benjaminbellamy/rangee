@@ -7,6 +7,7 @@ use gettextrs::{gettext as tr, ngettext};
 use rangee_core::link::{OnPage, SharedAlbum};
 
 use crate::message::Message;
+use crate::setting_pages::LINK;
 use crate::settings::SharedPlace;
 use crate::window::{labelled_button, left_label};
 
@@ -90,13 +91,12 @@ impl SharedPage {
         page.append(&dim(&tr(
             "The albums you share from here as a web page, whatever drive holds their photos.",
         )));
-        let id = place.id;
         let settings = labelled_button(
             &self.sender,
             "rangee-settings-symbolic",
             tr("Settings"),
-            tr("Open the settings of this place"),
-            move || Message::ShowSharedPlace(id),
+            tr("Open the settings of the albums shared as web pages"),
+            || Message::ShowSettings(LINK),
         );
         settings.set_halign(gtk::Align::Start);
         page.append(&settings);

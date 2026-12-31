@@ -311,9 +311,6 @@ msgstr "diese Datei liegt nicht auf Ihrem Rechner"
 msgid "What kind of account?"
 msgstr "Welche Art von Konto?"
 
-msgid "Shared albums are web pages: they go to a storage or to a server."
-msgstr "Geteilte Alben sind Webseiten: Sie gehen in einen Speicher oder auf einen Server."
-
 msgid "You can add several, also of the same kind."
 msgstr "Sie können mehrere hinzufügen, auch von derselben Art."
 
@@ -361,9 +358,6 @@ msgstr "Wählen Sie zuerst die Datei Ihres Schlüssels aus."
 
 msgid "Type the password first."
 msgstr "Geben Sie zuerst das Passwort ein."
-
-msgid "Type the web address first: the links of your albums begin with it."
-msgstr "Geben Sie zuerst die Webadresse ein: Die Links Ihrer Alben beginnen damit."
 
 msgid "Give the address of Immich first"
 msgstr "Geben Sie zuerst die Adresse von Immich an"
@@ -440,11 +434,20 @@ msgstr "Der Schlüssel fehlt"
 msgid "You did not accept its server yet"
 msgstr "Sie haben seinen Server noch nicht akzeptiert"
 
-msgid "The account the photos are shared with"
-msgstr "Das Konto, mit dem die Fotos geteilt werden"
+msgid "It goes to:"
+msgstr "Ziel:"
 
-msgid "Account"
-msgstr "Konto"
+msgid "See the account"
+msgstr "Das Konto ansehen"
+
+msgid "Go to this account, under Accounts: its address, and its keys or its password"
+msgstr "Zu diesem Konto gehen, unter Konten: seine Adresse und seine Schlüssel oder sein Passwort"
+
+msgid "Go to Accounts"
+msgstr "Zu den Konten"
+
+msgid "Open the list of your accounts, where you can add one"
+msgstr "Die Liste Ihrer Konten öffnen, in der Sie eines hinzufügen können"
 
 msgid "Open the window that asks what kind of account it is, then what this kind needs"
 msgstr "Das Fenster öffnen, das nach der Art des Kontos fragt und dann nach dem, was sie braucht"
@@ -457,9 +460,6 @@ msgstr "Kosten"
 
 msgid "Sharing"
 msgstr "Teilen"
-
-msgid "Not used yet"
-msgstr "Noch nicht verwendet"
 
 msgid "Used by:"
 msgstr "Verwendet von:"
@@ -479,11 +479,8 @@ msgstr "Entfernen"
 msgid "Take this account off the list. You are first told what uses it"
 msgstr "Dieses Konto aus der Liste nehmen. rangée sagt Ihnen zuerst, was es verwendet"
 
-msgid "See the account"
-msgstr "Das Konto ansehen"
-
-msgid "Go to this account, under Accounts: its address, and its keys or its password"
-msgstr "Zu diesem Konto gehen, unter Konten: seine Adresse und seine Schlüssel oder sein Passwort"
+msgid "None yet"
+msgstr "Noch keines"
 
 msgid "Address of the page"
 msgstr "Adresse der Seite"
@@ -2147,9 +2144,6 @@ msgstr "Der Link bleibt derselbe."
 msgid "Whoever has the link sees these photos, with no account, until you stop sharing them. They can also pass the link on, and save the photos."
 msgstr "Wer den Link hat, sieht diese Fotos, ohne Konto, bis Sie sie nicht mehr teilen. Man kann den Link auch weitergeben und die Fotos speichern."
 
-msgid "It goes to:"
-msgstr "Ziel:"
-
 msgid "Written in the copies, and shown at the bottom of the page."
 msgstr "Steht in den Kopien und unten auf der Seite."
 
@@ -3680,51 +3674,6 @@ msgstr "Fotos ändern"
 msgid "Back to “{}”"
 msgstr "Zurück zu „{}“"
 
-msgid "Not set up"
-msgstr "Noch nicht eingerichtet"
-
-msgid "{} pixels at most"
-msgstr "höchstens {} Pixel"
-
-msgid "Nothing on the photo"
-msgstr "Nichts auf dem Foto"
-
-msgid "New shared albums go to {}"
-msgstr "Neue geteilte Alben gehen zu {}"
-
-msgid "Your photos go to the test site"
-msgstr "Ihre Fotos gehen auf die Testseite"
-
-msgid "Web page"
-msgstr "Webseite"
-
-msgid "An album on a web page: whoever has the link sees it, without an account"
-msgstr "Ein Album auf einer Webseite: Wer den Link hat, sieht es, ohne Konto"
-
-msgid "Immich"
-msgstr "Immich"
-
-msgid "Photos on your own server, for those who have an account there"
-msgstr "Fotos auf Ihrem eigenen Server, für alle, die dort ein Konto haben"
-
-msgid "Pixelfed"
-msgstr "Pixelfed"
-
-msgid "A few photos in a post, on a social network"
-msgstr "Einige Fotos in einem Beitrag, in einem sozialen Netzwerk"
-
-msgid "Wikimedia Commons"
-msgstr "Wikimedia Commons"
-
-msgid "Photos that everyone can see and reuse, for Wikipedia"
-msgstr "Fotos, die alle sehen und weiterverwenden dürfen, für Wikipedia"
-
-msgid "Open the page of “{}”"
-msgstr "Die Seite von „{}“ öffnen"
-
-msgid "Set up"
-msgstr "Einrichten"
-
 msgid "Copy the link"
 msgstr "Den Link kopieren"
 
@@ -3785,8 +3734,8 @@ msgstr "Dieser Ort ist nicht mehr in den Einstellungen."
 msgid "The albums you share from here as a web page, whatever drive holds their photos."
 msgstr "Die Alben, die Sie von hier als Webseite teilen, egal auf welchem Laufwerk ihre Fotos liegen."
 
-msgid "Open the settings of this place"
-msgstr "Die Einstellungen dieses Ortes öffnen"
+msgid "Open the settings of the albums shared as web pages"
+msgstr "Die Einstellungen der als Webseite geteilten Alben öffnen"
 
 msgid "Reading…"
 msgstr "Wird gelesen…"
@@ -3797,11 +3746,8 @@ msgstr "Von hier wird kein Album geteilt."
 msgid "Its web address is lacking: type it in the account"
 msgstr "Die Webadresse fehlt: Geben Sie sie im Konto ein"
 
-msgid "Ready. New shared albums go there"
-msgstr "Bereit. Neue geteilte Alben kommen dorthin"
-
-msgid "Ready"
-msgstr "Bereit"
+msgid "Your backup is in this container too, and needs “Versioning” on: what you stop sharing can no longer be seen, but the container keeps it, and you go on paying for it. A second container only for shared albums avoids that."
+msgstr "Auch Ihre Sicherung liegt in diesem Container und braucht „Versioning“: Was Sie nicht mehr teilen, ist nicht mehr zu sehen, aber der Container behält es, und Sie bezahlen weiter dafür. Ein zweiter Container nur für geteilte Alben vermeidet das."
 
 msgid "{} left on the server"
 msgstr "{} auf dem Server frei"
@@ -3850,33 +3796,6 @@ msgstr "Der Server sagt:"
 
 msgid "The server or the website does not answer. Check their names, and your Internet connection."
 msgstr "Der Server oder die Website antwortet nicht. Prüfen Sie die Namen und Ihre Internetverbindung."
-
-msgid "Send a tiny page, look at it as anyone would, then take it away"
-msgstr "Eine winzige Seite senden, sie wie jeder andere ansehen und dann wieder entfernen"
-
-msgid "Stop using this account"
-msgstr "Dieses Konto nicht mehr verwenden"
-
-msgid "New albums no longer go there. The albums shared there stay online"
-msgstr "Neue Alben gehen nicht mehr dorthin. Die dort geteilten Alben bleiben online"
-
-msgid "The account used for the albums you share as a web page from now on"
-msgstr "Das Konto für die Alben, die Sie von nun an als Webseite teilen"
-
-msgid "Choose an account…"
-msgstr "Konto wählen…"
-
-msgid "The account has no web address yet"
-msgstr "Das Konto hat noch keine Webadresse"
-
-msgid "Leave “Versioning” off for this container: what you stop sharing is then really deleted. The name of the container shows in the links."
-msgstr "Lassen Sie „Versioning“ für diesen Container aus: Was Sie nicht mehr teilen, wird dann wirklich gelöscht. Der Name des Containers steht in den Links."
-
-msgid "Your backup is in this container too, and needs “Versioning” on: what you stop sharing can no longer be seen, but the container keeps it, and you go on paying for it. A second container only for shared albums avoids that."
-msgstr "Auch Ihre Sicherung liegt in diesem Container und braucht „Versioning“: Was Sie nicht mehr teilen, ist nicht mehr zu sehen, aber der Container behält es, und Sie bezahlen weiter dafür. Ein zweiter Container nur für geteilte Alben vermeidet das."
-
-msgid "Open the page of this account: where its shared albums go, and its test"
-msgstr "Die Seite dieses Kontos öffnen: wohin seine geteilten Alben gehen, und sein Test"
 
 msgid "Moving photos"
 msgstr "Bewegte Fotos"
@@ -4192,12 +4111,6 @@ msgstr "Die Passphrase ist nicht mehr im Schlüsselbund Ihres Rechners"
 
 msgid "No key of the storage is saved: give both in the settings, under Accounts"
 msgstr "Kein Schlüssel des Speichers ist gespeichert: Geben Sie beide in den Einstellungen unter Konten an"
-
-msgid "It works: albums can be shared from there."
-msgstr "Es funktioniert: Alben können von dort geteilt werden."
-
-msgid "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH."
-msgstr "Aber dieser Container bewahrt Versionen auf: Fotos, die Sie nicht mehr teilen, blieben verborgen darin, und Sie würden weiter dafür bezahlen. Schalten Sie Versioning bei OVH für ihn aus."
 
 msgid "not shared"
 msgstr "nicht geteilt"
@@ -4592,9 +4505,6 @@ msgstr "Neues Album…"
 msgid "Open folder"
 msgstr "Ordner öffnen"
 
-msgid "Share as a web page…"
-msgstr "Als Webseite teilen…"
-
 msgid "Analyse"
 msgstr "Analysieren"
 
@@ -4667,17 +4577,20 @@ msgstr "später"
 msgid "Planned, not built yet"
 msgstr "Geplant, noch nicht umgesetzt"
 
-msgid "On Immich…"
-msgstr "Auf Immich…"
+msgid "Web page"
+msgstr "Webseite"
 
-msgid "On Wikimedia Commons…"
-msgstr "Auf Wikimedia Commons…"
+msgid "Immich"
+msgstr "Immich"
 
-msgid "On Pixelfed…"
-msgstr "Auf Pixelfed…"
+msgid "Pixelfed"
+msgstr "Pixelfed"
 
-msgid "As a web page…"
-msgstr "Als Webseite…"
+msgid "Wikimedia Commons"
+msgstr "Wikimedia Commons"
+
+msgid "No account to share with yet"
+msgstr "Noch kein Konto zum Teilen"
 
 msgid "Image to clipboard"
 msgstr "Bild in die Zwischenablage"
@@ -5495,14 +5408,23 @@ msgstr "Ein Ton zeigt an, dass eine Aufgabe Aufmerksamkeit braucht"
 msgid "Accounts"
 msgstr "Konten"
 
-msgid "An account is a place online that rangée can reach. What goes there is chosen under Sharing and under Backup."
-msgstr "Ein Konto ist ein Ort online, den rangée erreichen kann. Was dorthin geht, wählen Sie unter Teilen und unter Sicherung."
+msgid "An account is a place online that rangée can reach: to share your photos, to back them up, or to read what that costs."
+msgstr "Ein Konto ist ein Ort im Internet, den rangée erreichen kann: um Ihre Fotos zu teilen, sie zu sichern oder zu lesen, was das kostet."
+
+msgid "You have no account that can hold shared albums yet."
+msgstr "Sie haben noch kein Konto, das geteilte Alben aufnehmen kann."
+
+msgid "You have no Immich account yet."
+msgstr "Sie haben noch kein Immich-Konto."
+
+msgid "You have no Pixelfed account yet."
+msgstr "Sie haben noch kein Pixelfed-Konto."
+
+msgid "You have no Wikimedia account yet."
+msgstr "Sie haben noch kein Wikimedia-Konto."
 
 msgid "How your photos are shared: their size, their licence, and what is written on them. You can change it each time you share."
 msgstr "Wie Ihre Fotos geteilt werden: ihre Größe, ihre Lizenz und was darauf geschrieben wird. Sie können es bei jedem Teilen ändern."
-
-msgid "Ways to share"
-msgstr "Arten zu teilen"
 
 msgid "Nothing is shared by itself: select photos or open an album, then press Share."
 msgstr "Nichts wird von selbst geteilt: Wählen Sie Fotos aus oder öffnen Sie ein Album, dann klicken Sie auf Teilen."
@@ -5510,14 +5432,35 @@ msgstr "Nichts wird von selbst geteilt: Wählen Sie Fotos aus oder öffnen Sie e
 msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
 msgstr "Er steht neben der Lizenz in den geteilten Kopien. Ihre Fotos auf dem Laufwerk werden nie verändert."
 
+msgid "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it."
+msgstr "Ein Album wird zu einer Webseite. Wer den Link hat, sieht es, ohne Konto, bis Sie es nicht mehr teilen."
+
+msgid "On the shared photos"
+msgstr "Auf den geteilten Fotos"
+
+msgid "Albums shared now, from the drive in use"
+msgstr "Jetzt geteilte Alben, vom verwendeten Laufwerk"
+
 msgid "Whether this box starts ticked when you share on Immich"
 msgstr "Ob dieses Feld von Anfang an angehakt ist, wenn Sie auf Immich teilen"
 
 msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again."
 msgstr "Die Schaltfläche Teilen über den Fotos sendet die ausgewählten Fotos an Ihren Immich-Server, mit ihrer Bildunterschrift, ihren Sternen, ihren Stichwörtern und den Namen der Personen darauf; ein Foto, das der Server bereits hat, wird nicht erneut gesendet."
 
-msgid "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo."
-msgstr "Wählen Sie ein Foto aus, dann Teilen, Auf Wikimedia Commons: Sie schreiben seine Seite, und alle können das Foto sehen und weiterverwenden."
+msgid "Select a few photos, press Share and choose your Pixelfed account: they go in one post, with a text."
+msgstr "Wählen Sie einige Fotos aus, drücken Sie Teilen und wählen Sie Ihr Pixelfed-Konto: Sie gehen in einen einzigen Beitrag, mit einem Text."
+
+msgid "The language of the text, the descriptions and the hashtags of your posts"
+msgstr "Die Sprache des Textes, der Beschreibungen und der Hashtags Ihrer Beiträge"
+
+msgid "Language of your posts"
+msgstr "Sprache Ihrer Beiträge"
+
+msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
+msgstr "Ist es nicht die Sprache Ihrer Bildunterschriften, übersetzt ein Modell sie für den Beitrag. Es schreibt auch den Text des Beitrags, aus den Bildunterschriften und dem Namen des Albums. Das Modell wird unter KI gewählt. Sie lesen und verbessern die Texte, bevor sie gesendet werden. Ihre Fotos behalten ihre Bildunterschriften."
+
+msgid "Select a photo, press Share and choose your Wikimedia account: you write its page, and everyone can see and reuse the photo."
+msgstr "Wählen Sie ein Foto aus, drücken Sie Teilen und wählen Sie Ihr Wikimedia-Konto: Sie schreiben seine Seite, und alle können das Foto sehen und weiterverwenden."
 
 msgid "Where your photos go"
 msgstr "Wohin Ihre Fotos gehen"
@@ -5545,45 +5488,6 @@ msgstr "Ich fotografiere für WikiPortraits"
 
 msgid "WikiPortraits is a group of volunteers who photograph people at events for Wikipedia. The Share window then asks for the event, under Categories, and adds its banner and its category to the page of the photo."
 msgstr "WikiPortraits ist eine Gruppe von Freiwilligen, die für die Wikipedia Menschen auf Veranstaltungen fotografieren. Das Fenster zum Teilen fragt dann unter Kategorien nach der Veranstaltung und fügt ihr Banner und ihre Kategorie zur Seite des Fotos hinzu."
-
-msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text."
-msgstr "Wählen Sie einige Fotos, dann Teilen, Auf Pixelfed: Sie kommen in einen Beitrag, mit einem Text."
-
-msgid "The language of the text, the descriptions and the hashtags of your posts"
-msgstr "Die Sprache des Textes, der Beschreibungen und der Hashtags Ihrer Beiträge"
-
-msgid "Language of your posts"
-msgstr "Sprache Ihrer Beiträge"
-
-msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
-msgstr "Ist es nicht die Sprache Ihrer Bildunterschriften, übersetzt ein Modell sie für den Beitrag. Es schreibt auch den Text des Beitrags, aus den Bildunterschriften und dem Namen des Albums. Das Modell wird unter KI gewählt. Sie lesen und verbessern die Texte, bevor sie gesendet werden. Ihre Fotos behalten ihre Bildunterschriften."
-
-msgid "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it."
-msgstr "Ein Album wird zu einer Webseite. Wer den Link hat, sieht es, ohne Konto, bis Sie es nicht mehr teilen."
-
-msgid "Account that new shared albums go to"
-msgstr "Konto, in das neue geteilte Alben gehen"
-
-msgid "S3, SFTP, FTPS and FTP accounts can hold shared albums. With all but S3, the links begin with the address of your own website."
-msgstr "S3-, SFTP-, FTPS- und FTP-Konten können geteilte Alben aufnehmen. Bei allen außer S3 beginnen die Links mit der Adresse Ihrer eigenen Website."
-
-msgid "On the shared photos"
-msgstr "Auf den geteilten Fotos"
-
-msgid "Albums shared now, from the drive in use"
-msgstr "Jetzt geteilte Alben, vom verwendeten Laufwerk"
-
-msgid "The albums go to"
-msgstr "Die Alben gehen nach"
-
-msgid "The links begin with"
-msgstr "Die Links beginnen mit"
-
-msgid "Check that rangée can put an album there, and that others can see it"
-msgstr "Prüfen, ob rangée ein Album dorthin bringen kann und ob andere es sehen"
-
-msgid "The albums shared there stay online, and the account stays in your list"
-msgstr "Die dort geteilten Alben bleiben online, und das Konto bleibt in Ihrer Liste"
 
 msgid "Each backup below holds your albums a second time: all of them, or only those you choose. Nothing goes there until you press “Sync” or “Back up now”."
 msgstr "Jede Sicherung unten enthält Ihre Alben ein zweites Mal: alle, oder nur die, die Sie wählen. Nichts geht dorthin, bevor Sie auf „Synchronisierung“ oder „Jetzt sichern“ drücken."
@@ -5614,6 +5518,9 @@ msgstr "Ein Album wird ganz oder gar nicht kopiert: nie nur ein Teil seiner Foto
 
 msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online."
 msgstr "„Nicht kopieren“ löscht das Album bei der nächsten Synchronisierung von dieser Kopie, sobald jedes seiner Fotos auf dem aktiven Arbeitslaufwerk gefunden wurde. Bei der Online-Sicherung ist es anders: Ein Album, das Sie nicht mehr sichern, bleibt online."
+
+msgid "Account"
+msgstr "Konto"
 
 msgid "The passphrase"
 msgstr "Die Passphrase"
@@ -6254,9 +6161,6 @@ msgstr "Der Server wird gefragt…"
 msgid "Not connected: the server was told no."
 msgstr "Nicht verbunden: Auf dem Server wurde abgelehnt."
 
-msgid "Trying this place…"
-msgstr "Dieser Ort wird getestet…"
-
 msgid "Select the working drive first."
 msgstr "Wählen Sie zuerst das Arbeitslaufwerk aus."
 
@@ -6530,6 +6434,12 @@ msgstr "Teilen auf Wikimedia Commons"
 msgid "A post holds a few photos: select {} at most"
 msgstr "Ein Beitrag enthält wenige Fotos: Wählen Sie höchstens {}"
 
+msgid "“{}” is not ready yet"
+msgstr "„{}“ ist noch nicht bereit"
+
+msgid "Edit the account"
+msgstr "Das Konto bearbeiten"
+
 msgid "Sharing on Pixelfed"
 msgstr "Teilen auf Pixelfed"
 
@@ -6578,12 +6488,6 @@ msgstr "Die Passphrase von „{}“ vergessen?"
 msgid "What it holds stays online, and its account stays in your list. To use it again, you will have to type its passphrase."
 msgstr "Was er enthält, bleibt online, und sein Konto bleibt in Ihrer Liste. Um ihn wieder zu verwenden, müssen Sie seine Passphrase erneut eingeben."
 
-msgid "Stop using “{}” for shared albums?"
-msgstr "„{}“ nicht mehr für geteilte Alben verwenden?"
-
-msgid "The albums already shared there stay online: whoever has their link still sees them. rangée can change them or stop sharing them only once you choose this account again."
-msgstr "Die dort bereits geteilten Alben bleiben online: Wer ihren Link hat, sieht sie weiterhin. rangée kann sie erst wieder ändern oder nicht mehr teilen, wenn Sie dieses Konto wieder wählen."
-
 msgid "This copy is being synced: wait for the end."
 msgstr "Diese Kopie wird gerade synchronisiert: Warten Sie bis zum Ende."
 
@@ -6619,15 +6523,6 @@ msgstr "Trotzdem sichern"
 
 msgid "Sync, then back up"
 msgstr "Synchronisieren, dann sichern"
-
-msgid "Choose an account for shared albums first"
-msgstr "Wählen Sie zuerst ein Konto für geteilte Alben"
-
-msgid "A shared album is a web page: it goes to one of your accounts, of S3, SFTP, FTPS or FTP. Choose which one in the settings, under Sharing."
-msgstr "Ein geteiltes Album ist eine Webseite: Es geht zu einem Ihrer Konten, S3, SFTP, FTPS oder FTP. Wählen Sie in den Einstellungen unter „Teilen“, zu welchem."
-
-msgid "Open the settings"
-msgstr "Die Einstellungen öffnen"
 
 msgid "Sharing as a web page"
 msgstr "Teilen als Webseite"
@@ -6988,6 +6883,9 @@ msgstr "Einrichtung abschließen"
 
 msgid "Open the settings of the backup, where what is lacking is typed"
 msgstr "Die Einstellungen der Sicherung öffnen, wo sich das Fehlende eingeben lässt"
+
+msgid "Ready"
+msgstr "Bereit"
 
 msgid "No album shared yet"
 msgstr "Noch kein Album geteilt"

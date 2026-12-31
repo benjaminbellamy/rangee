@@ -1,8 +1,6 @@
 //! The accounts: how each place online is reached, whatever is done there.
 //! The backup and the sharing say which of them they use.
 
-use std::rc::Rc;
-
 use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::gettext as tr;
@@ -12,9 +10,9 @@ use crate::account_window::Then;
 use crate::button_face::dress_in_full;
 use crate::cost::ovh_region;
 use crate::message::{Message, post};
-use crate::setting_pages::{COMMONS, IMMICH, PIXELFED};
+use crate::setting_pages::{ACCOUNTS, COMMONS, IMMICH, LINK, PIXELFED};
 use crate::settings::Settings;
-use crate::window::left_label;
+use crate::window::{left_label, setting_note};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Kind {
@@ -223,44 +221,9 @@ pub struct Connected {
     pub key: String,
 }
 
-/// The list to choose which account photos are shared with. Nothing is shown
-/// when there is only one.
-#[derive(Clone)]
-pub struct Chooser {
-    pub root: gtk::Box,
-    list: gtk::DropDown,
-    accounts: Rc<[Account]>,
-}
-
-impl Chooser {
-    /// `first` is the one chosen until the user says otherwise.
-    pub fn new(accounts: Vec<Account>, first: u32) -> Chooser {
-        let names: Vec<String> = accounts.iter().map(Account::called).collect();
-        let names: Vec<&str> = names.iter().map(String::as_str).collect();
-        let list = gtk::DropDown::from_strings(&names);
-        list.set_tooltip_text(Some(&tr("The account the photos are shared with")));
-        let at = accounts.iter().position(|account| account.id == first);
-        list.set_selected(at.unwrap_or(0) as u32);
-        let root = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-        let title = left_label(&tr("Account"), None);
-        title.set_wrap(false);
-        root.append(&title);
-        root.append(&list);
-        root.set_visible(accounts.len() > 1);
-        Chooser {
-            root,
-            list,
-            accounts: accounts.into(),
-        }
-    }
-
-    pub fn chosen(&self) -> &Account {
-        &self.accounts[self.list.selected() as usize]
-    }
-
-    pub fn connect_changed(&self, does: impl Fn() + 'static) {
-        self.list.connect_selected_notify(move |_| does());
-    }
+/// Says, in a window that shares, which account the photos go to.
+pub fn goes_to(account: &Account) -> gtk::Label {
+    setting_note(&format!("{} {}", tr("It goes to:"), account.called()))
 }
 
 /// An address without what stands before its name.
@@ -305,14 +268,37 @@ fn full_button(
     button
 }
 
-/// The button that adds an account, for a use already known or for none.
-pub fn add_button(sender: &Sender<Message>, kind: Option<Kind>, then: Then) -> gtk::Button {
+/// The way to an account, from what uses it.
+pub fn see(sender: &Sender<Message>, id: u32) -> gtk::Button {
+    link(
+        sender,
+        &tr("See the account"),
+        &tr("Go to this account, under Accounts: its address, and its keys or its password"),
+        move || Message::ShowAccount(id),
+    )
+}
+
+/// Says that an account is lacking, and leads to where one is added.
+pub fn none(sender: &Sender<Message>, said: &str) -> gtk::Box {
+    let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    line.append(&left_label(said, None));
+    line.append(&link(
+        sender,
+        &tr("Go to Accounts"),
+        &tr("Open the list of your accounts, where you can add one"),
+        || Message::ShowSettings(ACCOUNTS),
+    ));
+    line
+}
+
+/// The button that adds an account.
+pub fn add_button(sender: &Sender<Message>) -> gtk::Button {
     full_button(
         sender,
         "list-add-symbolic",
         &tr("Add an account"),
         &tr("Open the window that asks what kind of account it is, then what this kind needs"),
-        move || Message::AddAccount { kind, then },
+        || Message::AddAccount(Then::Nothing),
     )
 }
 
@@ -321,8 +307,8 @@ pub fn add_button(sender: &Sender<Message>, kind: Option<Kind>, then: Then) -> g
 enum Use {
     /// The storage of this number.
     Backup(u32),
-    /// The albums shared by a link, from the place of this number.
-    Link(u32),
+    /// The albums shared as web pages.
+    Link,
     /// The photos shared as this page of the settings tells.
     Service(&'static str),
     /// The window of what the storages cost.
@@ -334,14 +320,14 @@ impl Use {
         match self {
             Use::Backup(_) => tr("Backup"),
             Use::Costs => tr("Costs"),
-            Use::Link(_) | Use::Service(_) => tr("Sharing"),
+            Use::Link | Use::Service(_) => tr("Sharing"),
         }
     }
 
     fn settings(self) -> Message {
         match self {
             Use::Backup(id) => Message::ShowStorage(id),
-            Use::Link(id) => Message::ShowSharedPlace(id),
+            Use::Link => Message::ShowSettings(LINK),
             Use::Service(page) => Message::ShowSettings(page),
             Use::Costs => Message::ShowCosts,
         }
@@ -360,10 +346,9 @@ fn uses(account: &Account, settings: &Settings) -> Vec<Use> {
     if let Some(page) = account.kind.page() {
         return vec![Use::Service(page)];
     }
-    let (storages, places) = settings.uses_of(account.id);
+    let storages = settings.backups_on(account.id);
     let backup = storages.iter().map(|storage| Use::Backup(storage.id));
-    let sharing = places.iter().map(|place| Use::Link(place.id));
-    backup.chain(sharing).collect()
+    backup.chain([Use::Link]).collect()
 }
 
 /// The list of the accounts, in their tab.
@@ -424,11 +409,7 @@ impl List {
 
         let used = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         let uses = uses(account, settings);
-        let said = match uses.is_empty() {
-            true => tr("Not used yet"),
-            false => tr("Used by:"),
-        };
-        let said = left_label(&said, Some("dim-label"));
+        let said = left_label(&tr("Used by:"), Some("dim-label"));
         said.set_wrap(false);
         said.set_margin_end(6);
         used.append(&said);
@@ -466,25 +447,21 @@ impl List {
     }
 }
 
-/// Which accounts a page of the backup or of the sharing uses, with the way
-/// to each.
+/// Which account a page of the backup uses, with the way to it.
 pub struct Shown {
     pub root: gtk::Box,
     sender: Sender<Message>,
-    kind: Option<Kind>,
 }
 
 impl Shown {
-    /// `kind` is that of the accounts to add, when there can be several.
-    pub fn new(sender: &Sender<Message>, kind: Option<Kind>) -> Shown {
+    pub fn new(sender: &Sender<Message>) -> Shown {
         Shown {
             root: gtk::Box::new(gtk::Orientation::Vertical, 6),
             sender: sender.clone(),
-            kind,
         }
     }
 
-    /// Names these accounts. One of a kind can be added beside them.
+    /// Names these accounts, or says where one is added.
     pub fn show(&self, accounts: &[Account]) {
         while let Some(child) = self.root.first_child() {
             self.root.remove(&child);
@@ -495,21 +472,11 @@ impl Shown {
             let name = left_label(&account.called(), None);
             name.set_wrap_mode(gtk::pango::WrapMode::WordChar);
             line.append(&name);
-            let id = account.id;
-            line.append(&link(
-                &self.sender,
-                &tr("See the account"),
-                &tr(
-                    "Go to this account, under Accounts: its address, and its keys or its password",
-                ),
-                move || Message::ShowAccount(id),
-            ));
+            line.append(&see(&self.sender, account.id));
             self.root.append(&line);
         }
-        if accounts.is_empty() || self.kind.is_some() {
-            let add = add_button(&self.sender, self.kind, Then::Nothing);
-            add.set_halign(gtk::Align::End);
-            self.root.append(&add);
+        if accounts.is_empty() {
+            self.root.append(&none(&self.sender, &tr("None yet")));
         }
     }
 }
@@ -601,13 +568,9 @@ mod tests {
         let account = settings
             .keep_account(&s3("https://s3.example", "photos"))
             .unwrap();
-        assert_eq!(uses(&account, &settings), []);
+        assert_eq!(uses(&account, &settings), [Use::Link]);
         let storage = settings.add_storage(&account).unwrap();
-        let place = settings.share_from(&account).unwrap();
-        assert_eq!(
-            uses(&account, &settings),
-            [Use::Backup(storage), Use::Link(place)]
-        );
+        assert_eq!(uses(&account, &settings), [Use::Backup(storage), Use::Link]);
     }
 
     #[test]

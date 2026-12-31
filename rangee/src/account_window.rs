@@ -33,7 +33,6 @@ const OVH_KEY_PAGE: &str =
 pub enum Then {
     Nothing,
     BackUp,
-    Share,
     /// It has a backup like that of this storage, which fills it.
     Duplicate(u32),
 }
@@ -44,7 +43,7 @@ impl Then {
         match self {
             Then::Nothing => true,
             Then::Duplicate(_) => kind == Kind::S3,
-            Then::BackUp | Then::Share => kind.holds_files(),
+            Then::BackUp => kind.holds_files(),
         }
     }
 }
@@ -901,10 +900,8 @@ impl AccountWindow {
         self.kind.set(None);
         self.quiet();
         self.title.set_text(&tr("What kind of account?"));
-        self.about.set_text(&match self.then {
-            Then::Share => tr("Shared albums are web pages: they go to a storage or to a server."),
-            _ => tr("You can add several, also of the same kind."),
-        });
+        self.about
+            .set_text(&tr("You can add several, also of the same kind."));
         self.naming.set_visible(false);
         self.again.set_visible(false);
         self.test.set_visible(false);
@@ -1025,13 +1022,6 @@ impl AccountWindow {
                     && !(self.first.secret_saved && self.first.key_file.is_empty()) =>
             {
                 Some(tr("Type the password first."))
-            }
-            Kind::Sftp | Kind::Ftps | Kind::Ftp
-                if self.then == Then::Share && empty(&[&fields.site]) =>
-            {
-                Some(tr(
-                    "Type the web address first: the links of your albums begin with it.",
-                ))
             }
             Kind::Immich if empty(&[&fields.immich]) => {
                 Some(tr("Give the address of Immich first"))
@@ -1359,8 +1349,6 @@ mod tests {
         let kinds = |then: Then| Kind::ALL.into_iter().filter(move |kind| then.takes(*kind));
         assert_eq!(kinds(Then::Nothing).count(), Kind::ALL.len());
         assert!(kinds(Then::Duplicate(1)).eq([Kind::S3]));
-        for then in [Then::BackUp, Then::Share] {
-            assert!(kinds(then).eq([Kind::S3, Kind::Sftp, Kind::Ftps, Kind::Ftp]));
-        }
+        assert!(kinds(Then::BackUp).eq([Kind::S3, Kind::Sftp, Kind::Ftps, Kind::Ftp]));
     }
 }

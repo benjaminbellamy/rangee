@@ -1610,7 +1610,12 @@ fn commons_account(site: Site, account: &Account) -> Result<Commons, String> {
 
 /// Reads when and where these photos were taken and who is on them, for the
 /// window that asks what their pages are to say.
-pub fn spawn_commons_taken(sender: Sender<Message>, root: PathBuf, photos: Vec<(String, String)>) {
+pub fn spawn_commons_taken(
+    sender: Sender<Message>,
+    account: u32,
+    root: PathBuf,
+    photos: Vec<(String, String)>,
+) {
     thread::spawn(move || {
         let known = photos
             .into_iter()
@@ -1640,7 +1645,7 @@ pub fn spawn_commons_taken(sender: Sender<Message>, root: PathBuf, photos: Vec<(
                 }
             })
             .collect();
-        post(&sender, Message::CommonsTaken(known));
+        post(&sender, Message::CommonsTaken(account, known));
     });
 }
 
@@ -2328,13 +2333,17 @@ pub fn spawn_read_costs(sender: Sender<Message>, accounts: Vec<Account>) {
 fn test_website(typed: &Typed, way: Way) -> Result<String, String> {
     let account = &typed.account;
     let secret = secret_of(typed.secret.clone(), account)?;
-    let tried = try_web_space(&web_access(account, way, secret))
+    let left = WebSpace::new(&web_access(account, way, secret))
+        .and_then(|space| {
+            space.check()?;
+            space.space_left()
+        })
         .map_err(|error| shared_places::trouble(&error, account))?;
     let works = tr("It works: rangée can sign in, and what it sends is seen at {}.")
         .replace("{}", &account.links());
-    Ok(match tried {
-        Tried::Works(Some(left)) => format!("{works} {}.", shared_places::space_said(left)),
-        _ => works,
+    Ok(match left {
+        Some(left) => format!("{works} {}.", shared_places::space_said(left)),
+        None => works,
     })
 }
 
@@ -2434,50 +2443,6 @@ fn web_access(account: &Account, way: Way, password: String) -> WebAccess {
         site: account.links(),
         server_key: account.server_key.clone(),
     }
-}
-
-/// Puts a tiny page in a place for shared albums, looks at it as anyone would
-/// and takes it away. A container that also holds the backup is to keep its
-/// versions: nothing is then said of them.
-pub fn spawn_test_shared_place(sender: Sender<Message>, place: SharedPlace, for_backup: bool) {
-    thread::spawn(move || {
-        let account = &place.account;
-        let tried = secret_kept(&account.kept_under, account).and_then(|secret| {
-            match place.way() {
-                Some(way) => try_web_space(&web_access(account, way, secret)),
-                None => try_container(account, &secret),
-            }
-            .map_err(|error| shared_places::trouble(&error, account))
-        });
-        let works = tr("It works: albums can be shared from there.");
-        let said = match tried {
-            Ok(Tried::Works(Some(left))) => {
-                format!("{works} {}.", shared_places::space_said(left))
-            }
-            Ok(Tried::KeepsVersions) if !for_backup => format!(
-                "{works} {}",
-                tr(
-                    "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH.",
-                )
-            ),
-            Ok(Tried::Works(None) | Tried::KeepsVersions) => works,
-            Err(why) => why,
-        };
-        post(&sender, Message::SharedPlaceSaid(place.id, said));
-    });
-}
-
-/// What came of trying a place for shared albums.
-enum Tried {
-    /// With the space the server says is left.
-    Works(Option<u64>),
-    KeepsVersions,
-}
-
-fn try_web_space(access: &WebAccess) -> rangee_core::Result<Tried> {
-    let space = WebSpace::new(access)?;
-    space.check()?;
-    Ok(Tried::Works(space.space_left()?))
 }
 
 /// How many bytes are left on the server of a place for shared albums, if it
@@ -2745,15 +2710,6 @@ pub fn spawn_change_shared_album(sender: Sender<Message>, task: u64, edited: Edi
         post(&sender, Message::Published);
         finish(&sender, task, summary.replace("{}", &title), failed);
     });
-}
-
-fn try_container(account: &Account, keys: &str) -> rangee_core::Result<Tried> {
-    let bucket = Bucket::new(&container_access(account, keys));
-    link::check(&bucket)?;
-    Ok(match bucket.keeps_versions()? {
-        Some(true) => Tried::KeepsVersions,
-        _ => Tried::Works(None),
-    })
 }
 
 fn keeps_versions(storage: &Storage) -> Option<bool> {

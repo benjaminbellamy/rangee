@@ -2074,21 +2074,21 @@ de sleutelbos van de computer, nooit op de schijf met de foto’s.
 
 U kunt meerdere accounts toevoegen, op verschillende servers of op dezelfde.
 Twee accounts op dezelfde server hebben verschillende namen nodig, en rangée
-kan niet zien welk van de twee een foto heeft ontvangen. De startpagina
-heeft een kaart voor elk account. Wat bij het delen wordt voorgesteld, stelt
-u in onder Delen, op de pagina van Immich.
+kan niet zien welk van de twee een foto heeft ontvangen. De startpagina heeft
+een kaart voor elk account. Wat bij het delen wordt voorgesteld, stelt u in
+onder Delen, bij **Immich**.
 
 ### Foto’s delen
 
-Selecteer foto’s en druk op Delen, of kies "Delen…" in het menu van een
-album. Zonder geselecteerde foto neemt delen op Immich alle getoonde foto’s.
-Hebt u meerdere accounts, kies er dan eerst een: het laatst gebruikte wordt
-voorgesteld. Het venster toont de albums van Immich, het laatst gemaakte
-eerst: kies er een, typ de naam van een nieuw album, of "Geen album" voor
-alleen de tijdlijn. Het vraagt ook of de raw-bestanden moeten worden
-verzonden: de instellingen zeggen onder Delen of dat vakje bij het begin is
-aangevinkt. Met elk bestand gaat mee wat u over de foto hebt gezegd: het
-bijschrift, de sterren, de trefwoorden en de namen van de personen.
+Selecteer foto’s, druk op **Delen** en kies het account onder Immich. Of doe
+hetzelfde via **Delen** in het menu van een album. Zonder geselecteerde foto
+neemt delen op Immich alle getoonde foto’s. Het venster toont de albums van
+Immich, het laatst gemaakte eerst: kies er een, typ de naam van een nieuw
+album, of "Geen album" voor alleen de tijdlijn. Het vraagt ook of de
+raw-bestanden moeten worden verzonden: de instellingen zeggen onder Delen of
+dat vakje bij het begin is aangevinkt. Met elk bestand gaat mee wat u over de
+foto hebt gezegd: het bijschrift, de sterren, de trefwoorden en de namen van
+de personen.
 
 Foto’s die voor de prullenbak zijn gemarkeerd, of erin liggen, worden nooit
 gedeeld.
@@ -2129,10 +2129,9 @@ hetzelfde account, en dat zegt rangée dan.
 
 ### Foto’s delen in een bericht
 
-Selecteer foto’s, dan **Delen**, **Op Pixelfed…**. Een venster vraagt:
+Selecteer foto’s, druk dan op **Delen** en kies het account onder Pixelfed.
+Een venster vraagt:
 
-- Het account, als u er meerdere hebt. Het laatst gebruikte wordt
-  voorgesteld.
 - De tekst. Een model schrijft een korte uit de bijschriften van de foto’s
   en de naam van hun album. Zonder model zijn het hun titels en
   bijschriften. Uw trefwoorden volgen als hashtags: haal het vinkje weg bij
@@ -2202,11 +2201,10 @@ Dit is nog niet geprobeerd met een echte opslag of een echt hostingbedrijf.
 
 ### Kiezen waar gedeelde albums heen gaan
 
-Druk in de instellingen, onder Delen, op **Instellen** op de regel
-**Webpagina**. Kies het account waar nieuwe gedeelde albums heen gaan, of druk
-op **Account toevoegen**: accounts van S3, SFTP, FTPS en FTP kunnen gedeelde
-albums bevatten. Het account van uw back-up kan ook dienen. Daarna gaat de
-pagina ervan open.
+Vooraf hoeft u niets te kiezen. **Delen** toont alle plaatsen waar u kunt
+delen, onder Webpagina, Immich, Pixelfed en Wikimedia Commons: u kiest er
+elke keer een. Elk S3-, SFTP-, FTPS- en FTP-account kan gedeelde albums
+bevatten, ook dat van uw back-up. U voegt ze toe onder Accounts.
 
 - **S3**: de links beginnen met het adres dat het bedrijf geeft. Het best is
   een container alleen voor gedeelde albums, met Versioning uit: wat u niet
@@ -2217,23 +2215,19 @@ pagina ervan open.
   foto’s openen. De naam van de container staat in de links: kies er een die
   niets persoonlijks zegt.
 - **SFTP, FTPS en FTP**: de links beginnen met het webadres van het account.
-  De pagina toont waar de albums naartoe gaan en waarmee hun links beginnen.
-  Bewerk het account om dat te wijzigen.
+  Bewerk het account om het te wijzigen.
 
-Druk dan op **Testen**: rangée verstuurt een heel kleine pagina, bekijkt die
-zoals iedereen dat zou doen, en haalt ze weer weg. Veel SFTP-servers zeggen
-ook hoeveel ruimte er vrij is; dat kan die van een hele schijf zijn die u
-met andere klanten deelt.
-
-**Dit account niet meer gebruiken** haalt het account van de pagina
-**Webpagina**. De albums die daar zijn gedeeld, blijven online, en het account
-blijft onder Accounts staan.
+Om een account op een server te testen, bewerkt u het en drukt u op
+**Testen**: rangée verstuurt een heel kleine pagina, bekijkt die zoals
+iedereen dat zou doen, en haalt ze weer weg. Veel SFTP-servers zeggen ook
+hoeveel ruimte er vrij is; dat kan die van een hele schijf zijn die u met
+andere klanten deelt.
 
 ### Een album of enkele foto’s delen
 
-Kies **Delen als webpagina…** in het menu van een album. Of selecteer foto’s,
-en dan **Delen**, **Als webpagina…**: is er geen foto geselecteerd, dan
-worden alle getoonde foto’s genomen. Een venster vraagt:
+Open in het menu van een album **Delen** en kies het account onder Webpagina.
+Of selecteer foto’s en doe hetzelfde met de knop **Delen**: is er geen foto
+geselecteerd, dan worden alle getoonde foto’s genomen. Een venster vraagt:
 
 - De titel van de pagina, en een regel tekst als u wilt.
 - Het adres van de pagina: de woorden waaruit de link bestaat.
@@ -2274,8 +2268,8 @@ U vindt uw gedeelde albums op drie plaatsen:
   welke schijf hun foto’s ook bevat.
 - Het rechterpaneel van een album zegt waar het is gedeeld, ook als de
   schijf niet verbonden is.
-- De instellingen, onder Delen, op de pagina **Webpagina**, tonen de
-  albums die vanaf de gebruikte schijf zijn gedeeld.
+- De instellingen, onder Delen, bij **Webpagina**, tonen de albums die vanaf
+  de gebruikte schijf zijn gedeeld.
 
 Een andere computer kent deze albums zodra die een schijf heeft gelezen
 waarop ze staan genoteerd. Er zijn drie knoppen:
@@ -2581,11 +2575,11 @@ tekenen.
 - **Accounts**: de plaatsen online die rangée kan bereiken: S3, SFTP, FTPS,
   FTP, Immich, Pixelfed en Wikimedia Commons, met hun adressen, sleutels en
   wachtwoorden, en waarvoor elk account wordt gebruikt.
-- **Delen**: uw naam, en een regel voor elke manier van delen, die zegt
-  wat voor haar foto’s is gekozen en haar pagina opent. Daar: de accounts die ze gebruikt, en de
-  licentie, uw naam, de codes, de maximale grootte en de JPEG-kwaliteit van
-  de gedeelde foto’s; voor de albums die u als webpagina deelt, het account
-  waar ze heen gaan en de lijst ervan.
+- **Delen**: eerst uw naam; daarna, op dezelfde pagina, alles wat wordt
+  ingesteld voor **Webpagina**, **Immich**, **Pixelfed** en **Wikimedia
+  Commons**: de licentie, uw naam, de codes, de maximale grootte en de
+  JPEG-kwaliteit van de gedeelde foto’s. Webpagina heeft ook de lijst van de
+  gedeelde albums.
 - **Back-up**: hoe uw albums de 3-2-1-regel volgen, en een blok voor elke
   back-up: uw kopieën op andere schijven of een NAS, en uw online back-ups.
   Elk heeft een pagina. Voor een kopie: of alle albums er standaard heen

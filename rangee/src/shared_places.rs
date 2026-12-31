@@ -1,22 +1,13 @@
-//! Where albums shared by a link go: which accounts, and what a place
-//! lacks. How that is set up in the settings.
+//! Where albums shared by a link go: what a place lacks, and what its
+//! troubles mean.
 
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
-
-use adw::prelude::*;
-use async_channel::Sender;
 use gettextrs::gettext as tr;
 use rangee_core::Error;
 use rangee_core::web_space::Refusal;
 
-use crate::account_window::Then;
-use crate::accounts::{self, Account, Kind};
-use crate::message::{Message, post};
-use crate::online_backup::{self, button, column, note, say};
-use crate::setting_pages;
-use crate::settings::{Settings, SharedPlace};
-use crate::window::left_label;
+use crate::accounts::{Account, Kind};
+use crate::online_backup;
+use crate::settings::SharedPlace;
 
 /// What a place lacks for albums to go there, or `None`.
 pub fn lacks(place: &SharedPlace) -> Option<String> {
@@ -24,15 +15,11 @@ pub fn lacks(place: &SharedPlace) -> Option<String> {
     (place.account.lacks()).or_else(|| (!place.is_named()).then(site))
 }
 
-/// How a place stands, `used` being the one new shared albums go to.
-fn state_of(place: &SharedPlace, used: Option<u32>) -> String {
-    lacks(place).unwrap_or_else(|| {
-        if used == Some(place.id) {
-            tr("Ready. New shared albums go there")
-        } else {
-            tr("Ready")
-        }
-    })
+/// What is to be known of a container that also holds the backup.
+pub fn versions_kept() -> String {
+    tr(
+        "Your backup is in this container too, and needs “Versioning” on: what you stop sharing can no longer be seen, but the container keeps it, and you go on paying for it. A second container only for shared albums avoids that.",
+    )
 }
 
 /// What is left on a server, said so.
@@ -91,218 +78,6 @@ pub fn trouble(error: &Error, account: &Account) -> String {
     }
 }
 
-/// The fields and buttons of the settings.
-pub struct Setup {
-    /// The accounts that hold shared albums.
-    pub list: gtk::ListBox,
-    pub add: gtk::Button,
-    /// Which account new shared albums go to.
-    pub choice: gtk::DropDown,
-    offered: Rc<RefCell<Vec<Option<u32>>>>,
-    /// What the page of a place is about, and how that place stands.
-    pub title: gtk::Label,
-    pub stands: gtk::Label,
-    pub account: accounts::Shown,
-    /// Hold what is told of a server, and of S3.
-    pub fields_of_web: gtk::Box,
-    pub told_of_s3: gtk::Label,
-    pub folder: gtk::Label,
-    /// What the links begin with.
-    pub links: gtk::Label,
-    pub test: gtk::Button,
-    pub said: gtk::Label,
-    pub stop: gtk::Button,
-    edited: Rc<Cell<Option<u32>>>,
-    filling: Rc<Cell<bool>>,
-    sender: Sender<Message>,
-}
-
-impl Setup {
-    pub fn new(sender: &Sender<Message>) -> Setup {
-        let list = gtk::ListBox::new();
-        list.set_selection_mode(gtk::SelectionMode::None);
-        list.add_css_class("boxed-list");
-        let edited = Rc::new(Cell::new(None));
-        let filling = Rc::new(Cell::new(false));
-        let told = || {
-            let label = left_label("", None);
-            label.set_selectable(true);
-            label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
-            label
-        };
-
-        let test = button(
-            &tr("Test"),
-            &tr("Send a tiny page, look at it as anyone would, then take it away"),
-        );
-        let (asked, about) = (sender.clone(), edited.clone());
-        test.connect_clicked(move |_| {
-            if let Some(id) = about.get() {
-                post(&asked, Message::TestSharedPlace(id));
-            }
-        });
-        let stop = button(
-            &tr("Stop using this account"),
-            &tr("New albums no longer go there. The albums shared there stay online"),
-        );
-        let (asked, about) = (sender.clone(), edited.clone());
-        stop.connect_clicked(move |_| {
-            if let Some(id) = about.get() {
-                post(&asked, Message::RemoveSharedPlace(id));
-            }
-        });
-
-        let choice = gtk::DropDown::from_strings(&[]);
-        choice.set_valign(gtk::Align::Center);
-        choice.set_tooltip_text(Some(&tr(
-            "The account used for the albums you share as a web page from now on",
-        )));
-        let offered: Rc<RefCell<Vec<Option<u32>>>> = Rc::default();
-        let (asked, being_filled, of) = (sender.clone(), filling.clone(), offered.clone());
-        choice.connect_selected_notify(move |choice| {
-            let chosen = of.borrow().get(choice.selected() as usize).copied();
-            if let Some(Some(account)) = chosen.filter(|_| !being_filled.get()) {
-                post(&asked, Message::SharedAlbumsGoTo(account));
-            }
-        });
-        let stands = note();
-        stands.set_visible(true);
-        stands.add_css_class("heading");
-
-        Setup {
-            list,
-            add: accounts::add_button(sender, None, Then::Share),
-            choice,
-            offered,
-            title: setting_pages::title(""),
-            stands,
-            account: accounts::Shown::new(sender, None),
-            fields_of_web: column(),
-            told_of_s3: note(),
-            folder: told(),
-            links: told(),
-            test,
-            said: note(),
-            stop,
-            edited,
-            filling,
-            sender: sender.clone(),
-        }
-    }
-
-    /// The place the fields are about, when they are about one.
-    pub fn edited(&self) -> Option<u32> {
-        self.edited.get()
-    }
-
-    /// Fills the page with this place.
-    pub fn edit(&self, id: u32, settings: &Settings) {
-        if settings.shared_place(id).is_none() {
-            return;
-        }
-        self.edited.set(Some(id));
-        self.say("");
-        self.show(settings);
-    }
-
-    pub fn say(&self, said: &str) {
-        say(&self.said, said);
-    }
-
-    /// Lists the accounts that hold shared albums, and all that could.
-    pub fn show(&self, settings: &Settings) {
-        let places = settings.shared_places();
-        let used = settings.shared_albums_go_to();
-        let used_id = used.as_ref().map(|place| place.id);
-        self.list.remove_all();
-        self.list.set_visible(!places.is_empty());
-        for place in &places {
-            self.list.append(&self.line(place, used_id));
-        }
-        let mut accounts = settings.accounts();
-        accounts.retain(|account| account.kind.holds_files());
-        let mut offered: Vec<(Option<u32>, String)> = accounts
-            .iter()
-            .map(|account| (Some(account.id), account.called()))
-            .collect();
-        let chosen = used.map(|place| place.account.id);
-        if chosen.is_none() {
-            offered.insert(0, (None, tr("Choose an account…")));
-        }
-        self.filling.set(true);
-        let names: Vec<&str> = offered.iter().map(|(_, name)| name.as_str()).collect();
-        self.choice.set_model(Some(&gtk::StringList::new(&names)));
-        let at = offered.iter().position(|(id, _)| *id == chosen);
-        self.choice.set_selected(at.unwrap_or(0) as u32);
-        self.offered
-            .replace(offered.into_iter().map(|(id, _)| id).collect());
-        self.filling.set(false);
-        self.choice.set_visible(!accounts.is_empty());
-
-        let edited = places.iter().find(|place| Some(place.id) == self.edited());
-        let Some(place) = edited else { return };
-        self.title.set_text(&place.account.called());
-        self.stands.set_text(&state_of(place, used_id));
-        self.account.show(std::slice::from_ref(&place.account));
-        self.fields_of_web.set_visible(place.way().is_some());
-        self.links.set_text(&match place.account.site.is_empty() {
-            true => tr("The account has no web address yet"),
-            false => place.account.links(),
-        });
-        let (server, folder) = (&place.account.address, &place.account.folder);
-        self.folder.set_text(&match folder.is_empty() {
-            true => server.clone(),
-            false => format!("{server}, {folder}"),
-        });
-        let for_backup = !settings.uses_of(place.account.id).0.is_empty();
-        let told = match (place.way(), for_backup) {
-            (Some(_), _) => String::new(),
-            (None, false) => tr(
-                "Leave “Versioning” off for this container: what you stop sharing is then really deleted. The name of the container shows in the links.",
-            ),
-            (None, true) => tr(
-                "Your backup is in this container too, and needs “Versioning” on: what you stop sharing can no longer be seen, but the container keeps it, and you go on paying for it. A second container only for shared albums avoids that.",
-            ),
-        };
-        say(&self.told_of_s3, &told);
-        self.test.set_sensitive(lacks(place).is_none());
-    }
-
-    fn line(&self, place: &SharedPlace, used: Option<u32>) -> gtk::ListBoxRow {
-        let id = place.id;
-        let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-        line.set_margin_top(8);
-        line.set_margin_bottom(8);
-        line.set_margin_start(12);
-        line.set_margin_end(12);
-        let texts = gtk::Box::new(gtk::Orientation::Vertical, 2);
-        texts.set_hexpand(true);
-        let state = state_of(place, used);
-        for (at, text) in [place.account.called(), state].into_iter().enumerate() {
-            let label = gtk::Label::new(Some(&text));
-            label.set_xalign(0.0);
-            label.set_wrap(true);
-            if at > 0 {
-                label.add_css_class("caption");
-                label.add_css_class("dim-label");
-            }
-            texts.append(&label);
-        }
-        line.append(&texts);
-        let open = button(
-            &tr("Settings"),
-            &tr("Open the page of this account: where its shared albums go, and its test"),
-        );
-        let sender = self.sender.clone();
-        open.connect_clicked(move |_| post(&sender, Message::ShowSharedPlace(id)));
-        line.append(&open);
-        let row = gtk::ListBoxRow::new();
-        row.set_activatable(false);
-        row.set_child(Some(&line));
-        row
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -316,7 +91,6 @@ mod tests {
                 user: "me".to_string(),
                 ..Account::default()
             },
-            ..SharedPlace::default()
         };
         assert!(lacks(&place).unwrap().contains("password"));
         place.account.secret_saved = true;

@@ -369,13 +369,7 @@ impl BackupWindow {
             Goes::To(account) => self.ask_passphrase(account),
             Goes::ToNewAccount => {
                 self.window.close();
-                post(
-                    &self.sender,
-                    Message::AddAccount {
-                        kind: None,
-                        then: Then::BackUp,
-                    },
-                );
+                post(&self.sender, Message::AddAccount(Then::BackUp));
             }
         }
     }

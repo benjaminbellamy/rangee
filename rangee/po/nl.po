@@ -311,9 +311,6 @@ msgstr "dit bestand staat niet op uw computer"
 msgid "What kind of account?"
 msgstr "Wat voor account?"
 
-msgid "Shared albums are web pages: they go to a storage or to a server."
-msgstr "Gedeelde albums zijn webpagina’s: ze gaan naar een opslag of een server."
-
 msgid "You can add several, also of the same kind."
 msgstr "U kunt er meer toevoegen, ook van dezelfde soort."
 
@@ -361,9 +358,6 @@ msgstr "Kies eerst het bestand van uw sleutel."
 
 msgid "Type the password first."
 msgstr "Typ eerst het wachtwoord."
-
-msgid "Type the web address first: the links of your albums begin with it."
-msgstr "Typ eerst het webadres: de links van uw albums beginnen ermee."
 
 msgid "Give the address of Immich first"
 msgstr "Geef eerst het adres van Immich op"
@@ -440,11 +434,20 @@ msgstr "De sleutel ontbreekt"
 msgid "You did not accept its server yet"
 msgstr "U hebt de server nog niet aanvaard"
 
-msgid "The account the photos are shared with"
-msgstr "Het account waarmee de foto’s worden gedeeld"
+msgid "It goes to:"
+msgstr "Bestemming:"
 
-msgid "Account"
-msgstr "Account"
+msgid "See the account"
+msgstr "Het account bekijken"
+
+msgid "Go to this account, under Accounts: its address, and its keys or its password"
+msgstr "Naar dit account gaan, onder Accounts: het adres, en de sleutels of het wachtwoord"
+
+msgid "Go to Accounts"
+msgstr "Naar de accounts"
+
+msgid "Open the list of your accounts, where you can add one"
+msgstr "De lijst met uw accounts openen, waar u er een kunt toevoegen"
 
 msgid "Open the window that asks what kind of account it is, then what this kind needs"
 msgstr "Het venster openen dat vraagt wat voor account het is, en dan wat dat nodig heeft"
@@ -457,9 +460,6 @@ msgstr "Kosten"
 
 msgid "Sharing"
 msgstr "Delen"
-
-msgid "Not used yet"
-msgstr "Nog niet gebruikt"
 
 msgid "Used by:"
 msgstr "Gebruikt door:"
@@ -479,11 +479,8 @@ msgstr "Verwijderen"
 msgid "Take this account off the list. You are first told what uses it"
 msgstr "Dit account uit de lijst halen. Eerst wordt u verteld wat het gebruikt"
 
-msgid "See the account"
-msgstr "Het account bekijken"
-
-msgid "Go to this account, under Accounts: its address, and its keys or its password"
-msgstr "Naar dit account gaan, onder Accounts: het adres, en de sleutels of het wachtwoord"
+msgid "None yet"
+msgstr "Nog geen"
 
 msgid "Address of the page"
 msgstr "Adres van de pagina"
@@ -2147,9 +2144,6 @@ msgstr "De link blijft dezelfde."
 msgid "Whoever has the link sees these photos, with no account, until you stop sharing them. They can also pass the link on, and save the photos."
 msgstr "Wie de link heeft, ziet deze foto’s, zonder account, tot u ze niet meer deelt. Men kan de link ook doorgeven en de foto’s opslaan."
 
-msgid "It goes to:"
-msgstr "Bestemming:"
-
 msgid "Written in the copies, and shown at the bottom of the page."
 msgstr "Staat in de kopieën en onder aan de pagina."
 
@@ -3680,51 +3674,6 @@ msgstr "Foto’s wijzigen"
 msgid "Back to “{}”"
 msgstr "Terug naar “{}”"
 
-msgid "Not set up"
-msgstr "Nog niet ingesteld"
-
-msgid "{} pixels at most"
-msgstr "hoogstens {} pixels"
-
-msgid "Nothing on the photo"
-msgstr "Niets op de foto"
-
-msgid "New shared albums go to {}"
-msgstr "Nieuwe gedeelde albums gaan naar {}"
-
-msgid "Your photos go to the test site"
-msgstr "Uw foto’s gaan naar de testsite"
-
-msgid "Web page"
-msgstr "Webpagina"
-
-msgid "An album on a web page: whoever has the link sees it, without an account"
-msgstr "Een album op een webpagina: wie de link heeft, ziet het, zonder account"
-
-msgid "Immich"
-msgstr "Immich"
-
-msgid "Photos on your own server, for those who have an account there"
-msgstr "Foto’s op uw eigen server, voor wie daar een account heeft"
-
-msgid "Pixelfed"
-msgstr "Pixelfed"
-
-msgid "A few photos in a post, on a social network"
-msgstr "Enkele foto’s in een bericht, op een sociaal netwerk"
-
-msgid "Wikimedia Commons"
-msgstr "Wikimedia Commons"
-
-msgid "Photos that everyone can see and reuse, for Wikipedia"
-msgstr "Foto’s die iedereen kan zien en hergebruiken, voor Wikipedia"
-
-msgid "Open the page of “{}”"
-msgstr "De pagina van “{}” openen"
-
-msgid "Set up"
-msgstr "Instellen"
-
 msgid "Copy the link"
 msgstr "De link kopiëren"
 
@@ -3785,8 +3734,8 @@ msgstr "Deze plaats staat niet meer in de instellingen."
 msgid "The albums you share from here as a web page, whatever drive holds their photos."
 msgstr "De albums die u vanaf hier als webpagina deelt, op welke schijf hun foto’s ook staan."
 
-msgid "Open the settings of this place"
-msgstr "De instellingen van deze plaats openen"
+msgid "Open the settings of the albums shared as web pages"
+msgstr "De instellingen openen van de albums die als webpagina gedeeld zijn"
 
 msgid "Reading…"
 msgstr "Lezen…"
@@ -3797,11 +3746,8 @@ msgstr "Vanaf hier wordt geen album gedeeld."
 msgid "Its web address is lacking: type it in the account"
 msgstr "Het webadres ontbreekt: typ het in het account"
 
-msgid "Ready. New shared albums go there"
-msgstr "Klaar. Nieuwe gedeelde albums komen daar"
-
-msgid "Ready"
-msgstr "Klaar"
+msgid "Your backup is in this container too, and needs “Versioning” on: what you stop sharing can no longer be seen, but the container keeps it, and you go on paying for it. A second container only for shared albums avoids that."
+msgstr "Uw back-up staat ook in deze container en heeft “Versioning” nodig: wat u niet meer deelt, is niet meer te zien, maar de container bewaart het en u blijft ervoor betalen. Een tweede container alleen voor gedeelde albums voorkomt dat."
 
 msgid "{} left on the server"
 msgstr "{} vrij op de server"
@@ -3850,33 +3796,6 @@ msgstr "De server zegt:"
 
 msgid "The server or the website does not answer. Check their names, and your Internet connection."
 msgstr "De server of de website antwoordt niet. Controleer de namen en uw internetverbinding."
-
-msgid "Send a tiny page, look at it as anyone would, then take it away"
-msgstr "Een piepkleine pagina verzenden, die bekijken zoals iedereen, en ze dan weghalen"
-
-msgid "Stop using this account"
-msgstr "Dit account niet meer gebruiken"
-
-msgid "New albums no longer go there. The albums shared there stay online"
-msgstr "Nieuwe albums gaan er niet meer heen. De albums die daar gedeeld zijn, blijven online"
-
-msgid "The account used for the albums you share as a web page from now on"
-msgstr "Het account voor de albums die u vanaf nu als webpagina deelt"
-
-msgid "Choose an account…"
-msgstr "Account kiezen…"
-
-msgid "The account has no web address yet"
-msgstr "Het account heeft nog geen webadres"
-
-msgid "Leave “Versioning” off for this container: what you stop sharing is then really deleted. The name of the container shows in the links."
-msgstr "Laat “Versioning” uit voor deze container: wat u niet meer deelt, wordt dan echt verwijderd. De naam van de container staat in de links."
-
-msgid "Your backup is in this container too, and needs “Versioning” on: what you stop sharing can no longer be seen, but the container keeps it, and you go on paying for it. A second container only for shared albums avoids that."
-msgstr "Uw back-up staat ook in deze container en heeft “Versioning” nodig: wat u niet meer deelt, is niet meer te zien, maar de container bewaart het en u blijft ervoor betalen. Een tweede container alleen voor gedeelde albums voorkomt dat."
-
-msgid "Open the page of this account: where its shared albums go, and its test"
-msgstr "De pagina van dit account openen: waar de gedeelde albums heen gaan, en de test"
 
 msgid "Moving photos"
 msgstr "Bewegende foto’s"
@@ -4192,12 +4111,6 @@ msgstr "De wachtwoordzin staat niet meer in de sleutelbos van uw computer"
 
 msgid "No key of the storage is saved: give both in the settings, under Accounts"
 msgstr "Er is geen sleutel van de opslag bewaard: geef ze allebei op in de instellingen, onder Accounts"
-
-msgid "It works: albums can be shared from there."
-msgstr "Het werkt: albums kunnen van daar worden gedeeld."
-
-msgid "But this container keeps versions: photos you stop sharing would stay in it, hidden, and you would go on paying for them. Turn Versioning off for it at OVH."
-msgstr "Maar deze container bewaart versies: foto’s die u niet meer deelt, zouden er verborgen in blijven, en u zou ervoor blijven betalen. Schakel Versioning er bij OVH voor uit."
 
 msgid "not shared"
 msgstr "niet gedeeld"
@@ -4592,9 +4505,6 @@ msgstr "Nieuw album…"
 msgid "Open folder"
 msgstr "Map openen"
 
-msgid "Share as a web page…"
-msgstr "Delen als webpagina…"
-
 msgid "Analyse"
 msgstr "Analyseren"
 
@@ -4667,17 +4577,20 @@ msgstr "later"
 msgid "Planned, not built yet"
 msgstr "Gepland, nog niet gemaakt"
 
-msgid "On Immich…"
-msgstr "Op Immich…"
+msgid "Web page"
+msgstr "Webpagina"
 
-msgid "On Wikimedia Commons…"
-msgstr "Op Wikimedia Commons…"
+msgid "Immich"
+msgstr "Immich"
 
-msgid "On Pixelfed…"
-msgstr "Op Pixelfed…"
+msgid "Pixelfed"
+msgstr "Pixelfed"
 
-msgid "As a web page…"
-msgstr "Als webpagina…"
+msgid "Wikimedia Commons"
+msgstr "Wikimedia Commons"
+
+msgid "No account to share with yet"
+msgstr "Nog geen account om mee te delen"
 
 msgid "Image to clipboard"
 msgstr "Afbeelding naar het klembord"
@@ -5495,14 +5408,23 @@ msgstr "Een geluid meldt dat er naar een taak moet worden gekeken"
 msgid "Accounts"
 msgstr "Accounts"
 
-msgid "An account is a place online that rangée can reach. What goes there is chosen under Sharing and under Backup."
-msgstr "Een account is een plaats online die rangée kan bereiken. Wat erheen gaat, kiest u onder Delen en onder Back-up."
+msgid "An account is a place online that rangée can reach: to share your photos, to back them up, or to read what that costs."
+msgstr "Een account is een plek online die rangée kan bereiken: om uw foto’s te delen, er een back-up van te maken of te lezen wat dat kost."
+
+msgid "You have no account that can hold shared albums yet."
+msgstr "U hebt nog geen account dat gedeelde albums kan bevatten."
+
+msgid "You have no Immich account yet."
+msgstr "U hebt nog geen Immich-account."
+
+msgid "You have no Pixelfed account yet."
+msgstr "U hebt nog geen Pixelfed-account."
+
+msgid "You have no Wikimedia account yet."
+msgstr "U hebt nog geen Wikimedia-account."
 
 msgid "How your photos are shared: their size, their licence, and what is written on them. You can change it each time you share."
 msgstr "Hoe uw foto’s worden gedeeld: hun grootte, hun licentie en wat erop wordt geschreven. U kunt het bij elk delen wijzigen."
-
-msgid "Ways to share"
-msgstr "Manieren om te delen"
 
 msgid "Nothing is shared by itself: select photos or open an album, then press Share."
 msgstr "Niets wordt vanzelf gedeeld: selecteer foto’s of open een album en klik dan op Delen."
@@ -5510,14 +5432,35 @@ msgstr "Niets wordt vanzelf gedeeld: selecteer foto’s of open een album en kli
 msgid "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
 msgstr "Die staat bij de licentie in de gedeelde kopieën. Uw foto’s op de schijf worden nooit gewijzigd."
 
+msgid "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it."
+msgstr "Een album wordt een webpagina. Wie de link heeft, ziet het, zonder account, tot u het niet meer deelt."
+
+msgid "On the shared photos"
+msgstr "Op de gedeelde foto’s"
+
+msgid "Albums shared now, from the drive in use"
+msgstr "Nu gedeelde albums, van de schijf in gebruik"
+
 msgid "Whether this box starts ticked when you share on Immich"
 msgstr "Of dit vakje bij het begin is aangevinkt als u op Immich deelt"
 
 msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again."
 msgstr "De knop Delen boven de foto’s stuurt de geselecteerde foto’s naar uw Immich-server, met hun bijschrift, sterren, trefwoorden en de namen van de personen die erop staan; een foto die de server al heeft, wordt niet opnieuw verzonden."
 
-msgid "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo."
-msgstr "Selecteer een foto, dan Delen, Op Wikimedia Commons: u schrijft de pagina ervan, en iedereen kan de foto zien en hergebruiken."
+msgid "Select a few photos, press Share and choose your Pixelfed account: they go in one post, with a text."
+msgstr "Selecteer een paar foto’s, druk op Delen en kies uw Pixelfed-account: ze gaan in één bericht, met een tekst."
+
+msgid "The language of the text, the descriptions and the hashtags of your posts"
+msgstr "De taal van de tekst, de beschrijvingen en de hashtags van uw berichten"
+
+msgid "Language of your posts"
+msgstr "Taal van uw berichten"
+
+msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
+msgstr "Als het niet de taal van uw bijschriften is, vertaalt een model ze voor het bericht. Het schrijft ook de tekst van het bericht, uit de bijschriften en de naam van het album. Het model kiest u onder AI. U leest en verbetert de teksten voor ze worden verstuurd. Uw foto’s houden hun bijschriften."
+
+msgid "Select a photo, press Share and choose your Wikimedia account: you write its page, and everyone can see and reuse the photo."
+msgstr "Selecteer een foto, druk op Delen en kies uw Wikimedia-account: u schrijft de pagina ervan, en iedereen kan de foto zien en hergebruiken."
 
 msgid "Where your photos go"
 msgstr "Waar uw foto’s heen gaan"
@@ -5545,45 +5488,6 @@ msgstr "Ik maak foto’s voor WikiPortraits"
 
 msgid "WikiPortraits is a group of volunteers who photograph people at events for Wikipedia. The Share window then asks for the event, under Categories, and adds its banner and its category to the page of the photo."
 msgstr "WikiPortraits is een groep vrijwilligers die voor Wikipedia mensen op evenementen fotograferen. Het deelvenster vraagt dan onder Categorieën naar het evenement, en voegt de banner en de categorie ervan toe aan de pagina van de foto."
-
-msgid "Select a few photos, then Share, On Pixelfed: they go in one post, with a text."
-msgstr "Selecteer enkele foto’s, dan Delen, Op Pixelfed: ze komen in één bericht, met een tekst."
-
-msgid "The language of the text, the descriptions and the hashtags of your posts"
-msgstr "De taal van de tekst, de beschrijvingen en de hashtags van uw berichten"
-
-msgid "Language of your posts"
-msgstr "Taal van uw berichten"
-
-msgid "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions."
-msgstr "Als het niet de taal van uw bijschriften is, vertaalt een model ze voor het bericht. Het schrijft ook de tekst van het bericht, uit de bijschriften en de naam van het album. Het model kiest u onder AI. U leest en verbetert de teksten voor ze worden verstuurd. Uw foto’s houden hun bijschriften."
-
-msgid "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it."
-msgstr "Een album wordt een webpagina. Wie de link heeft, ziet het, zonder account, tot u het niet meer deelt."
-
-msgid "Account that new shared albums go to"
-msgstr "Account waar nieuwe gedeelde albums heen gaan"
-
-msgid "S3, SFTP, FTPS and FTP accounts can hold shared albums. With all but S3, the links begin with the address of your own website."
-msgstr "S3-, SFTP-, FTPS- en FTP-accounts kunnen gedeelde albums bevatten. Bij alle behalve S3 beginnen de links met het adres van uw eigen website."
-
-msgid "On the shared photos"
-msgstr "Op de gedeelde foto’s"
-
-msgid "Albums shared now, from the drive in use"
-msgstr "Nu gedeelde albums, van de schijf in gebruik"
-
-msgid "The albums go to"
-msgstr "De albums gaan naar"
-
-msgid "The links begin with"
-msgstr "De links beginnen met"
-
-msgid "Check that rangée can put an album there, and that others can see it"
-msgstr "Controleren of rangée er een album kan plaatsen, en of anderen het kunnen zien"
-
-msgid "The albums shared there stay online, and the account stays in your list"
-msgstr "De albums die daar gedeeld zijn, blijven online, en het account blijft in uw lijst"
 
 msgid "Each backup below holds your albums a second time: all of them, or only those you choose. Nothing goes there until you press “Sync” or “Back up now”."
 msgstr "Elke back-up hieronder bevat uw albums een tweede keer: allemaal, of alleen die u kiest. Er gaat niets heen totdat u op “Synchronisatie” of “Nu een back-up maken” drukt."
@@ -5614,6 +5518,9 @@ msgstr "Een album wordt in zijn geheel gekopieerd of helemaal niet: nooit maar e
 
 msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the active working drive. The online backup is different: an album you no longer back up stays online."
 msgstr "“Niet kopiëren” verwijdert het album bij de volgende synchronisatie van deze kopie, zodra elke foto ervan op de actieve werkschijf is teruggevonden. De online back-up is anders: een album dat u niet meer back-upt, blijft online."
+
+msgid "Account"
+msgstr "Account"
 
 msgid "The passphrase"
 msgstr "De wachtwoordzin"
@@ -6254,9 +6161,6 @@ msgstr "De server wordt gevraagd…"
 msgid "Not connected: the server was told no."
 msgstr "Niet verbonden: op de server is geweigerd."
 
-msgid "Trying this place…"
-msgstr "Deze plaats wordt getest…"
-
 msgid "Select the working drive first."
 msgstr "Kies eerst de werkschijf."
 
@@ -6530,6 +6434,12 @@ msgstr "Delen op Wikimedia Commons"
 msgid "A post holds a few photos: select {} at most"
 msgstr "Een bericht bevat enkele foto’s: selecteer er hoogstens {}"
 
+msgid "“{}” is not ready yet"
+msgstr "“{}” is nog niet klaar"
+
+msgid "Edit the account"
+msgstr "Het account bewerken"
+
 msgid "Sharing on Pixelfed"
 msgstr "Delen op Pixelfed"
 
@@ -6578,12 +6488,6 @@ msgstr "De wachtwoordzin van “{}” vergeten?"
 msgid "What it holds stays online, and its account stays in your list. To use it again, you will have to type its passphrase."
 msgstr "Wat er staat, blijft online, en het account blijft in uw lijst. Om de opslag opnieuw te gebruiken, moet u de wachtwoordzin opnieuw typen."
 
-msgid "Stop using “{}” for shared albums?"
-msgstr "“{}” niet meer gebruiken voor gedeelde albums?"
-
-msgid "The albums already shared there stay online: whoever has their link still sees them. rangée can change them or stop sharing them only once you choose this account again."
-msgstr "De albums die daar al gedeeld zijn, blijven online: wie de link heeft, ziet ze nog steeds. rangée kan ze pas weer wijzigen of niet meer delen als u dit account opnieuw kiest."
-
 msgid "This copy is being synced: wait for the end."
 msgstr "Deze kopie wordt gesynchroniseerd: wacht tot het klaar is."
 
@@ -6619,15 +6523,6 @@ msgstr "Toch een back-up maken"
 
 msgid "Sync, then back up"
 msgstr "Synchroniseren, dan back-up maken"
-
-msgid "Choose an account for shared albums first"
-msgstr "Kies eerst een account voor gedeelde albums"
-
-msgid "A shared album is a web page: it goes to one of your accounts, of S3, SFTP, FTPS or FTP. Choose which one in the settings, under Sharing."
-msgstr "Een gedeeld album is een webpagina: het gaat naar een van uw accounts, S3, SFTP, FTPS of FTP. Kies welk in de instellingen, onder Delen."
-
-msgid "Open the settings"
-msgstr "De instellingen openen"
 
 msgid "Sharing as a web page"
 msgstr "Delen als webpagina"
@@ -6988,6 +6883,9 @@ msgstr "Instellen afmaken"
 
 msgid "Open the settings of the backup, where what is lacking is typed"
 msgstr "De instellingen van de back-up openen, waar u typt wat ontbreekt"
+
+msgid "Ready"
+msgstr "Klaar"
 
 msgid "No album shared yet"
 msgstr "Nog geen album gedeeld"

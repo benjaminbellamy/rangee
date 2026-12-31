@@ -240,8 +240,6 @@ pub struct Setup {
     pub list: gtk::Box,
     /// What the page of a storage is about.
     pub title: gtk::Label,
-    /// The places for shared albums, and the page of one.
-    pub shared: shared_places::Setup,
     /// Whether the backups go to that storage.
     pub stands: gtk::Label,
     pub about_forget: gtk::Label,
@@ -566,7 +564,6 @@ impl Setup {
 
         let setup = Setup {
             title: setting_pages::title(""),
-            shared: shared_places::Setup::new(sender),
             stands,
             list: backup_blocks::blocks(),
             about_forget,
@@ -574,7 +571,7 @@ impl Setup {
             edited,
             underway,
             filling,
-            account: accounts::Shown::new(sender, None),
+            account: accounts::Shown::new(sender),
             fields_of_server: column(),
             fields_of_s3: column(),
             told_of_ovh: column(),
@@ -733,7 +730,6 @@ impl Setup {
     /// lets be done what can be.
     pub fn show(&self, settings: &Settings) {
         let storages = settings.storages();
-        self.shared.show(settings);
         self.fill_list(&storages);
         let costs: Vec<f64> = storages
             .iter()

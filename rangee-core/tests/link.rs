@@ -18,8 +18,8 @@ use rangee_core::albums::Change;
 use rangee_core::folder_db::FolderDb;
 use rangee_core::library_db::Library;
 use rangee_core::link::{
-    Chosen, NAME, Report, SharedAlbum, check, keep_on_computer, link_now, read, share, still_shown,
-    stop, weight,
+    Chosen, NAME, Report, SharedAlbum, keep_on_computer, link_now, read, share, still_shown, stop,
+    weight,
 };
 use rangee_core::link_change::{Address, edit, rename, small_picture};
 use rangee_core::marks::{Corner, Marks};
@@ -650,18 +650,6 @@ fn a_copy_of_the_drive_knows_the_same_albums() {
     stop(&there, &bucket, &read(&there).unwrap()[0]).unwrap();
     together();
     assert!(read(&here).unwrap()[0].stopped);
-}
-
-#[test]
-fn a_container_is_tested_by_a_file_that_does_not_stay() {
-    let (bucket, server) = stand_in();
-    check(&bucket).unwrap();
-    server.lock().unwrap().closed = true;
-    let told = check(&bucket).unwrap_err().to_string();
-    assert!(told.contains("cannot open it"), "{told}");
-    let server = server.lock().unwrap();
-    assert_eq!(server.sent.len(), 2);
-    assert!(server.objects.is_empty());
 }
 
 #[test]

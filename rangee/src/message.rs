@@ -17,7 +17,7 @@ use rangee_core::tally::{Counts, Tally};
 use rangee_core::xmp::SaidLens;
 
 use crate::account_window::{Then, Typed};
-use crate::accounts::{Connected, Kind};
+use crate::accounts::Connected;
 use crate::memories::Today;
 use crate::place::{Fold, Place, Section};
 use crate::slideshow;
@@ -820,14 +820,15 @@ pub enum Message {
     Processed {
         stopped: bool,
     },
-    /// Asks how to publish the selected photos.
-    Publish,
+    /// Asks how to publish the selected photos with this account.
+    Publish(u32),
     /// The menu of an album: asks how to publish its photos.
-    PublishAlbum(rangee_core::library_db::AlbumTarget),
-    /// Asks how to share the selected photos by a link, or the photos of an
-    /// album, or how to bring up to date an album shared already.
-    ShareByLink,
-    ShareAlbumByLink(rangee_core::library_db::AlbumTarget),
+    PublishAlbum(rangee_core::library_db::AlbumTarget, u32),
+    /// Asks how to share the selected photos by a link from this account, or
+    /// the photos of an album, or how to bring up to date an album shared
+    /// already.
+    ShareByLink(u32),
+    ShareAlbumByLink(rangee_core::library_db::AlbumTarget, u32),
     UpdateSharedAlbum(String),
     ShareByLinkConfirmed(Box<crate::link_window::ToShare>),
     /// An album is shared by its link for the first time.
@@ -861,9 +862,9 @@ pub enum Message {
     /// The publishing of photos ended.
     Published,
     /// Asks what the pages of the selected photos on Commons are to say.
-    AskCommons,
+    AskCommons(u32),
     /// What is known of these photos for their pages.
-    CommonsTaken(Result<Vec<crate::commons::Known>, String>),
+    CommonsTaken(u32, Result<Vec<crate::commons::Known>, String>),
     /// Searches Wikidata or the categories of Commons.
     SearchCommons(crate::commons::Sought, String),
     CommonsFound {
@@ -940,9 +941,7 @@ pub enum Message {
         said: bool,
     },
     /// Asks what to post of the selected photos on Pixelfed.
-    AskPost,
-    /// The post is to go to this account.
-    PostTo(u32),
+    AskPost(u32),
     /// What the server of an account takes.
     PostLimits {
         account: u32,
@@ -990,10 +989,7 @@ pub enum Message {
     StopConnecting,
     /// The window that asks about an account to add, of this kind when it is
     /// known already, or about one to change.
-    AddAccount {
-        kind: Option<Kind>,
-        then: Then,
-    },
+    AddAccount(Then),
     EditAccount(u32),
     /// What was typed there, to be kept.
     AccountTyped(Box<Typed>),
@@ -1039,14 +1035,6 @@ pub enum Message {
     RemoveStorage(u32),
     /// The keyring holds nothing more of this storage.
     StorageForgotten(u32),
-    /// Tries whether albums can be shared from it, then says so.
-    TestSharedPlace(u32),
-    SharedPlaceSaid(u32, String),
-    RemoveSharedPlace(u32),
-    /// The user agreed to it.
-    SharedPlaceForgotten(u32),
-    /// The account shared albums go to from now on.
-    SharedAlbumsGoTo(u32),
     /// The passphrase typed in the settings is to open the backup, or begin
     /// it.
     BackupPassphraseTyped(String),
@@ -1108,8 +1096,6 @@ pub enum Message {
     AlbumsByDefault(bool),
     /// The settings of a storage are to be shown.
     ShowStorage(u32),
-    /// Opens the settings of a connection for shared albums.
-    ShowSharedPlace(u32),
     /// Pictures of the albums shared from this connection.
     SharedCovers(u32, Result<Vec<Thumbnail>, String>),
     /// The albums of the active drive at `root`, for their page.
@@ -1141,10 +1127,8 @@ pub enum Message {
     /// Nothing was changed of an album after all: what is chosen is to be
     /// shown again.
     AlbumAsBefore(Option<String>),
-    /// The settings, at this tab or page.
+    /// The settings, at this tab, section or page.
     ShowSettings(&'static str),
-    /// The list of the ways to share is to say how each stands now.
-    ReadWaysToShare,
     /// The documentation, at this heading.
     ShowManual(String),
     AskInAddressBarChosen(bool),

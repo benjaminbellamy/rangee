@@ -2054,23 +2054,23 @@ configuración de tu cuenta. Da a la clave estos permisos y ningún otro:
 rangée pregunta al servidor si acepta la clave, y luego la pone en el
 depósito de claves del equipo, nunca en la unidad de las fotos.
 
-Puedes añadir varias cuentas, en varios servidores o en el mismo. Dos
-cuentas en el mismo servidor necesitan nombres distintos, y rangée no puede
-saber cuál de ellas recibió una foto. La página de inicio tiene una tarjeta
-para cada cuenta. Lo que se propone al compartir se ajusta en Compartir, en
-la página de Immich.
+Puedes añadir varias cuentas, en varios servidores o en el mismo. Dos cuentas
+en el mismo servidor necesitan nombres distintos, y rangée no puede saber
+cuál de ellas recibió una foto. La página de inicio tiene una tarjeta para
+cada cuenta. Lo que se propone al compartir se ajusta en Compartir, en
+**Immich**.
 
 ### Compartir fotos
 
-Selecciona unas fotos y pulsa Compartir, o elige «Compartir…» en el menú de
-un álbum. Sin ninguna foto seleccionada, compartir en Immich toma todas las
-fotos mostradas. Si tienes varias cuentas, elige primero una: se propone la
-última usada. La ventana lista los álbumes de Immich, el último creado
-primero: elige uno, escribe el nombre de uno nuevo, o «Ningún álbum» para
-que vayan solo a la cronología. También pregunta si hay que enviar los
-archivos RAW: la configuración, en Compartir, dice si esa casilla aparece
-marcada de entrada. Con cada archivo va lo que has dicho de la foto: el pie
-de foto, las estrellas, las palabras clave y los nombres de las personas.
+Selecciona unas fotos, pulsa **Compartir** y elige la cuenta en Immich. O haz
+lo mismo desde **Compartir** en el menú de un álbum. Sin ninguna foto
+seleccionada, compartir en Immich toma todas las fotos mostradas. La ventana
+lista los álbumes de Immich, el último creado primero: elige uno, escribe el
+nombre de uno nuevo, o «Ningún álbum» para que vayan solo a la cronología.
+También pregunta si hay que enviar los archivos RAW: la configuración, en
+Compartir, dice si esa casilla aparece marcada de entrada. Con cada archivo
+va lo que has dicho de la foto: el pie de foto, las estrellas, las palabras
+clave y los nombres de las personas.
 
 Las fotos marcadas para la papelera, o que están en ella, nunca se
 comparten.
@@ -2110,10 +2110,9 @@ vez la misma cuenta, y rangée lo dice.
 
 ### Compartir fotos en una publicación
 
-Selecciona fotos y luego **Compartir**, **En Pixelfed…**. Una ventana
-pregunta:
+Selecciona fotos, pulsa **Compartir** y elige la cuenta en Pixelfed. Una
+ventana pregunta:
 
-- La cuenta, si tienes varias. Se propone la última usada.
 - El texto. Un modelo escribe uno corto a partir de las descripciones de las
   fotos y el nombre de su álbum. Sin modelo, son sus títulos y
   descripciones. Tus palabras clave siguen como hashtags: desmarca las que
@@ -2186,11 +2185,11 @@ alojamiento reales.
 
 ### Elegir adónde van los álbumes compartidos
 
-En la configuración, en Compartir, pulsa **Configurar** en la línea **Página
-web**. Elige la cuenta a la que van los álbumes compartidos nuevos, o pulsa
-**Añadir una cuenta**: las cuentas S3, SFTP, FTPS y FTP pueden contener
-álbumes compartidos. La cuenta de tu copia de seguridad también puede servir.
-Se abre entonces la página de la cuenta elegida.
+No hay nada que elegir de antemano. **Compartir** muestra todos los sitios
+donde puedes compartir, en Página web, Immich, Pixelfed y Wikimedia Commons:
+eliges uno cada vez. Todas las cuentas S3, SFTP, FTPS y FTP pueden contener
+álbumes compartidos, también la de tu copia de seguridad. Las añades en
+Cuentas.
 
 - **S3**: los enlaces empiezan por la dirección que da la empresa. Lo mejor
   es un contenedor solo para los álbumes compartidos, con Versioning
@@ -2201,22 +2200,18 @@ Se abre entonces la página de la cuenta elegida.
   contenedor: sin eso, nadie puede abrir las fotos. El nombre del contenedor
   se ve en los enlaces: elige uno que no diga nada privado.
 - **SFTP, FTPS y FTP**: los enlaces empiezan por la dirección web de la
-  cuenta. La página muestra adónde van los álbumes y por qué empiezan sus
-  enlaces. Para cambiarlo, edita la cuenta.
+  cuenta. Para cambiarla, edita la cuenta.
 
-Luego pulsa **Probar**: rangée envía una página diminuta, la mira como lo
-haría cualquiera y la quita. Muchos servidores SFTP dicen también cuánto
-espacio queda; puede ser el de un disco entero que compartes con otros
-clientes.
-
-**Dejar de usar esta cuenta** quita la cuenta de la página **Página web**. Los
-álbumes compartidos allí siguen en línea, y la cuenta sigue en Cuentas.
+Para probar una cuenta en un servidor, edítala y pulsa **Probar**: rangée
+envía una página diminuta, la mira como lo haría cualquiera y la quita.
+Muchos servidores SFTP dicen también cuánto espacio queda; puede ser el de un
+disco entero que compartes con otros clientes.
 
 ### Compartir un álbum o algunas fotos
 
-Elige **Compartir como página web…** en el menú de un álbum. O selecciona
-fotos, y luego **Compartir**, **Como página web…**: si no hay ninguna foto
-seleccionada, se toman todas las fotos mostradas. Una ventana pregunta:
+En el menú de un álbum, abre **Compartir** y elige la cuenta en Página web. O
+selecciona fotos y haz lo mismo con el botón **Compartir**: si no hay ninguna
+foto seleccionada, se toman todas las fotos mostradas. Una ventana pregunta:
 
 - El título de la página, y una línea de texto si quieres.
 - La dirección de la página: las palabras de las que está hecho el enlace.
@@ -2256,8 +2251,8 @@ Encuentras tus álbumes compartidos en tres sitios:
   los álbumes compartidos allí, sea cual sea la unidad que tiene sus fotos.
 - El panel derecho de un álbum dice dónde está compartido, incluso cuando su
   unidad no está conectada.
-- La configuración, en Compartir, en la página **Página web**, muestra la
-  lista de los álbumes compartidos desde la unidad en uso.
+- La configuración, en Compartir, en **Página web**, muestra la lista de los
+  álbumes compartidos desde la unidad en uso.
 
 Otro equipo conoce estos álbumes cuando ha leído una unidad en la que están
 anotados. Hay tres botones:
@@ -2562,11 +2557,11 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 - **Cuentas**: los lugares en línea a los que rangée puede llegar: S3, SFTP,
   FTPS, FTP, Immich, Pixelfed y Wikimedia Commons, con sus direcciones,
   claves y contraseñas, y qué usa cada uno.
-- **Compartir**: tu nombre, y una línea para cada forma de compartir, que
-  dice lo que está elegido para sus fotos y abre su página. Allí: las cuentas que usa, y la
-  licencia, tu nombre, los códigos, el tamaño máximo y la calidad del JPEG
-  de las fotos compartidas; para los álbumes compartidos como página web, la
-  cuenta a la que van y su lista.
+- **Compartir**: primero tu nombre; después, en la misma página, todo lo que
+  se ajusta para **Página web**, **Immich**, **Pixelfed** y **Wikimedia
+  Commons**: la licencia, tu nombre, los códigos, el tamaño máximo y la
+  calidad del JPEG de las fotos compartidas. Página web tiene además la lista
+  de los álbumes compartidos.
 - **Copia de seguridad**: si tus álbumes siguen la regla 3-2-1, y un bloque
   para cada copia de seguridad: tus copias en otros discos o en un NAS, y
   tus copias de seguridad en línea. Cada una tiene una página. De una copia:

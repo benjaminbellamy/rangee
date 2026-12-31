@@ -2269,6 +2269,8 @@ struct PlaceList {
     /// The actions of that menu that are grey while the AI they need is
     /// turned off.
     actions_need_ai: Vec<(Job, gio::SimpleAction)>,
+    /// The places an album can be shared.
+    share_menu: gio::Menu,
     /// The folders whose trash holds photos: that of another album is grey.
     with_trash: Rc<RefCell<Vec<AlbumTarget>>>,
     /// The drive its albums are on.
@@ -2331,6 +2333,7 @@ impl PlaceList {
             reach: Rc::default(),
             album_menu: None,
             actions_need_ai: Vec::new(),
+            share_menu: gio::Menu::new(),
             with_trash: Rc::default(),
             root: Rc::default(),
             order: Cell::default(),
@@ -2408,8 +2411,24 @@ impl PlaceList {
         };
         about_album("open-folder", Message::OpenAlbumFolder);
         about_album("rename", Message::RenameAlbum);
-        about_album("publish", Message::PublishAlbum);
-        about_album("link", Message::ShareAlbumByLink);
+        about_album("accounts", |_| {
+            Message::ShowSettings(setting_pages::ACCOUNTS)
+        });
+        let share_album: [(&str, SharesAlbum); 2] = [
+            ("publish", Message::PublishAlbum),
+            ("link", Message::ShareAlbumByLink),
+        ];
+        for (name, message) in share_album {
+            let action = gio::SimpleAction::new(name, Some(glib::VariantTy::UINT32));
+            let (sender, chosen) = (self.sender.clone(), chosen.clone());
+            action.connect_activate(move |_, account| {
+                let album = chosen.borrow().clone();
+                if let Some((album, account)) = album.zip(account.and_then(glib::Variant::get)) {
+                    post(&sender, message(album, account));
+                }
+            });
+            actions.add_action(&action);
+        }
         about_album("delete", Message::DeleteAlbum);
         about_album("trash", |album| Message::ShowTrash(Some(album)));
         about_album("analyse", Message::AnalyseAlbum);
@@ -2459,8 +2478,7 @@ impl PlaceList {
         for_album.append(Some(&tr("Open folder")), Some("album.open-folder"));
         for_album.append(Some(&tr("New album…")), Some("album.new"));
         for_album.append(Some(&tr("Rename…")), Some("album.rename"));
-        for_album.append(Some(&tr("Share…")), Some("album.publish"));
-        for_album.append(Some(&tr("Share as a web page…")), Some("album.link"));
+        for_album.append_submenu(Some(&tr("Share")), &self.share_menu);
         for_album.append_submenu(Some(&tr("Analyse")), &analysis_menu("album"));
         let local = gio::Menu::new();
         for_album.append_submenu(Some(&tr("Local copies")), &local);
@@ -2944,14 +2962,56 @@ fn later_button(label: &str) -> gtk::Button {
     button
 }
 
-/// Where the selected photos can be shared.
-fn share_menu() -> gio::Menu {
-    let menu = gio::Menu::new();
-    menu.append(Some(&tr("On Immich…")), Some("photo.publish"));
-    menu.append(Some(&tr("On Wikimedia Commons…")), Some("photo.commons"));
-    menu.append(Some(&tr("On Pixelfed…")), Some("photo.post"));
-    menu.append(Some(&tr("As a web page…")), Some("photo.link"));
-    menu
+/// The actions that share, each with the kind of place it is for, and whether
+/// it takes a whole album.
+const SHARE_ACTIONS: [(&str, Shares, bool); 4] = [
+    ("link", |kind| kind.holds_files(), true),
+    ("publish", |kind| kind == AccountKind::Immich, true),
+    ("post", |kind| kind == AccountKind::Pixelfed, false),
+    ("commons", |kind| kind == AccountKind::Commons, false),
+];
+
+/// Whether an action shares with accounts of a kind.
+type Shares = fn(AccountKind) -> bool;
+/// What asks how to share with the account of this number.
+type SharesPhotos = fn(u32) -> Message;
+type SharesAlbum = fn(AlbumTarget, u32) -> Message;
+
+/// Fills a menu with all the places the selected photos can be shared, or an
+/// album when the actions are those of `album`.
+fn fill_share_menu(menu: &gio::Menu, actions: &str, accounts: &[Account]) {
+    menu.remove_all();
+    let titles = [
+        tr("Web page"),
+        tr("Immich"),
+        tr("Pixelfed"),
+        tr("Wikimedia Commons"),
+    ];
+    for ((action, takes, whole_album), title) in SHARE_ACTIONS.into_iter().zip(titles) {
+        if actions == "album" && !whole_album {
+            continue;
+        }
+        let places = gio::Menu::new();
+        for account in accounts.iter().filter(|account| takes(account.kind)) {
+            // A single “_” would underline the letter after it.
+            let name = format!("{}…", account.called().replace('_', "__"));
+            let item = gio::MenuItem::new(Some(&name), None);
+            item.set_action_and_target_value(
+                Some(&format!("{actions}.{action}")),
+                Some(&account.id.to_variant()),
+            );
+            places.append_item(&item);
+        }
+        if places.n_items() > 0 {
+            menu.append_section(Some(&title), &places);
+        }
+    }
+    if menu.n_items() == 0 {
+        let none = gio::Menu::new();
+        let go = format!("{actions}.accounts");
+        none.append(Some(&tr("Go to Accounts")), Some(&go));
+        menu.append_section(Some(&tr("No account to share with yet")), &none);
+    }
 }
 
 fn copy_menu() -> gio::Menu {
@@ -3518,11 +3578,11 @@ pub struct Ui {
     described_by: RefCell<HashMap<(String, String), String>>,
     /// Where the photos of the drive were published, under the same keys.
     published: RefCell<HashMap<(String, String), Vec<Published>>>,
-    /// The accounts in the settings, the lines that name the one of each
-    /// service, and the window that adds or changes one.
+    /// The accounts in the settings, what is said where photos cannot be
+    /// shared for want of an account, by the action, and the window that adds or changes one.
     accounts: accounts::List,
     costs: costs_window::CostsWindow,
-    services: [(AccountKind, accounts::Shown); 3],
+    lacking_accounts: [(&'static str, gtk::Box); 4],
     account_window: RefCell<std::rc::Weak<AccountWindow>>,
     /// The window that asks what the page of a photo on Commons is to say,
     /// and what was typed in it for each photo not shared yet.
@@ -3532,9 +3592,11 @@ pub struct Ui {
     connecting: RefCell<Arc<AtomicBool>>,
     settings_tabs: gtk::Stack,
     /// The pages of the tabs that have some.
-    pages_of_tabs: [gtk::Stack; 2],
+    backup_pages: gtk::Stack,
     settings_scroller: gtk::ScrolledWindow,
-    ways: setting_pages::Ways,
+    /// The places photos are shared on, by the names of their settings, and
+    /// the title of each in the Sharing tab.
+    sections: [(&'static str, gtk::Label); 4],
     safety: dashboard::Safe,
     script_panel: scripts::Panel,
     /// The scripts being written, each in its window.
@@ -3671,6 +3733,8 @@ pub struct Ui {
     on_selection: Vec<gtk::Widget>,
     compare_button: gtk::Button,
     /// Sharing on Pixelfed and on Commons, which need photos selected.
+    /// The places the selected photos can be shared.
+    share_menu: gio::Menu,
     post_action: gio::SimpleAction,
     commons_action: gio::SimpleAction,
     mark_button: gtk::Button,
@@ -4167,6 +4231,15 @@ impl SettingRows {
         heading.set_margin_top(18);
         self.column.append(&heading);
         self.card.replace(None);
+    }
+
+    /// Starts what is set of one thing among several, under its name.
+    fn section(&self, name: &str) -> gtk::Label {
+        let title = setting_pages::title(name);
+        title.set_margin_top(36);
+        self.column.append(&title);
+        self.card.replace(None);
+        title
     }
 }
 
@@ -6813,7 +6886,7 @@ struct ToPost {
     album: Option<String>,
     /// One of `settings::LANGUAGES`.
     language: Cell<&'static str>,
-    account: Cell<u32>,
+    account: u32,
     taken_at: Option<PlaceName>,
 }
 
@@ -8450,7 +8523,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     // The same actions serve the menu of a photo and the line above them.
     let photo_actions = gio::SimpleActionGroup::new();
     let mut actions_need_ai = std::mem::take(&mut sidebar.actions_need_ai);
-    let selection_actions: [(&str, MessageMaker); 16] = [
+    let selection_actions: [(&str, MessageMaker); 13] = [
         ("here", || Message::OpenPhoto(OpenWith::Here)),
         ("full-screen", || Message::ToggleFullScreen),
         ("raw", || Message::OpenPhoto(OpenWith::Raw)),
@@ -8459,10 +8532,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ("show-files", || Message::ShowPhotoFiles),
         ("compare", || Message::Compare),
         ("analyse", || Message::Process),
-        ("publish", || Message::Publish),
-        ("commons", || Message::AskCommons),
-        ("link", || Message::ShareByLink),
-        ("post", || Message::AskPost),
+        ("accounts", || {
+            Message::ShowSettings(setting_pages::ACCOUNTS)
+        }),
         ("copy-image", || Message::CopyImage),
         ("copy-files", || Message::CopyFiles),
         ("move", || Message::MoveToAlbum),
@@ -8472,6 +8544,22 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         let entry = gio::SimpleAction::new(name, None);
         let sender = sender.clone();
         entry.connect_activate(move |_, _| post(&sender, message()));
+        photo_actions.add_action(&entry);
+    }
+    let share_actions: [(&str, SharesPhotos); 4] = [
+        ("publish", Message::Publish),
+        ("commons", Message::AskCommons),
+        ("link", Message::ShareByLink),
+        ("post", Message::AskPost),
+    ];
+    for (name, message) in share_actions {
+        let entry = gio::SimpleAction::new(name, Some(glib::VariantTy::UINT32));
+        let sender = sender.clone();
+        entry.connect_activate(move |_, account| {
+            if let Some(account) = account.and_then(glib::Variant::get) {
+                post(&sender, message(account));
+            }
+        });
         photo_actions.add_action(&entry);
     }
     let [post_action, commons_action] = ["post", "commons"].map(|name| {
@@ -8511,7 +8599,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let doing = gio::Menu::new();
     doing.append_item(&with_key(&tr("Compare"), "photo.compare", Some("c")));
     doing.append_submenu(Some(&tr("Analyse")), &analysis_menu("photo"));
-    doing.append_submenu(Some(&tr("Share")), &share_menu());
+    let share_menu = gio::Menu::new();
+    doing.append_submenu(Some(&tr("Share")), &share_menu);
     doing.append_submenu(Some(&tr("Copy")), &copy_menu());
     doing.append(Some(&tr("Move to an album…")), Some("photo.move"));
     let script_menu = gio::Menu::new();
@@ -8807,7 +8896,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             tr(
                 "Send photos to a server, for others to see them: those selected or, on Immich and as a web page, all those shown when none is selected",
             ),
-            share_menu(),
+            share_menu.clone(),
         ),
         (
             "edit-copy-symbolic",
@@ -9879,41 +9968,41 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "An account is a place online that rangée can reach. What goes there is chosen under Sharing and under Backup.",
+            "An account is a place online that rangée can reach: to share your photos, to back them up, or to read what that costs.",
         )),
     );
     let accounts = accounts::List::new(&sender, &settings);
     setting_span(&table, &accounts.root);
-    setting_span(&table, &accounts::add_button(&sender, None, Then::Nothing));
-    let services = [
-        AccountKind::Immich,
-        AccountKind::Pixelfed,
-        AccountKind::Commons,
+    setting_span(&table, &accounts::add_button(&sender));
+    let lacking_accounts = [
+        (
+            "link",
+            tr("You have no account that can hold shared albums yet."),
+        ),
+        ("publish", tr("You have no Immich account yet.")),
+        ("post", tr("You have no Pixelfed account yet.")),
+        ("commons", tr("You have no Wikimedia account yet.")),
     ]
-    .map(|kind| {
-        let shown = accounts::Shown::new(&sender, Some(kind));
-        shown.show(&settings.accounts_of(kind));
-        (kind, shown)
-    });
-    let [(_, immich), (_, pixelfed), (_, commons)] = &services;
-    let (table, sharing_pages) = tab_of_pages(setting_pages::SHARING, tr("Sharing"));
-    let back_to_sharing = || (tr("Sharing"), setting_pages::SHARING);
+    .map(|(action, said)| (action, accounts::none(&sender, &said)));
+    let [
+        (_, no_web),
+        (_, no_immich),
+        (_, no_pixelfed),
+        (_, no_commons),
+    ] = &lacking_accounts;
+    let table = tab(setting_pages::SHARING, tr("Sharing"));
     setting_span(
         &table,
         &setting_note(&tr(
             "How your photos are shared: their size, their licence, and what is written on them. You can change it each time you share.",
         )),
     );
-    table.heading(&tr("Ways to share"));
-    let ways_to_share = setting_pages::Ways::new(&sender, &settings);
-    setting_span(&table, &ways_to_share.list);
     setting_span(
         &table,
         &setting_note(&tr(
             "Nothing is shared by itself: select photos or open an album, then press Share.",
         )),
     );
-    table.heading(&tr("Your name"));
     let author = gtk::Entry::new();
     author.set_text(&settings.author());
     author.set_width_chars(30);
@@ -9932,14 +10021,34 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "It goes with the licence, in the copies that are shared. Your photos on the drive are never changed.",
         )),
     );
-    let title = setting_pages::title(&tr("Immich"));
-    let table = page(
-        &sharing_pages,
-        setting_pages::IMMICH,
-        &title,
-        back_to_sharing(),
+    let backup = online_backup::Setup::new(&sender, &settings, underway.clone());
+    let web_section = table.section(&tr("Web page"));
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it.",
+        )),
     );
-    setting_line(&table, &left_label(&tr("Account"), None), &immich.root);
+    setting_span(&table, no_web);
+    table.heading(&tr("On the shared photos"));
+    setting_licence(&table, &sender, &settings, rangee_core::link::NAME);
+    let shared_list = gtk::ListBox::new();
+    shared_list.set_selection_mode(gtk::SelectionMode::None);
+    shared_list.add_css_class("boxed-list");
+    shared_list.set_visible(false);
+    let what = left_label(
+        &tr("Albums shared now, from the drive in use"),
+        Some("heading"),
+    );
+    what.set_margin_top(18);
+    shared_list
+        .bind_property("visible", &what, "visible")
+        .sync_create()
+        .build();
+    setting_span(&table, &what);
+    setting_span(&table, &shared_list);
+    let immich_section = table.section(&tr("Immich"));
+    setting_span(&table, no_immich);
     let raw_to_immich = gtk::Switch::new();
     raw_to_immich.set_tooltip_text(Some(&tr(
         "Whether this box starts ticked when you share on Immich",
@@ -9966,18 +10075,49 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again.",
         )),
     );
-    let title = setting_pages::title(&tr("Wikimedia Commons"));
-    let table = page(
-        &sharing_pages,
-        setting_pages::COMMONS,
-        &title,
-        back_to_sharing(),
-    );
-    setting_line(&table, &left_label(&tr("Account"), None), &commons.root);
+    let pixelfed_section = table.section(&tr("Pixelfed"));
+    setting_span(&table, no_pixelfed);
     setting_span(
         &table,
         &setting_note(&tr(
-            "Select a photo, then Share, On Wikimedia Commons: you write its page, and everyone can see and reuse the photo.",
+            "Select a few photos, press Share and choose your Pixelfed account: they go in one post, with a text.",
+        )),
+    );
+    let languages = text_language_names();
+    let languages: Vec<&str> = languages.iter().map(String::as_str).collect();
+    let post_language = gtk::DropDown::from_strings(&languages);
+    post_language.set_tooltip_text(Some(&tr(
+        "The language of the text, the descriptions and the hashtags of your posts",
+    )));
+    let chosen = settings.post_language();
+    if let Some(at) = TEXT_LANGUAGES.iter().position(|known| *known == chosen) {
+        post_language.set_selected(at as u32);
+    }
+    let changed = sender.clone();
+    post_language.connect_selected_notify(move |list| {
+        post(
+            &changed,
+            Message::PostLanguage(TEXT_LANGUAGES[list.selected() as usize]),
+        );
+    });
+    setting_line(
+        &table,
+        &left_label(&tr("Language of your posts"), None),
+        &post_language,
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions.",
+        )),
+    );
+    setting_licence(&table, &sender, &settings, rangee_core::pixelfed::NAME);
+    let commons_section = table.section(&tr("Wikimedia Commons"));
+    setting_span(&table, no_commons);
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "Select a photo, press Share and choose your Wikimedia account: you write its page, and everyone can see and reuse the photo.",
         )),
     );
     setting_line(
@@ -10078,143 +10218,12 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             "WikiPortraits is a group of volunteers who photograph people at events for Wikipedia. The Share window then asks for the event, under Categories, and adds its banner and its category to the page of the photo.",
         )),
     );
-    let title = setting_pages::title(&tr("Pixelfed"));
-    let table = page(
-        &sharing_pages,
-        setting_pages::PIXELFED,
-        &title,
-        back_to_sharing(),
-    );
-    setting_line(&table, &left_label(&tr("Account"), None), &pixelfed.root);
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "Select a few photos, then Share, On Pixelfed: they go in one post, with a text.",
-        )),
-    );
-    let languages = text_language_names();
-    let languages: Vec<&str> = languages.iter().map(String::as_str).collect();
-    let post_language = gtk::DropDown::from_strings(&languages);
-    post_language.set_tooltip_text(Some(&tr(
-        "The language of the text, the descriptions and the hashtags of your posts",
-    )));
-    let chosen = settings.post_language();
-    if let Some(at) = TEXT_LANGUAGES.iter().position(|known| *known == chosen) {
-        post_language.set_selected(at as u32);
-    }
-    let changed = sender.clone();
-    post_language.connect_selected_notify(move |list| {
-        post(
-            &changed,
-            Message::PostLanguage(TEXT_LANGUAGES[list.selected() as usize]),
-        );
-    });
-    setting_line(
-        &table,
-        &left_label(&tr("Language of your posts"), None),
-        &post_language,
-    );
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "When it is not the language of your captions, a model translates them for the post. It also writes the text of the post, from the captions and the name of the album. The model is chosen under AI. You read and correct the texts before they are sent. Your photos keep their captions.",
-        )),
-    );
-    setting_licence(&table, &sender, &settings, rangee_core::pixelfed::NAME);
-    let backup = online_backup::Setup::new(&sender, &settings, underway.clone());
-    let shared = &backup.shared;
-    let title = setting_pages::title(&tr("Web page"));
-    let table = page(
-        &sharing_pages,
-        setting_pages::LINK,
-        &title,
-        back_to_sharing(),
-    );
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it.",
-        )),
-    );
-    let where_to = left_label(&tr("Account that new shared albums go to"), None);
-    setting_line(&table, &where_to, &shared.choice);
-    // Nothing to choose from without an account.
-    if let Some(card) = where_to.ancestor(gtk::ListBox::static_type()) {
-        shared
-            .choice
-            .bind_property("visible", &card, "visible")
-            .sync_create()
-            .build();
-    }
-    setting_span(&table, &shared.add);
-    setting_span(
-        &table,
-        &setting_note(&tr(
-            "S3, SFTP, FTPS and FTP accounts can hold shared albums. With all but S3, the links begin with the address of your own website.",
-        )),
-    );
-    setting_span(&table, &shared.list);
-    table.heading(&tr("On the shared photos"));
-    setting_licence(&table, &sender, &settings, rangee_core::link::NAME);
-    let shared_list = gtk::ListBox::new();
-    shared_list.set_selection_mode(gtk::SelectionMode::None);
-    shared_list.add_css_class("boxed-list");
-    shared_list.set_visible(false);
-    let what = left_label(
-        &tr("Albums shared now, from the drive in use"),
-        Some("heading"),
-    );
-    what.set_margin_top(18);
-    shared_list
-        .bind_property("visible", &what, "visible")
-        .sync_create()
-        .build();
-    setting_span(&table, &what);
-    setting_span(&table, &shared_list);
-    let back_to_link = (tr("Web page"), setting_pages::LINK);
-    let table = page(
-        &sharing_pages,
-        setting_pages::PLACE,
-        &shared.title,
-        back_to_link,
-    );
-    setting_span(&table, &shared.stands);
-    setting_line(
-        &table,
-        &left_label(&tr("Account"), None),
-        &shared.account.root,
-    );
-    setting_span(&table, &shared.told_of_s3);
-    let details = SettingRows::new();
-    setting_line(
-        &details,
-        &left_label(&tr("The albums go to"), None),
-        &shared.folder,
-    );
-    setting_line(
-        &details,
-        &left_label(&tr("The links begin with"), None),
-        &shared.links,
-    );
-    shared.fields_of_web.append(&details.column);
-    setting_span(&table, &shared.fields_of_web);
-    setting_line(
-        &table,
-        &left_label(
-            &tr("Check that rangée can put an album there, and that others can see it"),
-            None,
-        ),
-        &shared.test,
-    );
-    setting_span(&table, &shared.said);
-    setting_line(
-        &table,
-        &left_label(
-            &tr("The albums shared there stay online, and the account stays in your list"),
-            None,
-        ),
-        &shared.stop,
-    );
+    let sections = [
+        (setting_pages::LINK, web_section),
+        (setting_pages::IMMICH, immich_section),
+        (setting_pages::PIXELFED, pixelfed_section),
+        (setting_pages::COMMONS, commons_section),
+    ];
 
     let (table, backup_pages) = tab_of_pages(setting_pages::BACKUP, tr("Backup"));
     let back_to_backup = || (tr("Backup"), setting_pages::BACKUP);
@@ -11487,16 +11496,16 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         published: RefCell::default(),
         accounts,
         costs,
-        services,
+        lacking_accounts,
         account_window: RefCell::default(),
         commons_window: RefCell::new(None),
         commons_drafts: RefCell::new(HashMap::new()),
         connecting: RefCell::default(),
         writing: RefCell::default(),
         settings_tabs: tabs,
-        pages_of_tabs: [sharing_pages, backup_pages],
+        backup_pages,
         settings_scroller,
-        ways: ways_to_share,
+        sections,
         safety,
         script_panel,
         editors: RefCell::default(),
@@ -11558,6 +11567,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         selected_count,
         on_selection,
         compare_button,
+        share_menu,
         post_action,
         commons_action,
         mark_button,
@@ -11674,6 +11684,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         None => {}
     }
     ui.arrange_ai();
+    ui.fill_share_menus();
     ui.bell_kept(ui.bell.load());
     match Known::read(&news_path()) {
         Ok(known) => {
@@ -13434,26 +13445,29 @@ impl Ui {
                     }
                 }
             }
-            Message::Publish => {
+            Message::Publish(account) => {
                 let photos = self.selected_or_shown_photos();
                 if photos.is_empty() {
                     self.say(&tr("There is no photo to share here"));
                 } else {
-                    self.ask_how_to_publish(photos);
+                    self.ask_how_to_publish(account, photos);
                 }
             }
-            Message::ShareByLink => {
+            Message::ShareByLink(account) => {
                 let rows = self.rows_of(&self.selected_or_shown_photos());
-                self.ask_how_to_share_by_link(rows, None);
+                self.ask_how_to_share_by_link(rows, account, None);
             }
-            Message::ShareAlbumByLink(album) => {
+            Message::ShareAlbumByLink(album, account) => {
                 let rows = self.rows_in(&self.folders_of(&album));
-                self.ask_how_to_share_by_link(rows, None);
+                self.ask_how_to_share_by_link(rows, account, None);
             }
             Message::UpdateSharedAlbum(id) => {
-                if let Some(album) = self.shared_album(&id) {
+                let places = self.settings.shared_places();
+                if let Some(album) = self.shared_album(&id)
+                    && let Some(place) = tasks::place_of(&album, &places)
+                {
                     let rows = self.rows_shared_in(&album);
-                    self.ask_how_to_share_by_link(rows, Some(album));
+                    self.ask_how_to_share_by_link(rows, place.account.id, Some(album));
                 }
             }
             Message::ShareByLinkConfirmed(wanted) => self.share_by_link(*wanted),
@@ -13504,7 +13518,7 @@ impl Ui {
                 }
                 self.remind();
             }
-            Message::PublishAlbum(album) => {
+            Message::PublishAlbum(album, account) => {
                 let Some(name) = album.name() else {
                     return;
                 };
@@ -13533,7 +13547,7 @@ impl Ui {
                 if photos.is_empty() {
                     self.say(&tr("This album has no photo to share"));
                 } else {
-                    self.ask_how_to_publish(photos);
+                    self.ask_how_to_publish(account, photos);
                 }
             }
             Message::PublishConfirmed {
@@ -13550,7 +13564,6 @@ impl Ui {
                 let Some((root, account)) = self.library_root().zip(account) else {
                     return;
                 };
-                self.remember_shared_with(&account);
                 self.publish(tasks::ToPublish {
                     root,
                     wanted: by_folder(photos),
@@ -13575,13 +13588,7 @@ impl Ui {
                     tasks::spawn_remember_albums(self.sender.clone(), root);
                 }
             }
-            Message::AskPost => self.ask_what_to_post(),
-            Message::PostTo(account) => {
-                if let Some(to_post) = &*self.to_post.borrow() {
-                    to_post.account.set(account);
-                }
-                self.ask_server_of_post();
-            }
+            Message::AskPost(account) => self.ask_what_to_post(account),
             Message::PostLimits { account, limits } => {
                 if let Some(window) = &*self.post_window.borrow()
                     && self.is_posted_with(account)
@@ -13653,9 +13660,11 @@ impl Ui {
                     self.post(account, *decided);
                 }
             }
-            Message::AskCommons => self.ask_about_commons(),
-            Message::CommonsTaken(Ok(photos)) => self.ask_what_commons_says(photos),
-            Message::CommonsTaken(Err(error)) => self.say(&error),
+            Message::AskCommons(account) => self.ask_about_commons(account),
+            Message::CommonsTaken(account, Ok(photos)) => {
+                self.ask_what_commons_says(account, photos);
+            }
+            Message::CommonsTaken(_, Err(error)) => self.say(&error),
             Message::SearchCommons(sought, text) => {
                 // Wikidata answers in the language of the screen.
                 let language = crate::keywords::language();
@@ -13817,8 +13826,8 @@ impl Ui {
             Message::StopConnecting => {
                 self.connecting.borrow().store(true, Ordering::Relaxed);
             }
-            Message::AddAccount { kind, then } => {
-                self.open_account_window(Account::default(), kind, then);
+            Message::AddAccount(then) => {
+                self.open_account_window(Account::default(), None, then);
             }
             Message::EditAccount(id) => {
                 if let Some(account) = self.settings.account(id) {
@@ -13884,43 +13893,6 @@ impl Ui {
                 });
                 if self.storage_added(added.map(Some)).is_some() {
                     self.handle(Message::BackupPassphraseTyped(passphrase));
-                }
-            }
-            Message::TestSharedPlace(id) => {
-                if let Some(place) = self.settings.shared_place(id) {
-                    self.handle(Message::SharedPlaceSaid(id, tr("Trying this place…")));
-                    let for_backup = !self.settings.uses_of(place.account.id).0.is_empty();
-                    tasks::spawn_test_shared_place(self.sender.clone(), place, for_backup);
-                }
-            }
-            Message::SharedPlaceSaid(id, said) => {
-                // Another one may be shown by the time the answer comes.
-                if self.backup.shared.edited() == Some(id) {
-                    self.backup.shared.say(&said);
-                }
-            }
-            Message::RemoveSharedPlace(id) => self.ask_to_forget_shared_place(id),
-            Message::SharedPlaceForgotten(id) => {
-                self.shared_places_kept(self.settings.remove_shared_place(id));
-                self.handle(Message::ShowSettings(setting_pages::LINK));
-            }
-            Message::SharedAlbumsGoTo(account) => {
-                let Some(account) = self.settings.account(account) else {
-                    return;
-                };
-                match self.settings.share_from(&account) {
-                    Ok(id) => {
-                        self.shared_places_kept(self.settings.set_shared_albums_go_to(id));
-                        // A server is still to say where the albums go.
-                        let place = self.settings.shared_place(id);
-                        match place.is_some_and(|place| !place.is_named()) {
-                            true => self.handle(Message::ShowSharedPlace(id)),
-                            false => self.handle(Message::ShowSettings(setting_pages::LINK)),
-                        }
-                    }
-                    Err(error) => {
-                        self.say(&format!("{}: {error}", tr("Could not save the settings")));
-                    }
                 }
             }
             Message::DuplicateStorage(id) => {
@@ -14170,10 +14142,6 @@ impl Ui {
                 self.handle(Message::ShowSettings(setting_pages::STORAGE));
                 self.backup.edit(id, &self.settings);
             }
-            Message::ShowSharedPlace(id) => {
-                self.handle(Message::ShowSettings(setting_pages::PLACE));
-                self.backup.shared.edit(id, &self.settings);
-            }
             Message::SharedCovers(id, covers) => {
                 if let Some((_, come)) = self.shared_covers.borrow_mut().get_mut(&id) {
                     *come = true;
@@ -14193,14 +14161,14 @@ impl Ui {
                 self.handle(Message::Go(Place::Settings));
                 self.settings_tabs
                     .set_visible_child_name(setting_pages::tab_of(page));
-                for pages in &self.pages_of_tabs {
-                    if let Some(shown) = pages.child_by_name(page) {
-                        pages.set_visible_child(&shown);
-                    }
+                if let Some(shown) = self.backup_pages.child_by_name(page) {
+                    self.backup_pages.set_visible_child(&shown);
                 }
                 self.settings_scroller.vadjustment().set_value(0.0);
+                if let Some((_, title)) = self.sections.iter().find(|(name, _)| *name == page) {
+                    setting_pages::scroll_to(title, &self.settings_scroller);
+                }
             }
-            Message::ReadWaysToShare => self.ways.show(&self.settings),
             Message::ShowManual(heading) => {
                 self.handle(Message::Go(Place::Help));
                 if let Some(manual) = self.manual.get() {
@@ -16658,7 +16626,8 @@ impl Ui {
             return;
         }
         if let (bell::Kind::Shared, Some(what)) = (told.kind, &told.reminds_of) {
-            self.handle(Message::ShowSettings(setting_pages::LINK));
+            // Not at a section: the page then goes to the album itself.
+            self.handle(Message::ShowSettings(setting_pages::SHARING));
             shared_albums::show_reminded(&self.shared_list, what);
             return;
         }
@@ -17284,11 +17253,10 @@ impl Ui {
 
     /// Has what the pages of the selected photos on Commons are to say asked,
     /// once it is read when and where they were taken.
-    fn ask_about_commons(self: &Rc<Self>) {
-        if self.settings.accounts_of(AccountKind::Commons).is_empty() {
-            self.ask_for_account(AccountKind::Commons);
+    fn ask_about_commons(&self, account: u32) {
+        let Some(account) = self.account_to_share(account) else {
             return;
-        }
+        };
         let (videos, photos): (Vec<_>, Vec<_>) = selected_rows(&self.photo_selection)
             .iter()
             .map(|row| row.borrow::<ListedPhoto>().photo.clone())
@@ -17311,11 +17279,11 @@ impl Ui {
         };
         let photos = self.without_marked(photos);
         if !photos.is_empty() {
-            tasks::spawn_commons_taken(self.sender.clone(), root, photos);
+            tasks::spawn_commons_taken(self.sender.clone(), account.id, root, photos);
         }
     }
 
-    fn ask_what_commons_says(&self, photos: Vec<commons::Known>) {
+    fn ask_what_commons_says(&self, account: u32, photos: Vec<commons::Known>) {
         let Some(root) = self.library_root() else {
             return;
         };
@@ -17323,13 +17291,12 @@ impl Ui {
         if self.commons_window.borrow().is_some() {
             return;
         }
-        let Some(account) = self.chooser_of(AccountKind::Commons) else {
+        let Some(account) = self.settings.account(account) else {
             return;
         };
-        let user = &account.chosen().user;
         let proposals = photos
             .into_iter()
-            .map(|known| self.proposed_on_commons(known, user))
+            .map(|known| self.proposed_on_commons(known, &account.user))
             .collect();
         let sender = self.sender.clone();
         let picture_of = move |folder: &str, stem: &str| {
@@ -17341,7 +17308,7 @@ impl Ui {
         let window = commons::PageWindow::open(
             &self.window,
             &self.sender,
-            account,
+            &account,
             proposals,
             Box::new(picture_of),
         );
@@ -17420,7 +17387,6 @@ impl Ui {
                 ngettext("{} photo", "{} photos", count as u32).replace("{}", &count.to_string())
             }
         };
-        self.remember_shared_with(&account);
         let title = format!("{} — {what}", tr("Sharing on Wikimedia Commons"));
         let (task, cancel) = self.add_task(&title, None, false);
         tasks::spawn_share_on_commons(
@@ -17493,9 +17459,8 @@ impl Ui {
     }
 
     /// Asks what goes in a post on Pixelfed with the selected photos.
-    fn ask_what_to_post(self: &Rc<Self>) {
-        let Some(account) = self.chooser_of(AccountKind::Pixelfed) else {
-            self.ask_for_account(AccountKind::Pixelfed);
+    fn ask_what_to_post(&self, account: u32) {
+        let Some(account) = self.account_to_share(account) else {
             return;
         };
         let photos = self.selected_photos();
@@ -17578,7 +17543,7 @@ impl Ui {
             told,
             album: album_holding(&folders).map(str::to_string),
             language: Cell::new(language),
-            account: Cell::new(account.chosen().id),
+            account: account.id,
             taken_at: taken_at.clone(),
         };
         self.write_post(&window, &to_post, 0.0, true);
@@ -17593,13 +17558,13 @@ impl Ui {
 
     /// The account the post of the window goes to.
     fn account_of_post(&self) -> Option<Account> {
-        let id = self.to_post.borrow().as_ref()?.account.get();
+        let id = self.to_post.borrow().as_ref()?.account;
         self.settings.account(id)
     }
 
     fn is_posted_with(&self, account: u32) -> bool {
         let to_post = self.to_post.borrow();
-        to_post.as_ref().map(|to_post| to_post.account.get()) == Some(account)
+        to_post.as_ref().map(|to_post| to_post.account) == Some(account)
     }
 
     /// Asks the server the post goes to what it takes, and for the place
@@ -17627,21 +17592,29 @@ impl Ui {
         }
     }
 
-    /// The accounts of a service, to choose one of; `None` when there is
-    /// none.
-    fn chooser_of(&self, kind: AccountKind) -> Option<accounts::Chooser> {
-        let first = self.settings.account_to_share(kind)?.id;
-        Some(accounts::Chooser::new(
-            self.settings.accounts_of(kind),
-            first,
-        ))
-    }
-
-    /// The next photos go to this account too, unless another is chosen.
-    fn remember_shared_with(&self, account: &Account) {
-        if let Err(error) = self.settings.shared_with(account) {
-            self.say(&format!("{}: {error}", tr("Could not save the settings")));
-        }
+    /// The account photos are to be shared with. When it lacks something, says
+    /// what, and offers to change it.
+    fn account_to_share(&self, id: u32) -> Option<Account> {
+        let account = self.settings.account(id)?;
+        let lacking = match self.settings.shared_place(id) {
+            Some(place) => shared_places::lacks(&place),
+            None => account.lacks(),
+        };
+        let Some(lacking) = lacking else {
+            return Some(account);
+        };
+        let heading = tr("“{}” is not ready yet").replace("{}", &account.called());
+        let dialog = adw::AlertDialog::new(Some(&heading), Some(&lacking));
+        dialog.add_response("cancel", &tr("Cancel"));
+        dialog.add_response("edit", &tr("Edit the account"));
+        dialog.set_default_response(Some("edit"));
+        dialog.set_close_response("cancel");
+        let sender = self.sender.clone();
+        dialog.connect_response(Some("edit"), move |_, _| {
+            post(&sender, Message::EditAccount(id));
+        });
+        dialog.present(Some(&self.window));
+        None
     }
 
     /// Shares photos in a post on Pixelfed as a task; one at a time.
@@ -17667,7 +17640,6 @@ impl Ui {
             ngettext("{} photo", "{} photos", photos as u32).replace("{}", &photos.to_string())
         );
         let (task, cancel) = self.add_task(&title, None, false);
-        self.remember_shared_with(&account);
         tasks::spawn_post(self.sender.clone(), task, root, account, to_post, cancel);
     }
 
@@ -17699,12 +17671,6 @@ impl Ui {
         let used: Vec<u32> = storages.iter().map(|storage| storage.account.id).collect();
         let accounts = self.settings.accounts();
         backup_window::open(&self.window, &self.sender, &accounts, &used, to);
-    }
-
-    /// Has the account of a service added, there being none yet.
-    fn ask_for_account(self: &Rc<Self>, kind: AccountKind) {
-        self.handle(Message::ShowSettings(setting_pages::ACCOUNTS));
-        self.open_account_window(Account::default(), Some(kind), Then::Nothing);
     }
 
     /// Says how the connection of an account goes, in its window.
@@ -17745,7 +17711,7 @@ impl Ui {
         let is_new = before.is_none();
         let is_moved = before.is_some_and(|before| !before.is_same_place(&account));
         if is_moved {
-            for storage in self.settings.uses_of(account.id).0 {
+            for storage in self.settings.backups_on(account.id) {
                 self.backup_kept(self.settings.keep_storage(&Storage {
                     lacking: None,
                     ..storage
@@ -17815,7 +17781,6 @@ impl Ui {
         match then {
             Then::Nothing => self.handle(Message::ShowAccount(account.id)),
             Then::BackUp => self.handle(Message::BackUpTo(account.id)),
-            Then::Share => self.handle(Message::SharedAlbumsGoTo(account.id)),
             Then::Duplicate(from) => {
                 let added = self.settings.duplicate_storage(from, account);
                 if let Some(to) = self.storage_added(added) {
@@ -17849,14 +17814,20 @@ impl Ui {
         self.accounts.show(&self.settings);
         self.costs.show_accounts(&self.settings);
         self.dashboard.show_costs(self.costs.two_months());
-        self.show_services();
+        self.fill_share_menus();
         self.fill_shared_albums();
     }
 
-    /// Names the accounts of each service on its page.
-    fn show_services(&self) {
-        for (kind, shown) in &self.services {
-            shown.show(&self.settings.accounts_of(*kind));
+    /// Offers every account photos can be shared with.
+    fn fill_share_menus(&self) {
+        let accounts = self.settings.accounts();
+        fill_share_menu(&self.share_menu, "photo", &accounts);
+        fill_share_menu(&self.sidebar.share_menu, "album", &accounts);
+        for (action, takes, _) in SHARE_ACTIONS {
+            let none = !accounts.iter().any(|account| takes(account.kind));
+            for (_, said) in self.lacking_accounts.iter().filter(|(of, _)| *of == action) {
+                said.set_visible(none);
+            }
         }
     }
 
@@ -17865,7 +17836,7 @@ impl Ui {
         let Some(account) = self.settings.account(id) else {
             return;
         };
-        let (storages, places) = self.settings.uses_of(id);
+        let storages = self.settings.backups_on(id);
         let mut told = Vec::new();
         if !storages.is_empty() {
             told.push(tr(
@@ -17877,7 +17848,8 @@ impl Ui {
                 "Make sure the passphrase is written on paper: rangée will not know it any more, and nobody can open the backup without it.",
             ));
         }
-        if !places.is_empty() {
+        let place = self.settings.shared_place(id);
+        if place.is_some_and(|place| !self.shared_from_place(&place).is_empty()) {
             told.push(tr(
                 "Shared albums use it: those already shared stay online, and whoever has their link still sees them. rangée can no longer change them nor stop sharing them.",
             ));
@@ -17918,7 +17890,7 @@ impl Ui {
         let Some(account) = self.settings.account(id) else {
             return;
         };
-        for storage in self.settings.uses_of(id).0 {
+        for storage in self.settings.backups_on(id) {
             self.handle(Message::StorageForgotten(storage.id));
         }
         if account.kind == AccountKind::Immich {
@@ -17973,39 +17945,6 @@ impl Ui {
             tasks::spawn_forget_backup(sender.clone(), id, remove);
         });
         dialog.present(Some(&self.window));
-    }
-
-    /// Asks before a place for shared albums leaves the list: what is shared
-    /// there can no longer be stopped from here.
-    fn ask_to_forget_shared_place(&self, id: u32) {
-        let Some(place) = self.settings.shared_place(id) else {
-            return;
-        };
-        let heading = tr("Stop using “{}” for shared albums?");
-        let heading = heading.replace("{}", &place.account.called());
-        let body = tr(
-            "The albums already shared there stay online: whoever has their link still sees them. rangée can change them or stop sharing them only once you choose this account again.",
-        );
-        let dialog = adw::AlertDialog::new(Some(&heading), Some(&body));
-        dialog.add_response("cancel", &tr("Cancel"));
-        dialog.add_response("go", &tr("Stop"));
-        dialog.set_response_appearance("go", adw::ResponseAppearance::Destructive);
-        dialog.set_default_response(Some("cancel"));
-        dialog.set_close_response("cancel");
-        let sender = self.sender.clone();
-        dialog.connect_response(Some("go"), move |_, _| {
-            post(&sender, Message::SharedPlaceForgotten(id));
-        });
-        dialog.present(Some(&self.window));
-    }
-
-    /// Shows the places for shared albums as they are from now on.
-    fn shared_places_kept(&self, saved: Result<(), glib::Error>) {
-        if let Err(error) = saved {
-            self.say(&format!("{}: {error}", tr("Could not save the settings")));
-        }
-        self.backup.show(&self.settings);
-        self.fill_shared_albums();
     }
 
     /// Shows what the keyring holds from now on.
@@ -18361,9 +18300,8 @@ impl Ui {
 
     /// Asks which album of Immich these photos, each by its album and its
     /// name, go into, and whether their raw files go too.
-    fn ask_how_to_publish(self: &Rc<Self>, photos: Vec<(String, String)>) {
-        let Some(account) = self.chooser_of(AccountKind::Immich) else {
-            self.ask_for_account(AccountKind::Immich);
+    fn ask_how_to_publish(&self, account: u32, photos: Vec<(String, String)>) {
+        let Some(account) = self.account_to_share(account) else {
             return;
         };
         let photos = self.without_marked(photos);
@@ -18378,7 +18316,7 @@ impl Ui {
         let window = ImmichWindow::open(
             &self.window,
             &self.sender,
-            account,
+            &account,
             photos,
             proposed,
             self.settings.publish_with_raw(),
@@ -18425,7 +18363,10 @@ impl Ui {
                 list.append(&shared_albums::lines(album, &around, &self.sender));
             }
         };
-        if let Some(shared) = whole.and_then(|name| self.shared_whole(name)) {
+        for shared in whole
+            .map(|name| self.shared_whole(name))
+            .unwrap_or_default()
+        {
             by_link(&shared, &mut listed);
         }
         let here = self.shared_albums.borrow();
@@ -18454,19 +18395,12 @@ impl Ui {
         }
     }
 
-    /// The album shared now that shows all of this album of the library.
-    fn shared_whole(&self, name: &str) -> Option<SharedAlbum> {
+    /// The albums shared now that show all of this album of the library: one
+    /// for each place it is shared from.
+    fn shared_whole(&self, name: &str) -> Vec<SharedAlbum> {
         let albums = self.shared_albums.borrow();
         let shows = |album: &&SharedAlbum| !album.stopped && album.whole.as_deref() == Some(name);
-        albums.iter().find(shows).cloned()
-    }
-
-    /// The connection an album is shared from, or that new ones go to.
-    fn place_to_share(&self, before: Option<&SharedAlbum>) -> Option<SharedPlace> {
-        match before {
-            Some(before) => tasks::place_of(before, &self.settings.shared_places()),
-            None => self.settings.shared_albums_go_to(),
-        }
+        albums.iter().filter(shows).cloned().collect()
     }
 
     /// The photos of folders of the drive.
@@ -18508,9 +18442,18 @@ impl Ui {
         self.rows_of(&photos)
     }
 
-    /// Asks how to share these photos by a link, or how to bring an album up
-    /// to date with them.
-    fn ask_how_to_share_by_link(&self, photos: Vec<PhotoRow>, before: Option<SharedAlbum>) {
+    /// Asks how to share these photos by a link from this account, or how to
+    /// bring an album up to date with them.
+    fn ask_how_to_share_by_link(
+        &self,
+        photos: Vec<PhotoRow>,
+        account: u32,
+        before: Option<SharedAlbum>,
+    ) {
+        let Some(account) = self.account_to_share(account) else {
+            return;
+        };
+        let place = SharedPlace { account };
         let Some(root) = self.library_root() else {
             return;
         };
@@ -18536,14 +18479,14 @@ impl Ui {
                 (!name.is_empty() && self.is_whole_album(&name, photos.len())).then(|| name.clone())
             }
         };
-        // An album that is shared already keeps its link.
-        let before = before.or_else(|| self.shared_whole(whole.as_deref()?));
-        let place = self.place_to_share(before.as_ref());
-        let ready = |place: &SharedPlace| shared_places::lacks(place).is_none();
-        let Some(place) = place.filter(ready) else {
-            self.ask_for_a_place_to_share();
-            return;
-        };
+        // An album that is shared already from there keeps its link.
+        let before = before.or_else(|| {
+            let shared = self.shared_whole(whole.as_deref()?).into_iter();
+            let from = std::slice::from_ref(&place);
+            shared
+                .into_iter()
+                .find(|album| tasks::place_of(album, from).is_some())
+        });
         let mut rights = self.proposed_rights(rangee_core::link::NAME, &root, &photos);
         if let Some(before) = &before {
             rights.licence = before.rights.as_ref().map(|rights| rights.licence);
@@ -18565,6 +18508,7 @@ impl Ui {
             proposed_title: title,
             whole,
             before,
+            for_backup: !self.settings.backups_on(place.account.id).is_empty(),
             place,
         };
         link_window::ask(&self.window, &self.sender, wanted, rights);
@@ -18575,25 +18519,6 @@ impl Ui {
         let folders = self.of_library(|library| library.folders_of_album(name));
         let rows = self.rows_in(&folders).into_iter();
         rows.filter(|row| !row.marked && !is_video(row)).count() == count
-    }
-
-    /// Says that an account is needed before an album is shared.
-    fn ask_for_a_place_to_share(&self) {
-        let dialog = adw::AlertDialog::new(
-            Some(&tr("Choose an account for shared albums first")),
-            Some(&tr(
-                "A shared album is a web page: it goes to one of your accounts, of S3, SFTP, FTPS or FTP. Choose which one in the settings, under Sharing.",
-            )),
-        );
-        dialog.add_response("cancel", &tr("Cancel"));
-        dialog.add_response("open", &tr("Open the settings"));
-        dialog.set_default_response(Some("open"));
-        dialog.set_close_response("cancel");
-        let sender = self.sender.clone();
-        dialog.connect_response(Some("open"), move |_, _| {
-            post(&sender, Message::ShowSettings(setting_pages::LINK));
-        });
-        dialog.present(Some(&self.window));
     }
 
     /// Whether something is being shared: one at a time. If not, it is now.
@@ -18608,10 +18533,10 @@ impl Ui {
     }
 
     fn share_by_link(&self, to_share: link_window::ToShare) {
-        let place = self.place_to_share(to_share.wanted.before.as_ref());
-        let Some(place) = place.filter(|_| self.starts_sharing()) else {
+        if !self.starts_sharing() {
             return;
-        };
+        }
+        let place = to_share.wanted.place.clone();
         let title = format!("{} — {}", tr("Sharing as a web page"), to_share.title);
         let (task, cancel) = self.add_task(&title, None, false);
         let language = crate::keywords::language().to_string();
@@ -22488,9 +22413,13 @@ impl Ui {
             tasks::spawn_read_shared_albums(self.sender.clone(), open.clone());
         }
         let shared_places = self.settings.shared_places();
-        for place in shared_places.iter().filter(|place| place.is_named()) {
+        for place in &shared_places {
+            // Not every account is there to share from.
+            if self.shared_from_place(place).is_empty() {
+                continue;
+            }
             let card = self.shared_card(place);
-            let name = format!("shared-albums-{}", place.id);
+            let name = format!("shared-albums-{}", place.account.id);
             fall(card.upcast_ref(), Path::new(&name));
             wall.insert(&card, -1);
         }
@@ -22994,14 +22923,16 @@ impl Ui {
             .iter()
             .map(|(album, photo)| format!("{}{}", album.link, photo.small));
         let wanted: Vec<String> = wanted.collect();
-        let asked = self.shared_covers.borrow().get(&place.id).cloned();
+        let asked = self.shared_covers.borrow().get(&place.account.id).cloned();
         let come = match asked {
             Some((of, come)) if of == wanted => come,
             _ if !read || photos.is_empty() => true,
             _ => {
                 let asked = (wanted, false);
-                self.shared_covers.borrow_mut().insert(place.id, asked);
-                tasks::spawn_shared_covers(self.sender.clone(), place.id, photos);
+                self.shared_covers
+                    .borrow_mut()
+                    .insert(place.account.id, asked);
+                tasks::spawn_shared_covers(self.sender.clone(), place.account.id, photos);
                 false
             }
         };
@@ -23047,7 +22978,7 @@ impl Ui {
         press.set_tooltip_text(Some(&tr(
             "See the albums shared from here, change them or stop sharing them",
         )));
-        let (sender, id) = (self.sender.clone(), place.id);
+        let (sender, id) = (self.sender.clone(), place.account.id);
         press.connect_clicked(move |_| post(&sender, Message::Go(Place::Shared(id))));
         let whole = gtk::Box::new(gtk::Orientation::Vertical, 0);
         whole.add_css_class("card");
@@ -23058,13 +22989,13 @@ impl Ui {
         let see: ItemAction = (tr("See the albums"), |id| {
             Message::Go(Place::Shared(storage_in(&id)))
         });
-        let settings: ItemAction = (tr("Settings"), |id| {
-            Message::ShowSharedPlace(storage_in(&id))
+        let settings: ItemAction = (tr("Settings"), |_| {
+            Message::ShowSettings(setting_pages::LINK)
         });
         self.offer(
             &card,
             &whole,
-            Path::new(&place.id.to_string()),
+            Path::new(&place.account.id.to_string()),
             CardOffer {
                 menu: vec![see, settings],
                 buttons: vec![(
@@ -28267,6 +28198,63 @@ mod tests {
         );
         assert_eq!(formats_label("jpg", false, true, false), "jpg+edit");
         assert_eq!(formats_label("jpg", true, false, true), "jpg+xmp ↑");
+    }
+
+    #[test]
+    fn every_account_is_a_place_to_share_under_its_kind() {
+        let account = |id: u32, kind: AccountKind, name: &str| Account {
+            id,
+            kind,
+            name: name.to_string(),
+            ..Account::default()
+        };
+        let accounts = [
+            account(1, AccountKind::Ftps, "my_site"),
+            account(2, AccountKind::Pixelfed, "Ada"),
+            account(3, AccountKind::S3, "photos"),
+            account(4, AccountKind::Ovh, "costs"),
+            account(5, AccountKind::Immich, "Family"),
+        ];
+        let text = |menu: &gio::MenuModel, at: i32, what: &str| {
+            let value = menu.item_attribute_value(at, what, None);
+            value.and_then(|value| value.get::<String>())
+        };
+        let offered = |actions: &str, accounts: &[Account]| -> Vec<String> {
+            let menu = gio::Menu::new();
+            // Filled again, nothing is offered twice.
+            fill_share_menu(&menu, actions, accounts);
+            fill_share_menu(&menu, actions, accounts);
+            let mut told = Vec::new();
+            for at in 0..menu.n_items() {
+                let title = text(menu.upcast_ref(), at, "label").unwrap();
+                let places = menu.item_link(at, "section").unwrap();
+                for at in 0..places.n_items() {
+                    let to = places.item_attribute_value(at, "target", None);
+                    told.push(format!(
+                        "{title}: {} {} {:?}",
+                        text(&places, at, "label").unwrap(),
+                        text(&places, at, "action").unwrap(),
+                        to.and_then(|to| to.get::<u32>())
+                    ));
+                }
+            }
+            told
+        };
+        assert_eq!(
+            offered("photo", &accounts),
+            [
+                "Web page: my__site… photo.link Some(1)",
+                "Web page: photos… photo.link Some(3)",
+                "Immich: Family… photo.publish Some(5)",
+                "Pixelfed: Ada… photo.post Some(2)",
+            ]
+        );
+        // A post holds a few photos: a whole album does not go there.
+        assert_eq!(offered("album", &accounts).len(), 3);
+        assert_eq!(
+            offered("photo", &accounts[3..4]),
+            ["No account to share with yet: Go to Accounts photo.accounts None"]
+        );
     }
 
     #[test]

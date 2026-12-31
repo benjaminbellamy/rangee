@@ -2147,20 +2147,19 @@ Sie können mehrere Konten hinzufügen, auf mehreren Servern oder auf
 demselben. Zwei Konten auf demselben Server brauchen verschiedene Namen, und
 rangée kann nicht unterscheiden, welches von beiden ein Foto bekommen hat.
 Die Startseite hat für jedes Konto eine Karte. Was beim Teilen vorgeschlagen
-wird, stellen Sie unter Teilen ein, auf der Seite von Immich.
+wird, stellen Sie unter Teilen ein, bei **Immich**.
 
 ### Fotos teilen
 
-Wählen Sie Fotos aus und klicken Sie auf Teilen, oder wählen Sie „Teilen…“
-im Menü eines Albums. Ist kein Foto ausgewählt, nimmt das Teilen auf Immich
-alle angezeigten Fotos. Haben Sie mehrere Konten, wählen Sie zuerst eines:
-Vorgeschlagen wird das zuletzt verwendete. Das Fenster listet die Alben von
-Immich auf, das zuletzt angelegte zuerst: Wählen Sie eines, geben Sie den
-Namen eines neuen ein, oder „Kein Album“ nur für die Zeitleiste. Es fragt
-auch, ob die Rohdateien mitgesendet werden sollen: Die Einstellungen sagen
-unter Teilen, ob dieses Feld von Anfang an angehakt ist. Mit jeder Datei
-geht mit, was Sie über das Foto gesagt haben: die Bildunterschrift, die
-Sterne, die Stichwörter und die Namen der Personen.
+Wählen Sie Fotos aus, drücken Sie **Teilen** und wählen Sie das Konto unter
+Immich. Oder tun Sie dasselbe über **Teilen** im Menü eines Albums. Ist kein
+Foto ausgewählt, nimmt das Teilen auf Immich alle angezeigten Fotos. Das
+Fenster listet die Alben von Immich auf, das zuletzt angelegte zuerst: Wählen
+Sie eines, geben Sie den Namen eines neuen ein, oder „Kein Album“ nur für die
+Zeitleiste. Es fragt auch, ob die Rohdateien mitgesendet werden sollen: Die
+Einstellungen sagen unter Teilen, ob dieses Feld von Anfang an angehakt ist.
+Mit jeder Datei geht mit, was Sie über das Foto gesagt haben: die
+Bildunterschrift, die Sterne, die Stichwörter und die Namen der Personen.
 
 Fotos, die für den Papierkorb markiert sind oder darin liegen, werden nie
 geteilt.
@@ -2203,11 +2202,9 @@ Server wieder dasselbe Konto, und rangée sagt es.
 
 ### Fotos in einem Beitrag teilen
 
-Wählen Sie Fotos, dann **Teilen**, **Auf Pixelfed…**. Ein Fenster fragt
-nach:
+Wählen Sie Fotos aus, drücken Sie dann **Teilen** und wählen Sie das Konto
+unter Pixelfed. Ein Fenster fragt nach:
 
-- Dem Konto, wenn Sie mehrere haben. Vorgeschlagen wird das zuletzt
-  verwendete.
 - Dem Text. Ein Modell schreibt einen kurzen aus den Beschreibungen der
   Fotos und dem Namen ihres Albums. Ohne Modell sind es ihre Titel und
   Beschreibungen. Ihre Schlagwörter folgen als Hashtags: Entfernen Sie das
@@ -2282,11 +2279,10 @@ ausprobiert.
 
 ### Wählen, wohin geteilte Alben gehen
 
-Drücken Sie in den Einstellungen unter Teilen in der Zeile **Webseite** auf
-**Einrichten**. Wählen Sie das Konto, in das neue geteilte Alben gehen, oder
-drücken Sie **Konto hinzufügen**: S3-, SFTP-, FTPS- und FTP-Konten können
-geteilte Alben aufnehmen. Auch das Konto Ihrer Sicherung kann dafür dienen.
-Dann öffnet sich die Seite des gewählten Kontos.
+Im Voraus ist nichts zu wählen. **Teilen** listet alle Orte auf, an denen Sie
+teilen können, unter Webseite, Immich, Pixelfed und Wikimedia Commons: Sie
+wählen jedes Mal einen. Jedes S3-, SFTP-, FTPS- und FTP-Konto kann geteilte
+Alben aufnehmen, auch das Ihrer Sicherung. Sie fügen sie unter Konten hinzu.
 
 - **S3**: Die Links beginnen mit der Adresse, die das Unternehmen gibt. Am
   besten ist ein Container nur für geteilte Alben, mit ausgeschaltetem
@@ -2298,23 +2294,20 @@ Dann öffnet sich die Seite des gewählten Kontos.
   Der Name des Containers steht in den Links: Wählen Sie einen, der nichts
   Privates verrät.
 - **SFTP, FTPS und FTP**: Die Links beginnen mit der Webadresse des Kontos.
-  Die Seite zeigt, wohin die Alben gehen und womit ihre Links beginnen. Um
-  das zu ändern, bearbeiten Sie das Konto.
+  Um sie zu ändern, bearbeiten Sie das Konto.
 
-Drücken Sie dann **Testen**: rangée sendet eine winzige Seite, sieht sie an
-wie jeder andere und nimmt sie wieder weg. Viele SFTP-Server sagen auch, wie
-viel Platz frei ist; das kann der einer ganzen Festplatte sein, die Sie mit
-anderen Kunden teilen.
-
-**Dieses Konto nicht mehr verwenden** nimmt das Konto von der Seite
-**Webseite**. Die dort geteilten Alben bleiben online, und das Konto bleibt
-unter Konten.
+Um ein Konto auf einem Server zu testen, bearbeiten Sie es und drücken Sie
+**Testen**: rangée sendet eine winzige Seite, sieht sie an wie jeder andere
+und nimmt sie wieder weg. Viele SFTP-Server sagen auch, wie viel Platz frei
+ist; das kann der einer ganzen Festplatte sein, die Sie mit anderen Kunden
+teilen.
 
 ### Ein Album oder einige Fotos teilen
 
-Wählen Sie **Als Webseite teilen…** im Menü eines Albums. Oder wählen Sie
-Fotos aus, dann **Teilen**, **Als Webseite…**: Ist kein Foto ausgewählt,
-werden alle angezeigten Fotos genommen. Ein Fenster fragt nach:
+Öffnen Sie im Menü eines Albums **Teilen** und wählen Sie das Konto unter
+Webseite. Oder wählen Sie Fotos aus und tun Sie dasselbe mit der Schaltfläche
+**Teilen**: Ist kein Foto ausgewählt, werden alle angezeigten Fotos genommen.
+Ein Fenster fragt nach:
 
 - Dem Titel der Seite und einer Zeile Text, wenn Sie möchten.
 - Der Adresse der Seite: den Wörtern, aus denen der Link besteht.
@@ -2356,8 +2349,8 @@ Ihre geteilten Alben finden Sie an drei Stellen:
   auf, egal welches Laufwerk ihre Fotos enthält.
 - Die rechte Seitenleiste eines Albums sagt, wo es geteilt ist, auch wenn
   sein Laufwerk nicht verbunden ist.
-- Die Einstellungen führen unter Teilen, auf der Seite **Webseite**,
-  die Alben auf, die vom benutzten Laufwerk geteilt sind.
+- Die Einstellungen führen unter Teilen, bei **Webseite**, die Alben auf, die
+  vom benutzten Laufwerk geteilt sind.
 
 Ein anderer Rechner kennt diese Alben, sobald er ein Laufwerk gelesen hat,
 auf dem sie vermerkt sind. Es gibt drei Schaltflächen:
@@ -2667,11 +2660,11 @@ oder eine Karte zu zeichnen.
 - **Konten**: die Orte online, die rangée erreichen kann: S3, SFTP, FTPS,
   FTP, Immich, Pixelfed und Wikimedia Commons, mit ihren Adressen,
   Schlüsseln und Passwörtern, und wofür jedes verwendet wird.
-- **Teilen**: Ihr Name und eine Zeile für jede Art zu teilen, die sagt,
-  was für ihre Fotos gewählt ist, und ihre Seite öffnet. Dort: die Konten, die sie
-  verwendet, und die Lizenz, Ihr Name, die Codes, die maximale Größe und die
-  JPEG-Qualität der geteilten Fotos; für die als Webseite geteilten Alben
-  das Konto, in das sie gehen, und ihre Liste.
+- **Teilen**: zuerst Ihr Name; dann auf derselben Seite alles, was für
+  **Webseite**, **Immich**, **Pixelfed** und **Wikimedia Commons**
+  eingestellt wird: die Lizenz, Ihr Name, die Codes, die maximale Größe und
+  die JPEG-Qualität der geteilten Fotos. Webseite hat auch die Liste der
+  geteilten Alben.
 - **Sicherung**: wie Ihre Alben der 3-2-1-Regel folgen, und ein Block für
   jede Sicherung: Ihre Kopien auf anderen Laufwerken oder einem NAS und Ihre
   Online-Sicherungen. Jede hat eine Seite. Für eine Kopie: ob standardmäßig

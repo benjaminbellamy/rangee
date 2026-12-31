@@ -8,7 +8,7 @@ use gettextrs::{gettext as tr, ngettext};
 use rangee_core::immich::HeldAlbum;
 use rangee_core::publish::Destination;
 
-use crate::accounts::Chooser;
+use crate::accounts::{self, Account};
 use crate::message::{Message, post};
 use crate::move_window::arrows_choose;
 use crate::rights;
@@ -92,7 +92,7 @@ fn line(choice: &Choice) -> gtk::ListBoxRow {
 }
 
 pub struct ImmichWindow {
-    account: Chooser,
+    account: u32,
     entry: gtk::SearchEntry,
     list: gtk::ListBox,
     note: gtk::Label,
@@ -109,7 +109,7 @@ impl ImmichWindow {
     pub fn open(
         parent: &impl IsA<gtk::Widget>,
         sender: &async_channel::Sender<Message>,
-        account: Chooser,
+        account: &Account,
         photos: Vec<(String, String)>,
         proposed: String,
         with_raw: bool,
@@ -148,7 +148,7 @@ impl ImmichWindow {
             "Each raw file is sent with its picture, which stays the one shown",
         )));
         let fields = gtk::Box::new(gtk::Orientation::Vertical, 12);
-        fields.append(&account.root);
+        fields.append(&accounts::goes_to(account));
         fields.append(&entry);
         fields.append(&scroller);
         fields.append(&note);
@@ -184,7 +184,7 @@ impl ImmichWindow {
         rights.connect_changed(look);
 
         let window = Rc::new(ImmichWindow {
-            account,
+            account: account.id,
             entry,
             list,
             note,
@@ -193,12 +193,6 @@ impl ImmichWindow {
             offered: RefCell::default(),
         });
         window.ask_albums(sender);
-        let (changed, asked) = (Rc::downgrade(&window), sender.clone());
-        window.account.connect_changed(move || {
-            if let Some(window) = changed.upgrade() {
-                window.ask_albums(&asked);
-            }
-        });
         let typed = Rc::downgrade(&window);
         window.entry.connect_changed(move |_| {
             if let Some(window) = typed.upgrade() {
@@ -238,7 +232,7 @@ impl ImmichWindow {
             post(
                 &sender,
                 Message::PublishConfirmed {
-                    account: answered.account.chosen().id,
+                    account: answered.account,
                     photos: photos.clone(),
                     into,
                     with_raw: raw.is_active(),
@@ -272,20 +266,19 @@ impl ImmichWindow {
         self.offered.replace((offered, usual));
     }
 
-    /// Asks for the albums of the account that is chosen.
+    /// Asks for the albums of the account.
     fn ask_albums(&self, sender: &async_channel::Sender<Message>) {
-        self.held.take();
         self.fill(None);
         self.note.set_text(&tr("Asking Immich for its albums…"));
         self.note.set_css_classes(&["dim-label"]);
         self.note.set_visible(true);
-        post(sender, Message::AskImmichAlbums(self.account.chosen().id));
+        post(sender, Message::AskImmichAlbums(self.account));
     }
 
     /// Shows the albums an account holds, or why they are not known, if it
-    /// is still the one chosen. What the user chose meanwhile stays chosen.
+    /// is the one of this window. What the user chose meanwhile stays chosen.
     pub fn show_albums(&self, account: u32, albums: Result<Vec<HeldAlbum>, String>) {
-        if account != self.account.chosen().id {
+        if account != self.account {
             return;
         }
         match albums {

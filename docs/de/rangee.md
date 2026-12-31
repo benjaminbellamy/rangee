@@ -1389,6 +1389,40 @@ Wie lange jedes Foto bleibt, von 1 bis 12 Sekunden, wird in den
 Einstellungen unter **Allgemein** gewählt. Anfangs sind es 3 Sekunden. Das
 Mosaik wechselt entsprechend schneller oder langsamer.
 
+### Mosaik
+
+**Mosaik**, neben **Diaschau**, vereint mehrere Fotos in einem Bild, um es
+zu drucken, zu verschicken oder zu behalten. Sind zwei oder mehr Fotos
+ausgewählt, nimmt es diese; sonst die 30 besten der Seite, nach Ihren
+Herzen, dann nach der automatischen Bewertung, und nur eines von denen, die
+sich ähneln. Sie können weniger verlangen oder mehr. Es geht auch mit einem
+Rückblick. Videos und Fotos, die für den Papierkorb markiert sind, werden
+ausgelassen.
+
+Alle Felder des Rasters sind gleich groß. Ein Foto nimmt eines ein, oder
+zwei neben- oder übereinander. Es wird beschnitten, um sie zu füllen, aber
+nie durch die Augen oder den Mund einer Person: Ein Foto, das sich nicht so
+weit beschneiden lässt, behält an zwei Seiten einen schwarzen Streifen. Mit
+**Alle KI ausschalten** weiß *rangée* nicht, wo die Gesichter sind, und
+zeigt jedes Foto ganz.
+
+Der Titel steht in einer Leiste unter den Fotos, in einem Feld zwischen
+ihnen oder nirgends. Sie können ihn ändern, ebenso die Bildunterschrift
+darunter. Sie nennt die Daten; mit **LLM für alles einschalten**
+schlägt ein Modell eine andere vor, wenn genug Fotos eine eigene
+Bildunterschrift haben. Es sieht kein Foto, und was Sie schreiben, bleibt.
+
+**Andere Anordnung** verteilt dieselben Fotos anders. Danach:
+
+- **In einem Album speichern…**: Das Mosaik wird ein Foto des Albums, das
+  Sie wählen; es wird also mit ihm angezeigt, geteilt, kopiert und
+  gesichert. Es bekommt das Datum seines neuesten Fotos. *rangée* setzt nie
+  eines seiner Mosaike in ein anderes, auch nicht in einen Rückblick.
+- **Kopieren**: um es in eine Nachricht oder ein Dokument einzufügen.
+- **Exportieren…**: eine JPEG-Datei im Ordner Ihrer Wahl.
+
+Ihre Fotos werden nicht verändert.
+
 ### Die rechte Seitenleiste
 
 Strg+I zeigt, was über die ausgewählten Fotos bekannt ist: Name, Formate,
@@ -2909,6 +2943,7 @@ kann niemand die Online-Sicherung wieder öffnen.
 - Umschalt+F11: die Fotos der Seite abspielen. Danach Leertaste: anhalten
   oder weiter. Links, Rechts: voriges, nächstes Foto. 1, 2, 3: Fotos,
   bewegte Fotos, Mosaik. Esc: zurück zur Seite.
+- Strg+Umschalt+M: die Fotos der Seite in einem Mosaik vereinen.
 - 0 bis 5: Sterne. F1 bis F5: Farbmarkierung.
 - Entf oder Rücktaste: für den Papierkorb markieren oder die Markierung
   aufheben.

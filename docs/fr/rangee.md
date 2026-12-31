@@ -1369,6 +1369,41 @@ La durée de chaque photo, de 1 à 12 secondes, se règle dans les paramètres,
 sous **Général**. Elle est de 3 secondes au départ. La mosaïque change plus
 ou moins vite selon ce choix.
 
+### Mosaïque
+
+**Mosaïque**, à côté de **Diaporama**, réunit plusieurs photos en une seule
+image, pour l’imprimer, l’envoyer ou la garder. Si deux photos ou plus sont
+sélectionnées, elle prend celles-là ; sinon les 30 meilleures de la page,
+d’après vos cœurs, puis d’après la note automatique, et une seule de celles
+qui se ressemblent. Vous pouvez en demander moins, ou plus. Elle marche
+aussi pour un souvenir. Les vidéos et les photos marquées pour la corbeille
+sont laissées de côté.
+
+Toutes les cases de la grille sont égales. Une photo en prend une, ou deux
+côte à côte ou l’une au-dessus de l’autre. Elle est coupée pour les remplir,
+mais jamais à travers les yeux ou la bouche de quelqu’un : une photo qui ne
+peut pas être coupée autant garde une bande noire de deux côtés. Avec
+**Désactiver toute IA**, *rangée* ne sait pas où sont les visages, et
+chaque photo est montrée entière.
+
+Le titre va dans une bande sous les photos, dans une case parmi elles, ou
+nulle part. Vous pouvez le changer, comme la légende qui le suit. La légende
+donne les dates ; avec **Activer les LLM pour tout**, un modèle en propose
+une autre si assez de photos ont leur propre légende. Il ne voit aucune
+photo, et ce que vous écrivez reste.
+
+**Autre disposition** place les mêmes photos autrement. Ensuite :
+
+- **Enregistrer dans un album…** : la mosaïque devient une photo de l’album
+  que vous choisissez ; elle est donc affichée, partagée, copiée et
+  sauvegardée avec lui. Elle prend la date de sa photo la plus récente.
+  *rangée* ne met jamais une de ses mosaïques dans une autre, ni dans un
+  souvenir.
+- **Copier** : pour la coller dans un message ou un document.
+- **Exporter…** : un fichier JPEG dans le dossier de votre choix.
+
+Vos photos ne sont pas modifiées.
+
 ### Le panneau de droite
 
 Ctrl+I montre ce que l’on sait des photos sélectionnées : nom, formats,
@@ -2875,6 +2910,7 @@ ne pourra rouvrir la sauvegarde en ligne.
 - Maj+F11 : faire défiler les photos de la page. Ensuite, Espace : pause, ou
   continuer. Gauche, Droite : photo précédente, suivante. 1, 2, 3 : photos,
   photos en mouvement, mosaïque. Échap : retour à la page.
+- Ctrl+Maj+M : réunir les photos de la page en une mosaïque.
 - 0 à 5 : étoiles. F1 à F5 : étiquette de couleur.
 - Suppr ou Retour arrière : marquer pour la corbeille, ou retirer la marque.
 - P : photos ou non. V : vidéos ou non. G : photos semblables ensemble ou

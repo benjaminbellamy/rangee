@@ -51,7 +51,7 @@ FEATURES = {
     # What is worked out.
     PURPLE: ([], ["Local AI", "Faces", "Quality", "Text in photos", "Ollama"], ["Smiles", "Open eyes", "Automatic rating", "Written captions", "Scripts in Lua", "AI assistant (MCP)"]),
     # Finding and looking.
-    TEAL: (["Search"], ["Memories", "Map", "Slideshow", "Keywords"], ["Timeline", "People", "Places", "Filters", "Cameras and lenses", "Keyword cloud", "Full screen"]),
+    TEAL: (["Search"], ["Memories", "Map", "Slideshow", "Keywords"], ["Timeline", "People", "Places", "Filters", "Cameras and lenses", "Keyword cloud", "Full screen", "Mosaic"]),
     # Showing to others.
     GREEN: (["Share"], ["Web page", "Immich", "Pixelfed"], ["Licence", "Name on the photo", "Hidden code", "Copy to the clipboard"]),
     # Losing nothing.

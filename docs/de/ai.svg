@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="874" viewBox="0 0 1000 874" font-family="sans-serif" font-size="14">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="908" viewBox="0 0 1000 908" font-family="sans-serif" font-size="14">
   <title>Was KI in rangée tut, je nach Ihrer Wahl</title>
   <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
   <style>
@@ -89,11 +89,11 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <path d="M700.0 403.0l6 6l11 -13" fill="none" stroke="#0073e5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M812.0 403.0l6 6l11 -13" fill="none" stroke="#0073e5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M924.0 403.0l6 6l11 -13" fill="none" stroke="#0073e5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="20" y="438" width="968" height="284" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
-  <text x="36" y="561.0" text-anchor="start" fill="#7764d8" font-size="15" font-weight="bold">LLM in Ollama</text>
-  <text x="36" y="579.0" text-anchor="start" fill="#1f2328" font-size="12">ein Programm, das Sie</text>
-  <text x="36" y="595.0" text-anchor="start" fill="#1f2328" font-size="12">installieren, auf Ihrem</text>
-  <text x="36" y="611.0" text-anchor="start" fill="#1f2328" font-size="12">Rechner</text>
+  <rect x="20" y="438" width="968" height="318" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
+  <text x="36" y="578.0" text-anchor="start" fill="#7764d8" font-size="15" font-weight="bold">LLM in Ollama</text>
+  <text x="36" y="596.0" text-anchor="start" fill="#1f2328" font-size="12">ein Programm, das Sie</text>
+  <text x="36" y="612.0" text-anchor="start" fill="#1f2328" font-size="12">installieren, auf Ihrem</text>
+  <text x="36" y="628.0" text-anchor="start" fill="#1f2328" font-size="12">Rechner</text>
   <text x="240" y="466.0" text-anchor="start" fill="#1f2328" font-size="14">Stichwörter eines Fotos finden</text>
   <line x1="590.0" y1="461.0" x2="602.0" y2="461.0" stroke="#57606a" stroke-width="1.5"/>
   <line x1="702.0" y1="461.0" x2="714.0" y2="461.0" stroke="#57606a" stroke-width="1.5"/>
@@ -134,20 +134,25 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <line x1="702.0" y1="699.0" x2="714.0" y2="699.0" stroke="#57606a" stroke-width="1.5"/>
   <line x1="814.0" y1="699.0" x2="826.0" y2="699.0" stroke="#57606a" stroke-width="1.5"/>
   <path d="M924.0 699.0l6 6l11 -13" fill="none" stroke="#7764d8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="20" y="734" width="968" height="80" rx="10" fill="#57606a" fill-opacity="0.12" stroke="#57606a" stroke-width="1.5"/>
-  <text x="36" y="763.0" text-anchor="start" fill="#57606a" font-size="15" font-weight="bold">Ihr KI-Assistent</text>
-  <text x="36" y="781.0" text-anchor="start" fill="#1f2328" font-size="12">ein eigenes Programm,</text>
-  <text x="36" y="797.0" text-anchor="start" fill="#1f2328" font-size="12">anfangs aus</text>
-  <text x="240" y="762.0" text-anchor="start" fill="#1f2328" font-size="14">In Ihren Fotos für ihn suchen</text>
-  <line x1="590.0" y1="757.0" x2="602.0" y2="757.0" stroke="#57606a" stroke-width="1.5"/>
-  <path d="M700.0 757.0l6 6l11 -13" fill="none" stroke="#57606a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M812.0 757.0l6 6l11 -13" fill="none" stroke="#57606a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M924.0 757.0l6 6l11 -13" fill="none" stroke="#57606a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="240" y="796.0" text-anchor="start" fill="#1f2328" font-size="14">Änderungen vorschlagen, wenn Sie zustimmen</text>
+  <text x="240" y="738.0" text-anchor="start" fill="#1f2328" font-size="14">Bildunterschriften der Mosaike schreiben</text>
+  <line x1="590.0" y1="733.0" x2="602.0" y2="733.0" stroke="#57606a" stroke-width="1.5"/>
+  <line x1="702.0" y1="733.0" x2="714.0" y2="733.0" stroke="#57606a" stroke-width="1.5"/>
+  <line x1="814.0" y1="733.0" x2="826.0" y2="733.0" stroke="#57606a" stroke-width="1.5"/>
+  <path d="M924.0 733.0l6 6l11 -13" fill="none" stroke="#7764d8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="20" y="768" width="968" height="80" rx="10" fill="#57606a" fill-opacity="0.12" stroke="#57606a" stroke-width="1.5"/>
+  <text x="36" y="797.0" text-anchor="start" fill="#57606a" font-size="15" font-weight="bold">Ihr KI-Assistent</text>
+  <text x="36" y="815.0" text-anchor="start" fill="#1f2328" font-size="12">ein eigenes Programm,</text>
+  <text x="36" y="831.0" text-anchor="start" fill="#1f2328" font-size="12">anfangs aus</text>
+  <text x="240" y="796.0" text-anchor="start" fill="#1f2328" font-size="14">In Ihren Fotos für ihn suchen</text>
   <line x1="590.0" y1="791.0" x2="602.0" y2="791.0" stroke="#57606a" stroke-width="1.5"/>
   <path d="M700.0 791.0l6 6l11 -13" fill="none" stroke="#57606a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M812.0 791.0l6 6l11 -13" fill="none" stroke="#57606a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M924.0 791.0l6 6l11 -13" fill="none" stroke="#57606a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="500" y="842" text-anchor="middle" fill="#1f2328" font-size="14" font-weight="bold">Sie möchten keine KI? Ein Klick in den Einstellungen, auf die erste Möglichkeit.</text>
-  <text x="500" y="864" text-anchor="middle" fill="#57606a" font-size="12">Alles läuft auf Ihrem Rechner, außer vielleicht Ihr KI-Assistent.</text>
+  <text x="240" y="830.0" text-anchor="start" fill="#1f2328" font-size="14">Änderungen vorschlagen, wenn Sie zustimmen</text>
+  <line x1="590.0" y1="825.0" x2="602.0" y2="825.0" stroke="#57606a" stroke-width="1.5"/>
+  <path d="M700.0 825.0l6 6l11 -13" fill="none" stroke="#57606a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M812.0 825.0l6 6l11 -13" fill="none" stroke="#57606a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M924.0 825.0l6 6l11 -13" fill="none" stroke="#57606a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="500" y="876" text-anchor="middle" fill="#1f2328" font-size="14" font-weight="bold">Sie möchten keine KI? Ein Klick in den Einstellungen, auf die erste Möglichkeit.</text>
+  <text x="500" y="898" text-anchor="middle" fill="#57606a" font-size="12">Alles läuft auf Ihrem Rechner, außer vielleicht Ihr KI-Assistent.</text>
 </svg>

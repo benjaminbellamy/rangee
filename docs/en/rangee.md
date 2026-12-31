@@ -1251,6 +1251,38 @@ How long each photo stays, from 1 to 12 seconds, is set in the settings,
 under **General**. It is 3 seconds at first. The mosaic changes faster or
 slower with it.
 
+### Mosaic
+
+**Mosaic**, beside **Slideshow**, puts several photos together in one
+picture, to print it, send it or keep it. If two or more photos are
+selected, it takes those; otherwise the 30 best of the page, by your hearts,
+then by the automatic rating, and only one of those that look alike. You can
+ask for fewer, or more. It works for a memory too. Videos and photos marked
+for the trash are left out.
+
+All squares of the grid are the same. A photo takes one, or two side by side
+or one above the other. It is cut to fill them, but never through the eyes
+or the mouth of someone: a photo that cannot be cut that much keeps a black
+band on two sides. With **Disable all AI**, *rangée* does not know where the
+faces are, and every photo is shown whole.
+
+The title goes in a bar below the photos, in a tile among them, or nowhere.
+You can change it, and the caption under it. The caption tells the dates;
+with **Enable LLM for everything**, a model proposes another one if enough
+photos have a caption of their own. It sees no photo, and what you type
+stays.
+
+**Another arrangement** places the same photos differently. Then:
+
+- **Save to an album…**: the mosaic becomes a photo of the album you choose,
+  so it is seen, shared, copied and backed up with it. It takes the date of
+  its latest photo. *rangée* never puts one of its mosaics in another, nor
+  in a memory.
+- **Copy**: to paste it in a message or a document.
+- **Export…**: a JPEG file in the folder you choose.
+
+Your photos are not changed.
+
 ### The right panel
 
 Ctrl+I shows what is known of the selected photos: name, formats, size,
@@ -2648,6 +2680,7 @@ passphrases first: without them, nobody can open the online backup again.
 - Shift+F11: play the photos of the page. Then Space: pause, or go on. Left,
   Right: previous, next photo. 1, 2, 3: photos, moving photos, mosaic.
   Escape: back to the page.
+- Ctrl+Shift+M: put the photos of the page together in a mosaic.
 - 0 to 5: stars. F1 to F5: colour label.
 - Delete or Backspace: mark for the trash, or unmark.
 - P: photos or not. V: videos or not. G: look-alikes together or apart. Q:

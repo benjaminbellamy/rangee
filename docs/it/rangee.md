@@ -1325,6 +1325,38 @@ La durata di ogni foto, da 1 a 12 secondi, si sceglie nelle impostazioni,
 sotto **Generale**. All'inizio è di 3 secondi. Il mosaico cambia più o meno
 in fretta secondo questa scelta.
 
+### Mosaico
+
+**Mosaico**, accanto a **Presentazione**, riunisce più foto in una sola
+immagine, per stamparla, inviarla o tenerla. Se sono selezionate due o più
+foto, prende quelle; altrimenti le 30 migliori della pagina, secondo i
+cuori, poi secondo la valutazione automatica, e una sola di quelle che si
+somigliano. Se ne possono chiedere meno, o di più. Funziona anche con un
+ricordo. I video e le foto segnate per il cestino sono lasciati fuori.
+
+Tutte le caselle della griglia sono uguali. Una foto ne occupa una, o due
+affiancate o una sopra l'altra. È tagliata per riempirle, ma mai attraverso
+gli occhi o la bocca di qualcuno: una foto che non si può tagliare così
+tanto conserva una fascia nera su due lati. Con **Disattiva tutta l'IA**,
+*rangée* non sa dove sono i volti, e ogni foto è mostrata intera.
+
+Il titolo va in una fascia sotto le foto, in un riquadro tra di esse, o da
+nessuna parte. Si può cambiare, come la didascalia che lo segue. Questa
+indica le date; con **Attiva gli LLM per tutto**, un modello ne propone
+un'altra se abbastanza foto hanno una propria didascalia. Non vede nessuna
+foto, e ciò che si scrive resta.
+
+**Altra disposizione** colloca le stesse foto in altro modo. Poi:
+
+- **Salva in un album…**: il mosaico diventa una foto dell'album scelto;
+  così è mostrato, condiviso, copiato e salvato nel backup con esso. Prende
+  la data della sua foto più recente. *rangée* non mette mai un suo mosaico
+  in un altro, né in un ricordo.
+- **Copia**: per incollarlo in un messaggio o in un documento.
+- **Esporta…**: un file JPEG nella cartella scelta.
+
+Le foto non vengono modificate.
+
 ### Il pannello destro
 
 Ctrl+I mostra ciò che si sa delle foto selezionate: nome, formati,
@@ -2793,6 +2825,7 @@ riaprire il backup online.
 - Maiusc+F11: mostrare in sequenza le foto della pagina. Poi, Spazio: pausa,
   o continua. Sinistra, Destra: foto precedente, successiva. 1, 2, 3: foto,
   foto in movimento, mosaico. Esc: ritorno alla pagina.
+- Ctrl+Maiusc+M: riunire le foto della pagina in un mosaico.
 - Da 0 a 5: stelle. Da F1 a F5: etichetta colore.
 - Canc o Backspace: contrassegna per il cestino, o toglie il contrassegno.
 - P: foto o no. V: video o no. G: foto simili insieme o separate. Q: qualità

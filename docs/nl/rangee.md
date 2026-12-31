@@ -1349,6 +1349,40 @@ Hoelang elke foto blijft, van 1 tot 12 seconden, kiest u in de instellingen,
 onder **Algemeen**. In het begin is dat 3 seconden. Het mozaïek verandert
 daarmee sneller of langzamer.
 
+### Mozaïek
+
+**Mozaïek**, naast **Diavoorstelling**, brengt verschillende foto’s samen in
+één afbeelding, om af te drukken, te versturen of te bewaren. Zijn er twee of
+meer foto’s geselecteerd, dan neemt het die; anders de 30 beste van de
+pagina, volgens uw hartjes, daarna volgens de automatische waardering, en
+maar één van de foto’s die op elkaar lijken. U kunt er minder vragen, of
+meer. Het werkt ook voor een terugblik. Video’s en foto’s die voor de
+prullenbak zijn gemarkeerd, worden overgeslagen.
+
+Alle vakken van het raster zijn even groot. Een foto neemt er één in, of
+twee naast of boven elkaar. Ze wordt bijgesneden om ze te vullen, maar nooit
+door de ogen of de mond van iemand: een foto die niet zo ver kan worden
+bijgesneden, houdt aan twee kanten een zwarte balk. Met **Alle AI
+uitschakelen** weet *rangée* niet waar de gezichten zijn, en wordt elke foto
+in haar geheel getoond.
+
+De titel staat in een balk onder de foto’s, in een vak ertussen, of nergens.
+U kunt hem wijzigen, net als het bijschrift eronder. Dat noemt de datums;
+met **LLM voor alles inschakelen** stelt een model een ander voor als
+genoeg foto’s een eigen bijschrift hebben. Het ziet geen enkele foto, en wat
+u typt, blijft staan.
+
+**Andere indeling** plaatst dezelfde foto’s anders. Daarna:
+
+- **Opslaan in een album…**: het mozaïek wordt een foto van het album dat u
+  kiest; het wordt dus samen daarmee getoond, gedeeld, gekopieerd en
+  geback-upt. Het krijgt de datum van zijn nieuwste foto. *rangée* zet nooit
+  een van zijn mozaïeken in een ander, en ook niet in een terugblik.
+- **Kopiëren**: om het in een bericht of document te plakken.
+- **Exporteren…**: een JPEG-bestand in de map van uw keuze.
+
+Uw foto’s worden niet gewijzigd.
+
 ### Het rechterpaneel
 
 Ctrl+I toont wat bekend is over de geselecteerde foto’s: naam, formaten,
@@ -2831,6 +2865,7 @@ online back-up nog openen.
 - Shift+F11: de foto’s van de pagina afspelen. Daarna Spatie: pauze, of
   doorgaan. Links, Rechts: vorige, volgende foto. 1, 2, 3: foto’s, bewegende
   foto’s, mozaïek. Escape: terug naar de pagina.
+- Ctrl+Shift+M: de foto’s van de pagina samenbrengen in een mozaïek.
 - 0 tot en met 5: sterren. F1 tot en met F5: kleurlabel.
 - Delete of Backspace: markeren voor de prullenbak, of de markering
   opheffen.

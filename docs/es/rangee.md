@@ -1339,6 +1339,39 @@ Cuánto permanece cada foto, de 1 a 12 segundos, se elige en la
 configuración, en **General**. Al principio son 3 segundos. El mosaico
 cambia más o menos rápido según esa elección.
 
+### Mosaico
+
+**Mosaico**, junto a **Pase de diapositivas**, reúne varias fotos en una
+sola imagen, para imprimirla, enviarla o guardarla. Si hay dos o más fotos
+seleccionadas, toma esas; si no, las 30 mejores de la página, según tus
+corazones y después según la puntuación automática, y solo una de las que se
+parecen. Puedes pedir menos, o más. También funciona con un recuerdo. Los
+vídeos y las fotos marcadas para la papelera se dejan fuera.
+
+Todas las casillas de la cuadrícula son iguales. Una foto ocupa una, o dos
+una al lado de la otra o una encima de la otra. Se recorta para llenarlas,
+pero nunca a través de los ojos o la boca de alguien: una foto que no se
+puede recortar tanto conserva una franja negra en dos lados. Con
+**Desactivar toda la IA**, *rangée* no sabe dónde están las caras, y cada
+foto se muestra entera.
+
+El título va en una franja debajo de las fotos, en una casilla entre ellas o
+en ningún sitio. Puedes cambiarlo, igual que el pie de foto que lo sigue.
+Este indica las fechas; con **Activar los LLM para todo**, un modelo propone
+otro si bastantes fotos tienen su propio pie. No ve ninguna foto, y lo que
+escribas se queda.
+
+**Otra disposición** coloca las mismas fotos de otra manera. Después:
+
+- **Guardar en un álbum…**: el mosaico se convierte en una foto del álbum
+  que elijas; así se ve, se comparte, se copia y se respalda con él. Lleva
+  la fecha de su foto más reciente. *rangée* nunca pone uno de sus mosaicos
+  en otro, ni en un recuerdo.
+- **Copiar**: para pegarlo en un mensaje o un documento.
+- **Exportar…**: un archivo JPEG en la carpeta que elijas.
+
+Tus fotos no se modifican.
+
 ### El panel derecho
 
 Ctrl+I muestra lo que se sabe de las fotos seleccionadas: nombre, formatos,
@@ -2802,6 +2835,7 @@ ellas, nadie podrá volver a abrir la copia de seguridad en línea.
 - Mayús+F11: reproducir las fotos de la página. Después, Espacio: pausa, o
   continuar. Izquierda, Derecha: foto anterior, siguiente. 1, 2, 3: fotos,
   fotos en movimiento, mosaico. Escape: volver a la página.
+- Ctrl+Mayús+M: reunir las fotos de la página en un mosaico.
 - 0 a 5: estrellas. F1 a F5: etiqueta de color.
 - Supr o Retroceso: marcar para la papelera, o quitar la marca.
 - P: fotos o no. V: vídeos o no. G: fotos parecidas juntas o separadas. Q:

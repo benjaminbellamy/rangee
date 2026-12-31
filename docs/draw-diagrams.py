@@ -227,12 +227,12 @@ SHADES = [("#ffdde3", "#4a0614"), ("#ff9aab", "#4a0614"), ("#d9173f", "#fffefd")
 KINDS = [
     (GREEN, "Without AI", "calculated by rangée", [("Sharpness, light, automatic rating", 0), ("Look-alikes", 0)]),
     (BLUE, "AI inside rangée", "small models, nothing to install", [("Find faces, group people", 1), ("See smiles and open eyes", 1), ("Read the text on photos", 1)]),
-    (PURPLE, "LLM in Ollama", "a program you install, on your computer", [("Find the keywords of a photo", 2), ("Sort your keywords", 2), ("Understand the address bar", 2), ("Write, correct and explain scripts", 2), ("Write captions and titles", 3), ("Write and translate posts", 3), ("Fill in the fields of Wikimedia Commons", 3), ("Write the lines of the memories", 3)]),
+    (PURPLE, "LLM in Ollama", "a program you install, on your computer", [("Find the keywords of a photo", 2), ("Sort your keywords", 2), ("Understand the address bar", 2), ("Write, correct and explain scripts", 2), ("Write captions and titles", 3), ("Write and translate posts", 3), ("Fill in the fields of Wikimedia Commons", 3), ("Write the lines of the memories", 3), ("Write the captions of mosaics", 3)]),
     (LINE, "Your AI assistant", "a program of yours, off at first", [("Search your photos for it", 1), ("Propose changes, if you agree", 1)]),
 ]
 ROW, LEFT, WIDE = 34, 540, 112
 TITLE = "What AI does in rangée, depending on your choice"
-d = D(1000, 874, TITLE)
+d = D(1000, 908, TITLE)
 lines_at(500, 32, [tr(TITLE)], bold=True, size=20)
 RIGHT = LEFT + 4 * WIDE
 # What each side of the table is: without that, nobody can read it.

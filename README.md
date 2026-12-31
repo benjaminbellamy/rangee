@@ -213,6 +213,9 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   throws away in two steps.
 - Plays photos as a slideshow: one by one, slowly moving towards the faces,
   or as a sliding mosaic.
+- Puts the best photos of an album or a memory, or those you selected, in one
+  picture: a mosaic with a title, never cut through eyes or a smile. To print,
+  send, or save in an album.
 - Puts right the photos of anamorphic lenses when showing and sharing
   them, without changing the files.
 - Finds the photos that name the wrong lens, when the camera knew nothing
@@ -365,10 +368,6 @@ What is planned and not built yet, roughly in this order:
 - **People**: learning from your answers. A face you refuse for someone should
   also keep away the faces that look like it.
 - **Search without accents**: “heloise” should find the photos of “Héloïse”.
-- **Mosaic**, next to the slideshow: one picture made of the selected photos, or
-  of the whole album or memory. No eyes nor smile cut off, the title and
-  the caption of the album on a tile or a bar. To copy, export or save in
-  the album; that of a memory, in an album you choose.
 - **The codes on shared photos**, visible or hidden: a simpler way to choose and
   use them.
 - **The main menu**, tidied up or removed: little is left in it.

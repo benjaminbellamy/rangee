@@ -9,8 +9,8 @@ Un solo programma di foto per importare, ordinare, condividere e salvare. Funzio
 - [A che cosa serve *rangée*](#a-che-cosa-serve-rangée)
 - [Le parole usate qui](#le-parole-usate-qui)
 - [Un flusso di lavoro tipico](#un-flusso-di-lavoro-tipico)
-- [Scegliere l'unità di lavoro](#scegliere-lunità-di-lavoro)
-- [Copie dell'unità di lavoro](#copie-dellunità-di-lavoro)
+- [Le proprie unità](#le-proprie-unità)
+- [Copie di un'unità](#copie-di-ununità)
 - [Portare a casa le foto di un viaggio](#portare-a-casa-le-foto-di-un-viaggio)
 - [Account](#account)
 - [Fare il backup online](#fare-il-backup-online)
@@ -51,12 +51,13 @@ computer, senza account e senza abbonamento.
 
 ![Una nuvola delle funzioni di rangée](features.svg)
 
-Il backup cifrato va su uno spazio compatibile S3 che affitti o gestisci tu,
-o su un server via SFTP, FTPS o FTP, come quello del tuo sito. Un album si
-può condividere come pagina web tramite gli stessi posti. Con l'unità di lavoro,
-un secondo disco o un NAS, e quel backup altrove, le tue foto seguono la
-[regola 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tre
-copie, su due tipi di supporto, una delle quali fuori casa.
+Il backup cifrato va su uno spazio compatibile S3 che affitti o gestisci tu, o
+su un server via SFTP, FTPS o FTP, come quello del tuo sito. Un album si può
+condividere come pagina web tramite gli stessi posti. Con la tua unità, una
+copia sincronizzata su un secondo disco o un NAS, e quel backup altrove, le
+tue foto seguono la [regola
+3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tre copie, su
+due tipi di supporto, una delle quali fuori casa.
 
 *rangée* prende le foto da una scheda di memoria, da un telefono o da una
 fotocamera, le mette su un'unità dell'utente, dimostra che ogni copia è uguale
@@ -126,8 +127,14 @@ il diritto di:
 
 ## Le parole usate qui
 
-- **Unità di lavoro**: la cartella che contiene le foto. Può essere un disco
-  esterno, una cartella del proprio computer o una cartella di rete.
+- **Unità**: la cartella che contiene le foto. Può essere un disco esterno,
+  una cartella del proprio computer o una cartella di rete.
+- **Unità aperta**: un'unità di cui si vedono e si modificano gli album. Se ne
+  possono aprire diverse insieme.
+- **Unità di importazione**: l'unità aperta in cui vanno le foto nuove. Ce n'è
+  una sola.
+- **Copia sincronizzata**: un'unità che contiene gli album di un'altra.
+  **Sincronizzazione** la aggiorna.
 - **Sorgente**: il posto da cui provengono le foto: una scheda di memoria,
   un telefono o una fotocamera collegati via USB, o una cartella qualsiasi.
 - **Album**: un gruppo di foto con un nome, che è una cartella sull'unità.
@@ -166,7 +173,7 @@ album con lo stesso nome e altre foto, un messaggio chiede di rinominarne uno.
 
 ![Un flusso di lavoro tipico](workflow.svg)
 
-1. Collegare l'unità di lavoro e la scheda di memoria.
+1. Collegare l'unità di importazione e la scheda di memoria.
 2. Nella pagina Importa, spuntare i giorni da importare e dare un nome di
    album a quelli che vanno insieme.
 3. Premere Importa. Ogni file viene copiato e verificato; poi, se è stato
@@ -183,30 +190,37 @@ album con lo stesso nome e altre foto, un messaggio chiede di rinominarne uno.
    mostra la copia modificata.
 8. Condividere le foto scelte sul proprio server Immich, su Pixelfed o come
    pagina web.
-9. Di tanto in tanto, verificare l'unità: ogni file viene riletto e
+9. Di tanto in tanto, verificare le unità: ogni file viene riletto e
    confrontato con la sua somma di controllo.
 
-## Scegliere l'unità di lavoro
+## Le proprie unità
 
 La pagina iniziale elenca le unità che *rangée* conosce, le sorgenti
 collegate e il luogo di condivisione, una volta impostato.
 
-- **Scegli l'unità di lavoro** chiede una cartella. *rangée* vi crea una
-  cartella nascosta `.rangee` e non cambia nient'altro di ciò che c'è già.
+- **Apri un'unità…** chiede una cartella. Se è un'unità di *rangée*, viene
+  aperta. Altrimenti *rangée* chiede se conservarvi le foto nuove: allora vi
+  crea una cartella nascosta `.rangee`, non cambia nient'altro di ciò che c'è
+  già, e quell'unità diventa l'unità di importazione.
 - La scheda di un'unità dice prima che cos'è: **Questo computer**, **Disco
-  esterno** o **NAS**; poi il suo stato: attiva, copia sincronizzata, non
-  collegata, non connessa. Lo dice anche quando l'unità è assente, con che
-  cosa fare per vedere le sue foto. **Connessa, nessuna foto di *rangée***
-  vuol dire che l'unità c'è, ma non contiene una libreria.
-- L'interruttore sulla scheda di un'unità ne fa l'**unità di lavoro
-  attiva**, dove vanno le importazioni. Disattivarlo non cambia nulla
-  sull'unità e non la espelle.
+  esterno** o **NAS**; poi il suo stato: unità di importazione, unità aperta,
+  copia sincronizzata, collegata ma non aperta, non collegata, non connessa; e
+  se è bloccata. Lo dice anche quando l'unità è assente, con che cosa fare per
+  vedere le sue foto. **Connessa, nessuna foto di *rangée*** vuol dire che
+  l'unità c'è, ma non contiene una libreria.
+- L'interruttore sulla scheda di un'unità la apre, accanto a quelle già
+  aperte: si vedono allora insieme gli album, le date, i luoghi e le persone
+  di tutte. Disattivarlo chiude l'unità. Questo non cambia nulla su di essa e
+  non la espelle.
+- **Importa qui**, sulla scheda di un'unità aperta, vi manda da quel momento
+  le foto nuove. Se si chiude o si scollega l'unità di importazione,
+  nessun'altra prende il suo posto: *rangée* non sceglie mai da solo.
 - La scheda di un'unità mostra la sua dimensione, lo spazio libero, le sue
-  ultime foto e la sua salute. In basso, **Apri**, **Importa** o
-  **Lavoraci** fanno le cose abituali. **Altro** contiene il resto: i suoi
-  rapporti di salute, o la rimozione dall'elenco (nulla viene eliminato
-  dall'unità). Le foto restano sulla scheda, in grigio, quando l'unità non è
-  connessa.
+  ultime foto e la sua salute. In basso, **Apri**, **Importa** o **Importa
+  qui** fanno le cose abituali. **Altro** contiene il resto: i suoi rapporti
+  di salute, **Chiudi questa unità**, o la rimozione dall'elenco (nulla viene
+  eliminato dall'unità). Le foto restano sulla scheda, in grigio, quando
+  l'unità non è connessa.
 - Una cartella di rete deve prima essere connessa nel gestore di file;
   *rangée* può poi connetterla di nuovo con un clic. È più lenta, e i suoi
   database possono danneggiarsi se la connessione cade mentre *rangée*
@@ -216,6 +230,44 @@ collegate e il luogo di condivisione, una volta impostato.
   aperta automaticamente: *rangée* dice quale computer e da quando, e chiede
   prima di usarla comunque. Così due computer non lavorano sulla stessa
   unità di rete nello stesso momento.
+
+### Che cosa permette ogni unità
+
+- **Unità di importazione**: se ne vedono, modificano, condividono e copiano
+  online gli album, e le foto nuove vanno lì.
+- **Unità aperta**: lo stesso, senza le foto nuove.
+- **Copia sincronizzata**: **Sincronizzazione** la riempie. Si può aprire al
+  posto del suo originale.
+- **Un'unità scollegata**: i suoi album restano nell'elenco, in grigio. Una
+  ricerca dice quale unità li contiene.
+- **Un'unità bloccata**: se ne vedono, condividono e copiano online gli album,
+  ma nulla vi cambia. Vedi [Bloccare un'unità](#bloccare-ununità).
+
+Un backup online non è un'unità: non si apre mai, si può solo
+[sfogliare](#sfogliare-il-backup) e [ripristinare](#ripristinare-le-foto), per
+intero o in parte.
+
+I ricordi e l'assistente IA guardano solo l'unità di importazione.
+
+Ogni unità porta con sé anche l'elenco degli album delle altre unità, con
+quattro piccole immagini di ciascuno, ma mai le chiavi né le password. Su un
+computer nuovo, aprire l'ultima unità usata: *rangée* le conosce allora tutte.
+
+### Iniziare una nuova unità
+
+Quando l'unità è quasi piena, premere **Inizia una nuova unità…** nella pagina
+iniziale e scegliere una cartella vuota su quella nuova. Le foto nuove vanno
+lì da quel momento. La vecchia unità resta aperta e nulla viene copiato: i
+suoi album restano dove sono.
+
+Un album sta su una sola unità. Per continuarne uno vecchio, dare un altro
+nome a quello nuovo, come «Famiglia 2027» dopo «Famiglia 2026».
+
+### Spostare foto su un'altra unità
+
+Quando le due unità sono aperte, selezionare le foto, premere **Sposta** e
+scegliere un album dell'altra unità. Le foto vi vengono copiate e controllate.
+Le prime vanno poi nel cestino dell'album che lasciano.
 
 ### Bloccare un'unità
 
@@ -240,40 +292,38 @@ I riquadri in cima alla pagina iniziale dicono a che punto sono le tue foto.
 Premine uno per saperne di più.
 
 - **3 copie, 2 tipi di unità, 1 altrove** sono le tre parti della regola
-  3-2-1. Verde: tutte le tue foto la seguono. Rosso: nessuna la segue.
-  Giallo: alcune la seguono, e *rangée* dice quanti album la seguono per
-  intero, come **1 di 3 album**; o quante foto non la seguono, quando non
-  sono in nessun album o non sono sull'unità attiva. Due cartelle della
-  stessa unità contano come una sola copia, e un luogo di condivisione non è
-  una copia.
+  3-2-1. Verde: tutte le tue foto la seguono. Rosso: nessuna la segue. Giallo:
+  alcune la seguono, e *rangée* dice quanti album la seguono per intero, come
+  **1 di 3 album**; o quante foto non la seguono, quando non sono in nessun
+  album o non sono sulle unità aperte. Due cartelle della stessa unità contano
+  come una sola copia, e un luogo di condivisione non è una copia.
 - Il backup cifrato online conta come una copia conservata altrove, su un
   tipo di disco a sé. Le foto non ancora inviate fanno diventare gialla la
   regola.
 - *rangée* non può sapere dove è conservata un'unità. Per dirlo, spunta
   **Conservata altrove** nel menu **Altro** della sua scheda.
-- **Foto** conta le foto dell'unità di lavoro attiva; poi quelle
-  raggiungibili ora, su tutte le unità connesse; poi tutte quelle che *rangée*
-  conosce, anche sulle unità assenti. Ogni foto conta una sola volta, anche
-  se ha più copie.
+- **Foto** conta le foto delle unità aperte; poi quelle raggiungibili ora, su
+  tutte le unità connesse; poi tutte quelle che *rangée* conosce, anche sulle
+  unità assenti. Ogni foto conta una sola volta, anche se ha più copie.
 - **Liberi** è lo spazio che resta su tutte le tue unità, con quello che
   occupano le tue foto e gli altri file.
 - **spazio online** è quanto costano davvero i tuoi spazi su OVH, questo
   mese finora e il mese precedente. Il riquadro c'è solo quando *rangée* ha
   potuto leggerlo: vedi [Quanto costa davvero](#quanto-costa-davvero).
-- Album, fotocamere, obiettivi, paesi, volti e parole chiave sono quelli
-  dell'unità di lavoro attiva.
+- Album, fotocamere, obiettivi, paesi, volti e parole chiave sono quelli delle
+  unità aperte.
 - Premere il riquadro 3-2-1 dice a quante foto manca una copia, e premere
   **Liberi** dà lo spazio in dettaglio. **Foto** apre la Cronologia, i volti
   aprono la pagina delle persone, e gli altri mostrano la loro sezione del
   pannello sinistro.
-- Una scheda **Cestino**, accanto all'unità di lavoro attiva, mostra quattro
-  delle foto contrassegnate per il cestino o già nel cestino dei suoi album.
-  Dice quante sono, quanti album hanno foto nel cestino e lo spazio che
+- Una scheda **Cestino**, accanto alla prima unità, mostra quattro delle foto
+  delle unità aperte contrassegnate per il cestino o già nel cestino del loro
+  album. Dice quante sono, quanti album hanno foto nel cestino e lo spazio che
   occupano, o che il cestino è vuoto. Il suo pulsante è il passo successivo:
-  **Sposta tutte nel cestino**, poi **Svuota il cestino…**, che prima
-  chiede. **Rimuovi tutti i contrassegni** e **Ripristina tutte** sono in
-  **Altro**. Un clic sulla scheda mostra tutte le foto nel cestino.
-- Un clic sull'unità di lavoro attiva apre l'ultimo album guardato.
+  **Sposta tutte nel cestino**, poi **Svuota il cestino…**, che prima chiede.
+  **Rimuovi tutti i contrassegni** e **Ripristina tutte** sono in **Altro**.
+  Un clic sulla scheda mostra tutte le foto nel cestino.
+- Un clic su un'unità aperta apre l'ultimo album guardato lì.
 - Una scheda **Album condivisi** rappresenta ogni account da cui si
   condividono album come pagina web. Mostra quattro delle loro foto e dice
   quanti album e quante foto ci sono. Premendola si vede l'elenco.
@@ -284,39 +334,40 @@ Per le unità non connesse, i numeri sono quelli dell'ultima volta che lo
 erano. *rangée* li conserva sul proprio computer, e li elimina quando rimuovi
 l'unità dall'elenco.
 
-## Copie dell'unità di lavoro
+## Copie di un'unità
 
 Una copia è una seconda unità, o una cartella su un NAS, che contiene la
-stessa libreria dell'unità di lavoro: le stesse cartelle, leggibili senza
-*rangée* come le prime. Nulla passa dall'una all'altra da solo: sei tu a
-chiedere ogni sincronizzazione.
+stessa libreria di una delle proprie unità, il suo originale: le stesse
+cartelle, leggibili senza *rangée* come le prime. Nulla passa dall'una
+all'altra da solo: sei tu a chiedere ogni sincronizzazione.
 
-- **Fai una copia sincronizzata…**, nella pagina iniziale, chiede una
-  cartella vuota. **Copia tutto** copia subito tutti gli album e, a ogni
-  sincronizzazione, quelli che farai dopo. **Scegli gli album** non copia
+- **Fai una copia sincronizzata…**, nella pagina iniziale, chiede una cartella
+  vuota. Se sono aperte più unità, chiede prima quale copiare: una copia è
+  quella di una sola unità. **Copia tutto** copia subito tutti gli album e, a
+  ogni sincronizzazione, quelli che farai dopo. **Scegli gli album** non copia
   ancora nulla: prima dici quali.
 - La scheda di una copia porta la dicitura **Copia sincronizzata**. Dice che
   cosa farebbe una sincronizzazione: file da portare, file da spostare nel
-  cestino, cose dette delle foto da riportare; oppure che è uguale all'unità
-  di lavoro attiva.
+  cestino, cose dette delle foto da riportare; oppure che è uguale al suo
+  originale.
 - **Sincronizzazione**, su quella scheda, avvia una sincronizzazione. Gira
   come un'attività, mostra l'avanzamento e si può fermare; il resto viene
   fatto la volta dopo. **Fai tutti i backup adesso**, sotto **Altro** sulla
-  scheda dell'unità di lavoro attiva, sincronizza una dopo l'altra tutte le
-  copie collegate, poi invia i backup online.
+  scheda della prima unità, sincronizza una dopo l'altra tutte le copie
+  collegate, poi invia i backup online.
 - **Controlla**, sotto **Altro** su quella scheda, rilegge ogni foto della
   copia e la confronta con la sua somma di controllo. I file danneggiati o
   mancanti sono elencati nel Registro. Può richiedere ore e si può fermare;
   il controllo successivo riparte allora dall'inizio.
-- Per lavorare su una copia, attiva l'interruttore della sua scheda. Se le
-  due sono uguali, è fatto subito. Altrimenti *rangée* chiede, dicendo che
-  cosa manca a ciascuna: **Sincronizza, poi cambia**, **Cambia ora** o
-  **Annulla**. Una sincronizzazione interrotta o non riuscita lascia l'unità
-  attiva com'è.
+- Per aprire una copia al posto del suo originale, attiva l'interruttore della
+  sua scheda, o scegli **Apri questa copia** sotto **Altro**. Se le due sono
+  uguali, è fatto subito. Altrimenti *rangée* chiede, dicendo che cosa manca a
+  ciascuna: **Sincronizza, poi cambia**, **Cambia ora** o **Annulla**. Una
+  sincronizzazione interrotta o non riuscita lascia l'unità aperta com'è.
 - Quando l'unità che lasci è assente, le due non possono essere confrontate:
   il cambio è fatto, e la scheda lo dice. La scheda di una copia dice quando
   è stata sincronizzata l'ultima volta.
-- Una copia che contiene solo alcuni album può essere quella attiva: la sua
+- Una copia che contiene solo alcuni album si può aprire anch'essa: la sua
   scheda dice quanti ne contiene. Ciò che vi importi va, alla prossima
   sincronizzazione, su un'unità che conserva tutti gli album.
 
@@ -342,10 +393,11 @@ NAS. **Un album viene copiato intero o per niente**, mai solo alcune delle
 sue foto.
 
 Nessuna unità è al di sopra delle altre: ognuna conserva tutti gli album, o
-solo alcuni. Se ne vuoi una che abbia tutto, lavora su quella e attiva
-**Tieni tutti gli album sull'unità di lavoro attiva**, nelle impostazioni,
-sotto Generale. All'inizio è attivo. Se lo disattivi, l'unità conserva gli
-album che contiene e riceve solo quelli che scegli.
+solo alcuni. **Conserva tutti gli album sulle unità aperte**, nelle
+impostazioni, sotto Generale, ha un interruttore per ogni unità aperta.
+Attivalo per una che deve avere tutto: ogni sincronizzazione le porta gli
+album che le mancano. All'inizio è attivo. Se lo disattivi, l'unità conserva
+gli album che contiene e riceve solo quelli che scegli.
 
 Ogni album ha uno stato per ogni copia, come per ogni backup online:
 
@@ -366,16 +418,16 @@ sincronizzazione.
 lì un album di cui non fai più il backup resta online.
 
 - Prima ti viene chiesto. Alla prossima sincronizzazione l'album viene
-  sincronizzato, poi ogni foto viene riletta sull'unità di lavoro attiva e
+  sincronizzato, poi ogni foto viene riletta sull'unità originale e
   confrontata. Una foto che lì manca o è danneggiata resta sulla copia, e
   *rangée* ti dice quale.
 - Un album resta intero sulla copia, e *rangée* ti dice perché, quando il suo
-  cestino lì contiene ancora foto, o quando contiene file che l'unità di
-  lavoro attiva non ha, come quelli di darktable.
+  cestino lì contiene ancora foto, o quando contiene file che l'unità
+  originale non ha, come quelli di darktable.
 - Quando disattivi **Copia tutti gli album in modo predefinito**, *rangée*
   chiede se tenere o eliminare gli album già sulla copia.
-- Un album fatto sulla copia va sull'unità di lavoro attiva se questa
-  conserva tutti gli album, e resta sulla copia.
+- Un album fatto sulla copia va sull'unità originale se questa conserva tutti
+  gli album, e resta sulla copia.
 - Un album che deve lasciare entrambe le unità resta su una di esse.
 
 **Impostazioni**, sotto **Altro** sulla scheda di una copia, apre una
@@ -396,9 +448,10 @@ In viaggio puoi lavorare su un'unità del portatile, poi portare le sue foto
 sull'unità che usi a casa. Sono due librerie separate, non copie l'una
 dell'altra.
 
-1. Collega l'unità di casa e rendila l'unità di lavoro attiva.
+1. Collega l'unità di casa. Se non è l'unità di importazione, premi **Importa
+   qui** sulla sua scheda.
 2. Sulla scheda dell'unità del portatile, apri **Altro**, poi **Porta le sue
-   foto sull’unità attiva…**.
+   foto sull’unità di importazione…**.
 3. Seleziona gli album da portare. Ognuno dice quante delle sue foto sono
    nuove.
 4. Segui l'avanzamento in **Attività**. Si può fermare; rifai la stessa cosa
@@ -432,7 +485,8 @@ Che cosa viene portato, e come:
 
 Quando le foto sono sull'unità di casa e nel cestino del portatile, il
 portatile si può svuotare in una volta sola. L'unità di casa deve essere
-collegata e attiva: lì le foto vengono prima controllate.
+collegata ed essere l'unità di importazione: lì le foto vengono prima
+controllate.
 
 - Sulla scheda dell'unità del portatile, apri **Altro**, poi **Svuota questa
   unità per il prossimo viaggio…**. Una finestra dice quante foto verrebbero
@@ -448,7 +502,7 @@ collegata e attiva: lì le foto vengono prima controllate.
   ancora sulla scheda, la pagina Importa le mostra come già importate.
 
 La scheda dell'unità del portatile dice quante delle sue foto non sono
-sull'unità attiva.
+sull'unità di importazione.
 
 ## Account
 
@@ -553,8 +607,9 @@ Premere **Aggiungi questo backup**. Si riapre la finestra dell'account, con
 il suo backup: scegliere da lì [quali album](#scegliere-gli-album) vi vanno.
 Non viene ancora inviata nessuna foto: per questo, premere **Fai backup**.
 
-Un contenitore, o una cartella di un server, contiene il backup di una sola
-raccolta di foto.
+Un contenitore, o una cartella di un server, contiene il backup di tutte le
+unità, con una sola passphrase. Ciò che due unità contengono entrambe viene
+inviato una volta sola.
 
 Scrivere la passphrase su carta e conservarla lontano dal computer. Nessuno
 può aprire il backup senza di essa, nemmeno chi l'ha scelta, e niente può
@@ -577,10 +632,10 @@ averlo inviato via SFTP, FTPS o FTP: è più lento di uno spazio S3.
 Ogni backup online ha la sua scheda nella pagina iniziale, accanto a quelle
 delle copie: dice il tipo di spazio, quanti album contiene e a che punto è.
 
-**Fai tutti i backup adesso**, sotto **Altro** sulla scheda dell'unità di
-lavoro attiva, li esegue tutti: prima le copie collegate, poi i backup
-online, uno dopo l'altro. Uno spazio che costa poco può contenere tutto, e
-uno più veloce solo alcuni album: ognuno ha la sua passphrase e i suoi album.
+**Fai tutti i backup adesso**, sotto **Altro** sulla scheda della prima unità,
+li esegue tutti: prima le copie collegate, poi i backup online, uno dopo
+l'altro. Uno spazio che costa poco può contenere tutto, e uno più veloce solo
+alcuni album: ognuno ha la sua passphrase e i suoi album.
 
 **Impostazioni**, sotto **Altro** sulla scheda, apre la finestra
 dell'account, dove si può cambiare tutto: la passphrase, se tutti gli album
@@ -646,13 +701,15 @@ quanto costa lo spazio al mese. *rangée* non fa mai il backup da solo: premere
 il pulsante dopo ogni importazione. La scheda mostra quattro delle foto che
 lo spazio contiene, dalle piccole immagini conservate sul proprio computer.
 
-Il backup si fa da qualsiasi unità, anche da una che ha solo una parte degli
-album: gli altri restano online come sono stati inviati l'ultima volta.
+Un backup invia gli album di tutte le unità aperte, un'unità dopo l'altra.
+Un'unità non collegata viene nominata alla fine: i suoi album restano online
+come sono stati inviati l'ultima volta. Con più unità aperte, la data sulla
+scheda è quella dell'unità il cui backup è più vecchio.
 
-Se un album è stato modificato su un'altra unità e il backup è stato fatto
-da lì, *rangée* chiede di sincronizzare prima le due unità. Altrimenti i
-titoli e i cuori più vecchi di questa unità sostituirebbero online quelli
-più recenti.
+Se un album è stato modificato su una copia di un'unità e il backup è stato
+fatto da lì, *rangée* chiede di sincronizzare prima le due. Altrimenti i
+titoli e i cuori più vecchi di questa unità sostituirebbero online quelli più
+recenti.
 
 Un'icona mostra a che punto è ogni backup: fatto, in attesa del prossimo
 backup, in invio, interrotto, non riuscito, non nel backup, oppure non più
@@ -668,10 +725,10 @@ che sono online, con le loro immagini piccole e i loro testi.
   album eliminati da allora.
 - Un doppio clic apre una foto a grandezza intera. Sinistra e Destra passano
   alla precedente e alla successiva, Esc torna all'elenco.
-- Per riavere delle foto, spuntarle e premere **Riporta**. Vengono copiate
-  nel loro album sull'unità di lavoro attiva, con i file raw, i testi e i
-  cuori, e ogni file viene controllato. Un album che non esiste più viene
-  ricreato.
+- Per riavere delle foto, spuntarle e premere **Riporta**. Vengono copiate nel
+  loro album, sull'unità da cui provengono se è aperta, altrimenti sull'unità
+  di importazione. Arrivano anche i file raw, i testi e i cuori, e ogni file
+  viene controllato. Un album che non esiste più viene ricreato.
 
 Una foto che è ancora sull'unità non viene copiata due volte, e una che è nel
 cestino del suo album ne esce. Quando un'altra foto dell'album ha lo stesso
@@ -691,8 +748,11 @@ finestra è stata provata solo con uno spazio di prova, non ancora da OVH.
 ### Ripristinare le foto
 
 Premere **Ripristina…** sulla scheda del backup, nella pagina iniziale. Una
-finestra chiede tre cose:
+finestra chiede:
 
+- **Quale unità**, quando lo spazio contiene il backup di più unità: un
+  ripristino riporta gli album di una sola. Per un'altra, ripristinare di
+  nuovo in un'altra cartella.
 - **Quale backup**: l'ultimo, o uno precedente secondo la data.
 - **Quali album**: tutti, o quelli spuntati. Ognuno mostra il numero di foto
   e le dimensioni.
@@ -700,18 +760,18 @@ finestra chiede tre cose:
 
 La finestra dice quanto c'è da ripristinare e quanto spazio è libero. Nulla
 comincia se lo spazio non basta. Le foto vengono scaricate, decifrate e
-confrontate con la loro somma di controllo una per una. Non cambia nulla
-sull'unità di lavoro, né online.
+confrontate con la loro somma di controllo una per una. Non cambia nulla sulle
+unità, né online.
 
 Le Attività mostrano l'avanzamento, ed è possibile interrompere. Per
 continuare, ripristinare di nuovo gli stessi album nella stessa cartella:
 ciò che c'è già non viene scaricato due volte. Alla fine *rangée* dice quante
 foto sono tornate, e nomina ogni file che non è tornato, con il motivo.
 
-La cartella è allora un'unità di *rangée* come le altre: premere **Usala come
-unità di lavoro** per lavorarci. Se sono stati ripristinati solo alcuni
-album, è una copia che contiene solo quelli. Può essere sincronizzata e se
-ne può fare il backup online come per le altre.
+La cartella è allora un'unità di *rangée* come le altre: premere **Apri questa
+unità** per vederne gli album. Se sono stati ripristinati solo alcuni album, è
+una copia che contiene solo quelli. Può essere sincronizzata e se ne può fare
+il backup online come per le altre.
 
 L'azienda può far pagare il ritorno delle foto, soprattutto dai tipi di
 spazio pensati per ciò che si legge di rado.
@@ -861,14 +921,14 @@ dalla loro sorgente.
 
 ### Da un telefono o da una fotocamera via USB
 
-Il dispositivo compare nella pagina iniziale e tra le sorgenti della
-pagina Importa. Un telefono deve essere sbloccato, con «Trasferimento di
-immagini» (PTP) scelto come uso dell'USB. Le sue cartelle di immagini sono
-elencate, ciascuna con una casella: la cartella della fotocamera di un
-telefono è inizialmente spuntata. Ciò che è stato preso da un dispositivo
-viene ricordato sull'unità di lavoro, così la volta successiva viene
-mostrato solo ciò che è nuovo. I file vengono copiati, verificati ed
-eliminati con le regole di una scheda di memoria.
+Il dispositivo compare nella pagina iniziale e tra le sorgenti della pagina
+Importa. Un telefono deve essere sbloccato, con «Trasferimento di immagini»
+(PTP) scelto come uso dell'USB. Le sue cartelle di immagini sono elencate,
+ciascuna con una casella: la cartella della fotocamera di un telefono è
+inizialmente spuntata. Ciò che è stato preso da un dispositivo viene ricordato
+sull'unità di importazione, così la volta successiva viene mostrato solo ciò
+che è nuovo. I file vengono copiati, verificati ed eliminati con le regole di
+una scheda di memoria.
 
 Non ancora: i filmati di un dispositivo non mostrano alcuna anteprima
 prima di essere importati, e un'importazione da un dispositivo che è stata
@@ -900,6 +960,9 @@ interrotta non riparte da sola.
   contenuto è già sull'unità non viene copiato di nuovo, quindi importare
   due volte la stessa scheda non fa danni. Una foto nel cestino di un
   album conta come importata finché quel cestino non viene svuotato.
+- Quando un'altra unità contiene le foto, la riga lo dice e all'inizio non è
+  spuntata, anche se quell'unità è scollegata. Spuntarla per averle anche su
+  questa unità.
 
 ### Dopo l'importazione
 
@@ -941,9 +1004,9 @@ Se si esce mentre un lavoro è in corso, *rangée* prima chiede:
 - **Non uscire.**
 - **Esci e interrompi le attività**: la volta successiva non riprende
   nulla, e la coda degli album viene svuotata.
-- **Esci e riprendi al prossimo avvio**: un'importazione, una verifica e
-  gli album in attesa ripartono da dove si erano fermati, alla prossima
-  apertura della loro unità di lavoro.
+- **Esci e riprendi al prossimo avvio**: un'importazione, una verifica e gli
+  album in attesa ripartono da dove si erano fermati, alla prossima apertura
+  della loro unità.
 
 ## Messaggi
 
@@ -961,8 +1024,8 @@ tipo:
   disattiva.
 - **Copie e backup in ritardo**: alcune foto aspettano da più di un mese di
   andare in una delle copie o in uno dei backup online.
-- **Unità quasi piene**: resta meno del 5 % libero sull'unità di lavoro o su
-  una copia collegata.
+- **Unità quasi piene**: resta meno del 5 % libero sull'unità di importazione
+  o su una copia collegata.
 - **Album ancora condivisi**: un album è stato condiviso come pagina web, o
   aggiornato, più di 6 mesi fa, e chi ha il link lo vede ancora. Un clic
   apre l'elenco in cui si può smettere di condividerlo.
@@ -1468,15 +1531,15 @@ album creato per loro, ormai vuoto, va nel cestino dell'unità.
 ### Gli album e le altre unità
 
 *rangée* ricorda gli album di ogni unità che ha aperto, con quattro piccole
-immagini di ciascuno. Quelli che l'unità usata in questo momento non
-contiene sono in grigio, nel pannello sinistro e nella pagina degli album.
-L'occhio, accanto a **Album**, li mostra o li nasconde.
+immagini di ciascuno. Quelli che nessuna unità aperta contiene sono in grigio,
+nel pannello sinistro e nella pagina degli album. L'occhio, accanto a
+**Album**, li mostra o li nasconde.
 
 Un clic su un album grigio apre una pagina che ne parla: le sue immagini, le
-unità e i backup online che lo contengono, e se segue la regola 3-2-1. Se
-una di queste unità è connessa, **Passa a questa unità e apri** permette di
-continuare lì. Il pannello destro dice a che punto è la regola 3-2-1 per gli
-album di questa unità.
+unità e i backup online che lo contengono, e se segue la regola 3-2-1. Se una
+di queste unità è connessa, **Apri questa unità e l'album** lo mostra; le foto
+nuove continuano ad andare sull'unità di importazione. Il pannello destro dice
+a che punto è la regola 3-2-1 per gli album delle unità aperte.
 
 Nel menù di un album, con un clic destro:
 
@@ -1969,9 +2032,9 @@ Uno script può essere eseguito anche senza la finestra:
 rangee --run green-label --on "date:2026 stars:5"
 ```
 
-Uno script si indica con il suo file o con il suo nome. Dopo `--on` viene
-una ricerca, come in [Cercare](#cercare). `--library FOLDER` prende un'altra
-unità al posto dell'unità di lavoro. Le modifiche vengono elencate, e viene
+Uno script si indica con il suo file o con il suo nome. Dopo `--on` viene una
+ricerca, come in [Cercare](#cercare). `--library FOLDER` prende un'altra unità
+al posto dell'unità di importazione. Le modifiche vengono elencate, e viene
 posta una domanda prima di fare qualsiasi cosa. *rangée* deve essere chiuso, e
 queste modifiche non si possono annullare in *rangée*.
 
@@ -2021,7 +2084,7 @@ L'assistente deve essere un programma sul proprio computer, capace di
 avviare server MCP. Una pagina web da sola non può raggiungere *rangée*.
 
 L'assistente avvia poi *rangée* da solo, senza finestra. Nulla è in ascolto
-sulla rete. Guarda l'unità di lavoro, che deve essere collegata.
+sulla rete. Guarda l'unità di importazione, che deve essere collegata.
 
 Vede sempre album, date, cuori, etichette, titoli, didascalie, parole
 chiave, fotocamere e obiettivi. Se in un titolo c'è un nome o un luogo, vede
@@ -2114,7 +2177,7 @@ ollama pull qwen3.5:9b
 ollama create photos -f Modelfile
 ```
 
-Poi, ogni volta, con l'unità di lavoro collegata:
+Poi, ogni volta, con l'unità di importazione collegata:
 
 ```
 opencode mcp list
@@ -2137,7 +2200,7 @@ modifiche che si lasciano proporre all'assistente.
 - **Non conosce *rangée*.** Controllare le righe e riavviare l'assistente.
 - **Dice di non avere il permesso.** Attivare ciò che gli manca in
   **Impostazioni**, **IA**.
-- **Dice che l'unità non è collegata.** Collegare l'unità di lavoro.
+- **Dice che l'unità non è collegata.** Collegare l'unità di importazione.
 - **Non può proporre modifiche.** Aprire *rangée*: è lì che si accetta.
 
 **Disattiva tutta l'IA** chiude la porta anche all'assistente.
@@ -2149,8 +2212,8 @@ modifiche che si lasciano proporre all'assistente.
 Condividi e non si conferma.
 
 La condivisione è cosa a parte dall'archiviazione. Un luogo in cui si
-condividono le foto tiene copie da mostrare: non è né un'unità di lavoro né
-un backup, e *rangée* non riprende mai le foto da lì.
+condividono le foto tiene copie da mostrare: non è né una delle proprie unità
+né un backup, e *rangée* non riprende mai le foto da lì.
 
 ### Configurazione
 
@@ -2372,7 +2435,7 @@ Gli album condivisi si trovano in tre posti:
 - Il pannello destro di un album dice dove è condiviso, anche quando la sua
   unità non è collegata.
 - Le impostazioni, sotto Condivisione, in **Pagina web**, elencano gli album
-  condivisi dall'unità in uso.
+  condivisi dalle unità aperte.
 
 Un altro computer conosce questi album dopo aver letto un'unità su cui sono
 annotati. Ci sono tre pulsanti:
@@ -2448,7 +2511,7 @@ presa. Nel menu in alto a destra, scegliere **Da dove viene questa copia?**.
 quando. Il codice di ogni copia è anche nel pannello destro, accanto al suo
 collegamento.
 
-Limiti: si cerca solo tra le foto condivise dall'unità in uso. Una copia
+Limiti: si cerca solo tra le foto condivise dalle unità aperte. Una copia
 senza codice viene riconosciuta, ma *rangée* non può dire da quale
 condivisione viene. Un pezzo molto piccolo di una foto, o una copia molto
 modificata, può non essere riconosciuto.
@@ -2457,13 +2520,13 @@ modificata, può non essere riconosciuto.
 
 ### Verificare
 
-**Verifica l'unità** rilegge ogni file e lo confronta con la somma di
-controllo registrata al momento dell'importazione. I file danneggiati,
-mancanti e sconosciuti sono elencati nel Registro. Un'unità intera
-richiede ore; un controllo può essere interrotto e ripreso, o limitato a
-un solo album.
+**Verifica le unità**, nel menù in alto a destra, rilegge ogni file e lo
+confronta con la somma di controllo registrata al momento dell'importazione.
+Scegliere tutte le unità aperte, una di esse o un album. I file danneggiati,
+mancanti e sconosciuti sono elencati nel Registro. Un'unità intera richiede
+ore; un controllo può essere interrotto e ripreso.
 
-### Salute dell'unità di lavoro
+### Salute dell'unità di importazione
 
 All'apertura dell'unità, poi ogni ora, *rangée* legge ciò che l'unità dice
 di sé e lo mostra sulla scheda dell'unità. Avvisa quando l'unità segnala
@@ -2474,12 +2537,11 @@ un'importazione su quell'unità.
 ### Rapporti di salute
 
 **Rapporti di salute…**, in **Altro** sulla scheda di un'unità, apre i suoi
-rapporti e ne crea uno nuovo. Per un'unità di lavoro è il rapporto completo
-del disco (il sistema richiede la password di amministratore). Una scheda
-di memoria non fornisce dati di salute, quindi viene invece letta: tutti i
-suoi file, o l'intera scheda. Il rapporto indica ciò che non è stato
-possibile leggere e la velocità di lettura. Nulla viene scritto sulla
-scheda.
+rapporti e ne crea uno nuovo. Per un'unità è il rapporto completo del disco
+(il sistema richiede la password di amministratore). Una scheda di memoria non
+fornisce dati di salute, quindi viene invece letta: tutti i suoi file, o
+l'intera scheda. Il rapporto indica ciò che non è stato possibile leggere e la
+velocità di lettura. Nulla viene scritto sulla scheda.
 
 ### Test di velocità
 
@@ -2507,7 +2569,7 @@ dimensione.
 
 ## Come sono archiviate le foto sull'unità
 
-![Com'è organizzata l'unità di lavoro](drive.svg)
+![Com'è organizzata un'unità](drive.svg)
 
 Le foto sono archiviate secondo la data in cui sono state scattate:
 
@@ -2519,8 +2581,8 @@ Le foto sono archiviate secondo la data in cui sono state scattate:
   `2026/Concert Paris/2026-06/2026-06-22/`
 - Album su più anni: `Concert Paris/2026/2026-06/2026-06-22/`
 
-Un nome è un solo album su tutta l'unità. Un album che guadagna un giorno,
-un mese o un anno cambia cartella da solo. I nomi dei file della
+Un nome è un solo album su tutte le proprie unità. Un album che guadagna un
+giorno, un mese o un anno cambia cartella da solo. I nomi dei file della
 fotocamera vengono conservati.
 
 In ogni cartella, i file raw vanno in una sottocartella `raw/`, così la
@@ -2668,18 +2730,17 @@ una mappa.
 
 ## Impostazioni
 
-- **Generale**: tema chiaro o scuro; il colore di accento, quello del
-  sistema o uno dei nove; se i pulsanti mostrano un'icona, il testo o
-  entrambi (quelli della barra in alto sono sempre icone, quelli della barra
-  in basso e i link della pagina iniziale mostrano sempre entrambi); la
-  lingua (inglese, francese, tedesco, spagnolo, italiano, olandese),
-  applicata al prossimo avvio; che cosa fare di ciò che hanno scritto altri
-  programmi; che cosa fa un doppio clic e quali programmi aprono le foto;
-  come viene fatta un'immagine copiata; quanto resta ogni foto di una
-  presentazione; se l'unità di lavoro attiva tiene tutti gli album; quali
-  messaggi dà la campana, compresi quelli del sito di *rangée* e la sfida
-  fotografica, e se anche la scrivania li mostra; e un pulsante che
-  ricostruisce l'indice dell'unità di lavoro.
+- **Generale**: tema chiaro o scuro; il colore di accento, quello del sistema
+  o uno dei nove; se i pulsanti mostrano un'icona, il testo o entrambi (quelli
+  della barra in alto sono sempre icone, quelli della barra in basso e i link
+  della pagina iniziale mostrano sempre entrambi); la lingua (inglese,
+  francese, tedesco, spagnolo, italiano, olandese), applicata al prossimo
+  avvio; che cosa fare di ciò che hanno scritto altri programmi; che cosa fa
+  un doppio clic e quali programmi aprono le foto; come viene fatta
+  un'immagine copiata; quanto resta ogni foto di una presentazione; quali
+  unità aperte tengono tutti gli album; quali messaggi dà la campana, compresi
+  quelli del sito di *rangée* e la sfida fotografica, e se anche la scrivania
+  li mostra; e un pulsante che ricostruisce l'indice delle unità aperte.
 - **Importa**: se un'importazione inizia conservando o eliminando i file
   della sorgente; i suoni quando un'importazione è terminata o quando
   un'attività incontra un problema.
@@ -2756,16 +2817,15 @@ installato.
   condivisione, `smartmontools` e `pkexec` per i rapporti di salute
   completi, darktable per generare le immagini, i plugin di GStreamer per
   i video.
-- **Flatpak**: si avvia e apre un'unità di lavoro. Non può importare da un
-  telefono o da una fotocamera, creare rapporti di salute completi,
-  leggere un'intera scheda di memoria, elencare i programmi del computer,
-  né generare immagini con darktable. Il resto non è ancora stato provato
-  in questo modo.
+- **Flatpak**: si avvia e apre un'unità. Non può importare da un telefono o da
+  una fotocamera, creare rapporti di salute completi, leggere un'intera scheda
+  di memoria, elencare i programmi del computer, né generare immagini con
+  darktable. Il resto non è ancora stato provato in questo modo.
 - **macOS e Windows**: ancora nessuna versione. Un adattamento è previsto.
 
 ## Non c'è ancora
 
-![L'unità di lavoro, le sue copie e dove le foto sono condivise](copies.svg)
+![Le proprie unità, le loro copie e dove le foto sono condivise](copies.svg)
 
 Queste funzioni sono previste e non ancora realizzate:
 

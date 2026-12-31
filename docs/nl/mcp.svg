@@ -44,7 +44,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="500.0" y="67.0" text-anchor="middle" fill="#57606a" font-size="12">MCP</text>
   <rect x="791" y="30" width="189" height="86" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="885.5" y="60.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Uw foto’s</text>
-  <text x="885.5" y="78.0" text-anchor="middle" fill="#1f2328" font-size="12">op uw werkschijf,</text>
+  <text x="885.5" y="78.0" text-anchor="middle" fill="#1f2328" font-size="12">op uw importschijf,</text>
   <text x="885.5" y="96.0" text-anchor="middle" fill="#1f2328" font-size="12">hun bestanden wijzigen nooit</text>
   <line x1="726" y1="73" x2="788" y2="73" stroke="#57606a" stroke-width="1.5" marker-start="url(#tip)" marker-end="url(#tip)"/>
   <text x="371.5" y="138" text-anchor="middle" fill="#c2410c" font-size="12">vaak op de computers van een bedrijf</text>

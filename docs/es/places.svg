@@ -32,7 +32,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="500" y="67" text-anchor="middle" fill="#ffffff" font-size="12">en tu equipo: sabe qué contiene cada lugar, aunque una unidad esté desconectada</text>
   <rect x="20" y="104" width="400" height="216" rx="12" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
   <text font-weight="bold" font-size="16" x="36" y="130" text-anchor="start" fill="#0073e5">Tus unidades</text>
-  <text x="36" y="150" text-anchor="start" fill="#1f2328" font-size="12">Ves y cambias los álbumes de la unidad abierta.</text>
+  <text x="36" y="150" text-anchor="start" fill="#1f2328" font-size="12">Ves y cambias los álbumes de las unidades abiertas.</text>
   <rect x="32" y="164" width="376" height="42" rx="8" fill="#0073e5" fill-opacity="0.12"/>
   <text x="46" y="190" text-anchor="start" fill="#1f2328">Portátil</text>
   <rect x="200" y="173" width="50" height="24" rx="12" fill="#ffffff" stroke="#0073e5" stroke-width="1.5"/>

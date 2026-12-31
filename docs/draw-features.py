@@ -45,7 +45,7 @@ FEATURES = {
     # Its own name, in the middle.
     INK: (["rangée"], [], []),
     # Bringing photos in, and keeping them.
-    BLUE: (["Import"], ["Verified copies", "Raw files", "Videos", "Albums"], ["Phones and cameras", "Memory cards", "Checksums", "Working drive", "Health of drives", "Speed test"]),
+    BLUE: (["Import"], ["Verified copies", "Raw files", "Videos", "Albums"], ["Phones and cameras", "Memory cards", "Checksums", "Several drives", "Health of drives", "Speed test"]),
     # Sorting and annotating.
     ORANGE: (["Sort"], ["Hearts", "Look-alikes", "Compare", "Two-step trash"], ["Colour labels", "Titles and captions", "Anamorphic lenses", "Wrong lens", "darktable", "XMP files", "Undo"]),
     # What is worked out.

@@ -75,10 +75,10 @@ d.save("workflow")
 # 2. What an import does to one file
 d = D(860, 330, "What an import does to one file")
 d.box(30, 40, 150, 70, ["Source", "card, folder, phone"])
-d.box(250, 40, 150, 70, ["Copy", "to the working drive"])
+d.box(235, 40, 180, 70, ["Copy", "to the import drive"])
 d.box(470, 40, 150, 70, ["Read back", "from the drive"])
 d.box(690, 40, 140, 70, ["Compare", "SHA-256 checksums"])
-d.arrow(180, 75, 247, 75); d.arrow(400, 75, 467, 75); d.arrow(620, 75, 687, 75)
+d.arrow(180, 75, 232, 75); d.arrow(415, 75, 467, 75); d.arrow(620, 75, 687, 75)
 d.box(690, 170, 140, 70, ["Imported", "listed in the folder"], strong=True)
 d.arrow(760, 110, 760, 167, label=None); d.text(772, 143, ["same"], anchor="start", small=True, color=LINE)
 d.box(470, 170, 150, 70, ["Not imported", "the copy is refused"])
@@ -90,12 +90,12 @@ d.arrow(690, 225, 623, 270, dashed=True)
 d.save("import")
 
 # 3. Layout of the drive
-d = D(860, 400, "How the working drive is laid out")
+d = D(860, 400, "How a drive is laid out")
 d.box(30, 30, 800, 340, [], fill="none")
-d.text(50, 56, ["Working drive"], bold_first=True, anchor="start")
+d.text(50, 56, ["Drive"], bold_first=True, anchor="start")
 d.box(50, 75, 250, 270, [])
 d.text(70, 100, [".rangee/"], bold_first=True, anchor="start")
-d.text(70, 126, ["index of all folders", "queue of albums to process", "what was taken from each phone"], anchor="start", small=True)
+d.text(70, 126, ["index of all folders", "queue of albums to process", "what was taken from each phone", "what your other drives hold"], anchor="start", small=True)
 d.text(70, 210, ["Only a copy: rebuilt from", "the folders when they differ."], anchor="start", small=True, color=LINE)
 d.box(330, 75, 480, 270, [])
 d.text(350, 100, ["2026/2026-06 Concert Paris/"], bold_first=True, anchor="start")
@@ -123,9 +123,9 @@ for i, j in enumerate(jobs):
 d.text(30, 360, ["Nothing is worked out unless it was asked for.", "Describing needs quality and look-alikes: nearly identical photos share one description."], anchor="start", small=True, color=LINE)
 d.save("queue")
 
-# 5. Working drive, copies, sharing
-d = D(860, 330, "The working drive, its copies and where photos are shared")
-d.box(320, 120, 220, 90, ["Working drive", "every photo, verified,", "the one you work on"], strong=True)
+# 5. Drives, copies, sharing
+d = D(860, 330, "Your drives, their copies and where photos are shared")
+d.box(320, 120, 220, 90, ["Open drives", "every photo, verified,", "one receives your imports"], strong=True)
 d.box(30, 30, 200, 80, ["Card, folder,", "phone or camera"])
 d.arrow(230, 85, 317, 140); d.text(285, 96, ["import"], anchor="start", small=True, color=LINE)
 d.box(630, 30, 200, 80, ["Immich, Pixelfed,", "or an album as a web page", "the photos you chose"])
@@ -155,7 +155,7 @@ for y in (80, 155, 230):
 d.b.append(f'  <rect x="300" y="50" width="400" height="210" rx="14" fill="{RED}"/>')
 d.b.append(f'  <text x="500" y="118" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="22">{html.escape(tr("rangée"))}</text>')
 d.text(500, 150, ["GTK 4 and libadwaita", "SQLite", "libheif, libgphoto2, GStreamer", "small AI models, inside the program"], small=True, color="#ffffff")
-group(760, 50, 210, GREEN, "Where photos are kept", [(["Working drive", "external disk or internal SSD"], False), (["Second disk or NAS", "readable copy"], False), (["Your S3 or FTP storage", "encrypted backup"], False)])
+group(760, 50, 210, GREEN, "Where photos are kept", [(["Your drives", "external disk or internal SSD"], False), (["Second disk or NAS", "readable copy"], False), (["Your S3 or FTP storage", "encrypted backup"], False)])
 link(700, 80, 757, 80, GREEN)
 link(700, 155, 757, 155, GREEN)
 link(700, 230, 757, 230, GREEN)
@@ -277,7 +277,7 @@ if language == "en":
 
 # 9. What an AI assistant sees of the photos, and what it can ask for
 d = D(1000, 514, "How your AI assistant works with rangée, over MCP")
-for i, s in enumerate([["You", "ask in your own words", "and read the answer"], ["Your AI assistant", "understands you,", "and asks rangée"], ["rangée", "searches, and shows it", "only what you allow"], ["Your photos", "on your working drive,", "their files never change"]]):
+for i, s in enumerate([["You", "ask in your own words", "and read the answer"], ["Your AI assistant", "understands you,", "and asks rangée"], ["rangée", "searches, and shows it", "only what you allow"], ["Your photos", "on your import drive,", "their files never change"]]):
     d.box(20 + i * 257, 30, 189, 86, s, strong=i == 2)
     if i:
         d.arrow(20 + i * 257 - 65, 73, 20 + i * 257 - 3, 73, label="MCP" if i == 2 else None)
@@ -353,7 +353,7 @@ def places(x, y, w, color, title, about, rows, dashed=False, part=False):
         at = x + 180
         for album in albums:
             at = chip(at, top + 9, album, color, part)
-places(20, 104, 400, BLUE, "Your drives", "You see and change the albums of the drive you open.", [("Laptop", ["Rome"]), ("External hard disk", ["Christmas", "Garden"]), ("NAS", ["Family"])])
+places(20, 104, 400, BLUE, "Your drives", "You see and change the albums of the drives you open.", [("Laptop", ["Rome"]), ("External hard disk", ["Christmas", "Garden"]), ("NAS", ["Family"])])
 places(20, 350, 400, LINE, "Old drives", "Full, in a drawer: a search tells which one has the album.", [("External hard disk", ["Childhood"])], dashed=True)
 places(560, 104, 420, GREEN, "Copies", "Whole albums, that any program can read.", [("NAS", ["Christmas", "Garden"]), ("External hard disk", ["Rome"])])
 places(560, 290, 420, PURPLE, "Backups", "Whole albums, encrypted: you restore them.", [("S3", ["Christmas", "Garden"]), ("FTP", ["Rome", "Family"])])

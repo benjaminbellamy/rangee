@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="860" height="330" viewBox="0 0 860 330" font-family="sans-serif" font-size="14">
-  <title>The working drive, its copies and where photos are shared</title>
+  <title>Your drives, their copies and where photos are shared</title>
   <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
   <style>
 @media (prefers-color-scheme: dark) {
@@ -26,9 +26,9 @@ rect[fill="#ffffff"] { fill: #1f2125; }
 }
   </style>
   <rect x="320" y="120" width="220" height="90" rx="8" fill="#f3f4f6" stroke="#c2410c" stroke-width="2"/>
-  <text x="430.0" y="152.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Working drive</text>
+  <text x="430.0" y="152.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Open drives</text>
   <text x="430.0" y="170.0" text-anchor="middle" fill="#1f2328" font-size="12">every photo, verified,</text>
-  <text x="430.0" y="188.0" text-anchor="middle" fill="#1f2328" font-size="12">the one you work on</text>
+  <text x="430.0" y="188.0" text-anchor="middle" fill="#1f2328" font-size="12">one receives your imports</text>
   <rect x="30" y="30" width="200" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="130.0" y="66.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Card, folder,</text>
   <text x="130.0" y="84.0" text-anchor="middle" fill="#1f2328" font-size="12">phone or camera</text>

@@ -16,14 +16,14 @@ finish-args:
   - --socket=wayland
   - --socket=fallback-x11
   - --device=dri
-  # The working drive and the source drives can be any folder the system
+  # The drives of the user and the source drives can be any folder the system
   # mounts: external disks, memory cards, local and network folders.
   - --filesystem=host
   # Knowing which drives are plugged in, and ejecting a source drive.
   - --talk-name=org.gtk.vfs.*
   - --filesystem=xdg-run/gvfs
   - --filesystem=xdg-run/gvfsd
-  # Reading what the working drive says of its health.
+  # Reading what the import drive says of its health.
   - --system-talk-name=org.freedesktop.UDisks2
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin

@@ -9,8 +9,8 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 - [What *rangée* is for](#what-rangée-is-for)
 - [Words used here](#words-used-here)
 - [A typical workflow](#a-typical-workflow)
-- [Choosing the working drive](#choosing-the-working-drive)
-- [Copies of the working drive](#copies-of-the-working-drive)
+- [Your drives](#your-drives)
+- [Copies of a drive](#copies-of-a-drive)
 - [Bringing home the photos of a trip](#bringing-home-the-photos-of-a-trip)
 - [Accounts](#accounts)
 - [Backing up online](#backing-up-online)
@@ -53,9 +53,9 @@ computer, with no account and no subscription.
 
 The encrypted backup goes to S3-compatible storage that you rent or run
 yourself, or to a server by SFTP, FTPS or FTP, such as the one of your
-website. An album can be shared as a web page through the same places. With the
-working drive, a second drive or a NAS, and that backup elsewhere, your
-photos follow the [3-2-1
+website. An album can be shared as a web page through the same places. With
+your drive, a synced copy on a second drive or a NAS, and that backup
+elsewhere, your photos follow the [3-2-1
 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): three copies,
 on two kinds of storage, one of them away from home.
 
@@ -124,8 +124,13 @@ right to:
 
 ## Words used here
 
-- **Working drive**: the folder that holds your photos. It can be an
-  external disk, a folder of your computer or a network folder.
+- **Drive**: the folder that holds your photos. It can be an external disk, a
+  folder of your computer or a network folder.
+- **Open drive**: a drive whose albums you see and change. Several can be open
+  at once.
+- **Import drive**: the open drive your new photos go to. There is only one.
+- **Synced copy**: a drive that holds the albums of another one. **Sync**
+  brings it up to date.
 - **Source**: where photos come from: a memory card, a phone or a camera
   plugged by USB, or any folder.
 - **Album**: a named group of photos, which is a folder on the drive.
@@ -161,7 +166,7 @@ name, with other photos, a message asks you to rename one of them.
 
 ![A typical workflow](workflow.svg)
 
-1. Plug in the working drive and the memory card.
+1. Plug in the import drive and the memory card.
 2. On the Import page, tick the days to import and name an album for the
    ones that go together.
 3. Press Import. Each file is copied and verified; then, if you asked, the
@@ -177,29 +182,35 @@ name, with other photos, a message asks you to rename one of them.
 7. Develop the raw files in darktable or another program; *rangée* shows the
    edited copy.
 8. Share the chosen photos on your Immich server, on Pixelfed, or as a web page.
-9. Now and then, verify the drive: every file is read again and compared
-   with its checksum.
+9. Now and then, verify the drives: every file is read again and compared with
+   its checksum.
 
-## Choosing the working drive
+## Your drives
 
 The home page lists the drives *rangée* knows, the sources plugged in, and
 the sharing place once one is set.
 
-- **Select the working drive** asks for a folder. *rangée* creates a hidden
-  `.rangee` folder in it and changes nothing else that is already there.
+- **Open a drive…** asks for a folder. If it is a drive of *rangée*, it is
+  opened. If not, *rangée* asks whether to keep your new photos there: it then
+  creates a hidden `.rangee` folder in it, changes nothing else that is
+  already there, and this drive becomes the import drive.
 - A drive's card says first what it is: **This computer**, **External disk**
-  or **NAS**; then its state: active, synced copy, not plugged in, not
-  connected. It says so when the drive is away too, with what to do to see
-  its photos. **Connected, no *rangée* photos here** means that the drive is
-  there, but holds no library.
-- The switch on a drive's card makes it the **active working drive**, where
-  imports go. Turning it off changes nothing on the drive and does not
-  eject it.
+  or **NAS**; then its state: import drive, open drive, synced copy, connected
+  but not open, not plugged in, not connected; and whether it is locked. It
+  says so when the drive is away too, with what to do to see its photos.
+  **Connected, no *rangée* photos here** means that the drive is there, but
+  holds no library.
+- The switch on a drive's card opens it, beside those already open: you then
+  see the albums, dates, places and people of all of them together. Turning it
+  off closes the drive. This changes nothing on it and does not eject it.
+- **Import here**, on the card of an open drive, sends your new photos there
+  from then on. If you close or unplug the import drive, no other takes its
+  place: *rangée* never chooses for you.
 - A drive's card shows its size, its free room, its latest photos, and its
-  health. Under it, **Open**, **Import** or **Work on it** do the usual
-  things. **More** holds the rest: its health reports, or removing it from
-  the list (nothing on the drive is deleted). The pictures stay on the card,
-  in grey, while the drive is not connected.
+  health. Under it, **Open**, **Import** or **Import here** do the usual
+  things. **More** holds the rest: its health reports, **Close this drive**,
+  or removing it from the list (nothing on the drive is deleted). The pictures
+  stay on the card, in grey, while the drive is not connected.
 - A network folder must first be connected in the file manager; *rangée* can
   then connect it again with a click. It is slower, and its databases can
   be damaged if the connection drops while *rangée* writes.
@@ -208,6 +219,44 @@ the sharing place once one is set.
   *rangée* tells which computer and since when, and asks before using it
   anyway. This keeps two computers from working on the same network drive
   at once.
+
+### What each drive can do
+
+- **Import drive**: you see, change, share and back up its albums, and your
+  new photos go there.
+- **Open drive**: the same, without the new photos.
+- **Synced copy**: **Sync** fills it. You can open it in place of its
+  original.
+- **A drive that is not plugged in**: its albums stay in the list, in grey. A
+  search tells which drive has them.
+- **A locked drive**: you see, share and back up its albums, but nothing on it
+  changes. See [Locking a drive](#locking-a-drive).
+
+An online backup is not a drive: it is never opened, only
+[browsed](#browsing-the-backup) and [restored](#restoring-the-photos), whole
+or in part.
+
+The memories and your AI assistant look at the import drive only.
+
+Each drive also carries the list of the albums of your other drives, with four
+small pictures of each, but never your keys nor your passwords. On a new
+computer, open the drive you used last: *rangée* then knows them all.
+
+### Starting a new drive
+
+When your drive is nearly full, press **Start a new drive…** on the home page
+and choose an empty folder on the new one. Your new photos go there from then
+on. The old drive stays open, and nothing is copied: its albums stay where
+they are.
+
+An album is on one drive only. To go on with an old one, give the new one
+another name, such as “Family 2027” after “Family 2026”.
+
+### Moving photos to another drive
+
+When both drives are open, select the photos, press **Move**, and choose an
+album of the other drive. The photos are copied there and checked. The first
+ones then go to the trash of the album they leave.
 
 ### Locking a drive
 
@@ -233,35 +282,35 @@ one to see more.
 - **3 copies, 2 kinds of disk, 1 somewhere else** are the three parts of the
   3-2-1 rule. Green: all your photos follow it. Red: none does. Yellow: some
   do, and *rangée* tells how many albums follow it whole, such as **1 of 3
-  albums**; or how many photos do not, when they are in no album or not on
-  the active drive. Two folders of the same disk count as one copy, and a
-  sharing place is not one.
+  albums**; or how many photos do not, when they are in no album or not on the
+  open drives. Two folders of the same disk count as one copy, and a sharing
+  place is not one.
 - The encrypted backup online counts as a copy kept somewhere else, on a
   kind of disk of its own. Photos not sent yet turn the rule yellow.
 - *rangée* cannot know where a disk is kept. To say it, tick **Kept somewhere
   else** in the **More** menu of its card.
-- **Photos** counts the photos of the active working drive; then those you
-  can reach now, on all the drives that are connected; then all those *rangée*
-  knows, also on the drives that are away. Each photo counts once, however
-  many copies it has.
+- **Photos** counts the photos of the open drives; then those you can reach
+  now, on all the drives that are connected; then all those *rangée* knows,
+  also on the drives that are away. Each photo counts once, however many
+  copies it has.
 - **Free** is the room left on all your drives, with what your photos take
   and what other files do.
 - **online storage** is what your storages at OVH really cost, this month so
   far and the month before. The tile is there only once *rangée* could read
   it: see [What it really costs](#what-it-really-costs).
-- Albums, cameras, lenses, countries, faces and keywords are those of the
-  active working drive.
+- Albums, cameras, lenses, countries, faces and keywords are those of the open
+  drives.
 - A press on the 3-2-1 tile tells how many photos lack a copy, and one on
   **Free** gives the room in detail. **Photos** opens the Timeline, faces
   open the People page, and the others show their section of the left panel.
-- A card **Trash** beside the active working drive shows four of the photos
-  that are marked for the trash or in the trash of its albums. It tells how
-  many there are, how many albums have photos in the trash, and what room
-  they take, or that the trash is empty. Its button is the next step: **Move
-  all to trash**, then **Empty the trash…**, which asks first. **Unmark
-  all** and **Restore all** are under **More**. A press on the card shows
-  all the photos in the trash.
-- A press on the active working drive opens the album you last looked at.
+- A card **Trash** beside the first drive shows four of the photos of the open
+  drives that are marked for the trash or in the trash of their album. It
+  tells how many there are, how many albums have photos in the trash, and what
+  room they take, or that the trash is empty. Its button is the next step:
+  **Move all to trash**, then **Empty the trash…**, which asks first. **Unmark
+  all** and **Restore all** are under **More**. A press on the card shows all
+  the photos in the trash.
+- A press on an open drive opens the album you last looked at there.
 - A card **Shared albums** stands for each account you share albums from as
   a web page. It shows four of their photos, and tells how many albums and photos
   are there. A press on it lists them.
@@ -272,37 +321,40 @@ For the drives that are not connected, the numbers are those of the last
 time they were. *rangée* keeps them on your computer, and removes them when
 you remove the drive from the list.
 
-## Copies of the working drive
+## Copies of a drive
 
-A copy is a second drive, or a folder on a NAS, that holds the same library
-as the working drive: the same folders, readable without *rangée* like the
-first. Nothing moves between the two by itself: you ask for each sync.
+A copy is a second drive, or a folder on a NAS, that holds the same library as
+one of your drives, its original: the same folders, readable without *rangée*
+like the first. Nothing moves between the two by itself: you ask for each
+sync.
 
-- **Make a synced copy…**, on the home page, asks for an empty folder. **Copy
-  everything** copies all the albums at once, and at each sync those you make
-  later. **Choose the albums** copies nothing yet: you say first which ones.
+- **Make a synced copy…**, on the home page, asks for an empty folder. With
+  several drives open, it first asks which one to copy: a copy is that of one
+  drive only. **Copy everything** copies all the albums at once, and at each
+  sync those you make later. **Choose the albums** copies nothing yet: you say
+  first which ones.
 - The card of a copy says **Synced copy**. It tells what a sync would do:
-  files to bring, files to move to the trash, things said of photos to
-  carry; or that it is the same as the active working drive.
-- **Sync**, on that card, starts a sync. It runs as a task, shows its
-  progress and can be stopped; what is left is done the next time. **Back up
-  everything now**, under **More** on the card of the active working drive,
-  syncs every copy that is connected, one after the other, then sends the
-  online backups.
+  files to bring, files to move to the trash, things said of photos to carry;
+  or that it is the same as its original.
+- **Sync**, on that card, starts a sync. It runs as a task, shows its progress
+  and can be stopped; what is left is done the next time. **Back up everything
+  now**, under **More** on the card of the first drive, syncs every copy that
+  is connected, one after the other, then sends the online backups.
 - **Check**, under **More** on that card, reads every photo of the copy
   again and compares it with its checksum. Damaged and missing files are
   listed in the Log. It can take hours, and can be stopped; the next check
   then starts from the beginning.
-- To work on a copy, turn on the switch of its card. When the two are the
-  same, it is done at once. Otherwise you are asked, and told what each
-  lacks: **Sync, then switch**, **Switch now** or **Cancel**. A sync that is
-  stopped or fails leaves the active drive as it is.
+- To open a copy in place of its original, turn on the switch of its card, or
+  choose **Open this copy** under **More**. When the two are the same, it is
+  done at once. Otherwise you are asked, and told what each lacks: **Sync,
+  then switch**, **Switch now** or **Cancel**. A sync that is stopped or fails
+  leaves the open drive as it is.
 - When the drive you leave is away, the two cannot be compared: the switch
   is done, and the card says so. The card of a copy tells when it was last
   synced.
-- A copy that holds only some albums can be the active one: its card tells
-  how many it holds. What you import there goes, at the next sync, to a
-  drive that keeps all the albums.
+- A copy that holds only some albums can be opened too: its card tells how
+  many it holds. What you import there goes, at the next sync, to a drive that
+  keeps all the albums.
 
 What a sync does:
 
@@ -323,11 +375,11 @@ What a sync does:
 A copy can hold only some albums, for a smaller disk or a NAS. **An album is
 copied whole or not at all**, never only some of its photos.
 
-No drive is above the others: each keeps all the albums, or only some. If
-you want one that has everything, work on it and turn on **Keep all the
-albums on the active working drive**, in the settings, under General. It is
-on at first. Turned off, the drive keeps the albums it holds, and gets only
-those you choose.
+No drive is above the others: each keeps all the albums, or only some. **Keep
+all the albums on your open drives**, in the settings, under General, has a
+switch for each open drive. On for one that is to have everything: each sync
+brings it the albums it lacks. It is on at first. Turned off, the drive keeps
+the albums it holds, and gets only those you choose.
 
 Each album has a status for each copy, as it has for each online backup:
 
@@ -347,15 +399,15 @@ is copied nor deleted before the next sync.
 different: there, an album you no longer back up stays online.
 
 - You are asked first. At the next sync the album is synced, then each photo
-  is read again on the active working drive and compared. A photo that is
-  missing or damaged there stays on the copy, and you are told which.
-- An album stays whole on the copy, and you are told why, when its trash
-  there still holds photos, or when it holds files the active working drive
-  lacks, such as those of darktable.
+  is read again on the original drive and compared. A photo that is missing or
+  damaged there stays on the copy, and you are told which.
+- An album stays whole on the copy, and you are told why, when its trash there
+  still holds photos, or when it holds files the original drive lacks, such as
+  those of darktable.
 - Turning off **Copy all the albums by default** asks whether the albums
   already on the copy are kept or deleted.
-- An album made on the copy goes to the active working drive if that one
-  keeps all the albums, and stays on the copy.
+- An album made on the copy goes to the original drive if that one keeps all
+  the albums, and stays on the copy.
 - An album that is to leave both drives stays on one of them.
 
 **Settings**, under **More** on the card of a copy, opens a window with its
@@ -375,9 +427,10 @@ On a trip, you can work on a drive of the laptop, then bring its photos to
 the drive you use at home. The two are separate libraries, not copies of
 each other.
 
-1. Plug in the drive at home and make it the active working drive.
+1. Plug in the drive at home. If it is not the import drive, press **Import
+   here** on its card.
 2. On the card of the laptop's drive, open **More**, then **Bring its photos
-   to the active drive…**.
+   to the import drive…**.
 3. Tick the albums to bring. Each tells how many of its photos are new.
 4. Follow it in **Tasks**. It can be stopped; do the same again to bring the
    rest.
@@ -407,9 +460,9 @@ What is brought, and how:
 
 ### Emptying the laptop for the next trip
 
-Once the photos are on the drive at home and in the laptop's trash, the
-laptop can be made empty in one go. The drive at home must be plugged in and
-active: the photos are checked there first.
+Once the photos are on the drive at home and in the laptop's trash, the laptop
+can be made empty in one go. The drive at home must be plugged in and be the
+import drive: the photos are checked there first.
 
 - On the card of the laptop's drive, open **More**, then **Empty this drive
   for the next trip…**. A window tells how many photos would go and how much
@@ -425,7 +478,7 @@ active: the photos are checked there first.
   the card at the next trip, the Import page shows them as already imported.
 
 The card of the laptop's drive tells how many of its photos are not on the
-active drive.
+import drive.
 
 ## Accounts
 
@@ -525,7 +578,8 @@ Press **Add this backup**. The window of the account opens again, with its
 backup: choose from there [which albums](#choosing-the-albums) go to it. No
 photo is sent yet: press **Back up now** for that.
 
-One container, or one folder of a server, holds the backup of one library.
+One container, or one folder of a server, holds the backup of all your drives,
+with one passphrase. What two drives both hold is sent once.
 
 Write the passphrase on paper and keep it away from the computer. Nobody can
 open the backup without it, not even you, and nothing can replace it.
@@ -548,11 +602,10 @@ Each online backup has its card on the home page, beside those of your
 copies: it tells which kind of storage it is, how many albums it holds and
 how it stands.
 
-**Back up everything now**, under **More** on the card of the active working
-drive, runs them all: the copies that are connected first, then the online
-backups, one after the other. A storage that costs little can hold
-everything, and a faster one only a few albums: each has its own passphrase
-and its own albums.
+**Back up everything now**, under **More** on the card of the first drive,
+runs them all: the copies that are connected first, then the online backups,
+one after the other. A storage that costs little can hold everything, and a
+faster one only a few albums: each has its own passphrase and its own albums.
 
 **Settings**, under **More** on the card, opens the window of the account,
 where all of it can be changed: the passphrase, whether all the albums go
@@ -615,11 +668,13 @@ storage costs in a month. *rangée* never backs up by itself: press the button
 after each import. The card shows four of the photos the storage holds, from
 the small pictures kept on your computer.
 
-You can back up from any drive, also from one that holds only some of the
-albums: the others stay online as they were last sent.
+A backup sends the albums of all the open drives, one drive after the other. A
+drive that is not plugged in is named at the end: its albums stay online as
+they were last sent. With several drives open, the date on the card is that of
+the drive backed up the longest ago.
 
-If you changed an album on another drive and backed it up from there, *rangée*
-asks you to sync the two drives first. Otherwise, the older titles and
+If you changed an album on a copy of a drive and backed it up from there,
+*rangée* asks you to sync the two first. Otherwise, the older titles and
 hearts of this drive would replace the newer ones online.
 
 An icon shows how each backup stands: backed up, waiting for the next
@@ -637,9 +692,9 @@ that are online, with their small pictures and their texts.
 - A double click opens a photo at its full size. Left and Right go to the
   previous and the next one, Escape goes back to the list.
 - To get photos back, tick them and press **Bring back**. They are copied to
-  their album on the active working drive, with their raw files, your texts
-  and your hearts, and each file is checked. An album that is gone is made
-  again.
+  their album, on the drive they come from when it is open, otherwise on the
+  import drive. Their raw files, your texts and your hearts come too, and each
+  file is checked. An album that is gone is made again.
 
 A photo that is still on the drive is not copied twice, and one that is in
 the trash of its album leaves it. When another photo of the album has the
@@ -658,9 +713,11 @@ is not. This window was tried on a test storage only, not yet at OVH.
 
 ### Restoring the photos
 
-Press **Restore…** on the card of the backup, on the home page. A window asks
-three things:
+Press **Restore…** on the card of the backup, on the home page. A window asks:
 
+- **Which drive**, when the storage holds the backup of several: a restore
+  brings back the albums of one of them. For another one, restore again into
+  another folder.
 - **Which backup**: the last one, or an earlier one by its date.
 - **Which albums**: all of them, or those you tick. Each shows its number of
   photos and its size.
@@ -668,18 +725,17 @@ three things:
 
 The window tells how much there is to restore and how much room is free.
 Nothing starts if it does not fit. The photos are downloaded, decrypted and
-compared with their checksum one by one. Nothing changes on the working
-drive, nor online.
+compared with their checksum one by one. Nothing changes on your drives, nor
+online.
 
 The Tasks show the progress, and you can stop. To go on, restore the same
 albums into the same folder again: what is already there is not downloaded
 twice. At the end, *rangée* tells how many photos came back, and names each
 file that did not, with the reason.
 
-The folder is then a drive of *rangée* like any other: press **Make it the
-working drive** to work on it. If you restored only some albums, it is a
-copy that holds only those. It can be synced and backed up online like any
-other.
+The folder is then a drive of *rangée* like any other: press **Open this
+drive** to see its albums. If you restored only some albums, it is a copy that
+holds only those. It can be synced and backed up online like any other.
 
 The company may charge for getting photos back, mostly from the kinds of
 storage meant for what is seldom read.
@@ -819,13 +875,12 @@ back different from their source.
 
 ### From a phone or a camera by USB
 
-The device appears on the home page and among the sources of the Import
-page. A phone must be unlocked, with "Transferring images" (PTP) chosen as
-what USB is used for. Its picture folders are listed, each with a box: the
-camera folder of a phone starts ticked. What was taken from a device is
-remembered on the working drive, so only what is new is shown the next
-time. Files are copied, verified and deleted by the rules of a memory
-card.
+The device appears on the home page and among the sources of the Import page.
+A phone must be unlocked, with "Transferring images" (PTP) chosen as what USB
+is used for. Its picture folders are listed, each with a box: the camera
+folder of a phone starts ticked. What was taken from a device is remembered on
+the import drive, so only what is new is shown the next time. Files are
+copied, verified and deleted by the rules of a memory card.
 
 Not yet: films from a device show no preview before they are imported, and
 an import from a device that was stopped does not start again by itself.
@@ -853,6 +908,9 @@ an import from a device that was stopped does not start again by itself.
   already on the drive is not copied again, so importing the same card
   twice is harmless. A photo in the trash of an album counts as imported
   until that trash is emptied.
+- When another of your drives holds the photos, the line says so and starts
+  unticked, even if that drive is unplugged. Tick it to have them on this
+  drive too.
 
 ### After the import
 
@@ -890,9 +948,9 @@ Quitting while a job runs asks first:
 - **Do not quit.**
 - **Quit and stop the tasks**: nothing goes on next time, and the queue of
   albums is emptied.
-- **Quit and resume at next launch**: an import, a verification and the
-  albums that wait start again where they stopped, the next time their
-  working drive is opened.
+- **Quit and resume at next launch**: an import, a verification and the albums
+  that wait start again where they stopped, the next time their drive is
+  opened.
 
 ## Messages
 
@@ -908,7 +966,7 @@ A click on it, or Ctrl+M, opens the list, grouped by nature:
   switch in **Settings**, **General**, turns it off.
 - **Late copies and backups**: photos have been waiting for more than a
   month to go to one of your copies or of your online backups.
-- **Drives nearly full**: less than 5 % is free on the working drive or on a
+- **Drives nearly full**: less than 5 % is free on the import drive or on a
   connected copy.
 - **Albums still shared**: an album was shared as a web page, or last updated,
   more than 6 months ago, and whoever has the link still sees it. A click
@@ -1383,15 +1441,15 @@ for them, now empty, goes to the trash of the drive.
 ### Albums and the other drives
 
 *rangée* remembers the albums of every drive it opened, with four small
-pictures of each. Those that the drive you use now does not hold are in
-grey, in the left panel and on the page of the albums. The eye, beside
-**Albums**, shows or hides them.
+pictures of each. Those that no open drive holds are in grey, in the left
+panel and on the page of the albums. The eye, beside **Albums**, shows or
+hides them.
 
 A click on a grey album opens a page about it: its pictures, the drives and
-the online backups that hold it, and whether it follows the 3-2-1 rule. If
-one of these drives is connected, **Switch to this drive and open** goes on
-working there. The right panel tells the 3-2-1 rule for the albums of this
-drive.
+the online backups that hold it, and whether it follows the 3-2-1 rule. If one
+of these drives is connected, **Open this drive and the album** shows it; your
+new photos keep going to the import drive. The right panel tells the 3-2-1
+rule for the albums of the open drives.
 
 In the menu of an album, with a right click:
 
@@ -1863,11 +1921,10 @@ A script can also be run without the window:
 rangee --run green-label --on "date:2026 stars:5"
 ```
 
-A script is named by its file or by its name. After `--on` comes a search,
-as in [Searching](#searching). `--library FOLDER` takes another drive than
-the working drive. The changes are listed, and you are asked before anything
-is done. *rangée* must be closed, and these changes cannot be undone in
-*rangée*.
+A script is named by its file or by its name. After `--on` comes a search, as
+in [Searching](#searching). `--library FOLDER` takes another drive than the
+import drive. The changes are listed, and you are asked before anything is
+done. *rangée* must be closed, and these changes cannot be undone in *rangée*.
 
 ## Letting an AI assistant in
 
@@ -1914,7 +1971,7 @@ Your assistant must be a program on your computer that can start MCP
 servers. A web page alone cannot reach *rangée*.
 
 The assistant then starts *rangée* by itself, without a window. Nothing
-listens on the network. It looks at your working drive, which must be
+listens on the network. It looks at your import drive, which must be
 connected.
 
 It always sees your albums, dates, hearts, labels, titles, captions,
@@ -2005,7 +2062,7 @@ ollama pull qwen3.5:9b
 ollama create photos -f Modelfile
 ```
 
-Then, each time, with your working drive connected:
+Then, each time, with your import drive connected:
 
 ```
 opencode mcp list
@@ -2029,7 +2086,7 @@ you let the assistant propose.
   assistant again.
 - **It says that it is not allowed.** Switch on what it lacks in
   **Settings**, **AI**.
-- **It says that the drive is not connected.** Connect your working drive.
+- **It says that the drive is not connected.** Connect your import drive.
 - **It cannot propose changes.** Open *rangée*: it is where you agree.
 
 **Disable all AI** shuts the assistant out too.
@@ -2040,9 +2097,9 @@ you let the assistant propose.
 yours, for others to see. Nothing is sent unless you press Share and
 confirm.
 
-Sharing is apart from storage. A place photos are shared on holds copies
-to show: it is neither a working drive nor a backup, and *rangée* never
-reads your library back from it.
+Sharing is apart from storage. A place photos are shared on holds copies to
+show: it is neither a drive of yours nor a backup, and *rangée* never reads
+your library back from it.
 
 ### Setting it up
 
@@ -2251,8 +2308,8 @@ You find your shared albums at three places:
   drive holds their photos.
 - The right panel of an album lists where it is shared, even while its drive
   is away.
-- The Sharing settings list, at **Web page**, the albums shared from the
-  drive in use.
+- The Sharing settings list, at **Web page**, the albums shared from the open
+  drives.
 
 Another computer knows of these albums once it has read a drive they are
 written on. There are three buttons:
@@ -2323,7 +2380,7 @@ In the menu at the top right, choose **Where does this copy come from?**.
 *rangée* shows which photo it is, where you shared that copy, and when. The
 code of each copy is also in the right panel, beside its link.
 
-Limits: only the photos shared from the drive in use are searched. A copy
+Limits: only the photos shared from the open drives are searched. A copy
 without a code is recognised, but *rangée* cannot tell which share it comes
 from. A very small piece of a photo, or a copy changed a lot, may not be
 recognised.
@@ -2332,12 +2389,13 @@ recognised.
 
 ### Verifying
 
-**Verify the drive** reads every file again and compares it with the
-checksum recorded at import. Damaged, missing and unknown files are listed
-in the Log. A whole drive takes hours; a check can be stopped and resumed,
-or limited to one album.
+**Verify the drives**, in the menu at the top right, reads every file again
+and compares it with the checksum recorded at import. Choose all the open
+drives, one of them, or one album. Damaged, missing and unknown files are
+listed in the Log. A whole drive takes hours; a check can be stopped and
+resumed.
 
-### Health of the working drive
+### Health of the import drive
 
 When the drive is opened, then every hour, *rangée* reads what the drive
 says of itself and shows it on the drive's card. It warns when the drive
@@ -2347,12 +2405,11 @@ drive.
 
 ### Health reports
 
-**Health reports…**, under **More** on a drive's card, opens its reports
-and makes a new one. For a working drive it is the full report of the disk
-(the system asks for the administrator password). A memory card gives no
-health data, so it is read instead: all its files, or the whole card. The
-report tells what could not be read and the reading speed. Nothing is
-written on the card.
+**Health reports…**, under **More** on a drive's card, opens its reports and
+makes a new one. For a drive it is the full report of the disk (the system
+asks for the administrator password). A memory card gives no health data, so
+it is read instead: all its files, or the whole card. The report tells what
+could not be read and the reading speed. Nothing is written on the card.
 
 ### Speed test
 
@@ -2377,7 +2434,7 @@ with those of other such cards of the same size.
 
 ## How photos are filed on the drive
 
-![How the working drive is laid out](drive.svg)
+![How a drive is laid out](drive.svg)
 
 Photos are filed by the date they were taken:
 
@@ -2389,8 +2446,8 @@ Photos are filed by the date they were taken:
   `2026/Concert Paris/2026-06/2026-06-22/`
 - Album over several years: `Concert Paris/2026/2026-06/2026-06-22/`
 
-One name is one album on the whole drive. An album that gains a day, a
-month or a year changes folder by itself. Camera file names are kept.
+One name is one album over all your drives. An album that gains a day, a month
+or a year changes folder by itself. Camera file names are kept.
 
 In each folder, raw files go to a `raw/` subfolder, so that the folder
 itself shows the JPEGs when browsed without *rangée*:
@@ -2535,15 +2592,15 @@ place or draw a map.
 
 - **General**: light or dark theme; the accent colour, that of the system or
   one of nine; whether buttons show an icon, text or both (those of the top
-  bar are always icons, those of the bottom bar and the links of the home
-  page always both); the language (English, French, German, Spanish,
-  Italian, Dutch), applied at the next start; what to do with what other
-  software wrote; what a double click does and which programs open photos;
-  how a copied image is made; how long each photo of a slideshow stays;
-  whether the active working drive keeps all the albums; which messages the
-  bell gives, those of the website of *rangée* and the photo challenge
-  included, and whether the desktop shows them too; and a button that
-  rebuilds the index of the working drive.
+  bar are always icons, those of the bottom bar and the links of the home page
+  always both); the language (English, French, German, Spanish, Italian,
+  Dutch), applied at the next start; what to do with what other software
+  wrote; what a double click does and which programs open photos; how a copied
+  image is made; how long each photo of a slideshow stays; which of the open
+  drives keep all the albums; which messages the bell gives, those of the
+  website of *rangée* and the photo challenge included, and whether the
+  desktop shows them too; and a button that rebuilds the index of the open
+  drives.
 - **Import**: whether an import starts by keeping or deleting the files of
   the source; sounds when an import is done or a task meets a problem.
 - **Accounts**: the places online *rangée* can reach: S3, SFTP, FTPS, FTP,
@@ -2614,15 +2671,15 @@ installed.
   phones and cameras, a keyring service for sharing, `smartmontools`
   and `pkexec` for full health reports, darktable for rendering, GStreamer
   plugins for videos.
-- **Flatpak**: it starts and opens a working drive. It cannot import from
-  a phone or a camera, make full health reports, read a whole memory card,
-  list the programs of the computer, or render with darktable. The rest
-  has not been tried that way yet.
+- **Flatpak**: it starts and opens a drive. It cannot import from a phone or a
+  camera, make full health reports, read a whole memory card, list the
+  programs of the computer, or render with darktable. The rest has not been
+  tried that way yet.
 - **macOS and Windows**: no version yet. A port is planned.
 
 ## Not there yet
 
-![The working drive, its copies and where photos are shared](copies.svg)
+![Your drives, their copies and where photos are shared](copies.svg)
 
 These are planned and not built:
 

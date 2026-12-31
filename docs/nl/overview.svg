@@ -47,7 +47,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="500" y="204" text-anchor="middle" fill="#ffffff" font-size="12">kleine AI-modellen, in het programma</text>
   <text x="865.0" y="34" text-anchor="middle" fill="#4b8501">Waar de foto’s staan</text>
   <rect x="760" y="50" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
-  <text x="865.0" y="76" text-anchor="middle" fill="#1f2328" font-weight="bold">Werkschijf</text>
+  <text x="865.0" y="76" text-anchor="middle" fill="#1f2328" font-weight="bold">Uw schijven</text>
   <text x="865.0" y="94" text-anchor="middle" fill="#1f2328" font-size="12">externe schijf of interne SSD</text>
   <rect x="760" y="125" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
   <text x="865.0" y="151" text-anchor="middle" fill="#1f2328" font-weight="bold">Tweede schijf of NAS</text>

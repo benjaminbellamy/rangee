@@ -28,17 +28,17 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <rect x="30" y="40" width="150" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="105.0" y="71.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Bron</text>
   <text x="105.0" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">kaart, map, telefoon</text>
-  <rect x="250" y="40" width="150" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <rect x="235" y="40" width="180" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="325.0" y="71.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Kopiëren</text>
-  <text x="325.0" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">naar de werkschijf</text>
+  <text x="325.0" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">naar de importschijf</text>
   <rect x="470" y="40" width="150" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="545.0" y="71.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Teruglezen</text>
   <text x="545.0" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">van de schijf</text>
   <rect x="690" y="40" width="140" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="760.0" y="71.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Vergelijken</text>
   <text x="760.0" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">SHA-256-controlesom</text>
-  <line x1="180" y1="75" x2="247" y2="75" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
-  <line x1="400" y1="75" x2="467" y2="75" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <line x1="180" y1="75" x2="232" y2="75" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <line x1="415" y1="75" x2="467" y2="75" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
   <line x1="620" y1="75" x2="687" y2="75" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
   <rect x="690" y="170" width="140" height="70" rx="8" fill="#f3f4f6" stroke="#c2410c" stroke-width="2"/>
   <text x="760.0" y="201.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Geïmporteerd</text>

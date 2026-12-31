@@ -9,8 +9,8 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 - [À quoi sert *rangée*](#à-quoi-sert-rangée)
 - [Les mots employés ici](#les-mots-employés-ici)
 - [Un déroulement type](#un-déroulement-type)
-- [Choisir le disque de travail](#choisir-le-disque-de-travail)
-- [Copies du disque de travail](#copies-du-disque-de-travail)
+- [Vos disques](#vos-disques)
+- [Copies d’un disque](#copies-dun-disque)
 - [Rapporter chez soi les photos d’un voyage](#rapporter-chez-soi-les-photos-dun-voyage)
 - [Comptes](#comptes)
 - [Sauvegarder en ligne](#sauvegarder-en-ligne)
@@ -57,10 +57,10 @@ qui tourne sur votre propre ordinateur, sans compte ni abonnement.
 La sauvegarde chiffrée va sur un stockage compatible S3 que vous louez ou
 hébergez vous-même, ou sur un serveur par SFTP, FTPS ou FTP, comme celui de
 votre site web. Un album peut être partagé en page web aux mêmes endroits.
-Avec le disque de travail, un second disque ou un NAS, et cette sauvegarde
-ailleurs, vos photos suivent la [règle
-3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule) : trois
-copies, sur deux sortes de supports, dont une hors de chez vous.
+Avec votre disque, une copie synchronisée sur un second disque ou un NAS, et
+cette sauvegarde ailleurs, vos photos suivent la [règle
+3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule) : trois copies,
+sur deux sortes de supports, dont une hors de chez vous.
 
 *rangée* sort les photos d’une carte mémoire, d’un téléphone ou d’un appareil
 photo, les met sur un disque qui vous appartient, prouve que chaque copie est
@@ -133,8 +133,14 @@ Vous avez le droit de :
 
 ## Les mots employés ici
 
-- **Disque de travail** : le dossier qui contient vos photos. Ce peut être
-  un disque externe, un dossier de votre ordinateur ou un dossier réseau.
+- **Disque** : le dossier qui contient vos photos. Ce peut être un disque
+  externe, un dossier de votre ordinateur ou un dossier réseau.
+- **Disque ouvert** : un disque dont vous voyez et modifiez les albums.
+  Plusieurs peuvent être ouverts à la fois.
+- **Disque d’importation** : le disque ouvert où vont vos nouvelles photos. Il
+  n’y en a qu’un.
+- **Copie synchronisée** : un disque qui contient les albums d’un autre.
+  **Synchronisation** la met à jour.
 - **Source** : d’où viennent les photos : une carte mémoire, un téléphone ou
   un appareil photo branché en USB, ou n’importe quel dossier.
 - **Album** : un groupe de photos qui porte un nom, et qui est un dossier sur
@@ -174,7 +180,7 @@ message vous demande d’en renommer un.
 
 ![Un déroulement type](workflow.svg)
 
-1. Branchez le disque de travail et la carte mémoire.
+1. Branchez le disque d’importation et la carte mémoire.
 2. Sur la page Importer, cochez les jours à importer et donnez un nom d’album
    à ceux qui vont ensemble.
 3. Appuyez sur Importer. Chaque fichier est copié et vérifié ; puis, si vous
@@ -191,31 +197,37 @@ message vous demande d’en renommer un.
    affiche la copie retouchée.
 8. Partagez les photos choisies sur votre serveur Immich, sur Pixelfed, ou
    en page web.
-9. De temps en temps, vérifiez le disque : chaque fichier est relu et comparé
-   à sa somme de contrôle.
+9. De temps en temps, vérifiez les disques : chaque fichier est relu et
+   comparé à sa somme de contrôle.
 
-## Choisir le disque de travail
+## Vos disques
 
 La page d’accueil liste les disques que *rangée* connaît, les sources branchées,
 et le lieu de partage une fois qu’il est réglé.
 
-- **Choisir le disque de travail** demande un dossier. *rangée* y crée un
-  dossier caché `.rangee` et ne change rien d’autre à ce qui s’y trouve déjà.
-- La carte d’un disque dit d’abord ce qu’il est : **Cet ordinateur**,
-  **Disque externe** ou **NAS** ; puis son état : actif, copie synchronisée,
-  non branché, non connecté. Elle le dit aussi quand le disque est absent,
-  avec ce qu’il faut faire pour voir ses photos. **Connecté, sans photos de
-  *rangée*** veut dire que le disque est là, mais ne contient pas de
-  photothèque.
-- L’interrupteur de la carte d’un disque en fait le **disque de travail
-  actif**, celui où vont les imports. L’éteindre ne change rien sur le disque
-  et ne l’éjecte pas.
-- La carte d’un disque montre sa taille, sa place libre, ses dernières
-  photos et sa santé. En bas, **Ouvrir**, **Importer** ou **Travailler
-  dessus** font les choses habituelles. **Plus** contient le reste : ses
-  rapports de santé, ou le retirer de la liste (rien n’est supprimé sur le
-  disque). Les photos restent sur la carte, en gris, quand le disque n’est
-  pas connecté.
+- **Ouvrir un disque…** demande un dossier. Si c’est un disque de *rangée*, il
+  est ouvert. Sinon, *rangée* demande s’il faut y garder vos nouvelles
+  photos : il y crée alors un dossier caché `.rangee`, ne change rien d’autre
+  à ce qui s’y trouve déjà, et ce disque devient le disque d’importation.
+- La carte d’un disque dit d’abord ce qu’il est : **Cet ordinateur**, **Disque
+  externe** ou **NAS** ; puis son état : disque d’importation, disque ouvert,
+  copie synchronisée, branché mais pas ouvert, non branché, non connecté ; et
+  s’il est verrouillé. Elle le dit aussi quand le disque est absent, avec ce
+  qu’il faut faire pour voir ses photos. **Connecté, sans photos de *rangée***
+  veut dire que le disque est là, mais ne contient pas de photothèque.
+- L’interrupteur de la carte d’un disque l’ouvre, à côté de ceux qui le sont
+  déjà : vous voyez alors ensemble les albums, les dates, les lieux et les
+  personnes de tous. L’éteindre ferme le disque. Cela ne change rien dessus et
+  ne l’éjecte pas.
+- **Importer ici**, sur la carte d’un disque ouvert, y envoie désormais vos
+  nouvelles photos. Si vous fermez ou débranchez le disque d’importation,
+  aucun autre ne prend sa place : *rangée* ne choisit jamais pour vous.
+- La carte d’un disque montre sa taille, sa place libre, ses dernières photos
+  et sa santé. En bas, **Ouvrir**, **Importer** ou **Importer ici** font les
+  choses habituelles. **Plus** contient le reste : ses rapports de santé,
+  **Fermer ce disque**, ou le retirer de la liste (rien n’est supprimé sur le
+  disque). Les photos restent sur la carte, en gris, quand le disque n’est pas
+  connecté.
 - Un dossier réseau doit d’abord être connecté dans le gestionnaire de
   fichiers ; *rangée* peut ensuite le reconnecter d’un clic. Il est plus lent,
   et ses bases de données peuvent être endommagées si la connexion tombe
@@ -225,6 +237,46 @@ et le lieu de partage une fois qu’il est réglé.
   d’office : *rangée* dit quel ordinateur et depuis quand, et demande avant de
   l’utiliser quand même. Cela empêche deux ordinateurs de travailler en même
   temps sur le même disque réseau.
+
+### Ce que chaque disque permet
+
+- **Disque d’importation** : vous voyez, modifiez, partagez et sauvegardez ses
+  albums, et vos nouvelles photos y vont.
+- **Disque ouvert** : la même chose, sans les nouvelles photos.
+- **Copie synchronisée** : **Synchronisation** la remplit. Vous pouvez
+  l’ouvrir à la place de son original.
+- **Un disque débranché** : ses albums restent dans la liste, en gris. Une
+  recherche dit quel disque les contient.
+- **Un disque verrouillé** : vous voyez, partagez et sauvegardez ses albums,
+  mais rien n’y change. Voir [Verrouiller un disque](#verrouiller-un-disque).
+
+Une sauvegarde en ligne n’est pas un disque : on ne l’ouvre jamais, on peut
+seulement la [parcourir](#parcourir-la-sauvegarde) et la
+[restaurer](#restaurer-les-photos), en entier ou en partie.
+
+Les souvenirs et votre assistant IA ne regardent que le disque d’importation.
+
+Chaque disque porte aussi la liste des albums de vos autres disques, avec
+quatre petites images de chacun, mais jamais vos clés ni vos mots de passe.
+Sur un nouvel ordinateur, ouvrez le dernier disque utilisé : *rangée* les
+connaît alors tous.
+
+### Commencer un nouveau disque
+
+Quand votre disque est presque plein, appuyez sur **Commencer un nouveau
+disque…** sur la page d’accueil et choisissez un dossier vide sur le nouveau.
+Vos nouvelles photos y vont désormais. L’ancien disque reste ouvert et rien
+n’est copié : ses albums restent où ils sont.
+
+Un album est sur un seul disque. Pour en continuer un ancien, donnez un autre
+nom au nouveau, comme « Famille 2027 » après « Famille 2026 ».
+
+### Déplacer des photos sur un autre disque
+
+Quand les deux disques sont ouverts, sélectionnez les photos, appuyez sur
+**Déplacer** et choisissez un album de l’autre disque. Les photos y sont
+copiées et vérifiées. Les premières vont ensuite à la corbeille de l’album
+qu’elles quittent.
 
 ### Verrouiller un disque
 
@@ -251,43 +303,42 @@ Les tuiles en haut de la page d’accueil disent où en sont vos photos.
 Appuyez sur l’une d’elles pour en savoir plus.
 
 - **3 copies, 2 sortes de disques, 1 ailleurs** sont les trois parties de la
-  règle 3-2-1. Vert : toutes vos photos la suivent. Rouge : aucune ne la
-  suit. Jaune : certaines la suivent, et *rangée* dit combien d’albums la
-  suivent en entier, comme **1 album sur 3** ; ou combien de photos ne la
-  suivent pas, quand elles ne sont dans aucun album ou pas sur le disque
-  actif. Deux dossiers du même disque comptent pour une seule copie, et un
-  lieu de partage n’en est pas une.
+  règle 3-2-1. Vert : toutes vos photos la suivent. Rouge : aucune ne la suit.
+  Jaune : certaines la suivent, et *rangée* dit combien d’albums la suivent en
+  entier, comme **1 album sur 3** ; ou combien de photos ne la suivent pas,
+  quand elles ne sont dans aucun album ou pas sur les disques ouverts. Deux
+  dossiers du même disque comptent pour une seule copie, et un lieu de partage
+  n’en est pas une.
 - La sauvegarde chiffrée en ligne compte pour une copie gardée ailleurs, sur
   une sorte de disque à part. Des photos pas encore envoyées font passer la
   règle au jaune.
 - *rangée* ne peut pas savoir où un disque est gardé. Pour le dire, cochez
   **Gardé ailleurs** dans le menu **Plus** de sa carte.
-- **Photos** compte les photos du disque de travail actif ; puis celles qui
-  sont accessibles maintenant, sur tous les disques connectés ; puis toutes
-  celles que *rangée* connaît, y compris sur les disques absents. Chaque photo
-  compte une seule fois, quel que soit son nombre de copies.
+- **Photos** compte les photos des disques ouverts ; puis celles qui sont
+  accessibles maintenant, sur tous les disques connectés ; puis toutes celles
+  que *rangée* connaît, y compris sur les disques absents. Chaque photo compte
+  une seule fois, quel que soit son nombre de copies.
 - **Libres** est la place qui reste sur tous vos disques, avec ce que
   prennent vos photos et les autres fichiers.
 - **stockage en ligne** est ce que coûtent vraiment vos stockages chez OVH,
   ce mois-ci jusqu’à présent et le mois précédent. La tuile n’est là qu’une
   fois que *rangée* a pu le lire : voir [Ce que cela coûte
   vraiment](#ce-que-cela-coûte-vraiment).
-- Les albums, appareils, objectifs, pays, visages et mots-clés sont ceux du
-  disque de travail actif.
+- Les albums, appareils, objectifs, pays, visages et mots-clés sont ceux des
+  disques ouverts.
 - Appuyer sur la tuile 3-2-1 dit à combien de photos il manque une copie, et
   sur **Libres** donne la place en détail. **Photos** ouvre la Chronologie,
   les visages ouvrent la page des personnes, et les autres montrent leur
   partie du panneau de gauche.
-- Une carte **Corbeille**, à côté du disque de travail actif, montre quatre
-  des photos marquées pour la corbeille ou déjà dans la corbeille de ses
-  albums. Elle dit combien il y en a, combien d’albums ont des photos dans
+- Une carte **Corbeille**, à côté du premier disque, montre quatre des photos
+  des disques ouverts, marquées pour la corbeille ou déjà dans la corbeille de
+  leur album. Elle dit combien il y en a, combien d’albums ont des photos dans
   la corbeille, et la place qu’elles prennent, ou que la corbeille est vide.
   Son bouton est l’étape suivante : **Tout mettre à la corbeille**, puis
   **Vider la corbeille…**, qui demande d’abord. **Tout démarquer** et **Tout
   restaurer** sont sous **Plus**. Un clic sur la carte montre toutes les
   photos de la corbeille.
-- Un clic sur le disque de travail actif ouvre le dernier album que vous
-  avez regardé.
+- Un clic sur un disque ouvert ouvre le dernier album que vous y avez regardé.
 - Une carte **Albums partagés** représente chaque compte d’où vous partagez
   des albums en page web. Elle montre quatre de leurs photos, et dit combien
   d’albums et de photos s’y trouvent. Un clic dessus en donne la liste.
@@ -298,40 +349,43 @@ Pour les disques qui ne sont pas connectés, les chiffres sont ceux de la
 dernière fois qu’ils l’étaient. *rangée* les garde sur votre ordinateur, et
 les supprime quand vous retirez le disque de la liste.
 
-## Copies du disque de travail
+## Copies d’un disque
 
-Une copie est un second disque, ou un dossier sur un NAS, qui contient la
-même bibliothèque que le disque de travail : les mêmes dossiers, lisibles
-sans *rangée* comme les premiers. Rien ne passe de l’un à l’autre tout seul :
-vous demandez chaque synchronisation.
+Une copie est un second disque, ou un dossier sur un NAS, qui contient la même
+bibliothèque que l’un de vos disques, son original : les mêmes dossiers,
+lisibles sans *rangée* comme les premiers. Rien ne passe de l’un à l’autre
+tout seul : vous demandez chaque synchronisation.
 
-- **Faire une copie synchronisée…**, sur la page d’accueil, demande un
-  dossier vide. **Tout copier** copie aussitôt tous les albums et, à chaque
-  synchronisation, ceux que vous ferez plus tard. **Choisir les albums** ne
-  copie encore rien : vous dites d’abord lesquels.
+- **Faire une copie synchronisée…**, sur la page d’accueil, demande un dossier
+  vide. Si plusieurs disques sont ouverts, *rangée* demande d’abord lequel
+  copier : une copie est celle d’un seul disque. **Tout copier** copie
+  aussitôt tous les albums et, à chaque synchronisation, ceux que vous ferez
+  plus tard. **Choisir les albums** ne copie encore rien : vous dites d’abord
+  lesquels.
 - La carte d’une copie porte la mention **Copie synchronisée**. Elle dit ce
-  qu’une synchronisation ferait : fichiers à apporter, fichiers à mettre à
-  la corbeille, choses dites des photos à reporter ; ou qu’elle est
-  identique au disque de travail actif.
-- **Synchronisation**, sur cette carte, lance une synchronisation. Elle
-  tourne comme une tâche, montre son avancement et peut être arrêtée ; le
-  reste est fait la fois suivante. **Tout sauvegarder maintenant**, sous
-  **Plus** sur la carte du disque de travail actif, synchronise l’une après
-  l’autre toutes les copies connectées, puis envoie les sauvegardes en ligne.
+  qu’une synchronisation ferait : fichiers à apporter, fichiers à mettre à la
+  corbeille, choses dites des photos à reporter ; ou qu’elle est identique à
+  son original.
+- **Synchronisation**, sur cette carte, lance une synchronisation. Elle tourne
+  comme une tâche, montre son avancement et peut être arrêtée ; le reste est
+  fait la fois suivante. **Tout sauvegarder maintenant**, sous **Plus** sur la
+  carte du premier disque, synchronise l’une après l’autre toutes les copies
+  connectées, puis envoie les sauvegardes en ligne.
 - **Vérifier**, sous **Plus** sur cette carte, relit chaque photo de la
   copie et la compare à sa somme de contrôle. Les fichiers abîmés ou
   manquants sont listés dans le Journal. Cela peut prendre des heures et
   peut être arrêté ; la vérification suivante repart alors du début.
-- Pour travailler sur une copie, activez l’interrupteur de sa carte. Quand
-  les deux sont identiques, c’est fait aussitôt. Sinon, *rangée* vous demande,
-  en disant ce qui manque à chacune : **Synchroniser, puis changer**,
-  **Changer maintenant** ou **Annuler**. Une synchronisation arrêtée ou qui
-  échoue laisse le disque actif tel quel.
+- Pour ouvrir une copie à la place de son original, activez l’interrupteur de
+  sa carte, ou choisissez **Ouvrir cette copie** sous **Plus**. Quand les deux
+  sont identiques, c’est fait aussitôt. Sinon, *rangée* vous demande, en
+  disant ce qui manque à chacune : **Synchroniser, puis changer**, **Changer
+  maintenant** ou **Annuler**. Une synchronisation arrêtée ou qui échoue
+  laisse le disque ouvert tel quel.
 - Quand le disque que vous quittez est absent, les deux ne peuvent pas être
   comparés : le changement est fait, et la carte le dit. La carte d’une
   copie dit quand elle a été synchronisée pour la dernière fois.
-- Une copie qui ne contient que certains albums peut être la copie active :
-  sa carte dit combien elle en contient. Ce que vous y importez va, à la
+- Une copie qui ne contient que certains albums peut être ouverte aussi : sa
+  carte dit combien elle en contient. Ce que vous y importez va, à la
   prochaine synchronisation, sur un disque qui garde tous les albums.
 
 Ce que fait une synchronisation :
@@ -356,11 +410,12 @@ un NAS. **Un album est copié en entier ou pas du tout**, jamais seulement
 quelques-unes de ses photos.
 
 Aucun disque n’est au-dessus des autres : chacun garde tous les albums, ou
-seulement certains. Si vous en voulez un qui a tout, travaillez dessus et
-activez **Garder tous les albums sur le disque de travail actif**, dans les
-paramètres, sous Général. C’est activé au départ. Une fois désactivé, le
-disque garde les albums qu’il contient, et ne reçoit que ceux que vous
-choisissez.
+seulement certains. **Garder tous les albums sur vos disques ouverts**, dans
+les paramètres, sous Général, a un interrupteur pour chaque disque ouvert.
+Activez celui d’un disque qui doit tout avoir : chaque synchronisation lui
+apporte les albums qui lui manquent. C’est activé au départ. Une fois
+désactivé, le disque garde les albums qu’il contient, et ne reçoit que ceux
+que vous choisissez.
 
 Chaque album a un état pour chaque copie, comme pour chaque sauvegarde en
 ligne :
@@ -382,17 +437,17 @@ avant la prochaine synchronisation.
 **« Ne pas copier » supprime l’album de la copie.** La sauvegarde en ligne
 est différente : un album que vous ne sauvegardez plus y reste.
 
-- Une question vous est d’abord posée. À la prochaine synchronisation,
-  l’album est synchronisé, puis chaque photo est relue sur le disque de
-  travail actif et comparée. Une photo qui y manque ou y est abîmée reste
-  sur la copie, et *rangée* vous dit laquelle.
+- Une question vous est d’abord posée. À la prochaine synchronisation, l’album
+  est synchronisé, puis chaque photo est relue sur le disque d’origine et
+  comparée. Une photo qui y manque ou y est abîmée reste sur la copie, et
+  *rangée* vous dit laquelle.
 - Un album reste entier sur la copie, et *rangée* vous dit pourquoi, quand sa
   corbeille y contient encore des photos, ou quand il contient des fichiers
-  que le disque de travail actif n’a pas, comme ceux de darktable.
+  que le disque d’origine n’a pas, comme ceux de darktable.
 - Quand vous désactivez **Copier tous les albums par défaut**, *rangée*
   demande si les albums déjà sur la copie sont gardés ou supprimés.
-- Un album fait sur la copie va sur le disque de travail actif si celui-ci
-  garde tous les albums, et reste sur la copie.
+- Un album fait sur la copie va sur le disque d’origine si celui-ci garde tous
+  les albums, et reste sur la copie.
 - Un album qui doit quitter les deux disques reste sur l’un d’eux.
 
 **Paramètres**, sous **Plus** sur la carte d’une copie, ouvre une fenêtre
@@ -412,9 +467,10 @@ En voyage, vous pouvez travailler sur un disque du portable, puis rapporter
 ses photos sur le disque que vous utilisez chez vous. Ce sont deux
 bibliothèques séparées, pas des copies l’une de l’autre.
 
-1. Branchez le disque de la maison et faites-en le disque de travail actif.
+1. Branchez le disque de la maison. Si ce n’est pas le disque d’importation,
+   appuyez sur **Importer ici** sur sa carte.
 2. Sur la carte du disque du portable, ouvrez **Plus**, puis **Rapporter ses
-   photos sur le disque actif…**.
+   photos sur le disque d’importation…**.
 3. Cochez les albums à rapporter. Chacun dit combien de ses photos sont
    nouvelles.
 4. Suivez l’avancement dans **Tâches**. On peut arrêter ; refaites la même
@@ -451,7 +507,8 @@ Ce qui est rapporté, et comment :
 
 Une fois les photos sur le disque de la maison et dans la corbeille du
 portable, le portable peut être vidé d’un coup. Le disque de la maison doit
-être branché et actif : les photos y sont d’abord vérifiées.
+être branché et être le disque d’importation : les photos y sont d’abord
+vérifiées.
 
 - Sur la carte du disque du portable, ouvrez **Plus**, puis **Vider ce
   disque pour le prochain voyage…**. Une fenêtre dit combien de photos
@@ -468,7 +525,7 @@ portable, le portable peut être vidé d’un coup. Le disque de la maison doit
   importées.
 
 La carte du disque du portable dit combien de ses photos ne sont pas sur le
-disque actif.
+disque d’importation.
 
 ## Comptes
 
@@ -576,8 +633,9 @@ nouveau, avec sa sauvegarde : choisissez-y [quels
 albums](#choisir-les-albums) y vont. Aucune photo n’est encore envoyée : pour
 cela, appuyez sur **Sauvegarder**.
 
-Un conteneur, ou un dossier d’un serveur, contient la sauvegarde d’une seule
-photothèque.
+Un conteneur, ou un dossier d’un serveur, contient la sauvegarde de tous vos
+disques, avec une seule phrase secrète. Ce que deux disques contiennent tous
+les deux n’est envoyé qu’une fois.
 
 Écrivez la phrase secrète sur papier et gardez-la loin de l’ordinateur.
 Personne ne peut ouvrir la sauvegarde sans elle, pas même vous, et rien ne
@@ -604,11 +662,11 @@ Chaque sauvegarde en ligne a sa carte sur la page d’accueil, à côté de cell
 de vos copies : elle dit de quelle sorte de stockage il s’agit, combien
 d’albums elle contient et où elle en est.
 
-**Tout sauvegarder maintenant**, sous **Plus** sur la carte du disque de
-travail actif, les lance toutes : d’abord les copies connectées, puis les
-sauvegardes en ligne, l’une après l’autre. Un stockage qui coûte peu peut
-tout contenir, et un plus rapide quelques albums seulement : chacun a sa
-propre phrase secrète et ses propres albums.
+**Tout sauvegarder maintenant**, sous **Plus** sur la carte du premier disque,
+les lance toutes : d’abord les copies connectées, puis les sauvegardes en
+ligne, l’une après l’autre. Un stockage qui coûte peu peut tout contenir, et
+un plus rapide quelques albums seulement : chacun a sa propre phrase secrète
+et ses propres albums.
 
 **Paramètres**, sous **Plus** sur la carte, ouvre la fenêtre du compte, où
 tout peut être changé : la phrase secrète, si tous les albums y vont par
@@ -676,14 +734,16 @@ de lui-même : appuyez sur le bouton après chaque import. La carte montre
 quatre des photos que contient le stockage, à partir des petites images
 gardées sur votre ordinateur.
 
-La sauvegarde se fait depuis n’importe quel disque, même s’il ne contient
-qu’une partie des albums : les autres restent en ligne tels qu’ils ont été
-envoyés la dernière fois.
+Une sauvegarde envoie les albums de tous les disques ouverts, un disque après
+l’autre. Un disque qui n’est pas branché est nommé à la fin : ses albums
+restent en ligne tels qu’ils ont été envoyés la dernière fois. Si plusieurs
+disques sont ouverts, la date sur la carte est celle du disque sauvegardé
+depuis le plus longtemps.
 
-Si vous avez modifié un album sur un autre disque et l’avez sauvegardé
-depuis cet autre disque, *rangée* vous demande de synchroniser d’abord les
-deux disques. Sinon, les titres et les cœurs plus anciens de ce disque
-remplaceraient en ligne les plus récents.
+Si vous avez modifié un album sur une copie d’un disque et l’avez sauvegardé
+depuis cette copie, *rangée* vous demande de synchroniser d’abord les deux.
+Sinon, les titres et les cœurs plus anciens de ce disque remplaceraient en
+ligne les plus récents.
 
 Une icône montre où en est chaque sauvegarde : sauvegardé, attend la
 prochaine sauvegarde, en cours d’envoi, interrompue, échec, pas sauvegardé,
@@ -700,10 +760,11 @@ leurs textes.
   photo ou un album supprimés depuis.
 - Un double-clic ouvre une photo en taille réelle. Gauche et Droite passent à
   la précédente et à la suivante, Échap revient à la liste.
-- Pour récupérer des photos, cochez-les et appuyez sur **Ramener**. Elles
-  sont copiées dans leur album sur le disque de travail actif, avec leurs
-  fichiers bruts, vos textes et vos cœurs, et chaque fichier est vérifié. Un
-  album disparu est recréé.
+- Pour récupérer des photos, cochez-les et appuyez sur **Ramener**. Elles sont
+  copiées dans leur album, sur le disque d’où elles viennent s’il est ouvert,
+  sinon sur le disque d’importation. Leurs fichiers bruts, vos textes et vos
+  cœurs viennent aussi, et chaque fichier est vérifié. Un album disparu est
+  recréé.
 
 Une photo qui est encore sur le disque n’est pas copiée deux fois, et une
 photo qui est dans la corbeille de son album en sort. Quand une autre photo
@@ -725,27 +786,30 @@ chez OVH.
 ### Restaurer les photos
 
 Appuyez sur **Restaurer…** sur la carte de la sauvegarde, sur la page
-d’accueil. Une fenêtre demande trois choses :
+d’accueil. Une fenêtre demande :
 
+- **Quel disque**, quand le stockage contient la sauvegarde de plusieurs : une
+  restauration ramène les albums de l’un d’eux. Pour un autre, restaurez
+  encore, dans un autre dossier.
 - **Quelle sauvegarde** : la dernière, ou une plus ancienne, par sa date.
 - **Quels albums** : tous, ou ceux que vous cochez. Chacun montre son nombre
   de photos et sa taille.
 - **Vers quel endroit** : un dossier vide, ou un disque vide.
 
-La fenêtre dit combien il y a à restaurer et combien de place est libre.
-Rien ne commence si la place manque. Les photos sont téléchargées,
-déchiffrées et comparées à leur somme de contrôle une par une. Rien ne
-change sur le disque de travail, ni en ligne.
+La fenêtre dit combien il y a à restaurer et combien de place est libre. Rien
+ne commence si la place manque. Les photos sont téléchargées, déchiffrées et
+comparées à leur somme de contrôle une par une. Rien ne change sur vos
+disques, ni en ligne.
 
 Les Tâches montrent l’avancement, et vous pouvez arrêter. Pour continuer,
 restaurez de nouveau les mêmes albums dans le même dossier : ce qui y est
 déjà n’est pas téléchargé deux fois. À la fin, *rangée* dit combien de photos
 sont revenues, et nomme chaque fichier qui n’est pas revenu, avec la raison.
 
-Le dossier est alors un disque de *rangée* comme un autre : appuyez sur **En
-faire le disque de travail** pour travailler dessus. Si vous n’avez restauré
-que certains albums, c’est une copie qui ne contient que ceux-là. Elle peut
-être synchronisée et sauvegardée en ligne comme les autres.
+Le dossier est alors un disque de *rangée* comme un autre : appuyez sur
+**Ouvrir ce disque** pour voir ses albums. Si vous n’avez restauré que
+certains albums, c’est une copie qui ne contient que ceux-là. Elle peut être
+synchronisée et sauvegardée en ligne comme les autres.
 
 L’entreprise peut facturer le retour des photos, surtout depuis les sortes
 de stockage prévues pour ce qui est rarement lu.
@@ -901,9 +965,10 @@ L’appareil apparaît sur la page d’accueil et parmi les sources de la page
 Importer. Un téléphone doit être déverrouillé, avec « Transfert d’images »
 (PTP) choisi comme usage de l’USB. Ses dossiers d’images sont listés, chacun
 avec une case : le dossier de l’appareil photo d’un téléphone est coché au
-départ. Ce qui a été pris sur un appareil est retenu sur le disque de travail,
-si bien que seul ce qui est nouveau est montré la fois suivante. Les fichiers
-sont copiés, vérifiés et supprimés selon les règles d’une carte mémoire.
+départ. Ce qui a été pris sur un appareil est retenu sur le disque
+d’importation, si bien que seul ce qui est nouveau est montré la fois
+suivante. Les fichiers sont copiés, vérifiés et supprimés selon les règles
+d’une carte mémoire.
 
 Pas encore : les films d’un appareil ne montrent pas d’aperçu avant d’être
 importés, et un import depuis un appareil qui a été arrêté ne reprend pas de
@@ -933,6 +998,9 @@ lui-même.
   contenu est déjà sur le disque n’est pas copié à nouveau : importer deux
   fois la même carte est donc sans danger. Une photo dans la corbeille d’un
   album compte comme importée jusqu’à ce que cette corbeille soit vidée.
+- Quand un autre de vos disques contient les photos, la ligne le dit et n’est
+  pas cochée au départ, même si ce disque est débranché. Cochez-la pour les
+  avoir aussi sur ce disque.
 
 ### Après l’import
 
@@ -975,7 +1043,7 @@ Quitter pendant qu’un travail tourne pose d’abord la question :
   file d’attente des albums est vidée.
 - **Quitter et reprendre au prochain lancement** : un import, une vérification
   et les albums qui attendent reprennent là où ils se sont arrêtés, la
-  prochaine fois que leur disque de travail est ouvert.
+  prochaine fois que leur disque est ouvert.
 
 ## Messages
 
@@ -993,7 +1061,7 @@ clic dessus, ou Ctrl+M, ouvre la liste, groupée par nature :
 - **Copies et sauvegardes en retard** : des photos attendent depuis plus
   d’un mois de partir vers l’une de vos copies ou de vos sauvegardes en ligne.
 - **Disques presque pleins** : il reste moins de 5 % de libre sur le disque
-  de travail ou sur une copie branchée.
+  d’importation ou sur une copie branchée.
 - **Albums toujours partagés** : un album a été partagé en page web, ou mis
   à jour, il y a plus de 6 mois, et toute personne qui a le lien le voit
   encore. Un clic ouvre la liste où vous pouvez cesser de le partager.
@@ -1514,15 +1582,16 @@ corbeille du disque.
 ### Les albums et les autres disques
 
 *rangée* se souvient des albums de chaque disque qu’il a ouvert, avec quatre
-petites images de chacun. Ceux que le disque utilisé en ce moment ne
-contient pas sont en gris, dans le panneau de gauche et sur la page des
-albums. L’œil, à côté de **Albums**, les montre ou les cache.
+petites images de chacun. Ceux qu’aucun disque ouvert ne contient sont en
+gris, dans le panneau de gauche et sur la page des albums. L’œil, à côté de
+**Albums**, les montre ou les cache.
 
 Un clic sur un album en gris ouvre une page à son sujet : ses images, les
-disques et les sauvegardes en ligne qui le contiennent, et s’il suit la
-règle 3-2-1. Si l’un de ces disques est connecté, **Passer à ce disque et
-l’ouvrir** permet de continuer dessus. Le panneau de droite dit où en est la
-règle 3-2-1 pour les albums de ce disque.
+disques et les sauvegardes en ligne qui le contiennent, et s’il suit la règle
+3-2-1. Si l’un de ces disques est connecté, **Ouvrir ce disque et l’album** le
+montre ; vos nouvelles photos vont toujours sur le disque d’importation. Le
+panneau de droite dit où en est la règle 3-2-1 pour les albums des disques
+ouverts.
 
 Dans le menu d’un album, avec un clic droit :
 
@@ -2028,7 +2097,7 @@ rangee --run green-label --on "date:2026 stars:5"
 
 On désigne un script par son fichier ou par son nom. Après `--on` vient une
 recherche, comme dans [Rechercher](#rechercher). `--library FOLDER` prend un
-autre disque que le disque de travail. Les changements sont listés, et une
+autre disque que le disque d’importation. Les changements sont listés, et une
 question est posée avant de faire quoi que ce soit. *rangée* doit être fermé,
 et ces changements ne peuvent pas être annulés dans *rangée*.
 
@@ -2078,7 +2147,7 @@ Votre assistant doit être un programme sur votre ordinateur, capable de
 lancer des serveurs MCP. Une page web seule ne peut pas atteindre *rangée*.
 
 L’assistant lance ensuite *rangée* tout seul, sans fenêtre. Rien n’écoute sur
-le réseau. Il regarde votre disque de travail, qui doit être branché.
+le réseau. Il regarde votre disque d’importation, qui doit être branché.
 
 Il voit toujours vos albums, dates, cœurs, étiquettes, titres, légendes,
 mots-clés, appareils et objectifs. Si vous avez écrit un nom ou un lieu dans
@@ -2173,7 +2242,7 @@ ollama pull qwen3.5:9b
 ollama create photos -f Modelfile
 ```
 
-Puis, à chaque fois, avec votre disque de travail branché :
+Puis, à chaque fois, avec votre disque d’importation branché :
 
 ```
 opencode mcp list
@@ -2199,8 +2268,8 @@ proposer.
   l’assistant.
 - **Il dit qu’il n’a pas le droit.** Activez ce qui lui manque dans
   **Paramètres**, **IA**.
-- **Il dit que le disque n’est pas branché.** Branchez votre disque de
-  travail.
+- **Il dit que le disque n’est pas branché.** Branchez votre disque
+  d’importation.
 - **Il ne peut pas proposer de changements.** Ouvrez *rangée* : c’est là que
   vous acceptez.
 
@@ -2213,7 +2282,7 @@ vous appartient. Rien n’est envoyé sans que vous appuyiez sur Partager et que
 vous confirmiez.
 
 Le partage est à part du stockage. Un lieu où des photos sont partagées garde
-des copies à montrer : ce n’est ni un disque de travail ni une sauvegarde, et
+des copies à montrer : ce n’est ni l’un de vos disques ni une sauvegarde, et
 *rangée* n’y reprend jamais vos photos.
 
 ### La mise en place
@@ -2445,7 +2514,7 @@ Vous retrouvez vos albums partagés à trois endroits :
 - Le panneau de droite d’un album dit où il est partagé, même quand son
   disque est absent.
 - Les paramètres, sous Partage, à **Page web**, donnent la liste des albums
-  partagés depuis le disque utilisé.
+  partagés depuis les disques ouverts.
 
 Un autre ordinateur connaît ces albums une fois qu’il a lu un disque où ils
 sont notés. Il y a trois boutons :
@@ -2524,7 +2593,7 @@ copie ?**.
 et quand. Le code de chaque copie est aussi dans le panneau de droite, à
 côté de son lien.
 
-Limites : seules les photos partagées depuis le disque utilisé sont
+Limites : seules les photos partagées depuis les disques ouverts sont
 comparées. Une copie sans code est reconnue, mais *rangée* ne peut pas dire de
 quel partage elle vient. Un très petit morceau de photo, ou une copie très
 modifiée, peut ne pas être reconnu.
@@ -2533,12 +2602,13 @@ modifiée, peut ne pas être reconnu.
 
 ### Vérifier
 
-**Vérifier le disque** relit chaque fichier et le compare à la somme de
-contrôle enregistrée à l’import. Les fichiers endommagés, absents et inconnus
-sont listés dans le Journal. Un disque entier prend des heures ; un contrôle
-peut être arrêté et repris, ou limité à un album.
+**Vérifier les disques**, dans le menu en haut à droite, relit chaque fichier
+et le compare à la somme de contrôle enregistrée à l’import. Choisissez tous
+les disques ouverts, l’un d’eux, ou un album. Les fichiers endommagés, absents
+et inconnus sont listés dans le Journal. Un disque entier prend des heures ;
+un contrôle peut être arrêté et repris.
 
-### Santé du disque de travail
+### Santé du disque d’importation
 
 À l’ouverture du disque, puis toutes les heures, *rangée* lit ce que le disque
 dit de lui-même et le montre sur la carte du disque. Il avertit quand le
@@ -2549,11 +2619,11 @@ un import sur ce disque.
 ### Rapports de santé
 
 **Rapports de santé…**, sous **Plus** sur la carte d’un disque, ouvre ses
-rapports et en fait un nouveau. Pour un disque de travail, c’est le rapport
-complet du disque (le système demande le mot de passe administrateur). Une
-carte mémoire ne donne aucune donnée de santé, elle est donc lue à la
-place : tous ses fichiers, ou la carte entière. Le rapport indique ce qui
-n’a pas pu être lu et la vitesse de lecture. Rien n’est écrit sur la carte.
+rapports et en fait un nouveau. Pour un disque, c’est le rapport complet du
+disque (le système demande le mot de passe administrateur). Une carte mémoire
+ne donne aucune donnée de santé, elle est donc lue à la place : tous ses
+fichiers, ou la carte entière. Le rapport indique ce qui n’a pas pu être lu et
+la vitesse de lecture. Rien n’est écrit sur la carte.
 
 ### Test de vitesse
 
@@ -2581,7 +2651,7 @@ taille.
 
 ## Comment les photos sont rangées sur le disque
 
-![Comment le disque de travail est organisé](drive.svg)
+![Comment un disque est organisé](drive.svg)
 
 Les photos sont rangées selon la date à laquelle elles ont été prises :
 
@@ -2593,9 +2663,9 @@ Les photos sont rangées selon la date à laquelle elles ont été prises :
   `2026/Concert Paris/2026-06/2026-06-22/`
 - Album sur plusieurs années : `Concert Paris/2026/2026-06/2026-06-22/`
 
-Un nom, c’est un seul album sur tout le disque. Un album qui gagne un jour, un
-mois ou une année change de dossier de lui-même. Les noms de fichiers de
-l’appareil sont conservés.
+Un nom, c’est un seul album sur l’ensemble de vos disques. Un album qui gagne
+un jour, un mois ou une année change de dossier de lui-même. Les noms de
+fichiers de l’appareil sont conservés.
 
 Dans chaque dossier, les fichiers bruts vont dans un sous-dossier `raw/`, pour
 que le dossier lui-même montre les JPEG quand on le parcourt sans *rangée* :
@@ -2742,17 +2812,17 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 ## Paramètres
 
 - **Général** : thème clair ou sombre ; la couleur d’accentuation, celle du
-  système ou l’une des neuf proposées ; si les boutons montrent une icône,
-  du texte ou les deux (ceux de la barre du haut sont toujours des icônes,
-  ceux de la barre du bas et les liens de la page d’accueil montrent
-  toujours les deux) ; la langue (anglais, français, allemand, espagnol,
-  italien, néerlandais), appliquée au prochain démarrage ; que faire de ce
-  que d’autres logiciels ont écrit ; ce que fait un double clic et quels
-  programmes ouvrent les photos ; comment une image copiée est faite ;
-  combien de temps reste chaque photo d’un diaporama ; si le disque de
-  travail actif garde tous les albums ; quels messages donne la cloche, ceux
-  du site de *rangée* et le défi photo compris, et si le bureau les montre
-  aussi ; et un bouton qui reconstruit l’index du disque de travail.
+  système ou l’une des neuf proposées ; si les boutons montrent une icône, du
+  texte ou les deux (ceux de la barre du haut sont toujours des icônes, ceux
+  de la barre du bas et les liens de la page d’accueil montrent toujours les
+  deux) ; la langue (anglais, français, allemand, espagnol, italien,
+  néerlandais), appliquée au prochain démarrage ; que faire de ce que d’autres
+  logiciels ont écrit ; ce que fait un double clic et quels programmes ouvrent
+  les photos ; comment une image copiée est faite ; combien de temps reste
+  chaque photo d’un diaporama ; quels disques ouverts gardent tous les albums
+  ; quels messages donne la cloche, ceux du site de *rangée* et le défi photo
+  compris, et si le bureau les montre aussi ; et un bouton qui reconstruit
+  l’index des disques ouverts.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.
@@ -2831,16 +2901,16 @@ façon dont il est installé.
   de trousseau pour le partage, `smartmontools` et `pkexec` pour les
   rapports de santé complets, darktable pour le rendu, des greffons GStreamer
   pour les vidéos.
-- **Flatpak** : il démarre et ouvre un disque de travail. Il ne peut pas
-  importer depuis un téléphone ou un appareil photo, faire des rapports de
-  santé complets, lire une carte mémoire entière, lister les programmes de
-  l’ordinateur, ni faire un rendu avec darktable. Le reste n’a pas encore été
-  essayé de cette façon.
+- **Flatpak** : il démarre et ouvre un disque. Il ne peut pas importer depuis
+  un téléphone ou un appareil photo, faire des rapports de santé complets,
+  lire une carte mémoire entière, lister les programmes de l’ordinateur, ni
+  faire un rendu avec darktable. Le reste n’a pas encore été essayé de cette
+  façon.
 - **macOS et Windows** : pas encore de version. Un portage est prévu.
 
 ## Pas encore là
 
-![Le disque de travail, ses copies et les lieux où les photos sont partagées](copies.svg)
+![Vos disques, leurs copies et les lieux où les photos sont partagées](copies.svg)
 
 Ceci est prévu et pas encore construit :
 

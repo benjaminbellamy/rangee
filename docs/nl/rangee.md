@@ -9,8 +9,8 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [Waarvoor *rangée* dient](#waarvoor-rangée-dient)
 - [Gebruikte woorden](#gebruikte-woorden)
 - [Een typische werkwijze](#een-typische-werkwijze)
-- [De werkschijf kiezen](#de-werkschijf-kiezen)
-- [Kopieën van de werkschijf](#kopieën-van-de-werkschijf)
+- [Uw schijven](#uw-schijven)
+- [Kopieën van een schijf](#kopieën-van-een-schijf)
 - [De foto’s van een reis naar huis brengen](#de-fotos-van-een-reis-naar-huis-brengen)
 - [Accounts](#accounts)
 - [Online een back-up maken](#online-een-back-up-maken)
@@ -53,9 +53,9 @@ computer draait, zonder account en zonder abonnement.
 
 De versleutelde back-up gaat naar S3-compatibele opslag die u huurt of zelf
 beheert, of naar een server via SFTP, FTPS of FTP, zoals die van uw website.
-Een album kan via dezelfde plaatsen als webpagina worden gedeeld. Met de
-werkschijf, een tweede schijf of een NAS, en die back-up elders, volgen uw
-foto’s de
+Een album kan via dezelfde plaatsen als webpagina worden gedeeld. Met uw
+schijf, een gesynchroniseerde kopie op een tweede schijf of een NAS, en die
+back-up elders, volgen uw foto’s de
 [3-2-1-regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drie
 kopieën, op twee soorten opslag, waarvan één buitenshuis.
 
@@ -127,8 +127,14 @@ recht om:
 
 ## Gebruikte woorden
 
-- **Werkschijf**: de map die uw foto’s bevat. Dat kan een externe schijf
-  zijn, een map van uw computer of een netwerkmap.
+- **Schijf**: de map die uw foto’s bevat. Dat kan een externe schijf zijn, een
+  map van uw computer of een netwerkmap.
+- **Open schijf**: een schijf waarvan u de albums ziet en wijzigt. Er kunnen
+  er meer tegelijk open zijn.
+- **Importschijf**: de open schijf waar uw nieuwe foto’s naartoe gaan. Er is
+  er maar één.
+- **Gesynchroniseerde kopie**: een schijf met de albums van een andere.
+  **Synchronisatie** werkt haar bij.
 - **Bron**: waar foto’s vandaan komen: een geheugenkaart, een telefoon of
   een camera die via USB is aangesloten, of een willekeurige map.
 - **Album**: een groep foto’s met een naam, die een map op de schijf is.
@@ -167,7 +173,7 @@ bericht u er een te hernoemen.
 
 ![Een typische werkwijze](workflow.svg)
 
-1. Sluit de werkschijf en de geheugenkaart aan.
+1. Sluit de importschijf en de geheugenkaart aan.
 2. Vink op de pagina Importeren de dagen aan die u wilt importeren en geef
    een albumnaam aan de dagen die bij elkaar horen.
 3. Druk op Importeren. Elk bestand wordt gekopieerd en geverifieerd;
@@ -184,31 +190,37 @@ bericht u er een te hernoemen.
 7. Ontwikkel de raw-bestanden in darktable of een ander programma; *rangée*
    toont de bewerkte kopie.
 8. Deel de gekozen foto’s op uw Immich-server, op Pixelfed, of als webpagina.
-9. Verifieer de schijf af en toe: elk bestand wordt opnieuw gelezen en
-   met zijn controlesom vergeleken.
+9. Verifieer de schijven af en toe: elk bestand wordt opnieuw gelezen en met
+   zijn controlesom vergeleken.
 
-## De werkschijf kiezen
+## Uw schijven
 
 De startpagina toont de schijven die *rangée* kent, de aangesloten bronnen,
 en de plaats om te delen zodra er een is ingesteld.
 
-- **De werkschijf kiezen** vraagt om een map. *rangée* maakt er een verborgen
-  map `.rangee` in aan en wijzigt verder niets van wat er al staat.
+- **Een schijf openen…** vraagt om een map. Is het een schijf van *rangée*,
+  dan wordt ze geopend. Anders vraagt *rangée* of uw nieuwe foto’s daar moeten
+  komen: het maakt er dan een verborgen map `.rangee` in aan, wijzigt verder
+  niets van wat er al staat, en die schijf wordt de importschijf.
 - De kaart van een schijf zegt eerst wat ze is: **Deze computer**, **Externe
-  schijf** of **NAS**; daarna haar toestand: actief, gesynchroniseerde
-  kopie, niet aangesloten, niet verbonden. Dat zegt ze ook als de schijf er
-  niet is, met wat u moet doen om haar foto’s te zien. **Verbonden, geen
-  foto’s van *rangée*** betekent dat de schijf er is, maar geen bibliotheek
-  bevat.
-- De schakelaar op de kaart van een schijf maakt er de **actieve
-  werkschijf** van, waar imports naartoe gaan. Uitzetten verandert niets op
-  de schijf en werpt die niet uit.
+  schijf** of **NAS**; daarna haar toestand: importschijf, open schijf,
+  gesynchroniseerde kopie, aangesloten maar niet open, niet aangesloten, niet
+  verbonden; en of ze vergrendeld is. Dat zegt ze ook als de schijf er niet
+  is, met wat u moet doen om haar foto’s te zien. **Verbonden, geen foto’s van
+  *rangée*** betekent dat de schijf er is, maar geen bibliotheek bevat.
+- De schakelaar op de kaart van een schijf opent haar, naast de schijven die
+  al open zijn: u ziet dan de albums, datums, plaatsen en personen van
+  allemaal samen. Uitzetten sluit de schijf. Dat verandert er niets op en
+  werpt haar niet uit.
+- **Hierheen importeren**, op de kaart van een open schijf, stuurt uw nieuwe
+  foto’s voortaan daarheen. Als u de importschijf sluit of loskoppelt, neemt
+  geen andere haar plaats in: *rangée* kiest nooit voor u.
 - De kaart van een schijf toont de grootte, de vrije ruimte, de nieuwste
   foto’s en de gezondheid. Onderaan doen **Openen**, **Importeren** of
-  **Erop werken** de gewone dingen. **Meer** bevat de rest: de
-  gezondheidsrapporten, of de schijf uit de lijst verwijderen (er wordt
-  niets op de schijf verwijderd). De foto’s blijven op de kaart staan, in
-  grijs, zolang de schijf niet verbonden is.
+  **Hierheen importeren** de gewone dingen. **Meer** bevat de rest: de
+  gezondheidsrapporten, **Deze schijf sluiten**, of de schijf uit de lijst
+  verwijderen (er wordt niets op de schijf verwijderd). De foto’s blijven op
+  de kaart staan, in grijs, zolang de schijf niet verbonden is.
 - Een netwerkmap moet eerst in het bestandsbeheer worden verbonden; *rangée*
   kan die daarna met één klik opnieuw verbinden. Een netwerkmap is trager,
   en de databases erin kunnen beschadigd raken als de verbinding wegvalt
@@ -218,6 +230,47 @@ en de plaats om te delen zodra er een is ingesteld.
   gemarkeerd, wordt niet vanzelf geopend: *rangée* zegt welke computer en
   sinds wanneer, en vraagt het voordat de schijf toch wordt gebruikt. Zo
   kunnen twee computers niet tegelijk op dezelfde netwerkschijf werken.
+
+### Wat elke schijf kan
+
+- **Importschijf**: u bekijkt, wijzigt en deelt haar albums en maakt er een
+  back-up van, en uw nieuwe foto’s gaan erheen.
+- **Open schijf**: hetzelfde, zonder de nieuwe foto’s.
+- **Gesynchroniseerde kopie**: **Synchronisatie** vult haar. U kunt haar
+  openen in plaats van haar origineel.
+- **Een schijf die niet is aangesloten**: haar albums blijven in de lijst, in
+  grijs. Een zoekopdracht zegt op welke schijf ze staan.
+- **Een vergrendelde schijf**: u bekijkt en deelt haar albums en maakt er een
+  back-up van, maar er verandert niets op. Zie [Een schijf
+  vergrendelen](#een-schijf-vergrendelen).
+
+Een online back-up is geen schijf: hij wordt nooit geopend. U kunt er alleen
+[door bladeren](#door-de-back-up-bladeren) en hem
+[terugzetten](#de-fotos-terugzetten), helemaal of voor een deel.
+
+De herinneringen en uw AI-assistent kijken alleen naar de importschijf.
+
+Elke schijf draagt ook de lijst van de albums op uw andere schijven, met van
+elk vier kleine afbeeldingen, maar nooit uw sleutels of wachtwoorden. Open op
+een nieuwe computer de schijf die u het laatst gebruikte: *rangée* kent ze dan
+allemaal.
+
+### Een nieuwe schijf beginnen
+
+Is uw schijf bijna vol, druk dan op de startpagina op **Een nieuwe schijf
+beginnen…** en kies een lege map op de nieuwe. Uw nieuwe foto’s gaan voortaan
+daarheen. De oude schijf blijft open en er wordt niets gekopieerd: haar albums
+blijven waar ze zijn.
+
+Een album staat op één schijf. Wilt u een oud album voortzetten, geef het
+nieuwe dan een andere naam, zoals “Familie 2027” na “Familie 2026”.
+
+### Foto’s naar een andere schijf verplaatsen
+
+Zijn beide schijven open, selecteer dan de foto’s, druk op **Verplaatsen** en
+kies een album van de andere schijf. De foto’s worden daar gekopieerd en
+gecontroleerd. De eerste gaan daarna naar de prullenbak van het album dat ze
+verlaten.
 
 ### Een schijf vergrendelen
 
@@ -244,43 +297,43 @@ haar kaart, op de startpagina; haal het weg om haar te ontgrendelen.
 De tegels boven aan de startpagina vertellen hoe uw foto’s ervoor staan.
 Druk op een tegel om meer te zien.
 
-- **3 kopieën, 2 soorten schijven, 1 op een andere plaats** zijn de drie
-  delen van de 3-2-1-regel. Groen: al uw foto’s volgen die. Rood: geen
-  enkele volgt die. Geel: sommige volgen die, en *rangée* vertelt hoeveel
-  albums die helemaal volgen, zoals **1 van 3 albums**; of hoeveel foto’s
-  die niet volgen, als ze in geen album zitten of niet op de actieve schijf
-  staan. Twee mappen op dezelfde schijf tellen als één kopie, en een plaats
-  om te delen is er geen.
+- **3 kopieën, 2 soorten schijven, 1 op een andere plaats** zijn de drie delen
+  van de 3-2-1-regel. Groen: al uw foto’s volgen die. Rood: geen enkele volgt
+  die. Geel: sommige volgen die, en *rangée* vertelt hoeveel albums die
+  helemaal volgen, zoals **1 van 3 albums**; of hoeveel foto’s die niet
+  volgen, als ze in geen album zitten of niet op de open schijven staan. Twee
+  mappen op dezelfde schijf tellen als één kopie, en een plaats om te delen is
+  er geen.
 - De versleutelde online back-up telt als een kopie op een andere plaats, op
   een eigen soort schijf. Foto’s die nog niet zijn verstuurd, maken de regel
   geel.
 - *rangée* kan niet weten waar een schijf wordt bewaard. Vink **Op een andere
   plaats bewaard** aan in het menu **Meer** van de kaart om dat aan te
   geven.
-- **Foto’s** telt de foto’s op de actieve werkschijf; daarna de foto’s die
-  nu bereikbaar zijn, op alle verbonden schijven; daarna alle foto’s die
-  *rangée* kent, ook op schijven die er nu niet zijn. Elke foto telt één keer,
-  hoeveel kopieën er ook zijn.
+- **Foto’s** telt de foto’s op de open schijven; daarna de foto’s die nu
+  bereikbaar zijn, op alle verbonden schijven; daarna alle foto’s die *rangée*
+  kent, ook op schijven die er nu niet zijn. Elke foto telt één keer, hoeveel
+  kopieën er ook zijn.
 - **Vrij** is de ruimte die op al uw schijven overblijft, met wat uw foto’s
   en wat andere bestanden innemen.
 - **online opslag** is wat uw opslag bij OVH echt kost, deze maand tot nu
   toe en de maand ervoor. De tegel staat er pas als *rangée* het heeft kunnen
   lezen: zie [Wat het echt kost](#wat-het-echt-kost).
-- Albums, camera’s, objectieven, landen, gezichten en trefwoorden zijn die
-  van de actieve werkschijf.
+- Albums, camera’s, objectieven, landen, gezichten en trefwoorden zijn die van
+  de open schijven.
 - Een druk op de 3-2-1-tegel vertelt hoeveel foto’s een kopie missen, een
   druk op **Vrij** geeft de ruimte in detail. **Foto’s** opent de Tijdlijn,
   gezichten openen de pagina met personen, en de andere tonen hun deel van
   het linkerpaneel.
-- Een kaart **Prullenbak** naast de actieve werkschijf toont vier van de
-  foto’s die voor de prullenbak gemarkeerd zijn of in de prullenbak van haar
-  albums liggen. Ze zegt hoeveel het er zijn, hoeveel albums foto’s in de
-  prullenbak hebben en hoeveel ruimte ze innemen, of dat de prullenbak leeg
+- Een kaart **Prullenbak** naast de eerste schijf toont vier van de foto’s van
+  de open schijven die voor de prullenbak gemarkeerd zijn of in de prullenbak
+  van hun album liggen. Ze zegt hoeveel het er zijn, hoeveel albums foto’s in
+  de prullenbak hebben en hoeveel ruimte ze innemen, of dat de prullenbak leeg
   is. De knop is de volgende stap: **Alles naar de prullenbak**, dan
   **Prullenbak legen…**, dat eerst een vraag stelt. **Alle markeringen
   opheffen** en **Alles terugzetten** staan onder **Meer**. Een klik op de
   kaart toont alle foto’s in de prullenbak.
-- Een klik op de actieve werkschijf opent het album dat u het laatst bekeek.
+- Een klik op een open schijf opent het album dat u er het laatst bekeek.
 - Een kaart **Gedeelde albums** staat voor elk account waarmee u albums als
   webpagina deelt. Ze toont vier van de foto’s en zegt hoeveel albums en
   foto’s er staan. Een klik erop toont de lijst.
@@ -291,39 +344,41 @@ Voor schijven die niet verbonden zijn, gelden de cijfers van de laatste keer
 dat ze dat waren. *rangée* bewaart ze op uw computer, en verwijdert ze wanneer
 u de schijf uit de lijst haalt.
 
-## Kopieën van de werkschijf
+## Kopieën van een schijf
 
 Een kopie is een tweede schijf, of een map op een NAS, die dezelfde
-bibliotheek bevat als de werkschijf: dezelfde mappen, leesbaar zonder *rangée*
-zoals de eerste. Niets gaat vanzelf van de ene naar de andere: u vraagt om
-elke synchronisatie.
+bibliotheek bevat als een van uw schijven, haar origineel: dezelfde mappen,
+leesbaar zonder *rangée* zoals de eerste. Niets gaat vanzelf van de ene naar
+de andere: u vraagt om elke synchronisatie.
 
 - **Gesynchroniseerde kopie maken…**, op de startpagina, vraagt om een lege
-  map. **Alles kopiëren** kopieert meteen alle albums, en bij elke
-  synchronisatie de albums die u later maakt. **De albums kiezen** kopieert
-  nog niets: u zegt eerst welke.
-- Op de kaart van een kopie staat **Gesynchroniseerde kopie**. Ze zegt wat
-  een synchronisatie zou doen: bestanden over te brengen, bestanden naar de
+  map. Zijn er meer schijven open, dan is de eerste vraag welke u wilt
+  kopiëren: een kopie is die van één schijf. **Alles kopiëren** kopieert
+  meteen alle albums, en bij elke synchronisatie de albums die u later maakt.
+  **De albums kiezen** kopieert nog niets: u zegt eerst welke.
+- Op de kaart van een kopie staat **Gesynchroniseerde kopie**. Ze zegt wat een
+  synchronisatie zou doen: bestanden over te brengen, bestanden naar de
   prullenbak te verplaatsen, dingen over foto’s gezegd om over te nemen; of
-  dat ze gelijk is aan de actieve werkschijf.
-- **Synchronisatie**, op die kaart, start een synchronisatie. Ze loopt als
-  een taak, toont haar voortgang en kan worden gestopt; de rest gebeurt de
+  dat ze gelijk is aan haar origineel.
+- **Synchronisatie**, op die kaart, start een synchronisatie. Ze loopt als een
+  taak, toont haar voortgang en kan worden gestopt; de rest gebeurt de
   volgende keer. **Nu alles back-uppen**, onder **Meer** op de kaart van de
-  actieve werkschijf, synchroniseert een voor een alle kopieën die verbonden
-  zijn, en verstuurt daarna de online back-ups.
+  eerste schijf, synchroniseert een voor een alle kopieën die verbonden zijn,
+  en verstuurt daarna de online back-ups.
 - **Controleren**, onder **Meer** op die kaart, leest elke foto van de kopie
   opnieuw en vergelijkt haar met haar controlesom. Beschadigde en
   ontbrekende bestanden staan in het Logboek. Dat kan uren duren en kan
   worden gestopt; de volgende controle begint dan weer van voren af aan.
-- Zet de schakelaar op de kaart van een kopie aan om ermee te werken. Zijn
-  de twee gelijk, dan gebeurt het meteen. Anders vraagt *rangée* het u en zegt
+- Zet de schakelaar op de kaart van een kopie aan om haar te openen in plaats
+  van haar origineel, of kies **Deze kopie openen** onder **Meer**. Zijn de
+  twee gelijk, dan gebeurt het meteen. Anders vraagt *rangée* het u en zegt
   het wat elk mist: **Synchroniseren, dan wisselen**, **Nu wisselen** of
-  **Annuleren**. Een synchronisatie die gestopt wordt of mislukt, laat de
-  actieve schijf zoals ze is.
+  **Annuleren**. Een synchronisatie die gestopt wordt of mislukt, laat de open
+  schijf zoals ze is.
 - Is de schijf die u verlaat er niet, dan kunnen de twee niet worden
   vergeleken: de wissel gebeurt, en de kaart zegt het. De kaart van een
   kopie zegt wanneer ze voor het laatst is gesynchroniseerd.
-- Een kopie die maar enkele albums bevat, kan de actieve zijn: haar kaart
+- Een kopie die maar enkele albums bevat, kan ook worden geopend: haar kaart
   zegt hoeveel ze er bevat. Wat u daar importeert, gaat bij de volgende
   synchronisatie naar een schijf die alle albums bewaart.
 
@@ -348,10 +403,11 @@ Een kopie kan ook maar enkele albums bevatten, voor een kleinere schijf of
 een NAS. **Een album wordt helemaal of helemaal niet gekopieerd**, nooit
 slechts enkele van zijn foto’s.
 
-Geen enkele schijf staat boven de andere: elke schijf bewaart alle albums,
-of maar enkele. Wilt u er een die alles heeft, werk er dan op en zet **Alle
-albums op de actieve werkschijf bewaren** aan, in de instellingen, onder
-Algemeen. In het begin staat het aan. Zet u het uit, dan houdt de schijf de
+Geen enkele schijf staat boven de andere: elke schijf bewaart alle albums, of
+maar enkele. **Alle albums op uw open schijven bewaren**, in de instellingen,
+onder Algemeen, heeft een schakelaar voor elke open schijf. Zet hem aan voor
+een schijf die alles moet hebben: elke synchronisatie brengt haar de albums
+die ze mist. In het begin staat hij aan. Zet u hem uit, dan houdt de schijf de
 albums die erop staan, en krijgt ze alleen de albums die u kiest.
 
 Elk album heeft een status voor elke kopie, net als voor elke online
@@ -375,16 +431,16 @@ anders: daar blijft een album waarvan u geen back-up meer maakt online
 staan.
 
 - U krijgt eerst een vraag. Bij de volgende synchronisatie wordt het album
-  gesynchroniseerd, daarna wordt elke foto op de actieve werkschijf opnieuw
-  gelezen en vergeleken. Een foto die daar ontbreekt of beschadigd is,
-  blijft op de kopie, en *rangée* zegt u welke.
+  gesynchroniseerd, daarna wordt elke foto op de originele schijf opnieuw
+  gelezen en vergeleken. Een foto die daar ontbreekt of beschadigd is, blijft
+  op de kopie, en *rangée* zegt u welke.
 - Een album blijft heel op de kopie, en *rangée* zegt u waarom, als de
   prullenbak ervan daar nog foto’s bevat, of als het bestanden bevat die de
-  actieve werkschijf niet heeft, zoals die van darktable.
+  originele schijf niet heeft, zoals die van darktable.
 - Zet u **Standaard alle albums kopiëren** uit, dan vraagt *rangée* of de
   albums die al op de kopie staan, worden behouden of verwijderd.
-- Een album dat op de kopie is gemaakt, gaat naar de actieve werkschijf als
-  die alle albums bewaart, en blijft op de kopie.
+- Een album dat op de kopie is gemaakt, gaat naar de originele schijf als die
+  alle albums bewaart, en blijft op de kopie.
 - Een album dat van beide schijven weg moet, blijft op een ervan.
 
 **Instellingen**, onder **Meer** op de kaart van een kopie, opent een venster
@@ -404,9 +460,10 @@ Op reis kunt u op een schijf van de laptop werken en de foto’s daarna naar
 de schijf brengen die u thuis gebruikt. Het zijn twee aparte bibliotheken,
 geen kopieën van elkaar.
 
-1. Sluit de schijf thuis aan en maak er de actieve werkschijf van.
+1. Sluit de schijf thuis aan. Is ze niet de importschijf, druk dan op
+   **Hierheen importeren** op haar kaart.
 2. Open op de kaart van de schijf van de laptop **Meer** en daarna **Zijn
-   foto’s naar de actieve schijf brengen…**.
+   foto’s naar de importschijf brengen…**.
 3. Vink de albums aan die u wilt overbrengen. Elk album zegt hoeveel van
    zijn foto’s nieuw zijn.
 4. Volg het in **Taken**. Het kan worden gestopt; doe hetzelfde opnieuw om de
@@ -438,9 +495,9 @@ Wat wordt overgebracht, en hoe:
 
 ### De laptop leegmaken voor de volgende reis
 
-Staan de foto’s op de schijf thuis en in de prullenbak van de laptop, dan
-kan de laptop in één keer worden leeggemaakt. De schijf thuis moet
-aangesloten en actief zijn: daar worden de foto’s eerst gecontroleerd.
+Staan de foto’s op de schijf thuis en in de prullenbak van de laptop, dan kan
+de laptop in één keer worden leeggemaakt. De schijf thuis moet aangesloten
+zijn en de importschijf zijn: daar worden de foto’s eerst gecontroleerd.
 
 - Open op de kaart van de schijf van de laptop **Meer** en daarna **Deze
   schijf leegmaken voor de volgende reis…**. Een venster zegt hoeveel foto’s
@@ -457,7 +514,7 @@ aangesloten en actief zijn: daar worden de foto’s eerst gecontroleerd.
   geïmporteerd.
 
 De kaart van de schijf van de laptop zegt hoeveel van zijn foto’s niet op de
-actieve schijf staan.
+importschijf staan.
 
 ## Accounts
 
@@ -564,8 +621,9 @@ open, met de back-up: kies van daaruit [welke albums](#de-albums-kiezen)
 erheen gaan. Er wordt nog geen foto verstuurd: druk daarvoor op **Nu een
 back-up maken**.
 
-Eén container, of één map van een server, bevat de back-up van één
-fotoverzameling.
+Eén container, of één map van een server, bevat de back-up van al uw schijven,
+met één wachtwoordzin. Wat twee schijven allebei bevatten, wordt maar één keer
+verstuurd.
 
 Schrijf de wachtwoordzin op papier en bewaar hem niet bij de computer.
 Niemand kan de back-up zonder die zin openen, ook u niet, en niets kan hem
@@ -591,11 +649,11 @@ Elke online back-up heeft een kaart op de startpagina, naast die van uw
 kopieën: ze zegt wat voor opslag het is, hoeveel albums erin staan en hoe het
 ermee staat.
 
-**Nu alles back-uppen**, onder **Meer** op de kaart van de actieve
-werkschijf, start ze allemaal: eerst de kopieën die verbonden zijn, dan de
-online back-ups, de ene na de andere. Een goedkope opslag kan alles bevatten,
-en een snellere maar enkele albums: elke opslag heeft een eigen wachtwoordzin
-en eigen albums.
+**Nu alles back-uppen**, onder **Meer** op de kaart van de eerste schijf,
+start ze allemaal: eerst de kopieën die verbonden zijn, dan de online
+back-ups, de ene na de andere. Een goedkope opslag kan alles bevatten, en een
+snellere maar enkele albums: elke opslag heeft een eigen wachtwoordzin en
+eigen albums.
 
 **Instellingen**, onder **Meer** op de kaart, opent het venster van het
 account, waar u alles kunt wijzigen: de wachtwoordzin, of alle albums er
@@ -667,14 +725,16 @@ back-up: druk op de knop na elke import. De kaart toont vier van de foto’s
 die de opslag bevat, uit de kleine afbeeldingen die op uw computer worden
 bewaard.
 
-Een back-up maken kan vanaf elke schijf, ook vanaf een die maar een deel van
-de albums bevat: de andere blijven online zoals ze het laatst zijn
-verstuurd.
+Een back-up verstuurt de albums van alle open schijven, de ene schijf na de
+andere. Een schijf die niet is aangesloten, wordt aan het eind genoemd: haar
+albums blijven online zoals ze het laatst zijn verstuurd. Zijn er meer
+schijven open, dan is de datum op de kaart die van de schijf waarvan de
+back-up het oudst is.
 
-Hebt u een album op een andere schijf gewijzigd en er van daaruit een
-back-up van gemaakt, dan vraagt *rangée* u de twee schijven eerst te
-synchroniseren. Anders zouden de oudere titels en hartjes van deze schijf
-online de nieuwere vervangen.
+Hebt u een album op een kopie van een schijf gewijzigd en er van daaruit een
+back-up van gemaakt, dan vraagt *rangée* u de twee eerst te synchroniseren.
+Anders zouden de oudere titels en hartjes van deze schijf online de nieuwere
+vervangen.
 
 Een pictogram toont hoe elke back-up ervoor staat: back-up gemaakt, wacht op
 de volgende back-up, wordt verzonden, onderbroken, mislukt, geen back-up, of
@@ -691,9 +751,10 @@ de albums die online staan, met hun kleine afbeeldingen en hun teksten.
 - Een dubbelklik opent een foto op volledige grootte. Links en Rechts gaan
   naar de vorige en de volgende, Escape gaat terug naar de lijst.
 - Vink foto’s aan en druk op **Terughalen** om ze terug te krijgen. Ze worden
-  naar hun album op de actieve werkschijf gekopieerd, met hun raw-bestanden,
-  uw teksten en uw hartjes, en elk bestand wordt gecontroleerd. Een verdwenen
-  album wordt opnieuw gemaakt.
+  naar hun album gekopieerd, op de schijf waar ze vandaan komen als die open
+  is, en anders op de importschijf. Hun raw-bestanden, uw teksten en uw
+  hartjes komen mee, en elk bestand wordt gecontroleerd. Een verdwenen album
+  wordt opnieuw gemaakt.
 
 Een foto die nog op de schijf staat, wordt niet twee keer gekopieerd, en een
 foto in de prullenbak van haar album komt daaruit terug. Heeft een andere
@@ -714,8 +775,11 @@ niet bij OVH.
 ### De foto’s terugzetten
 
 Druk op **Terugzetten…** op de kaart van de back-up, op de startpagina. Een
-venster vraagt drie dingen:
+venster vraagt:
 
+- **Welke schijf**, als de opslag de back-up van meer schijven bevat:
+  terugzetten brengt de albums van één ervan terug. Voor een andere zet u
+  opnieuw terug, in een andere map.
 - **Welke back-up**: de laatste, of een eerdere op datum.
 - **Welke albums**: allemaal, of de albums die u aanvinkt. Bij elk staan het
   aantal foto’s en de grootte.
@@ -723,19 +787,18 @@ venster vraagt drie dingen:
 
 Het venster vertelt hoeveel er terug te zetten is en hoeveel ruimte er vrij
 is. Er begint niets als het niet past. De foto’s worden één voor één
-gedownload, ontsleuteld en met hun controlesom vergeleken. Er verandert
-niets op de werkschijf of online.
+gedownload, ontsleuteld en met hun controlesom vergeleken. Er verandert niets
+op uw schijven of online.
 
 De Taken tonen de voortgang, en u kunt stoppen. Zet dezelfde albums opnieuw
 terug naar dezelfde map om verder te gaan: wat er al staat, wordt niet twee
 keer gedownload. Aan het eind vertelt *rangée* hoeveel foto’s terug zijn, en
 noemt het elk bestand dat niet terugkwam, met de reden.
 
-De map is dan een schijf van *rangée* zoals elke andere: druk op **Er de
-werkschijf van maken** om erop te werken. Hebt u maar enkele albums
-teruggezet, dan is het een kopie die alleen die bevat. Die kan net als elke
-andere worden gesynchroniseerd, en er kan een online back-up van worden
-gemaakt.
+De map is dan een schijf van *rangée* zoals elke andere: druk op **Deze schijf
+openen** om haar albums te zien. Hebt u maar enkele albums teruggezet, dan is
+het een kopie die alleen die bevat. Die kan net als elke andere worden
+gesynchroniseerd, en er kan een online back-up van worden gemaakt.
 
 Het bedrijf kan geld vragen voor het terughalen van foto’s, vooral uit de
 soorten opslag voor wat zelden wordt gelezen.
@@ -886,13 +949,12 @@ kopieën op een rij anders terugkomen dan hun bron.
 ### Van een telefoon of een camera via USB
 
 Het apparaat verschijnt op de startpagina en bij de bronnen van de pagina
-Importeren. Een telefoon moet ontgrendeld zijn, met "Foto’s overzetten"
-(PTP) gekozen als USB-gebruik. De afbeeldingsmappen worden getoond, elk met
-een vakje: de cameramap van een telefoon is bij het begin aangevinkt. Wat
-van een apparaat is gehaald, wordt op de werkschijf onthouden, zodat de
-volgende keer alleen wordt getoond wat nieuw is. Bestanden worden
-gekopieerd, geverifieerd en verwijderd volgens de regels van een
-geheugenkaart.
+Importeren. Een telefoon moet ontgrendeld zijn, met "Foto’s overzetten" (PTP)
+gekozen als USB-gebruik. De afbeeldingsmappen worden getoond, elk met een
+vakje: de cameramap van een telefoon is bij het begin aangevinkt. Wat van een
+apparaat is gehaald, wordt op de importschijf onthouden, zodat de volgende
+keer alleen wordt getoond wat nieuw is. Bestanden worden gekopieerd,
+geverifieerd en verwijderd volgens de regels van een geheugenkaart.
 
 Nog niet: films van een apparaat tonen geen voorbeeld voordat ze zijn
 geïmporteerd, en een gestopte import van een apparaat begint niet vanzelf
@@ -926,6 +988,9 @@ opnieuw.
   dezelfde kaart twee keer importeren kan dus geen kwaad. Een foto in de
   prullenbak van een album telt als geïmporteerd totdat die prullenbak
   wordt geleegd.
+- Staan de foto’s op een andere schijf van u, dan zegt de regel dat en is ze
+  in het begin niet aangevinkt, ook als die schijf niet is aangesloten. Vink
+  haar aan om ze ook op deze schijf te hebben.
 
 ### Na de import
 
@@ -967,8 +1032,8 @@ Als u afsluit terwijl een taak loopt, vraagt *rangée* eerst:
 - **Afsluiten en de taken stoppen**: de volgende keer gaat er niets verder,
   en de wachtrij van albums wordt geleegd.
 - **Afsluiten en bij de volgende start hervatten**: een import, een
-  verificatie en de albums die wachten gaan verder waar ze waren gestopt,
-  de volgende keer dat hun werkschijf wordt geopend.
+  verificatie en de albums die wachten gaan verder waar ze waren gestopt, de
+  volgende keer dat hun schijf wordt geopend.
 
 ## Berichten
 
@@ -985,7 +1050,7 @@ erop, of Ctrl+M, opent de lijst, gegroepeerd naar soort:
   uit.
 - **Late kopieën en back-ups**: foto’s wachten al meer dan een maand om naar
   een van uw kopieën of een van uw online back-ups te gaan.
-- **Bijna volle schijven**: er is minder dan 5 % vrij op de werkschijf of op
+- **Bijna volle schijven**: er is minder dan 5 % vrij op de importschijf of op
   een aangesloten kopie.
 - **Nog gedeelde albums**: een album is meer dan 6 maanden geleden als
   webpagina gedeeld of voor het laatst bijgewerkt, en wie de link heeft, ziet het
@@ -1494,15 +1559,16 @@ de schijf.
 ### Albums en de andere schijven
 
 *rangée* onthoudt de albums van elke schijf die het heeft geopend, met van elk
-vier kleine afbeeldingen. Albums die niet op de schijf staan die u nu
-gebruikt, zijn grijs, in het linkerpaneel en op de pagina van de albums. Het
-oog naast **Albums** toont of verbergt ze.
+vier kleine afbeeldingen. Albums die op geen enkele open schijf staan, zijn
+grijs, in het linkerpaneel en op de pagina van de albums. Het oog naast
+**Albums** toont of verbergt ze.
 
 Een klik op een grijs album opent een pagina erover: de afbeeldingen, de
 schijven en de online back-ups waarop het staat, en of het de 3-2-1-regel
-volgt. Is een van die schijven verbonden, dan werkt u met **Naar deze schijf
-wisselen en openen** daar verder. Het rechterpaneel vertelt voor de albums
-van deze schijf hoe het met de 3-2-1-regel staat.
+volgt. Is een van die schijven verbonden, dan toont **Deze schijf en het album
+openen** het; uw nieuwe foto’s blijven naar de importschijf gaan. Het
+rechterpaneel vertelt voor de albums van de open schijven hoe het met de
+3-2-1-regel staat.
 
 In het menu van een album, met een rechterklik:
 
@@ -2005,10 +2071,10 @@ rangee --run green-label --on "date:2026 stars:5"
 ```
 
 Een script wordt aangeduid met zijn bestand of zijn naam. Na `--on` komt een
-zoekopdracht, zoals bij [Zoeken](#zoeken). `--library FOLDER` neemt een
-andere schijf dan de werkschijf. De wijzigingen worden getoond, en er wordt
-een vraag gesteld voordat er iets gebeurt. *rangée* moet gesloten zijn, en
-deze wijzigingen kunnen in *rangée* niet ongedaan worden gemaakt.
+zoekopdracht, zoals bij [Zoeken](#zoeken). `--library FOLDER` neemt een andere
+schijf dan de importschijf. De wijzigingen worden getoond, en er wordt een
+vraag gesteld voordat er iets gebeurt. *rangée* moet gesloten zijn, en deze
+wijzigingen kunnen in *rangée* niet ongedaan worden gemaakt.
 
 ## Een AI-assistent binnenlaten
 
@@ -2056,7 +2122,7 @@ Uw assistent moet een programma op uw computer zijn dat MCP-servers kan
 starten. Een webpagina alleen kan *rangée* niet bereiken.
 
 De assistent start *rangée* daarna vanzelf, zonder venster. Niets luistert op
-het netwerk. Hij kijkt naar uw werkschijf, die aangesloten moet zijn.
+het netwerk. Hij kijkt naar uw importschijf, die aangesloten moet zijn.
 
 Hij ziet altijd uw albums, datums, hartjes, labels, titels, bijschriften,
 trefwoorden, camera’s en lenzen. Hebt u een naam of een plaats in een titel
@@ -2149,7 +2215,7 @@ ollama pull qwen3.5:9b
 ollama create photos -f Modelfile
 ```
 
-Daarna, elke keer, met uw werkschijf aangesloten:
+Daarna, elke keer, met uw importschijf aangesloten:
 
 ```
 opencode mcp list
@@ -2172,7 +2238,7 @@ voor de wijzigingen die u de assistent laat voorstellen.
 - **Hij kent *rangée* niet.** Kijk de regels na en start de assistent opnieuw.
 - **Hij zegt dat hij het niet mag.** Zet aan wat hij mist in
   **Instellingen**, **AI**.
-- **Hij zegt dat de schijf niet is aangesloten.** Sluit uw werkschijf aan.
+- **Hij zegt dat de schijf niet is aangesloten.** Sluit uw importschijf aan.
 - **Hij kan geen wijzigingen voorstellen.** Open *rangée*: daar gaat u
   akkoord.
 
@@ -2184,8 +2250,8 @@ voor de wijzigingen die u de assistent laat voorstellen.
 sturen. Er wordt niets verzonden tenzij u op Delen drukt en bevestigt.
 
 Delen staat los van bewaren. Een plaats waar foto’s worden gedeeld, bevat
-kopieën om te tonen: het is geen werkschijf en geen back-up, en *rangée* haalt
-uw foto’s er nooit van terug.
+kopieën om te tonen: het is geen schijf van u en geen back-up, en *rangée*
+haalt uw foto’s er nooit van terug.
 
 ### Instellen
 
@@ -2407,7 +2473,7 @@ U vindt uw gedeelde albums op drie plaatsen:
 - Het rechterpaneel van een album zegt waar het is gedeeld, ook als de
   schijf niet verbonden is.
 - De instellingen, onder Delen, bij **Webpagina**, tonen de albums die vanaf
-  de gebruikte schijf zijn gedeeld.
+  de open schijven zijn gedeeld.
 
 Een andere computer kent deze albums zodra die een schijf heeft gelezen
 waarop ze staan genoteerd. Er zijn drie knoppen:
@@ -2482,22 +2548,22 @@ gehaald. Kies in het menu rechtsboven **Waar komt deze kopie vandaan?**.
 *rangée* toont welke foto het is, waar u die kopie hebt gedeeld en wanneer. De
 code van elke kopie staat ook in het rechterpaneel, naast de link.
 
-Grenzen: er wordt alleen gezocht tussen de foto’s die vanaf de gebruikte
-schijf zijn gedeeld. Een kopie zonder code wordt herkend, maar *rangée* kan
-niet zeggen van welke keer delen ze komt. Een heel klein stuk van een foto,
-of een sterk veranderde kopie, wordt misschien niet herkend.
+Grenzen: er wordt alleen gezocht tussen de foto’s die vanaf de open schijven
+zijn gedeeld. Een kopie zonder code wordt herkend, maar *rangée* kan niet
+zeggen van welke keer delen ze komt. Een heel klein stuk van een foto, of een
+sterk veranderde kopie, wordt misschien niet herkend.
 
 ## Verifiëren, en de gezondheid van schijven
 
 ### Verifiëren
 
-**De schijf verifiëren** leest elk bestand opnieuw en vergelijkt het met de
-controlesom die bij het importeren is vastgelegd. Beschadigde, ontbrekende
-en onbekende bestanden worden in het Logboek vermeld. Een hele schijf duurt
-uren; een controle kan worden gestopt en hervat, of tot één album worden
-beperkt.
+**De schijven verifiëren**, in het menu rechtsboven, leest elk bestand opnieuw
+en vergelijkt het met de controlesom die bij het importeren is vastgelegd.
+Kies alle open schijven, een ervan of één album. Beschadigde, ontbrekende en
+onbekende bestanden worden in het Logboek vermeld. Een hele schijf duurt uren;
+een controle kan worden gestopt en hervat.
 
-### Gezondheid van de werkschijf
+### Gezondheid van de importschijf
 
 Wanneer de schijf wordt geopend, en daarna elk uur, leest *rangée* wat de
 schijf over zichzelf meldt en toont het dat op de kaart van de schijf. Het
@@ -2507,13 +2573,13 @@ fout vond, en opnieuw vóór een import naar die schijf.
 
 ### Gezondheidsrapporten
 
-**Gezondheidsrapporten…**, onder **Meer** op de kaart van een schijf, opent
-de rapporten ervan en maakt een nieuw rapport. Voor een werkschijf is dat
-het volledige rapport van de schijf (het systeem vraagt om het
+**Gezondheidsrapporten…**, onder **Meer** op de kaart van een schijf, opent de
+rapporten ervan en maakt een nieuw rapport. Voor een schijf is dat het
+volledige rapport van de schijf (het systeem vraagt om het
 beheerderswachtwoord). Een geheugenkaart geeft geen gezondheidsgegevens en
-wordt daarom gelezen: alle bestanden erop, of de hele kaart. Het rapport
-meldt wat niet kon worden gelezen en de leessnelheid. Er wordt niets op de
-kaart geschreven.
+wordt daarom gelezen: alle bestanden erop, of de hele kaart. Het rapport meldt
+wat niet kon worden gelezen en de leessnelheid. Er wordt niets op de kaart
+geschreven.
 
 ### Snelheidstest
 
@@ -2541,7 +2607,7 @@ rapporten staan samen met die van andere zulke kaarten van dezelfde grootte.
 
 ## Hoe foto’s op de schijf worden opgeborgen
 
-![Hoe de werkschijf is ingedeeld](drive.svg)
+![Hoe een schijf is ingedeeld](drive.svg)
 
 Foto’s worden opgeborgen op de datum waarop ze zijn gemaakt:
 
@@ -2553,9 +2619,9 @@ Foto’s worden opgeborgen op de datum waarop ze zijn gemaakt:
   `2026/Concert Paris/2026-06/2026-06-22/`
 - Album over meerdere jaren: `Concert Paris/2026/2026-06/2026-06-22/`
 
-Eén naam is één album op de hele schijf. Een album dat er een dag, een
-maand of een jaar bij krijgt, verandert vanzelf van map. De bestandsnamen
-van de camera blijven behouden.
+Eén naam is één album op al uw schijven. Een album dat er een dag, een maand
+of een jaar bij krijgt, verandert vanzelf van map. De bestandsnamen van de
+camera blijven behouden.
 
 In elke map gaan raw-bestanden naar een submap `raw/`, zodat de map zelf de
 JPEG’s toont wanneer u er zonder *rangée* in bladert:
@@ -2702,17 +2768,17 @@ tekenen.
 
 ## Instellingen
 
-- **Algemeen**: licht of donker thema; de accentkleur, die van het systeem
-  of een van negen; of knoppen een pictogram, tekst of beide tonen (die van
-  de bovenste balk zijn altijd pictogrammen, die van de onderste en de links
-  van de startpagina tonen altijd beide); de taal (Engels, Frans, Duits,
-  Spaans, Italiaans, Nederlands), toegepast bij de volgende start; wat er
-  gebeurt met wat andere software heeft geschreven; wat een dubbelklik doet
-  en welke programma’s foto’s openen; hoe een gekopieerde afbeelding wordt
-  gemaakt; hoelang elke foto van een diavoorstelling blijft; of de actieve
-  werkschijf alle albums bewaart; welke berichten de bel geeft, ook die van
-  de website van *rangée* en de foto-uitdaging, en of het bureaublad ze ook
-  toont; en een knop die de index van de werkschijf opnieuw opbouwt.
+- **Algemeen**: licht of donker thema; de accentkleur, die van het systeem of
+  een van negen; of knoppen een pictogram, tekst of beide tonen (die van de
+  bovenste balk zijn altijd pictogrammen, die van de onderste en de links van
+  de startpagina tonen altijd beide); de taal (Engels, Frans, Duits, Spaans,
+  Italiaans, Nederlands), toegepast bij de volgende start; wat er gebeurt met
+  wat andere software heeft geschreven; wat een dubbelklik doet en welke
+  programma’s foto’s openen; hoe een gekopieerde afbeelding wordt gemaakt;
+  hoelang elke foto van een diavoorstelling blijft; welke open schijven alle
+  albums bewaren; welke berichten de bel geeft, ook die van de website van
+  *rangée* en de foto-uitdaging, en of het bureaublad ze ook toont; en een
+  knop die de index van de open schijven opnieuw opbouwt.
 - **Importeren**: of een import begint met het bewaren of het verwijderen
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.
@@ -2791,16 +2857,15 @@ het is geïnstalleerd.
   het delen, `smartmontools` en `pkexec` voor volledige
   gezondheidsrapporten, darktable voor het renderen, GStreamer-plug-ins
   voor video’s.
-- **Flatpak**: het start en opent een werkschijf. Het kan niet importeren
-  van een telefoon of een camera, geen volledige gezondheidsrapporten
-  maken, geen hele geheugenkaart lezen, de programma’s van de computer niet
-  tonen, en niet renderen met darktable. De rest is op die manier nog niet
-  geprobeerd.
+- **Flatpak**: het start en opent een schijf. Het kan niet importeren van een
+  telefoon of een camera, geen volledige gezondheidsrapporten maken, geen hele
+  geheugenkaart lezen, de programma’s van de computer niet tonen, en niet
+  renderen met darktable. De rest is op die manier nog niet geprobeerd.
 - **macOS en Windows**: nog geen versie. Een overzetting is gepland.
 
 ## Nog niet aanwezig
 
-![De werkschijf, de kopieën en waar foto’s worden gedeeld](copies.svg)
+![Uw schijven, hun kopieën en waar foto’s worden gedeeld](copies.svg)
 
 Dit is gepland en nog niet gebouwd:
 

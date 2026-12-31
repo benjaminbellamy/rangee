@@ -32,7 +32,7 @@ lets you sort, annotate, find and share them.
   account, no subscription and no server to file, browse, sort and
   annotate them.
 - **Three copies, two kinds of storage, one elsewhere.** The [3-2-1 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule):
-  the working drive, a second drive or a NAS holding a readable copy, and an
+  your drive, a second one or a NAS holding a readable copy, and an
   encrypted backup on S3-compatible storage that you rent or run yourself, or
   on a server by SFTP, FTPS or FTP, such as the one of your website.
   You say of each album whether it goes to each copy and each backup; an
@@ -43,7 +43,7 @@ lets you sort, annotate, find and share them.
 - **Sharing is apart from storage.** Chosen photos are sent to places where
   others see them: an Immich server, Pixelfed, or a web page anyone can open
   with its link; Wikimedia Commons is planned. Such a place holds copies to
-  show, never your library: it is neither a working drive nor a backup.
+  show, never your library: it is neither a drive of yours nor a backup.
 - **Local AI.** Rating, look-alikes, faces and captions are worked out on
   your computer. No photo is sent to an AI service, unless you let an AI
   assistant of your own look at them.
@@ -57,6 +57,17 @@ lets you sort, annotate, find and share them.
 | **Copy** on another drive, by Sync | an album | Never: all its photos, or none |
 | **Backup** on S3 or FTP | an album | Never: all its photos, or none |
 | **Sharing** on Immich, Pixelfed or a web page | any photos | Yes: one photo, several, or a whole album |
+
+**An album is on one drive, and on its copies. You can open several drives at once.**
+
+| | Your new photos go there | You see, change and share its albums |
+|---|---|---|
+| **Import drive**, only one | Yes | Yes |
+| **Open drive**, as many as you want | No | Yes |
+| **Synced copy** of a drive | No: Sync fills it | Once you open it in place of its original |
+| **Locked** drive | No | You see and share them, nothing changes |
+| **Unplugged** drive | No | No, but a search tells what it holds |
+| **Online backup** | No: Back up now fills it | No: you browse it, or restore it |
 
 You choose album by album. There is no group of albums to copy or to back up
 as one: each album has its own choice, for each copy and each backup.
@@ -170,8 +181,13 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   through [PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol).
 - Shows what is left to import as one line per event: what was taken at
   one place, even past midnight.
-- Files photos by date and album on a working drive, each folder standing
+- Files photos by date and album on a drive of yours, each folder standing
   alone with its own database and checksums.
+- Opens several drives at once, and shows their albums together. One of them
+  receives your new photos: you choose which.
+- Starts a new drive when the old one is full, and still knows what was already
+  imported.
+- Moves photos to an album of another drive, once each copy was checked.
 - Browses by album, date, place, keyword, person, camera and lens, with a
   map, a cloud of the keywords and a search field.
 - Shows a ruler of the dates beside the photos: it tells where you are and
@@ -224,7 +240,7 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   when there is none. The code can be hidden in the photo, where no one sees it.
 - Tells where a copy of your photo found on a website comes from: which photo
   it is, and where and when you shared that copy.
-- Keeps a second copy of the working drive, on another disk or a NAS, in
+- Keeps a second copy of each drive, on another disk or a NAS, in
   sync when you ask. You say of each album whether it goes to each copy; an
   icon shows whether it is there.
 - Remembers the albums of all your drives, even unplugged ones: they stay in
@@ -235,7 +251,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Copies an album to another drive, and deletes one from a single drive, once
   its photos were checked on another, or from everywhere.
 - Backs up the albums you choose, encrypted, to one or more S3-compatible
-  storages or servers (SFTP, FTPS, FTP). Each album has its own choice for
+  storages or servers (SFTP, FTPS, FTP). One storage holds the backups of all
+  your drives. Each album has its own choice for
   each backup, and an icon shows how its backup stands.
 - Shows the photos of a backup without restoring it, as they were on the day
   you choose, and brings back to their album those deleted by mistake.
@@ -253,7 +270,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   all that was said and done of them.
 - Empties the laptop for the next trip, once each photo is proven to be on
   the drive at home, and remembers what it held.
-- Verifies the drive and reports on its health.
+- Verifies all the open drives, one of them or one album, and reports on the
+  health of a drive.
 - Tests how fast a drive or a memory card is, and tells when it has become much
   slower.
 - Tells you, behind a bell, what went wrong, which copies and backups are
@@ -323,7 +341,7 @@ To use it:
    }
    ```
 
-4. Start your assistant again, connect your working drive, and ask: "Which
+4. Start your assistant again, connect your import drive, and ask: "Which
    albums do I have from last year?"
 
 The assistant must be a program on your computer that can start MCP servers:
@@ -343,8 +361,6 @@ What is planned and not built yet, roughly in this order:
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.
-- **A new drive when the old one is full**, that still knows what was
-  already imported.
 - **Drives that already hold photos**: taking them in as they are.
 - **People**: learning from your answers. A face you refuse for someone should
   also keep away the faces that look like it.
@@ -461,7 +477,7 @@ rangee --mcp
 
 - `--card FOLDER` treats a folder (which must contain `DCIM`) as a memory
   card.
-- `--library FOLDER` treats a folder as a working drive.
+- `--library FOLDER` treats a folder as a drive of *rangée*.
 - `--go PLACE` opens on a place, written as in the bookmarks file.
 - `--run SCRIPT --on SEARCH` runs a script on the photos a search finds,
   without the window, and asks before it changes anything.

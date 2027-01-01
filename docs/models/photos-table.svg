@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="317" viewBox="0 0 860 317" font-family="sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="407" viewBox="0 0 860 407" font-family="sans-serif">
 <title>Looking at photos</title>
 <style>
 @media (prefers-color-scheme: dark) {
@@ -7,7 +7,6 @@
 [fill="#d0d7de"]{fill:#3d444d}[stroke="#d0d7de"]{stroke:#3d444d}
 [fill="#257de0"]{fill:#338ced}[stroke="#257de0"]{stroke:#338ced}
 [fill="#f47230"]{fill:#e76624}[stroke="#f47230"]{stroke:#e76624}
-[fill="#00b894"]{fill:#00a888}[stroke="#00b894"]{stroke:#00a888}
 [fill="#c9efd2"]{fill:#1c4b2b}[stroke="#c9efd2"]{stroke:#1c4b2b}
 [fill="#fdeeb5"]{fill:#57480c}[stroke="#fdeeb5"]{stroke:#57480c}
 [fill="#fbd0cd"]{fill:#642826}[stroke="#fbd0cd"]{stroke:#642826}
@@ -20,56 +19,190 @@
 <text x="116" y="50" font-size="12" text-anchor="start" fill="#57606a">close to it</text>
 <rect x="213" y="38" width="14" height="14" rx="3" fill="#fbd0cd"/>
 <text x="233" y="50" font-size="12" text-anchor="start" fill="#57606a">far from it</text>
-<text x="393.333" y="78" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">qwen3.5:9b</text>
-<text x="580" y="78" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">qwen3.5:4b</text>
-<text x="766.667" y="78" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">qwen3-vl:4b-instruct</text>
-<text x="0" y="111" font-size="14" text-anchor="start" fill="#1f2328">Time per photo</text>
-<rect x="301" y="91" width="184.667" height="30" rx="4" fill="#fdeeb5"/>
-<text x="393.333" y="111" font-size="14" text-anchor="middle" fill="#1f2328">2.7 s</text>
-<rect x="487.667" y="91" width="184.667" height="30" rx="4" fill="#fdeeb5"/>
-<text x="580" y="111" font-size="14" text-anchor="middle" fill="#1f2328">2.2 s</text>
-<rect x="674.333" y="91" width="184.667" height="30" rx="4" fill="#c9efd2"/>
-<text x="766.667" y="111" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">1.8 s</text>
-<text x="0" y="143" font-size="14" text-anchor="start" fill="#1f2328">Energy per photo, card only</text>
-<rect x="301" y="123" width="184.667" height="30" rx="4" fill="#fdeeb5"/>
-<text x="393.333" y="143" font-size="14" text-anchor="middle" fill="#1f2328">135 J</text>
-<rect x="487.667" y="123" width="184.667" height="30" rx="4" fill="#fdeeb5"/>
-<text x="580" y="143" font-size="14" text-anchor="middle" fill="#1f2328">108 J</text>
-<rect x="674.333" y="123" width="184.667" height="30" rx="4" fill="#c9efd2"/>
-<text x="766.667" y="143" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">94 J</text>
-<text x="0" y="175" font-size="14" text-anchor="start" fill="#1f2328">Expected things found</text>
-<rect x="301" y="155" width="184.667" height="30" rx="4" fill="#fdeeb5"/>
-<text x="393.333" y="175" font-size="14" text-anchor="middle" fill="#1f2328">51 of 66</text>
-<rect x="487.667" y="155" width="184.667" height="30" rx="4" fill="#fdeeb5"/>
-<text x="580" y="175" font-size="14" text-anchor="middle" fill="#1f2328">51 of 66</text>
-<rect x="674.333" y="155" width="184.667" height="30" rx="4" fill="#c9efd2"/>
-<text x="766.667" y="175" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">55 of 66</text>
-<text x="0" y="207" font-size="14" text-anchor="start" fill="#1f2328">Keywords plainly wrong</text>
-<rect x="301" y="187" width="184.667" height="30" rx="4" fill="#c9efd2"/>
-<text x="393.333" y="207" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">0 of 89</text>
-<rect x="487.667" y="187" width="184.667" height="30" rx="4" fill="#c9efd2"/>
-<text x="580" y="207" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">0 of 87</text>
-<rect x="674.333" y="187" width="184.667" height="30" rx="4" fill="#fbd0cd"/>
-<text x="766.667" y="207" font-size="14" text-anchor="middle" fill="#1f2328">5 of 113</text>
-<text x="0" y="239" font-size="14" text-anchor="start" fill="#1f2328">Captions with a plain mistake</text>
-<rect x="301" y="219" width="184.667" height="30" rx="4" fill="#c9efd2"/>
-<text x="393.333" y="239" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">1 of 24</text>
-<rect x="487.667" y="219" width="184.667" height="30" rx="4" fill="#c9efd2"/>
-<text x="580" y="239" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">1 of 24</text>
-<rect x="674.333" y="219" width="184.667" height="30" rx="4" fill="#fbd0cd"/>
-<text x="766.667" y="239" font-size="14" text-anchor="middle" fill="#1f2328">5 of 24</text>
-<text x="0" y="271" font-size="14" text-anchor="start" fill="#1f2328">Same answer when asked again</text>
-<rect x="301" y="251" width="184.667" height="30" rx="4" fill="#c9efd2"/>
-<text x="393.333" y="271" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">12 of 12</text>
-<rect x="487.667" y="251" width="184.667" height="30" rx="4" fill="#c9efd2"/>
-<text x="580" y="271" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">12 of 12</text>
-<rect x="674.333" y="251" width="184.667" height="30" rx="4" fill="#fdeeb5"/>
-<text x="766.667" y="271" font-size="14" text-anchor="middle" fill="#1f2328">8 of 12</text>
-<text x="0" y="303" font-size="14" text-anchor="start" fill="#1f2328">Answers that failed or were cut</text>
-<rect x="301" y="283" width="184.667" height="30" rx="4" fill="#c9efd2"/>
-<text x="393.333" y="303" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">0 of 36</text>
-<rect x="487.667" y="283" width="184.667" height="30" rx="4" fill="#c9efd2"/>
-<text x="580" y="303" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">0 of 36</text>
-<rect x="674.333" y="283" width="184.667" height="30" rx="4" fill="#c9efd2"/>
-<text x="766.667" y="303" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">0 of 36</text>
+<text x="297.5" y="78" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">qwen3.5</text>
+<text x="297.5" y="93" font-size="11" text-anchor="middle" fill="#1f2328">:4b</text>
+<text x="372.5" y="78" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">qwen3.5</text>
+<text x="372.5" y="93" font-size="11" text-anchor="middle" fill="#1f2328">:9b</text>
+<text x="447.5" y="78" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">qwen3-vl</text>
+<text x="447.5" y="93" font-size="11" text-anchor="middle" fill="#1f2328">:4b-instruct</text>
+<text x="522.5" y="78" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">bonsai-2</text>
+<text x="522.5" y="93" font-size="11" text-anchor="middle" fill="#1f2328">:9b</text>
+<text x="597.5" y="78" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">gemma4</text>
+<text x="597.5" y="93" font-size="11" text-anchor="middle" fill="#1f2328">:e4b-it-qat</text>
+<text x="672.5" y="78" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">ministral-3</text>
+<text x="672.5" y="93" font-size="11" text-anchor="middle" fill="#1f2328">:8b</text>
+<text x="747.5" y="78" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">mimo-v2.6</text>
+<text x="747.5" y="93" font-size="11" text-anchor="middle" fill="#1f2328">:9b</text>
+<text x="822.5" y="78" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">lfm3-vl</text>
+<text x="822.5" y="93" font-size="11" text-anchor="middle" fill="#1f2328">:2b</text>
+<text x="0" y="124" font-size="13" text-anchor="start" fill="#1f2328">Time per photo</text>
+<rect x="261" y="105" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="297.5" y="124" font-size="13" text-anchor="middle" fill="#1f2328">3.5 s</text>
+<rect x="336" y="105" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="372.5" y="124" font-size="13" text-anchor="middle" fill="#1f2328">4.7 s</text>
+<rect x="411" y="105" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="447.5" y="124" font-size="13" text-anchor="middle" fill="#1f2328">3.8 s</text>
+<rect x="486" y="105" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="522.5" y="124" font-size="13" text-anchor="middle" fill="#1f2328">3.1 s</text>
+<rect x="561" y="105" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="597.5" y="124" font-size="13" text-anchor="middle" fill="#1f2328">2.4 s</text>
+<rect x="636" y="105" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="672.5" y="124" font-size="13" text-anchor="middle" fill="#1f2328">6.5 s</text>
+<rect x="711" y="105" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="747.5" y="124" font-size="13" text-anchor="middle" fill="#1f2328">6.7 s</text>
+<rect x="786" y="105" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="822.5" y="124" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">1.2 s</text>
+<text x="0" y="154" font-size="13" text-anchor="start" fill="#1f2328">Energy for 1,000 photos, card only</text>
+<rect x="261" y="135" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="297.5" y="154" font-size="13" text-anchor="middle" fill="#1f2328">34 Wh</text>
+<rect x="336" y="135" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="372.5" y="154" font-size="13" text-anchor="middle" fill="#1f2328">47 Wh</text>
+<rect x="411" y="135" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="447.5" y="154" font-size="13" text-anchor="middle" fill="#1f2328">37 Wh</text>
+<rect x="486" y="135" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="522.5" y="154" font-size="13" text-anchor="middle" fill="#1f2328">31 Wh</text>
+<rect x="561" y="135" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="597.5" y="154" font-size="13" text-anchor="middle" fill="#1f2328">23 Wh</text>
+<rect x="636" y="135" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="672.5" y="154" font-size="13" text-anchor="middle" fill="#1f2328">65 Wh</text>
+<rect x="711" y="135" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="747.5" y="154" font-size="13" text-anchor="middle" fill="#1f2328">68 Wh</text>
+<rect x="786" y="135" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="822.5" y="154" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">11 Wh</text>
+<text x="0" y="184" font-size="13" text-anchor="start" fill="#1f2328">Expected things in the keywords, of 152</text>
+<rect x="261" y="165" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="297.5" y="184" font-size="13" text-anchor="middle" fill="#1f2328">125</text>
+<rect x="336" y="165" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="372.5" y="184" font-size="13" text-anchor="middle" fill="#1f2328">122</text>
+<rect x="411" y="165" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="447.5" y="184" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">135</text>
+<rect x="486" y="165" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="522.5" y="184" font-size="13" text-anchor="middle" fill="#1f2328">124</text>
+<rect x="561" y="165" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="597.5" y="184" font-size="13" text-anchor="middle" fill="#1f2328">121</text>
+<rect x="636" y="165" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="672.5" y="184" font-size="13" text-anchor="middle" fill="#1f2328">110</text>
+<rect x="711" y="165" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="747.5" y="184" font-size="13" text-anchor="middle" fill="#1f2328">129</text>
+<rect x="786" y="165" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="822.5" y="184" font-size="13" text-anchor="middle" fill="#1f2328">127</text>
+<text x="0" y="214" font-size="13" text-anchor="start" fill="#1f2328">Expected things in all the texts, of 152</text>
+<rect x="261" y="195" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="297.5" y="214" font-size="13" text-anchor="middle" fill="#1f2328">135</text>
+<rect x="336" y="195" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="372.5" y="214" font-size="13" text-anchor="middle" fill="#1f2328">132</text>
+<rect x="411" y="195" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="447.5" y="214" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">146</text>
+<rect x="486" y="195" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="522.5" y="214" font-size="13" text-anchor="middle" fill="#1f2328">140</text>
+<rect x="561" y="195" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="597.5" y="214" font-size="13" text-anchor="middle" fill="#1f2328">130</text>
+<rect x="636" y="195" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="672.5" y="214" font-size="13" text-anchor="middle" fill="#1f2328">127</text>
+<rect x="711" y="195" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="747.5" y="214" font-size="13" text-anchor="middle" fill="#1f2328">142</text>
+<rect x="786" y="195" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="822.5" y="214" font-size="13" text-anchor="middle" fill="#1f2328">135</text>
+<text x="0" y="244" font-size="13" text-anchor="start" fill="#1f2328">English captions with a mistake, of 40</text>
+<rect x="261" y="225" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="297.5" y="244" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">0</text>
+<rect x="336" y="225" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="372.5" y="244" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">0</text>
+<rect x="411" y="225" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="447.5" y="244" font-size="13" text-anchor="middle" fill="#1f2328">1</text>
+<rect x="486" y="225" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="522.5" y="244" font-size="13" text-anchor="middle" fill="#1f2328">1</text>
+<rect x="561" y="225" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="597.5" y="244" font-size="13" text-anchor="middle" fill="#1f2328">5</text>
+<rect x="636" y="225" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="672.5" y="244" font-size="13" text-anchor="middle" fill="#1f2328">6</text>
+<rect x="711" y="225" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="747.5" y="244" font-size="13" text-anchor="middle" fill="#1f2328">6</text>
+<rect x="786" y="225" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="822.5" y="244" font-size="13" text-anchor="middle" fill="#1f2328">2</text>
+<text x="0" y="274" font-size="13" text-anchor="start" fill="#1f2328">Other captions with a mistake, of 40</text>
+<rect x="261" y="255" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="297.5" y="274" font-size="13" text-anchor="middle" fill="#1f2328">3</text>
+<rect x="336" y="255" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="372.5" y="274" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">1</text>
+<rect x="411" y="255" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="447.5" y="274" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">1</text>
+<rect x="486" y="255" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="522.5" y="274" font-size="13" text-anchor="middle" fill="#1f2328">5</text>
+<rect x="561" y="255" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="597.5" y="274" font-size="13" text-anchor="middle" fill="#1f2328">9</text>
+<rect x="636" y="255" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="672.5" y="274" font-size="13" text-anchor="middle" fill="#1f2328">9</text>
+<rect x="711" y="255" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="747.5" y="274" font-size="13" text-anchor="middle" fill="#1f2328">7</text>
+<rect x="786" y="255" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="822.5" y="274" font-size="13" text-anchor="middle" fill="#1f2328">5</text>
+<text x="0" y="304" font-size="13" text-anchor="start" fill="#1f2328">Other captions in bad language, of 40</text>
+<rect x="261" y="285" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="297.5" y="304" font-size="13" text-anchor="middle" fill="#1f2328">4</text>
+<rect x="336" y="285" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="372.5" y="304" font-size="13" text-anchor="middle" fill="#1f2328">3</text>
+<rect x="411" y="285" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="447.5" y="304" font-size="13" text-anchor="middle" fill="#1f2328">4</text>
+<rect x="486" y="285" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="522.5" y="304" font-size="13" text-anchor="middle" fill="#1f2328">8</text>
+<rect x="561" y="285" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="597.5" y="304" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">0</text>
+<rect x="636" y="285" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="672.5" y="304" font-size="13" text-anchor="middle" fill="#1f2328">2</text>
+<rect x="711" y="285" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="747.5" y="304" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">0</text>
+<rect x="786" y="285" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="822.5" y="304" font-size="13" text-anchor="middle" fill="#1f2328">30</text>
+<text x="0" y="334" font-size="13" text-anchor="start" fill="#1f2328">Pages for Commons with a mistake, of 8</text>
+<rect x="261" y="315" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="297.5" y="334" font-size="13" text-anchor="middle" fill="#1f2328">1</text>
+<rect x="336" y="315" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="372.5" y="334" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">0</text>
+<rect x="411" y="315" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="447.5" y="334" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">0</text>
+<rect x="486" y="315" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="522.5" y="334" font-size="13" text-anchor="middle" fill="#1f2328">2</text>
+<rect x="561" y="315" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="597.5" y="334" font-size="13" text-anchor="middle" fill="#1f2328">1</text>
+<rect x="636" y="315" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="672.5" y="334" font-size="13" text-anchor="middle" fill="#1f2328">1</text>
+<rect x="711" y="315" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="747.5" y="334" font-size="13" text-anchor="middle" fill="#1f2328">6</text>
+<rect x="786" y="315" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="822.5" y="334" font-size="13" text-anchor="middle" fill="#1f2328">2</text>
+<text x="0" y="364" font-size="13" text-anchor="start" fill="#1f2328">Right answers to a question, of 30</text>
+<rect x="261" y="345" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="297.5" y="364" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">30</text>
+<rect x="336" y="345" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="372.5" y="364" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">30</text>
+<rect x="411" y="345" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="447.5" y="364" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">30</text>
+<rect x="486" y="345" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="522.5" y="364" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">30</text>
+<rect x="561" y="345" width="73" height="28" rx="4" fill="#fdeeb5"/>
+<text x="597.5" y="364" font-size="13" text-anchor="middle" fill="#1f2328">28</text>
+<rect x="636" y="345" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="672.5" y="364" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">30</text>
+<rect x="711" y="345" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="747.5" y="364" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">30</text>
+<rect x="786" y="345" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="822.5" y="364" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">30</text>
+<text x="0" y="394" font-size="13" text-anchor="start" fill="#1f2328">Same answer when asked again, of 20</text>
+<rect x="261" y="375" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="297.5" y="394" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">20</text>
+<rect x="336" y="375" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="372.5" y="394" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">20</text>
+<rect x="411" y="375" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="447.5" y="394" font-size="13" text-anchor="middle" fill="#1f2328">9</text>
+<rect x="486" y="375" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="522.5" y="394" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">20</text>
+<rect x="561" y="375" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="597.5" y="394" font-size="13" text-anchor="middle" fill="#1f2328">13</text>
+<rect x="636" y="375" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="672.5" y="394" font-size="13" text-anchor="middle" fill="#1f2328">13</text>
+<rect x="711" y="375" width="73" height="28" rx="4" fill="#c9efd2"/>
+<text x="747.5" y="394" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">20</text>
+<rect x="786" y="375" width="73" height="28" rx="4" fill="#fbd0cd"/>
+<text x="822.5" y="394" font-size="13" text-anchor="middle" fill="#1f2328">12</text>
 </svg>

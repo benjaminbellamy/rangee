@@ -107,9 +107,9 @@ Het berust op een paar keuzes:
   enkele gigabytes groot. Ze draaien op uw computer, niet in een
   datacentrum, werken zonder netwerk, en er wordt niets per foto betaald.
 - **Weinig stroom.** Op de laptop die we hebben gemeten, kosten alle
-  analyses van 1000 foto’s ongeveer 70 Wh: 6 voor kwaliteit, gelijkende
-  foto’s en gezichten, 15 voor het lezen van tekst, en ongeveer 47 voor het
-  LLM dat ze beschrijft. Dat is een lamp van 10 W die 7 uur brandt. [Hoe dit
+  analyses van 1000 foto’s ongeveer 80 Wh: 6 voor kwaliteit, gelijkende
+  foto’s en gezichten, 15 voor het lezen van tekst, en ongeveer 61 voor het
+  LLM dat ze beschrijft. Dat is een lamp van 10 W die 8 uur brandt. [Hoe dit
   is gemeten, in het
   Engels](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
 
@@ -2895,7 +2895,8 @@ waarmee *rangée* werkt, wat het gebruikt of waarop het is geprobeerd:
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
   [Gemma](https://deepmind.google/models/gemma/),
-  [Mistral AI](https://mistral.ai),
+  [Mistral AI](https://mistral.ai), [Prism ML](https://prismml.com),
+  [Xiaomi MiMo](https://mimo.xiaomi.com), [Liquid AI](https://www.liquid.ai),
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
   [OpenCV](https://opencv.org),
   [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),

@@ -66,21 +66,49 @@ What each work asks of a model, and the models to choose from:
 
 ![Which model of Ollama for which work](models.svg)
 
-The model that made the fewest mistakes comes first. When two are equal, the
-faster one does.
+The model that made the fewest mistakes comes first. When two are about equal,
+the faster one does.
 
 The abilities are those the page of a model on
 [Ollama](https://ollama.com/search) shows: “vision”, “tools”. The settings only
-offer, for looking at photos, models that have vision. Those not tried have the
-abilities they need, and nothing more is known of them here.
+offer, for looking at photos, models that have vision.
 
-- **One model for everything:** `qwen3.5:4b`. On photos and short texts, it did
-  as well as `qwen3.5:9b`, and faster. For scripts and an assistant, the larger
-  one makes fewer mistakes.
-- **The size of the download:** 3.3 GB for `qwen3.5:4b` and
-  `qwen3-vl:4b-instruct`, 6.0 GB for `ministral-3:8b`, 6.6 GB for `qwen3.5:9b`
-  and `gemma4:e4b`, 19 GB for `qwen3-coder:30b`. To be fast, a model needs
-  about as much memory on the graphics card.
+- **One model for everything:** `qwen3.5:4b`. It did about as well as the larger
+  `qwen3.5:9b`, faster and with less memory.
+- **The memory:** to be fast, a model must fit on the graphics card. The first
+  table below tells how much each one needs, from photos to an assistant.
+
+### Eight models tried
+
+On 2027-01-01, eight models did all the work *rangée* can ask of them, on a
+laptop. **This is not a comprehensive benchmark:** it is only there to give an
+idea. New models are published very often, so it is probably already outdated.
+
+![What the models can do: maker, size, memory, abilities, languages and licence](abilities.svg)
+
+![How the models did: speed, energy, mistakes and memory, the best of each row in green](results.svg)
+
+- **Fewest mistakes on photos:** `qwen3.5:9b`, `qwen3-vl:4b-instruct` and
+  `qwen3.5:4b`. The second one finds the most things, but often says something
+  else when asked again.
+- **The fastest:** `lfm3-vl:2b`, for English only. It writes the other languages
+  badly, and fails at the address bar and at scripts.
+- **The best translations:** `ministral-3:8b`, then `gemma4:e4b-it-qat`. Both
+  make more mistakes on photos.
+- **Strongly compressed:** `bonsai-2:9b` needs little memory and is good at
+  scripts, but not at translations.
+- **The assistant:** `mimo-v2.6:9b` gave the most right answers, but it is the
+  slowest.
+- **The computer:** a laptop with an AMD Ryzen AI 7 350 processor, 32 GB of
+  memory and an NVIDIA GeForce RTX 5050 graphics card with 8 GB. The energy is
+  that of the graphics card only.
+- **The power mode:** it was “balanced”. In “performance” mode, the same answers
+  come about twice as fast, for 6 to 22 % more energy.
+- **The memory of the computer:** besides the graphics card, Ollama took up to
+  10 GB of it after many questions.
+
+[All the results, the mistakes and how it was
+measured](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md)
 
 ### Installing a model
 

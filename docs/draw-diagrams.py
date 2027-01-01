@@ -3,8 +3,8 @@
 
     docs/draw-diagrams.py LANGUAGE
 
-writes the twelve pictures in docs/LANGUAGE, and for "en" the one the
-website shows. For a language other than "en",
+writes the pictures in docs/LANGUAGE, and for "en" the one the website
+shows. For a language other than "en",
 docs/LANGUAGE/diagrams.json gives each English text its translation; a text
 it lacks is an error. The pictures have no background, and colours of their
 own on a dark page. With "texts" in place of a language, the English texts
@@ -14,6 +14,9 @@ import html
 import json
 import pathlib
 import sys
+
+sys.dont_write_bytecode = True
+from benchmark import BEST, CLOSE, DARK_GROUNDS, FAR, MODELS, grounds, head
 
 HERE = pathlib.Path(__file__).parent
 language = sys.argv[1]
@@ -366,34 +369,101 @@ d.save("places")
 
 # 12. What a model of Ollama must be able to do, and which ones do it
 TITLE = "Which model of Ollama for which work"
-SIZES = {"qwen3.5:4b": 3.3, "qwen3.5:9b": 6.6, "qwen3-vl:4b-instruct": 3.3, "gemma4:e4b": 6.6, "ministral-3:8b": 6.0, "qwen3-coder:30b": 19}
+def written(number, unit=""):
+    """A number as the language writes it, with its unit."""
+    number = f"{number}".replace(".", "." if language in ("en", "texts") else ",")
+    return f"{number} {'Go' if language == 'fr' and unit == 'GB' else unit}".strip()
+SIZES = {model["name"]: model["download_gb"] for model in MODELS}
 WORKS = [
-    (BLUE, "Looking at photos", "keywords, captions, titles, scripts", "Vision", "It answers without thinking first.", ["qwen3.5:4b", "qwen3.5:9b", "qwen3-vl:4b-instruct"], ["gemma4:e4b", "ministral-3:8b"]),
-    (GREEN, "Writing", "posts, translations, address bar", "No special ability", "It writes your languages well, and answers without thinking first.", ["qwen3.5:4b", "qwen3.5:9b"], ["gemma4:e4b", "ministral-3:8b"]),
-    (PURPLE, "Scripts", "write, correct and explain them", "No special ability", "It knows Lua, and has room for 8,000 tokens.", ["qwen3.5:9b", "qwen3.5:4b"], ["qwen3-coder:30b"]),
-    (YELLOW, "Your AI assistant", "questions about your photos, over MCP", "Tools", "Vision too, for it to see the photos. It has room for 32,000 tokens.", ["qwen3.5:9b", "qwen3.5:4b"], ["gemma4:e4b", "ministral-3:8b"]),
+    (BLUE, "Looking at photos", "keywords, captions, titles, scripts", "Vision", "It answers without thinking first.", ["qwen3.5:4b", "qwen3-vl:4b-instruct", "qwen3.5:9b"]),
+    (GREEN, "Writing", "posts, translations, address bar", "No special ability", "It writes your languages well, and answers without thinking first.", ["ministral-3:8b", "gemma4:e4b-it-qat", "qwen3.5:4b"]),
+    (PURPLE, "Scripts", "write, correct and explain them", "No special ability", "It knows Lua, and has room for 8,000 tokens.", ["bonsai-2:9b", "qwen3.5:4b", "qwen3-vl:4b-instruct"]),
+    (YELLOW, "Your AI assistant", "questions about your photos, over MCP", "Tools", "Vision too, for it to see the photos. It has room for 32,000 tokens.", ["mimo-v2.6:9b", "qwen3.5:4b", "ministral-3:8b"]),
 ]
-COLUMNS = [(36, "Work"), (262, "What the model must have"), (516, "Tried, fewest mistakes first"), (768, "Not tried")]
+COLUMNS = [(36, "Work"), (322, "What the model must have"), (656, "Fewest mistakes first")]
 d = D(1000, 562, TITLE)
 lines_at(500, 32, [tr(TITLE)], bold=True, size=20)
 for x, name in COLUMNS:
     lines_at(x, 70, [tr(name)], anchor="start", bold=True, size=15)
-for row, (color, work, what, ability, more, tried, others) in enumerate(WORKS):
+for row, (color, work, what, ability, more, tried) in enumerate(WORKS):
     top = 84 + row * 106
     d.b.append(f'  <rect x="20" y="{top}" width="960" height="96" rx="10" fill="{color}" fill-opacity="0.12" stroke="{color}" stroke-width="1.5"/>')
     lines_at(COLUMNS[0][0], top + 28, [tr(work)], anchor="start", bold=True, size=15, color=color)
-    lines_at(COLUMNS[0][0], top + 48, wrapped(tr(what), 30), anchor="start", size=12)
+    lines_at(COLUMNS[0][0], top + 48, wrapped(tr(what), 38), anchor="start", size=12)
     lines_at(COLUMNS[1][0], top + 28, [tr(ability)], anchor="start", bold=True)
-    lines_at(COLUMNS[1][0], top + 48, wrapped(tr(more), 36), anchor="start", size=12)
-    for x, models, numbered in [(COLUMNS[2][0], tried, True), (COLUMNS[3][0], others, False)]:
-        for at, model in enumerate(models):
-            size = f"{SIZES[model]} GB".replace(".", "." if language == "en" else ",")
-            size = size.replace("GB", "Go") if language == "fr" else size
-            number = f"{at + 1}. " if numbered else ""
-            d.b.append(f'  <text x="{x}" y="{top + 28 + at * 24}" fill="{INK}">{number}<tspan{" font-weight=\"bold\"" if numbered and at == 0 else ""}>{model}</tspan><tspan fill="{LINE}" font-size="12" dx="8">{size}</tspan></text>')
-lines_at(500, 526, [tr("The size is that of the download. To be fast, a model needs about as much memory on the graphics card.")], size=12)
-lines_at(500, 546, [tr("With 8 GB on the card, qwen3.5:4b for the first three is a good start: one model to load, and it is fast.")], size=12)
+    lines_at(COLUMNS[1][0], top + 48, wrapped(tr(more), 42), anchor="start", size=12)
+    for at, model in enumerate(tried):
+        d.b.append(f'  <text x="{COLUMNS[2][0]}" y="{top + 28 + at * 24}" fill="{INK}">{at + 1}. <tspan{" font-weight=\"bold\"" if at == 0 else ""}>{model}</tspan><tspan fill="{LINE}" font-size="12" dx="8">{written(SIZES[model], "GB")}</tspan></text>')
+lines_at(500, 526, [tr("The size is that of the download. Differences of one or two mistakes mean little.")], size=12)
+lines_at(500, 546, [tr("With 8 GB on the card, qwen3.5:4b for everything is a good start: one model to load, and it is fast.")], size=12)
 d.save("models")
+
+# 13. What the models can do, out of the pages of their makers
+STYLE = style(DARK | DARK_GROUNDS)
+FIRST, WIDE = 250, 92
+def names_of_models(title, legend):
+    global d
+    d = D(FIRST + len(MODELS) * WIDE + 10, 0, title)
+    lines_at(d.w / 2, 26, [tr(title)], bold=True, size=20)
+    for at, model in enumerate(MODELS):
+        for row, line in enumerate(head(model["name"])):
+            lines_at(FIRST + (at + 0.5) * WIDE, legend + row * 16, [line], bold=row == 0, size=12)
+    return legend + 28
+def memory_of(model):
+    return " – ".join(written(gb) for gb in model["memory_gb"])
+top = names_of_models("What the models can do", 62)
+YES_NO = {True: "✓", False: "–"}
+LANGUAGES = {"201": "201", "140": "140", "dozens": "dozens", "16": "16", None: "not said"}
+for row, (what, cell) in enumerate([
+    ("Maker", lambda model: model["maker"]),
+    ("Size of the download", lambda model: written(model["download_gb"], "GB")),
+    ("Memory it needs, in GB", memory_of),
+    ("Sees pictures", lambda model: "✓"),
+    ("Uses tools", lambda model: "✓"),
+    ("Can think before it answers", lambda model: YES_NO[model["thinks"]]),
+    ("Hears sounds", lambda model: YES_NO[model["hears"]]),
+    ("Languages, says its maker", lambda model: tr(LANGUAGES[model["languages"]])),
+    ("Licence", lambda model: model["licence"]),
+]):
+    y = top + row * 32
+    if row % 2 == 0:
+        d.b.append(f'  <rect x="0" y="{y}" width="{d.w}" height="32" rx="6" fill="{FILL}"/>')
+    lines_at(12, y + 21, [tr(what)], anchor="start")
+    for at, model in enumerate(MODELS):
+        lines_at(FIRST + (at + 0.5) * WIDE, y + 21, [cell(model)], size=13)
+d.h = top + 9 * 32 + 8
+d.save("abilities")
+
+# 14. What they did when tried
+top = names_of_models("How the models did", 92)
+x = 12
+for color, what in [(BEST, "the best"), (CLOSE, "close to it"), (FAR, "far from it")]:
+    d.b.append(f'  <rect x="{x}" y="45" width="14" height="14" rx="3" fill="{color}"/>')
+    lines_at(x + 20, 57, [tr(what)], anchor="start", size=12, color=LINE)
+    x += 48 + 7 * len(tr(what))
+def captions(model):
+    return model["captions_wrong_english_of_40"] + model["captions_wrong_others_of_40"]
+ROWS = [
+    ("Seconds per photo", lambda model: round(model["seconds_per_photo"], 1), False, None),
+    ("Wh for 1,000 photos", lambda model: round(model["wh_per_1000_photos"]), False, None),
+    ("Things found, of 152", lambda model: model["found_of_152"], True, 152),
+    ("Wrong captions, of 80", captions, False, 80),
+    ("Captions in bad language, of 40", lambda model: model["captions_bad_language_of_40"], False, 40),
+    ("Wrong translations, of 30", lambda model: model["translations_wrong_of_30"], False, 30),
+    ("Address bar understood, of 20", lambda model: model["address_of_20"], True, 20),
+    ("Right scripts, of 13", lambda model: model["scripts_of_13"], True, 13),
+    ("Right answers, assistant, of 10", lambda model: model["assistant_of_10"], True, 10),
+    ("Memory it needs, in GB", lambda model: model["memory_gb"][1], False, None),
+]
+for row, (what, read, more, out_of) in enumerate(ROWS):
+    y = top + row * 32
+    lines_at(12, y + 21, [tr(what)], anchor="start")
+    values = [read(model) for model in MODELS]
+    for at, (value, color) in enumerate(zip(values, grounds(values, more, out_of))):
+        d.b.append(f'  <rect x="{FIRST + at * WIDE + 1}" y="{y + 1}" width="{WIDE - 2}" height="30" rx="4" fill="{color}"/>')
+        lines_at(FIRST + (at + 0.5) * WIDE, y + 21, [written(value)], bold=color == BEST)
+d.h = top + len(ROWS) * 32 + 8
+d.save("results")
 
 if language == "texts":
     print("\n".join(dict.fromkeys(texts)))

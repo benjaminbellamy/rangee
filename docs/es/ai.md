@@ -68,21 +68,52 @@ Lo que cada trabajo pide a un modelo, y los modelos entre los que elegir:
 
 ![Qué modelo de Ollama para qué trabajo](models.svg)
 
-El modelo que cometió menos errores va primero. Si dos están igualados, va
-primero el más rápido.
+El modelo que cometió menos errores va primero. Si dos están más o menos
+igualados, va primero el más rápido.
 
 Las capacidades son las que muestra la página de un modelo en
 [Ollama](https://ollama.com/search): «vision», «tools». Para mirar las fotos,
-la configuración solo ofrece modelos que tienen visión. Los que están sin
-probar tienen las capacidades necesarias, y aquí no se sabe nada más de ellos.
+la configuración solo ofrece modelos que tienen visión.
 
-- **Un solo modelo para todo:** `qwen3.5:4b`. Con las fotos y los textos cortos
-  lo hizo tan bien como `qwen3.5:9b`, y más rápido. Para los scripts y un
-  asistente, el más grande comete menos errores.
-- **El tamaño de la descarga:** 3,3 GB para `qwen3.5:4b` y
-  `qwen3-vl:4b-instruct`, 6,0 GB para `ministral-3:8b`, 6,6 GB para
-  `qwen3.5:9b` y `gemma4:e4b`, 19 GB para `qwen3-coder:30b`. Para ser rápido,
-  un modelo necesita más o menos la misma memoria en la tarjeta gráfica.
+- **Un solo modelo para todo:** `qwen3.5:4b`. Lo hizo más o menos tan bien como
+  `qwen3.5:9b`, que es más grande, pero más rápido y con menos memoria.
+- **La memoria:** para ser rápido, un modelo debe caber en la tarjeta gráfica.
+  La primera tabla de abajo dice cuánta necesita cada uno, desde las fotos hasta
+  un asistente.
+
+### Ocho modelos probados
+
+El 1 de enero de 2027, ocho modelos hicieron todo el trabajo que *rangée* puede
+pedirles, en un portátil. **No es una comparativa completa:** solo sirve para
+dar una idea. Salen modelos nuevos muy a menudo, así que probablemente ya está
+anticuada.
+
+![Lo que saben hacer los modelos: autor, tamaño, memoria, capacidades, idiomas y licencia](abilities.svg)
+
+![Los resultados de los modelos: velocidad, energía, errores y memoria, el mejor de cada fila en verde](results.svg)
+
+- **Menos errores con las fotos:** `qwen3.5:9b`, `qwen3-vl:4b-instruct` y
+  `qwen3.5:4b`. El segundo es el que más cosas encuentra, pero a menudo responde
+  otra cosa si se le pregunta de nuevo.
+- **El más rápido:** `lfm3-vl:2b`, solo para el inglés. Escribe mal los demás
+  idiomas, y falla con la barra de direcciones y los scripts.
+- **Las mejores traducciones:** `ministral-3:8b`, y después `gemma4:e4b-it-qat`.
+  Los dos cometen más errores con las fotos.
+- **Muy comprimido:** `bonsai-2:9b` necesita poca memoria y se le dan bien los
+  scripts, pero no las traducciones.
+- **El asistente:** `mimo-v2.6:9b` dio más respuestas correctas, pero es el más
+  lento.
+- **El equipo:** un portátil con un procesador AMD Ryzen AI 7 350, 32 GB de
+  memoria y una tarjeta gráfica NVIDIA GeForce RTX 5050 de 8 GB. La energía es
+  solo la de la tarjeta gráfica.
+- **El modo de energía:** era «equilibrado». En el modo «rendimiento», las mismas
+  respuestas llegan más o menos el doble de rápido, con entre un 6 y un 22 % más
+  de energía.
+- **La memoria del equipo:** además de la tarjeta gráfica, Ollama ocupó hasta
+  10 GB después de muchas preguntas.
+
+[Todos los resultados, los errores y cómo se midió, en
+inglés](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md)
 
 ### Instalar un modelo
 

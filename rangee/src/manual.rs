@@ -23,7 +23,7 @@ struct Manual {
     /// What each of [`PAGES`] is called, a line each.
     names: &'static str,
     text: &'static str,
-    pictures: [(&'static str, &'static [u8]); 14],
+    pictures: [(&'static str, &'static [u8]); 16],
     /// All that a script can use: a document of its own.
     lua: &'static str,
     /// The AI programs made by others: how to install them and set them up.
@@ -75,6 +75,14 @@ macro_rules! manual {
                 (
                     "models.svg",
                     include_bytes!(concat!("../../docs/", $language, "/models.svg")),
+                ),
+                (
+                    "abilities.svg",
+                    include_bytes!(concat!("../../docs/", $language, "/abilities.svg")),
+                ),
+                (
+                    "results.svg",
+                    include_bytes!(concat!("../../docs/", $language, "/results.svg")),
                 ),
                 (
                     "scripts.svg",

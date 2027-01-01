@@ -29,51 +29,43 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   </style>
   <text x="500" y="32" text-anchor="middle" fill="#1f2328" font-size="20" font-weight="bold">Quale modello di Ollama per quale lavoro</text>
   <text x="36" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Lavoro</text>
-  <text x="262" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Che cosa deve avere il modello</text>
-  <text x="516" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Provati, il più esatto per primo</text>
-  <text x="768" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Non provati</text>
+  <text x="322" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Che cosa deve avere il modello</text>
+  <text x="656" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Meno errori per primi</text>
   <rect x="20" y="84" width="960" height="96" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
   <text x="36" y="112" text-anchor="start" fill="#0073e5" font-size="15" font-weight="bold">Guardare le foto</text>
   <text x="36" y="132" text-anchor="start" fill="#1f2328" font-size="12">parole chiave, testi, script</text>
-  <text x="262" y="112" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Visione</text>
-  <text x="262" y="132" text-anchor="start" fill="#1f2328" font-size="12">Risponde senza ragionare prima.</text>
-  <text x="516" y="112" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
-  <text x="516" y="136" fill="#1f2328">2. <tspan>qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="516" y="160" fill="#1f2328">3. <tspan>qwen3-vl:4b-instruct</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
-  <text x="768" y="112" fill="#1f2328"><tspan>gemma4:e4b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="768" y="136" fill="#1f2328"><tspan>ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,0 GB</tspan></text>
+  <text x="322" y="112" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Visione</text>
+  <text x="322" y="132" text-anchor="start" fill="#1f2328" font-size="12">Risponde senza ragionare prima.</text>
+  <text x="656" y="112" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
+  <text x="656" y="136" fill="#1f2328">2. <tspan>qwen3-vl:4b-instruct</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
+  <text x="656" y="160" fill="#1f2328">3. <tspan>qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
   <rect x="20" y="190" width="960" height="96" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
   <text x="36" y="218" text-anchor="start" fill="#4b8501" font-size="15" font-weight="bold">Scrivere</text>
   <text x="36" y="238" text-anchor="start" fill="#1f2328" font-size="12">post, traduzioni, barra degli</text>
   <text x="36" y="254" text-anchor="start" fill="#1f2328" font-size="12">indirizzi</text>
-  <text x="262" y="218" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Nessuna capacità particolare</text>
-  <text x="262" y="238" text-anchor="start" fill="#1f2328" font-size="12">Scrive bene le lingue scelte, e</text>
-  <text x="262" y="254" text-anchor="start" fill="#1f2328" font-size="12">risponde senza ragionare prima.</text>
-  <text x="516" y="218" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
-  <text x="516" y="242" fill="#1f2328">2. <tspan>qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="768" y="218" fill="#1f2328"><tspan>gemma4:e4b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="768" y="242" fill="#1f2328"><tspan>ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,0 GB</tspan></text>
+  <text x="322" y="218" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Nessuna capacità particolare</text>
+  <text x="322" y="238" text-anchor="start" fill="#1f2328" font-size="12">Scrive bene le lingue scelte, e risponde</text>
+  <text x="322" y="254" text-anchor="start" fill="#1f2328" font-size="12">senza ragionare prima.</text>
+  <text x="656" y="218" fill="#1f2328">1. <tspan font-weight="bold">ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,0 GB</tspan></text>
+  <text x="656" y="242" fill="#1f2328">2. <tspan>gemma4:e4b-it-qat</tspan><tspan fill="#57606a" font-size="12" dx="8">6,1 GB</tspan></text>
+  <text x="656" y="266" fill="#1f2328">3. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
   <rect x="20" y="296" width="960" height="96" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
   <text x="36" y="324" text-anchor="start" fill="#7764d8" font-size="15" font-weight="bold">Script</text>
-  <text x="36" y="344" text-anchor="start" fill="#1f2328" font-size="12">scriverli, correggerli,</text>
-  <text x="36" y="360" text-anchor="start" fill="#1f2328" font-size="12">spiegarli</text>
-  <text x="262" y="324" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Nessuna capacità particolare</text>
-  <text x="262" y="344" text-anchor="start" fill="#1f2328" font-size="12">Conosce Lua, e ha spazio per 8.000</text>
-  <text x="262" y="360" text-anchor="start" fill="#1f2328" font-size="12">token.</text>
-  <text x="516" y="324" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="516" y="348" fill="#1f2328">2. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
-  <text x="768" y="324" fill="#1f2328"><tspan>qwen3-coder:30b</tspan><tspan fill="#57606a" font-size="12" dx="8">19 GB</tspan></text>
+  <text x="36" y="344" text-anchor="start" fill="#1f2328" font-size="12">scriverli, correggerli, spiegarli</text>
+  <text x="322" y="324" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Nessuna capacità particolare</text>
+  <text x="322" y="344" text-anchor="start" fill="#1f2328" font-size="12">Conosce Lua, e ha spazio per 8.000 token.</text>
+  <text x="656" y="324" fill="#1f2328">1. <tspan font-weight="bold">bonsai-2:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,2 GB</tspan></text>
+  <text x="656" y="348" fill="#1f2328">2. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
+  <text x="656" y="372" fill="#1f2328">3. <tspan>qwen3-vl:4b-instruct</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
   <rect x="20" y="402" width="960" height="96" rx="10" fill="#c88800" fill-opacity="0.12" stroke="#c88800" stroke-width="1.5"/>
   <text x="36" y="430" text-anchor="start" fill="#c88800" font-size="15" font-weight="bold">Il tuo assistente IA</text>
-  <text x="36" y="450" text-anchor="start" fill="#1f2328" font-size="12">domande sulle foto, tramite</text>
-  <text x="36" y="466" text-anchor="start" fill="#1f2328" font-size="12">MCP</text>
-  <text x="262" y="430" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Strumenti (tools)</text>
-  <text x="262" y="450" text-anchor="start" fill="#1f2328" font-size="12">Anche la visione, perché veda le</text>
-  <text x="262" y="466" text-anchor="start" fill="#1f2328" font-size="12">foto. Ha spazio per 32.000 token.</text>
-  <text x="516" y="430" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="516" y="454" fill="#1f2328">2. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
-  <text x="768" y="430" fill="#1f2328"><tspan>gemma4:e4b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="768" y="454" fill="#1f2328"><tspan>ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,0 GB</tspan></text>
-  <text x="500" y="526" text-anchor="middle" fill="#1f2328" font-size="12">La dimensione è quella del download. Per essere veloce, un modello richiede circa altrettanta memoria sulla scheda grafica.</text>
-  <text x="500" y="546" text-anchor="middle" fill="#1f2328" font-size="12">Con 8 GB sulla scheda, qwen3.5:4b per i primi tre è un buon inizio: un solo modello da caricare, ed è veloce.</text>
+  <text x="36" y="450" text-anchor="start" fill="#1f2328" font-size="12">domande sulle foto, tramite MCP</text>
+  <text x="322" y="430" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Strumenti (tools)</text>
+  <text x="322" y="450" text-anchor="start" fill="#1f2328" font-size="12">Anche la visione, perché veda le foto. Ha</text>
+  <text x="322" y="466" text-anchor="start" fill="#1f2328" font-size="12">spazio per 32.000 token.</text>
+  <text x="656" y="430" fill="#1f2328">1. <tspan font-weight="bold">mimo-v2.6:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
+  <text x="656" y="454" fill="#1f2328">2. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
+  <text x="656" y="478" fill="#1f2328">3. <tspan>ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,0 GB</tspan></text>
+  <text x="500" y="526" text-anchor="middle" fill="#1f2328" font-size="12">La dimensione è quella del download. Uno o due errori di differenza dicono poco.</text>
+  <text x="500" y="546" text-anchor="middle" fill="#1f2328" font-size="12">Con 8 GB sulla scheda, qwen3.5:4b per tutto è un buon inizio: un solo modello da caricare, ed è veloce.</text>
 </svg>

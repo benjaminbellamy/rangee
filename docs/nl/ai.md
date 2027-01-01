@@ -70,21 +70,51 @@ Wat elk werk van een model vraagt, en de modellen waaruit u kunt kiezen:
 
 ![Welk model van Ollama voor welk werk](models.svg)
 
-Het model met de minste fouten staat bovenaan. Zijn er twee gelijk, dan is dat
-het snelste.
+Het model met de minste fouten staat bovenaan. Zijn er twee ongeveer gelijk, dan
+is dat het snelste.
 
 De vermogens zijn die welke de pagina van een model bij
 [Ollama](https://ollama.com/search) toont: “vision”, “tools”. Voor het bekijken
-van foto’s bieden de instellingen alleen modellen aan die kunnen zien. De niet
-geprobeerde hebben de nodige vermogens; meer is hier niet over ze bekend.
+van foto’s bieden de instellingen alleen modellen aan die kunnen zien.
 
-- **Eén model voor alles:** `qwen3.5:4b`. Bij foto’s en korte teksten deed het
-  het even goed als `qwen3.5:9b`, en sneller. Voor scripts en een assistent
-  maakt het grotere minder fouten.
-- **De grootte van de download:** 3,3 GB voor `qwen3.5:4b` en
-  `qwen3-vl:4b-instruct`, 6,0 GB voor `ministral-3:8b`, 6,6 GB voor
-  `qwen3.5:9b` en `gemma4:e4b`, 19 GB voor `qwen3-coder:30b`. Om snel te zijn
-  heeft een model ongeveer evenveel geheugen nodig op de grafische kaart.
+- **Eén model voor alles:** `qwen3.5:4b`. Het deed het ongeveer even goed als het
+  grotere `qwen3.5:9b`, maar sneller en met minder geheugen.
+- **Het geheugen:** om snel te zijn moet een model op de grafische kaart passen.
+  De eerste tabel hieronder zegt hoeveel elk nodig heeft, van foto’s tot een
+  assistent.
+
+### Acht modellen geprobeerd
+
+Op 1 januari 2027 deden acht modellen al het werk dat *rangée* van ze kan vragen,
+op een laptop. **Dit is geen volledige vergelijking:** ze geeft alleen een idee.
+Er verschijnen heel vaak nieuwe modellen, dus ze is waarschijnlijk al
+verouderd.
+
+![Wat de modellen kunnen: maker, grootte, geheugen, vermogens, talen en licentie](abilities.svg)
+
+![De resultaten van de modellen: snelheid, energie, fouten en geheugen, het beste van elke rij in groen](results.svg)
+
+- **De minste fouten bij foto’s:** `qwen3.5:9b`, `qwen3-vl:4b-instruct` en
+  `qwen3.5:4b`. Het tweede vindt de meeste dingen, maar zegt vaak iets anders
+  als u het opnieuw vraagt.
+- **Het snelste:** `lfm3-vl:2b`, alleen voor Engels. Het schrijft de andere talen
+  slecht, en faalt bij de adresbalk en bij scripts.
+- **De beste vertalingen:** `ministral-3:8b`, dan `gemma4:e4b-it-qat`. Beide maken
+  meer fouten bij foto’s.
+- **Sterk gecomprimeerd:** `bonsai-2:9b` heeft weinig geheugen nodig en is goed in
+  scripts, maar niet in vertalingen.
+- **De assistent:** `mimo-v2.6:9b` gaf de meeste goede antwoorden, maar is het
+  langzaamste.
+- **De computer:** een laptop met een processor AMD Ryzen AI 7 350, 32 GB geheugen
+  en een grafische kaart NVIDIA GeForce RTX 5050 met 8 GB. De energie is alleen
+  die van de grafische kaart.
+- **De energiestand:** die was “gebalanceerd”. In de stand “prestaties” komen
+  dezelfde antwoorden ongeveer twee keer zo snel, voor 6 tot 22 % meer energie.
+- **Het geheugen van de computer:** naast de grafische kaart nam Ollama er tot
+  10 GB van in na veel vragen.
+
+[Alle resultaten, de fouten en hoe dit is gemeten, in het
+Engels](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md)
 
 ### Een model installeren
 

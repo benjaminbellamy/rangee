@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="204" viewBox="0 0 860 204" font-family="sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="324" viewBox="0 0 860 324" font-family="sans-serif">
 <title>Memory needed on the graphics card</title>
 <style>
 @media (prefers-color-scheme: dark) {
@@ -7,7 +7,6 @@
 [fill="#d0d7de"]{fill:#3d444d}[stroke="#d0d7de"]{stroke:#3d444d}
 [fill="#257de0"]{fill:#338ced}[stroke="#257de0"]{stroke:#338ced}
 [fill="#f47230"]{fill:#e76624}[stroke="#f47230"]{stroke:#e76624}
-[fill="#00b894"]{fill:#00a888}[stroke="#00b894"]{stroke:#00a888}
 [fill="#c9efd2"]{fill:#1c4b2b}[stroke="#c9efd2"]{stroke:#1c4b2b}
 [fill="#fdeeb5"]{fill:#57480c}[stroke="#fdeeb5"]{stroke:#57480c}
 [fill="#fbd0cd"]{fill:#642826}[stroke="#fbd0cd"]{stroke:#642826}
@@ -15,22 +14,42 @@
 </style>
 <text x="0" y="22" font-size="18" text-anchor="start" fill="#1f2328" font-weight="bold">Memory needed on the graphics card</text>
 <rect x="0" y="42" width="12" height="12" rx="3" fill="#257de0"/>
-<text x="18" y="52" font-size="13" text-anchor="start" fill="#1f2328">qwen3.5:9b</text>
+<text x="18" y="52" font-size="13" text-anchor="start" fill="#1f2328">for photos</text>
 <rect x="116" y="42" width="12" height="12" rx="3" fill="#f47230"/>
-<text x="134" y="52" font-size="13" text-anchor="start" fill="#1f2328">qwen3.5:4b</text>
-<rect x="232" y="42" width="12" height="12" rx="3" fill="#00b894"/>
-<text x="250" y="52" font-size="13" text-anchor="start" fill="#1f2328">qwen3-vl:4b-instruct</text>
-<text x="265" y="117" font-size="14" text-anchor="end" fill="#1f2328">A: qwen3.5:9b for both</text>
-<path d="M280 100h386.6a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-386.6z" fill="#257de0"/>
-<text x="682.6" y="117" font-size="13" text-anchor="start" fill="#1f2328">6.3 GB</text>
-<text x="265" y="155" font-size="14" text-anchor="end" fill="#1f2328">B: qwen3.5:4b for both</text>
-<path d="M280 138h237.8a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-237.8z" fill="#f47230"/>
-<text x="533.8" y="155" font-size="13" text-anchor="start" fill="#1f2328">3.9 GB</text>
-<text x="265" y="193" font-size="14" text-anchor="end" fill="#1f2328">C: two models</text>
-<rect x="280" y="176" width="258.4" height="24" rx="0" fill="#00b894"/>
-<path d="M540.4 176h237.8a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-237.8z" fill="#f47230"/>
-<text x="794.2" y="193" font-size="13" text-anchor="start" fill="#1f2328">8.1 GB</text>
-<line x1="280" y1="94" x2="280" y2="206" stroke="#57606a" stroke-width="1"/>
-<line x1="776" y1="94" x2="776" y2="206" stroke="#57606a" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="776" y="86" font-size="12" text-anchor="middle" fill="#57606a">the card: 8 GB</text>
+<text x="134" y="52" font-size="13" text-anchor="start" fill="#1f2328">more for long texts and the assistant</text>
+<text x="155" y="104" font-size="13" text-anchor="end" fill="#1f2328">qwen3.5:4b</text>
+<rect x="165" y="88" width="202.6" height="22" rx="0" fill="#257de0"/>
+<path d="M369.6 88h35.6a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-35.6z" fill="#f47230"/>
+<text x="707" y="104" font-size="13" text-anchor="start" fill="#1f2328">3.1 to 3.7 GB</text>
+<text x="155" y="134" font-size="13" text-anchor="end" fill="#1f2328">qwen3.5:9b</text>
+<rect x="165" y="118" width="367.6" height="22" rx="0" fill="#257de0"/>
+<path d="M534.6 118h22.4a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-22.4z" fill="#f47230"/>
+<text x="707" y="134" font-size="13" text-anchor="start" fill="#1f2328">5.6 to 6.0 GB</text>
+<text x="155" y="164" font-size="13" text-anchor="end" fill="#1f2328">qwen3-vl:4b-instruct</text>
+<rect x="165" y="148" width="222.4" height="22" rx="0" fill="#257de0"/>
+<path d="M389.4 148h147.8a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-147.8z" fill="#f47230"/>
+<text x="707" y="164" font-size="13" text-anchor="start" fill="#1f2328">3.4 to 5.7 GB</text>
+<text x="155" y="194" font-size="13" text-anchor="end" fill="#1f2328">bonsai-2:9b</text>
+<rect x="165" y="178" width="182.8" height="22" rx="0" fill="#257de0"/>
+<path d="M349.8 178h35.6a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-35.6z" fill="#f47230"/>
+<text x="707" y="194" font-size="13" text-anchor="start" fill="#1f2328">2.8 to 3.4 GB</text>
+<text x="155" y="224" font-size="13" text-anchor="end" fill="#1f2328">gemma4:e4b-it-qat</text>
+<rect x="165" y="208" width="202.6" height="22" rx="0" fill="#257de0"/>
+<path d="M369.6 208h3.3a3.3 3.3 0 0 1 3.3 3.3v15.4a3.3 3.3 0 0 1 -3.3 3.3h-3.3z" fill="#f47230"/>
+<text x="707" y="224" font-size="13" text-anchor="start" fill="#1f2328">3.1 to 3.2 GB</text>
+<text x="155" y="254" font-size="13" text-anchor="end" fill="#1f2328">ministral-3:8b</text>
+<rect x="165" y="238" width="367.6" height="22" rx="0" fill="#257de0"/>
+<path d="M534.6 238h88.4a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-88.4z" fill="#f47230"/>
+<text x="707" y="254" font-size="13" text-anchor="start" fill="#1f2328">5.6 to 7.0 GB</text>
+<text x="155" y="284" font-size="13" text-anchor="end" fill="#1f2328">mimo-v2.6:9b</text>
+<rect x="165" y="268" width="367.6" height="22" rx="0" fill="#257de0"/>
+<path d="M534.6 268h22.4a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-22.4z" fill="#f47230"/>
+<text x="707" y="284" font-size="13" text-anchor="start" fill="#1f2328">5.6 to 6.0 GB</text>
+<text x="155" y="314" font-size="13" text-anchor="end" fill="#1f2328">lfm3-vl:2b</text>
+<rect x="165" y="298" width="103.6" height="22" rx="0" fill="#257de0"/>
+<path d="M270.6 298h3.3a3.3 3.3 0 0 1 3.3 3.3v15.4a3.3 3.3 0 0 1 -3.3 3.3h-3.3z" fill="#f47230"/>
+<text x="707" y="314" font-size="13" text-anchor="start" fill="#1f2328">1.6 to 1.7 GB</text>
+<line x1="165" y1="82" x2="165" y2="328" stroke="#57606a" stroke-width="1"/>
+<line x1="693" y1="82" x2="693" y2="328" stroke="#57606a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="693" y="74" font-size="12" text-anchor="middle" fill="#57606a">the card: 8 GB</text>
 </svg>

@@ -106,9 +106,9 @@ Linux.
   gigabytes. Funcionan en tu equipo, no en un centro de datos, trabajan sin
   red, y no se paga nada por foto.
 - **Poca electricidad.** En el portátil que medimos, todos los análisis de
-  1000 fotos gastan unos 70 Wh: 6 para la calidad, las fotos parecidas y las
-  caras, 15 para leer el texto, y unos 47 para el LLM que las describe. Es
-  una bombilla de 10 W encendida durante 7 horas. [Cómo se midió, en
+  1000 fotos gastan unos 80 Wh: 6 para la calidad, las fotos parecidas y las
+  caras, 15 para leer el texto, y unos 61 para el LLM que las describe. Es
+  una bombilla de 10 W encendida durante 8 horas. [Cómo se midió, en
   inglés](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
 
 ### Tu libertad
@@ -2851,7 +2851,8 @@ funciona *rangée*, qué utiliza o en qué se ha probado:
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
   [Gemma](https://deepmind.google/models/gemma/),
-  [Mistral AI](https://mistral.ai),
+  [Mistral AI](https://mistral.ai), [Prism ML](https://prismml.com),
+  [Xiaomi MiMo](https://mimo.xiaomi.com), [Liquid AI](https://www.liquid.ai),
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
   [OpenCV](https://opencv.org),
   [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),

@@ -29,53 +29,43 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   </style>
   <text x="500" y="32" text-anchor="middle" fill="#1f2328" font-size="20" font-weight="bold">Welches Ollama-Modell für welche Arbeit</text>
   <text x="36" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Arbeit</text>
-  <text x="262" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Was das Modell haben muss</text>
-  <text x="516" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Ausprobiert, genauestes zuerst</text>
-  <text x="768" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Nicht ausprobiert</text>
+  <text x="322" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Was das Modell haben muss</text>
+  <text x="656" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Die wenigsten Fehler zuerst</text>
   <rect x="20" y="84" width="960" height="96" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
   <text x="36" y="112" text-anchor="start" fill="#0073e5" font-size="15" font-weight="bold">Fotos ansehen</text>
   <text x="36" y="132" text-anchor="start" fill="#1f2328" font-size="12">Stichwörter, Texte, Skripte</text>
-  <text x="262" y="112" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Sehen (vision)</text>
-  <text x="262" y="132" text-anchor="start" fill="#1f2328" font-size="12">Es antwortet, ohne vorher</text>
-  <text x="262" y="148" text-anchor="start" fill="#1f2328" font-size="12">nachzudenken.</text>
-  <text x="516" y="112" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
-  <text x="516" y="136" fill="#1f2328">2. <tspan>qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="516" y="160" fill="#1f2328">3. <tspan>qwen3-vl:4b-instruct</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
-  <text x="768" y="112" fill="#1f2328"><tspan>gemma4:e4b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="768" y="136" fill="#1f2328"><tspan>ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,0 GB</tspan></text>
+  <text x="322" y="112" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Sehen (vision)</text>
+  <text x="322" y="132" text-anchor="start" fill="#1f2328" font-size="12">Es antwortet, ohne vorher nachzudenken.</text>
+  <text x="656" y="112" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
+  <text x="656" y="136" fill="#1f2328">2. <tspan>qwen3-vl:4b-instruct</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
+  <text x="656" y="160" fill="#1f2328">3. <tspan>qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
   <rect x="20" y="190" width="960" height="96" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
   <text x="36" y="218" text-anchor="start" fill="#4b8501" font-size="15" font-weight="bold">Schreiben</text>
-  <text x="36" y="238" text-anchor="start" fill="#1f2328" font-size="12">Beiträge, Übersetzungen,</text>
-  <text x="36" y="254" text-anchor="start" fill="#1f2328" font-size="12">Adressleiste</text>
-  <text x="262" y="218" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Keine besondere Fähigkeit</text>
-  <text x="262" y="238" text-anchor="start" fill="#1f2328" font-size="12">Es schreibt Ihre Sprachen gut und</text>
-  <text x="262" y="254" text-anchor="start" fill="#1f2328" font-size="12">antwortet, ohne vorher nachzudenken.</text>
-  <text x="516" y="218" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
-  <text x="516" y="242" fill="#1f2328">2. <tspan>qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="768" y="218" fill="#1f2328"><tspan>gemma4:e4b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="768" y="242" fill="#1f2328"><tspan>ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,0 GB</tspan></text>
+  <text x="36" y="238" text-anchor="start" fill="#1f2328" font-size="12">Beiträge, Übersetzungen, Adressleiste</text>
+  <text x="322" y="218" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Keine besondere Fähigkeit</text>
+  <text x="322" y="238" text-anchor="start" fill="#1f2328" font-size="12">Es schreibt Ihre Sprachen gut und</text>
+  <text x="322" y="254" text-anchor="start" fill="#1f2328" font-size="12">antwortet, ohne vorher nachzudenken.</text>
+  <text x="656" y="218" fill="#1f2328">1. <tspan font-weight="bold">ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,0 GB</tspan></text>
+  <text x="656" y="242" fill="#1f2328">2. <tspan>gemma4:e4b-it-qat</tspan><tspan fill="#57606a" font-size="12" dx="8">6,1 GB</tspan></text>
+  <text x="656" y="266" fill="#1f2328">3. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
   <rect x="20" y="296" width="960" height="96" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
   <text x="36" y="324" text-anchor="start" fill="#7764d8" font-size="15" font-weight="bold">Skripte</text>
-  <text x="36" y="344" text-anchor="start" fill="#1f2328" font-size="12">schreiben, verbessern,</text>
-  <text x="36" y="360" text-anchor="start" fill="#1f2328" font-size="12">erklären</text>
-  <text x="262" y="324" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Keine besondere Fähigkeit</text>
-  <text x="262" y="344" text-anchor="start" fill="#1f2328" font-size="12">Es kennt Lua und hat Platz für 8.000</text>
-  <text x="262" y="360" text-anchor="start" fill="#1f2328" font-size="12">Token.</text>
-  <text x="516" y="324" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="516" y="348" fill="#1f2328">2. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
-  <text x="768" y="324" fill="#1f2328"><tspan>qwen3-coder:30b</tspan><tspan fill="#57606a" font-size="12" dx="8">19 GB</tspan></text>
+  <text x="36" y="344" text-anchor="start" fill="#1f2328" font-size="12">schreiben, verbessern, erklären</text>
+  <text x="322" y="324" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Keine besondere Fähigkeit</text>
+  <text x="322" y="344" text-anchor="start" fill="#1f2328" font-size="12">Es kennt Lua und hat Platz für 8.000</text>
+  <text x="322" y="360" text-anchor="start" fill="#1f2328" font-size="12">Token.</text>
+  <text x="656" y="324" fill="#1f2328">1. <tspan font-weight="bold">bonsai-2:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,2 GB</tspan></text>
+  <text x="656" y="348" fill="#1f2328">2. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
+  <text x="656" y="372" fill="#1f2328">3. <tspan>qwen3-vl:4b-instruct</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
   <rect x="20" y="402" width="960" height="96" rx="10" fill="#c88800" fill-opacity="0.12" stroke="#c88800" stroke-width="1.5"/>
   <text x="36" y="430" text-anchor="start" fill="#c88800" font-size="15" font-weight="bold">Ihr KI-Assistent</text>
-  <text x="36" y="450" text-anchor="start" fill="#1f2328" font-size="12">Fragen zu Ihren Fotos, über</text>
-  <text x="36" y="466" text-anchor="start" fill="#1f2328" font-size="12">MCP</text>
-  <text x="262" y="430" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Werkzeuge (tools)</text>
-  <text x="262" y="450" text-anchor="start" fill="#1f2328" font-size="12">Auch Sehen, damit es die Fotos</text>
-  <text x="262" y="466" text-anchor="start" fill="#1f2328" font-size="12">sieht. Es hat Platz für 32.000</text>
-  <text x="262" y="482" text-anchor="start" fill="#1f2328" font-size="12">Token.</text>
-  <text x="516" y="430" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="516" y="454" fill="#1f2328">2. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
-  <text x="768" y="430" fill="#1f2328"><tspan>gemma4:e4b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="768" y="454" fill="#1f2328"><tspan>ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,0 GB</tspan></text>
-  <text x="500" y="526" text-anchor="middle" fill="#1f2328" font-size="12">Die Größe ist die des Downloads. Um schnell zu sein, braucht ein Modell etwa ebenso viel Speicher auf der Grafikkarte.</text>
-  <text x="500" y="546" text-anchor="middle" fill="#1f2328" font-size="12">Mit 8 GB auf der Karte ist qwen3.5:4b für die ersten drei ein guter Anfang: nur ein Modell zu laden, und es ist schnell.</text>
+  <text x="36" y="450" text-anchor="start" fill="#1f2328" font-size="12">Fragen zu Ihren Fotos, über MCP</text>
+  <text x="322" y="430" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Werkzeuge (tools)</text>
+  <text x="322" y="450" text-anchor="start" fill="#1f2328" font-size="12">Auch Sehen, damit es die Fotos sieht. Es</text>
+  <text x="322" y="466" text-anchor="start" fill="#1f2328" font-size="12">hat Platz für 32.000 Token.</text>
+  <text x="656" y="430" fill="#1f2328">1. <tspan font-weight="bold">mimo-v2.6:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
+  <text x="656" y="454" fill="#1f2328">2. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
+  <text x="656" y="478" fill="#1f2328">3. <tspan>ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,0 GB</tspan></text>
+  <text x="500" y="526" text-anchor="middle" fill="#1f2328" font-size="12">Die Größe ist die des Downloads. Ein oder zwei Fehler Unterschied sagen wenig aus.</text>
+  <text x="500" y="546" text-anchor="middle" fill="#1f2328" font-size="12">Mit 8 GB auf der Karte ist qwen3.5:4b für alles ein guter Anfang: nur ein Modell zu laden, und es ist schnell.</text>
 </svg>

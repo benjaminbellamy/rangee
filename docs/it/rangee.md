@@ -109,9 +109,9 @@ Linux.
   gigabyte. Funzionano sul computer, non in un centro dati, lavorano senza
   rete, e non si paga nulla per foto.
 - **Poca elettricità.** Sul portatile che abbiamo misurato, tutte le analisi
-  di 1000 foto consumano circa 70 Wh: 6 per la qualità, le foto simili e i
-  volti, 15 per leggere il testo, e circa 47 per l'LLM che le descrive. È
-  una lampadina da 10 W accesa per 7 ore. [Come è stato misurato, in
+  di 1000 foto consumano circa 80 Wh: 6 per la qualità, le foto simili e i
+  volti, 15 per leggere il testo, e circa 61 per l'LLM che le descrive. È
+  una lampadina da 10 W accesa per 8 ore. [Come è stato misurato, in
   inglese](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
 
 ### La libertà dell'utente
@@ -2843,7 +2843,8 @@ rispettivi proprietari, e sono citati solo per dire con che cosa funziona
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
   [Gemma](https://deepmind.google/models/gemma/),
-  [Mistral AI](https://mistral.ai),
+  [Mistral AI](https://mistral.ai), [Prism ML](https://prismml.com),
+  [Xiaomi MiMo](https://mimo.xiaomi.com), [Liquid AI](https://www.liquid.ai),
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
   [OpenCV](https://opencv.org),
   [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),

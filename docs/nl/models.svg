@@ -29,51 +29,43 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   </style>
   <text x="500" y="32" text-anchor="middle" fill="#1f2328" font-size="20" font-weight="bold">Welk model van Ollama voor welk werk</text>
   <text x="36" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Werk</text>
-  <text x="262" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Wat het model moet hebben</text>
-  <text x="516" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Geprobeerd, minste fouten eerst</text>
-  <text x="768" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Niet geprobeerd</text>
+  <text x="322" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Wat het model moet hebben</text>
+  <text x="656" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Minste fouten eerst</text>
   <rect x="20" y="84" width="960" height="96" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
   <text x="36" y="112" text-anchor="start" fill="#0073e5" font-size="15" font-weight="bold">Foto’s bekijken</text>
   <text x="36" y="132" text-anchor="start" fill="#1f2328" font-size="12">trefwoorden, teksten, scripts</text>
-  <text x="262" y="112" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Zien (vision)</text>
-  <text x="262" y="132" text-anchor="start" fill="#1f2328" font-size="12">Het antwoordt zonder eerst na te</text>
-  <text x="262" y="148" text-anchor="start" fill="#1f2328" font-size="12">denken.</text>
-  <text x="516" y="112" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
-  <text x="516" y="136" fill="#1f2328">2. <tspan>qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="516" y="160" fill="#1f2328">3. <tspan>qwen3-vl:4b-instruct</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
-  <text x="768" y="112" fill="#1f2328"><tspan>gemma4:e4b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="768" y="136" fill="#1f2328"><tspan>ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,0 GB</tspan></text>
+  <text x="322" y="112" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Zien (vision)</text>
+  <text x="322" y="132" text-anchor="start" fill="#1f2328" font-size="12">Het antwoordt zonder eerst na te denken.</text>
+  <text x="656" y="112" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
+  <text x="656" y="136" fill="#1f2328">2. <tspan>qwen3-vl:4b-instruct</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
+  <text x="656" y="160" fill="#1f2328">3. <tspan>qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
   <rect x="20" y="190" width="960" height="96" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
   <text x="36" y="218" text-anchor="start" fill="#4b8501" font-size="15" font-weight="bold">Schrijven</text>
-  <text x="36" y="238" text-anchor="start" fill="#1f2328" font-size="12">berichten, vertalingen,</text>
-  <text x="36" y="254" text-anchor="start" fill="#1f2328" font-size="12">adresbalk</text>
-  <text x="262" y="218" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Geen bijzonder vermogen</text>
-  <text x="262" y="238" text-anchor="start" fill="#1f2328" font-size="12">Het schrijft uw talen goed en</text>
-  <text x="262" y="254" text-anchor="start" fill="#1f2328" font-size="12">antwoordt zonder eerst na te denken.</text>
-  <text x="516" y="218" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
-  <text x="516" y="242" fill="#1f2328">2. <tspan>qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="768" y="218" fill="#1f2328"><tspan>gemma4:e4b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="768" y="242" fill="#1f2328"><tspan>ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,0 GB</tspan></text>
+  <text x="36" y="238" text-anchor="start" fill="#1f2328" font-size="12">berichten, vertalingen, adresbalk</text>
+  <text x="322" y="218" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Geen bijzonder vermogen</text>
+  <text x="322" y="238" text-anchor="start" fill="#1f2328" font-size="12">Het schrijft uw talen goed en antwoordt</text>
+  <text x="322" y="254" text-anchor="start" fill="#1f2328" font-size="12">zonder eerst na te denken.</text>
+  <text x="656" y="218" fill="#1f2328">1. <tspan font-weight="bold">ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,0 GB</tspan></text>
+  <text x="656" y="242" fill="#1f2328">2. <tspan>gemma4:e4b-it-qat</tspan><tspan fill="#57606a" font-size="12" dx="8">6,1 GB</tspan></text>
+  <text x="656" y="266" fill="#1f2328">3. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
   <rect x="20" y="296" width="960" height="96" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
   <text x="36" y="324" text-anchor="start" fill="#7764d8" font-size="15" font-weight="bold">Scripts</text>
-  <text x="36" y="344" text-anchor="start" fill="#1f2328" font-size="12">schrijven, verbeteren,</text>
-  <text x="36" y="360" text-anchor="start" fill="#1f2328" font-size="12">uitleggen</text>
-  <text x="262" y="324" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Geen bijzonder vermogen</text>
-  <text x="262" y="344" text-anchor="start" fill="#1f2328" font-size="12">Het kent Lua en heeft plaats voor</text>
-  <text x="262" y="360" text-anchor="start" fill="#1f2328" font-size="12">8.000 tokens.</text>
-  <text x="516" y="324" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="516" y="348" fill="#1f2328">2. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
-  <text x="768" y="324" fill="#1f2328"><tspan>qwen3-coder:30b</tspan><tspan fill="#57606a" font-size="12" dx="8">19 GB</tspan></text>
+  <text x="36" y="344" text-anchor="start" fill="#1f2328" font-size="12">schrijven, verbeteren, uitleggen</text>
+  <text x="322" y="324" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Geen bijzonder vermogen</text>
+  <text x="322" y="344" text-anchor="start" fill="#1f2328" font-size="12">Het kent Lua en heeft plaats voor 8.000</text>
+  <text x="322" y="360" text-anchor="start" fill="#1f2328" font-size="12">tokens.</text>
+  <text x="656" y="324" fill="#1f2328">1. <tspan font-weight="bold">bonsai-2:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,2 GB</tspan></text>
+  <text x="656" y="348" fill="#1f2328">2. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
+  <text x="656" y="372" fill="#1f2328">3. <tspan>qwen3-vl:4b-instruct</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
   <rect x="20" y="402" width="960" height="96" rx="10" fill="#c88800" fill-opacity="0.12" stroke="#c88800" stroke-width="1.5"/>
   <text x="36" y="430" text-anchor="start" fill="#c88800" font-size="15" font-weight="bold">Uw AI-assistent</text>
   <text x="36" y="450" text-anchor="start" fill="#1f2328" font-size="12">vragen over uw foto’s, via MCP</text>
-  <text x="262" y="430" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Hulpmiddelen (tools)</text>
-  <text x="262" y="450" text-anchor="start" fill="#1f2328" font-size="12">Ook zien, zodat het de foto’s ziet.</text>
-  <text x="262" y="466" text-anchor="start" fill="#1f2328" font-size="12">Het heeft plaats voor 32.000 tokens.</text>
-  <text x="516" y="430" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="516" y="454" fill="#1f2328">2. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
-  <text x="768" y="430" fill="#1f2328"><tspan>gemma4:e4b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
-  <text x="768" y="454" fill="#1f2328"><tspan>ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,0 GB</tspan></text>
-  <text x="500" y="526" text-anchor="middle" fill="#1f2328" font-size="12">De grootte is die van de download. Om snel te zijn heeft een model ongeveer evenveel geheugen op de grafische kaart nodig.</text>
-  <text x="500" y="546" text-anchor="middle" fill="#1f2328" font-size="12">Met 8 GB op de kaart is qwen3.5:4b voor de eerste drie een goed begin: één model om te laden, en het is snel.</text>
+  <text x="322" y="430" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Hulpmiddelen (tools)</text>
+  <text x="322" y="450" text-anchor="start" fill="#1f2328" font-size="12">Ook zien, zodat het de foto’s ziet. Het</text>
+  <text x="322" y="466" text-anchor="start" fill="#1f2328" font-size="12">heeft plaats voor 32.000 tokens.</text>
+  <text x="656" y="430" fill="#1f2328">1. <tspan font-weight="bold">mimo-v2.6:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,6 GB</tspan></text>
+  <text x="656" y="454" fill="#1f2328">2. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 GB</tspan></text>
+  <text x="656" y="478" fill="#1f2328">3. <tspan>ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6,0 GB</tspan></text>
+  <text x="500" y="526" text-anchor="middle" fill="#1f2328" font-size="12">De grootte is die van de download. Een verschil van een of twee fouten zegt weinig.</text>
+  <text x="500" y="546" text-anchor="middle" fill="#1f2328" font-size="12">Met 8 GB op de kaart is qwen3.5:4b voor alles een goed begin: één model om te laden, en het is snel.</text>
 </svg>

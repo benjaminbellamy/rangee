@@ -104,9 +104,9 @@ It rests on a few choices:
   run on your computer, not in a data centre, work without a network, and
   nothing is paid per photo.
 - **Little electricity.** On the laptop we measured, all the analyses of
-  1,000 photos take about 70 Wh: 6 for quality, look-alikes and faces, 15
-  for reading text, and about 47 for the LLM that describes them. That is a
-  10 W bulb lit for 7 hours. [How it was
+  1,000 photos take about 80 Wh: 6 for quality, look-alikes and faces, 15
+  for reading text, and about 61 for the LLM that describes them. That is a
+  10 W bulb lit for 8 hours. [How it was
   measured](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
 
 ### Your freedom
@@ -2688,7 +2688,8 @@ what it was tried on:
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
   [Gemma](https://deepmind.google/models/gemma/),
-  [Mistral AI](https://mistral.ai),
+  [Mistral AI](https://mistral.ai), [Prism ML](https://prismml.com),
+  [Xiaomi MiMo](https://mimo.xiaomi.com), [Liquid AI](https://www.liquid.ai),
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
   [OpenCV](https://opencv.org),
   [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),

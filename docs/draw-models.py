@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """Draws the graphs and the coloured tables of docs/models.md, in
-docs/models, out of the numbers below. They have no background, and colours
-of their own on a dark page.
+docs/models, out of docs/models/results.json. They have no background, and
+colours of their own on a dark page.
 """
 import html
 import pathlib
+import sys
+
+sys.dont_write_bytecode = True
+from benchmark import BEST, CLOSE, DARK_GROUNDS, FAR, MODELS, grounds, head
 
 OUT = pathlib.Path(__file__).parent / "models"
 INK, SOFT, GRID = "#1f2328", "#57606a", "#d0d7de"
-BIG, SMALL, SEER = "#257de0", "#f47230", "#00b894"
-# The grounds of the cells: the best of the row, close to it, far from it.
-BEST, CLOSE, FAR = "#c9efd2", "#fdeeb5", "#fbd0cd"
+BLUE, ORANGE = "#257de0", "#f47230"
 DARK = {
     INK: "#e8eaed", SOFT: "#a9b1ba", GRID: "#3d444d",
-    BIG: "#338ced", SMALL: "#e76624", SEER: "#00a888",
-    BEST: "#1c4b2b", CLOSE: "#57480c", FAR: "#642826",
-}
-MODELS = [("qwen3.5:9b", BIG), ("qwen3.5:4b", SMALL), ("qwen3-vl:4b-instruct", SEER)]
+    BLUE: "#338ced", ORANGE: "#e76624",
+} | DARK_GROUNDS
 WIDE = 860
 
 
@@ -60,129 +60,109 @@ class Picture:
             + "\n".join(self.parts) + "\n</svg>\n", encoding="utf-8")
 
 
-def level(value, best, more_is_better):
-    """How a cell is coloured: up to half as much again as the best is close."""
-    if value == best:
-        return BEST
-    if min(value, best) <= 0:
-        return FAR
-    return CLOSE if (best / value if more_is_better else value / best) <= 1.51 else FAR
-
-
-def table(name, title, heads, rows):
-    """Each row: what it tells, whether more is better, then for each column
-    a number and how it is written."""
+def table(name, title, rows):
+    """Each row: what it tells, the number of each model, how it is written,
+    whether more is better and out of how many it is."""
     picture = Picture(title)
-    first = 300
-    wide = (WIDE - first) / len(heads)
+    first = 260
+    wide = (WIDE - first) / len(MODELS)
     x = 0
     for color, said in ((BEST, "the best"), (CLOSE, "close to it"), (FAR, "far from it")):
         picture.rect(x, 38, 14, 14, color, 3)
         picture.text(x + 20, 50, said, size=12, color=SOFT)
         x += 40 + 7 * len(said)
-    for at, lines in enumerate(heads):
-        for row, said in enumerate(lines):
-            picture.text(first + (at + 0.5) * wide, 78 + row * 17, said, size=13, bold=row == 0, anchor="middle")
-    top = 78 + (max(map(len, heads)) - 1) * 17 + 12
-    for what, more, cells in rows:
-        best = (max if more else min)(value for value, _ in cells)
-        picture.text(0, top + 21, what)
-        for at, (value, said) in enumerate(cells):
-            color = level(value, best, more)
-            picture.rect(first + at * wide + 1, top + 1, wide - 2, 30, color, 4)
-            picture.text(first + (at + 0.5) * wide, top + 21, said, bold=color == BEST, anchor="middle")
-        top += 32
+    for at, model in enumerate(MODELS):
+        for row, said in enumerate(head(model["name"])):
+            picture.text(first + (at + 0.5) * wide, 78 + row * 15, said, size=11, bold=row == 0, anchor="middle")
+    top = 104
+    for what, read, written, more, out_of in rows:
+        values = [read(model) for model in MODELS]
+        picture.text(0, top + 20, what, size=13)
+        for at, (value, color) in enumerate(zip(values, grounds(values, more, out_of))):
+            picture.rect(first + at * wide + 1, top + 1, wide - 2, 28, color, 4)
+            picture.text(first + (at + 0.5) * wide, top + 20, written.format(value), size=13, bold=color == BEST, anchor="middle")
+        top += 30
     picture.save(name)
 
 
-table("summary", "The three choices", [
-    ("A", "qwen3.5:9b", "for both"),
-    ("B", "qwen3.5:4b", "for both"),
-    ("C", "qwen3-vl:4b-instruct", "and qwen3.5:4b"),
-], [
-    ("1,000 photos", False, [(45, "45 min"), (37, "37 min"), (30, "30 min")]),
-    ("Energy for 1,000 photos", False, [(38, "38 Wh"), (30, "30 Wh"), (26, "26 Wh")]),
-    ("Expected things found", True, [(51, "51 of 66"), (51, "51 of 66"), (55, "55 of 66")]),
-    ("Keywords plainly wrong", False, [(0, "0 of 89"), (0, "0 of 87"), (5, "5 of 113")]),
-    ("Captions with a plain mistake", False, [(1, "1 of 24"), (1, "1 of 24"), (5, "5 of 24")]),
-    ("Writing, in tokens per second", True, [(40, "40"), (63, "63"), (26, "26")]),
-    ("Memory needed on the card", False, [(6.3, "6.3 GB"), (3.9, "3.9 GB"), (8.1, "8.1 GB")]),
+def read(name):
+    return lambda model: model[name]
+
+
+def counted(what, name, out_of, right=False):
+    return f"{what}, of {out_of}", read(f"{name}_of_{out_of}"), "{}", right, out_of
+
+
+table("photos-table", "Looking at photos", [
+    ("Time per photo", read("seconds_per_photo"), "{:.1f} s", False, None),
+    ("Energy for 1,000 photos, card only", read("wh_per_1000_photos"), "{:.0f} Wh", False, None),
+    counted("Expected things in the keywords", "found_in_keywords", 152, right=True),
+    counted("Expected things in all the texts", "found", 152, right=True),
+    counted("English captions with a mistake", "captions_wrong_english", 40),
+    counted("Other captions with a mistake", "captions_wrong_others", 40),
+    counted("Other captions in bad language", "captions_bad_language", 40),
+    counted("Pages for Commons with a mistake", "commons_wrong", 8),
+    counted("Right answers to a question", "questions", 30, right=True),
+    counted("Same answer when asked again", "same_twice", 20, right=True),
 ])
-table("photos-table", "Looking at photos", [(name,) for name, _ in MODELS], [
-    ("Time per photo", False, [(2.7, "2.7 s"), (2.2, "2.2 s"), (1.8, "1.8 s")]),
-    ("Energy per photo, card only", False, [(135, "135 J"), (108, "108 J"), (94, "94 J")]),
-    ("Expected things found", True, [(51, "51 of 66"), (51, "51 of 66"), (55, "55 of 66")]),
-    ("Keywords plainly wrong", False, [(0, "0 of 89"), (0, "0 of 87"), (5, "5 of 113")]),
-    ("Captions with a plain mistake", False, [(1, "1 of 24"), (1, "1 of 24"), (5, "5 of 24")]),
-    ("Same answer when asked again", True, [(12, "12 of 12"), (12, "12 of 12"), (8, "8 of 12")]),
-    ("Answers that failed or were cut", False, [(0, "0 of 36")] * 3),
+table("texts-table", "Writing, scripts and the assistant", [
+    counted("Translations with a mistake", "translations_wrong", 30),
+    counted("Posts with a mistake", "posts_wrong", 8),
+    counted("Lines of memories with a mistake", "memories_wrong", 8),
+    counted("Keywords in the right branch", "keywords_sorted", 57, right=True),
+    counted("Address bar fully understood", "address", 20, right=True),
+    counted("Right answers out of the manual", "manual", 12, right=True),
+    counted("Scripts that do what was asked", "scripts", 13, right=True),
+    counted("Right answers of the assistant", "assistant", 10, right=True),
+    ("Tokens per second", read("tokens_per_second"), "{}", True, None),
 ])
-TEXTS = [
-    ("The line of a memory", 1.0, 0.6),
-    ("A post", 1.1, 0.7),
-    ("A translation", 1.3, 0.8),
-    ("A sentence in the address bar", 2.4, 1.8),
-    ("Sorting 10 keywords", 3.1, 2.0),
-    ("A page for Commons, 3 languages", 12, 6),
+SECONDS = [
+    ("The line of a memory", "memory"),
+    ("A translation", "translate"),
+    ("A post", "post"),
+    ("A sentence in the address bar", "address"),
+    ("Sorting 10 keywords", "sort"),
+    ("An answer out of the manual", "manual"),
+    ("A script", "script"),
+    ("An answer of the assistant", "assistant"),
+    ("A page for Commons, 3 languages", "commons"),
 ]
-table("texts-table", "Writing texts", [(name,) for name, _ in MODELS[:2]], [
-    (what, False, [(big, f"{big:g} s"), (small, f"{small:g} s")]) for what, big, small in TEXTS
-] + [
-    ("Keywords in the right branch", True, [(39, "39 of 40"), (40, "40 of 40")]),
-    ("Address bar fully understood", True, [(5, "5 of 8"), (7, "7 of 8")]),
-    ("Answers that failed or were cut", False, [(0, "0 of 34")] * 2),
+table("times-table", "Seconds for each work", [
+    (what, lambda model, name=name: model["seconds"][name], "{:.1f} s", False, None) for what, name in SECONDS
 ])
 
 # One small graph for each thing measured: their units differ.
 picture = Picture("Looking at photos: speed, energy, quality")
-picture.legend(0, 52, MODELS)
 for at, (what, better, unit, values) in enumerate([
-    ("Minutes for 1,000 photos", "less is better", "", (45, 37, 30)),
-    ("Watt-hours for 1,000 photos", "less is better", "", (38, 30, 26)),
-    ("Expected things found", "more is better", " %", (77, 77, 83)),
-    ("Captions with a mistake", "less is better", " %", (4, 4, 21)),
+    ("Minutes for 1,000 photos", "less is better", "", [model["seconds_per_photo"] * 1000 / 60 for model in MODELS]),
+    ("Watt-hours for 1,000 photos, graphics card only", "less is better", "", [model["wh_per_1000_photos"] for model in MODELS]),
+    ("Expected things found", "more is better", " %", [model["found_of_152"] / 1.52 for model in MODELS]),
+    ("Captions with a mistake, in six languages", "less is better", " %", [(model["captions_wrong_english_of_40"] + model["captions_wrong_others_of_40"]) / 0.8 for model in MODELS]),
 ]):
-    x, y = at % 2 * (WIDE / 2 + 15), 90 + at // 2 * 145
+    x, y = at % 2 * (WIDE / 2 + 15), 58 + at // 2 * 245
     picture.text(x, y, what, bold=True)
     picture.text(x, y + 17, better, size=12, color=SOFT)
-    full = 100 if unit else max(values)
-    for row, (value, (_, color)) in enumerate(zip(values, MODELS)):
-        long = value / full * 350
-        picture.bar(x, y + 28 + row * 24, long, 20, color)
-        picture.text(x + long + 8, y + 43 + row * 24, f"{value}{unit}", size=13)
-    picture.line(x, y + 26, x, y + 98, SOFT)
+    left = x + 150
+    for row, (value, model) in enumerate(zip(values, MODELS)):
+        long = value / max(values) * 205
+        picture.text(left - 8, y + 42 + row * 23, model["name"], size=12, anchor="end")
+        picture.bar(left, y + 28 + row * 23, long, 19, BLUE)
+        picture.text(left + long + 8, y + 42 + row * 23, f"{value:.0f}{unit}", size=13)
+    picture.line(left, y + 26, left, y + 212, SOFT)
 picture.save("photos")
 
-picture = Picture("Writing texts: seconds for each, less is better")
-picture.legend(0, 52, MODELS[:2])
-y = 76
-for what, *seconds in TEXTS:
-    picture.text(245, y + 25, what, anchor="end")
-    for row, (value, (_, color)) in enumerate(zip(seconds, MODELS)):
-        long = value / 12 * 550
-        picture.bar(260, y + row * 20, long, 18, color)
-        picture.text(268 + long, y + 14 + row * 20, f"{value:g}", size=13)
-    y += 52
-picture.line(260, 72, 260, y - 10, SOFT)
-picture.save("texts")
-
 picture = Picture("Memory needed on the graphics card")
-picture.legend(0, 52, MODELS)
-GB = 62
-CARD = 280 + 8 * GB
-for row, (what, needs) in enumerate([
-    ("A: qwen3.5:9b for both", [(6.3, BIG)]),
-    ("B: qwen3.5:4b for both", [(3.9, SMALL)]),
-    ("C: two models", [(4.2, SEER), (3.9, SMALL)]),
-]):
-    y, x = 100 + row * 38, 280
-    picture.text(265, y + 17, what, anchor="end")
-    for value, color in needs[:-1]:
-        picture.rect(x, y, value * GB - 2, 24, color)
-        x += value * GB
-    picture.bar(x, y, needs[-1][0] * GB, 24, needs[-1][1])
-    picture.text(x + needs[-1][0] * GB + 12, y + 17, f"{sum(value for value, _ in needs):.1f} GB", size=13)
-picture.line(280, 94, 280, 206, SOFT)
-picture.line(CARD, 94, CARD, 206, SOFT, 1.5, dashed=True)
-picture.text(CARD, 86, "the card: 8 GB", size=12, anchor="middle", color=SOFT)
+picture.legend(0, 52, [("for photos", BLUE), ("more for long texts and the assistant", ORANGE)])
+GB, LEFT = 66, 165
+CARD = LEFT + 8 * GB
+for row, model in enumerate(MODELS):
+    y = 88 + row * 30
+    least, most = model["memory_gb"]
+    picture.text(LEFT - 10, y + 16, model["name"], size=13, anchor="end")
+    picture.rect(LEFT, y, least * GB - 2, 22, BLUE)
+    picture.bar(LEFT + least * GB, y, (most - least) * GB, 22, ORANGE)
+    picture.text(CARD + 14, y + 16, f"{least} to {most} GB", size=13)
+picture.line(LEFT, 82, LEFT, 328, SOFT)
+picture.line(CARD, 82, CARD, 328, SOFT, 1.5, dashed=True)
+picture.text(CARD, 74, "the card: 8 GB", size=12, anchor="middle", color=SOFT)
 picture.save("memory")

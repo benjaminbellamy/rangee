@@ -113,9 +113,9 @@ getestet.
   einem Rechenzentrum, arbeiten ohne Netzwerk, und nichts wird pro Foto
   bezahlt.
 - **Wenig Strom.** Auf dem Laptop, den wir gemessen haben, brauchen alle
-  Analysen von 1.000 Fotos etwa 70 Wh: 6 für Qualität, ähnliche Fotos und
-  Gesichter, 15 für das Lesen von Text und etwa 47 für das LLM, das sie
-  beschreibt. Das ist eine 10-W-Lampe, die 7 Stunden brennt. [Wie gemessen
+  Analysen von 1.000 Fotos etwa 80 Wh: 6 für Qualität, ähnliche Fotos und
+  Gesichter, 15 für das Lesen von Text und etwa 61 für das LLM, das sie
+  beschreibt. Das ist eine 10-W-Lampe, die 8 Stunden brennt. [Wie gemessen
   wurde, auf
   Englisch](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
 
@@ -2952,7 +2952,8 @@ ausprobiert wurde:
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
   [Gemma](https://deepmind.google/models/gemma/),
-  [Mistral AI](https://mistral.ai),
+  [Mistral AI](https://mistral.ai), [Prism ML](https://prismml.com),
+  [Xiaomi MiMo](https://mimo.xiaomi.com), [Liquid AI](https://www.liquid.ai),
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
   [OpenCV](https://opencv.org),
   [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),

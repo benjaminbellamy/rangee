@@ -113,10 +113,10 @@ Il repose sur quelques choix :
   pèse quelques gigaoctets. Ils tournent sur votre ordinateur, pas dans un
   centre de données, marchent sans réseau, et rien n’est payé par photo.
 - **Peu d’électricité.** Sur l’ordinateur portable que nous avons mesuré,
-  toutes les analyses de 1 000 photos consomment environ 70 Wh : 6 pour la
+  toutes les analyses de 1 000 photos consomment environ 80 Wh : 6 pour la
   qualité, les photos semblables et les visages, 15 pour la lecture du
-  texte, et environ 47 pour le LLM qui les décrit. C’est une ampoule de 10 W
-  allumée pendant 7 heures. [Comment cela a été mesuré, en
+  texte, et environ 61 pour le LLM qui les décrit. C’est une ampoule de 10 W
+  allumée pendant 8 heures. [Comment cela a été mesuré, en
   anglais](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
 
 ### Votre liberté
@@ -2938,7 +2938,8 @@ appartiennent à leurs propriétaires, et ne sont cités que pour dire avec quoi
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
   [Gemma](https://deepmind.google/models/gemma/),
-  [Mistral AI](https://mistral.ai),
+  [Mistral AI](https://mistral.ai), [Prism ML](https://prismml.com),
+  [Xiaomi MiMo](https://mimo.xiaomi.com), [Liquid AI](https://www.liquid.ai),
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
   [OpenCV](https://opencv.org),
   [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),

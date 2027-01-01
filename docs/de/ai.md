@@ -70,22 +70,51 @@ Was jede Arbeit von einem Modell verlangt, und welche Modelle zur Wahl stehen:
 
 ![Welches Ollama-Modell für welche Arbeit](models.svg)
 
-Das Modell mit den wenigsten Fehlern steht an erster Stelle. Bei Gleichstand
-ist es das schnellere.
+Das Modell mit den wenigsten Fehlern steht an erster Stelle. Bei ungefährem
+Gleichstand ist es das schnellere.
 
 Die Fähigkeiten sind die, die die Seite eines Modells bei
 [Ollama](https://ollama.com/search) zeigt: „vision“, „tools“. Zum Ansehen der
-Fotos bieten die Einstellungen nur Modelle an, die sehen können. Die nicht
-ausprobierten haben die nötigen Fähigkeiten; mehr ist hier nicht über sie
-bekannt.
+Fotos bieten die Einstellungen nur Modelle an, die sehen können.
 
-- **Ein Modell für alles:** `qwen3.5:4b`. Bei Fotos und kurzen Texten war es so
-  gut wie `qwen3.5:9b`, und schneller. Bei Skripten und einem Assistenten macht
-  das größere weniger Fehler.
-- **Die Größe des Downloads:** 3,3 GB für `qwen3.5:4b` und
-  `qwen3-vl:4b-instruct`, 6,0 GB für `ministral-3:8b`, 6,6 GB für `qwen3.5:9b`
-  und `gemma4:e4b`, 19 GB für `qwen3-coder:30b`. Um schnell zu sein, braucht
-  ein Modell etwa ebenso viel Speicher auf der Grafikkarte.
+- **Ein Modell für alles:** `qwen3.5:4b`. Es war ungefähr so gut wie das größere
+  `qwen3.5:9b`, aber schneller und mit weniger Speicher.
+- **Der Speicher:** Um schnell zu sein, muss ein Modell auf die Grafikkarte
+  passen. Die erste Tabelle unten zeigt, wie viel jedes braucht, von Fotos bis
+  zu einem Assistenten.
+
+### Acht Modelle ausprobiert
+
+Am 1. Januar 2027 haben acht Modelle alle Arbeiten erledigt, die *rangée* von
+ihnen verlangen kann, auf einem Laptop. **Dies ist kein umfassender
+Vergleich:** Er soll nur eine Vorstellung geben. Neue Modelle erscheinen sehr
+oft, er ist also wahrscheinlich schon überholt.
+
+![Was die Modelle können: Hersteller, Größe, Speicher, Fähigkeiten, Sprachen und Lizenz](abilities.svg)
+
+![Die Ergebnisse der Modelle: Geschwindigkeit, Energie, Fehler und Speicher, das beste jeder Zeile in Grün](results.svg)
+
+- **Die wenigsten Fehler bei Fotos:** `qwen3.5:9b`, `qwen3-vl:4b-instruct` und
+  `qwen3.5:4b`. Das zweite findet die meisten Dinge, sagt aber oft etwas anderes,
+  wenn man noch einmal fragt.
+- **Das schnellste:** `lfm3-vl:2b`, nur für Englisch. Es schreibt die anderen
+  Sprachen schlecht und scheitert an der Adressleiste und an Skripten.
+- **Die besten Übersetzungen:** `ministral-3:8b`, dann `gemma4:e4b-it-qat`. Beide
+  machen mehr Fehler bei Fotos.
+- **Stark komprimiert:** `bonsai-2:9b` braucht wenig Speicher und ist gut bei
+  Skripten, aber nicht bei Übersetzungen.
+- **Der Assistent:** `mimo-v2.6:9b` gab die meisten richtigen Antworten, ist aber
+  das langsamste.
+- **Der Rechner:** ein Laptop mit einem Prozessor AMD Ryzen AI 7 350, 32 GB
+  Speicher und einer Grafikkarte NVIDIA GeForce RTX 5050 mit 8 GB. Die Energie
+  ist nur die der Grafikkarte.
+- **Der Energiemodus:** Er war „ausgeglichen“. Im Modus „Leistung“ kommen
+  dieselben Antworten etwa doppelt so schnell, für 6 bis 22 % mehr Energie.
+- **Der Speicher des Rechners:** Neben der Grafikkarte belegte Ollama davon bis
+  zu 10 GB nach vielen Fragen.
+
+[Alle Ergebnisse, die Fehler und wie gemessen wurde, auf
+Englisch](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md)
 
 ### Ein Modell installieren
 

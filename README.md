@@ -369,6 +369,7 @@ What is planned and not built yet, roughly in this order:
 - **The main menu**, tidied up or removed: little is left in it.
 - **Ollama in scripts**: a Lua script asks a model about a photo, and uses the
   answer.
+- **Music for the slideshows**, under Creative Commons licences.
 - **macOS and Windows** versions.
 - **Help with Ollama**: install it from *rangée* and fetch a model that can
   look at pictures.

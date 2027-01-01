@@ -1403,6 +1403,20 @@ Hoelang elke foto blijft, van 1 tot 12 seconden, kiest u in de instellingen,
 onder **Algemeen**. In het begin is dat 3 seconden. Het mozaïek verandert
 daarmee sneller of langzamer.
 
+#### Muziek
+
+Diavoorstellingen spelen muziek, in willekeurige volgorde, zodra u die hebt
+gedownload: onder **Algemeen** in de instellingen toont **Muziek downloaden**
+de stukken, elk met de maker en de licentie, en wacht tot u die aanvaardt. De
+stukken zijn nog niet beschikbaar: tot dan is de knop grijs en zijn de
+diavoorstellingen stil.
+
+Van wie een stuk is, staat er even bij als het begint. De luidspreker in de
+balk, of M, zet de muziek uit en aan; pauzeert u de diavoorstelling, dan
+pauzeert de muziek ook. De volledige lijst, met de links, staat in **Over
+rangée**, onder **Juridisch**. Voor weer stille diavoorstellingen drukt u op **De
+muziek verwijderen** in het venster waar u de muziek hebt gedownload.
+
 ### Mozaïek
 
 **Mozaïek**, naast **Diavoorstelling**, brengt verschillende foto’s samen in

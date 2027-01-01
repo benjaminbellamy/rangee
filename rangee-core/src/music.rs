@@ -25,6 +25,8 @@ pub struct Piece {
     pub file: String,
     pub title: String,
     pub artist: String,
+    /// The page of the artist, when the list tells it.
+    pub artist_page: Option<String>,
     pub album: Option<String>,
     pub licence: String,
     /// The page of the licence.
@@ -44,6 +46,7 @@ impl Piece {
             file: word("file").filter(|name| is_plain(name))?,
             title: word("title")?,
             artist: word("artist")?,
+            artist_page: link("artist_page"),
             album: word("album"),
             licence: word("licence")?,
             terms: link("terms")?,
@@ -58,6 +61,7 @@ impl Piece {
             "file": self.file,
             "title": self.title,
             "artist": self.artist,
+            "artist_page": self.artist_page,
             "album": self.album,
             "licence": self.licence,
             "terms": self.terms,

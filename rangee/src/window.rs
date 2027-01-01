@@ -55,6 +55,7 @@ use rangee_core::tally::Tally;
 use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS, SaidLens};
 
+use crate::about;
 use crate::accent;
 use crate::account_window::{self, AccountWindow, Secret, Then, Typed};
 use crate::accounts::{self, Account, Kind as AccountKind};
@@ -15513,14 +15514,7 @@ impl Ui {
                     .show(Some(&self.window));
             }
             Message::About => {
-                gtk::AboutDialog::builder()
-                    .program_name("rangée")
-                    .version(env!("CARGO_PKG_VERSION"))
-                    .license_type(gtk::License::Gpl30)
-                    .transient_for(&self.window)
-                    .modal(true)
-                    .build()
-                    .present();
+                about::open(&self.window, &self.sender);
             }
             Message::Quit => {
                 let editors = self.editors.borrow();

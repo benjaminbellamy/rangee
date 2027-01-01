@@ -8,6 +8,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Music for the slideshows"
+msgstr "Musica per le presentazioni"
+
 msgid "To tell the window of rangée from the others at a glance, or because you like this colour"
 msgstr "Per riconoscere a colpo d'occhio la finestra di rangée fra le altre, o perché ti piace questo colore"
 
@@ -2657,9 +2660,6 @@ msgstr "Diventa una foto di quell'album, con la data della foto più recente che
 msgid "An album keeps the photos of an event together. Type part of its name, or the name of a new one"
 msgstr "Un album tiene insieme le foto di un evento. Scrivi una parte del suo nome, o il nome di uno nuovo"
 
-msgid "Music for the slideshows"
-msgstr "Musica per le presentazioni"
-
 msgid "Reading the list on the website…"
 msgstr "Lettura dell'elenco sul sito web…"
 
@@ -3316,6 +3316,9 @@ msgstr "• i tuoi account, con le loro chiavi e password"
 
 msgid "• the list of your backups, with their passphrases"
 msgstr "• l'elenco dei tuoi backup, con le loro passphrase"
+
+msgid "• the music you downloaded for the slideshows"
+msgstr "• la musica scaricata per le presentazioni"
 
 msgid "Not touched:"
 msgstr "Non viene toccato:"

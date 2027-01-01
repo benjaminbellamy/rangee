@@ -5,7 +5,11 @@ use std::path::Path;
 use std::process::Command;
 
 fn main() {
-    glib_build_tools::compile_resources(&["data"], "data/rangee.gresource.xml", "rangee.gresource");
+    glib_build_tools::compile_resources(
+        &["data", ".."],
+        "data/rangee.gresource.xml",
+        "rangee.gresource",
+    );
 
     println!("cargo:rerun-if-changed=po");
     let out = std::env::var("OUT_DIR").expect("cargo sets OUT_DIR");

@@ -2,6 +2,9 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
+msgid "Music for the slideshows"
+msgstr ""
+
 msgid "To tell the window of rangée from the others at a glance, or because you like this colour"
 msgstr ""
 
@@ -2651,9 +2654,6 @@ msgstr ""
 msgid "An album keeps the photos of an event together. Type part of its name, or the name of a new one"
 msgstr ""
 
-msgid "Music for the slideshows"
-msgstr ""
-
 msgid "Reading the list on the website…"
 msgstr ""
 
@@ -3309,6 +3309,9 @@ msgid "• your accounts, with their keys and passwords"
 msgstr ""
 
 msgid "• the list of your backups, with their passphrases"
+msgstr ""
+
+msgid "• the music you downloaded for the slideshows"
 msgstr ""
 
 msgid "Not touched:"

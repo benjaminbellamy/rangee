@@ -1,3 +1,4 @@
+mod about;
 mod accent;
 mod account_window;
 mod accounts;

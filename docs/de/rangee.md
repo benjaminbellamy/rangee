@@ -1430,6 +1430,20 @@ Wie lange jedes Foto bleibt, von 1 bis 12 Sekunden, wird in den
 Einstellungen unter **Allgemein** gewählt. Anfangs sind es 3 Sekunden. Das
 Mosaik wechselt entsprechend schneller oder langsamer.
 
+#### Musik
+
+Diaschauen spielen Musik in zufälliger Reihenfolge, sobald Sie sie
+heruntergeladen haben: Unter **Allgemein** in den Einstellungen zeigt **Musik
+herunterladen** die Stücke, jedes mit Urheber und Lizenz, und wartet, bis Sie
+diese annehmen. Die Stücke sind noch nicht verfügbar: Bis dahin ist die
+Schaltfläche grau, und die Diaschauen sind stumm.
+
+Von wem ein Stück ist, steht kurz da, wenn es beginnt. Der Lautsprecher in der
+Leiste oder M schaltet die Musik aus und ein; hält die Diaschau an, hält auch
+sie an. Die ganze Liste mit ihren Links steht in **Info zu rangée** unter
+**Rechtshinweis**. Für wieder stumme Diaschauen drücken Sie **Musik löschen** in dem
+Fenster, in dem Sie sie heruntergeladen haben.
+
 ### Mosaik
 
 **Mosaik**, neben **Diaschau**, vereint mehrere Fotos in einem Bild, um es

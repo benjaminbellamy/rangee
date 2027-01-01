@@ -2,6 +2,8 @@
 <gresources>
   <!-- GTK looks for an application's own icons under its id, in "icons". -->
   <gresource prefix="/fr/benjaminbellamy/rangee">
+    <!-- The one at the root of the project: shown in About where rangée is not installed. -->
+    <file alias="icons/scalable/apps/fr.benjaminbellamy.rangee.svg">rangee.svg</file>
     <file>icons/scalable/actions/rangee-backup-done-symbolic.svg</file>
     <file>icons/scalable/actions/rangee-backup-failed-symbolic.svg</file>
     <file>icons/scalable/actions/rangee-backup-interrupted-symbolic.svg</file>

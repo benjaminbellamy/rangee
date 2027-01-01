@@ -1374,6 +1374,20 @@ La durata di ogni foto, da 1 a 12 secondi, si sceglie nelle impostazioni,
 sotto **Generale**. All'inizio è di 3 secondi. Il mosaico cambia più o meno
 in fretta secondo questa scelta.
 
+#### Musica
+
+Le presentazioni suonano musica, in ordine casuale, una volta scaricata: sotto
+**Generale** nelle impostazioni, **Scarica musica** elenca i brani, ciascuno
+con il suo autore e la sua licenza, e attende che si accettino. I brani non
+sono ancora disponibili: fino ad allora il pulsante è grigio e le presentazioni
+sono mute.
+
+L'autore di ogni brano appare per un momento quando comincia. L'altoparlante
+nella barra, o M, spegne e riaccende la musica; mettendo in pausa la
+presentazione si ferma anche lei. L'elenco completo, con i suoi link, è in
+**Informazioni su rangée**, sotto **Note legali**. Per tornare a presentazioni mute,
+premere **Elimina la musica** nella finestra da cui è stata scaricata.
+
 ### Mosaico
 
 **Mosaico**, accanto a **Presentazione**, riunisce più foto in una sola

@@ -1294,6 +1294,19 @@ How long each photo stays, from 1 to 12 seconds, is set in the settings,
 under **General**. It is 3 seconds at first. The mosaic changes faster or
 slower with it.
 
+#### Music
+
+Slideshows play music, in random order, once you have downloaded it: under
+**General** in the settings, **Download music** lists the pieces, each with its
+author and its licence, and waits for you to accept them. The pieces are not
+available yet: until then the button is grey, and slideshows are silent.
+
+Whose piece it is shows for a moment when it starts. The speaker in the bar, or
+M, turns the music off and on; pausing the slideshow pauses it too. The full
+list, with its links, is in **About rangée**, under **Legal**. To have silent
+slideshows again, press **Delete the music** in the window where you downloaded
+it.
+
 ### Mosaic
 
 **Mosaic**, beside **Slideshow**, puts several photos together in one

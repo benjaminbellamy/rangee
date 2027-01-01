@@ -48,6 +48,7 @@ pub fn ask(window: &adw::ApplicationWindow, sender: &async_channel::Sender<Messa
         tr("• the list of your libraries"),
         tr("• your accounts, with their keys and passwords"),
         tr("• the list of your backups, with their passphrases"),
+        tr("• the music you downloaded for the slideshows"),
         String::new(),
         tr("Not touched:"),
         tr("• your photos, albums, hearts, keywords and names, in all your libraries"),

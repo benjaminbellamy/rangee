@@ -1382,6 +1382,20 @@ Cuánto permanece cada foto, de 1 a 12 segundos, se elige en la
 configuración, en **General**. Al principio son 3 segundos. El mosaico
 cambia más o menos rápido según esa elección.
 
+#### Música
+
+Los pases de diapositivas ponen música, en orden aleatorio, una vez que la has
+descargado: en **General**, en la configuración, **Descargar música** muestra
+las piezas, cada una con su autor y su licencia, y espera a que las aceptes.
+Las piezas aún no están disponibles: hasta entonces el botón está en gris y los
+pases son mudos.
+
+El autor de cada pieza aparece un momento cuando empieza. El altavoz de la
+barra, o M, quita y pone la música; al poner el pase en pausa, también se
+pausa. La lista completa, con sus enlaces, está en **Acerca de rangée**, en
+**Legal**. Para volver a tener pases mudos, pulsa **Eliminar la música** en la
+ventana donde la descargaste.
+
 ### Mosaico
 
 **Mosaico**, junto a **Pase de diapositivas**, reúne varias fotos en una

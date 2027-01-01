@@ -1426,6 +1426,21 @@ La durée de chaque photo, de 1 à 12 secondes, se règle dans les paramètres,
 sous **Général**. Elle est de 3 secondes au départ. La mosaïque change plus
 ou moins vite selon ce choix.
 
+#### Musique
+
+Les diaporamas jouent de la musique, dans un ordre tiré au hasard, une fois que
+vous l’avez téléchargée : sous **Général** dans les paramètres, **Télécharger
+de la musique** liste les morceaux, chacun avec son auteur et sa licence, et
+attend que vous les acceptiez. Les morceaux ne sont pas encore disponibles :
+d’ici là, le bouton est gris et les diaporamas sont muets.
+
+Le nom de l’auteur s’affiche un moment quand un morceau commence. Le
+haut-parleur de la barre, ou M, coupe et remet la musique ; mettre le diaporama
+en pause la met aussi en pause. La liste complète, avec ses liens, est dans **À
+propos de rangée**, sous **Mentions légales**. Pour retrouver des diaporamas
+muets, cliquez sur **Supprimer la musique** dans la fenêtre où vous l’avez
+téléchargée.
+
 ### Mosaïque
 
 **Mosaïque**, à côté de **Diaporama**, réunit plusieurs photos en une seule

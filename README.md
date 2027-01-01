@@ -52,11 +52,11 @@ lets you sort, annotate, find and share them.
 
 ![Where your albums are: libraries, copies, backups and shared photos](docs/en/places.svg)
 
-| | What you choose | Part of an album? |
-|---|---|---|
-| **Copy** in another library, by Sync | an album | Never: all its photos, or none |
-| **Backup** on S3 or FTP | an album | Never: all its photos, or none |
-| **Sharing** on Immich, Pixelfed or a web page | any photos | Yes: one photo, several, or a whole album |
+| | What you can send |
+|---|---|
+| **Copy** in another library, by Sync | Whole albums only |
+| **Backup** on S3 or FTP | Whole albums only |
+| **Sharing** on Immich, Pixelfed or a web page | Any photos: one, several, or a whole album |
 
 **An album is in one library, and on its copies. You can open several libraries
 at once.**
@@ -375,6 +375,8 @@ What is planned and not built yet, roughly in this order:
 - **macOS and Windows** versions.
 - **Help with Ollama**: install it from *rangée* and fetch a model that can
   look at pictures.
+- **The features YOU need**: this is free software, so [tell
+  us](https://github.com/benjaminbellamy/rangee/issues/new), or write them.
 
 ## 📖 Documentation
 
@@ -537,34 +539,6 @@ is, how wide), so other portraits need these numbers changed.
 - `rangee-core`: scanning, copying, hashing, databases and verification. It
   does not depend on GTK.
 - `rangee`: the GTK 4 and libadwaita application.
-
-## 📣 Messages to users
-
-*rangée* reads [website/messages.json](website/messages.json) on its website
-once a day, and shows each message once, behind the bell. A message holds:
-
-- `id`: a name no other message has. Never use one again.
-- `date`: when it was written, with the time zone, as in
-  `2026-12-29T00:12:00+01:00`. The bell shows it.
-- `kind`: `version`, `important` or `news`. An important one can be shown on
-  the desktop too.
-- `title` and `text`: one text per language (`en`, `fr`, `de`, `es`, `it`,
-  `nl`). Plain text, without formatting.
-- `link`, if any: a page to open, starting with `https://`.
-- `until`, if any: the last day it is shown, as in `2027-01-31`.
-- `below`, if any: only versions older than this one show it, as in `0.2.0`.
-
-One mistake and *rangée* refuses the whole file: run
-`cargo test -p rangee-core --test news` before putting it online.
-
-The website is published from the branch `gh-pages`, a copy of the folder
-`website`. Once the change is committed on `main`:
-
-```sh
-git fetch git@github.com:benjaminbellamy/rangee.git gh-pages
-site=$(git commit-tree HEAD:website -p FETCH_HEAD -m 'Update the website')
-git push git@github.com:benjaminbellamy/rangee.git "$site":refs/heads/gh-pages
-```
 
 ## ⚖️ Licence
 

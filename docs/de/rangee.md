@@ -31,7 +31,7 @@ Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie l�
 - [Auf Immich teilen](#auf-immich-teilen)
 - [Auf Pixelfed teilen](#auf-pixelfed-teilen)
 - [Ein Album als Webseite teilen](#ein-album-als-webseite-teilen)
-- [Lizenz, Name und Codes auf geteilten Fotos](#lizenz-name-und-codes-auf-geteilten-fotos)
+- [Lizenz, Text und Wasserzeichen auf geteilten Fotos](#lizenz-text-und-wasserzeichen-auf-geteilten-fotos)
 - [Überprüfen, und der Zustand der Festplatten](#überprüfen-und-der-zustand-der-festplatten)
 - [Wie Fotos in der Sammlung abgelegt werden](#wie-fotos-in-der-sammlung-abgelegt-werden)
 - [Privatsphäre und das Netzwerk](#privatsphäre-und-das-netzwerk)
@@ -2421,14 +2421,13 @@ Bildunterschrift, die Sterne, die Stichwörter und die Namen der Personen.
 Fotos, die für den Papierkorb markiert sind oder darin liegen, werden nie
 geteilt.
 
-Eine Datei, die der Server bereits hat, wird nicht erneut gesendet. Mit
-einem Code auf den Fotos sendet jedes Teilen neue Kopien. Haben Sie ein Foto
-seit dem Teilen bearbeitet, wird die neue Fassung auf die alte gestapelt,
-und auf dem Server wird nichts gelöscht. Ein geteiltes Foto trägt ein „↑“,
-und die rechte Seitenleiste verweist auf das Foto auf dem Server. Jeder Link
-bleibt erhalten. Ein Foto, das an mehreren Orten oder mehrmals am selben
-geteilt wurde, zeigt sie alle in der rechten Seitenleiste, den neuesten
-zuerst.
+Eine Datei, die der Server bereits hat, wird nicht erneut gesendet. Mit einem
+Wasserzeichen sendet jedes Teilen neue Kopien. Haben Sie ein Foto seit dem
+Teilen bearbeitet, wird die neue Fassung auf die alte gestapelt, und auf dem
+Server wird nichts gelöscht. Ein geteiltes Foto trägt ein „↑“, und die rechte
+Seitenleiste verweist auf das Foto auf dem Server. Jeder Link bleibt erhalten.
+Ein Foto, das an mehreren Orten oder mehrmals am selben geteilt wurde, zeigt
+sie alle in der rechten Seitenleiste, den neuesten zuerst.
 
 Grenzen: Videos werden nicht gesendet; Bildunterschrift, Sterne, Stichwörter
 und Namen, die Sie ändern, nachdem ein Foto gesendet wurde, werden nicht
@@ -2576,10 +2575,10 @@ Ein Fenster fragt nach:
 - Schaltflächen zum Herunterladen eines Fotos, oder aller in einer ZIP-Datei.
   Diese Datei macht der Browser der Person: Sie braucht keinen Platz auf der
   Website. Das ist anfangs nicht angekreuzt.
-- Der Lizenz, Ihrem Namen, den Codes, der maximalen Größe und der
-  JPEG-Qualität: siehe [Lizenz, Name und Codes auf geteilten
-  Fotos](#lizenz-name-und-codes-auf-geteilten-fotos). Die Lizenz steht auch
-  unten auf der Seite.
+- Der Lizenz, dem Text, dem Wasserzeichen, der maximalen Größe und der
+  JPEG-Qualität: siehe [Lizenz, Text und Wasserzeichen auf geteilten
+  Fotos](#lizenz-text-und-wasserzeichen-auf-geteilten-fotos). Die Lizenz steht
+  auch unten auf der Seite.
 
 Das Fenster sagt, wie groß die Kopien sind und, wenn Sie eingegeben haben,
 was Ihr Vertrag erlaubt, wie viel Platz frei ist, bevor Sie **Teilen**
@@ -2619,9 +2618,9 @@ der sie vermerkt sind. Es gibt drei Schaltflächen:
   Nach einer Änderung der Adresse zeigt der alte Link nichts mehr, außer wenn
   Sie **Den alten Link zum neuen weiterleiten** ankreuzen.
 - **Aktualisieren…** sendet, was sich seitdem geändert hat, etwa neue Fotos,
-  und lässt Sie die Lizenz, die Codes und die Größe ändern. Die Sammlung der
-  Fotos ist dafür nötig. Der Link bleibt derselbe. Nichts wird von selbst
-  aktualisiert.
+  und lässt Sie die Lizenz, den Text, das Wasserzeichen und die Größe ändern.
+  Die Sammlung der Fotos ist dafür nötig. Der Link bleibt derselbe. Nichts wird
+  von selbst aktualisiert.
 - **Nicht mehr teilen…** löscht die Seite und die Kopien online. Der Link
   zeigt dann nichts mehr.
 
@@ -2629,29 +2628,34 @@ Für alle drei muss *rangée* das Konto erreichen, in dem das Album liegt. Haben
 Sie Ihre Schlüssel oder Ihr Passwort verloren, löschen Sie die Fotos dort
 selbst, auf der Website der Firma.
 
-## Lizenz, Name und Codes auf geteilten Fotos
+## Lizenz, Text und Wasserzeichen auf geteilten Fotos
 
 Die Fotos, die Sie auf Immich, auf Pixelfed oder als Webseite teilen, können
 sagen, wer sie aufgenommen hat, was andere damit tun dürfen und wo jede Kopie
 geteilt wurde. In den Einstellungen, unter Teilen, gibt es diese Möglichkeiten
-für jeden Ort. Die Lizenz, der Name und die Codes sind anfangs ausgeschaltet.
-Die Fotos behalten ihre volle Größe, außer in den als Webseite geteilten Alben:
-2048 Pixel. Das Fenster zum Teilen beginnt damit, lässt Sie sie für dieses Mal
-ändern und zeigt das Foto, wie es geteilt wird. Die Fotos Ihrer Sammlung werden
-nie gekennzeichnet.
+für jeden Ort. Die Lizenz, der Text und das Wasserzeichen sind anfangs
+ausgeschaltet. Die Fotos behalten ihre volle Größe, außer in den als Webseite
+geteilten Alben: 2048 Pixel. Das Fenster zum Teilen beginnt damit, lässt Sie
+sie für dieses Mal ändern und zeigt das Foto, wie es geteilt wird. Die Fotos
+Ihrer Sammlung werden nie gekennzeichnet.
 
 - **Lizenz**: alle Rechte vorbehalten, CC0 oder eine der sechs Lizenzen von
   Creative Commons, mit dem Namen des Autors. Sie steht in den gesendeten
   JPEG-Dateien und auf Pixelfed auch am Ende des Textes. Websites entfernen
   oft, was in Dateien steht. Für schon geteilte Kopien können Sie eine Lizenz
   nicht zurücknehmen.
-- **Ihr Name auf dem Foto**: in kleinen Buchstaben, von selbst hell oder
-  dunkel, in der Ecke Ihrer Wahl.
-- **Ein Code auf dem Foto**: einige Zeichen, etwa `R7K2`, in derselben Ecke.
-  Jedes Foto erhält bei jedem Teilen einen neuen.
-- **Ein versteckter Code im Foto**: dasselbe, aber niemand sieht ihn. In den
-  meisten Kopien ist er noch da, auch wenn sie verkleinert, beschnitten oder
-  ein Bildschirmfoto sind.
+- **Text auf dem Foto**: was Sie eingeben, etwa „Für Anna“, „Entwurf“ oder Ihr
+  Name. Lassen Sie das Feld leer, um nichts zu schreiben. Alle zusammen
+  geteilten Fotos erhalten denselben Text.
+- **Position, Schriftart, Größe, Farbe und Deckkraft** des Textes. Es gibt
+  sechs Positionen, oben oder unten. Die Schriftart ist eine von Ihrem Rechner.
+  Die Größe ist die Breite des Textes in Prozent der Breite des Fotos. Die
+  Farbe ist anfangs automatisch: hell auf einem dunklen Foto, dunkel auf einem
+  hellen. Das Foto im Fenster zum Teilen zeigt jede Änderung.
+- **Unsichtbares Wasserzeichen**: Niemand sieht es, und es sagt, wo eine Kopie
+  geteilt wurde. In den meisten Kopien ist es noch da, auch wenn sie
+  verkleinert, beschnitten oder ein Bildschirmfoto sind. Jedes Foto erhält bei
+  jedem Teilen ein neues.
 - **Maximale Größe**: die Höchstzahl der Pixel an der längeren Seite. Wählen
   Sie aus der Liste oder **Anderes**, um Ihre Zahl einzugeben. Ein kleineres
   Foto wird nie vergrößert.
@@ -2661,36 +2665,37 @@ nie gekennzeichnet.
   Dateien gesendet werden. Nach einer Änderung sendet die nächste
   Aktualisierung eines geteilten Albums alle seine Fotos noch einmal.
 
-Der Name ist der, den Ihre Kamera oder eine andere Anwendung in jedes Foto
-geschrieben hat. Enthält ein Foto keinen, erhält es den Namen aus den
-Einstellungen oder aus dem Fenster zum Teilen. Haben zusammen geteilte Fotos
-mehrere Urheber, nennt die Webseite oder der Text des Beitrags sie alle. Auf
-Wikimedia Commons geben Sie den Autor selbst ein.
+Der Name, der zur Lizenz gehört, ist der, den Ihre Kamera oder eine andere
+Anwendung in jedes Foto geschrieben hat. Enthält ein Foto keinen, erhält es den
+Namen aus den Einstellungen oder aus dem Fenster zum Teilen. Haben zusammen
+geteilte Fotos mehrere Urheber, nennt die Webseite oder der Text des Beitrags
+sie alle. Auf Wikimedia Commons geben Sie den Autor selbst ein.
 
-Mit einem Namen, einem Code oder einer kleineren Größe erhält Immich
-JPEG-Kopien statt Ihrer Dateien, ohne die Raw-Dateien. Mit einem Code wird
-ein erneut geteiltes Foto erneut gesendet, als neue Kopie. In einem als
-Webseite geteilten Album behält jedes Foto seinen Code.
+Mit einem Text, einem Wasserzeichen oder einer kleineren Größe erhält Immich
+JPEG-Kopien statt Ihrer Dateien, ohne die Raw-Dateien. Mit einem Wasserzeichen
+wird ein erneut geteiltes Foto erneut gesendet, als neue Kopie. In einem als
+Webseite geteilten Album behält jedes Foto sein Wasserzeichen.
 
-### Woher kommt diese Kopie?
+### Wasserzeichen prüfen
 
 Sie finden eines Ihrer Fotos auf einer Website und fragen sich, woher es
-genommen wurde. Wählen Sie im Menü oben rechts **Woher kommt diese Kopie?**.
+genommen wurde. Klicken Sie auf **Teilen**, dann auf **Wasserzeichen prüfen…**.
+Das steht auch im Menü oben rechts.
 
-- Auf dem Foto steht ein Code: Geben Sie ihn ein.
-- Es steht kein Code darauf: Speichern Sie das Foto oder ein Bildschirmfoto
-  davon und wählen Sie die Datei aus. *rangée* vergleicht es mit den Fotos,
-  die Sie geteilt haben, und sucht dann den versteckten Code. Alles
-  geschieht auf Ihrem Rechner.
+Geben Sie *rangée* das Bild oder ein Bildschirmfoto davon:
 
-*rangée* zeigt, welches Foto es ist, wo Sie diese Kopie geteilt haben und
-wann. Der Code jeder Kopie steht auch in der rechten Seitenleiste, neben
-ihrem Link.
+- Legen Sie es im Fenster ab;
+- oder kopieren Sie es anderswo und klicken Sie auf **Einfügen**;
+- oder speichern Sie es und klicken Sie auf **Bild wählen…**.
+
+*rangée* zeigt, welches Foto es ist, wo Sie diese Kopie geteilt haben und wann.
+Alles geschieht auf Ihrem Rechner.
 
 Grenzen: Nur die Fotos, die aus den offenen Sammlungen geteilt wurden, werden
-durchsucht. Eine Kopie ohne Code wird erkannt, aber *rangée* kann nicht sagen,
-von welchem Teilen sie stammt. Ein sehr kleines Stück eines Fotos oder eine
-stark veränderte Kopie wird vielleicht nicht erkannt.
+durchsucht. Auch eine Kopie ohne Wasserzeichen wird erkannt, aber *rangée* kann
+dann nur alle Orte nennen, an denen Sie das Foto geteilt haben. Ein sehr
+kleines Stück eines Fotos oder eine stark veränderte Kopie wird vielleicht
+nicht erkannt.
 
 ## Überprüfen, und der Zustand der Festplatten
 
@@ -2926,10 +2931,10 @@ oder eine Karte zu zeichnen.
   Passphrase, ob standardmäßig alle Alben dorthin gehen und, bei S3, die Art
   des Speichers und sein Preis.
 - **Teilen**: zuerst Ihr Name; dann auf derselben Seite alles, was für
-  **Webseite**, **Immich**, **Pixelfed** und **Wikimedia Commons**
-  eingestellt wird: die Lizenz, Ihr Name, die Codes, die maximale Größe und
-  die JPEG-Qualität der geteilten Fotos. Webseite hat auch die Liste der
-  geteilten Alben.
+  **Webseite**, **Immich**, **Pixelfed** und **Wikimedia Commons** eingestellt
+  wird: die Lizenz, der Text, das Wasserzeichen, die maximale Größe und die
+  JPEG-Qualität der geteilten Fotos. Webseite hat auch die Liste der geteilten
+  Alben.
 - **Orte**: der Ortsnamendienst, mit einer Schaltfläche, die den üblichen
   wieder einträgt; ob Fotos ohne Position eine übernehmen, und innerhalb
   von wie vielen Minuten.

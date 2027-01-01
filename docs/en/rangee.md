@@ -31,7 +31,7 @@ One photo software to import, sort, share, back up. Running on your laptop only.
 - [Sharing on Immich](#sharing-on-immich)
 - [Sharing on Pixelfed](#sharing-on-pixelfed)
 - [Sharing an album as a web page](#sharing-an-album-as-a-web-page)
-- [Licence, name and codes on shared photos](#licence-name-and-codes-on-shared-photos)
+- [Licence, text and watermark on shared photos](#licence-text-and-watermark-on-shared-photos)
 - [Verifying, and the health of disks](#verifying-and-the-health-of-disks)
 - [How photos are filed in the library](#how-photos-are-filed-in-the-library)
 - [Privacy and the network](#privacy-and-the-network)
@@ -2203,13 +2203,12 @@ names of the people.
 
 Photos marked for the trash, or in it, are never shared.
 
-A file the server holds already is not sent again. With a code on the
-photos, each share sends new copies. If you edited a photo since you shared
-it, the new version is stacked on top of the old one, and nothing is deleted
-on the server. A shared photo carries a "↑", and the right panel links to it
-on the server. Every link is kept. A photo shared in several places, or
-several times in the same one, shows them all in the right panel, the latest
-first.
+A file the server holds already is not sent again. With a watermark, each share
+sends new copies. If you edited a photo since you shared it, the new version is
+stacked on top of the old one, and nothing is deleted on the server. A shared
+photo carries a "↑", and the right panel links to it on the server. Every link
+is kept. A photo shared in several places, or several times in the same one,
+shows them all in the right panel, the latest first.
 
 Limits: videos are not sent; a caption, stars, keywords or names you change
 after a photo was sent are not sent again; a photo removed on one side is
@@ -2343,9 +2342,9 @@ photo selected, all the photos shown are taken. A window asks:
 - Whether visitors get buttons to download a photo, or all of them in a ZIP
   file. That file is made by their browser: it takes no room on the website.
   It is not ticked at first.
-- The licence, your name, the codes, the largest size and the JPEG quality:
-  see [Licence, name and codes on shared
-  photos](#licence-name-and-codes-on-shared-photos). The licence is also
+- The licence, the text, the watermark, the largest size and the JPEG quality:
+  see [Licence, text and watermark on shared
+  photos](#licence-text-and-watermark-on-shared-photos). The licence is also
   shown at the bottom of the page.
 
 The window tells how heavy the copies are, and how much room is left when you
@@ -2385,8 +2384,8 @@ written on. There are three buttons:
   change of address, the old link shows nothing any more, unless you tick
   **Send the old link to the new one**.
 - **Update…** sends what changed since, such as new photos, and lets you change
-  the licence, the codes and the size. It needs the library of the photos. The
-  link stays the same. Nothing is updated by itself.
+  the licence, the text, the watermark and the size. It needs the library of
+  the photos. The link stays the same. Nothing is updated by itself.
 - **Stop sharing…** deletes the page and the copies online. The link then
   shows nothing.
 
@@ -2394,27 +2393,32 @@ For all three, *rangée* must reach the account where the album is. If you lost
 your keys or your password, delete the photos there yourself, on the website
 of the company.
 
-## Licence, name and codes on shared photos
+## Licence, text and watermark on shared photos
 
 The photos you share on Immich, on Pixelfed or as a web page can say who took
 them, what others may do with them, and where each copy was shared. The
 settings, under Sharing, have these choices for each place. The licence, the
-name and the codes are off at first. Photos keep their full size, but in albums
-shared as a web page: 2048 pixels. The Share window starts with them, lets you
-change them for that time, and shows the photo as it will be shared. The photos
-of your library are never marked.
+text and the watermark are off at first. Photos keep their full size, but in
+albums shared as a web page: 2048 pixels. The Share window starts with them,
+lets you change them for that time, and shows the photo as it will be shared.
+The photos of your library are never marked.
 
 - **Licence**: all rights reserved, CC0, or one of the six Creative Commons
   licences, with the name of the author. It is written in the JPEG files that
   are sent and, on Pixelfed, at the end of the text too. Websites often
   remove what is written in files. You cannot take a licence back for the
   copies already shared.
-- **Your name on the photo**: in small letters, light or dark by themselves,
-  in the corner you choose.
-- **A code on the photo**: a few letters, such as `R7K2`, in the same
-  corner. Each photo gets a new one each time it is shared.
-- **A hidden code in the photo**: the same, but no one sees it. It is still
-  there in most copies made smaller, cut, or taken as a screenshot.
+- **Text on the photo**: what you type, such as “For Anna”, “Draft” or your
+  name. Leave it empty to write nothing. All the photos shared together get the
+  same text.
+- **Position, font, size, colour and opacity** of the text. There are six
+  positions, at the top or at the bottom. The font is one of those on your
+  computer. The size is how wide the text is, in percent of the width of the
+  photo. The colour is automatic at first: light on a dark photo, dark on a
+  light one. The photo in the Share window shows each change.
+- **Invisible watermark**: nobody sees it, and it tells where a copy was
+  shared. It is still there in most copies made smaller, cut, or taken as a
+  screenshot. Each photo gets a new one each time it is shared.
 - **Largest size**: the most pixels of the longer side. Choose one of the
   list, or **Other** to type yours. A smaller photo is never made larger.
 - **JPEG quality**, in percent: a lower one weighs less and shows more
@@ -2422,34 +2426,36 @@ of your library are never marked.
   Immich it only counts when copies are sent in place of your files. After a
   change, the next update of a shared album sends all its photos again.
 
-The name is the one your camera or another application wrote in each photo.
-When a photo holds none, it gets the name typed in the settings, or in the
-window that shares. When photos shared together have several authors, the web
-page or the text of the post names them all. On Wikimedia Commons, you type
-the author yourself.
+The name that goes with the licence is the one your camera or another
+application wrote in each photo. When a photo holds none, it gets the name
+typed in the settings, or in the window that shares. When photos shared
+together have several authors, the web page or the text of the post names them
+all. On Wikimedia Commons, you type the author yourself.
 
-With a name, a code or a smaller size, Immich gets JPEG copies in place of
-your files, without the raw files. With a code, a photo shared again is sent
-again, as a new copy. In an album shared as a web page, each photo keeps its
-code.
+With a text, a watermark or a smaller size, Immich gets JPEG copies in place of
+your files, without the raw files. With a watermark, a photo shared again is
+sent again, as a new copy. In an album shared as a web page, each photo keeps
+its watermark.
 
-### Where does this copy come from?
+### Check a watermark
 
 You find one of your photos on a website and wonder where it was taken from.
-In the menu at the top right, choose **Where does this copy come from?**.
+Press **Share**, then **Check a watermark…**. It is also in the menu at the top
+right.
 
-- A code is written on the photo: type it.
-- No code is written on it: save the photo, or a screenshot of it, and
-  choose the file. *rangée* compares it with the photos you shared, then looks
-  for the hidden code. All of it is done on your computer.
+Give the picture to *rangée*, or a screenshot of it:
 
-*rangée* shows which photo it is, where you shared that copy, and when. The
-code of each copy is also in the right panel, beside its link.
+- drop it in the window;
+- or copy it elsewhere, then press **Paste**;
+- or save it, then press **Choose a picture…**.
+
+*rangée* shows which photo it is, where you shared that copy, and when.
+Everything happens on your computer.
 
 Limits: only the photos shared from the open libraries are searched. A copy
-without a code is recognised, but *rangée* cannot tell which share it comes
-from. A very small piece of a photo, or a copy changed a lot, may not be
-recognised.
+without a watermark is recognised too, but *rangée* can only tell all the
+places where you shared the photo. A very small piece of a photo, or a copy
+changed a lot, may not be recognised.
 
 ## Verifying, and the health of disks
 
@@ -2672,8 +2678,8 @@ place or draw a map.
   and its price.
 - **Sharing**: your name first; then, on the same page, all that is set for
   **Web page**, **Immich**, **Pixelfed** and **Wikimedia Commons**: the
-  licence, your name, the codes, the largest size and the JPEG quality of the
-  shared photos. Web page also has the list of the shared albums.
+  licence, the text, the watermark, the largest size and the JPEG quality of
+  the shared photos. Web page also has the list of the shared albums.
 - **Places**: the place-name service, with a button that puts back the
   usual one; whether photos without a position borrow one, and within how
   many minutes.

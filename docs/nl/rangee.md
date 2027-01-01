@@ -31,7 +31,7 @@ Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait a
 - [Delen op Immich](#delen-op-immich)
 - [Delen op Pixelfed](#delen-op-pixelfed)
 - [Een album delen als webpagina](#een-album-delen-als-webpagina)
-- [Licentie, naam en codes op gedeelde foto’s](#licentie-naam-en-codes-op-gedeelde-fotos)
+- [Licentie, tekst en watermerk op gedeelde foto’s](#licentie-tekst-en-watermerk-op-gedeelde-fotos)
 - [Verifiëren, en de gezondheid van schijven](#verifiëren-en-de-gezondheid-van-schijven)
 - [Hoe foto’s in de verzameling worden opgeborgen](#hoe-fotos-in-de-verzameling-worden-opgeborgen)
 - [Privacy en het netwerk](#privacy-en-het-netwerk)
@@ -2373,12 +2373,12 @@ Foto’s die voor de prullenbak zijn gemarkeerd, of erin liggen, worden nooit
 gedeeld.
 
 Een bestand dat de server al heeft, wordt niet opnieuw verzonden. Met een
-code op de foto’s stuurt elke keer delen nieuwe kopieën. Hebt u een foto na
-het delen bewerkt, dan wordt de nieuwe versie op de oude gestapeld, en op de
-server wordt niets verwijderd. Een gedeelde foto draagt een "↑", en het
-rechterpaneel heeft een link naar de foto op de server. Elke link blijft
-bewaard. Een foto die op meerdere plaatsen is gedeeld, of meerdere keren op
-dezelfde, toont ze allemaal in het rechterpaneel, de nieuwste eerst.
+watermerk stuurt elke keer delen nieuwe kopieën. Hebt u een foto na het delen
+bewerkt, dan wordt de nieuwe versie op de oude gestapeld, en op de server wordt
+niets verwijderd. Een gedeelde foto draagt een "↑", en het rechterpaneel heeft
+een link naar de foto op de server. Elke link blijft bewaard. Een foto die op
+meerdere plaatsen is gedeeld, of meerdere keren op dezelfde, toont ze allemaal
+in het rechterpaneel, de nieuwste eerst.
 
 Beperkingen: video’s worden niet verzonden; het bijschrift, de sterren, de
 trefwoorden en de namen die u wijzigt nadat een foto is verzonden, worden
@@ -2519,10 +2519,10 @@ geselecteerd, dan worden alle getoonde foto’s genomen. Een venster vraagt:
 - Of de pagina knoppen heeft om een foto te downloaden, of allemaal in een
   ZIP-bestand. Dat bestand maakt de browser van de bezoeker: het neemt geen
   ruimte in op de website. Dit is in het begin niet aangevinkt.
-- De licentie, uw naam, de codes, de maximale grootte en de JPEG-kwaliteit:
-  zie [Licentie, naam en codes op gedeelde
-  foto’s](#licentie-naam-en-codes-op-gedeelde-fotos). De licentie staat ook
-  onderaan de pagina.
+- De licentie, de tekst, het watermerk, de maximale grootte en de
+  JPEG-kwaliteit: zie [Licentie, tekst en watermerk op gedeelde
+  foto’s](#licentie-tekst-en-watermerk-op-gedeelde-fotos). De licentie staat
+  ook onderaan de pagina.
 
 Het venster zegt hoe groot de kopieën zijn, en hoeveel ruimte er vrij is als
 u hebt getypt wat uw abonnement toestaat, voordat u op **Delen** drukt.
@@ -2562,8 +2562,9 @@ waarin ze staan genoteerd. Er zijn drie knoppen:
   wijziging van het adres toont de oude link niets meer, behalve als u **De
   oude link naar de nieuwe laten leiden** aanvinkt.
 - **Bijwerken…** verstuurt wat sindsdien is veranderd, zoals nieuwe foto’s, en
-  laat u de licentie, de codes en de grootte wijzigen. De verzameling van de
-  foto’s is nodig. De link blijft dezelfde. Niets wordt vanzelf bijgewerkt.
+  laat u de licentie, de tekst, het watermerk en de grootte wijzigen. De
+  verzameling van de foto’s is nodig. De link blijft dezelfde. Niets wordt
+  vanzelf bijgewerkt.
 - **Niet meer delen…** verwijdert de pagina en de kopieën online. De link
   toont dan niets meer.
 
@@ -2571,15 +2572,15 @@ Voor alle drie moet *rangée* het account kunnen bereiken waar het album staat.
 Bent u uw sleutels of uw wachtwoord kwijt, verwijder de foto’s daar dan
 zelf, op de website van het bedrijf.
 
-## Licentie, naam en codes op gedeelde foto’s
+## Licentie, tekst en watermerk op gedeelde foto’s
 
 De foto’s die u op Immich, op Pixelfed of als webpagina deelt, kunnen zeggen
 wie ze heeft gemaakt, wat anderen ermee mogen doen en waar elke kopie is
 gedeeld. De instellingen, onder Delen, hebben deze keuzes voor elke plaats. In
-het begin staan de licentie, de naam en de codes uit. Foto’s houden hun volle
-grootte, behalve in albums die als webpagina worden gedeeld: 2048 pixels. Het
-venster om te delen begint ermee, laat u ze voor die keer veranderen en toont
-de foto zoals ze gedeeld wordt. De foto’s van uw verzameling worden nooit
+het begin staan de licentie, de tekst en het watermerk uit. Foto’s houden hun
+volle grootte, behalve in albums die als webpagina worden gedeeld: 2048 pixels.
+Het venster om te delen begint ermee, laat u ze voor die keer veranderen en
+toont de foto zoals ze gedeeld wordt. De foto’s van uw verzameling worden nooit
 gemerkt.
 
 - **Licentie**: alle rechten voorbehouden, CC0 of een van de zes licenties
@@ -2587,13 +2588,18 @@ gemerkt.
   JPEG-bestanden die verstuurd worden en, op Pixelfed, ook aan het einde van
   de tekst. Websites halen vaak weg wat in bestanden staat. Voor kopieën die
   al gedeeld zijn, kunt u een licentie niet intrekken.
-- **Uw naam op de foto**: in kleine letters, vanzelf licht of donker, in de
-  hoek die u kiest.
-- **Een code op de foto**: enkele letters, zoals `R7K2`, in dezelfde hoek.
-  Elke foto krijgt een nieuwe, elke keer dat ze gedeeld wordt.
-- **Een verborgen code in de foto**: hetzelfde, maar niemand ziet hem. Hij
-  zit nog in de meeste kopieën die verkleind of bijgesneden zijn of een
-  schermafdruk zijn.
+- **Tekst op de foto**: wat u typt, zoals “Voor Anna”, “Concept” of uw naam.
+  Laat leeg om niets te schrijven. Alle foto’s die samen worden gedeeld,
+  krijgen dezelfde tekst.
+- **Positie, lettertype, grootte, kleur en dekking** van de tekst. Er zijn zes
+  posities, boven of onder. Het lettertype is er een van uw computer. De
+  grootte is de breedte van de tekst, in procent van de breedte van de foto. De
+  kleur is in het begin automatisch: licht op een donkere foto, donker op een
+  lichte. De foto in het deelvenster toont elke wijziging.
+- **Onzichtbaar watermerk**: niemand ziet het, en het vertelt waar een kopie is
+  gedeeld. Het zit nog in de meeste kopieën die verkleind of bijgesneden zijn
+  of een schermafbeelding zijn. Elke foto krijgt een nieuw, elke keer dat ze
+  gedeeld wordt.
 - **Maximale grootte**: het grootste aantal pixels van de langste zijde.
   Kies uit de lijst, of **Overig** om uw eigen aantal te typen. Een kleinere
   foto wordt nooit vergroot.
@@ -2603,34 +2609,37 @@ gemerkt.
   plaats van uw bestanden. Na een wijziging verstuurt de volgende bijwerking
   van een gedeeld album al zijn foto’s opnieuw.
 
-De naam is die welke uw camera of een ander programma in elke foto heeft
-geschreven. Een foto zonder naam krijgt de naam uit de instellingen, of uit
-het deelvenster. Hebben samen gedeelde foto’s meerdere makers, dan noemt de
-webpagina of de tekst van het bericht ze allemaal. Op Wikimedia Commons typt
-u de maker zelf.
+De naam die bij de licentie hoort, is die welke uw camera of een ander
+programma in elke foto heeft geschreven. Een foto zonder naam krijgt de naam
+uit de instellingen, of uit het deelvenster. Hebben samen gedeelde foto’s
+meerdere makers, dan noemt de webpagina of de tekst van het bericht ze
+allemaal. Op Wikimedia Commons typt u de maker zelf.
 
-Met een naam, een code of een kleinere grootte krijgt Immich JPEG-kopieën in
-plaats van uw bestanden, zonder de raw-bestanden. Met een code wordt een
-foto die u opnieuw deelt opnieuw verstuurd, als nieuwe kopie. In een album
-dat als webpagina is gedeeld, houdt elke foto haar code.
+Met een tekst, een watermerk of een kleinere grootte krijgt Immich JPEG-kopieën
+in plaats van uw bestanden, zonder de raw-bestanden. Met een watermerk wordt
+een foto die u opnieuw deelt opnieuw verstuurd, als nieuwe kopie. In een album
+dat als webpagina is gedeeld, houdt elke foto haar watermerk.
 
-### Waar komt deze kopie vandaan?
+### Een watermerk controleren
 
 U vindt een van uw foto’s op een website en vraagt u af waar die vandaan is
-gehaald. Kies in het menu rechtsboven **Waar komt deze kopie vandaan?**.
+gehaald. Klik op **Delen** en dan op **Watermerk controleren…**. Het staat ook
+in het menu rechtsboven.
 
-- Er staat een code op de foto: typ die.
-- Er staat geen code op: bewaar de foto, of een schermafdruk ervan, en kies
-  het bestand. *rangée* vergelijkt die met de foto’s die u gedeeld hebt en
-  zoekt daarna de verborgen code. Alles gebeurt op uw computer.
+Geef de afbeelding aan *rangée*, of een schermafbeelding ervan:
 
-*rangée* toont welke foto het is, waar u die kopie hebt gedeeld en wanneer. De
-code van elke kopie staat ook in het rechterpaneel, naast de link.
+- sleep die naar het venster;
+- of kopieer die ergens anders en klik op **Plakken**;
+- of sla die op en klik op **Afbeelding kiezen…**.
+
+*rangée* toont welke foto het is, waar u die kopie hebt gedeeld en wanneer.
+Alles gebeurt op uw computer.
 
 Grenzen: er wordt alleen gezocht tussen de foto’s die vanuit de open
-verzamelingen zijn gedeeld. Een kopie zonder code wordt herkend, maar *rangée*
-kan niet zeggen van welke keer delen ze komt. Een heel klein stuk van een foto,
-of een sterk veranderde kopie, wordt misschien niet herkend.
+verzamelingen zijn gedeeld. Een kopie zonder watermerk wordt ook herkend, maar
+dan kan *rangée* alleen alle plaatsen noemen waar u de foto hebt gedeeld. Een
+heel klein stuk van een foto, of een sterk veranderde kopie, wordt misschien
+niet herkend.
 
 ## Verifiëren, en de gezondheid van schijven
 
@@ -2868,7 +2877,7 @@ tekenen.
   opslag en de prijs ervan.
 - **Delen**: eerst uw naam; daarna, op dezelfde pagina, alles wat wordt
   ingesteld voor **Webpagina**, **Immich**, **Pixelfed** en **Wikimedia
-  Commons**: de licentie, uw naam, de codes, de maximale grootte en de
+  Commons**: de licentie, de tekst, het watermerk, de maximale grootte en de
   JPEG-kwaliteit van de gedeelde foto’s. Webpagina heeft ook de lijst van de
   gedeelde albums.
 - **Plaatsen**: de plaatsnamendienst, met een knop die de gebruikelijke

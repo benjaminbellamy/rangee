@@ -11,7 +11,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::asked_window::{self, Reply};
-use crate::copy_window::Clue;
+use crate::copy_window::Copy;
 use crate::costs_window;
 use crate::hold_window::stays_told;
 use crate::manual::Section;
@@ -1763,12 +1763,12 @@ pub fn spawn_commons_taken(sender: Sender<Message>, account: u32, photos: Vec<Ph
     });
 }
 
-/// Looks on these drives for the shared photo a copy was made of. Nothing is told once it is
-/// stopped.
+/// Looks in these libraries for the shared photo a copy was made of. Nothing
+/// is told once it is stopped.
 pub fn spawn_trace(
     sender: Sender<Message>,
     drives: Vec<PathBuf>,
-    clue: Clue,
+    copy: Copy,
     stop: Arc<AtomicBool>,
 ) {
     thread::spawn(move || {
@@ -1777,17 +1777,15 @@ pub fn spawn_trace(
             compared: 0,
             unread: 0,
         };
+        let copy = match copy {
+            Copy::File(file) => traced::read_copy(&file).map_err(reason),
+            Copy::Picture(picture) => Ok(traced::FoundCopy::new(&picture)),
+        };
         let last = drives.len().saturating_sub(1);
         for (nth, root) in drives.into_iter().enumerate() {
-            let looked = match &clue {
-                Clue::Code(code) => traced::by_code(&root, code).map(|found| {
-                    Some(traced::Search {
-                        found,
-                        compared: 0,
-                        unread: 0,
-                    })
-                }),
-                Clue::Picture(file) => traced::by_picture(&root, file, &stop),
+            let looked = match &copy {
+                Ok(copy) => traced::photo_of(&root, copy, &stop).map_err(reason),
+                Err(error) => Err(error.clone()),
             };
             let told = match looked {
                 Ok(None) => return,
@@ -1800,9 +1798,9 @@ pub fn spawn_trace(
                     }
                     Ok(so_far)
                 }
-                Err(error) => Err(reason(error)),
+                Err(error) => Err(error),
             };
-            return post(&sender, Message::CopyTraced { root, clue, told });
+            return post(&sender, Message::CopyTraced { root, told });
         }
     });
 }

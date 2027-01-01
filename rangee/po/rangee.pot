@@ -1562,43 +1562,31 @@ msgstr ""
 msgid "On for a library that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as that of a laptop: it keeps the albums it holds and those you choose"
 msgstr ""
 
-msgid "No photo of this library was shared with this code."
-msgstr ""
-
 msgid "No photo of this library was shared yet."
 msgstr ""
 
 msgid "This is none of the photos you shared from this library."
 msgstr ""
 
-msgid "Where does this copy come from?"
+msgid "Check a watermark"
 msgstr ""
 
-msgid "You found one of your photos somewhere? rangée tells which one it is, and where you shared that copy."
+msgid "You found one of your photos somewhere? Give it to rangée, or a screenshot of it: it tells which photo it is, and where you shared it. Everything happens on your computer."
 msgstr ""
 
-msgid "A code is written on the photo"
+msgid "Drop the picture here"
 msgstr ""
 
-msgid "Each shared copy has its own code: it tells which share this one comes from"
+msgid "Choose a picture…"
 msgstr ""
 
-msgid "Look for this code"
+msgid "When the picture is saved on your computer. The file is only read"
 msgstr ""
 
-msgid "Look for the photo that was shared with this code (Enter)"
+msgid "Paste"
 msgstr ""
 
-msgid "No code is written on it"
-msgstr ""
-
-msgid "Save the photo you found on your computer, or a screenshot of it, then choose it here. rangée compares it with the photos you shared, and looks for a hidden code in it."
-msgstr ""
-
-msgid "Choose the photo…"
-msgstr ""
-
-msgid "Choose the file of the copy you found; it is only read"
+msgid "When you copied the picture on a website, or took a screenshot (Ctrl+V)"
 msgstr ""
 
 msgid "Comparing it with the photos you shared…"
@@ -1613,7 +1601,7 @@ msgstr ""
 msgid "This is one of your photos."
 msgstr ""
 
-msgid "No hidden code was found in this copy. You shared the photo here:"
+msgid "rangée finds no watermark in this copy. You shared the photo here:"
 msgstr ""
 
 msgid "Open the shared copy"
@@ -3269,7 +3257,7 @@ msgstr ""
 msgid "When you find a copy of your photo somewhere, it tells where you shared it. Useful when you share the same photo in several places, or with several people"
 msgstr ""
 
-msgid "Nobody sees it. If you find the photo somewhere later, even smaller, cut or as a screenshot, rangée tells where you shared it: in the menu, choose “Where does this copy come from?”."
+msgid "Nobody sees it. If you find the photo somewhere later, even smaller, cut or as a screenshot, rangée tells where you shared it: press Share, then “Check a watermark…”."
 msgstr ""
 
 msgid "All rights reserved"
@@ -4940,6 +4928,9 @@ msgstr ""
 msgid "No account to share with yet"
 msgstr ""
 
+msgid "Check a watermark…"
+msgstr ""
+
 msgid "Image to clipboard"
 msgstr ""
 
@@ -6525,6 +6516,9 @@ msgid "Not connected: the server was told no."
 msgstr ""
 
 msgid "Choose the photo you found"
+msgstr ""
+
+msgid "There is no picture here. Save it on your computer, then choose it."
 msgstr ""
 
 msgid "Open a library first: the photos go to their album there."

@@ -168,7 +168,7 @@ pub fn hidden_tooltip() -> String {
 /// What the watermark is for.
 pub fn hidden_note() -> String {
     tr(
-        "Nobody sees it. If you find the photo somewhere later, even smaller, cut or as a screenshot, rangée tells where you shared it: in the menu, choose “Where does this copy come from?”.",
+        "Nobody sees it. If you find the photo somewhere later, even smaller, cut or as a screenshot, rangée tells where you shared it: press Share, then “Check a watermark…”.",
     )
 }
 

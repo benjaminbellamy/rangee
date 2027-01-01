@@ -1,12 +1,13 @@
 //! Where a copy of a photo found somewhere comes from: which photo of the
-//! drive it is, and where that copy was shared, by the code it bears.
+//! library it is, and where that copy was shared, by its watermark.
 
 use std::path::Path;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use crate::heif::Pixels;
-use crate::hidden::{FoundCopy, Likeness};
+pub use crate::hidden::FoundCopy;
+use crate::hidden::Likeness;
 use crate::library_db::Library;
 use crate::marks::Marks;
 use crate::publish::Published;
@@ -30,7 +31,7 @@ pub struct Traced {
     /// The folder of the album, by its place on the drive.
     pub folder: String,
     pub stem: String,
-    /// Where this very copy was shared, when its code tells.
+    /// Where this very copy was shared, when its watermark tells.
     pub copy: Option<Published>,
     /// Everywhere the photo was shared.
     pub shared: Vec<Published>,
@@ -71,17 +72,6 @@ impl Traced {
     }
 }
 
-/// The photo shared with a code, as someone reads it on a copy.
-pub fn by_code(root: &Path, typed: &str) -> Result<Option<Traced>> {
-    let code: String = typed
-        .chars()
-        .filter(|letter| !letter.is_whitespace())
-        .flat_map(char::to_uppercase)
-        .collect();
-    let mut photos = shared_photos(root)?.into_iter();
-    Ok(photos.find_map(|photo| photo.bearing(&code)))
-}
-
 /// Does the same work on each, several at once, until it is stopped.
 fn at_once<T: Sync, R: Send>(
     all: &[T],
@@ -111,14 +101,18 @@ fn at_once<T: Sync, R: Send>(
         .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
-/// Looks among the shared photos for the one a picture file is a copy of.
-/// `None` when it was stopped.
-pub fn by_picture(root: &Path, file: &Path, stop: &AtomicBool) -> Result<Option<Search>> {
+/// Reads the copy that was found.
+pub fn read_copy(file: &Path) -> Result<FoundCopy> {
     let picture = picture_within(file, COPY)?.ok_or_else(|| Error::Picture {
         path: file.to_path_buf(),
         reason: "it holds no picture".to_string(),
     })?;
-    let copy = FoundCopy::new(&picture);
+    Ok(FoundCopy::new(&picture))
+}
+
+/// Looks among the shared photos for the one this is a copy of. `None` when
+/// it was stopped.
+pub fn photo_of(root: &Path, copy: &FoundCopy, stop: &AtomicBool) -> Result<Option<Search>> {
     let mut photos = shared_photos(root)?;
     let read = |photo: &Traced, edge: u32| -> Result<Option<Pixels>> {
         Marks::picture_to_try(&root.join(&photo.folder), &photo.stem, edge)
@@ -149,7 +143,7 @@ pub fn by_picture(root: &Path, file: &Path, stop: &AtomicBool) -> Result<Option<
     if stop.load(Ordering::Relaxed) {
         return Ok(None);
     }
-    // Photos taken one after the other are the same to look at: the code
+    // Photos taken one after the other are the same to look at: the watermark
     // tells which one it is, and failing that the likeness.
     let best = told
         .into_iter()

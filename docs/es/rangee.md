@@ -31,7 +31,7 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 - [Compartir en Immich](#compartir-en-immich)
 - [Compartir en Pixelfed](#compartir-en-pixelfed)
 - [Compartir un álbum como página web](#compartir-un-álbum-como-página-web)
-- [Licencia, nombre y códigos en las fotos compartidas](#licencia-nombre-y-códigos-en-las-fotos-compartidas)
+- [Licencia, texto y marca de agua en las fotos compartidas](#licencia-texto-y-marca-de-agua-en-las-fotos-compartidas)
 - [Verificar, y la salud de los discos](#verificar-y-la-salud-de-los-discos)
 - [Cómo se guardan las fotos en la fototeca](#cómo-se-guardan-las-fotos-en-la-fototeca)
 - [La privacidad y la red](#la-privacidad-y-la-red)
@@ -2332,13 +2332,13 @@ clave y los nombres de las personas.
 Las fotos marcadas para la papelera, o que están en ella, nunca se
 comparten.
 
-Un archivo que el servidor ya tiene no se envía de nuevo. Con un código en
-las fotos, cada vez que las compartes se envían copias nuevas. Si has
-editado una foto después de compartirla, la nueva versión se apila sobre la
-antigua, y no se borra nada en el servidor. Una foto compartida lleva un
-«↑», y el panel derecho enlaza con ella en el servidor. Se guardan todos los
-enlaces. Una foto compartida en varios sitios, o varias veces en el mismo,
-los muestra todos en el panel derecho, el más reciente primero.
+Un archivo que el servidor ya tiene no se envía de nuevo. Con una marca de
+agua, cada vez que las compartes se envían copias nuevas. Si has editado una
+foto después de compartirla, la nueva versión se apila sobre la antigua, y no
+se borra nada en el servidor. Una foto compartida lleva un «↑», y el panel
+derecho enlaza con ella en el servidor. Se guardan todos los enlaces. Una foto
+compartida en varios sitios, o varias veces en el mismo, los muestra todos en
+el panel derecho, el más reciente primero.
 
 Límites: los vídeos no se envían; el pie de foto, las estrellas, las
 palabras clave y los nombres que cambias después de enviar una foto no se
@@ -2480,9 +2480,9 @@ foto seleccionada, se toman todas las fotos mostradas. Una ventana pregunta:
 - Si la página tiene botones para descargar una foto, o todas en un archivo
   ZIP. Ese archivo lo hace el navegador de quien la mira: no ocupa espacio en
   el sitio web. No está marcado al principio.
-- La licencia, tu nombre, los códigos, el tamaño máximo y la calidad del
-  JPEG: mira [Licencia, nombre y códigos en las fotos
-  compartidas](#licencia-nombre-y-códigos-en-las-fotos-compartidas). La
+- La licencia, el texto, la marca de agua, el tamaño máximo y la calidad del
+  JPEG: mira [Licencia, texto y marca de agua en las fotos
+  compartidas](#licencia-texto-y-marca-de-agua-en-las-fotos-compartidas). La
   licencia también aparece al final de la página.
 
 La ventana dice cuánto ocupan las copias, y cuánto espacio queda cuando has
@@ -2523,8 +2523,9 @@ anotados. Hay tres botones:
   de dirección, el enlace antiguo ya no muestra nada, salvo si marcas **Llevar
   del enlace antiguo al nuevo**.
 - **Actualizar…** envía lo que ha cambiado desde entonces, como fotos nuevas, y
-  permite cambiar la licencia, los códigos y el tamaño. Necesita la fototeca de
-  las fotos. El enlace sigue siendo el mismo. Nada se actualiza por sí solo.
+  permite cambiar la licencia, el texto, la marca de agua y el tamaño. Necesita
+  la fototeca de las fotos. El enlace sigue siendo el mismo. Nada se actualiza
+  por sí solo.
 - **Dejar de compartir…** elimina la página y las copias en línea. El enlace
   ya no muestra nada.
 
@@ -2532,15 +2533,15 @@ Para las tres cosas, *rangée* tiene que poder llegar a la cuenta donde está el
 álbum. Si has perdido tus claves o tu contraseña, elimina tú las fotos allí,
 en el sitio web de la empresa.
 
-## Licencia, nombre y códigos en las fotos compartidas
+## Licencia, texto y marca de agua en las fotos compartidas
 
 Las fotos que compartes en Immich, en Pixelfed o como página web pueden decir
 quién las hizo, qué pueden hacer los demás con ellas y dónde se compartió cada
 copia. La configuración, en Compartir, tiene estas opciones para cada sitio. La
-licencia, el nombre y los códigos están desactivados al principio. Las fotos
-conservan su tamaño, salvo en los álbumes compartidos como página web: 2048
-píxeles. La ventana para compartir empieza con ellas, te deja cambiarlas para
-esa vez y muestra la foto tal como se compartirá. Las fotos de tu fototeca
+licencia, el texto y la marca de agua están desactivados al principio. Las
+fotos conservan su tamaño, salvo en los álbumes compartidos como página web:
+2048 píxeles. La ventana para compartir empieza con ellas, te deja cambiarlas
+para esa vez y muestra la foto tal como se compartirá. Las fotos de tu fototeca
 nunca se marcan.
 
 - **Licencia**: todos los derechos reservados, CC0 o una de las seis
@@ -2548,13 +2549,18 @@ nunca se marcan.
   archivos JPEG que se envían y, en Pixelfed, también al final del texto. Los
   sitios web suelen quitar lo que está escrito en los archivos. No puedes
   retirar una licencia de las copias ya compartidas.
-- **Tu nombre en la foto**: en letras pequeñas, claras u oscuras por sí
-  solas, en la esquina que elijas.
-- **Un código en la foto**: unas letras, como `R7K2`, en la misma esquina.
-  Cada foto recibe uno nuevo cada vez que se comparte.
-- **Un código escondido en la foto**: lo mismo, pero nadie lo ve. Sigue ahí
-  en la mayoría de las copias reducidas, recortadas o tomadas como captura
-  de pantalla.
+- **Texto en la foto**: lo que escribas, como «Para Anna», «Borrador» o tu
+  nombre. Déjalo vacío para no escribir nada. Todas las fotos compartidas
+  juntas reciben el mismo texto.
+- **Posición, tipo de letra, tamaño, color y opacidad** del texto. Hay seis
+  posiciones, arriba o abajo. El tipo de letra es uno de los de tu equipo. El
+  tamaño es el ancho del texto, en porcentaje del ancho de la foto. El color es
+  automático al principio: claro sobre una foto oscura, oscuro sobre una clara.
+  La foto de la ventana para compartir muestra cada cambio.
+- **Marca de agua invisible**: nadie la ve, y dice dónde se compartió una
+  copia. Sigue ahí en la mayoría de las copias reducidas, recortadas o tomadas
+  como captura de pantalla. Cada foto recibe una nueva cada vez que se
+  comparte.
 - **Tamaño máximo**: el máximo de píxeles del lado más largo. Elige uno de
   la lista, u **Otro** para escribir el tuyo. Una foto más pequeña nunca se
   agranda.
@@ -2564,35 +2570,37 @@ nunca se marcan.
   archivos. Tras un cambio, la siguiente actualización de un álbum
   compartido envía de nuevo todas sus fotos.
 
-El nombre es el que tu cámara u otra aplicación escribió en cada foto. Una
-foto que no contiene ninguno recibe el nombre escrito en la configuración, o
-en la ventana de compartir. Cuando las fotos compartidas juntas tienen varios
-autores, la página web o el texto de la publicación los nombra a todos. En
-Wikimedia Commons, el autor lo escribes tú.
+El nombre que acompaña a la licencia es el que tu cámara u otra aplicación
+escribió en cada foto. Una foto que no contiene ninguno recibe el nombre
+escrito en la configuración, o en la ventana de compartir. Cuando las fotos
+compartidas juntas tienen varios autores, la página web o el texto de la
+publicación los nombra a todos. En Wikimedia Commons, el autor lo escribes tú.
 
-Con un nombre, un código o un tamaño menor, Immich recibe copias JPEG en
-lugar de tus archivos, sin los archivos raw. Con un código, una foto que se
-comparte otra vez se envía otra vez, como una copia nueva. En un álbum
-compartido como página web, cada foto conserva su código.
+Con un texto, una marca de agua o un tamaño menor, Immich recibe copias JPEG en
+lugar de tus archivos, sin los archivos raw. Con una marca de agua, una foto
+que se comparte otra vez se envía otra vez, como una copia nueva. En un álbum
+compartido como página web, cada foto conserva su marca de agua.
 
-### ¿De dónde viene esta copia?
+### Comprobar una marca de agua
 
-Encuentras una de tus fotos en un sitio web y te preguntas de dónde la
-tomaron. En el menú de arriba a la derecha, elige **¿De dónde viene esta
-copia?**.
+Encuentras una de tus fotos en un sitio web y te preguntas de dónde la tomaron.
+Pulsa **Compartir** y luego **Comprobar una marca de agua…**. También está en
+el menú de arriba a la derecha.
 
-- Hay un código escrito en la foto: escríbelo.
-- No hay ningún código escrito: guarda la foto, o una captura de pantalla, y
-  elige el archivo. *rangée* la compara con las fotos que compartiste y luego
-  busca el código escondido. Todo se hace en tu equipo.
+Dale la imagen a *rangée*, o una captura de pantalla:
 
-*rangée* muestra qué foto es, dónde compartiste esa copia y cuándo. El código
-de cada copia también está en el panel derecho, junto a su enlace.
+- suéltala en la ventana;
+- o cópiala en otro sitio y pulsa **Pegar**;
+- o guárdala y pulsa **Elegir una imagen…**.
+
+*rangée* muestra qué foto es, dónde compartiste esa copia y cuándo. Todo ocurre
+en tu equipo.
 
 Límites: solo se busca entre las fotos compartidas desde las fototecas
-abiertas. Una copia sin código se reconoce, pero *rangée* no puede decir de qué
-vez que la compartiste viene. Es posible que no se reconozca un trozo muy
-pequeño de una foto o una copia muy cambiada.
+abiertas. Una copia sin marca de agua también se reconoce, pero entonces
+*rangée* solo puede decir todos los sitios donde compartiste la foto. Es
+posible que no se reconozca un trozo muy pequeño de una foto o una copia muy
+cambiada.
 
 ## Verificar, y la salud de los discos
 
@@ -2824,11 +2832,11 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
   claves y contraseñas, qué usa cada uno y, para la copia de seguridad, su
   frase de contraseña, si todos los álbumes van allí de forma predeterminada
   y, en S3, el tipo de almacenamiento y su precio.
-- **Compartir**: primero tu nombre; después, en la misma página, todo lo que
-  se ajusta para **Página web**, **Immich**, **Pixelfed** y **Wikimedia
-  Commons**: la licencia, tu nombre, los códigos, el tamaño máximo y la
-  calidad del JPEG de las fotos compartidas. Página web tiene además la lista
-  de los álbumes compartidos.
+- **Compartir**: primero tu nombre; después, en la misma página, todo lo que se
+  ajusta para **Página web**, **Immich**, **Pixelfed** y **Wikimedia Commons**:
+  la licencia, el texto, la marca de agua, el tamaño máximo y la calidad del
+  JPEG de las fotos compartidas. Página web tiene además la lista de los
+  álbumes compartidos.
 - **Lugares**: el servicio de nombres de lugares, con un botón que vuelve
   a poner el habitual; si las fotos sin posición toman una prestada, y
   dentro de cuántos minutos.

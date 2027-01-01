@@ -72,7 +72,7 @@ use crate::bring_window;
 use crate::button_face::{self, FACES};
 use crate::commons;
 use crate::copies_setup;
-use crate::copy_window::{Clue, CopyWindow};
+use crate::copy_window::{Copy, CopyWindow};
 use crate::cost;
 use crate::dashboard::{self, Dashboard};
 use crate::edit_window;
@@ -478,6 +478,8 @@ columnview.albums listview > row > cell { padding: 12px 14px; }
 .card.away .home-tile.missing > * { opacity: 1; }
 .home-tile.empty { background-color: alpha(currentColor, 0.06); }
 /* Known to hold nothing, unlike what is not known. */
+.drop-here { border: 2px dashed alpha(currentColor, 0.25); border-radius: 12px; padding: 24px; }
+.drop-here:drop(active) { border-color: @accent_color; box-shadow: none; }
 .home-tile.nothing { background: none; border: 2px dashed alpha(currentColor, 0.18); }
 .away-place { padding: 12px; }
 .navigation-sidebar row.current { background-color: alpha(currentColor, 0.1); }
@@ -3123,6 +3125,11 @@ fn fill_share_menu(menu: &gio::Menu, actions: &str, accounts: &[Account]) {
         let go = format!("{actions}.accounts");
         none.append(Some(&tr("Go to Accounts")), Some(&go));
         menu.append_section(Some(&tr("No account to share with yet")), &none);
+    }
+    if actions == "photo" {
+        let found = gio::Menu::new();
+        found.append(Some(&tr("Check a watermark…")), Some("menu.copy"));
+        menu.append_section(None, &found);
     }
 }
 
@@ -8691,9 +8698,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             (tr("Verify the libraries"), "verify", || {
                 Message::Go(Place::Verify)
             }),
-            (tr("Where does this copy come from?"), "copy", || {
-                Message::AskCopy
-            }),
+            (tr("Check a watermark…"), "copy", || Message::AskCopy),
         ],
         vec![
             (tr("Documentation"), "help", || Message::Go(Place::Help)),
@@ -14489,19 +14494,25 @@ impl Ui {
             }
             Message::ChooseCopy => {
                 let title = tr("Choose the photo you found");
-                self.choose_file(title, |file| Message::TraceCopy(Clue::Picture(file)));
+                self.choose_file(title, |file| Message::CopyGiven(Some(Copy::File(file))));
             }
-            Message::TraceCopy(clue) => {
+            Message::CopyGiven(copy) => {
                 let window = self.copy_window.borrow().clone();
-                if let Some(window) = window {
-                    let drives = self.open_roots();
-                    window.wait();
-                    tasks::spawn_trace(self.sender.clone(), drives, clue, window.stop.clone());
+                match (window, copy) {
+                    (Some(window), Some(copy)) => {
+                        let drives = self.open_roots();
+                        window.wait();
+                        tasks::spawn_trace(self.sender.clone(), drives, copy, window.stop.clone());
+                    }
+                    (Some(window), None) => window.refuse(&tr(
+                        "There is no picture here. Save it on your computer, then choose it.",
+                    )),
+                    (None, _) => {}
                 }
             }
-            Message::CopyTraced { root, clue, told } => {
+            Message::CopyTraced { root, told } => {
                 if let Some(window) = &*self.copy_window.borrow() {
-                    window.tell(&root, &clue, told, &self.shared_albums.borrow());
+                    window.tell(&root, told, &self.shared_albums.borrow());
                 }
             }
             Message::ShowInAlbum { folder, stem } => {
@@ -29406,7 +29417,7 @@ mod tests {
             fill_share_menu(&menu, actions, accounts);
             let mut told = Vec::new();
             for at in 0..menu.n_items() {
-                let title = text(menu.upcast_ref(), at, "label").unwrap();
+                let title = text(menu.upcast_ref(), at, "label").unwrap_or_default();
                 let places = menu.item_link(at, "section").unwrap();
                 for at in 0..places.n_items() {
                     let to = places.item_attribute_value(at, "target", None);
@@ -29427,13 +29438,17 @@ mod tests {
                 "Web page: photos… photo.link Some(3)",
                 "Immich: Family… photo.publish Some(5)",
                 "Pixelfed: Ada… photo.post Some(2)",
+                ": Check a watermark… menu.copy None",
             ]
         );
         // A post holds a few photos: a whole album does not go there.
         assert_eq!(offered("album", &accounts).len(), 3);
         assert_eq!(
             offered("photo", &accounts[3..4]),
-            ["No account to share with yet: Go to Accounts photo.accounts None"]
+            [
+                "No account to share with yet: Go to Accounts photo.accounts None",
+                ": Check a watermark… menu.copy None",
+            ]
         );
     }
 

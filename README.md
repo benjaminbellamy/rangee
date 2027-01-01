@@ -239,11 +239,14 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   own website by SFTP, FTPS or FTP.
 - Changes an album already shared as a web page, its title, its address or its
   photos, even while the library that holds them is away.
-- Writes a licence, the name of the author and a code on the shared copies, if
-  you ask for it. The name is the one your camera wrote in the photo, or yours
-  when there is none. The code can be hidden in the photo, where no one sees it.
-- Tells where a copy of your photo found on a website comes from: which photo
-  it is, and where and when you shared that copy.
+- Writes a licence and the name of the author in the shared copies, if you ask
+  for it. The name is the one your camera wrote in the photo, or yours when
+  there is none.
+- Writes a text on the shared copies, such as “Draft” or your name: you choose
+  its position, font, size, colour and opacity.
+- Hides an invisible watermark in the shared copies, if you want. Give *rangée*
+  a copy of your photo found on a website: it tells which photo it is, and
+  where and when you shared that copy.
 - Keeps a second copy of each library, on another disk or a NAS, in sync when
   you ask. You say of each album whether it goes to each copy; an icon shows
   whether it is there.
@@ -365,8 +368,6 @@ What is planned and not built yet, roughly in this order:
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.
-- **The codes on shared photos**, visible or hidden: a simpler way to choose and
-  use them.
 - **The main menu**, tidied up or removed: little is left in it.
 - **Ollama in scripts**: a Lua script asks a model about a photo, and uses the
   answer.

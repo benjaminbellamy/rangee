@@ -21,7 +21,7 @@ use rangee_core::pixelfed::{
 };
 use rangee_core::rights::{Licence, Rights};
 use rangee_core::sign_in::Said;
-use rangee_core::traced::{by_code, by_picture};
+use rangee_core::traced::{photo_of, read_copy};
 use serde_json::{Value, json};
 
 const ALBUM: &str = "2026/2026-08 Shoot";
@@ -364,19 +364,15 @@ fn a_part_of_a_shared_copy_tells_which_photo_it_is_and_where_it_was_shared() {
     let found = dir.path().join("found.jpg");
     std::fs::write(&found, jpeg_of(&part, 600, 450)).unwrap();
 
-    let search = by_picture(&drive, &found, &never).unwrap().unwrap();
+    let copy = read_copy(&found).unwrap();
+    let search = photo_of(&drive, &copy, &never).unwrap().unwrap();
     assert_eq!((search.compared, search.unread), (2, 0));
     let photo = search.found.unwrap();
     assert_eq!((&photo.folder, photo.stem.as_str()), (&folder, "A"));
     let place = photo.copy.clone().unwrap();
     assert_eq!(photo.shared, std::slice::from_ref(&place));
 
-    // The same by the code, however it is typed.
-    let code = place.code.unwrap().to_lowercase();
-    let typed = format!(" {} {}", &code[..2], &code[2..]);
-    assert_eq!(by_code(&drive, &typed).unwrap(), Some(photo));
-    assert_eq!(by_code(&drive, "").unwrap(), None);
-    let stopped = by_picture(&drive, &found, &AtomicBool::new(true)).unwrap();
+    let stopped = photo_of(&drive, &copy, &AtomicBool::new(true)).unwrap();
     assert_eq!(stopped, None);
 }
 

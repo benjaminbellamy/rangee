@@ -33,7 +33,7 @@ Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne su
 - [Partager sur Immich](#partager-sur-immich)
 - [Partager sur Pixelfed](#partager-sur-pixelfed)
 - [Partager un album en page web](#partager-un-album-en-page-web)
-- [Licence, nom et codes sur les photos partagées](#licence-nom-et-codes-sur-les-photos-partagées)
+- [Licence, texte et filigrane sur les photos partagées](#licence-texte-et-filigrane-sur-les-photos-partagées)
 - [Vérifier, et la santé des disques](#vérifier-et-la-santé-des-disques)
 - [Comment les photos sont rangées dans la
   photothèque](#comment-les-photos-sont-rangées-dans-la-photothèque)
@@ -2410,13 +2410,12 @@ Les photos marquées pour la corbeille, ou qui y sont, ne sont jamais
 partagées.
 
 Un fichier que le serveur détient déjà n’est pas envoyé à nouveau. Avec un
-code sur les photos, chaque partage envoie de nouvelles copies. Si vous avez
-retouché une photo depuis son partage, la nouvelle version est empilée sur
-l’ancienne, et rien n’est supprimé sur le serveur. Une photo partagée porte
-un « ↑ », et le panneau de droite donne un lien vers elle sur le serveur.
-Chaque lien est gardé. Une photo partagée à plusieurs endroits, ou plusieurs
-fois au même, les montre tous dans le panneau de droite, le plus récent en
-premier.
+filigrane, chaque partage envoie de nouvelles copies. Si vous avez retouché une
+photo depuis son partage, la nouvelle version est empilée sur l’ancienne, et
+rien n’est supprimé sur le serveur. Une photo partagée porte un « ↑ », et le
+panneau de droite donne un lien vers elle sur le serveur. Chaque lien est
+gardé. Une photo partagée à plusieurs endroits, ou plusieurs fois au même, les
+montre tous dans le panneau de droite, le plus récent en premier.
 
 Limites : les vidéos ne sont pas envoyées ; la légende, les étoiles, les
 mots-clés et les noms que vous changez après l’envoi d’une photo ne sont pas
@@ -2564,10 +2563,10 @@ affichées sont prises. Une fenêtre demande :
 - Si la page a des boutons pour télécharger une photo, ou toutes dans un
   fichier ZIP. Ce fichier est fait par le navigateur de la personne : il ne
   prend pas de place sur le site. Ce n’est pas coché au départ.
-- La licence, votre nom, les codes, la taille maximale et la qualité du
-  JPEG : voir [Licence, nom et codes sur les photos
-  partagées](#licence-nom-et-codes-sur-les-photos-partagées). La licence est
-  aussi montrée en bas de la page.
+- La licence, le texte, le filigrane, la taille maximale et la qualité du
+  JPEG : voir [Licence, texte et filigrane sur les photos
+  partagées](#licence-texte-et-filigrane-sur-les-photos-partagées). La licence
+  est aussi montrée en bas de la page.
 
 La fenêtre dit combien pèsent les copies, et combien de place il reste quand
 vous avez écrit ce que permet votre abonnement, avant que vous appuyiez sur
@@ -2608,8 +2607,8 @@ ils sont notés. Il y a trois boutons :
   un changement d’adresse, l’ancien lien ne montre plus rien, sauf si vous
   cochez **Envoyer l’ancien lien vers le nouveau**.
 - **Mettre à jour…** envoie ce qui a changé depuis, comme de nouvelles photos,
-  et permet de changer la licence, les codes et la taille. Il faut la
-  photothèque des photos. Le lien reste le même. Rien ne se met à jour tout
+  et permet de changer la licence, le texte, le filigrane et la taille. Il faut
+  la photothèque des photos. Le lien reste le même. Rien ne se met à jour tout
   seul.
 - **Cesser de partager…** supprime la page et les copies en ligne. Le lien
   ne montre alors plus rien.
@@ -2618,29 +2617,35 @@ Pour les trois, *rangée* doit pouvoir joindre le compte où est l’album. Si v
 avez perdu vos clés ou votre mot de passe, supprimez vous-même les photos
 là-bas, sur le site de l’entreprise.
 
-## Licence, nom et codes sur les photos partagées
+## Licence, texte et filigrane sur les photos partagées
 
 Les photos que vous partagez sur Immich, sur Pixelfed ou en page web peuvent
 dire qui les a prises, ce que les autres ont le droit d’en faire, et où chaque
 copie a été partagée. Les paramètres, sous Partage, ont ces choix pour chaque
-endroit. La licence, le nom et les codes sont désactivés au départ. Les photos
-gardent leur taille, sauf dans les albums partagés en page web : 2048 pixels.
-La fenêtre de partage les reprend, vous laisse les changer pour cette fois, et
-montre la photo telle qu’elle sera partagée. Les photos de votre photothèque ne
-sont jamais marquées.
+endroit. La licence, le texte et le filigrane sont désactivés au départ. Les
+photos gardent leur taille, sauf dans les albums partagés en page web : 2048
+pixels. La fenêtre de partage les reprend, vous laisse les changer pour cette
+fois, et montre la photo telle qu’elle sera partagée. Les photos de votre
+photothèque ne sont jamais marquées.
 
 - **Licence** : tous droits réservés, CC0, ou l’une des six licences Creative
   Commons, avec le nom de l’auteur. Elle est écrite dans les fichiers JPEG
   envoyés et, sur Pixelfed, à la fin du texte aussi. Les sites retirent
   souvent ce qui est écrit dans les fichiers. Vous ne pouvez pas retirer une
   licence aux copies déjà partagées.
-- **Votre nom sur la photo** : en petites lettres, claires ou foncées
-  d’elles-mêmes, dans le coin que vous choisissez.
-- **Un code sur la photo** : quelques lettres, comme `R7K2`, dans le même
-  coin. Chaque photo en reçoit un nouveau à chaque partage.
-- **Un code caché dans la photo** : la même chose, mais personne ne le voit.
-  Il est encore là dans la plupart des copies réduites, coupées ou prises en
-  capture d’écran.
+- **Texte sur la photo** : ce que vous tapez, comme « Pour Anna »,
+  « Brouillon » ou votre nom. Laissez vide pour ne rien écrire. Toutes les
+  photos partagées ensemble reçoivent le même texte.
+- **Position, police, taille, couleur et opacité** du texte. Il y a six
+  positions, en haut ou en bas. La police est une de celles de votre
+  ordinateur. La taille est la largeur du texte, en pour cent de la largeur de
+  la photo. La couleur est automatique au départ : claire sur une photo sombre,
+  sombre sur une photo claire. La photo de la fenêtre de partage montre chaque
+  changement.
+- **Filigrane invisible** : personne ne le voit, et il indique où une copie a
+  été partagée. Il est encore là dans la plupart des copies réduites, coupées
+  ou prises en capture d’écran. Chaque photo en reçoit un nouveau à chaque
+  partage.
 - **Taille maximale** : le nombre maximal de pixels du plus grand côté.
   Choisissez dans la liste, ou **Autre** pour taper le vôtre. Une photo plus
   petite n’est jamais agrandie.
@@ -2650,37 +2655,37 @@ sont jamais marquées.
   copies sont envoyées à la place de vos fichiers. Après un changement, la
   prochaine mise à jour d’un album partagé renvoie toutes ses photos.
 
-Le nom est celui que votre appareil ou une autre application a écrit dans
-chaque photo. Une photo qui n’en contient aucun reçoit le nom tapé dans les
-paramètres, ou dans la fenêtre de partage. Quand des photos partagées
-ensemble ont plusieurs auteurs, la page web ou le texte de la publication les
-nomme tous. Sur Wikimedia Commons, vous tapez l’auteur vous-même.
+Le nom qui accompagne la licence est celui que votre appareil ou une autre
+application a écrit dans chaque photo. Une photo qui n’en contient aucun reçoit
+le nom tapé dans les paramètres, ou dans la fenêtre de partage. Quand des
+photos partagées ensemble ont plusieurs auteurs, la page web ou le texte de la
+publication les nomme tous. Sur Wikimedia Commons, vous tapez l’auteur
+vous-même.
 
-Avec un nom, un code ou une taille réduite, Immich reçoit des copies JPEG à
-la place de vos fichiers, sans les fichiers bruts. Avec un code, une photo
-partagée à nouveau est envoyée à nouveau, comme une nouvelle copie. Dans un
-album partagé en page web, chaque photo garde son code.
+Avec un texte, un filigrane ou une taille réduite, Immich reçoit des copies
+JPEG à la place de vos fichiers, sans les fichiers bruts. Avec un filigrane,
+une photo partagée à nouveau est envoyée à nouveau, comme une nouvelle copie.
+Dans un album partagé en page web, chaque photo garde son filigrane.
 
-### D’où vient cette copie ?
+### Vérifier un filigrane
 
 Vous trouvez une de vos photos sur un site et vous vous demandez d’où elle a
-été prise. Dans le menu en haut à droite, choisissez **D’où vient cette
-copie ?**.
+été prise. Cliquez sur **Partager**, puis sur **Vérifier un filigrane…**. C’est
+aussi dans le menu en haut à droite.
 
-- Un code est écrit sur la photo : tapez-le.
-- Aucun code n’est écrit dessus : enregistrez la photo, ou une capture
-  d’écran, et choisissez le fichier. *rangée* la compare aux photos que vous
-  avez partagées, puis cherche le code caché. Tout se fait sur votre
-  ordinateur.
+Donnez l’image à *rangée*, ou une capture d’écran :
 
-*rangée* montre de quelle photo il s’agit, où vous avez partagé cette copie,
-et quand. Le code de chaque copie est aussi dans le panneau de droite, à
-côté de son lien.
+- déposez-la dans la fenêtre ;
+- ou copiez-la ailleurs, puis cliquez sur **Coller** ;
+- ou enregistrez-la, puis cliquez sur **Choisir une image…**.
+
+*rangée* montre de quelle photo il s’agit, où vous avez partagé cette copie, et
+quand. Tout se passe sur votre ordinateur.
 
 Limites : seules les photos partagées depuis les photothèques ouvertes sont
-comparées. Une copie sans code est reconnue, mais *rangée* ne peut pas dire de
-quel partage elle vient. Un très petit morceau de photo, ou une copie très
-modifiée, peut ne pas être reconnu.
+comparées. Une copie sans filigrane est reconnue aussi, mais *rangée* ne peut
+alors donner que tous les endroits où vous avez partagé la photo. Un très petit
+morceau de photo, ou une copie très modifiée, peut ne pas être reconnu.
 
 ## Vérifier, et la santé des disques
 
@@ -2916,10 +2921,9 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
   sauvegarde, sa phrase secrète, si tous les albums y vont par défaut et, sur
   S3, la sorte de stockage et son prix.
 - **Partage** : votre nom d’abord ; puis, sur la même page, tout ce qui se
-  règle pour **Page web**, **Immich**, **Pixelfed** et **Wikimedia
-  Commons** : la licence, votre nom, les codes, la taille maximale et la
-  qualité du JPEG des photos partagées. Page web a aussi la liste des albums
-  partagés.
+  règle pour **Page web**, **Immich**, **Pixelfed** et **Wikimedia Commons** :
+  la licence, le texte, le filigrane, la taille maximale et la qualité du JPEG
+  des photos partagées. Page web a aussi la liste des albums partagés.
 - **Lieux** : le service de noms de lieux, avec un bouton qui remet le service
   habituel ; si les photos sans position en empruntent une, et dans quelle
   limite de minutes.

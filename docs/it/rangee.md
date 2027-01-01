@@ -31,7 +31,7 @@ Un solo programma di foto per importare, ordinare, condividere e salvare. Funzio
 - [Condividere su Immich](#condividere-su-immich)
 - [Condividere su Pixelfed](#condividere-su-pixelfed)
 - [Condividere un album come pagina web](#condividere-un-album-come-pagina-web)
-- [Licenza, nome e codici sulle foto condivise](#licenza-nome-e-codici-sulle-foto-condivise)
+- [Licenza, testo e filigrana sulle foto condivise](#licenza-testo-e-filigrana-sulle-foto-condivise)
 - [La verifica, e la salute dei dischi](#la-verifica-e-la-salute-dei-dischi)
 - [Come sono archiviate le foto nella
   raccolta](#come-sono-archiviate-le-foto-nella-raccolta)
@@ -2326,13 +2326,13 @@ persone.
 Le foto contrassegnate per il cestino, o già nel cestino, non vengono mai
 condivise.
 
-Un file che il server possiede già non viene inviato di nuovo. Con un codice
-sulle foto, ogni condivisione invia nuove copie. Se una foto è stata
-modificata dopo la condivisione, la nuova versione viene impilata sulla
-vecchia, e sul server non viene eliminato nulla. Una foto condivisa porta un
-«↑», e il pannello destro ha un collegamento alla foto sul server. Ogni
-collegamento viene conservato. Una foto condivisa in più posti, o più volte
-nello stesso, li mostra tutti nel pannello destro, il più recente per primo.
+Un file che il server possiede già non viene inviato di nuovo. Con una
+filigrana, ogni condivisione invia nuove copie. Se una foto è stata modificata
+dopo la condivisione, la nuova versione viene impilata sulla vecchia, e sul
+server non viene eliminato nulla. Una foto condivisa porta un «↑», e il
+pannello destro ha un collegamento alla foto sul server. Ogni collegamento
+viene conservato. Una foto condivisa in più posti, o più volte nello stesso, li
+mostra tutti nel pannello destro, il più recente per primo.
 
 Limiti: i video non vengono inviati; la didascalia, le stelle, le parole
 chiave e i nomi cambiati dopo l'invio di una foto non vengono inviati di
@@ -2473,10 +2473,10 @@ mostrate. Una finestra chiede:
 - Se la pagina ha pulsanti per scaricare una foto, o tutte in un file ZIP.
   Quel file lo fa il browser di chi guarda: non occupa spazio sul sito.
   All'inizio non è spuntato.
-- La licenza, il proprio nome, i codici, la dimensione massima e la qualità
-  del JPEG: vedere [Licenza, nome e codici sulle foto
-  condivise](#licenza-nome-e-codici-sulle-foto-condivise). La licenza appare
-  anche in fondo alla pagina.
+- La licenza, il testo, la filigrana, la dimensione massima e la qualità del
+  JPEG: vedere [Licenza, testo e filigrana sulle foto
+  condivise](#licenza-testo-e-filigrana-sulle-foto-condivise). La licenza
+  appare anche in fondo alla pagina.
 
 La finestra dice quanto pesano le copie, e quanto spazio resta quando si è
 scritto quanto permette l'abbonamento, prima che si prema **Condividi**. Poi
@@ -2516,8 +2516,8 @@ annotati. Ci sono tre pulsanti:
   di indirizzo, il vecchio link non mostra più nulla, a meno di spuntare
   **Porta dal vecchio link al nuovo**.
 - **Aggiorna…** invia ciò che è cambiato da allora, come nuove foto, e permette
-  di cambiare la licenza, i codici e la dimensione. Serve la raccolta delle
-  foto. Il link resta lo stesso. Nulla si aggiorna da solo.
+  di cambiare la licenza, il testo, la filigrana e la dimensione. Serve la
+  raccolta delle foto. Il link resta lo stesso. Nulla si aggiorna da solo.
 - **Smetti di condividere…** elimina la pagina e le copie online. Il link
   non mostra più nulla.
 
@@ -2525,12 +2525,12 @@ Per tutte e tre le cose, *rangée* deve poter raggiungere l'account in cui si
 trova l'album. Se le chiavi o la password sono andate perse, eliminare le
 foto direttamente lì, sul sito dell'azienda.
 
-## Licenza, nome e codici sulle foto condivise
+## Licenza, testo e filigrana sulle foto condivise
 
 Le foto condivise su Immich, su Pixelfed o come pagina web possono dire chi le
 ha scattate, che cosa gli altri possono farne e dove ogni copia è stata
 condivisa. Le impostazioni, in Condivisione, hanno queste scelte per ogni
-posto. All'inizio la licenza, il nome e i codici sono disattivati. Le foto
+posto. All'inizio la licenza, il testo e la filigrana sono disattivati. Le foto
 mantengono la loro dimensione, tranne negli album condivisi come pagina web:
 2048 pixel. La finestra di condivisione parte da queste, permette di cambiarle
 per quella volta e mostra la foto come sarà condivisa. Le foto della raccolta
@@ -2541,13 +2541,18 @@ non vengono mai segnate.
   e, su Pixelfed, anche alla fine del testo. I siti tolgono spesso ciò che è
   scritto nei file. Non si può ritirare una licenza dalle copie già
   condivise.
-- **Il tuo nome sulla foto**: in piccolo, chiaro o scuro da sé, nell'angolo
-  scelto.
-- **Un codice sulla foto**: alcune lettere, come `R7K2`, nello stesso
-  angolo. Ogni foto ne riceve uno nuovo a ogni condivisione.
-- **Un codice nascosto nella foto**: la stessa cosa, ma nessuno lo vede. C'è
-  ancora nella maggior parte delle copie rimpicciolite, ritagliate o prese
-  da una schermata.
+- **Testo sulla foto**: ciò che si scrive, come «Per Anna», «Bozza» o il
+  proprio nome. Lasciare vuoto per non scrivere nulla. Tutte le foto condivise
+  insieme ricevono lo stesso testo.
+- **Posizione, carattere, dimensione, colore e opacità** del testo. Ci sono sei
+  posizioni, in alto o in basso. Il carattere è uno di quelli del computer. La
+  dimensione è la larghezza del testo, in percentuale della larghezza della
+  foto. Il colore all'inizio è automatico: chiaro su una foto scura, scuro su
+  una chiara. La foto nella finestra di condivisione mostra ogni cambiamento.
+- **Filigrana invisibile**: nessuno la vede, e dice dove una copia è stata
+  condivisa. C'è ancora nella maggior parte delle copie rimpicciolite,
+  ritagliate o prese da una schermata. Ogni foto ne riceve una nuova a ogni
+  condivisione.
 - **Dimensione massima**: il numero massimo di pixel del lato più lungo. Si
   sceglie dall'elenco, oppure **Altro** per scrivere il proprio. Una foto
   più piccola non viene mai ingrandita.
@@ -2557,35 +2562,36 @@ non vengono mai segnate.
   cambiamento, il prossimo aggiornamento di un album condiviso invia di
   nuovo tutte le sue foto.
 
-Il nome è quello che la fotocamera o un'altra applicazione ha scritto in ogni
-foto. Una foto che non ne contiene riceve il nome scritto nelle impostazioni,
-o nella finestra di condivisione. Quando le foto condivise insieme hanno più
-autori, la pagina web o il testo del post li nomina tutti. Su Wikimedia
-Commons, l'autore si scrive a mano.
+Il nome che accompagna la licenza è quello che la fotocamera o un'altra
+applicazione ha scritto in ogni foto. Una foto che non ne contiene riceve il
+nome scritto nelle impostazioni, o nella finestra di condivisione. Quando le
+foto condivise insieme hanno più autori, la pagina web o il testo del post li
+nomina tutti. Su Wikimedia Commons, l'autore si scrive a mano.
 
-Con un nome, un codice o una dimensione ridotta, Immich riceve copie JPEG al
-posto dei file, senza i file raw. Con un codice, una foto condivisa di nuovo
-viene inviata di nuovo, come una nuova copia. In un album condiviso come
-pagina web, ogni foto conserva il suo codice.
+Con un testo, una filigrana o una dimensione ridotta, Immich riceve copie JPEG
+al posto dei file, senza i file raw. Con una filigrana, una foto condivisa di
+nuovo viene inviata di nuovo, come una nuova copia. In un album condiviso come
+pagina web, ogni foto conserva la sua filigrana.
 
-### Da dove viene questa copia?
+### Controllare una filigrana
 
 Una delle proprie foto compare su un sito, e ci si chiede da dove sia stata
-presa. Nel menu in alto a destra, scegliere **Da dove viene questa copia?**.
+presa. Premere **Condividi**, poi **Controlla una filigrana…**. È anche nel
+menu in alto a destra.
 
-- Sulla foto è scritto un codice: scriverlo nel campo.
-- Non c'è scritto nessun codice: salvare la foto, o una sua schermata, e
-  scegliere il file. *rangée* la confronta con le foto condivise, poi cerca il
-  codice nascosto. Tutto avviene sul computer.
+Dare l'immagine a *rangée*, o una sua schermata:
+
+- trascinarla nella finestra;
+- oppure copiarla altrove, poi premere **Incolla**;
+- oppure salvarla, poi premere **Scegli un'immagine…**.
 
 *rangée* mostra di quale foto si tratta, dove quella copia è stata condivisa e
-quando. Il codice di ogni copia è anche nel pannello destro, accanto al suo
-collegamento.
+quando. Tutto avviene sul computer.
 
-Limiti: si cerca solo tra le foto condivise dalle raccolte aperte. Una copia
-senza codice viene riconosciuta, ma *rangée* non può dire da quale condivisione
-viene. Un pezzo molto piccolo di una foto, o una copia molto modificata, può
-non essere riconosciuto.
+Limiti: si cerca solo tra le foto condivise dalle raccolte aperte. Anche una
+copia senza filigrana viene riconosciuta, ma allora *rangée* può dire solo
+tutti i posti in cui la foto è stata condivisa. Un pezzo molto piccolo di una
+foto, o una copia molto modificata, può non essere riconosciuto.
 
 ## La verifica, e la salute dei dischi
 
@@ -2820,11 +2826,11 @@ una mappa.
   password, che cosa usa ognuno di essi e, per il backup, la passphrase, se
   tutti gli album ci vanno per impostazione predefinita e, su S3, il tipo di
   spazio e il suo prezzo.
-- **Condivisione**: prima il proprio nome; poi, nella stessa pagina, tutto
-  ciò che si imposta per **Pagina web**, **Immich**, **Pixelfed** e
-  **Wikimedia Commons**: la licenza, il proprio nome, i codici, la dimensione
-  massima e la qualità del JPEG delle foto condivise. Pagina web ha anche
-  l'elenco degli album condivisi.
+- **Condivisione**: prima il proprio nome; poi, nella stessa pagina, tutto ciò
+  che si imposta per **Pagina web**, **Immich**, **Pixelfed** e **Wikimedia
+  Commons**: la licenza, il testo, la filigrana, la dimensione massima e la
+  qualità del JPEG delle foto condivise. Pagina web ha anche l'elenco degli
+  album condivisi.
 - **Luoghi**: il servizio di nomi dei luoghi, con un pulsante che
   ripristina quello abituale; se le foto senza posizione ne prendono una
   in prestito, ed entro quanti minuti.

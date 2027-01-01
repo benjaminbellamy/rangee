@@ -53,7 +53,7 @@ FEATURES = {
     # Finding and looking.
     TEAL: (["Search"], ["Memories", "Map", "Slideshow", "Keywords"], ["Timeline", "People", "Places", "Filters", "Cameras and lenses", "Keyword cloud", "Full screen", "Mosaic"]),
     # Showing to others.
-    GREEN: (["Share"], ["Web page", "Immich", "Pixelfed"], ["Licence", "Name on the photo", "Hidden code", "Copy to the clipboard"]),
+    GREEN: (["Share"], ["Web page", "Immich", "Pixelfed"], ["Licence", "Text on the photo", "Watermark", "Copy to the clipboard"]),
     # Losing nothing.
     YELLOW: (["Backup"], ["3-2-1 rule", "Encryption", "Synced copies"], ["S3", "SFTP, FTPS, FTP", "NAS", "Restore", "Real cost", "Messages"]),
 }

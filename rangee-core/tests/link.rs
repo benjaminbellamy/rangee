@@ -28,7 +28,6 @@ use rangee_core::publish::{Published, shared_together};
 use rangee_core::rights::{Licence, Rights, authors_of};
 use rangee_core::s3::{Access, Bucket};
 use rangee_core::sync::{start_copy, sync};
-use rangee_core::traced::by_code;
 use sha2::{Digest, Sha256};
 
 const ALBUM: &str = "2026/2026-08 Shoot";
@@ -662,10 +661,13 @@ fn an_album_the_line_cut_is_remembered_and_goes_on_with_the_same_codes() {
     let mut library = Library::open_or_create(root).unwrap();
     library.sync().unwrap();
     let folder = FolderDb::open_read_only(&root.join(ALBUM)).unwrap();
-    for (stem, one) in folder.published().unwrap() {
-        let found = by_code(root, &one.code.unwrap()).unwrap().unwrap();
-        assert_eq!(found.stem, stem);
-        assert_eq!(found.copy.unwrap().link, album.link);
+    let known = library.published().unwrap();
+    let recorded = folder.published().unwrap();
+    assert_eq!(known.len(), recorded.len());
+    for ((_, known_stem, known), (stem, one)) in known.iter().zip(&recorded) {
+        assert_eq!((known_stem, known), (stem, one));
+        assert!(one.code.is_some());
+        assert_eq!(one.link, album.link);
     }
 }
 

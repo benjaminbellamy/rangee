@@ -1,4 +1,5 @@
-//! The window that tells where a copy of a photo found somewhere comes from.
+//! The window that tells where a copy of a photo found somewhere comes from,
+//! by its watermark.
 
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -8,6 +9,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
+use gtk::{gdk, glib};
+use rangee_core::heif::Pixels;
 use rangee_core::link::{SharedAlbum, link_now, still_shown};
 use rangee_core::publish::Published;
 use rangee_core::traced::{Search, Traced};
@@ -18,19 +21,45 @@ use crate::button_face::dress;
 use crate::message::{Message, post};
 use crate::window::{block_spinner, published_text, service_name};
 
-/// What is known of the copy.
+/// The copy that was found.
 #[derive(Debug, Clone)]
-pub enum Clue {
-    /// The code read on it, as it was typed.
-    Code(String),
-    /// A picture file of it.
-    Picture(PathBuf),
+pub enum Copy {
+    File(PathBuf),
+    /// Dropped or pasted from another application.
+    Picture(Arc<Pixels>),
+}
+
+/// The pixels of a picture another application gave.
+fn pixels_of(texture: &gdk::Texture) -> Pixels {
+    let mut reader = gdk::TextureDownloader::new(texture);
+    reader.set_format(gdk::MemoryFormat::R8g8b8);
+    let (bytes, stride) = reader.download_bytes();
+    let (wide, tall) = (texture.width() as usize, texture.height() as usize);
+    Pixels {
+        width: wide as u32,
+        height: tall as u32,
+        rgb: bytes
+            .chunks(stride)
+            .take(tall)
+            .flat_map(|row| &row[..wide * 3])
+            .copied()
+            .collect(),
+    }
+}
+
+/// The copy another application gave, when it is one.
+fn copy_in(value: &glib::Value) -> Option<Copy> {
+    if let Ok(texture) = value.get::<gdk::Texture>() {
+        return Some(Copy::Picture(Arc::new(pixels_of(&texture))));
+    }
+    let files = value.get::<gdk::FileList>().ok()?.files();
+    files.first()?.path().map(Copy::File)
 }
 
 pub struct CopyWindow {
     dialog: adw::Dialog,
-    /// What the copy is told by: grey while one is looked for.
-    clues: gtk::Box,
+    /// Where the copy is given: grey while its photo is looked for.
+    given: gtk::Box,
     answer: gtk::Box,
     sender: Sender<Message>,
     /// Set when the answer is no longer waited for.
@@ -63,14 +92,32 @@ fn when(shared: &Published) -> String {
 }
 
 /// What is said when no photo is found.
-fn nothing(clue: &Clue, search: &Search) -> String {
-    match clue {
-        Clue::Code(_) => tr("No photo of this library was shared with this code."),
-        Clue::Picture(_) if search.compared + search.unread == 0 => {
-            tr("No photo of this library was shared yet.")
-        }
-        Clue::Picture(_) => tr("This is none of the photos you shared from this library."),
+fn nothing(search: &Search) -> String {
+    match search.compared + search.unread {
+        0 => tr("No photo of this library was shared yet."),
+        _ => tr("This is none of the photos you shared from this library."),
     }
+}
+
+/// Takes the picture or the file that was copied in another application.
+fn ask_to_paste(clipboard: &gdk::Clipboard, sender: &Sender<Message>) {
+    let (clipboard, sender) = (clipboard.clone(), sender.clone());
+    glib::spawn_future_local(async move {
+        let mut copy = None;
+        for kind in [gdk::Texture::static_type(), gdk::FileList::static_type()] {
+            // What is there is of another kind, or none: the next is tried.
+            if let Ok(value) = clipboard
+                .read_value_future(kind, glib::Priority::DEFAULT)
+                .await
+            {
+                copy = copy_in(&value);
+            }
+            if copy.is_some() {
+                break;
+            }
+        }
+        post(&sender, Message::CopyGiven(copy));
+    });
 }
 
 impl CopyWindow {
@@ -84,78 +131,78 @@ impl CopyWindow {
         bar.add_top_bar(&adw::HeaderBar::new());
         bar.set_content(Some(&content));
         let dialog = adw::Dialog::builder()
-            .title(tr("Where does this copy come from?"))
+            .title(tr("Check a watermark"))
             .content_width(560)
             .child(&bar)
             .build();
         content.append(&text(
             &tr(
-                "You found one of your photos somewhere? rangée tells which one it is, and where you shared that copy.",
+                "You found one of your photos somewhere? Give it to rangée, or a screenshot of it: it tells which photo it is, and where you shared it. Everything happens on your computer.",
             ),
             "",
         ));
-
-        let clues = gtk::Box::new(gtk::Orientation::Vertical, 6);
-        clues.append(&text(&tr("A code is written on the photo"), "heading"));
-        let line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        let code = gtk::Entry::new();
-        code.set_hexpand(true);
-        code.set_placeholder_text(Some("R7K2"));
-        code.set_tooltip_text(Some(&tr(
-            "Each shared copy has its own code: it tells which share this one comes from",
-        )));
-        let look = button(
-            "system-search-symbolic",
-            &tr("Look for this code"),
-            &tr("Look for the photo that was shared with this code (Enter)"),
-        );
-        look.set_sensitive(false);
-        let typed = look.clone();
-        code.connect_changed(move |code| typed.set_sensitive(!code.text().trim().is_empty()));
-        let (asking, typed) = (sender.clone(), code.clone());
-        look.connect_clicked(move |_| {
-            post(
-                &asking,
-                Message::TraceCopy(Clue::Code(typed.text().to_string())),
-            );
-        });
-        let entered = look.clone();
-        code.connect_activate(move |_| {
-            entered.activate();
-        });
-        line.append(&code);
-        line.append(&look);
-        clues.append(&line);
-        let title = text(&tr("No code is written on it"), "heading");
-        title.set_margin_top(12);
-        clues.append(&title);
-        clues.append(&text(
-            &tr(
-                "Save the photo you found on your computer, or a screenshot of it, then choose it here. rangée compares it with the photos you shared, and looks for a hidden code in it.",
-            ),
-            "dim-label",
-        ));
-        let choose = button(
-            "document-open-symbolic",
-            &tr("Choose the photo…"),
-            &tr("Choose the file of the copy you found; it is only read"),
-        );
-        choose.set_halign(gtk::Align::Start);
-        let asking = sender.clone();
-        choose.connect_clicked(move |_| post(&asking, Message::ChooseCopy));
-        clues.append(&choose);
-        content.append(&clues);
         let answer = gtk::Box::new(gtk::Orientation::Vertical, 12);
         content.append(&answer);
+
+        let given = gtk::Box::new(gtk::Orientation::Vertical, 12);
+        given.add_css_class("drop-here");
+        let image = gtk::Image::from_icon_name("image-x-generic-symbolic");
+        image.set_pixel_size(48);
+        image.add_css_class("dim-label");
+        given.append(&image);
+        let drop_here = gtk::Label::new(Some(&tr("Drop the picture here")));
+        drop_here.add_css_class("heading");
+        given.append(&drop_here);
+        let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        buttons.set_halign(gtk::Align::Center);
+        let choose = button(
+            "document-open-symbolic",
+            &tr("Choose a picture…"),
+            &tr("When the picture is saved on your computer. The file is only read"),
+        );
+        let asking = sender.clone();
+        choose.connect_clicked(move |_| post(&asking, Message::ChooseCopy));
+        buttons.append(&choose);
+        let paste = button(
+            "edit-paste-symbolic",
+            &tr("Paste"),
+            &tr("When you copied the picture on a website, or took a screenshot (Ctrl+V)"),
+        );
+        let asking = sender.clone();
+        paste.connect_clicked(move |paste| ask_to_paste(&paste.clipboard(), &asking));
+        buttons.append(&paste);
+        given.append(&buttons);
+        content.append(&given);
+
+        let target = gtk::DropTarget::new(glib::Type::INVALID, gdk::DragAction::COPY);
+        target.set_types(&[gdk::Texture::static_type(), gdk::FileList::static_type()]);
+        let asking = sender.clone();
+        target.connect_drop(move |_, value, _, _| {
+            post(&asking, Message::CopyGiven(copy_in(value)));
+            true
+        });
+        given.add_controller(target);
+        let keys = gtk::EventControllerKey::new();
+        keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+        let asking = sender.clone();
+        let pasting = paste.clone();
+        keys.connect_key_pressed(move |_, key, _, held| {
+            if key == gdk::Key::v && held.contains(gdk::ModifierType::CONTROL_MASK) {
+                ask_to_paste(&pasting.clipboard(), &asking);
+                return glib::Propagation::Stop;
+            }
+            glib::Propagation::Proceed
+        });
+        dialog.add_controller(keys);
 
         let stop = Arc::new(AtomicBool::new(false));
         let closed = stop.clone();
         dialog.connect_closed(move |_| closed.store(true, Ordering::Relaxed));
         dialog.present(Some(parent));
-        code.grab_focus();
+        choose.grab_focus();
         Rc::new(CopyWindow {
             dialog,
-            clues,
+            given,
             answer,
             sender: sender.clone(),
             stop,
@@ -173,7 +220,7 @@ impl CopyWindow {
     /// Shows that a copy is being looked for.
     pub fn wait(&self) {
         self.clear();
-        self.clues.set_sensitive(false);
+        self.given.set_sensitive(false);
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
         line.append(&block_spinner(24));
         let says = text(&tr("Comparing it with the photos you shared…"), "dim-label");
@@ -194,24 +241,24 @@ impl CopyWindow {
         self.answer.append(&line);
     }
 
-    /// Shows what was found for a clue in the library at `root`, which shared
-    /// these `albums` by a link.
-    pub fn tell(
-        &self,
-        root: &Path,
-        clue: &Clue,
-        told: Result<Search, String>,
-        albums: &[SharedAlbum],
-    ) {
+    /// Says why what was given is no picture to look for.
+    pub fn refuse(&self, why: &str) {
         self.clear();
-        self.clues.set_sensitive(true);
+        self.answer.append(&text(why, "error"));
+    }
+
+    /// Shows what was found in the library at `root`, which shared
+    /// these `albums` by a link.
+    pub fn tell(&self, root: &Path, told: Result<Search, String>, albums: &[SharedAlbum]) {
+        self.clear();
+        self.given.set_sensitive(true);
         let search = match told {
             Ok(search) => search,
             Err(error) => return self.answer.append(&text(&error, "error")),
         };
         match &search.found {
-            Some(photo) => self.show(root, clue, photo, albums),
-            None => self.answer.append(&text(&nothing(clue, &search), "")),
+            Some(photo) => self.show(root, photo, albums),
+            None => self.answer.append(&text(&nothing(&search), "")),
         }
         if search.unread > 0 {
             let unread = ngettext(
@@ -224,7 +271,7 @@ impl CopyWindow {
         }
     }
 
-    fn show(&self, root: &Path, clue: &Clue, photo: &Traced, albums: &[SharedAlbum]) {
+    fn show(&self, root: &Path, photo: &Traced, albums: &[SharedAlbum]) {
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 16);
         match small_texture(&root.join(&photo.folder), &photo.stem) {
             Ok(Some(texture)) => {
@@ -248,12 +295,10 @@ impl CopyWindow {
             }
             None => {
                 says.append(&text(&tr("This is one of your photos."), "heading"));
-                if let Clue::Picture(_) = clue {
-                    says.append(&text(
-                        &tr("No hidden code was found in this copy. You shared the photo here:"),
-                        "",
-                    ));
-                }
+                says.append(&text(
+                    &tr("rangée finds no watermark in this copy. You shared the photo here:"),
+                    "",
+                ));
                 for place in &photo.shared {
                     says.append(&text(&published_text(place, &photo.shared), ""));
                 }

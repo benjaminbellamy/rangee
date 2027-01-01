@@ -1568,44 +1568,32 @@ msgstr "Pour les albums qui ne doivent pas suivre le choix ci-dessus, par exempl
 msgid "On for a library that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as that of a laptop: it keeps the albums it holds and those you choose"
 msgstr "Oui pour une photothèque qui doit tout contenir : chaque synchronisation lui apporte les albums qui lui manquent. Non pour une petite, comme celle d’un portable : elle garde les albums qu’elle a et ceux que vous choisissez"
 
-msgid "No photo of this library was shared with this code."
-msgstr "Aucune photo de cette photothèque n’a été partagée avec ce code."
-
 msgid "No photo of this library was shared yet."
 msgstr "Aucune photo de cette photothèque n’a encore été partagée."
 
 msgid "This is none of the photos you shared from this library."
 msgstr "Ce n’est aucune des photos que vous avez partagées depuis cette photothèque."
 
-msgid "Where does this copy come from?"
-msgstr "D’où vient cette copie ?"
+msgid "Check a watermark"
+msgstr "Vérifier un filigrane"
 
-msgid "You found one of your photos somewhere? rangée tells which one it is, and where you shared that copy."
-msgstr "Vous avez trouvé une de vos photos quelque part ? rangée vous dit laquelle c’est, et où vous avez partagé cette copie."
+msgid "You found one of your photos somewhere? Give it to rangée, or a screenshot of it: it tells which photo it is, and where you shared it. Everything happens on your computer."
+msgstr "Vous avez trouvé une de vos photos quelque part ? Donnez-la à rangée, ou une capture d’écran : il indique de quelle photo il s’agit, et où vous l’avez partagée. Tout se passe sur votre ordinateur."
 
-msgid "A code is written on the photo"
-msgstr "Un code est écrit sur la photo"
+msgid "Drop the picture here"
+msgstr "Déposez l’image ici"
 
-msgid "Each shared copy has its own code: it tells which share this one comes from"
-msgstr "Chaque copie partagée a son propre code : il dit de quel partage vient celle-ci"
+msgid "Choose a picture…"
+msgstr "Choisir une image…"
 
-msgid "Look for this code"
-msgstr "Chercher ce code"
+msgid "When the picture is saved on your computer. The file is only read"
+msgstr "Quand l’image est enregistrée sur votre ordinateur. Le fichier est seulement lu"
 
-msgid "Look for the photo that was shared with this code (Enter)"
-msgstr "Chercher la photo partagée avec ce code (Entrée)"
+msgid "Paste"
+msgstr "Coller"
 
-msgid "No code is written on it"
-msgstr "Aucun code n’est écrit dessus"
-
-msgid "Save the photo you found on your computer, or a screenshot of it, then choose it here. rangée compares it with the photos you shared, and looks for a hidden code in it."
-msgstr "Enregistrez sur votre ordinateur la photo trouvée, ou une capture d’écran, puis choisissez-la ici. rangée la compare aux photos que vous avez partagées et y cherche un code caché."
-
-msgid "Choose the photo…"
-msgstr "Choisir la photo…"
-
-msgid "Choose the file of the copy you found; it is only read"
-msgstr "Choisir le fichier de la copie trouvée ; il est seulement lu"
+msgid "When you copied the picture on a website, or took a screenshot (Ctrl+V)"
+msgstr "Quand vous avez copié l’image sur un site, ou fait une capture d’écran (Ctrl+V)"
 
 msgid "Comparing it with the photos you shared…"
 msgstr "Comparaison avec les photos que vous avez partagées…"
@@ -1619,8 +1607,8 @@ msgstr "Vous avez partagé cette copie sur {place} : {date}."
 msgid "This is one of your photos."
 msgstr "C’est une de vos photos."
 
-msgid "No hidden code was found in this copy. You shared the photo here:"
-msgstr "Aucun code caché n’a été trouvé dans cette copie. Vous avez partagé la photo ici :"
+msgid "rangée finds no watermark in this copy. You shared the photo here:"
+msgstr "rangée ne trouve aucun filigrane dans cette copie. Vous avez partagé la photo ici :"
 
 msgid "Open the shared copy"
 msgstr "Ouvrir la copie partagée"
@@ -3275,8 +3263,8 @@ msgstr "Baissez-la quand les photos sont trop lourdes à envoyer ou lentes à ch
 msgid "When you find a copy of your photo somewhere, it tells where you shared it. Useful when you share the same photo in several places, or with several people"
 msgstr "Quand vous trouvez une copie de votre photo quelque part, il indique où vous l’avez partagée. Utile quand vous partagez la même photo à plusieurs endroits, ou avec plusieurs personnes"
 
-msgid "Nobody sees it. If you find the photo somewhere later, even smaller, cut or as a screenshot, rangée tells where you shared it: in the menu, choose “Where does this copy come from?”."
-msgstr "Personne ne le voit. Si vous retrouvez la photo quelque part plus tard, même plus petite, recadrée ou en capture d’écran, rangée indique où vous l’avez partagée : dans le menu, choisissez « D’où vient cette copie ? »."
+msgid "Nobody sees it. If you find the photo somewhere later, even smaller, cut or as a screenshot, rangée tells where you shared it: press Share, then “Check a watermark…”."
+msgstr "Personne ne le voit. Si vous retrouvez la photo quelque part plus tard, même plus petite, recadrée ou en capture d’écran, rangée indique où vous l’avez partagée : cliquez sur Partager, puis « Vérifier un filigrane… »."
 
 msgid "All rights reserved"
 msgstr "Tous droits réservés"
@@ -4946,6 +4934,9 @@ msgstr "Wikimedia Commons"
 msgid "No account to share with yet"
 msgstr "Pas encore de compte avec lequel partager"
 
+msgid "Check a watermark…"
+msgstr "Vérifier un filigrane…"
+
 msgid "Image to clipboard"
 msgstr "Image dans le presse-papiers"
 
@@ -6532,6 +6523,9 @@ msgstr "Non connecté : vous avez refusé sur le serveur."
 
 msgid "Choose the photo you found"
 msgstr "Choisir la photo trouvée"
+
+msgid "There is no picture here. Save it on your computer, then choose it."
+msgstr "Il n’y a pas d’image ici. Enregistrez-la sur votre ordinateur, puis choisissez-la."
 
 msgid "Open a library first: the photos go to their album there."
 msgstr "Ouvrez d’abord une photothèque : les photos vont dans leur album dans cette photothèque."

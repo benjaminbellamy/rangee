@@ -1154,15 +1154,17 @@ pub enum Message {
     AssistantMay(crate::settings::Assistant, bool),
     /// What a model made of the sentence typed in the address bar.
     Asked(Result<Reply, String>),
-    /// Opens the window that tells where a copy of a photo comes from.
+    /// Opens the window that tells where a copy of a photo comes from, by
+    /// its watermark.
     AskCopy,
-    /// Asks which file is the copy, then looks for its photo.
+    /// Asks which file is the copy.
     ChooseCopy,
-    TraceCopy(crate::copy_window::Clue),
-    /// What was found in the library of the drive for this copy.
+    /// Looks for the photo of this copy. `None` when what was dropped or
+    /// pasted is no picture.
+    CopyGiven(Option<crate::copy_window::Copy>),
+    /// What was found in the library for this copy.
     CopyTraced {
         root: PathBuf,
-        clue: crate::copy_window::Clue,
         told: Result<rangee_core::traced::Search, String>,
     },
     /// Goes to the album of a photo, and selects the photo there.

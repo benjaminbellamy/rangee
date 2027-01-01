@@ -28206,9 +28206,9 @@ impl Ui {
         };
         let drive = shown
             .or_else(|| self.drive_of_album(&mosaic.album))
-            .or_else(|| self.library_root());
+            .or_else(|| self.import_root());
         let Some(drive) = drive else {
-            return refused(tr("Open a drive first."));
+            return refused(tr("No drive receives the imports"));
         };
         if let Err(error) = self.settings.remember_album(&mosaic.album) {
             self.say(&error.to_string());

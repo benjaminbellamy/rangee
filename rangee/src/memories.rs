@@ -366,18 +366,26 @@ fn captions(library: &Library) -> rangee_core::Result<HashMap<(String, String), 
         .collect())
 }
 
-/// What a model is told of a memory, `None` when too few of its photos have
-/// a caption: it would make up the rest.
-fn to_write(memory: &Memory, captions: &HashMap<(String, String), String>) -> Option<ToWrite> {
+/// What these captions say, each once, for a model to write out of it;
+/// `None` when they are too few: it would make up the rest.
+pub fn enough_said<'a>(captions: impl Iterator<Item = &'a str>) -> Option<Vec<String>> {
     let mut said: Vec<String> = Vec::new();
-    for (album, stem) in &memory.photos {
-        if let Some(caption) = captions.get(&(album.clone(), stem.to_lowercase()))
-            && !said.contains(caption)
-        {
-            said.push(caption.clone());
+    for caption in captions.filter(|caption| !caption.is_empty()) {
+        if !said.iter().any(|known| known == caption) {
+            said.push(caption.to_string());
         }
     }
-    (said.len() >= LEAST_SAID).then(|| ToWrite {
+    (said.len() >= LEAST_SAID).then_some(said)
+}
+
+/// What a model is told of a memory, `None` when too few of its photos have
+/// a caption.
+fn to_write(memory: &Memory, captions: &HashMap<(String, String), String>) -> Option<ToWrite> {
+    let said = enough_said(memory.photos.iter().filter_map(|(album, stem)| {
+        let caption = captions.get(&(album.clone(), stem.to_lowercase()))?;
+        Some(caption.as_str())
+    }))?;
+    Some(ToWrite {
         subject: memory.subject.clone(),
         title: title(&memory.subject, memory.south),
         when: format!("{} – {}", memory.first, memory.last),

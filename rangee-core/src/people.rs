@@ -113,9 +113,12 @@ impl<'a> Person<'a> {
     /// How alike a face is to theirs, if it may be theirs: alike enough,
     /// and more than to the faces the user said are not theirs.
     fn may_be(&self, signature: &Signature) -> Option<f32> {
-        let theirs = likeness_to(signature, self.faces.iter().copied())?;
+        let theirs = likeness_to(signature, self.faces.iter().copied())
+            .filter(|theirs| *theirs >= self.limit)?;
         let not_theirs = likeness_to(signature, self.refused.iter().copied());
-        (theirs >= self.limit && not_theirs.is_none_or(|other| theirs > other)).then_some(theirs)
+        not_theirs
+            .is_none_or(|other| theirs > other)
+            .then_some(theirs)
     }
 }
 

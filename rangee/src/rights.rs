@@ -16,7 +16,7 @@ use rangee_core::rights::{Licence, Rights, authors_of};
 
 use crate::heading;
 use crate::message::{Message, post};
-use crate::window::{left_label, setting_note, tell_why};
+use crate::window::{left_label, setting_note, tell_why, texture_from};
 
 /// The code shown where none is given yet.
 const EXAMPLE: &str = "R7K2";
@@ -681,15 +681,7 @@ impl Fields {
             None => Ok(picture),
         });
         self.say(tried.as_ref().err());
-        let shown = tried.ok().map(|picture| {
-            gdk::MemoryTexture::new(
-                picture.width as i32,
-                picture.height as i32,
-                gdk::MemoryFormat::R8g8b8,
-                &glib::Bytes::from_owned(picture.rgb),
-                picture.width as usize * 3,
-            )
-        });
+        let shown = tried.ok().map(texture_from);
         self.tried.set_paintable(shown.as_ref());
     }
 

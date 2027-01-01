@@ -47,33 +47,27 @@ static WORDS: LazyLock<Words> = LazyLock::new(|| {
     words
 });
 
-/// For each language, the words shown under a name, in small letters: more
-/// than one when the language has one name for several, and then those seen
-/// in most photos first, as in the list.
-static SHOWN_AS: LazyLock<[HashMap<String, Vec<&'static str>>; LANGUAGES.len()]> =
-    LazyLock::new(|| {
-        std::array::from_fn(|language| {
-            let mut words: HashMap<String, Vec<&str>> = HashMap::new();
-            for word in &WORDS.in_order {
-                let name = WORDS.translated[word][language].to_lowercase();
-                words.entry(name).or_default().push(word);
-            }
-            words
-        })
-    });
+/// For each language, the words shown under a name: more than one when the
+/// language has one name for several, and then those seen in most photos
+/// first, as in the list.
+type Named = [HashMap<String, Vec<&'static str>>; LANGUAGES.len()];
 
-/// The same under their names without accents, for the searches.
-static FOUND_AS: LazyLock<[HashMap<String, Vec<&'static str>>; LANGUAGES.len()]> =
-    LazyLock::new(|| {
-        std::array::from_fn(|language| {
-            let mut words: HashMap<String, Vec<&str>> = HashMap::new();
-            for word in &WORDS.in_order {
-                let name = plain(WORDS.translated[word][language]);
-                words.entry(name).or_default().push(word);
-            }
-            words
-        })
-    });
+/// The words by their names, written as `name` makes them.
+fn by_name(name: impl Fn(&str) -> String) -> Named {
+    std::array::from_fn(|language| {
+        let mut words: HashMap<String, Vec<&str>> = HashMap::new();
+        for word in &WORDS.in_order {
+            let name = name(WORDS.translated[word][language]);
+            words.entry(name).or_default().push(word);
+        }
+        words
+    })
+}
+
+/// In small letters, to write a keyword.
+static SHOWN_AS: LazyLock<Named> = LazyLock::new(|| by_name(str::to_lowercase));
+/// Without accents, for the searches.
+static FOUND_AS: LazyLock<Named> = LazyLock::new(|| by_name(plain));
 
 fn column(language: &str) -> Option<usize> {
     LANGUAGES.iter().position(|known| *known == language)

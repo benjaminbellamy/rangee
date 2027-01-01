@@ -40,10 +40,10 @@ pub fn choices(
     typed: &str,
 ) -> Vec<Choice> {
     let typed = typed.trim();
-    let wanted = typed.to_lowercase();
+    let (wanted, held_by) = (typed.to_lowercase(), plain(typed));
     let mut held: Vec<&String> = albums
         .iter()
-        .filter(|name| plain(name).contains(&plain(typed)))
+        .filter(|name| plain(name).contains(&held_by))
         .collect();
     held.sort_by_key(|name| {
         let used = recent.iter().position(|recent| recent == *name);

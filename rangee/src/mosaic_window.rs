@@ -5,8 +5,8 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::{Rc, Weak};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::{Arc, OnceLock};
 use std::thread;
 
 use adw::prelude::*;
@@ -25,10 +25,11 @@ use crate::bell::day_said;
 use crate::button_face::{dress_in_full, tooltip_with_key};
 use crate::costs_window::in_letters;
 use crate::heading::{self, Lines, Title};
+use crate::memories::enough_said;
 use crate::message::{Message, post};
 use crate::move_window::{self, Purpose};
 use crate::tasks;
-use crate::window::{block_spinner, left_label, sparkle_spinner};
+use crate::window::{block_spinner, left_label, sparkle_spinner, texture_from};
 
 pub const KEY: &str = "<Control><Shift>m";
 /// How many photos a mosaic has at least, and at first.
@@ -55,9 +56,6 @@ const IN_TILE: f64 = 0.24;
 
 /// Where the title goes, in the order of the list.
 const HEADINGS: [Heading; 3] = [Heading::Bar, Heading::Tile, Heading::None];
-
-/// The fewest captions that tell a model enough: it would make up the rest.
-const LEAST_SAID: usize = 3;
 
 /// A photo that can go in a mosaic.
 pub struct Source {
@@ -95,6 +93,10 @@ pub struct ToSave {
     pub told: Sender<String>,
 }
 
+/// What finds faces, or why it cannot: made with the first photo read, as it
+/// takes a moment.
+type Finder = Arc<OnceLock<Result<FaceFinder, String>>>;
+
 /// A photo read: what its place depends on, and its picture.
 type Seen = (Photo, gdk::Texture);
 
@@ -112,8 +114,8 @@ pub struct MosaicWindow {
     photos: Vec<Source>,
     /// Those read so far; `None` for one that cannot be.
     read: RefCell<HashMap<usize, Option<Seen>>>,
-    /// Whether rangée may look for faces.
-    faces: bool,
+    /// `None` when rangée may not look for faces.
+    finder: Option<Finder>,
     shown: RefCell<Option<Shown>>,
     seed: Cell<u64>,
     /// Goes up when what is worked out is no longer wanted.
@@ -234,47 +236,38 @@ fn title_pixels(
     Ok(Pixels { width, height, rgb })
 }
 
-/// The picture of a photo, as something GTK draws.
-fn texture(picture: Pixels) -> gdk::Texture {
-    gdk::MemoryTexture::new(
-        picture.width as i32,
-        picture.height as i32,
-        gdk::MemoryFormat::R8g8b8,
-        &glib::Bytes::from_owned(picture.rgb),
-        picture.width as usize * 3,
-    )
-    .upcast()
-}
-
 /// Reads photos for the preview and sends each, until `round` is over. With
-/// `faces`, looks for the eyes that are not to be cut.
+/// a `finder`, looks for the eyes that are not to be cut.
 fn read_photos(
     wanted: Vec<(usize, PathBuf)>,
-    faces: bool,
+    finder: Option<Finder>,
     round: (Arc<AtomicU64>, u64),
 ) -> async_channel::Receiver<(usize, Result<Seen, String>)> {
     let (sender, receiver) = async_channel::unbounded();
-    let next = Arc::new(AtomicUsize::new(0));
-    let wanted = Arc::new(wanted);
     thread::spawn(move || {
-        let finder = match faces.then(FaceFinder::new).transpose() {
+        let finder = finder.as_ref().map(|finder| {
+            let made = finder.get_or_init(FaceFinder::new);
+            made.as_ref()
+        });
+        let finder = match finder.transpose() {
             Ok(finder) => finder,
             Err(error) => {
-                for (photo, _) in wanted.iter() {
+                for (photo, _) in &wanted {
                     // Nobody listens any more once the window is closed.
                     let _ = sender.send_blocking((*photo, Err(error.clone())));
                 }
                 return;
             }
         };
+        let next = AtomicUsize::new(0);
         let (current, round) = round;
         let read = || {
             while current.load(Ordering::Relaxed) == round
                 && let Some((photo, path)) = wanted.get(next.fetch_add(1, Ordering::Relaxed))
             {
                 let edge = EDGES[usize::from(*photo >= SEEN_LARGE)];
-                let read = mosaic::read(path, edge, finder.as_ref())
-                    .map(|read| (read.photo, texture(read.picture)))
+                let read = mosaic::read(path, edge, finder)
+                    .map(|read| (read.photo, texture_from(read.picture)))
                     .map_err(|error| error.to_string());
                 if sender.send_blocking((*photo, read)).is_err() {
                     return;
@@ -363,19 +356,9 @@ impl Writing {
     }
 }
 
-/// What the captions of these photos say, each once; nothing when they are
-/// too few.
+/// What the captions of these photos say; nothing when they are too few.
 fn said_of(photos: &[Source]) -> Vec<String> {
-    let mut said: Vec<String> = Vec::new();
-    for photo in photos {
-        if !photo.caption.is_empty() && !said.contains(&photo.caption) {
-            said.push(photo.caption.clone());
-        }
-    }
-    if said.len() < LEAST_SAID {
-        said.clear();
-    }
-    said
+    enough_said(photos.iter().map(|photo| photo.caption.as_str())).unwrap_or_default()
 }
 
 impl MosaicWindow {
@@ -507,7 +490,7 @@ impl MosaicWindow {
             sender: sender.clone(),
             photos,
             read: RefCell::default(),
-            faces,
+            finder: faces.then(Finder::default),
             shown: RefCell::default(),
             seed: Cell::new(1),
             round: Arc::default(),
@@ -638,9 +621,11 @@ impl MosaicWindow {
     /// The title or its place changed.
     fn titled(self: &Rc<Self>) {
         let arranged = self.shown.borrow().as_ref().map(|shown| shown.heading);
-        match arranged == Some(self.heading()) {
-            true => self.show(),
-            false => self.arrange(false),
+        match arranged {
+            // The photos are still being read: what is typed by then counts.
+            None => {}
+            Some(heading) if heading == self.heading() => self.show(),
+            Some(_) => self.arrange(false),
         }
     }
 
@@ -672,7 +657,7 @@ impl MosaicWindow {
             let wanted: Vec<_> = (missing.into_iter())
                 .map(|photo| (photo, self.photos[photo].file.clone()))
                 .collect();
-            let coming = read_photos(wanted, self.faces, (self.round.clone(), round));
+            let coming = read_photos(wanted, self.finder.clone(), (self.round.clone(), round));
             let mut done = ready;
             while let Ok((photo, read)) = coming.recv().await {
                 let read = read
@@ -733,6 +718,11 @@ impl MosaicWindow {
             heading,
             arranged,
         }));
+        if heading != self.heading() {
+            // Changed while the photos were being placed.
+            self.arrange(false);
+            return None;
+        }
         self.show();
         Some(match unread {
             0 => String::new(),

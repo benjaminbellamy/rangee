@@ -28,14 +28,15 @@ enum Choice {
 /// What is offered for the words typed, and which is chosen until the user
 /// says. With nothing typed: the album of the `proposed` name, to make when
 /// the server holds none, no album, then all the others it holds, in the
-/// order given. Otherwise
-/// the albums whose name holds the words, then a new one of that name.
+/// order given. Otherwise the albums whose name holds the words, then a new
+/// one of that name.
 fn choices(held: &[HeldAlbum], proposed: &str, typed: &str) -> (Vec<Choice>, usize) {
     let typed = typed.trim();
     let name = if typed.is_empty() { proposed } else { typed };
+    let words = plain(typed);
     let mut offered: Vec<Choice> = held
         .iter()
-        .filter(|album| plain(&album.name).contains(&plain(typed)))
+        .filter(|album| plain(&album.name).contains(&words))
         .cloned()
         .map(Choice::Held)
         .collect();

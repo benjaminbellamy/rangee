@@ -14,7 +14,9 @@ const RAF_HEADER_LEN: usize = 92;
 /// segment cannot exceed 64 KiB. Reading no more keeps scanning a card fast.
 const RAF_EXIF_WINDOW: usize = 128 * 1024;
 
-const EXIF_DATE_FORMAT: &str = "%Y:%m:%d %H:%M:%S";
+pub(crate) const EXIF_DATE_FORMAT: &str = "%Y:%m:%d %H:%M:%S";
+/// What begins the part of a JPEG that holds EXIF.
+pub(crate) const EXIF_HEAD: &[u8] = b"Exif\0\0";
 
 /// The small preview a camera stores in the EXIF block of a photo.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -127,10 +129,13 @@ pub fn thumbnail_in_exif_part(part: &[u8]) -> Option<Thumbnail> {
 }
 
 fn exif_in_part(part: &[u8]) -> Option<exif::Exif> {
-    const MARK: &[u8] = b"Exif\0\0";
     // The segment's marker and length come before the mark, never more.
-    let bare = match part.windows(MARK.len()).take(8).position(|w| w == MARK) {
-        Some(at) => &part[at + MARK.len()..],
+    let bare = match part
+        .windows(EXIF_HEAD.len())
+        .take(8)
+        .position(|w| w == EXIF_HEAD)
+    {
+        Some(at) => &part[at + EXIF_HEAD.len()..],
         None => part,
     };
     exif::Reader::new().read_raw(bare.to_vec()).ok()
@@ -416,7 +421,6 @@ pub(crate) fn exif_for_copy(
 /// the pictures some cameras put after the first. `None` when it is no whole
 /// JPEG.
 pub(crate) fn without_place(jpeg: &[u8]) -> Option<Vec<u8>> {
-    const EXIF_HEAD: &[u8] = b"Exif\0\0";
     let mut kept = jpeg.strip_prefix(&[0xFF, 0xD8]).map(|_| vec![0xFF, 0xD8])?;
     let mut at = 2;
     loop {

@@ -20,6 +20,7 @@ use crate::faces::FaceFinder;
 use crate::heif::Pixels;
 use crate::import::{Batch, ImportReport, import_batches};
 use crate::library_db::Library;
+use crate::metadata::{EXIF_DATE_FORMAT, EXIF_HEAD};
 use crate::scan::describe;
 use crate::thumbs::{encoded, picture_within, resized};
 
@@ -130,7 +131,8 @@ const SPANS: [Span; 3] = [[1, 1], [2, 1], [1, 2]];
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Slot {
     at: [usize; 2],
-    span: Span,
+    /// Which of [`SPANS`].
+    kind: usize,
 }
 
 /// The length of so many squares, with the spaces between them.
@@ -202,25 +204,22 @@ fn filled([across, down]: [usize; 2], doubles: usize, chance: &mut Chance) -> Op
         let beside = at[0] + 1 < across && !taken[square + 1];
         let below = at[1] + 1 < down;
         let double = left > 0 && (beside || below) && chance.below(left + singles) < left;
-        let span = if double || singles == 0 {
+        let kind = if double || singles == 0 {
             left = left.checked_sub(1)?;
             match (beside, below) {
-                (true, true) => SPANS[1 + chance.below(2)],
-                (true, false) => [2, 1],
-                (false, true) => [1, 2],
+                (true, true) => 1 + chance.below(2),
+                (true, false) => 1,
+                (false, true) => 2,
                 (false, false) => return None,
             }
         } else {
             singles -= 1;
-            [1, 1]
+            0
         };
-        taken[square] = true;
-        match span {
-            [2, 1] => taken[square + 1] = true,
-            [1, 2] => taken[square + across] = true,
-            _ => {}
-        }
-        slots.push(Slot { at, span });
+        let span = SPANS[kind];
+        // The last of its squares: the first is not looked at again.
+        taken[square + (span[0] - 1) + across * (span[1] - 1)] = true;
+        slots.push(Slot { at, kind });
     }
     (left == 0 && singles == 0).then_some(slots)
 }
@@ -228,12 +227,8 @@ fn filled([across, down]: [usize; 2], doubles: usize, chance: &mut Chance) -> Op
 /// Which slot each photo takes, and how bad that is. Starts from the slots
 /// as they are, then swaps two photos as long as it helps.
 fn shared(costs: &[[f64; 3]], slots: &[Slot]) -> (f64, Vec<usize>) {
-    let kind = |slot: usize| {
-        let same = SPANS.iter().position(|span| *span == slots[slot].span);
-        same.expect("a slot has one of the spans")
-    };
     // By kind of place: all of one kind are worth the same.
-    let mut kinds: Vec<usize> = (0..slots.len()).map(kind).collect();
+    let mut kinds: Vec<usize> = slots.iter().map(|slot| slot.kind).collect();
     loop {
         let mut helped = false;
         for one in 0..costs.len() {
@@ -252,8 +247,8 @@ fn shared(costs: &[[f64; 3]], slots: &[Slot]) -> (f64, Vec<usize>) {
         }
     }
     let mut free: [Vec<usize>; 3] = Default::default();
-    for slot in 0..slots.len() {
-        free[kind(slot)].push(slot);
+    for (place, slot) in slots.iter().enumerate() {
+        free[slot.kind].push(place);
     }
     let total = costs.iter().zip(&kinds).map(|(costs, kind)| costs[*kind]);
     let total = total.sum::<f64>();
@@ -354,7 +349,8 @@ pub fn arrange(photos: &[Photo], heading: Heading, seed: u64) -> Option<Arrangem
     let whole = length(squares[0]) + 2.0 * GAP;
     let height = length(squares[1]) + 2.0 * GAP + bar;
     let mut places = of.iter().map(|slot| {
-        let Slot { at, span } = slots[*slot];
+        let Slot { at, kind } = slots[*slot];
+        let span = SPANS[kind];
         let start = |square: usize| GAP + square as f64 * (1.0 + GAP);
         Place {
             left: start(at[0]) / whole,
@@ -406,15 +402,23 @@ pub struct Read {
     pub picture: Pixels,
 }
 
+fn unreadable(path: &Path) -> impl Fn(String) -> Error {
+    |reason| Error::Picture {
+        path: path.to_path_buf(),
+        reason,
+    }
+}
+
+/// The picture of a photo, its longer side `edge` pixels at most.
+fn picture_of(path: &Path, edge: u32) -> Result<Pixels> {
+    picture_within(path, edge)?
+        .ok_or_else(|| unreadable(path)("no picture in this file".to_string()))
+}
+
 /// Reads a photo. Without `finder`, nobody can tell where the eyes are: it
 /// is then always shown whole.
 pub fn read(path: &Path, edge: u32, finder: Option<&FaceFinder>) -> Result<Read> {
-    let unreadable = |reason: String| Error::Picture {
-        path: path.to_path_buf(),
-        reason,
-    };
-    let picture = picture_within(path, LOOKED_AT.max(edge))?
-        .ok_or_else(|| unreadable("no picture in this file".to_string()))?;
+    let picture = picture_of(path, LOOKED_AT.max(edge))?;
     let kept = match finder {
         Some(finder) => finder.all_eyes_and_mouths(&picture).map_err(Error::Faces)?,
         None => Some([0.0, 0.0, 1.0, 1.0]),
@@ -422,7 +426,7 @@ pub fn read(path: &Path, edge: u32, finder: Option<&FaceFinder>) -> Result<Read>
     let shape = f64::from(picture.width) / f64::from(picture.height);
     Ok(Read {
         photo: Photo { shape, kept },
-        picture: resized(picture, 1, edge, 1.0).map_err(unreadable)?,
+        picture: resized(picture, 1, edge, 1.0).map_err(unreadable(path))?,
     })
 }
 
@@ -447,12 +451,7 @@ impl Arrangement {
     /// The picture, on black, its longer side `longest` pixels. `title` is
     /// drawn already, as large as its place. Fails on the first photo that
     /// cannot be read.
-    pub fn picture(
-        &self,
-        photos: &[PathBuf],
-        title: Option<&Pixels>,
-        longest: u32,
-    ) -> Result<Pixels> {
+    fn picture(&self, photos: &[PathBuf], title: Option<&Pixels>, longest: u32) -> Result<Pixels> {
         let scale = self.scale(longest);
         let (width, height) = (scale.round() as u32, (self.height * scale).round() as u32);
         let mut whole = Pixels {
@@ -508,15 +507,10 @@ pub fn jpeg_of(
 
 /// The part of a photo that is seen, as large as its place.
 fn photo_for(path: &Path, part: &Place, [across, down]: [[u32; 2]; 2]) -> Result<Pixels> {
-    let unreadable = |reason: String| Error::Picture {
-        path: path.to_path_buf(),
-        reason,
-    };
     let (width, height) = (across[1] - across[0], down[1] - down[0]);
     // As large as the whole photo needs to be for this part to fill the place.
     let edge = (f64::from(width) / part.width).max(f64::from(height) / part.height);
-    let picture = picture_within(path, edge.ceil() as u32)?
-        .ok_or_else(|| unreadable("no picture in this file".to_string()))?;
+    let picture = picture_of(path, edge.ceil() as u32)?;
     let exact = |picture: Pixels| -> std::result::Result<Pixels, String> {
         let kind = fr::PixelType::U8x3;
         let (across, down) = (f64::from(picture.width), f64::from(picture.height));
@@ -539,7 +533,7 @@ fn photo_for(path: &Path, part: &Place, [across, down]: [[u32; 2]; 2]) -> Result
             rgb: sized.into_vec(),
         })
     };
-    exact(picture).map_err(unreadable)
+    exact(picture).map_err(unreadable(path))
 }
 
 /// Puts a picture as large as its place there.
@@ -562,7 +556,7 @@ pub fn is_mosaic(name: &str) -> bool {
 
 /// The same JPEG, which says when it was `taken`.
 fn dated(jpeg: &[u8], taken: NaiveDateTime) -> io::Result<Vec<u8>> {
-    let said = taken.format("%Y:%m:%d %H:%M:%S").to_string();
+    let said = taken.format(EXIF_DATE_FORMAT).to_string();
     let field = exif::Field {
         tag: exif::Tag::DateTimeOriginal,
         ifd_num: exif::In::PRIMARY,
@@ -572,7 +566,7 @@ fn dated(jpeg: &[u8], taken: NaiveDateTime) -> io::Result<Vec<u8>> {
     writer.push_field(&field);
     let mut tiff = io::Cursor::new(Vec::new());
     writer.write(&mut tiff, false).map_err(io::Error::other)?;
-    let block = [b"Exif\0\0", tiff.get_ref().as_slice()].concat();
+    let block = [EXIF_HEAD, tiff.get_ref().as_slice()].concat();
     let start = [0xFF, 0xD8];
     let picture = jpeg
         .strip_prefix(&start)

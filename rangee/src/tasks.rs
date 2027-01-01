@@ -4425,16 +4425,7 @@ pub fn decoded(path: &Path, edge: Option<i32>) -> Result<gtk::gdk::Texture, Stri
                 true => rangee_core::thumbs::put_right(photo, ratio),
                 false => Ok(photo),
             })
-            .map(|photo| {
-                gtk::gdk::MemoryTexture::new(
-                    photo.width as i32,
-                    photo.height as i32,
-                    gtk::gdk::MemoryFormat::R8g8b8,
-                    &gtk::glib::Bytes::from_owned(photo.rgb),
-                    photo.width as usize * 3,
-                )
-                .into()
-            });
+            .map(crate::window::texture_from);
     }
     // What reads the other formats knows nothing of raw files: it is given
     // the JPEG the camera put in them.

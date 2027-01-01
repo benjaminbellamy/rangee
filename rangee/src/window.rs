@@ -29,6 +29,7 @@ use rangee_core::folder_db::{FolderDb, PositionOrigin, SaidOfFace};
 use rangee_core::glance::Glance;
 use rangee_core::groups::{ShootingGroup, borrow_positions, group_by_event};
 use rangee_core::health::{Health, Worry};
+use rangee_core::heif::Pixels;
 use rangee_core::identity::Identity;
 use rangee_core::image_copy::{CopyAs, Metadata};
 use rangee_core::import::Batch;
@@ -886,6 +887,13 @@ fn no_writing(card: &Path) -> Option<String> {
     }
 }
 
+/// The file the viewer shows first of a photo: its first export, if it has
+/// one.
+fn file_shown(photo: &PhotoRow<Folder>, exported: Option<&str>) -> PathBuf {
+    let file = exported.unwrap_or(&photo.viewable_file);
+    photo.album.dir().join(file)
+}
+
 /// Whether `folder` is reached through the network.
 fn is_remote(folder: &Path) -> bool {
     let file = gio::File::for_path(folder);
@@ -910,6 +918,18 @@ pub(crate) fn texture_of(picture: &gdk_pixbuf::Pixbuf) -> gdk::Texture {
         format,
         &picture.read_pixel_bytes(),
         picture.rowstride() as usize,
+    )
+    .upcast()
+}
+
+/// The same of pixels that rangée decoded.
+pub(crate) fn texture_from(picture: Pixels) -> gdk::Texture {
+    gdk::MemoryTexture::new(
+        picture.width as i32,
+        picture.height as i32,
+        gdk::MemoryFormat::R8g8b8,
+        &glib::Bytes::from_owned(picture.rgb),
+        picture.width as usize * 3,
     )
     .upcast()
 }
@@ -6462,17 +6482,16 @@ fn shown_new_first(new: usize, known: usize, room: i32) -> Vec<usize> {
 }
 
 /// The album names to offer for what is typed: those that hold it, whatever
-/// the case and the accents, a few at most. Nothing typed, or a name typed in full, offers
-/// nothing.
+/// the case and the accents, a few at most. Nothing typed, or a name typed in
+/// full, offers nothing.
 pub fn names_holding(names: &[String], typed: &str) -> Vec<String> {
     if typed.is_empty() {
         return Vec::new();
     }
+    let (held, full) = (plain(typed), typed.to_lowercase());
     names
         .iter()
-        .filter(|name| {
-            plain(name).contains(&plain(typed)) && name.to_lowercase() != typed.to_lowercase()
-        })
+        .filter(|name| plain(name).contains(&held) && name.to_lowercase() != full)
         .take(MAX_ALBUM_CHOICES)
         .cloned()
         .collect()
@@ -28062,21 +28081,28 @@ impl Ui {
         }
     }
 
+    /// The photos selected, and those to use: the same when there are
+    /// several, else all those of the page. Says so when none is open.
+    fn photos_to_use(&self) -> Option<(Vec<glib::BoxedAnyObject>, Vec<glib::BoxedAnyObject>)> {
+        if self.stack.visible_child_name().as_deref() != Some("photos") {
+            self.say(&tr("Open a page of photos first"));
+            return None;
+        }
+        let selected = selected_rows(&self.photo_selection);
+        let used = match selected.len() {
+            0 | 1 => self.listed_rows(),
+            _ => selected.clone(),
+        };
+        Some((selected, used))
+    }
+
     /// Plays the photos of the page on the whole screen, without the
     /// videos: those selected when there are several, else all of them from
     /// the one selected on.
     fn play_slideshow(&self, mode: slideshow::Mode) {
-        let on_page = self.stack.visible_child_name().as_deref() == Some("photos");
-        if !on_page {
-            self.say(&tr("Open a page of photos first"));
+        let Some((selected, rows)) = self.photos_to_use() else {
             return;
-        }
-        let selected = selected_rows(&self.photo_selection);
-        let rows = match selected.len() {
-            0 | 1 => self.listed_rows(),
-            _ => selected.clone(),
         };
-        let exports = self.exports.borrow();
         let mut place = 0;
         let mut photos = Vec::with_capacity(rows.len());
         for row in &rows {
@@ -28087,18 +28113,13 @@ impl Ui {
             if selected.first() == Some(row) {
                 place = photos.len();
             }
-            // What the viewer shows first of a photo.
-            let exported = exports
-                .get(&picture_key(photo))
-                .and_then(|copies| copies.first());
-            let file = exported.unwrap_or(&photo.viewable_file);
-            let album = photo.album.dir();
+            let exported = self.first_export(photo);
             photos.push(slideshow::Photo {
-                path: album.join(file),
+                path: file_shown(photo, exported.as_deref()),
                 // An exported copy may show a part of the photo only: its
                 // faces are not where they were found.
                 stem: exported.is_none().then(|| photo.stem.clone()),
-                album,
+                album: photo.album.dir(),
             });
         }
         if photos.is_empty() {
@@ -28116,31 +28137,16 @@ impl Ui {
         );
     }
 
-    /// The file the viewer shows first of a photo: an export, if it has one.
-    fn file_shown(&self, photo: &PhotoRow<Folder>) -> PathBuf {
+    fn first_export(&self, photo: &PhotoRow<Folder>) -> Option<String> {
         let exports = self.exports.borrow();
-        let exported = exports
-            .get(&picture_key(photo))
-            .and_then(|copies| copies.first());
-        photo
-            .album
-            .dir()
-            .join(exported.unwrap_or(&photo.viewable_file))
+        exports.get(&picture_key(photo))?.first().cloned()
     }
 
     /// Opens the window that puts the photos of the page in one picture:
     /// those selected when there are several, else the best of all.
     fn open_mosaic(&self) {
-        let on_page = self.stack.visible_child_name().as_deref() == Some("photos");
-        if !on_page {
-            self.say(&tr("Open a page of photos first"));
+        let Some((selected, rows)) = self.photos_to_use() else {
             return;
-        }
-        let selected = selected_rows(&self.photo_selection);
-        let chosen = selected.len() > 1;
-        let rows = match chosen {
-            true => selected,
-            false => self.listed_rows(),
         };
         let said = self.said.borrow();
         let photos: Vec<mosaic_window::Source> = self
@@ -28150,7 +28156,7 @@ impl Ui {
                 let photo = &rows[index as usize].borrow::<ListedPhoto>().photo;
                 let said = said.get(&picture_key(photo));
                 (!rangee_core::mosaic::is_mosaic(&photo.stem)).then(|| mosaic_window::Source {
-                    file: self.file_shown(photo),
+                    file: file_shown(photo, self.first_export(photo).as_deref()),
                     taken: time_of(photo),
                     caption: said.map(|said| said.caption.clone()).unwrap_or_default(),
                 })
@@ -28177,7 +28183,7 @@ impl Ui {
             &self.sender,
             mosaic_window::Opening {
                 photos,
-                chosen,
+                chosen: selected.len() > 1,
                 title: self.title_of_slideshow(),
                 copy_as: self.settings.copy_as(),
                 faces: self.settings.ai() != Ai::Off,

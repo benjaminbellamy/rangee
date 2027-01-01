@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use crate::folder_db::{FileRecord, FolderDb, listed_exports};
-use crate::metadata::read_author;
+use crate::metadata::{EXIF_HEAD, read_author};
 use crate::publish::{Files, files_to_send};
 use crate::xmp::{DC, RDF, escaped, packet};
 use crate::{Error, Result};
@@ -14,7 +14,6 @@ const XMP_RIGHTS: &str = "http://ns.adobe.com/xap/1.0/rights/";
 const CC: &str = "http://creativecommons.org/ns#";
 /// What begins the part of a JPEG that holds XMP.
 const XMP_HEAD: &[u8] = b"http://ns.adobe.com/xap/1.0/\0";
-const EXIF_HEAD: &[u8] = b"Exif\0\0";
 /// The most bytes a part of a JPEG holds, its length included.
 const MOST_IN_PART: usize = u16::MAX as usize;
 

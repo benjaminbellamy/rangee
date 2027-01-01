@@ -1387,8 +1387,8 @@ cambia más o menos rápido según esa elección.
 Los pases de diapositivas ponen música, en orden aleatorio, una vez que la has
 descargado: en **General**, en la configuración, **Descargar música** muestra
 las piezas, cada una con su autor y su licencia, y espera a que las aceptes.
-Las piezas aún no están disponibles: hasta entonces el botón está en gris y los
-pases son mudos.
+Por ahora solo hay dos piezas en silencio, para probar: la música llegará más
+adelante.
 
 El autor de cada pieza aparece un momento cuando empieza. El altavoz de la
 barra, o M, quita y pone la música; al poner el pase en pausa, también se

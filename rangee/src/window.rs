@@ -10040,16 +10040,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &left_label(&tr("Each photo stays for"), None),
         &stays,
     );
-    let music = match settings.music_address() {
-        Some(_) => {
-            let music = text_button(&sender, tr("Download music"), || Message::ShowMusic);
-            music.set_tooltip_text(Some(&tr(
-                "A slideshow is livelier with music. Nothing is downloaded before you accept the licences",
-            )));
-            music
-        }
-        None => later_button(&tr("Download music")),
-    };
+    let music = text_button(&sender, tr("Download music"), || Message::ShowMusic);
+    music.set_tooltip_text(Some(&tr(
+        "A slideshow is livelier with music. Nothing is downloaded before you accept the licences",
+    )));
     setting_line(&table, &left_label(&tr("Music"), None), &music);
 
     table.heading(&tr("Messages"));
@@ -14188,14 +14182,11 @@ impl Ui {
                 if self.downloading_music.get() {
                     return self.say(&tr("The music is being downloaded: see the Tasks"));
                 }
-                if let Some(address) = self.settings.music_address() {
-                    music_window::open(&self.window, &self.sender, address);
-                }
+                let address = self.settings.music_address();
+                music_window::open(&self.window, &self.sender, address);
             }
             Message::DownloadMusic(pieces) => {
-                let Some(address) = self.settings.music_address() else {
-                    return;
-                };
+                let address = self.settings.music_address();
                 self.downloading_music.set(true);
                 let title = tr("Downloading the music of the slideshows");
                 let (task, cancel) = self.add_task(&title, true);

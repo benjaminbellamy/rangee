@@ -2092,11 +2092,10 @@ impl Settings {
         chosen.map_or(crate::news::ADDRESS.to_string(), |address| address.into())
     }
 
-    /// Where the list of the music is read, if it can be yet.
-    pub fn music_address(&self) -> Option<String> {
+    /// Where the list of the music is read.
+    pub fn music_address(&self) -> String {
         let chosen = self.file.string(GROUP, MUSIC_ADDRESS);
-        let chosen = chosen.map(|address| address.into());
-        chosen.ok().or(crate::music::ADDRESS.map(str::to_string))
+        chosen.map_or(crate::music::ADDRESS.to_string(), |address| address.into())
     }
 
     /// Where the photo challenge is read.

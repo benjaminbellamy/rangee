@@ -1378,9 +1378,8 @@ in fretta secondo questa scelta.
 
 Le presentazioni suonano musica, in ordine casuale, una volta scaricata: sotto
 **Generale** nelle impostazioni, **Scarica musica** elenca i brani, ciascuno
-con il suo autore e la sua licenza, e attende che si accettino. I brani non
-sono ancora disponibili: fino ad allora il pulsante è grigio e le presentazioni
-sono mute.
+con il suo autore e la sua licenza, e attende che si accettino. Per ora ci
+sono solo due brani silenziosi, per provare: la musica arriverà più avanti.
 
 L'autore di ogni brano appare per un momento quando comincia. L'altoparlante
 nella barra, o M, spegne e riaccende la musica; mettendo in pausa la

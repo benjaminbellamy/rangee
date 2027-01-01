@@ -161,6 +161,25 @@ fn another_file_under_the_same_name_is_to_be_downloaded_again() {
 }
 
 #[test]
+fn how_loud_to_play_a_piece_is_kept_and_has_a_limit() {
+    let read_with = |volume: Value| {
+        let mut piece = told("a.mp3", b"sound");
+        piece["volume"] = volume;
+        let files = vec![("music.json", list(&[piece])), ("a.mp3", b"sound".to_vec())];
+        let address = website(files);
+        read(&address, "test").map(|pieces| (address, pieces))
+    };
+    let (address, pieces) = read_with(json!(0.3)).unwrap();
+    let folder = tempfile::tempdir().unwrap();
+    assert!(get(&address, &pieces, folder.path()).unwrap());
+    assert_eq!(kept(folder.path()).unwrap()[0].volume, 0.3);
+    assert_eq!(read_with(Value::Null).unwrap().1[0].volume, 1.0);
+    for wrong in [json!(50), json!(-1), json!("loud")] {
+        assert!(read_with(wrong.clone()).is_err(), "{wrong}");
+    }
+}
+
+#[test]
 fn a_list_that_leads_elsewhere_is_refused() {
     let mut wrong: Vec<Value> = [
         "../a.mp3",

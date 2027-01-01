@@ -1435,8 +1435,8 @@ Mosaik wechselt entsprechend schneller oder langsamer.
 Diaschauen spielen Musik in zufälliger Reihenfolge, sobald Sie sie
 heruntergeladen haben: Unter **Allgemein** in den Einstellungen zeigt **Musik
 herunterladen** die Stücke, jedes mit Urheber und Lizenz, und wartet, bis Sie
-diese annehmen. Die Stücke sind noch nicht verfügbar: Bis dahin ist die
-Schaltfläche grau, und die Diaschauen sind stumm.
+diese annehmen. Im Moment gibt es nur zwei stille Stücke zum
+Ausprobieren: Die Musik kommt später.
 
 Von wem ein Stück ist, steht kurz da, wenn es beginnt. Der Lautsprecher in der
 Leiste oder M schaltet die Musik aus und ein; hält die Diaschau an, hält auch

@@ -1431,8 +1431,8 @@ ou moins vite selon ce choix.
 Les diaporamas jouent de la musique, dans un ordre tiré au hasard, une fois que
 vous l’avez téléchargée : sous **Général** dans les paramètres, **Télécharger
 de la musique** liste les morceaux, chacun avec son auteur et sa licence, et
-attend que vous les acceptiez. Les morceaux ne sont pas encore disponibles :
-d’ici là, le bouton est gris et les diaporamas sont muets.
+attend que vous les acceptiez. Pour l’instant, il n’y a que deux
+morceaux silencieux, pour essayer : la musique viendra plus tard.
 
 Le nom de l’auteur s’affiche un moment quand un morceau commence. Le
 haut-parleur de la barre, ou M, coupe et remet la musique ; mettre le diaporama

@@ -1298,8 +1298,8 @@ slower with it.
 
 Slideshows play music, in random order, once you have downloaded it: under
 **General** in the settings, **Download music** lists the pieces, each with its
-author and its licence, and waits for you to accept them. The pieces are not
-available yet: until then the button is grey, and slideshows are silent.
+author and its licence, and waits for you to accept them. For now
+there are only two silent pieces, to try it: the music comes later.
 
 Whose piece it is shows for a moment when it starts. The speaker in the bar, or
 M, turns the music off and on; pausing the slideshow pauses it too. The full

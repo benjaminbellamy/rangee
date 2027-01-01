@@ -1407,9 +1407,8 @@ daarmee sneller of langzamer.
 
 Diavoorstellingen spelen muziek, in willekeurige volgorde, zodra u die hebt
 gedownload: onder **Algemeen** in de instellingen toont **Muziek downloaden**
-de stukken, elk met de maker en de licentie, en wacht tot u die aanvaardt. De
-stukken zijn nog niet beschikbaar: tot dan is de knop grijs en zijn de
-diavoorstellingen stil.
+de stukken, elk met de maker en de licentie, en wacht tot u die aanvaardt. Voorlopig
+zijn er alleen twee stille stukken, om het te proberen: de muziek komt later.
 
 Van wie een stuk is, staat er even bij als het begint. De luidspreker in de
 balk, of M, zet de muziek uit en aan; pauzeert u de diavoorstelling, dan

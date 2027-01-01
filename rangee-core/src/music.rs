@@ -18,6 +18,8 @@ const LIST: &str = "music.json";
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
 /// For one piece, over a slow line.
 const PIECE_TIMEOUT: Duration = Duration::from_secs(15 * 60);
+/// More than any piece needs: a mistake in the list must not hurt ears.
+const LOUDEST: f64 = 4.0;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Piece {
@@ -35,6 +37,8 @@ pub struct Piece {
     pub page: String,
     /// In bytes.
     pub size: u64,
+    /// By how much to multiply its sound, for all the pieces to be as loud.
+    pub volume: f64,
     sha256: String,
 }
 
@@ -52,6 +56,10 @@ impl Piece {
             terms: link("terms")?,
             page: link("page")?,
             size: told["size"].as_u64()?,
+            volume: match &told["volume"] {
+                Value::Null => 1.0,
+                volume => volume.as_f64().filter(|it| (0.0..=LOUDEST).contains(it))?,
+            },
             sha256: word("sha256")?,
         })
     }
@@ -67,6 +75,7 @@ impl Piece {
             "terms": self.terms,
             "page": self.page,
             "size": self.size,
+            "volume": self.volume,
             "sha256": self.sha256,
         })
     }

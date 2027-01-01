@@ -9,8 +9,8 @@ use gst::prelude::*;
 use gtk::glib;
 use rangee_core::music::Piece;
 
-/// The list of the pieces on the website: none until they are there.
-pub const ADDRESS: Option<&str> = None;
+/// The list of the pieces on the website.
+pub const ADDRESS: &str = "https://rangee.benjaminbellamy.fr/music/music.json";
 
 /// Where the pieces are kept.
 pub fn folder() -> PathBuf {
@@ -58,6 +58,8 @@ impl Playing {
         let _ = self.element.set_state(gst::State::Null);
         let address = &self.addresses[self.place.get()];
         self.element.set_property("uri", address);
+        let volume = self.pieces[self.place.get()].volume;
+        self.element.set_property("volume", volume);
         let _ = self.element.set_state(self.asked.get());
     }
 
@@ -209,6 +211,12 @@ mod tests {
     /// Plays what is in that folder for as long as `goes_on` says, and gives
     /// the titles heard and how many pieces failed.
     fn played(folder: &Path, goes_on: impl Fn(usize, usize) -> bool) -> (Vec<String>, usize) {
+        let (heard, failed) = heard(folder, goes_on);
+        (heard.into_iter().map(|(title, _)| title).collect(), failed)
+    }
+
+    /// As `played`, with how loud each piece was.
+    fn heard(folder: &Path, goes_on: impl Fn(usize, usize) -> bool) -> (Vec<(String, f64)>, usize) {
         gst::init().unwrap();
         let context = glib::MainContext::new();
         context
@@ -219,13 +227,16 @@ mod tests {
                     .build()
                     .unwrap();
                 let (titles, failed) = (Rc::new(RefCell::new(Vec::new())), Rc::new(Cell::new(0)));
-                let (heard, missed) = (titles.clone(), failed.clone());
+                let (heard, missed, loud) = (titles.clone(), failed.clone(), element.clone());
                 let player = Player::on(
                     element,
                     folder,
                     kept(folder).unwrap(),
                     true,
-                    move |piece| heard.borrow_mut().push(piece.title.clone()),
+                    move |piece| {
+                        let volume = loud.property("volume");
+                        heard.borrow_mut().push((piece.title.clone(), volume));
+                    },
                     move |_| missed.set(missed.get() + 1),
                 )
                 .unwrap();
@@ -251,6 +262,19 @@ mod tests {
         let (titles, failed) = played(folder.path(), |heard, _| heard < 3);
         assert_eq!(titles, ["About a.wav", "About c.wav", "About a.wav"]);
         assert_eq!(failed, 1);
+    }
+
+    #[test]
+    fn each_piece_is_as_loud_as_the_list_says() {
+        let sound = silence();
+        let folder = folder_with(&[("a.wav", &sound), ("b.wav", &sound)]);
+        let list = folder.path().join("music.json");
+        let mut told: Value = serde_json::from_str(&fs::read_to_string(&list).unwrap()).unwrap();
+        told["pieces"][0]["volume"] = json!(0.25);
+        fs::write(&list, told.to_string()).unwrap();
+        let (heard, _) = heard(folder.path(), |heard, _| heard < 3);
+        let volumes: Vec<f64> = heard.into_iter().map(|(_, volume)| volume).collect();
+        assert_eq!(volumes, [0.25, 1.0, 0.25]);
     }
 
     #[test]

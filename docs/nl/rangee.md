@@ -1356,7 +1356,8 @@ daarmee sneller of langzamer.
 meer foto’s geselecteerd, dan neemt het die; anders de 30 beste van de
 pagina, volgens uw hartjes, daarna volgens de automatische waardering, en
 maar één van de foto’s die op elkaar lijken. U kunt er minder vragen, of
-meer. Het werkt ook voor een terugblik. Video’s en foto’s die voor de
+meer, tot 200; zijn er meer geselecteerd, dan neemt het de 200 beste
+daarvan. Het werkt ook voor een terugblik. Video’s en foto’s die voor de
 prullenbak zijn gemarkeerd, worden overgeslagen.
 
 Alle vakken van het raster zijn even groot. Een foto neemt er één in, of

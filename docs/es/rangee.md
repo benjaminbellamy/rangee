@@ -1345,8 +1345,9 @@ cambia más o menos rápido según esa elección.
 sola imagen, para imprimirla, enviarla o guardarla. Si hay dos o más fotos
 seleccionadas, toma esas; si no, las 30 mejores de la página, según tus
 corazones y después según la puntuación automática, y solo una de las que se
-parecen. Puedes pedir menos, o más. También funciona con un recuerdo. Los
-vídeos y las fotos marcadas para la papelera se dejan fuera.
+parecen. Puedes pedir menos, o más, hasta 200; si hay más seleccionadas,
+toma las 200 mejores. También funciona con un recuerdo. Los vídeos y las
+fotos marcadas para la papelera se dejan fuera.
 
 Todas las casillas de la cuadrícula son iguales. Una foto ocupa una, o dos
 una al lado de la otra o una encima de la otra. Se recorta para llenarlas,

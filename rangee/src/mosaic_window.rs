@@ -35,6 +35,9 @@ pub const KEY: &str = "<Control><Shift>m";
 /// How many photos a mosaic has at least, and at first.
 pub const FEWEST: usize = 2;
 const AT_FIRST: usize = 30;
+/// And at most: thousands would take minutes and all the memory, to be seen
+/// as dots.
+const MOST: usize = 200;
 /// The longer side of the picture made, in pixels, and how little of it is
 /// lost: from 1 to 100.
 const LONGEST: u32 = 6000;
@@ -69,7 +72,7 @@ pub struct Source {
 pub struct Opening {
     /// The best first.
     pub photos: Vec<Source>,
-    /// Whether the user selected them: all are then used at first.
+    /// Whether the user selected them: all are then used, up to [`MOST`].
     pub chosen: bool,
     pub title: Title,
     pub copy_as: CopyAs,
@@ -383,7 +386,7 @@ impl MosaicWindow {
         preview.set_vexpand(true);
         margins(&preview, 12);
 
-        let all = photos.len();
+        let all = photos.len().min(MOST);
         let first = if chosen { all } else { all.min(AT_FIRST) };
         let count = gtk::SpinButton::with_range(FEWEST as f64, all as f64, 1.0);
         count.set_value(first as f64);
@@ -416,6 +419,15 @@ impl MosaicWindow {
                     "Fewer photos are seen larger. The best ones are taken first: by your hearts, then by the automatic rating",
                 ),
             );
+        } else if photos.len() > MOST {
+            let most = tr(
+                "A mosaic holds {} photos at most: the best of those you selected are taken, by your hearts, then by the automatic rating",
+            );
+            let most = left_label(&most.replace("{}", &MOST.to_string()), None);
+            most.set_wrap(true);
+            // As wide as the fields: the room is for the preview.
+            most.set_max_width_chars(1);
+            side.append(&most);
         }
         named(
             &side,

@@ -2435,6 +2435,9 @@ msgstr ""
 msgid "Fewer photos are seen larger. The best ones are taken first: by your hearts, then by the automatic rating"
 msgstr ""
 
+msgid "A mosaic holds {} photos at most: the best of those you selected are taken, by your hearts, then by the automatic rating"
+msgstr ""
+
 msgid "So that those who see the mosaic know what it is about"
 msgstr ""
 

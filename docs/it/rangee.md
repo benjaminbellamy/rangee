@@ -1331,8 +1331,9 @@ in fretta secondo questa scelta.
 immagine, per stamparla, inviarla o tenerla. Se sono selezionate due o più
 foto, prende quelle; altrimenti le 30 migliori della pagina, secondo i
 cuori, poi secondo la valutazione automatica, e una sola di quelle che si
-somigliano. Se ne possono chiedere meno, o di più. Funziona anche con un
-ricordo. I video e le foto segnate per il cestino sono lasciati fuori.
+somigliano. Se ne possono chiedere meno, o di più, fino a 200; se ne sono
+selezionate di più, prende le 200 migliori. Funziona anche con un ricordo.
+I video e le foto segnate per il cestino sono lasciati fuori.
 
 Tutte le caselle della griglia sono uguali. Una foto ne occupa una, o due
 affiancate o una sopra l'altra. È tagliata per riempirle, ma mai attraverso

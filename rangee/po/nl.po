@@ -2441,6 +2441,9 @@ msgstr "De plaats van de foto’s bevalt u niet: dezelfde anders indelen"
 msgid "Fewer photos are seen larger. The best ones are taken first: by your hearts, then by the automatic rating"
 msgstr "Hoe minder foto’s, hoe groter ze zijn. De beste komen eerst: volgens uw hartjes, daarna volgens de automatische waardering"
 
+msgid "A mosaic holds {} photos at most: the best of those you selected are taken, by your hearts, then by the automatic rating"
+msgstr "Een mozaïek bevat hoogstens {} foto’s: de beste van de geselecteerde foto’s worden genomen, volgens uw hartjes, daarna volgens de automatische waardering"
+
 msgid "So that those who see the mosaic know what it is about"
 msgstr "Zodat wie het mozaïek ziet, weet waar het over gaat"
 

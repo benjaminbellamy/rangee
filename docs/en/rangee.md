@@ -1257,8 +1257,9 @@ slower with it.
 picture, to print it, send it or keep it. If two or more photos are
 selected, it takes those; otherwise the 30 best of the page, by your hearts,
 then by the automatic rating, and only one of those that look alike. You can
-ask for fewer, or more. It works for a memory too. Videos and photos marked
-for the trash are left out.
+ask for fewer, or more, up to 200; if more are selected, it takes the 200
+best of them. It works for a memory too. Videos and photos marked for the
+trash are left out.
 
 All squares of the grid are the same. A photo takes one, or two side by side
 or one above the other. It is cut to fill them, but never through the eyes

@@ -1375,9 +1375,10 @@ ou moins vite selon ce choix.
 image, pour l’imprimer, l’envoyer ou la garder. Si deux photos ou plus sont
 sélectionnées, elle prend celles-là ; sinon les 30 meilleures de la page,
 d’après vos cœurs, puis d’après la note automatique, et une seule de celles
-qui se ressemblent. Vous pouvez en demander moins, ou plus. Elle marche
-aussi pour un souvenir. Les vidéos et les photos marquées pour la corbeille
-sont laissées de côté.
+qui se ressemblent. Vous pouvez en demander moins, ou plus, jusqu’à 200 ; si
+plus de photos sont sélectionnées, elle prend les 200 meilleures. Elle
+marche aussi pour un souvenir. Les vidéos et les photos marquées pour la
+corbeille sont laissées de côté.
 
 Toutes les cases de la grille sont égales. Une photo en prend une, ou deux
 côte à côte ou l’une au-dessus de l’autre. Elle est coupée pour les remplir,

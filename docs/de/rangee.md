@@ -1395,8 +1395,8 @@ Mosaik wechselt entsprechend schneller oder langsamer.
 zu drucken, zu verschicken oder zu behalten. Sind zwei oder mehr Fotos
 ausgewählt, nimmt es diese; sonst die 30 besten der Seite, nach Ihren
 Herzen, dann nach der automatischen Bewertung, und nur eines von denen, die
-sich ähneln. Sie können weniger verlangen oder mehr. Es geht auch mit einem
-Rückblick. Videos und Fotos, die für den Papierkorb markiert sind, werden
+sich ähneln. Sie können weniger verlangen oder mehr, bis zu 200; sind mehr
+ausgewählt, nimmt es die 200 besten davon. Es geht auch mit einem Rückblick. Videos und Fotos, die für den Papierkorb markiert sind, werden
 ausgelassen.
 
 Alle Felder des Rasters sind gleich groß. Ein Foto nimmt eines ein, oder

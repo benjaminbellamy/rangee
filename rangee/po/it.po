@@ -2441,6 +2441,9 @@ msgstr "La posizione delle foto non ti piace: disporre le stesse in altro modo"
 msgid "Fewer photos are seen larger. The best ones are taken first: by your hearts, then by the automatic rating"
 msgstr "Meno foto ci sono, più sono grandi. Le migliori vengono prese per prime: secondo i tuoi cuori, poi secondo la valutazione automatica"
 
+msgid "A mosaic holds {} photos at most: the best of those you selected are taken, by your hearts, then by the automatic rating"
+msgstr "Un mosaico contiene al massimo {} foto: vengono prese le migliori di quelle selezionate, secondo i tuoi cuori, poi secondo la valutazione automatica"
+
 msgid "So that those who see the mosaic know what it is about"
 msgstr "Perché chi vede il mosaico sappia di che cosa si tratta"
 

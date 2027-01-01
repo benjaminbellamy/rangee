@@ -368,6 +368,8 @@ What is planned and not built yet, roughly in this order:
 - **The codes on shared photos**, visible or hidden: a simpler way to choose and
   use them.
 - **The main menu**, tidied up or removed: little is left in it.
+- **Ollama in scripts**: a Lua script asks a model about a photo, and uses the
+  answer.
 - **macOS and Windows** versions.
 - **Help with Ollama**: install it from *rangée* and fetch a model that can
   look at pictures.

@@ -1,6 +1,8 @@
 mod accent;
 mod account_window;
 mod accounts;
+mod accounts_file;
+mod accounts_file_window;
 mod address;
 mod album_order;
 mod album_places;

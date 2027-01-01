@@ -58,6 +58,7 @@ use rangee_core::xmp::{Annotations, Label, MOST_STARS, SaidLens};
 use crate::accent;
 use crate::account_window::{self, AccountWindow, Secret, Then, Typed};
 use crate::accounts::{self, Account, Kind as AccountKind};
+use crate::accounts_file::Carried;
 use crate::album_order::{self, AlbumOrder, By};
 use crate::album_places::{self, Reaches};
 use crate::albums_away;
@@ -131,7 +132,7 @@ use crate::shared_page::{self, SharedPage};
 use crate::shared_places;
 use crate::slideshow::{self, Slideshow};
 use crate::tasks::{self, SaidToCopy};
-use crate::{backup_window, costs_window, music_window};
+use crate::{accounts_file, accounts_file_window, backup_window, costs_window, music_window};
 use rangee_core::album_memory::AlbumAway;
 use rangee_core::memories::{Memory, Subject};
 
@@ -10235,7 +10236,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
     let accounts = accounts::List::new(&sender, &settings);
     setting_span(&table, &accounts.root);
-    setting_span(&table, &accounts::add_button(&sender));
+    setting_span(&table, &accounts::buttons(&sender));
     let lacking_accounts = [
         (
             "link",
@@ -14147,6 +14148,13 @@ impl Ui {
                 }
             }
             Message::AccountNotKept(why) => self.say(&why),
+            Message::ExportAccounts => {
+                accounts_file_window::export(&self.window, &self.sender, &self.settings);
+            }
+            Message::ImportAccounts => {
+                accounts_file_window::import(&self.window, &self.sender, &self.settings);
+            }
+            Message::TakeAccounts(accounts) => self.take_accounts(accounts),
             Message::RemoveAccount(id) => self.ask_to_remove_account(id),
             Message::AccountForgotten(id) => self.remove_account(id),
             Message::ShowAccount(id) => {
@@ -18440,6 +18448,35 @@ impl Ui {
         } else {
             self.use_account(&account, then);
         }
+    }
+
+    /// Adds the accounts of another computer, or puts them in place of those
+    /// they double.
+    fn take_accounts(&self, accounts: Vec<Carried>) {
+        let count = accounts.len();
+        let keys: Vec<String> = accounts
+            .iter()
+            .filter(|one| one.lacks_its_key_file())
+            .map(|one| one.account.called())
+            .collect();
+        let taken = accounts_file::take_in(&self.settings, accounts);
+        self.forget_immich();
+        self.accounts_kept(Ok(()));
+        self.count_again();
+        let secrets = match taken {
+            Ok(secrets) => secrets,
+            Err(error) => {
+                return self.say(&format!("{}: {error}", tr("Could not save the settings")));
+            }
+        };
+        tasks::spawn_keep_secrets(self.sender.clone(), secrets);
+        let mut said = ngettext("{} account imported", "{} accounts imported", count as u32)
+            .replace("{}", &count.to_string());
+        if !keys.is_empty() {
+            let lacking = tr("The SSH key file is not on your computer, choose it under Edit:");
+            said = format!("{said}. {lacking} {}", keys.join(", "));
+        }
+        self.say(&said);
     }
 
     /// Offers to add the account that tells what the storage just added

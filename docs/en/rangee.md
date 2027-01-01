@@ -551,6 +551,23 @@ The list says of each account what uses it, with a link to go there.
 **Edit** changes its address, its keys or its password. **Remove** first
 tells you what uses the account, and asks. What it holds online stays there.
 
+### Taking your accounts to another computer
+
+Adding them by hand on a new laptop is long. In **Settings**, **Accounts**:
+
+- **Export the accounts…** makes one file with all of them: their keys, their
+  passwords, and your backups with their passphrases. You choose a master
+  password, which encrypts the file.
+- **Import accounts…**, on the other computer, asks for that file and for its
+  password. It adds the accounts that are not there yet.
+- **When an account is on both sides but differs**, *rangée* says what differs
+  and asks which one to keep: the one on your computer, or the one in the file.
+
+If you forget the master password, nobody can open the file. Anyone who has
+both can use your accounts: keep them apart, and delete the file once it is
+imported. The files of your SSH keys are not in it: copy them yourself.
+Wikimedia Commons may ask you to connect again.
+
 ## Backing up online
 
 *rangée* can send a copy of the albums you choose, and of what you say of

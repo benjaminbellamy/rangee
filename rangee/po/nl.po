@@ -479,6 +479,18 @@ msgstr "De lijst met uw accounts openen, waar u er een kunt toevoegen"
 msgid "Open the window that asks what kind of account it is, then what this kind needs"
 msgstr "Het venster openen dat vraagt wat voor account het is, en dan wat dat nodig heeft"
 
+msgid "Export the accounts…"
+msgstr "De accounts exporteren…"
+
+msgid "To have the same accounts on another computer, without typing their keys and passwords again"
+msgstr "Om dezelfde accounts op een andere computer te hebben, zonder de sleutels en wachtwoorden opnieuw te typen"
+
+msgid "Import accounts…"
+msgstr "Accounts importeren…"
+
+msgid "To have here the accounts of your other computer. Those you have here stay"
+msgstr "Om hier de accounts van uw andere computer te hebben. Die u hier hebt, blijven"
+
 msgid "Backup"
 msgstr "Back-up"
 
@@ -505,6 +517,114 @@ msgstr "Verwijderen"
 
 msgid "Take this account off the list. You are first told what uses it"
 msgstr "Dit account uit de lijst halen. Eerst wordt u verteld wat het gebruikt"
+
+msgid "its name"
+msgstr "de naam"
+
+msgid "its keys or its password"
+msgstr "de sleutels of het wachtwoord"
+
+msgid "its web address or its folders"
+msgstr "het webadres of de mappen"
+
+msgid "the room it has"
+msgstr "de beschikbare ruimte"
+
+msgid "the settings of its backup"
+msgstr "de instellingen van de back-up"
+
+msgid "the passphrase of its backup"
+msgstr "de wachtwoordzin van de back-up"
+
+msgid "This file does not hold accounts exported by rangée."
+msgstr "Dit bestand bevat geen accounts die door rangée zijn geëxporteerd."
+
+msgid "This password does not open the file."
+msgstr "Dit wachtwoord opent het bestand niet."
+
+msgid "This file was made by a newer version of rangée: update this one first."
+msgstr "Dit bestand is gemaakt door een nieuwere versie van rangée: werk deze eerst bij."
+
+msgid "The keyring does not answer"
+msgstr "De sleutelbos antwoordt niet"
+
+msgid "The master password needs at least {} characters."
+msgstr "Het hoofdwachtwoord moet minstens {} tekens hebben."
+
+msgid "The two passwords are not the same."
+msgstr "De twee wachtwoorden zijn niet gelijk."
+
+msgid "There is no account to export yet."
+msgstr "Er is nog geen account om te exporteren."
+
+msgid "Export the accounts"
+msgstr "De accounts exporteren"
+
+msgid "Encrypting the accounts…"
+msgstr "De accounts worden versleuteld…"
+
+msgid "This makes one file with all your accounts: their keys, their passwords, and the passphrases of your backups. Import it on your other computer."
+msgstr "Dit maakt één bestand met al uw accounts: de sleutels, de wachtwoorden en de wachtwoordzinnen van uw back-ups. Importeer het op uw andere computer."
+
+msgid "The master password you choose here encrypts it. If you forget it, nobody can open the file. Anyone who has both can use your accounts."
+msgstr "Het hoofdwachtwoord dat u hier kiest, versleutelt het. Vergeet u het, dan kan niemand het bestand openen. Wie beide heeft, kan uw accounts gebruiken."
+
+msgid "The files of your SSH keys are not in it: copy them yourself."
+msgstr "De bestanden van uw SSH-sleutels zitten er niet in: kopieer ze zelf."
+
+msgid "Master password"
+msgstr "Hoofdwachtwoord"
+
+msgid "Choose a long one, such as a few words: whoever finds the file can try as many passwords as they like"
+msgstr "Kies een lang wachtwoord, zoals enkele woorden: wie het bestand vindt, kan zoveel wachtwoorden proberen als hij wil"
+
+msgid "The same password again"
+msgstr "Nog een keer hetzelfde wachtwoord"
+
+msgid "A mistake in typing would lock the file for good"
+msgstr "Een typefout zou het bestand voorgoed afsluiten"
+
+msgid "Save the file…"
+msgstr "Het bestand opslaan…"
+
+msgid "Your accounts are saved in {}"
+msgstr "Uw accounts zijn opgeslagen in {}"
+
+msgid "Import accounts"
+msgstr "Accounts importeren"
+
+msgid "Opening the file…"
+msgstr "Het bestand wordt geopend…"
+
+msgid "The one you chose when you exported the accounts"
+msgstr "Het wachtwoord dat u koos bij het exporteren van de accounts"
+
+msgid "Open the file"
+msgstr "Het bestand openen"
+
+msgid "Already on your computer, the same"
+msgstr "Al op uw computer, hetzelfde"
+
+msgid "Already on your computer, but different: which one do you keep?"
+msgstr "Al op uw computer, maar anders: welke houdt u?"
+
+msgid "What differs:"
+msgstr "Wat verschilt:"
+
+msgid "The one on your computer"
+msgstr "Die op uw computer"
+
+msgid "When you changed this account here after you made the file"
+msgstr "Als u dit account hier hebt gewijzigd nadat u het bestand maakte"
+
+msgid "The one in the file"
+msgstr "Die in het bestand"
+
+msgid "When the other computer has the latest key or password. It takes the place of the one here"
+msgstr "Als de andere computer de nieuwste sleutel of het nieuwste wachtwoord heeft. Het vervangt dat van hier"
+
+msgid "Import"
+msgstr "Importeren"
 
 msgid "Address of the page"
 msgstr "Adres van de pagina"
@@ -772,9 +892,6 @@ msgstr "Om te weten in welke fotoverzameling een album staat, ook als die niet v
 
 msgid "Settings"
 msgstr "Instellingen"
-
-msgid "Import"
-msgstr "Importeren"
 
 msgid "Trash"
 msgstr "Prullenbak"
@@ -4184,9 +4301,6 @@ msgstr "De foto’s van deze pagina op het hele scherm afspelen; zijn er meerder
 msgid "Other ways to play the photos"
 msgstr "Andere manieren om de foto’s af te spelen"
 
-msgid "The keyring does not answer"
-msgstr "De sleutelbos antwoordt niet"
-
 msgid "Passphrase of the online backup of rangée"
 msgstr "Wachtwoordzin van de online back-up van rangée"
 
@@ -6923,6 +7037,9 @@ msgstr "Het account bewerken"
 msgid "Sharing on Pixelfed"
 msgstr "Delen op Pixelfed"
 
+msgid "The SSH key file is not on your computer, choose it under Edit:"
+msgstr "Het bestand van de SSH-sleutel staat niet op uw computer, kies het onder Bewerken:"
+
 msgid "See what this storage really costs?"
 msgstr "Zien wat deze opslag echt kost?"
 
@@ -7718,6 +7835,11 @@ msgstr "Geopend in"
 msgid "Could not start"
 msgstr "Starten mislukt"
 
+msgid "This account will be added"
+msgid_plural "These accounts will be added"
+msgstr[0] "Dit account wordt toegevoegd"
+msgstr[1] "Deze accounts worden toegevoegd"
+
 msgid "{} photo"
 msgid_plural "{} photos"
 msgstr[0] "{} foto"
@@ -8212,6 +8334,11 @@ msgid "{} photo is waiting to be copied there."
 msgid_plural "{} photos are waiting to be copied there."
 msgstr[0] "{} foto wacht om daarheen te worden gekopieerd."
 msgstr[1] "{} foto’s wachten om daarheen te worden gekopieerd."
+
+msgid "{} account imported"
+msgid_plural "{} accounts imported"
+msgstr[0] "{} account geïmporteerd"
+msgstr[1] "{} accounts geïmporteerd"
 
 msgid "line"
 msgid_plural "lines"

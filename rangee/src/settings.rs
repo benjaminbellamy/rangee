@@ -1630,6 +1630,30 @@ impl Settings {
         storages
     }
 
+    /// The accounts and the backups that go to them, as the file of the
+    /// settings holds them: [`Settings::of_accounts`] reads them.
+    pub fn accounts_as_text(&self) -> Result<String, glib::Error> {
+        let only = glib::KeyFile::new();
+        for group in self.file.groups().iter().map(|group| group.as_str()) {
+            let told = [ACCOUNT_GROUP, STORAGE_GROUP];
+            if !told.iter().any(|kind| group.starts_with(kind)) {
+                continue;
+            }
+            for key in self.file.keys(group)?.iter() {
+                only.set_value(group, key, &self.file.value(group, key)?);
+            }
+        }
+        Ok(only.to_data().to_string())
+    }
+
+    /// Settings that hold only these accounts, and are kept in no file.
+    pub fn of_accounts(text: &str) -> Result<Settings, glib::Error> {
+        let file = glib::KeyFile::new();
+        file.load_from_data(text, glib::KeyFileFlags::NONE)?;
+        let path = PathBuf::new();
+        Ok(Settings { file, path })
+    }
+
     /// Takes an account off the list, and with it what used it. Their secrets
     /// are to have left the keyring: their numbers may be given to others.
     pub fn remove_account(&self, id: u32) -> Result<(), glib::Error> {

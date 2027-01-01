@@ -600,6 +600,25 @@ De lijst zegt van elk account wat het gebruikt, met een link erheen.
 **Verwijderen** zegt u eerst waarvoor het account wordt gebruikt, en vraagt
 het dan. Wat er online staat, blijft daar.
 
+### Uw accounts meenemen naar een andere computer
+
+Ze met de hand toevoegen op een nieuwe laptop duurt lang. In **Instellingen**,
+**Accounts**:
+
+- **De accounts exporteren…** maakt één bestand met alle accounts: de sleutels,
+  de wachtwoorden, en uw back-ups met hun wachtwoordzinnen. U kiest een
+  hoofdwachtwoord, dat het bestand versleutelt.
+- **Accounts importeren…** vraagt op de andere computer om dat bestand en het
+  wachtwoord ervan. De accounts die daar nog niet zijn, worden toegevoegd.
+- **Is een account er aan beide kanten, maar verschillend**, dan zegt *rangée*
+  wat er verschilt en vraagt welk u houdt: dat op uw computer of dat in het
+  bestand.
+
+Vergeet u het hoofdwachtwoord, dan kan niemand het bestand openen. Wie beide
+heeft, kan uw accounts gebruiken: bewaar ze apart, en verwijder het bestand
+zodra het is geïmporteerd. De bestanden van uw SSH-sleutels zitten er niet in:
+kopieer ze zelf. Wikimedia Commons kan u vragen opnieuw te verbinden.
+
 ## Online een back-up maken
 
 *rangée* kan een kopie van de albums die u kiest, en van wat u over de foto’s

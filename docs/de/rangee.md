@@ -604,6 +604,26 @@ dorthin. **Bearbeiten** ändert seine Adresse, seine Schlüssel oder sein
 Passwort. **Entfernen** sagt Ihnen zuerst, wofür das Konto verwendet wird,
 und fragt nach. Was es online enthält, bleibt dort.
 
+### Ihre Konten auf einen anderen Rechner mitnehmen
+
+Sie auf einem neuen Laptop von Hand hinzuzufügen dauert lange. Unter
+**Einstellungen**, **Konten**:
+
+- **Konten exportieren…** macht eine Datei mit allen: ihren Schlüsseln, ihren
+  Passwörtern und Ihren Sicherungen mit deren Passphrasen. Sie wählen ein
+  Master-Passwort, das die Datei verschlüsselt.
+- **Konten importieren…** fragt auf dem anderen Rechner nach dieser Datei und
+  ihrem Passwort. Die Konten, die dort noch fehlen, werden hinzugefügt.
+- **Wenn ein Konto auf beiden Seiten ist, aber anders**, sagt *rangée*, was
+  anders ist, und fragt, welches bleiben soll: das auf Ihrem Rechner oder das
+  in der Datei.
+
+Wenn Sie das Master-Passwort vergessen, kann niemand die Datei öffnen. Wer
+beides hat, kann Ihre Konten benutzen: Bewahren Sie sie getrennt auf und
+löschen Sie die Datei nach dem Import. Die Dateien Ihrer SSH-Schlüssel sind
+nicht darin: Kopieren Sie sie selbst. Wikimedia Commons verlangt vielleicht,
+dass Sie sich neu verbinden.
+
 ## Online sichern
 
 *rangée* kann eine Kopie der Alben, die Sie wählen, und dessen, was Sie über

@@ -479,6 +479,18 @@ msgstr "Apri l'elenco dei tuoi account, dove puoi aggiungerne uno"
 msgid "Open the window that asks what kind of account it is, then what this kind needs"
 msgstr "Apri la finestra che chiede di che tipo di account si tratta, poi ciò che gli serve"
 
+msgid "Export the accounts…"
+msgstr "Esporta gli account…"
+
+msgid "To have the same accounts on another computer, without typing their keys and passwords again"
+msgstr "Per avere gli stessi account su un altro computer, senza riscrivere chiavi e password"
+
+msgid "Import accounts…"
+msgstr "Importa account…"
+
+msgid "To have here the accounts of your other computer. Those you have here stay"
+msgstr "Per avere qui gli account dell'altro tuo computer. Quelli che hai qui restano"
+
 msgid "Backup"
 msgstr "Backup"
 
@@ -505,6 +517,114 @@ msgstr "Rimuovi"
 
 msgid "Take this account off the list. You are first told what uses it"
 msgstr "Togli questo account dall'elenco. Prima ti viene detto che cosa lo usa"
+
+msgid "its name"
+msgstr "il suo nome"
+
+msgid "its keys or its password"
+msgstr "le sue chiavi o la sua password"
+
+msgid "its web address or its folders"
+msgstr "il suo indirizzo web o le sue cartelle"
+
+msgid "the room it has"
+msgstr "lo spazio a disposizione"
+
+msgid "the settings of its backup"
+msgstr "le impostazioni del suo backup"
+
+msgid "the passphrase of its backup"
+msgstr "la passphrase del suo backup"
+
+msgid "This file does not hold accounts exported by rangée."
+msgstr "Questo file non contiene account esportati da rangée."
+
+msgid "This password does not open the file."
+msgstr "Questa password non apre il file."
+
+msgid "This file was made by a newer version of rangée: update this one first."
+msgstr "Questo file è stato fatto da una versione più recente di rangée: aggiorna prima questa."
+
+msgid "The keyring does not answer"
+msgstr "Il portachiavi non risponde"
+
+msgid "The master password needs at least {} characters."
+msgstr "La password principale richiede almeno {} caratteri."
+
+msgid "The two passwords are not the same."
+msgstr "Le due password non sono uguali."
+
+msgid "There is no account to export yet."
+msgstr "Non c'è ancora nessun account da esportare."
+
+msgid "Export the accounts"
+msgstr "Esporta gli account"
+
+msgid "Encrypting the accounts…"
+msgstr "Cifratura degli account…"
+
+msgid "This makes one file with all your accounts: their keys, their passwords, and the passphrases of your backups. Import it on your other computer."
+msgstr "Questo crea un solo file con tutti i tuoi account: le chiavi, le password e le passphrase dei tuoi backup. Importalo sull'altro computer."
+
+msgid "The master password you choose here encrypts it. If you forget it, nobody can open the file. Anyone who has both can use your accounts."
+msgstr "La password principale che scegli qui lo cifra. Se la dimentichi, nessuno può aprire il file. Chi ha entrambi può usare i tuoi account."
+
+msgid "The files of your SSH keys are not in it: copy them yourself."
+msgstr "I file delle tue chiavi SSH non sono inclusi: copiali tu."
+
+msgid "Master password"
+msgstr "Password principale"
+
+msgid "Choose a long one, such as a few words: whoever finds the file can try as many passwords as they like"
+msgstr "Sceglila lunga, per esempio alcune parole: chi trova il file può provare tutte le password che vuole"
+
+msgid "The same password again"
+msgstr "Ancora la stessa password"
+
+msgid "A mistake in typing would lock the file for good"
+msgstr "Un errore di battitura chiuderebbe il file per sempre"
+
+msgid "Save the file…"
+msgstr "Salva il file…"
+
+msgid "Your accounts are saved in {}"
+msgstr "I tuoi account sono salvati in {}"
+
+msgid "Import accounts"
+msgstr "Importa account"
+
+msgid "Opening the file…"
+msgstr "Apertura del file…"
+
+msgid "The one you chose when you exported the accounts"
+msgstr "Quella che hai scelto esportando gli account"
+
+msgid "Open the file"
+msgstr "Apri il file"
+
+msgid "Already on your computer, the same"
+msgstr "Già sul tuo computer, uguali"
+
+msgid "Already on your computer, but different: which one do you keep?"
+msgstr "Già sul tuo computer, ma diversi: quale tieni?"
+
+msgid "What differs:"
+msgstr "Che cosa cambia:"
+
+msgid "The one on your computer"
+msgstr "Quello sul tuo computer"
+
+msgid "When you changed this account here after you made the file"
+msgstr "Quando hai modificato questo account qui dopo aver creato il file"
+
+msgid "The one in the file"
+msgstr "Quello nel file"
+
+msgid "When the other computer has the latest key or password. It takes the place of the one here"
+msgstr "Quando l'altro computer ha la chiave o la password più recente. Prende il posto di quello qui"
+
+msgid "Import"
+msgstr "Importa"
 
 msgid "Address of the page"
 msgstr "Indirizzo della pagina"
@@ -772,9 +892,6 @@ msgstr "Per sapere in quale raccolta si trova un album, anche quando non è coll
 
 msgid "Settings"
 msgstr "Impostazioni"
-
-msgid "Import"
-msgstr "Importa"
 
 msgid "Trash"
 msgstr "Cestino"
@@ -4184,9 +4301,6 @@ msgstr "Mostra in sequenza le foto di questa pagina a tutto schermo; se ne sono 
 msgid "Other ways to play the photos"
 msgstr "Altri modi di mostrare le foto in sequenza"
 
-msgid "The keyring does not answer"
-msgstr "Il portachiavi non risponde"
-
 msgid "Passphrase of the online backup of rangée"
 msgstr "Passphrase del backup online di rangée"
 
@@ -6923,6 +7037,9 @@ msgstr "Modifica l'account"
 msgid "Sharing on Pixelfed"
 msgstr "Condivisione su Pixelfed"
 
+msgid "The SSH key file is not on your computer, choose it under Edit:"
+msgstr "Il file della chiave SSH non è sul tuo computer, sceglilo in Modifica:"
+
 msgid "See what this storage really costs?"
 msgstr "Vedere quanto costa davvero questo spazio online?"
 
@@ -7718,6 +7835,11 @@ msgstr "Aperto in"
 msgid "Could not start"
 msgstr "Impossibile avviare"
 
+msgid "This account will be added"
+msgid_plural "These accounts will be added"
+msgstr[0] "Questo account sarà aggiunto"
+msgstr[1] "Questi account saranno aggiunti"
+
 msgid "{} photo"
 msgid_plural "{} photos"
 msgstr[0] "{} foto"
@@ -8212,6 +8334,11 @@ msgid "{} photo is waiting to be copied there."
 msgid_plural "{} photos are waiting to be copied there."
 msgstr[0] "{} foto attende di esservi copiata."
 msgstr[1] "{} foto attendono di esservi copiate."
+
+msgid "{} account imported"
+msgid_plural "{} accounts imported"
+msgstr[0] "{} account importato"
+msgstr[1] "{} account importati"
 
 msgid "line"
 msgid_plural "lines"

@@ -24,7 +24,7 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use age::secrecy::{ExposeSecret, SecretString};
+use age::secrecy::ExposeSecret;
 use chrono::{DateTime, Datelike};
 use rusqlite::{Connection, OpenFlags};
 use serde_json::{Value, json};
@@ -42,6 +42,7 @@ use crate::library_db::{AlbumTarget, Library, discover_albums};
 use crate::names::{EXPORT_DIRS, RAW_DIR, split_extension};
 use crate::platform::available_space;
 use crate::s3::keyed_hash;
+use crate::sealed::{seal, unseal};
 use crate::store::{Arrived, Arriving, Place, Store};
 use crate::sync::album_of;
 use crate::tally::{Seen, seen_id};
@@ -53,10 +54,6 @@ const KEY: &str = "key.age";
 pub(crate) const FILES: &str = "files/";
 pub(crate) const LISTS: &str = "lists/";
 const LIST_VERSION: u64 = 1;
-/// How hard a passphrase is to guess: as the age tool does, about a second
-/// for each try. The same on every computer, for a slow one to be able to
-/// restore what a fast one sent.
-const PASSPHRASE_WORK: u8 = 18;
 /// A file no larger than this is sent whole, and a larger one in parts of
 /// this size, or more for them to be no more than a storage accepts.
 const PART: usize = 8 * 1024 * 1024;
@@ -591,12 +588,8 @@ impl Backup {
             }
             return Ok(None);
         };
-        let mut opened = age::scrypt::Identity::new(SecretString::from(passphrase.to_string()));
-        opened.set_max_work_factor(PASSPHRASE_WORK);
-        let text = age::decrypt(&opened, &encrypted).map_err(|error| match error {
-            age::DecryptError::DecryptionFailed
-            | age::DecryptError::KeyDecryptionFailed
-            | age::DecryptError::NoMatchingKeys => Error::WrongPassphrase,
+        let text = unseal(&encrypted, passphrase).map_err(|error| match error {
+            Error::WrongPassphrase => error,
             _ => unreadable(KEY),
         })?;
         let identity = std::str::from_utf8(&text)
@@ -1770,10 +1763,8 @@ fn whole(store: &dyn Store, key: &str) -> Result<Option<Vec<u8>>> {
 
 /// The key of a backup, as only this passphrase opens it.
 fn locked(identity: &age::pq::Identity, passphrase: &str) -> Result<Vec<u8>> {
-    let mut lock = age::scrypt::Recipient::new(SecretString::from(passphrase.to_string()));
-    lock.set_work_factor(PASSPHRASE_WORK);
     let text = format!("{}\n", identity.to_string().expose_secret());
-    age::encrypt(&lock, text.as_bytes()).map_err(|error| Error::Backup(error.to_string()))
+    seal(text.as_bytes(), passphrase)
 }
 
 /// The words a passphrase is made of: the English list of BIP 39, short and

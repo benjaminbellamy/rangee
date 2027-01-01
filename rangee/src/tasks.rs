@@ -91,6 +91,7 @@ use rangee_core::xmp::Annotations;
 
 use crate::account_window::{Secret, Tested, Typed};
 use crate::accounts::{self, Account, Allowance, Connected};
+use crate::accounts_file::{Of, ToKeep};
 use crate::album_places::{self, Reach, Reaches};
 use crate::albums_page::{AlbumRow, Summed};
 use crate::commons::{Known, Sought};
@@ -2291,6 +2292,32 @@ pub fn spawn_keep_account_secret(sender: Sender<Message>, account: Account, secr
     });
 }
 
+/// Keeps in the keyring the secrets that came from another computer with
+/// their accounts.
+pub fn spawn_keep_secrets(sender: Sender<Message>, secrets: Vec<ToKeep>) {
+    thread::spawn(move || {
+        for secret in secrets {
+            let (kept_as, said) = match secret.of {
+                Of::Account { id, kept_under } => {
+                    (kept_under, Message::AccountSecretSaved { id, saved: true })
+                }
+                Of::Backup(id) => (
+                    kept_under(BACKUP_PASSPHRASE, id),
+                    Message::BackupPassphraseSaved(id, true),
+                ),
+            };
+            let said = match crate::keyring::keep_key(&kept_as, &secret.secret) {
+                Ok(()) => said,
+                Err(error) => Message::AccountNotKept(format!(
+                    "{}: {error}",
+                    tr("The keyring does not answer")
+                )),
+            };
+            post(&sender, said);
+        }
+    });
+}
+
 /// Removes the keys or the password of an account from the keyring, and the
 /// passphrases of the storages reached with it: it is then to leave the list.
 pub fn spawn_forget_account(sender: Sender<Message>, account: Account, storages: Vec<u32>) {
@@ -2487,6 +2514,11 @@ fn kept_under(secret: &str, storage: u32) -> String {
         1 => secret.to_string(),
         _ => format!("{secret}-{storage}"),
     }
+}
+
+/// The passphrase of a storage, if the keyring has it.
+pub fn passphrase_if_any(storage: u32) -> Result<Option<String>, String> {
+    crate::keyring::key_of(&kept_under(BACKUP_PASSPHRASE, storage))
 }
 
 /// The passphrase of a storage, or why there is none.

@@ -71,6 +71,7 @@ pub mod s3;
 pub mod scan;
 pub mod script;
 pub mod script_help;
+pub mod sealed;
 pub mod search;
 pub mod sign_in;
 pub mod speed;

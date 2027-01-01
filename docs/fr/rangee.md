@@ -611,6 +611,26 @@ La liste dit de chaque compte ce qui l’utilise, avec un lien pour y aller.
 vous dit d’abord ce qui utilise le compte, et demande confirmation. Ce qu’il
 contient en ligne y reste.
 
+### Emporter vos comptes sur un autre ordinateur
+
+Les ajouter à la main sur un nouvel ordinateur portable est long. Dans
+**Paramètres**, **Comptes** :
+
+- **Exporter les comptes…** fait un seul fichier avec tous : leurs clés, leurs
+  mots de passe, et vos sauvegardes avec leurs phrases secrètes. Vous
+  choisissez un mot de passe maître, qui chiffre le fichier.
+- **Importer des comptes…**, sur l’autre ordinateur, demande ce fichier et son
+  mot de passe. Les comptes qui n’y sont pas encore sont ajoutés.
+- **Quand un compte est des deux côtés mais diffère**, *rangée* dit ce qui
+  diffère et demande lequel garder : celui de votre ordinateur, ou celui du
+  fichier.
+
+Si vous oubliez le mot de passe maître, personne ne peut ouvrir le fichier. Qui
+a les deux peut utiliser vos comptes : gardez-les séparés, et supprimez le
+fichier une fois importé. Les fichiers de vos clés SSH n’y sont pas :
+copiez-les vous-même. Wikimedia Commons peut vous demander de vous connecter de
+nouveau.
+
 ## Sauvegarder en ligne
 
 *rangée* peut envoyer une copie des albums que vous choisissez, et de ce que

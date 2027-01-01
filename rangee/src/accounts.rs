@@ -305,6 +305,29 @@ pub fn add_button(sender: &Sender<Message>) -> gtk::Button {
     )
 }
 
+/// What can be done of the list as a whole.
+pub fn buttons(sender: &Sender<Message>) -> gtk::Box {
+    let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    line.append(&add_button(sender));
+    line.append(&full_button(
+        sender,
+        "document-save-symbolic",
+        &tr("Export the accounts…"),
+        &tr(
+            "To have the same accounts on another computer, without typing their keys and passwords again",
+        ),
+        || Message::ExportAccounts,
+    ));
+    line.append(&full_button(
+        sender,
+        "document-open-symbolic",
+        &tr("Import accounts…"),
+        &tr("To have here the accounts of your other computer. Those you have here stay"),
+        || Message::ImportAccounts,
+    ));
+    line
+}
+
 /// What an account serves for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Use {

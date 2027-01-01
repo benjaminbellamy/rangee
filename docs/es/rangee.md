@@ -588,6 +588,24 @@ La lista dice de cada cuenta qué la usa, con un enlace para ir allí.
 dice primero qué usa la cuenta, y pregunta. Lo que contiene en línea se
 queda allí.
 
+### Llevar tus cuentas a otro equipo
+
+Añadirlas a mano en un portátil nuevo es largo. En **Configuración**,
+**Cuentas**:
+
+- **Exportar las cuentas…** crea un solo archivo con todas: sus claves, sus
+  contraseñas y tus copias de seguridad con sus frases de contraseña. Eliges
+  una contraseña maestra, que cifra el archivo.
+- **Importar cuentas…**, en el otro equipo, pide ese archivo y su contraseña.
+  Añade las cuentas que aún no están allí.
+- **Cuando una cuenta está en los dos lados pero es distinta**, *rangée* dice
+  qué cambia y pregunta cuál conservar: la de tu equipo o la del archivo.
+
+Si olvidas la contraseña maestra, nadie puede abrir el archivo. Quien tenga
+ambos puede usar tus cuentas: guárdalos por separado, y borra el archivo una
+vez importado. Los archivos de tus claves SSH no están dentro: cópialos tú.
+Wikimedia Commons puede pedirte que te conectes de nuevo.
+
 ## Hacer la copia de seguridad en línea
 
 *rangée* puede enviar una copia de los álbumes que elijas, y de lo que dices

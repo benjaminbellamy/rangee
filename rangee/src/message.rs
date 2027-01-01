@@ -20,6 +20,7 @@ use rangee_core::xmp::SaidLens;
 
 use crate::account_window::{Then, Typed};
 use crate::accounts::Connected;
+use crate::accounts_file::Carried;
 use crate::memories::Today;
 use crate::merge_window::{AfterMerge, Settled};
 use crate::place::{Fold, Place, Section};
@@ -1016,6 +1017,12 @@ pub enum Message {
     },
     /// Why it does not.
     AccountNotKept(String),
+    /// Opens the window that writes all accounts in a file.
+    ExportAccounts,
+    /// Asks for such a file, then opens the window that reads it.
+    ImportAccounts,
+    /// Adds these accounts, or puts them in place of those they double.
+    TakeAccounts(Vec<Carried>),
     /// Takes an account off the list, which is asked first.
     RemoveAccount(u32),
     /// The keyring holds nothing more of it.

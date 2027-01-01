@@ -123,6 +123,9 @@ pub enum Error {
     #[error("this passphrase does not open the backup")]
     WrongPassphrase,
 
+    #[error("cannot be decrypted: {0}")]
+    Sealed(String),
+
     #[error("the online storage refused: {code}: {message}")]
     Storage { code: String, message: String },
 

@@ -473,6 +473,18 @@ msgstr ""
 msgid "Open the window that asks what kind of account it is, then what this kind needs"
 msgstr ""
 
+msgid "Export the accounts…"
+msgstr ""
+
+msgid "To have the same accounts on another computer, without typing their keys and passwords again"
+msgstr ""
+
+msgid "Import accounts…"
+msgstr ""
+
+msgid "To have here the accounts of your other computer. Those you have here stay"
+msgstr ""
+
 msgid "Backup"
 msgstr ""
 
@@ -498,6 +510,114 @@ msgid "Remove"
 msgstr ""
 
 msgid "Take this account off the list. You are first told what uses it"
+msgstr ""
+
+msgid "its name"
+msgstr ""
+
+msgid "its keys or its password"
+msgstr ""
+
+msgid "its web address or its folders"
+msgstr ""
+
+msgid "the room it has"
+msgstr ""
+
+msgid "the settings of its backup"
+msgstr ""
+
+msgid "the passphrase of its backup"
+msgstr ""
+
+msgid "This file does not hold accounts exported by rangée."
+msgstr ""
+
+msgid "This password does not open the file."
+msgstr ""
+
+msgid "This file was made by a newer version of rangée: update this one first."
+msgstr ""
+
+msgid "The keyring does not answer"
+msgstr ""
+
+msgid "The master password needs at least {} characters."
+msgstr ""
+
+msgid "The two passwords are not the same."
+msgstr ""
+
+msgid "There is no account to export yet."
+msgstr ""
+
+msgid "Export the accounts"
+msgstr ""
+
+msgid "Encrypting the accounts…"
+msgstr ""
+
+msgid "This makes one file with all your accounts: their keys, their passwords, and the passphrases of your backups. Import it on your other computer."
+msgstr ""
+
+msgid "The master password you choose here encrypts it. If you forget it, nobody can open the file. Anyone who has both can use your accounts."
+msgstr ""
+
+msgid "The files of your SSH keys are not in it: copy them yourself."
+msgstr ""
+
+msgid "Master password"
+msgstr ""
+
+msgid "Choose a long one, such as a few words: whoever finds the file can try as many passwords as they like"
+msgstr ""
+
+msgid "The same password again"
+msgstr ""
+
+msgid "A mistake in typing would lock the file for good"
+msgstr ""
+
+msgid "Save the file…"
+msgstr ""
+
+msgid "Your accounts are saved in {}"
+msgstr ""
+
+msgid "Import accounts"
+msgstr ""
+
+msgid "Opening the file…"
+msgstr ""
+
+msgid "The one you chose when you exported the accounts"
+msgstr ""
+
+msgid "Open the file"
+msgstr ""
+
+msgid "Already on your computer, the same"
+msgstr ""
+
+msgid "Already on your computer, but different: which one do you keep?"
+msgstr ""
+
+msgid "What differs:"
+msgstr ""
+
+msgid "The one on your computer"
+msgstr ""
+
+msgid "When you changed this account here after you made the file"
+msgstr ""
+
+msgid "The one in the file"
+msgstr ""
+
+msgid "When the other computer has the latest key or password. It takes the place of the one here"
+msgstr ""
+
+msgid "Import"
 msgstr ""
 
 msgid "Address of the page"
@@ -765,9 +885,6 @@ msgid "To find which library an album is in, even when it is not connected. Thos
 msgstr ""
 
 msgid "Settings"
-msgstr ""
-
-msgid "Import"
 msgstr ""
 
 msgid "Trash"
@@ -4178,9 +4295,6 @@ msgstr ""
 msgid "Other ways to play the photos"
 msgstr ""
 
-msgid "The keyring does not answer"
-msgstr ""
-
 msgid "Passphrase of the online backup of rangée"
 msgstr ""
 
@@ -6917,6 +7031,9 @@ msgstr ""
 msgid "Sharing on Pixelfed"
 msgstr ""
 
+msgid "The SSH key file is not on your computer, choose it under Edit:"
+msgstr ""
+
 msgid "See what this storage really costs?"
 msgstr ""
 
@@ -7712,6 +7829,11 @@ msgstr ""
 msgid "Could not start"
 msgstr ""
 
+msgid "This account will be added"
+msgid_plural "These accounts will be added"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "{} photo"
 msgid_plural "{} photos"
 msgstr[0] ""
@@ -8204,6 +8326,11 @@ msgstr[1] ""
 
 msgid "{} photo is waiting to be copied there."
 msgid_plural "{} photos are waiting to be copied there."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} account imported"
+msgid_plural "{} accounts imported"
 msgstr[0] ""
 msgstr[1] ""
 

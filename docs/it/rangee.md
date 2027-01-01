@@ -584,6 +584,25 @@ L'elenco dice di ogni account che cosa lo usa, con un link per andarci.
 dice prima che cosa usa l'account, e chiede conferma. Ciò che contiene
 online resta lì.
 
+### Portare i propri account su un altro computer
+
+Aggiungerli a mano su un nuovo portatile è lungo. In **Impostazioni**,
+**Account**:
+
+- **Esporta gli account…** crea un solo file con tutti: le chiavi, le password
+  e i backup con le loro passphrase. Si sceglie una password principale, che
+  cifra il file.
+- **Importa account…**, sull'altro computer, chiede quel file e la sua
+  password. Aggiunge gli account che non ci sono ancora.
+- **Quando un account è da entrambe le parti ma è diverso**, *rangée* dice che
+  cosa cambia e chiede quale tenere: quello sul proprio computer o quello nel
+  file.
+
+Se si dimentica la password principale, nessuno può aprire il file. Chi ha
+entrambi può usare gli account: conservarli separati, ed eliminare il file una
+volta importato. I file delle chiavi SSH non sono inclusi: vanno copiati a
+parte. Wikimedia Commons può chiedere di connettersi di nuovo.
+
 ## Fare il backup online
 
 *rangée* può inviare una copia degli album scelti, e di ciò che si dice delle

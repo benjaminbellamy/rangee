@@ -18,12 +18,25 @@ use crate::message::{Message, post};
 use crate::settings::LANGUAGES;
 use crate::window::{close_on_escape, language_names};
 
-/// A document and its pictures, by the name it gives them.
+/// The documents and their pictures, by the name they give them.
 struct Manual {
     text: &'static str,
     pictures: [(&'static str, &'static [u8]); 14],
     /// All that a script can use: a document of its own, without pictures.
     lua: &'static str,
+    /// The AI programs made by others: how to install them and set them up.
+    ai: &'static str,
+}
+
+impl Manual {
+    /// The text of one of [`PAGES`].
+    fn page(&self, page: &str) -> &'static str {
+        match page {
+            LUA => self.lua,
+            AI => self.ai,
+            _ => self.text,
+        }
+    }
 }
 
 macro_rules! manual {
@@ -86,6 +99,7 @@ macro_rules! manual {
                 ),
             ],
             lua: include_str!(concat!("../../docs/", $language, "/lua-reference.md")),
+            ai: include_str!(concat!("../../docs/", $language, "/ai.md")),
         }
     };
 }
@@ -137,7 +151,11 @@ pub struct Section {
 
 /// The parts of the documentation in one of [`LANGUAGES`], as it is written.
 pub fn sections(language: &str) -> Vec<Section> {
-    sections_of(manual_for(&languages_for(language)).text)
+    let manual = manual_for(&languages_for(language));
+    [manual.text, manual.ai]
+        .into_iter()
+        .flat_map(sections_of)
+        .collect()
 }
 
 fn sections_of(document: &str) -> Vec<Section> {
@@ -345,7 +363,10 @@ fn anchor(heading: &str) -> String {
 type Anchors = Rc<RefCell<HashMap<String, gtk::Label>>>;
 
 /// The pages of the window, by the name of their file: links give it.
-const PAGES: [&str; 2] = ["rangee.md", "lua-reference.md"];
+const PAGES: [&str; 3] = [MANUAL, LUA, AI];
+const MANUAL: &str = "rangee.md";
+const LUA: &str = "lua-reference.md";
+const AI: &str = "ai.md";
 
 /// The page a link leads to, and the heading there, if it is one of
 /// [`PAGES`].
@@ -356,7 +377,7 @@ fn page_of(target: &str) -> Option<(&'static str, &str)> {
 }
 
 /// A text of the document. A link to one of its headings scrolls to it, one
-/// to the other page shows it; any other is opened as usual.
+/// to another page shows it; any other is opened as usual.
 fn text(markup: &str, anchors: &Anchors, scroller: &gtk::ScrolledWindow) -> gtk::Label {
     let label = gtk::Label::new(None);
     label.set_markup(markup);
@@ -628,10 +649,8 @@ impl Shown {
     /// Lays out the page again, in its language.
     fn lay_out(&self) {
         let manual = manual_for(&languages_for(&self.language.borrow()));
-        let text = match self.is_page(PAGES[0]) {
-            true => manual.text,
-            false => manual.lua,
-        };
+        let page = self.page.state().and_then(|state| state.get::<String>());
+        let text = manual.page(page.as_deref().unwrap_or(MANUAL));
         let page = laid_out(manual, text);
         self.body.set_start_child(Some(&page.index));
         self.body.set_end_child(Some(&page.text));
@@ -672,14 +691,19 @@ fn page_choice() -> gtk::Box {
     choice.add_css_class("linked");
     for (page, name, tooltip) in [
         (
-            PAGES[0],
+            MANUAL,
             tr("Manual"),
             tr("When you want to know how to do something in rangée"),
         ),
         (
-            PAGES[1],
+            LUA,
             tr("Lua reference"),
             tr("When you write a script: every word it can use, with an example"),
+        ),
+        (
+            AI,
+            tr("AI tools"),
+            tr("When you want to install Ollama and its models, or let an AI assistant in"),
         ),
     ] {
         let button = gtk::ToggleButton::with_label(&name);
@@ -824,7 +848,7 @@ impl ManualWindow {
         let page = gio::SimpleAction::new_stateful(
             "page",
             Some(glib::VariantTy::STRING),
-            &PAGES[0].to_variant(),
+            &MANUAL.to_variant(),
         );
         let shown = Rc::new(Shown {
             body,
@@ -851,10 +875,15 @@ impl ManualWindow {
         self.window.present();
     }
 
-    /// Goes to the part of the manual under this heading, as soon as the page
-    /// has its size.
+    /// Goes to the part of the documentation under this heading, one of those
+    /// of [`sections`], as soon as the page has its size.
     pub fn go_to(&self, heading: &str) {
-        self.shown.turn_to(PAGES[0], heading);
+        let manual = manual_for(&languages_for(&self.shown.language.borrow()));
+        let is_there = sections_of(manual.ai)
+            .iter()
+            .any(|section| section.heading == heading);
+        let page = if is_there { AI } else { MANUAL };
+        self.shown.turn_to(page, heading);
     }
 
     /// Shows the documentation in one of [`LANGUAGES`].
@@ -1177,6 +1206,12 @@ mod tests {
             for part in parts {
                 assert!(headings.contains(&anchor(&part.heading)), "{language}");
             }
+            // A heading tells which page it is on.
+            let of_ai = sections_of(manual.ai);
+            assert!(of_ai.len() > 10, "{language}");
+            for part in of_ai {
+                assert!(!headings.contains(&anchor(&part.heading)), "{language}");
+            }
         }
     }
 
@@ -1184,6 +1219,7 @@ mod tests {
     fn a_link_leads_to_a_page_of_the_window_or_out() {
         assert_eq!(page_of("lua-reference.md"), Some(("lua-reference.md", "")));
         assert_eq!(page_of("rangee.md#scripts"), Some(("rangee.md", "scripts")));
+        assert_eq!(page_of("ai.md#ollama"), Some(("ai.md", "ollama")));
         assert_eq!(page_of("#scripts"), None);
         assert_eq!(page_of("https://example.org/rangee.md"), None);
     }
@@ -1257,7 +1293,7 @@ mod tests {
     #[test]
     fn every_link_and_picture_of_each_document_leads_somewhere() {
         for (language, manual) in &MANUALS {
-            let texts = [manual.text, manual.lua].map(parse);
+            let texts = PAGES.map(|page| parse(manual.page(page)));
             let headings = |page: usize| -> Vec<String> {
                 let named = texts[page].iter().filter_map(|block| match block {
                     Block::Heading { text, .. } => Some(anchor(text)),
@@ -1265,7 +1301,7 @@ mod tests {
                 });
                 named.collect()
             };
-            let headings = [headings(0), headings(1)];
+            let headings = [0, 1, 2].map(headings);
             let (mut links, mut between, mut pictures) = (0, 0, 0);
             for (at, block) in texts
                 .iter()
@@ -1287,7 +1323,8 @@ mod tests {
                                 (Some(name), _) => (at, name),
                                 (None, Some((page, name))) => {
                                     between += 1;
-                                    (usize::from(page == PAGES[1]), name)
+                                    let at = PAGES.iter().position(|known| *known == page);
+                                    (at.unwrap(), name)
                                 }
                                 (None, None) => {
                                     assert!(target.starts_with("https://"), "{language}: {target}");

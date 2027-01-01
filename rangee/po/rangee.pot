@@ -2300,6 +2300,12 @@ msgstr ""
 msgid "When you write a script: every word it can use, with an example"
 msgstr ""
 
+msgid "AI tools"
+msgstr ""
+
+msgid "When you want to install Ollama and its models, or let an AI assistant in"
+msgstr ""
+
 msgid "For when you would rather read the documentation in another language. Automatic: that of rangée"
 msgstr ""
 

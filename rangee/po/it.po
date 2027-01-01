@@ -2306,6 +2306,12 @@ msgstr "Riferimento Lua"
 msgid "When you write a script: every word it can use, with an example"
 msgstr "Quando scrivi uno script: ogni parola che può usare, con un esempio"
 
+msgid "AI tools"
+msgstr "Strumenti di IA"
+
+msgid "When you want to install Ollama and its models, or let an AI assistant in"
+msgstr "Quando vuoi installare Ollama e i suoi modelli, o far entrare un assistente IA"
+
 msgid "For when you would rather read the documentation in another language. Automatic: that of rangée"
 msgstr "Per quando preferisci leggere la documentazione in un'altra lingua. Automatico: quella di rangée"
 

@@ -338,37 +338,13 @@ enable it in the settings.
 
 ![How your AI assistant works with rangée, over MCP](docs/en/mcp.svg)
 
-To use it:
+Many assistants send what they see to the computers of a company: you choose
+what yours may see, and whether it may propose changes. To keep all of it on
+your computer, use a model of Ollama through [OpenCode](https://opencode.ai),
+a free assistant that runs in a terminal.
 
-1. In *rangée*, open **Settings**, **AI**, and switch on **Let an AI assistant
-   look at your photos (MCP)**.
-2. Choose there what else it may see, and whether it may propose changes.
-3. Press **Copy**, and paste the lines into the settings of your assistant,
-   where it lists its MCP servers. They look like this:
-
-   ```
-   {
-     "mcpServers": {
-       "rangee": {
-         "command": "/usr/bin/rangee",
-         "args": ["--mcp"]
-       }
-     }
-   }
-   ```
-
-4. Start your assistant again, connect your import library, and ask: "Which
-   albums do I have from last year?"
-
-The assistant must be a program on your computer that can start MCP servers:
-a web page alone cannot reach *rangée*. Many assistants send what they see to
-the computers of a company, so allow only what you agree to send. More
-questions to ask, and what to do when it does not work, are in the
-[documentation](docs/en/rangee.md#letting-an-ai-assistant-in).
-
-To keep all of it on your computer, use a model of Ollama through
-[OpenCode](https://opencode.ai), a free assistant that runs in a terminal:
-[how to do it, step by step](docs/en/rangee.md#how-to-do-it-with-opencode-and-ollama).
+[AI tools for *rangée*](docs/en/ai.md#setting-up-mcp) tells how to set it up,
+step by step, what to ask, and what to do when it does not work.
 
 ## 🗺️ Roadmap
 
@@ -392,10 +368,13 @@ the network, and what works in which package. Its part "Without *rangée*" lists
 the commands that read a photo folder with common tools (`sha256sum`,
 `sqlite3`, `exiftool`), no *rangée* needed.
 
-It is also written in [German](docs/de/rangee.md),
+[docs/en/ai.md](docs/en/ai.md) tells how to install the AI programs *rangée*
+can work with, and how to set them up: Ollama, its models, OpenCode and MCP.
+
+Both are also written in [German](docs/de/rangee.md),
 [Spanish](docs/es/rangee.md), [French](docs/fr/rangee.md),
 [Italian](docs/it/rangee.md) and [Dutch](docs/nl/rangee.md), and the
-application shows the one of its language. `docs/draw-diagrams.py` draws
+application shows those of its language. `docs/draw-diagrams.py` draws
 the diagrams of each language. `docs/write-lua-reference.py` writes the reference of
 the Lua scripts out of what the script editor explains.
 
@@ -432,7 +411,7 @@ To run, besides the libraries above:
 For some features only:
 
 - [Ollama](https://ollama.com), to describe photos, and to write posts,
-  keywords and scripts: see [which model to choose](#which-model-of-ollama).
+  keywords and scripts: see [which model to choose](#ollama-and-its-models).
 - [darktable](https://www.darktable.org), to develop raw files and to
   render photos it holds edits for.
 - `smartmontools` and `pkexec`, for the full health report of a disk.
@@ -466,29 +445,13 @@ To make the packages: `python3`, `dpkg-deb` and `dpkg-shlibdeps` for the
 `.deb`; `flatpak-builder`, the GNOME 50 SDK and its Rust and LLVM 21
 extensions for the Flatpak.
 
-### Which model of Ollama
+### Ollama and its models
 
-| Work | The model must have | Tried, fewest mistakes first | Not tried |
-|---|---|---|---|
-| **Looking at photos**: keywords, captions, titles, the questions of your scripts | **Vision**. It answers without thinking first | 1. `qwen3.5:4b`<br>2. `qwen3.5:9b`<br>3. `qwen3-vl:4b-instruct` | `gemma4:e4b`<br>`ministral-3:8b` |
-| **Writing**: posts, translations, the address bar | No special ability. It writes your languages well, and answers without thinking first | 1. `qwen3.5:4b`<br>2. `qwen3.5:9b` | `gemma4:e4b`<br>`ministral-3:8b` |
-| **Scripts** in Lua | No special ability. It knows Lua, and has room for 8,000 tokens | 1. `qwen3.5:9b`<br>2. `qwen3.5:4b` | `qwen3-coder:30b` |
-| **Your AI assistant**, over MCP | **Tools**, and vision for it to see the photos. It has room for 32,000 tokens | 1. `qwen3.5:9b`<br>2. `qwen3.5:4b` | `gemma4:e4b`<br>`ministral-3:8b` |
+*rangée* starts with one model for everything, `qwen3.5:4b`, a download of
+3.3 GB. [AI tools for *rangée*](docs/en/ai.md) tells how to install Ollama, what
+each work asks of a model, and which ones were tried.
 
-- **One model for everything:** `qwen3.5:4b` is the one *rangée* starts with. On
-  photos and short texts, it did as well as `qwen3.5:9b`, and faster. For
-  scripts and an assistant, the larger one makes fewer mistakes.
-- **Size of the download:** 3.3 GB for `qwen3.5:4b` and `qwen3-vl:4b-instruct`,
-  6.0 GB for `ministral-3:8b`, 6.6 GB for `qwen3.5:9b` and `gemma4:e4b`, 19 GB
-  for `qwen3-coder:30b`. To be fast, a model needs about as much memory on the
-  graphics card.
-- **The order:** the model that made the fewest mistakes comes first. When two
-  are equal, the faster one does.
-- **Not tried** means that Ollama says they have what the work needs, and that
-  nobody has tried them with *rangée* yet. If you do, [tell
-  us](https://github.com/benjaminbellamy/rangee/issues/new).
-
-[The comparison](docs/models.md) of the first three, on a graphics card with
+[The comparison](docs/models.md) of three of them, on a graphics card with
 8 GB, tells their speed, mistakes, memory and power.
 
 ## 🔨 Build and run

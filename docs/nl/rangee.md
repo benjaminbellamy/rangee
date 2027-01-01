@@ -1772,12 +1772,12 @@ zag. Zie [Zoeken](#zoeken).
 
 ### Foto’s beschrijven
 
-Een model dat afbeeldingen kan zien, schrijft voor elke foto een titel
-(enkele woorden), een bijschrift (één feitelijke zin) en hooguit twaalf
-trefwoorden. *rangée* heeft zelf niet zo’n model: het vraagt het aan
-[Ollama](https://ollama.com), een apart programma dat modellen op uw
-computer uitvoert. De instellingen tonen de modellen van Ollama die een
-afbeelding kunnen bekijken.
+Een model dat afbeeldingen kan zien, schrijft voor elke foto een titel (enkele
+woorden), een bijschrift (één feitelijke zin) en hooguit twaalf trefwoorden.
+*rangée* heeft zelf niet zo’n model: het vraagt het aan
+[Ollama](https://ollama.com), een apart programma dat modellen op uw computer
+uitvoert. De instellingen tonen de modellen van Ollama die een afbeelding
+kunnen bekijken. [Zo installeert u het](ai.md#ollama-installeren).
 
 - Alleen een lege titel, een leeg bijschrift en lege trefwoorden worden
   ingevuld: wat u hebt getypt wordt nooit vervangen. Foto’s die zijn
@@ -1843,36 +1843,9 @@ enige andere uitzondering is [een eigen
 AI-assistent](#een-ai-assistent-binnenlaten), als u die naar uw foto’s laat
 kijken.
 
-Er kunnen drie modellen van Ollama worden gekozen: een dat foto’s bekijkt,
-een dat teksten schrijft en een voor scripts. De eerste twee zijn in het
-begin `qwen3.5:4b`, en scripts gebruiken het model dat teksten schrijft tot
-u een ander kiest. Is er een niet geïnstalleerd, dan tonen de instellingen
-de opdracht daarvoor.
-
-Wat elk werk van een model vraagt, en de modellen waaruit u kunt kiezen:
-
-![Welk model van Ollama voor welk werk](models.svg)
-
-Het model met de minste fouten staat bovenaan. Zijn er twee gelijk, dan is dat
-het snelste.
-
-De vermogens zijn die welke de pagina van een model bij
-[Ollama](https://ollama.com/search) toont: “vision”, “tools”. Voor het bekijken
-van foto’s bieden de instellingen alleen modellen aan die kunnen zien. De niet
-geprobeerde hebben de nodige vermogens; meer is hier niet over ze bekend.
-
-Bijschriften kunnen in 15 talen zijn: Engels, Frans, Duits, Spaans,
-Italiaans, Nederlands, Catalaans, Chinees, Indonesisch, Japans, Portugees,
-Russisch, Zweeds, Thais en Vietnamees. Er zijn twee modellen in 36 talen
-geprobeerd, en deze schrijven ze goed genoeg. Ze maken nog steeds fouten:
-lees wat ze schrijven. Berichten kunnen in dezelfde talen zijn. Hashtags
-worden alleen in de eerste zes vertaald, en zijn in de andere in het Engels.
-
-De **temperatuur** zegt hoe vrij het model zijn woorden kiest als u een
-andere tekst vraagt. Lager: veilige, eenvoudige teksten, die telkens op
-elkaar lijken; bij 0 altijd dezelfde. Hoger: meer gevarieerde en verrassende
-teksten, maar met meer fouten en meer dingen die niet kloppen. 1 is een goed
-begin.
+[AI-hulpmiddelen voor *rangée*](ai.md) vertelt hoe u Ollama installeert, uit
+welke modellen u kunt kiezen, welke talen ze schrijven en wat de temperatuur
+is.
 
 ### Vragen, opnieuw doen, wissen
 
@@ -2213,164 +2186,9 @@ programma’s.
 **MCP staat standaard uit.** U moet het eerst aanzetten, in
 **Instellingen**, **AI**: tot dan ziet geen enkele assistent iets.
 
-![Hoe uw AI-assistent met rangée werkt, via MCP](mcp.svg)
-
-**Bedenk waar uw foto’s heen gaan.** Veel assistenten draaien op de
-computers van een bedrijf, niet op die van u. Wat *rangée* aan de uwe toont,
-wordt dan daarheen gestuurd. Daarom kiest u wat hij ziet.
-
-### Hem laten kijken
-
-1. Zet in **Instellingen**, **AI** de regel **Een AI-assistent naar uw
-   foto’s laten kijken (MCP)** aan.
-2. Kies wat hij nog meer mag zien. Deze vier staan eerst uit: wie er op de
-   foto’s staan, waar ze zijn gemaakt, de tekst die erop is gelezen, en de
-   foto’s zelf, als kleine kopieën.
-3. Druk op **Kopiëren** naast de regels die daar staan, en plak ze in de
-   instellingen van uw assistent, waar hij zijn MCP-servers opsomt. Zijn
-   eigen documentatie zegt waar dat is.
-4. Start uw assistent opnieuw.
-
-De regels zien er zo uit. Kopieer die van uw *rangée*: het pad van het
-programma kan anders zijn.
-
-```
-{
-  "mcpServers": {
-    "rangee": {
-      "command": "/usr/bin/rangee",
-      "args": ["--mcp"]
-    }
-  }
-}
-```
-
-Uw assistent moet een programma op uw computer zijn dat MCP-servers kan
-starten. Een webpagina alleen kan *rangée* niet bereiken.
-
-De assistent start *rangée* daarna vanzelf, zonder venster. Niets luistert op
-het netwerk. Hij kijkt naar uw importverzameling, die verbonden moet zijn.
-
-Hij ziet altijd uw albums, datums, hartjes, labels, titels, bijschriften,
-trefwoorden, camera’s en lenzen. Hebt u een naam of een plaats in een titel
-geschreven, dan ziet hij die ook.
-
-### Hem wijzigingen laten voorstellen
-
-Ook de schakelaar **Wijzigingen laten voorstellen** staat eerst uit. De
-assistent kan dan hartjes, labels, titels, bijschriften, trefwoorden, een
-ander album of een markering voor de prullenbak voorstellen.
-
-- *rangée* moet open zijn. Het toont u telkens de lijst van de wijzigingen, en
-  u gaat akkoord of niet. Daarvoor wordt er niets geschreven.
-- Met **ongedaan maken** draait u ze terug, zoals bij een script.
-- Hij verwijdert nooit een foto en verplaatst er nooit een naar de
-  prullenbak: dat doet alleen u.
-
-### Wat u kunt vragen
-
-Praat zoals u gewend bent. Bijvoorbeeld:
-
-- “Welke albums heb ik van vorig jaar?”
-- “Zoek mijn foto’s met vijf hartjes uit juli.”
-- “Welke foto’s heb ik met mijn lens van 23 mm gemaakt?”
-- “Waar heb ik in Italië foto’s gemaakt?” Hij moet de plaatsen mogen zien.
-- “Geef elke foto van dit album een titel.” Hij moet wijzigingen mogen
-  voorstellen, en doet het beter als hij de foto’s zelf ziet.
-
-### Hoe het gaat met OpenCode en Ollama
-
-[OpenCode](https://opencode.ai) is een gratis assistent die in een terminal
-draait en MCP kent. Met een model van [Ollama](https://ollama.com) op uw
-computer gaat er niets over uw foto’s naar buiten. Ollama alleen is niet
-genoeg: het kent MCP niet.
-
-Zet eerst MCP aan in *rangée*, zoals hierboven staat, en installeer Ollama en
-OpenCode. Maak dan een lege map, bijvoorbeeld **photo-chat**, met twee
-bestanden erin.
-
-Het eerste bestand heet **Modelfile**. OpenCode heeft een model nodig dat
-veel tegelijk onthoudt, en Ollama geeft het vaak te weinig ruimte:
-
-```
-FROM qwen3.5:9b
-PARAMETER num_ctx 32000
-```
-
-Het tweede bestand heet **opencode.json**. Vervang het pad van *rangée* door
-het pad dat het toont in **Instellingen**, **AI**. De regel die met
-"permission" begint, belet OpenCode om programma’s te starten en bestanden
-te wijzigen:
-
-```
-{
-  "$schema": "https://opencode.ai/config.json",
-  "model": "ollama/photos",
-  "enabled_providers": ["ollama"],
-  "provider": {
-    "ollama": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "Ollama",
-      "options": { "baseURL": "http://localhost:11434/v1" },
-      "models": {
-        "photos": {
-          "limit": { "context": 32000, "output": 8000 },
-          "options": { "reasoningEffort": "none" }
-        }
-      }
-    }
-  },
-  "agent": { "title": { "disable": true } },
-  "permission": { "bash": "deny", "edit": "deny", "webfetch": "deny" },
-  "mcp": {
-    "rangee": {
-      "type": "local",
-      "command": ["/usr/bin/rangee", "--mcp"]
-    }
-  }
-}
-```
-
-De regel met "reasoningEffort" en die met "agent" beletten dat het model
-minutenlang nadenkt voordat het antwoordt.
-
-Open een terminal in die map en typ dit één keer. Het downloadt het model,
-enkele gigabytes, en maakt het uwe, met de naam photos:
-
-```
-ollama pull qwen3.5:9b
-ollama create photos -f Modelfile
-```
-
-Daarna, elke keer, met uw importverzameling verbonden:
-
-```
-opencode mcp list
-opencode
-```
-
-De eerste regel moet zeggen dat rangee verbonden is (“connected”). De tweede
-opent OpenCode: stel daar uw vraag. *rangée* zelf hoeft alleen open te zijn
-voor de wijzigingen die u de assistent laat voorstellen.
-
-- **Het is erg traag.** Misschien is het model te groot voor uw grafische
-  kaart. Schrijf in het eerste bestand qwen3.5:4b in plaats van qwen3.5:9b,
-  en typ de regel met "create" opnieuw. Dit kleinere model is sneller, maar
-  maakt meer fouten: controleer zijn antwoorden.
-- **Hij antwoordt zonder naar uw foto’s te kijken.** Noem *rangée* in uw
-  vraag: “Welke albums heb ik in *rangée* van vorig jaar?”
-
-### Als het niet werkt
-
-- **Hij kent *rangée* niet.** Kijk de regels na en start de assistent opnieuw.
-- **Hij zegt dat hij het niet mag.** Zet aan wat hij mist in
-  **Instellingen**, **AI**.
-- **Hij zegt dat de verzameling niet verbonden is.** Verbind uw
-  importverzameling.
-- **Hij kan geen wijzigingen voorstellen.** Open *rangée*: daar gaat u
-  akkoord.
-
-**Alle AI uitschakelen** sluit ook de assistent buiten.
+[AI-hulpmiddelen voor *rangée*](ai.md#mcp-instellen) vertelt hoe u MCP aanzet,
+wat de assistent mag zien en wijzigen, wat u hem kunt vragen, en hoe u er een
+gebruikt die op uw computer blijft.
 
 ## Delen op Immich
 

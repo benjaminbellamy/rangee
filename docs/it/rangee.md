@@ -1733,12 +1733,12 @@ biglietti. Poi si ritrova una foto con una parola vista su di essa. Vedere
 
 ### Descrivere le foto
 
-Un modello in grado di vedere le immagini scrive un titolo (poche parole),
-una didascalia (una frase fattuale) e fino a dodici parole chiave per ogni
-foto. *rangée* non contiene un tale modello: interroga
-[Ollama](https://ollama.com), un programma separato che esegue modelli sul
-proprio computer. Le impostazioni elencano i modelli di Ollama in grado di
-guardare un'immagine.
+Un modello in grado di vedere le immagini scrive un titolo (poche parole), una
+didascalia (una frase fattuale) e fino a dodici parole chiave per ogni foto.
+*rangée* non contiene un tale modello: interroga [Ollama](https://ollama.com),
+un programma separato che esegue modelli sul proprio computer. Le impostazioni
+elencano i modelli di Ollama in grado di guardare un'immagine. [Come
+installarlo](ai.md#installare-ollama).
 
 - Vengono riempiti solo un titolo vuoto, una didascalia vuota e parole
   chiave vuote: ciò che è stato digitato a mano non viene mai sostituito. Le
@@ -1802,36 +1802,8 @@ scrivendo sotto Ollama l'indirizzo di un altro computer. L'unica altra
 eccezione è [un proprio assistente IA](#far-entrare-un-assistente-ia), se
 gli si consente di guardare le foto.
 
-Si possono scegliere tre modelli di Ollama: uno guarda le foto, uno scrive i
-testi e uno serve per gli script. All'inizio i primi due sono `qwen3.5:4b`,
-e gli script usano quello che scrive i testi finché non se ne sceglie un
-altro. Quando uno non è installato, le impostazioni mostrano il comando da
-scrivere.
-
-Che cosa ogni lavoro chiede a un modello, e i modelli tra cui scegliere:
-
-![Quale modello di Ollama per quale lavoro](models.svg)
-
-Il modello che ha fatto meno errori viene per primo. A parità, viene prima il
-più veloce.
-
-Le capacità sono quelle mostrate dalla pagina di un modello su
-[Ollama](https://ollama.com/search): «vision», «tools». Per guardare le foto,
-le impostazioni propongono solo modelli che hanno la visione. Quelli non
-provati hanno le capacità necessarie, e qui non se ne sa altro.
-
-Le didascalie possono essere in 15 lingue: inglese, francese, tedesco,
-spagnolo, italiano, olandese, catalano, cinese, indonesiano, giapponese,
-portoghese, russo, svedese, thailandese e vietnamita. Due modelli sono stati
-provati in 36 lingue, e queste sono quelle che scrivono abbastanza bene.
-Fanno comunque errori: rileggere ciò che scrivono. I post possono essere
-nelle stesse lingue. Gli hashtag sono tradotti solo nelle prime sei, e sono
-in inglese nelle altre.
-
-La **temperatura** dice con quanta libertà il modello sceglie le parole
-quando si chiede un altro testo. Più bassa: testi prudenti e semplici, che
-si somigliano ogni volta; a 0, sempre lo stesso. Più alta: testi più vari e
-sorprendenti, ma con più errori e più cose non vere. 1 è un buon inizio.
+[Strumenti di IA per *rangée*](ai.md) spiega come installare Ollama, tra quali
+modelli scegliere, quali lingue scrivono e che cos'è la temperatura.
 
 ### Chiedere, rifare, cancellare
 
@@ -2167,163 +2139,9 @@ programmi.
 **MCP è disattivato per impostazione predefinita.** Bisogna prima attivarlo,
 in **Impostazioni**, **IA**: fino ad allora nessun assistente vede nulla.
 
-![Come il proprio assistente IA lavora con rangée, tramite MCP](mcp.svg)
-
-**Pensare a dove vanno le foto.** Molti assistenti funzionano sui computer
-di un'azienda, non sul proprio. Ciò che *rangée* mostra loro viene allora
-inviato lì. Per questo si sceglie che cosa vedono.
-
-### Consentirgli di guardare
-
-1. In **Impostazioni**, **IA**, attivare **Consenti a un assistente IA di
-   guardare le tue foto (MCP)**.
-2. Scegliere che cos'altro può vedere. Queste quattro cose sono disattivate
-   all'inizio: chi c'è nelle foto, dove sono state scattate, il testo letto
-   e le foto stesse, in piccole copie.
-3. Premere **Copia** accanto alle righe mostrate lì e incollarle nelle
-   impostazioni dell'assistente, dove elenca i suoi server MCP. La sua
-   documentazione dice dove si trova.
-4. Riavviare l'assistente.
-
-Le righe sono come queste. Copiare quelle del proprio *rangée*: il percorso
-del programma può essere diverso.
-
-```
-{
-  "mcpServers": {
-    "rangee": {
-      "command": "/usr/bin/rangee",
-      "args": ["--mcp"]
-    }
-  }
-}
-```
-
-L'assistente deve essere un programma sul proprio computer, capace di
-avviare server MCP. Una pagina web da sola non può raggiungere *rangée*.
-
-L'assistente avvia poi *rangée* da solo, senza finestra. Nulla è in ascolto
-sulla rete. Guarda la raccolta di importazione, che deve essere connessa.
-
-Vede sempre album, date, cuori, etichette, titoli, didascalie, parole
-chiave, fotocamere e obiettivi. Se in un titolo c'è un nome o un luogo, vede
-anche quello.
-
-### Consentirgli di proporre modifiche
-
-Anche l'interruttore **Consentigli di proporre modifiche** è disattivato
-all'inizio. L'assistente può allora proporre cuori, etichette, titoli,
-didascalie, parole chiave, un altro album o un contrassegno per il cestino.
-
-- *rangée* deve essere aperto. Mostra ogni volta l'elenco delle modifiche, da
-  accettare o no. Prima non viene scritto nulla.
-- **Annulla** le toglie, come per uno script.
-- Non elimina mai una foto e non ne sposta mai una nel cestino: lo fa solo
-  l'utente.
-
-### Che cosa chiedergli
-
-Si parla come al solito. Per esempio:
-
-- «Quali album ho dell'anno scorso?»
-- «Trova le mie foto con cinque cuori scattate a luglio».
-- «Quali foto ho scattato con il mio obiettivo da 23 mm?»
-- «Dove ho scattato foto in Italia?» Deve poter vedere i luoghi.
-- «Dai un titolo a ogni foto di questo album». Deve poter proporre
-  modifiche, e lo fa meglio se vede le foto stesse.
-
-### Come fare con OpenCode e Ollama
-
-[OpenCode](https://opencode.ai) è un assistente gratuito che funziona in un
-terminale e conosce MCP. Con un modello di [Ollama](https://ollama.com) sul
-proprio computer, nulla che riguardi le foto ne esce. Ollama da solo non
-basta: non conosce MCP.
-
-Prima attivare MCP in *rangée*, come spiegato sopra, e installare Ollama e
-OpenCode. Poi creare una cartella vuota, per esempio **photo-chat**, con due
-file dentro.
-
-Il primo file si chiama **Modelfile**. OpenCode ha bisogno di un modello che
-ricordi molto in una volta, e Ollama spesso gli dà troppo poco spazio:
-
-```
-FROM qwen3.5:9b
-PARAMETER num_ctx 32000
-```
-
-Il secondo file si chiama **opencode.json**. Sostituire il percorso di
-*rangée* con quello che mostra in **Impostazioni**, **IA**. La riga che inizia
-con "permission" impedisce a OpenCode di avviare programmi e di modificare
-file:
-
-```
-{
-  "$schema": "https://opencode.ai/config.json",
-  "model": "ollama/photos",
-  "enabled_providers": ["ollama"],
-  "provider": {
-    "ollama": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "Ollama",
-      "options": { "baseURL": "http://localhost:11434/v1" },
-      "models": {
-        "photos": {
-          "limit": { "context": 32000, "output": 8000 },
-          "options": { "reasoningEffort": "none" }
-        }
-      }
-    }
-  },
-  "agent": { "title": { "disable": true } },
-  "permission": { "bash": "deny", "edit": "deny", "webfetch": "deny" },
-  "mcp": {
-    "rangee": {
-      "type": "local",
-      "command": ["/usr/bin/rangee", "--mcp"]
-    }
-  }
-}
-```
-
-La riga con "reasoningEffort" e quella che inizia con "agent" evitano che il
-modello pensi per minuti prima di rispondere.
-
-Aprire un terminale in quella cartella e scrivere questo una sola volta.
-Scarica il modello, diversi gigabyte, e crea il proprio, chiamato photos:
-
-```
-ollama pull qwen3.5:9b
-ollama create photos -f Modelfile
-```
-
-Poi, ogni volta, con la raccolta di importazione connessa:
-
-```
-opencode mcp list
-opencode
-```
-
-La prima riga deve dire che rangee è connesso («connected»). La seconda apre
-OpenCode: fare lì la domanda. *rangée* stesso deve essere aperto solo per le
-modifiche che si lasciano proporre all'assistente.
-
-- **È molto lento.** Forse il modello è troppo grande per la scheda grafica.
-  Nel primo file, scrivere qwen3.5:4b al posto di qwen3.5:9b, poi scrivere
-  di nuovo la riga con "create". Questo modello più piccolo è più veloce, ma
-  sbaglia di più: controllare le sue risposte.
-- **Risponde senza guardare le foto.** Nominare *rangée* nella domanda: «Con
-  *rangée*, quali album ho dell'anno scorso?»
-
-### Se non funziona
-
-- **Non conosce *rangée*.** Controllare le righe e riavviare l'assistente.
-- **Dice di non avere il permesso.** Attivare ciò che gli manca in
-  **Impostazioni**, **IA**.
-- **Dice che la raccolta non è connessa.** Collegare la raccolta di
-  importazione.
-- **Non può proporre modifiche.** Aprire *rangée*: è lì che si accetta.
-
-**Disattiva tutta l'IA** chiude la porta anche all'assistente.
+[Strumenti di IA per *rangée*](ai.md#configurare-mcp) spiega come attivare MCP,
+che cosa l'assistente può vedere e modificare, che cosa chiedergli e come
+usarne uno che resta sul proprio computer.
 
 ## Condividere su Immich
 

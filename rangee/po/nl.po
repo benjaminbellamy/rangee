@@ -2306,6 +2306,12 @@ msgstr "Lua-naslag"
 msgid "When you write a script: every word it can use, with an example"
 msgstr "Als u een script schrijft: elk woord dat het kan gebruiken, met een voorbeeld"
 
+msgid "AI tools"
+msgstr "AI-hulpmiddelen"
+
+msgid "When you want to install Ollama and its models, or let an AI assistant in"
+msgstr "Als u Ollama en de modellen wilt installeren, of een AI-assistent wilt binnenlaten"
+
 msgid "For when you would rather read the documentation in another language. Automatic: that of rangée"
 msgstr "Voor als u de documentatie liever in een andere taal leest. Automatisch: die van rangée"
 

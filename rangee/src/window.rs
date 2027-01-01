@@ -589,7 +589,7 @@ image.badge { padding: 3px; -gtk-icon-size: 12px; }
 box.badge image { -gtk-icon-size: 12px; }
 .viewer { background-color: black; }
 .viewer-quality { margin: 12px; }
-.viewer-quality label { background-color: alpha(black, 0.6); color: white; padding: 4px 10px; }
+.viewer-quality label { background-color: alpha(black, 0.6); color: white; padding: 4px 10px; border-radius: 999px; margin: 4px; }
 /* The photo alone. */
 .viewer.alone > .badge, .viewer.alone > button { opacity: 0; }
 .viewer.alone.rated > .badge.viewer-stars { opacity: 1; }
@@ -5904,6 +5904,11 @@ const VIEWER_MARGINS: Margins = (28.0, 6.0);
 const VIEWER_QUALITY: (i32, i32) = (330, 294);
 /// The most a large photo of the grid has of it hidden by its quality.
 const LARGEST_QUALITY: (f64, f64) = (360.0, 310.0);
+/// The photo left to be seen around the dark ground of its quality, without
+/// which its round corners would be lost in those of the photo.
+const QUALITY_EDGE: f64 = 4.0;
+/// How round the corners of that ground are.
+const QUALITY_CORNER: f64 = 10.0;
 /// The narrowest room that names the bars, and the lowest that still shows
 /// the colours.
 const NAMED_BARS: f64 = 130.0;
@@ -6001,7 +6006,13 @@ fn draw_quality(
         _ => 0.6,
     };
     context.set_source_rgba(0.0, 0.0, 0.0, dark);
-    context.rectangle(0.0, 0.0, width, height);
+    let ground = (width - 2.0 * QUALITY_EDGE, height - 2.0 * QUALITY_EDGE);
+    round_corners(
+        context,
+        (QUALITY_EDGE, QUALITY_EDGE),
+        ground,
+        QUALITY_CORNER,
+    );
     let _ = context.fill();
     let colours = match curves {
         Some(_) if room >= WITH_COLOURS => room / 4.0,
@@ -6030,9 +6041,18 @@ fn draw_quality(
 }
 
 /// Traces a bar with round ends.
-fn round_bar(context: &gtk::cairo::Context, (left, top): (f64, f64), (wide, thick): (f64, f64)) {
+fn round_bar(context: &gtk::cairo::Context, at: (f64, f64), (wide, thick): (f64, f64)) {
+    round_corners(context, at, (wide, thick), wide.min(thick) / 2.0);
+}
+
+/// Traces a rectangle with corners of this radius.
+fn round_corners(
+    context: &gtk::cairo::Context,
+    (left, top): (f64, f64),
+    (wide, thick): (f64, f64),
+    radius: f64,
+) {
     use std::f64::consts::{FRAC_PI_2, PI};
-    let radius = wide.min(thick) / 2.0;
     let (right, bottom) = (left + wide - radius, top + thick - radius);
     let (left, top) = (left + radius, top + radius);
     context.new_sub_path();
@@ -19687,7 +19707,7 @@ impl Ui {
                 &levels,
                 curves.as_deref(),
             );
-            draw_score(context, &levels, (f64::from(width), 4.0));
+            draw_score(context, &levels, (f64::from(width), 2.0 * QUALITY_EDGE));
         });
         self.viewer_quality.append(&drawn);
     }
@@ -28903,6 +28923,34 @@ mod tests {
         Folder::new(Path::new("/drive"), path)
     }
     use rangee_core::library_db::Stars;
+
+    #[test]
+    fn the_ground_of_the_quality_has_round_corners() {
+        let (wide, high) = (200_i32, 180_i32);
+        for shown in [ShownQuality::Web, ShownQuality::Bars] {
+            let mut surface =
+                gtk::cairo::ImageSurface::create(gtk::cairo::Format::ARgb32, wide, high).unwrap();
+            let context = gtk::cairo::Context::new(&surface).unwrap();
+            let size = (f64::from(wide), f64::from(high));
+            let levels = [Some(0.5); rangee_core::quality::LEVELS];
+            draw_quality(&context, shown, size, CELL_MARGINS, &levels, None);
+            drop(context);
+            let stride = surface.stride() as usize;
+            let drawn = surface.data().unwrap();
+            let covered = |x: i32, y: i32| drawn[y as usize * stride + x as usize * 4 + 3] > 0;
+            let edge = QUALITY_EDGE as i32 + 1;
+            for (x, y) in [
+                (edge, edge),
+                (wide - 1 - edge, edge),
+                (edge, high - 1 - edge),
+                (wide - 1 - edge, high - 1 - edge),
+            ] {
+                assert!(!covered(x, y), "corner {x}, {y}");
+            }
+            assert!(covered(wide / 2, edge), "the middle of the top");
+            assert!(covered(edge, high / 2), "the middle of the left");
+        }
+    }
 
     #[test]
     fn all_the_open_drives_can_be_verified_or_one_or_an_album() {

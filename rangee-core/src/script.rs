@@ -452,9 +452,16 @@ fn enclosed(cancel: Arc<AtomicBool>, printed: Rc<RefCell<Vec<String>>>) -> mlua:
     lua.set_memory_limit(MEMORY)?;
     lua.set_hook(
         HookTriggers::new().every_nth_instruction(STEPS),
-        move |_, _| match cancel.load(Ordering::Relaxed) {
-            true => Err(told("stopped")),
-            false => Ok(VmState::Continue),
+        move |lua, _| {
+            if !cancel.load(Ordering::Relaxed) {
+                return Ok(VmState::Continue);
+            }
+            // At each step from now on: a script that catches its mistakes
+            // would catch this one too, and go on.
+            lua.set_hook(HookTriggers::new().every_nth_instruction(1), |_, _| {
+                Err(told("stopped"))
+            })?;
+            Err(told("stopped"))
         },
     )?;
     Ok(lua)
@@ -1181,7 +1188,8 @@ mod tests {
             stop.store(true, Ordering::Relaxed);
         });
         let ran = run(
-            "while true do end",
+            // Nor does it help to catch the stop.
+            "while true do pcall(function() while true do end end) end",
             "x.lua",
             &[photo("A")],
             &cancel,

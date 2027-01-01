@@ -53,6 +53,7 @@ mod mosaic;
 mod mosaic_window;
 mod move_window;
 mod moving;
+mod music;
 mod navigation;
 mod news;
 mod online_backup;

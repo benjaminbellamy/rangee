@@ -4112,11 +4112,20 @@ msgstr "La foto siguiente"
 msgid "Close the slideshow"
 msgstr "Cerrar el pase de diapositivas"
 
+msgid "Turn the music off"
+msgstr "Quitar la música"
+
 msgid "A slideshow is playing"
 msgstr "Hay un pase de diapositivas en curso"
 
 msgid "Go on"
 msgstr "Continuar"
+
+msgid "Turn the music on"
+msgstr "Poner la música"
+
+msgid "Music: {title}"
+msgstr "Música: {title}"
 
 msgid "Play the photos of this page on the whole screen; if several are selected, only those"
 msgstr "Reproducir las fotos de esta página en toda la pantalla; si hay varias seleccionadas, solo esas"

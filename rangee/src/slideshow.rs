@@ -18,6 +18,7 @@ use crate::heading::{self, Heading, Title};
 use crate::message::{Message, post};
 use crate::mosaic::{self, Mosaic};
 use crate::moving::{Face, Frame, Move};
+use crate::music::{self, Piece, Player};
 use crate::read_ahead::ReadAhead;
 use crate::tasks;
 use crate::window::digit;
@@ -32,6 +33,10 @@ pub const STYLE: &str = "
 window.slideshow { background-color: black; }
 window.slideshow button label { font-weight: normal; }
 splitbutton.slideshow label { font-weight: normal; }
+window.slideshow .credit {
+  padding: 12px 18px; border-radius: 12px; font-size: 120%;
+  color: white; background-color: rgba(0, 0, 0, 0.45);
+}
 ";
 
 /// How long a photo takes at most to give way to the next by itself, in
@@ -40,6 +45,8 @@ const SLOWLY: u32 = 900;
 const QUICKLY: u32 = 200;
 /// How long the bar and the pointer stay once the mouse is still.
 const BAR_STAYS: Duration = Duration::from_millis(2500);
+/// How long the credit of a piece of music stays: long enough to read it.
+const CREDIT_STAYS: Duration = Duration::from_secs(8);
 
 /// How the photos are played.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -201,6 +208,13 @@ pub struct Slideshow {
     since: Cell<Instant>,
     next: RefCell<Option<glib::SourceId>>,
     hiding: RefCell<Option<glib::SourceId>>,
+    /// Turns the music off and on; seen once there is some.
+    sound: gtk::Button,
+    muted: Cell<bool>,
+    player: RefCell<Option<Player>>,
+    /// Tells what is heard, for a while.
+    credit: gtk::Revealer,
+    crediting: RefCell<Option<glib::SourceId>>,
     /// `None` once the window is closed: this ends the reading.
     ahead: RefCell<Option<ReadAhead<Read>>>,
 }
@@ -279,6 +293,9 @@ impl Slideshow {
             line.append(&button);
             button
         });
+        let sound = button("audio-volume-high-symbolic", &tr("Turn the music off"), "M");
+        sound.set_visible(false);
+        line.append(&sound);
         line.append(&close);
         let bar = gtk::Revealer::new();
         bar.set_transition_type(gtk::RevealerTransitionType::Crossfade);
@@ -293,6 +310,15 @@ impl Slideshow {
         told.set_child(Some(&Heading::new(title.clone())));
         told.set_can_target(false);
         overlay.add_overlay(&told);
+        let credit = gtk::Revealer::new();
+        credit.set_transition_type(gtk::RevealerTransitionType::Crossfade);
+        credit.set_can_target(false);
+        credit.set_halign(gtk::Align::Start);
+        credit.set_valign(gtk::Align::End);
+        credit.set_margin_start(24);
+        // Above the bar, which may be as wide as a small screen.
+        credit.set_margin_bottom(96);
+        overlay.add_overlay(&credit);
         overlay.add_overlay(&bar);
         window.set_child(Some(&overlay));
 
@@ -351,6 +377,11 @@ impl Slideshow {
             since: Cell::new(Instant::now()),
             next: RefCell::new(None),
             hiding: RefCell::new(None),
+            sound,
+            muted: Cell::new(false),
+            player: RefCell::new(None),
+            credit,
+            crediting: RefCell::new(None),
             ahead: RefCell::new(Some(ahead)),
         });
         show.connect(&before, &after, &close);
@@ -363,6 +394,7 @@ impl Slideshow {
             Mode::Mosaic => show.play_mosaic(),
             _ => show.go(0, show.fade),
         }
+        show.play_music();
         // Ends when the reading does, once the window is closed.
         glib::spawn_future_local(async move {
             while let Ok((path, photo)) = read.recv().await {
@@ -400,6 +432,12 @@ impl Slideshow {
                 show.pause();
             }
         });
+        let show = Rc::downgrade(self);
+        self.sound.connect_clicked(move |_| {
+            if let Some(show) = show.upgrade() {
+                show.mute();
+            }
+        });
         for (button, mode) in self.modes.iter().zip(Mode::ALL) {
             let show = Rc::downgrade(self);
             button.connect_clicked(move |_| {
@@ -427,6 +465,7 @@ impl Slideshow {
                 gdk::Key::Left | gdk::Key::KP_Left => show.go(-1, QUICKLY),
                 gdk::Key::Right | gdk::Key::KP_Right => show.go(1, QUICKLY),
                 gdk::Key::space => show.pause(),
+                gdk::Key::m | gdk::Key::M => show.mute(),
                 gdk::Key::Escape | gdk::Key::F11 => show.window.close(),
                 _ => match digit(key)
                     .and_then(|digit| Mode::ALL.get(usize::from(digit).checked_sub(1)?))
@@ -471,7 +510,8 @@ impl Slideshow {
             if let Some(show) = show.upgrade() {
                 show.ahead.replace(None);
                 show.mosaic.stop();
-                for timer in [&show.next, &show.hiding] {
+                show.player.replace(None);
+                for timer in [&show.next, &show.hiding, &show.crediting] {
                     if let Some(timer) = timer.take() {
                         timer.remove();
                     }
@@ -624,6 +664,7 @@ impl Slideshow {
             frame.set_paused(paused);
         }
         self.mosaic.set_paused(paused);
+        self.hear();
         if paused {
             if let Some(next) = self.next.take() {
                 next.remove();
@@ -635,6 +676,107 @@ impl Slideshow {
         }
         // Otherwise nothing tells that the key was heard.
         self.show_bar();
+    }
+
+    /// Has the music start once it is ready, if there is any.
+    fn play_music(self: &Rc<Self>) {
+        let show = self.clone();
+        glib::spawn_future_local(async move {
+            let ready = gio::spawn_blocking(music::ready).await;
+            // Closed meanwhile, it stays silent.
+            if show.ahead.borrow().is_none() {
+                return;
+            }
+            let player = match ready.expect("reading the list does not panic") {
+                Ok(pieces) if pieces.is_empty() => return,
+                Ok(pieces) => show.player_of(pieces),
+                Err(error) => Err(error),
+            };
+            match player {
+                Ok(player) => {
+                    show.player.replace(Some(player));
+                    show.sound.set_visible(true);
+                }
+                // The photos play all the same.
+                Err(error) => post(&show.sender, Message::Log(error)),
+            }
+        });
+    }
+
+    fn player_of(self: &Rc<Self>, mut pieces: Vec<Piece>) -> Result<Player, String> {
+        music::shuffle(&mut pieces);
+        let (show, log) = (Rc::downgrade(self), self.sender.clone());
+        Player::new(
+            pieces,
+            self.is_heard(),
+            move |piece| {
+                if let Some(show) = show.upgrade() {
+                    show.give_credit(piece);
+                }
+            },
+            move |error| post(&log, Message::Log(error)),
+        )
+    }
+
+    fn is_heard(&self) -> bool {
+        !self.muted.get() && !self.paused.get()
+    }
+
+    /// Plays or stops the music, as it is to be now.
+    fn hear(&self) {
+        if let Some(player) = self.player.borrow().as_ref() {
+            player.set_playing(self.is_heard());
+        }
+    }
+
+    /// Turns the music off, or on again.
+    fn mute(self: &Rc<Self>) {
+        if self.player.borrow().is_none() {
+            return;
+        }
+        let muted = !self.muted.get();
+        self.muted.set(muted);
+        let (icon, tooltip) = match muted {
+            true => ("audio-volume-muted-symbolic", tr("Turn the music on")),
+            false => ("audio-volume-high-symbolic", tr("Turn the music off")),
+        };
+        self.sound.set_icon_name(icon);
+        self.sound
+            .set_tooltip_text(Some(&tooltip_with_key(&tooltip, "M")));
+        self.hear();
+        self.show_bar();
+    }
+
+    /// Tells for a while whose music it is, as its licence asks.
+    fn give_credit(self: &Rc<Self>, piece: &Piece) {
+        let title = tr("Music: {title}").replace("{title}", &piece.title);
+        let terms = piece.terms.trim_start_matches("https://");
+        let words = [
+            &title,
+            &piece.artist,
+            &format!("{} ({terms})", piece.licence),
+        ];
+        let lines = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        lines.add_css_class("credit");
+        for words in words {
+            let line = gtk::Label::new(Some(words));
+            line.set_xalign(0.0);
+            line.set_wrap(true);
+            line.set_max_width_chars(60);
+            lines.append(&line);
+        }
+        self.credit.set_child(Some(&lines));
+        self.credit.set_reveal_child(true);
+        let show = Rc::downgrade(self);
+        let crediting = glib::timeout_add_local_once(CREDIT_STAYS, move || {
+            if let Some(show) = show.upgrade() {
+                show.crediting.replace(None);
+                show.credit.set_reveal_child(false);
+            }
+        });
+        if let Some(before) = self.crediting.replace(Some(crediting)) {
+            before.remove();
+        }
     }
 
     /// Shows the bar and the pointer, for a while.

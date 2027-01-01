@@ -4106,10 +4106,19 @@ msgstr ""
 msgid "Close the slideshow"
 msgstr ""
 
+msgid "Turn the music off"
+msgstr ""
+
 msgid "A slideshow is playing"
 msgstr ""
 
 msgid "Go on"
+msgstr ""
+
+msgid "Turn the music on"
+msgstr ""
+
+msgid "Music: {title}"
 msgstr ""
 
 msgid "Play the photos of this page on the whole screen; if several are selected, only those"

@@ -1734,8 +1734,12 @@ beside each face found, type the name and press Enter. The names you use
 already are offered as you type; an empty name takes it away. Where *rangée*
 thinks it knows the face, it asks.
 
-What you say is used at once: each face named or confirmed makes the next
-proposals for that person better.
+What you say is used at once:
+
+- Each face named or confirmed helps *rangée* know that person. From five
+  faces on, it asks for faces as alike as theirs are to one another.
+- A face refused also keeps away the faces that look more like it than like
+  that person.
 
 Limits: two people who look alike may be put in one group; a face far
 away, hidden or seen from behind is not found; a photo moved to another

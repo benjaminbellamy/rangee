@@ -1854,8 +1854,13 @@ seleccionada: junto a cada cara encontrada, escribe el nombre y pulsa Intro.
 Los nombres que ya usas se ofrecen mientras escribes; un nombre vacío lo
 quita. Cuando *rangée* cree conocer la cara, lo pregunta.
 
-Lo que dices se usa de inmediato: cada cara nombrada o confirmada mejora
-las siguientes propuestas para esa persona.
+Lo que dices se usa de inmediato:
+
+- Cada cara nombrada o confirmada ayuda a *rangée* a conocer a esa persona.
+  A partir de cinco caras, pide que las demás se parezcan a las suyas tanto
+  como las suyas se parecen entre sí.
+- Una cara rechazada también aleja las caras que se parecen más a ella que a
+  esa persona.
 
 Límites: dos personas que se parecen pueden acabar en un mismo grupo; una
 cara lejana, tapada o vista de espaldas no se encuentra; una foto movida a

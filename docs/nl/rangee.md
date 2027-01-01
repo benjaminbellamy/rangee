@@ -1876,8 +1876,13 @@ foto: typ naast elk gevonden gezicht de naam en druk op Enter. Namen die u
 al gebruikt worden tijdens het typen aangeboden; een lege naam haalt hem
 weg. Als *rangée* het gezicht denkt te kennen, vraagt het dat.
 
-Wat u zegt wordt meteen gebruikt: elk gezicht dat u een naam geeft of
-bevestigt, maakt de volgende voorstellen voor die persoon beter.
+Wat u zegt wordt meteen gebruikt:
+
+- Elk gezicht dat u een naam geeft of bevestigt, helpt *rangée* die persoon te
+  kennen. Vanaf vijf gezichten moet een ander gezicht er evenveel op lijken
+  als die gezichten op elkaar lijken.
+- Een geweigerd gezicht houdt ook de gezichten weg die er meer op lijken dan
+  op die persoon.
 
 Beperkingen: twee personen die op elkaar lijken kunnen in één groep
 terechtkomen; een gezicht dat ver weg is, verborgen is of van achteren is

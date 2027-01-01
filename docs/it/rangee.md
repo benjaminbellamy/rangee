@@ -1837,8 +1837,13 @@ accanto a ogni volto trovato, scrivere il nome e premere Invio. I nomi già
 usati vengono proposti durante la digitazione; un nome vuoto lo toglie.
 Quando *rangée* crede di conoscere il volto, lo chiede.
 
-Ciò che si dice viene usato subito: ogni volto nominato o confermato
-migliora le proposte successive per quella persona.
+Ciò che si dice viene usato subito:
+
+- Ogni volto nominato o confermato aiuta *rangée* a conoscere quella persona.
+  Da cinque volti in su, gli altri devono somigliare ai suoi quanto i suoi si
+  somigliano tra loro.
+- Un volto rifiutato tiene lontani anche i volti che somigliano più a lui che
+  a quella persona.
 
 Limiti: due persone che si somigliano possono finire in un solo gruppo; un
 volto lontano, nascosto o visto da dietro non viene trovato; una foto

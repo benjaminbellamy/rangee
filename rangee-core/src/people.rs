@@ -5,8 +5,23 @@
 use crate::faces::{SIGNATURE_LENGTH, Signature, likeness};
 
 /// How alike a face must be to the faces of a named person to be shown
-/// as maybe theirs: the limit OpenCV gives for its model.
-pub const MAYBE_LIMIT: f32 = 0.363;
+/// as maybe theirs. Above the 0.363 OpenCV gives for its model, which is
+/// meant for two faces: compared with the closest of many, strangers
+/// reach it easily.
+const LEAST_LIMIT: f32 = 0.5;
+/// The limit goes no higher than this, however alike the faces of a
+/// person are: they may all have been taken the same day.
+const HIGHEST_LIMIT: f32 = 0.6;
+/// The limit follows the faces of a person from this many on.
+const FACES_TO_LEARN_FROM: usize = 5;
+/// The part of the faces of a person taken for odd ones, left out when
+/// looking at how alike the others are.
+const ODD_FACES: f32 = 0.05;
+/// How alike the faces of a person are is told from this many of them at
+/// most, spread over all: each is compared with every other.
+const FACES_JUDGED: usize = 200;
+/// How much less alike than their own faces a face may be.
+const MARGIN: f32 = 0.05;
 /// How alike a face must be to the middle of a group to join it. Higher
 /// than for a maybe: nobody looks at a group face by face, and the
 /// middle of many faces is closer to each than two faces are to each
@@ -53,28 +68,86 @@ fn names(faces: &[Known]) -> Vec<&str> {
     names
 }
 
-/// The person an unnamed face is most like, if alike enough: compared
-/// with the faces of each person it is most like, never with a person the
-/// user said it is not.
-fn maybe<'a>(face: &Known, faces: &'a [Known], names: &[&'a str]) -> Option<&'a str> {
-    let mut best: Option<(f32, &str)> = None;
-    for name in names {
-        if face.refused.iter().any(|refused| refused == name) {
-            continue;
-        }
-        let mut alike: Vec<f32> = faces
+/// How alike a face is to those of `others` it is most like; `None` when
+/// there are none.
+fn likeness_to<'a>(
+    signature: &Signature,
+    others: impl Iterator<Item = &'a Signature>,
+) -> Option<f32> {
+    let mut alike: Vec<f32> = others.map(|other| likeness(signature, other)).collect();
+    alike.sort_by(|a, b| b.total_cmp(a));
+    alike.truncate(FACES_COMPARED);
+    (!alike.is_empty()).then(|| alike.iter().sum::<f32>() / alike.len() as f32)
+}
+
+/// What the answers of the user tell of a person.
+struct Person<'a> {
+    name: &'a str,
+    faces: Vec<&'a Signature>,
+    /// The faces the user said are not theirs.
+    refused: Vec<&'a Signature>,
+    /// How alike to theirs a face must be to be shown as maybe theirs.
+    limit: f32,
+}
+
+impl<'a> Person<'a> {
+    fn from_answers(name: &'a str, known: &'a [Known]) -> Self {
+        let faces: Vec<&Signature> = known
             .iter()
-            .filter(|other| !other.ignored && other.person == *name)
-            .map(|other| likeness(&face.signature, &other.signature))
+            .filter(|face| !face.ignored && face.person == name)
+            .map(|face| &face.signature)
             .collect();
-        alike.sort_by(|a, b| b.total_cmp(a));
-        alike.truncate(FACES_COMPARED);
-        let mean = alike.iter().sum::<f32>() / alike.len() as f32;
-        if mean >= MAYBE_LIMIT && best.is_none_or(|(most, _)| mean > most) {
-            best = Some((mean, name));
+        let refused = known
+            .iter()
+            .filter(|face| face.refused.iter().any(|refused| refused == name))
+            .map(|face| &face.signature)
+            .collect();
+        Self {
+            name,
+            limit: limit(&faces),
+            faces,
+            refused,
         }
     }
-    best.map(|(_, name)| name)
+
+    /// How alike a face is to theirs, if it may be theirs: alike enough,
+    /// and more than to the faces the user said are not theirs.
+    fn may_be(&self, signature: &Signature) -> Option<f32> {
+        let theirs = likeness_to(signature, self.faces.iter().copied())?;
+        let not_theirs = likeness_to(signature, self.refused.iter().copied());
+        (theirs >= self.limit && not_theirs.is_none_or(|other| theirs > other)).then_some(theirs)
+    }
+}
+
+/// How alike to the faces of a person another one must be: a little less
+/// than they are to one another.
+fn limit(faces: &[&Signature]) -> f32 {
+    if faces.len() < FACES_TO_LEARN_FROM {
+        return LEAST_LIMIT;
+    }
+    let mut alike: Vec<f32> = faces
+        .iter()
+        .enumerate()
+        .step_by(faces.len().div_ceil(FACES_JUDGED))
+        .filter_map(|(index, face)| {
+            let others = faces[..index].iter().chain(&faces[index + 1..]);
+            likeness_to(face, others.copied())
+        })
+        .collect();
+    alike.sort_by(f32::total_cmp);
+    let least = alike[(alike.len() as f32 * ODD_FACES) as usize];
+    (least - MARGIN).clamp(LEAST_LIMIT, HIGHEST_LIMIT)
+}
+
+/// The person an unnamed face is most like among those it may be, never
+/// one the user said it is not.
+fn maybe<'a>(face: &Known, people: &[Person<'a>]) -> Option<&'a str> {
+    people
+        .iter()
+        .filter(|person| !face.refused.iter().any(|refused| refused == person.name))
+        .filter_map(|person| Some((person.may_be(&face.signature)?, person.name)))
+        .max_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, name)| name)
 }
 
 /// A group being made: its faces, by their place in the list, and the
@@ -117,7 +190,10 @@ impl Gathered {
 /// Where each face stands, in the order given. The same faces in the same
 /// order stand the same.
 pub fn sort_out(faces: &[Known]) -> Vec<Standing> {
-    let names = names(faces);
+    let people: Vec<Person> = names(faces)
+        .into_iter()
+        .map(|name| Person::from_answers(name, faces))
+        .collect();
     let mut standings: Vec<Option<Standing>> = faces
         .iter()
         .map(|face| {
@@ -126,7 +202,7 @@ pub fn sort_out(faces: &[Known]) -> Vec<Standing> {
             } else if !face.person.is_empty() {
                 Some(Standing::Named(face.person.clone()))
             } else {
-                maybe(face, faces, &names).map(|name| Standing::Maybe(name.to_string()))
+                maybe(face, &people).map(|name| Standing::Maybe(name.to_string()))
             }
         })
         .collect();
@@ -273,5 +349,62 @@ mod tests {
         let faces = [face("Sarah", 0, 0), face("", 0, 0)];
         // The very same face is still only maybe hers.
         assert_eq!(sort_out(&faces)[1], Standing::Maybe("Sarah".to_string()));
+    }
+
+    /// A face as alike to those along the first direction as `alike`
+    /// tells, and a little along `aside`.
+    fn face_at(person: &str, alike: f32, aside: usize) -> Known {
+        let mut signature = [0.0; SIGNATURE_LENGTH];
+        signature[0] = alike;
+        signature[64 + aside] = (1.0 - alike * alike).sqrt();
+        Known {
+            signature,
+            ..face(person, 0, 0)
+        }
+    }
+
+    #[test]
+    fn a_face_a_little_like_those_of_a_person_is_not_proposed() {
+        let maybe = Standing::Maybe("Sarah".to_string());
+        // 0.45 and 0.54 alike.
+        let faces = |alike| [face("Sarah", 0, 0), face_at("", alike, 1)];
+        assert_eq!(sort_out(&faces(0.5))[1], Standing::Group(0));
+        assert_eq!(sort_out(&faces(0.6))[1], maybe);
+    }
+
+    #[test]
+    fn the_more_alike_the_faces_of_a_person_the_more_a_face_must_be() {
+        // 0.54 alike: enough for a person of whom little is known, not
+        // for one whose five faces are all 0.81 alike.
+        let mut faces: Vec<Known> = (0..4).map(|aside| face("Sarah", 0, aside)).collect();
+        faces.push(face_at("", 0.6, 9));
+        assert_eq!(sort_out(&faces)[4], Standing::Maybe("Sarah".to_string()));
+        faces.push(face("Sarah", 0, 4));
+        assert_eq!(sort_out(&faces)[4], Standing::Group(0));
+
+        // Five faces less alike, 0.56 to one another, let it in.
+        let mut faces: Vec<Known> = (0..5).map(|aside| face_at("Sarah", 0.75, aside)).collect();
+        faces.push(face_at("", 0.7, 9));
+        assert_eq!(sort_out(&faces)[5], Standing::Maybe("Sarah".to_string()));
+    }
+
+    #[test]
+    fn a_face_like_a_refused_one_is_not_proposed_either() {
+        let mut faces = vec![
+            face("Sarah", 0, 0),
+            face_at("", 0.7, 1),
+            // More like the face before than like Sarah's.
+            face_at("", 0.72, 1),
+            face("", 0, 2),
+        ];
+        let maybe = Standing::Maybe("Sarah".to_string());
+        assert_eq!(
+            sort_out(&faces)[1..],
+            [maybe.clone(), maybe.clone(), maybe.clone()]
+        );
+        faces[1].refused = vec!["Sarah".to_string()];
+        let standings = sort_out(&faces);
+        assert_eq!(standings[2], Standing::Group(0));
+        assert_eq!(standings[3], maybe);
     }
 }

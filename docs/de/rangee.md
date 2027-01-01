@@ -1927,8 +1927,13 @@ drücken Sie die Eingabetaste. Bereits verwendete Namen werden beim Tippen
 angeboten; ein leerer Name nimmt ihn weg. Glaubt *rangée*, das Gesicht zu
 kennen, fragt es nach.
 
-Was Sie sagen, wird sofort verwendet: Jedes benannte oder bestätigte
-Gesicht verbessert die nächsten Vorschläge für diese Person.
+Was Sie sagen, wird sofort verwendet:
+
+- Jedes benannte oder bestätigte Gesicht hilft *rangée*, diese Person zu
+  kennen. Ab fünf Gesichtern muss ein weiteres ihnen so ähnlich sein, wie
+  sie es untereinander sind.
+- Ein abgelehntes Gesicht hält auch die Gesichter fern, die ihm mehr ähneln
+  als dieser Person.
 
 Grenzen: Zwei Personen, die sich ähneln, können in einer Gruppe landen;
 ein Gesicht, das weit entfernt, verdeckt oder von hinten zu sehen ist,

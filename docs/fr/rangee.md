@@ -1900,8 +1900,13 @@ sélectionnée : à côté de chaque visage trouvé, tapez le nom et appuyez su
 Entrée. Les noms déjà utilisés sont proposés pendant que vous tapez ; un nom
 vide le retire. Quand *rangée* pense connaître le visage, il pose la question.
 
-Ce que vous dites sert tout de suite : chaque visage nommé ou confirmé
-améliore les propositions suivantes pour cette personne.
+Ce que vous dites sert tout de suite :
+
+- Chaque visage nommé ou confirmé aide *rangée* à connaître cette personne. À
+  partir de cinq visages, il demande aux autres de ressembler aux siens autant
+  que les siens se ressemblent entre eux.
+- Un visage refusé éloigne aussi les visages qui lui ressemblent plus qu’à
+  cette personne.
 
 Limites : deux personnes qui se ressemblent peuvent être mises dans un même
 groupe ; un visage lointain, caché ou vu de dos n’est pas trouvé ; une photo

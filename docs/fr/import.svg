@@ -30,10 +30,10 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="105.0" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">carte, dossier, mobile</text>
   <rect x="235" y="40" width="180" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="325.0" y="71.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Copier</text>
-  <text x="325.0" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">sur le disque d’importation</text>
+  <text x="325.0" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">photothèque d’importation</text>
   <rect x="470" y="40" width="150" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="545.0" y="71.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Relire</text>
-  <text x="545.0" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">depuis le disque</text>
+  <text x="545.0" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">depuis la photothèque</text>
   <rect x="690" y="40" width="140" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="760.0" y="71.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Comparer</text>
   <text x="760.0" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">sommes SHA-256</text>
@@ -56,6 +56,6 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <line x1="467" y1="205" x2="403" y2="205" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)" stroke-dasharray="6 4"/>
   <rect x="30" y="250" width="590" height="60" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2" stroke-dasharray="6 4"/>
   <text x="325.0" y="276.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Supprimé de la source</text>
-  <text x="325.0" y="294.0" text-anchor="middle" fill="#1f2328" font-size="12">seulement si la case est cochée, la copie vérifiée et l’original inchangé</text>
+  <text x="325.0" y="294.0" text-anchor="middle" fill="#1f2328" font-size="12">seulement si vous avez choisi Déplacer, la copie est vérifiée et l’original inchangé</text>
   <line x1="690" y1="225" x2="623" y2="270" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)" stroke-dasharray="6 4"/>
 </svg>

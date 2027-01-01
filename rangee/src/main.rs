@@ -101,7 +101,7 @@ const USAGE: &str = "Usage: rangee [--card FOLDER]... [--library FOLDER]... [--g
        rangee --mcp
 
   --card FOLDER      treat FOLDER (which must contain DCIM) as a memory card
-  --library FOLDER   treat FOLDER as a working drive
+  --library FOLDER   treat FOLDER as the library your imports go to
   --go PLACE         open on a place, written as in the bookmarks file:
                      import, verify, settings, help, \"year 2026\", \"month 2026 8\",
                      \"taken 2026 8\" or \"album 2026 8 Name of the album\"

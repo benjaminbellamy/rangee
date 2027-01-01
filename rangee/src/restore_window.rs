@@ -177,14 +177,14 @@ impl RestoreWindow {
         let dialog = adw::AlertDialog::new(
             Some(&title),
             Some(&tr(
-                "The photos are downloaded, decrypted and checked one by one. Nothing changes on your other drives, nor online.",
+                "The photos are downloaded, decrypted and checked one by one. Nothing changes in your other libraries, nor online.",
             )),
         );
         let drives = gtk::DropDown::from_strings(&[]);
         drives.set_tooltip_text(Some(&tr(
-            "This storage holds the backup of several drives. A restore brings back the albums of one of them: for another one, restore again into another folder",
+            "This storage holds the backup of several libraries. A restore brings back the albums of one of them: for another one, restore again into another folder",
         )));
-        let which_drive = heading(&tr("Which drive"));
+        let which_drive = heading(&tr("Which library"));
         drives.set_visible(false);
         which_drive.set_visible(false);
         let dates = gtk::DropDown::from_strings(&[]);
@@ -622,7 +622,7 @@ pub fn tell_end(parent: &impl IsA<gtk::Widget>, sender: &Sender<Message>, restor
         dialog.set_extra_child(Some(&scroller));
     }
     dialog.add_response("close", &tr("Close"));
-    dialog.add_response("work", &tr("Open this drive"));
+    dialog.add_response("work", &tr("Open this library"));
     dialog.set_default_response(Some("close"));
     dialog.set_close_response("close");
     let (sender, to) = (sender.clone(), restored.to.clone());

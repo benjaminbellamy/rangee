@@ -9,8 +9,8 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 - [Para qué sirve *rangée*](#para-qué-sirve-rangée)
 - [Palabras que se usan aquí](#palabras-que-se-usan-aquí)
 - [Un flujo de trabajo típico](#un-flujo-de-trabajo-típico)
-- [Tus unidades](#tus-unidades)
-- [Copias de una unidad](#copias-de-una-unidad)
+- [Tus fototecas](#tus-fototecas)
+- [Copias de una fototeca](#copias-de-una-fototeca)
 - [Traer a casa las fotos de un viaje](#traer-a-casa-las-fotos-de-un-viaje)
 - [Cuentas](#cuentas)
 - [Hacer la copia de seguridad en línea](#hacer-la-copia-de-seguridad-en-línea)
@@ -32,8 +32,8 @@ Un solo programa de fotos para importar, clasificar, compartir y respaldar. Func
 - [Compartir en Pixelfed](#compartir-en-pixelfed)
 - [Compartir un álbum como página web](#compartir-un-álbum-como-página-web)
 - [Licencia, nombre y códigos en las fotos compartidas](#licencia-nombre-y-códigos-en-las-fotos-compartidas)
-- [Verificar, y la salud de las unidades](#verificar-y-la-salud-de-las-unidades)
-- [Cómo se guardan las fotos en la unidad](#cómo-se-guardan-las-fotos-en-la-unidad)
+- [Verificar, y la salud de los discos](#verificar-y-la-salud-de-los-discos)
+- [Cómo se guardan las fotos en la fototeca](#cómo-se-guardan-las-fotos-en-la-fototeca)
 - [La privacidad y la red](#la-privacidad-y-la-red)
 - [Configuración](#configuración)
 - [Teclado](#teclado)
@@ -54,16 +54,16 @@ tu propio ordenador, sin cuenta ni suscripción.
 La copia de seguridad cifrada va a un almacenamiento compatible con S3 que
 alquilas o gestionas tú, o a un servidor por SFTP, FTPS o FTP, como el de tu
 sitio web. Un álbum se puede compartir como página web desde esos mismos
-lugares. Con tu unidad, una copia sincronizada en un segundo disco o un NAS, y
-esa copia de seguridad en otro lugar, tus fotos siguen la [regla
-3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tres copias,
-en dos tipos de soporte, una de ellas fuera de casa.
+lugares. Con tu fototeca, una copia sincronizada en un segundo disco o un NAS,
+y esa copia de seguridad en otro lugar, tus fotos siguen la [regla
+3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tres copias, en
+dos tipos de soporte, una de ellas fuera de casa.
 
 *rangée* saca las fotos de una tarjeta de memoria, un teléfono o una cámara,
-las pone en una unidad tuya, demuestra que cada copia es igual que su
+las pone en una fototeca tuya, demuestra que cada copia es igual que su
 original, y luego te ayuda a encontrarlas, clasificarlas y compartirlas. Un
-teléfono o una cámara que aparece como una unidad normal se lee como una
-tarjeta de memoria. Si no, se lee mediante
+teléfono o una cámara que aparece como un disco normal se lee como una tarjeta
+de memoria. Si no, se lee mediante
 [PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol).
 
 Se apoya en unas pocas decisiones:
@@ -72,12 +72,12 @@ Se apoya en unas pocas decisiones:
   corrientes en carpetas corrientes, con la fecha y el álbum en el nombre.
   Nada necesita *rangée* para abrirse, moverse o comprobarse.
 - **Una copia solo cuenta cuando está demostrada.** Cada archivo se lee de
-  nuevo desde la unidad y se compara con su original antes de que *rangée*
+  nuevo desde la fototeca y se compara con su original antes de que *rangée*
   diga que está importado, y antes de eliminar nada de la tarjeta.
-- **La unidad está completa por sí sola.** Todo lo que *rangée* sabe de tus
-  fotos se guarda en la unidad, junto a ellas. El equipo solo guarda las
+- **La fototeca está completa por sí sola.** Todo lo que *rangée* sabe de tus
+  fotos se guarda en la fototeca, junto a ellas. El equipo solo guarda las
   preferencias y, para la página de inicio, unas pequeñas imágenes y los
-  números de tus unidades. Conecta la unidad a otro equipo y todo está ahí.
+  números de tus fototecas. Conecta su disco a otro equipo y todo está ahí.
 - **Los originales no se modifican nunca.** Lo que dices de una foto va en
   un pequeño archivo estándar junto a ella.
 - **Nada sale del equipo si no lo pides.** Las caras, la calidad y las
@@ -92,10 +92,9 @@ Linux.
 
 ### Por qué es importante que todo sea local
 
-- **Tus datos siguen siendo tuyos, y solo tuyos.** Tus fotos, las caras de
-  tu familia y de tus amigos y los lugares a los que vas están en tus
-  propias unidades. Ninguna empresa los lee, los vende ni entrena una IA con
-  ellos.
+- **Tus datos siguen siendo tuyos, y solo tuyos.** Tus fotos, las caras de tu
+  familia y de tus amigos y los lugares a los que vas están en tus propios
+  discos. Ninguna empresa los lee, los vende ni entrena una IA con ellos.
 - **Sin fugas de datos en *rangée*.** *rangée* no tiene cuentas ni servidor que
   guarde tus fotos: allí no hay nada que robar. Lo poco que pasa por la red
   se indica en [La privacidad y la red](#la-privacidad-y-la-red).
@@ -126,17 +125,17 @@ derecho a:
 
 ## Palabras que se usan aquí
 
-- **Unidad**: la carpeta que contiene tus fotos. Puede ser un disco externo,
-  una carpeta de tu equipo o una carpeta de red.
-- **Unidad abierta**: una unidad cuyos álbumes ves y cambias. Puede haber
+- **Fototeca**: la carpeta que contiene tus fotos. Puede estar en tu equipo, en
+  un disco externo o en la red.
+- **Fototeca abierta**: una fototeca cuyos álbumes ves y cambias. Puede haber
   varias abiertas a la vez.
-- **Unidad de importación**: la unidad abierta a la que van tus fotos nuevas.
-  Solo hay una.
-- **Copia sincronizada**: una unidad que contiene los álbumes de otra.
+- **Fototeca de importación**: la fototeca abierta a la que van tus fotos
+  nuevas. Solo hay una.
+- **Copia sincronizada**: una fototeca que contiene los álbumes de otra.
   **Sincronización** la pone al día.
 - **Origen**: de dónde vienen las fotos: una tarjeta de memoria, un
   teléfono o una cámara conectados por USB, o cualquier carpeta.
-- **Álbum**: un grupo de fotos con nombre, que es una carpeta de la unidad.
+- **Álbum**: un grupo de fotos con nombre, que es una carpeta de la fototeca.
   Las fotos sin álbum se guardan por día.
 - **Foto**: una imagen con todos sus archivos. Un archivo RAW y el JPEG del
   mismo nombre son una sola foto.
@@ -149,10 +148,10 @@ derecho a:
 
 ### Las copias toman álbumes, compartir toma fotos
 
-![Dónde están tus álbumes: unidades, copias, copias de seguridad y fotos compartidas](places.svg)
+![Dónde están tus álbumes: fototecas, copias, copias de seguridad y fotos compartidas](places.svg)
 
-- **Una copia en otra unidad toma álbumes.** Van todas las fotos de un álbum, o
-  ninguna.
+- **Una copia en otra fototeca toma álbumes.** Van todas las fotos de un álbum,
+  o ninguna.
 - **Una copia de seguridad en línea toma álbumes.** Van todas las fotos de un
   álbum, o ninguna.
 - **Compartir toma las fotos que quieras.** Una foto, varias o un álbum entero.
@@ -162,17 +161,17 @@ Eliges álbum por álbum. No hay grupos de álbumes que se copien juntos: cada
 dejar una foto fuera de una copia o de una copia de seguridad, muévela a otro
 álbum.
 
-Un nombre es un solo álbum en todas tus unidades. *rangée* no crea un álbum
-con el nombre de otro, aunque su unidad esté desconectada: dice qué unidad lo
-tiene. Cuando dos unidades que nunca se habían encontrado tienen cada una un
-álbum con el mismo nombre y otras fotos, un mensaje te pide cambiar el nombre
-de uno.
+Un nombre es un solo álbum en todas tus fototecas. *rangée* no crea un álbum
+con el nombre de otro, aunque su fototeca no esté conectada: dice qué fototeca
+lo tiene. Cuando dos fototecas que nunca se habían encontrado tienen cada una
+un álbum con el mismo nombre y otras fotos, un mensaje te pide cambiar el
+nombre de uno.
 
 ## Un flujo de trabajo típico
 
 ![Un flujo de trabajo típico](workflow.svg)
 
-1. Conecta la unidad de importación y la tarjeta de memoria.
+1. Conecta la tarjeta de memoria y el disco de la fototeca de importación.
 2. En la página Importar, marca los días que quieres importar y da un
    nombre de álbum a los que van juntos.
 3. Pulsa Importar. Cada archivo se copia y se verifica; después, si lo has
@@ -189,105 +188,109 @@ de uno.
    la copia editada.
 8. Comparte las fotos elegidas en tu servidor Immich, en Pixelfed o como
    página web.
-9. De vez en cuando, verifica las unidades: cada archivo se lee de nuevo y se
+9. De vez en cuando, verifica las fototecas: cada archivo se lee de nuevo y se
    compara con su suma de verificación.
 
-## Tus unidades
+## Tus fototecas
 
-La página de inicio muestra las unidades que *rangée* conoce, los orígenes
+La página de inicio muestra las fototecas que *rangée* conoce, los orígenes
 conectados, y el lugar donde se comparte una vez configurado.
 
-- **Abrir una unidad…** pide una carpeta. Si es una unidad de *rangée*, se
+- **Abrir una fototeca…** pide una carpeta. Si es una fototeca de *rangée*, se
   abre. Si no, *rangée* pregunta si quieres guardar ahí tus fotos nuevas:
   entonces crea en ella una carpeta oculta `.rangee`, no cambia nada más de lo
-  que ya hay allí, y esa unidad pasa a ser la de importación.
-- La ficha de una unidad dice primero qué es: **Este ordenador**, **Disco
-  externo** o **NAS**; luego su estado: unidad de importación, unidad abierta,
-  copia sincronizada, conectada pero no abierta, sin enchufar, no conectada; y
-  si está bloqueada. Lo dice también cuando la unidad no está, con lo que hay
-  que hacer para ver sus fotos. **Conectada, sin fotos de *rangée*** quiere
-  decir que la unidad está ahí, pero no contiene ninguna biblioteca.
-- El interruptor de la ficha de una unidad la abre, junto a las que ya lo
+  que ya hay allí, y esa fototeca pasa a ser la de importación.
+- La ficha de una fototeca dice primero qué es: **Este ordenador**, **Disco
+  externo** o **NAS**; luego su estado: fototeca de importación, fototeca
+  abierta, copia sincronizada, conectada pero no abierta, sin enchufar, no
+  conectada; y si está bloqueada. Lo dice también cuando la fototeca no está,
+  con lo que hay que hacer para ver sus fotos. **Conectada, sin fotos de
+  *rangée*** quiere decir que el disco está ahí, pero no contiene ninguna
+  fototeca.
+- El interruptor de la ficha de una fototeca la abre, junto a las que ya lo
   están: ves entonces juntos los álbumes, las fechas, los lugares y las
-  personas de todas. Desactivarlo cierra la unidad. Eso no cambia nada en ella
-  y no la expulsa.
-- **Importar aquí**, en la ficha de una unidad abierta, envía allí tus fotos
-  nuevas a partir de entonces. Si cierras o desenchufas la unidad de
-  importación, ninguna otra ocupa su lugar: *rangée* nunca elige por ti.
-- La ficha de una unidad muestra su tamaño, su espacio libre, sus últimas
-  fotos y su salud. Debajo, **Abrir**, **Importar** o **Importar aquí** hacen
-  lo habitual. **Más** contiene el resto: sus informes de salud, **Cerrar esta
-  unidad**, o quitarla de la lista (no se elimina nada de la unidad). Las
-  fotos siguen en la ficha, en gris, cuando la unidad no está conectada.
+  personas de todas. Desactivarlo cierra la fototeca. Eso no cambia nada en
+  ella y no expulsa su disco.
+- **Importar aquí**, en la ficha de una fototeca abierta, envía allí tus fotos
+  nuevas a partir de entonces. Si cierras la fototeca de importación o
+  desenchufas su disco, ninguna otra ocupa su lugar: *rangée* nunca elige por
+  ti.
+- La ficha de una fototeca muestra el tamaño y el espacio libre de su disco,
+  sus últimas fotos y su salud. Debajo, **Abrir**, **Importar** o **Importar
+  aquí** hacen lo habitual. **Más** contiene el resto: sus informes de salud,
+  **Cerrar esta fototeca**, o quitarla de la lista (no se elimina nada de la
+  fototeca). Las fotos siguen en la ficha, en gris, cuando la fototeca no está
+  conectada.
 - Una carpeta de red debe conectarse primero en el gestor de archivos;
   después *rangée* puede volver a conectarla con un clic. Es más lenta, y
   sus bases de datos pueden dañarse si la conexión se corta mientras
   *rangée* escribe.
-- Mientras *rangée* trabaja en una unidad, deja en ella una marca con el
-  nombre del equipo. Una unidad marcada por otro equipo no se abre sola:
-  *rangée* dice qué equipo y desde cuándo, y pregunta antes de usarla de
-  todos modos. Así se evita que dos equipos trabajen a la vez en la misma
-  unidad de red.
+- Mientras *rangée* trabaja en una fototeca, deja en ella una marca con el
+  nombre del equipo. Una fototeca marcada por otro equipo no se abre sola:
+  *rangée* dice qué equipo y desde cuándo, y pregunta antes de usarla de todos
+  modos. Así se evita que dos equipos trabajen a la vez en la misma carpeta de
+  red.
 
-### Lo que permite cada unidad
+### Lo que permite cada fototeca
 
-- **Unidad de importación**: ves, cambias, compartes y copias en línea sus
+- **Fototeca de importación**: ves, cambias, compartes y copias en línea sus
   álbumes, y tus fotos nuevas van a ella.
-- **Unidad abierta**: lo mismo, sin las fotos nuevas.
+- **Fototeca abierta**: lo mismo, sin las fotos nuevas.
 - **Copia sincronizada**: **Sincronización** la llena. Puedes abrirla en lugar
   de su original.
-- **Una unidad desenchufada**: sus álbumes siguen en la lista, en gris. Una
-  búsqueda dice qué unidad los tiene.
-- **Una unidad bloqueada**: ves, compartes y copias en línea sus álbumes, pero
-  nada cambia en ella. Consulta [Bloquear una unidad](#bloquear-una-unidad).
+- **Una fototeca no conectada**: sus álbumes siguen en la lista, en gris. Una
+  búsqueda dice qué fototeca los tiene.
+- **Una fototeca bloqueada**: ves, compartes y copias en línea sus álbumes,
+  pero nada cambia en ella. Consulta [Bloquear una
+  fototeca](#bloquear-una-fototeca).
 
-Una copia de seguridad en línea no es una unidad: nunca se abre, solo se
+Una copia de seguridad en línea no es una fototeca: nunca se abre, solo se
 [explora](#explorar-la-copia-de-seguridad) y se
 [restaura](#restaurar-las-fotos), entera o en parte.
 
-Los recuerdos y tu asistente de IA solo miran la unidad de importación.
+Los recuerdos y tu asistente de IA solo miran la fototeca de importación.
 
-Cada unidad lleva además la lista de los álbumes de tus otras unidades, con
-cuatro imágenes pequeñas de cada uno, pero nunca tus claves ni tus
-contraseñas. En un equipo nuevo, abre la última unidad que usaste: *rangée*
-las conoce entonces todas.
+Cada fototeca lleva además la lista de los álbumes de tus otras fototecas, con
+cuatro imágenes pequeñas de cada uno, pero nunca tus claves ni tus contraseñas.
+En un equipo nuevo, abre la última fototeca que usaste: *rangée* las conoce
+entonces todas.
 
-### Empezar una unidad nueva
+### Empezar una fototeca nueva
 
-Cuando tu unidad esté casi llena, pulsa **Empezar una unidad nueva…** en la
-página de inicio y elige una carpeta vacía en la nueva. Tus fotos nuevas van
-allí a partir de entonces. La unidad antigua sigue abierta y no se copia nada:
-sus álbumes se quedan donde están.
+Cuando tu disco esté casi lleno, pulsa **Empezar una fototeca nueva…** en la
+página de inicio y elige una carpeta vacía en el nuevo. Tus fotos nuevas van
+allí a partir de entonces. La fototeca antigua sigue abierta y no se copia
+nada: sus álbumes se quedan donde están.
 
 La carpeta debe estar vacía. Puede ser un disco entero: lo que el sistema pone
 allí por su cuenta, como su papelera o `lost+found`, no cuenta.
 
-Un álbum está en una sola unidad. Para continuar uno antiguo, da otro nombre
+Un álbum está en una sola fototeca. Para continuar uno antiguo, da otro nombre
 al nuevo, como «Familia 2027» después de «Familia 2026».
 
-### Mover fotos a otra unidad
+### Mover fotos a otra fototeca
 
-Cuando las dos unidades estén abiertas, selecciona las fotos, pulsa **Mover**
-y elige un álbum de la otra unidad. Las fotos se copian allí y se comprueban.
+Cuando las dos fototecas estén abiertas, selecciona las fotos, pulsa **Mover**
+y elige un álbum de la otra fototeca. Las fotos se copian allí y se comprueban.
 Las primeras van después a la papelera del álbum que dejan.
 
-### Bloquear una unidad
+### Bloquear una fototeca
 
-Una unidad bloqueada solo se mira: ningún error puede cambiarla. Bloquea una
-unidad antigua que está llena, o una que prestas. Para ello, marca
+Una fototeca bloqueada solo se mira: ningún error puede cambiarla. Bloquea una
+fototeca antigua que está llena, o una que prestas. Para ello, marca
 **Bloqueada** en el menú **Más** de su ficha, en la página de inicio;
 desmárcala para desbloquearla.
 
-- No se puede añadir, mover, renombrar, marcar, enviar a la papelera ni
-  borrar nada. Los corazones, los pies de foto, las palabras clave, las
-  personas y los lugares se quedan como están. *rangée* dice que la unidad
-  está bloqueada cuando lo intentas.
+- No se puede añadir, mover, renombrar, marcar, enviar a la papelera ni borrar
+  nada. Los corazones, los pies de foto, las palabras clave, las personas y los
+  lugares se quedan como están. *rangée* dice que la fototeca está bloqueada
+  cuando lo intentas.
 - Puedes seguir mirando las fotos, buscar, verificar los archivos, hacer la
   copia de seguridad y compartir. De una foto compartida, solo se escribe su
-  enlace en la unidad.
-- La sincronización se rechaza cuando una de las dos unidades está bloqueada.
-- Las fotos por analizar esperan a que se desbloquee la unidad.
-- El bloqueo se guarda en la unidad: vale en cualquier equipo. No detiene a
+  enlace en la fototeca.
+- La sincronización se rechaza cuando una de las dos fototecas está bloqueada.
+- Las fotos por analizar esperan a que se desbloquee la fototeca.
+- El bloqueo se guarda en la fototeca: vale en cualquier equipo. No detiene a
   otros programas ni al gestor de archivos.
 
 ### Los números de la página de inicio
@@ -295,63 +298,62 @@ desmárcala para desbloquearla.
 Las fichas de arriba de la página de inicio dicen cómo están tus fotos.
 Pulsa una para saber más.
 
-- **3 copias, 2 tipos de unidad, 1 en otro lugar** son las tres partes de la
+- **3 copias, 2 tipos de disco, 1 en otro lugar** son las tres partes de la
   regla 3-2-1. Verde: todas tus fotos la siguen. Rojo: ninguna la sigue.
   Amarillo: algunas la siguen, y *rangée* dice cuántos álbumes la siguen
   enteros, como **1 de 3 álbumes**; o cuántas fotos no la siguen, cuando no
-  están en ningún álbum o no están en las unidades abiertas. Dos carpetas de
-  la misma unidad cuentan como una sola copia, y un lugar donde se comparte no
-  es una copia.
+  están en ningún álbum o no están en las fototecas abiertas. Dos carpetas del
+  mismo disco cuentan como una sola copia, y un lugar donde se comparte no es
+  una copia.
 - La copia de seguridad cifrada en línea cuenta como una copia guardada en
   otro lugar, en un tipo de disco aparte. Las fotos aún sin enviar ponen la
   regla en amarillo.
-- *rangée* no puede saber dónde se guarda una unidad. Para decirlo, marca **Se
+- *rangée* no puede saber dónde se guarda un disco. Para decirlo, marca **Se
   guarda en otro lugar** en el menú **Más** de su ficha.
-- **Fotos** cuenta las fotos de las unidades abiertas; después, las que son
-  accesibles ahora, en todas las unidades conectadas; después, todas las que
-  *rangée* conoce, también en las unidades ausentes. Cada foto cuenta una sola
+- **Fotos** cuenta las fotos de las fototecas abiertas; después, las que son
+  accesibles ahora, en todas las fototecas conectadas; después, todas las que
+  *rangée* conoce, también en las fototecas ausentes. Cada foto cuenta una sola
   vez, aunque tenga varias copias.
-- **Libres** es el espacio que queda en todas tus unidades, con lo que
-  ocupan tus fotos y los demás archivos.
+- **Libres** es el espacio que queda en todos tus discos, con lo que ocupan tus
+  fotos y los demás archivos.
 - **almacenamiento en línea** es lo que cuestan de verdad tus
   almacenamientos en OVH, este mes hasta ahora y el mes anterior. La ficha
   solo aparece cuando *rangée* ha podido leerlo: consulta [Lo que cuesta de
   verdad](#lo-que-cuesta-de-verdad).
 - Los álbumes, cámaras, objetivos, países, caras y palabras clave son los de
-  las unidades abiertas.
+  las fototecas abiertas.
 - Pulsar la ficha 3-2-1 dice a cuántas fotos les falta una copia, y pulsar
   **Libres** da el espacio en detalle. **Fotos** abre la Cronología, las
   caras abren la página de personas, y las demás muestran su sección del
   panel izquierdo.
-- Una ficha **Papelera**, junto a la primera unidad, muestra cuatro de las
-  fotos de las unidades abiertas marcadas para la papelera o que ya están en
-  la papelera de su álbum. Dice cuántas hay, cuántos álbumes tienen fotos en
-  la papelera y el espacio que ocupan, o que la papelera está vacía. Su botón
-  es el paso siguiente: **Mover todas a la papelera**, luego **Vaciar la
+- Una ficha **Papelera**, junto a la primera fototeca, muestra cuatro de las
+  fotos de las fototecas abiertas marcadas para la papelera o que ya están en
+  la papelera de su álbum. Dice cuántas hay, cuántos álbumes tienen fotos en la
+  papelera y el espacio que ocupan, o que la papelera está vacía. Su botón es
+  el paso siguiente: **Mover todas a la papelera**, luego **Vaciar la
   papelera…**, que pregunta antes. **Desmarcar todo** y **Restaurar todas**
-  están en **Más**. Un clic en la ficha muestra todas las fotos de la
-  papelera.
-- Un clic en una unidad abierta abre el último álbum que miraste en ella.
+  están en **Más**. Un clic en la ficha muestra todas las fotos de la papelera.
+- Un clic en una fototeca abierta abre el último álbum que miraste en ella.
 - Una tarjeta **Álbumes compartidos** representa cada cuenta desde la que
   compartes álbumes como página web. Muestra cuatro de sus fotos y dice
   cuántos álbumes y fotos hay allí. Al pulsarla, se ve la lista.
 - Un lugar que no contiene nada lo dice. Un signo de interrogación significa
   que *rangée* no conoce sus fotos, y la tarjeta dice por qué.
 
-Para las unidades que no están conectadas, los números son los de la última
+Para las fototecas que no están conectadas, los números son los de la última
 vez que lo estuvieron. *rangée* los guarda en tu equipo, y los elimina cuando
-quitas la unidad de la lista.
+quitas la fototeca de la lista.
 
-## Copias de una unidad
+## Copias de una fototeca
 
-Una copia es una segunda unidad, o una carpeta en un NAS, que contiene la
-misma biblioteca que una de tus unidades, su original: las mismas carpetas,
+Una copia es una segunda fototeca, o una carpeta en un NAS, que contiene los
+mismos álbumes que una de tus fototecas, su original: las mismas carpetas,
 legibles sin *rangée* como las primeras. Nada pasa de una a otra por sí solo:
 tú pides cada sincronización.
 
 - **Hacer una copia sincronizada…**, en la página de inicio, pide una carpeta
-  vacía. Si hay varias unidades abiertas, primero pregunta cuál copiar: una
-  copia es la de una sola unidad. **Copiar todo** copia enseguida todos los
+  vacía. Si hay varias fototecas abiertas, primero pregunta cuál copiar: una
+  copia es la de una sola fototeca. **Copiar todo** copia enseguida todos los
   álbumes y, en cada sincronización, los que hagas después. **Elegir los
   álbumes** no copia nada todavía: primero dices cuáles.
 - La tarjeta de una copia lleva la mención **Copia sincronizada**. Dice lo que
@@ -361,7 +363,7 @@ tú pides cada sincronización.
 - **Sincronización**, en esa ficha, inicia una sincronización. Funciona como
   una tarea, muestra su avance y se puede detener; lo que queda se hace la
   próxima vez. **Hacer ahora todas las copias**, en **Más** de la ficha de la
-  primera unidad, sincroniza una tras otra todas las copias que están
+  primera fototeca, sincroniza una tras otra todas las copias que están
   conectadas, y luego envía las copias de seguridad en línea.
 - **Comprobar**, en **Más** de esa tarjeta, vuelve a leer cada foto de la
   copia y la compara con su suma de comprobación. Los archivos dañados o que
@@ -371,13 +373,13 @@ tú pides cada sincronización.
   ficha, o elige **Abrir esta copia** en **Más**. Si las dos son iguales, se
   hace al instante. Si no, *rangée* pregunta y dice qué le falta a cada una:
   **Sincronizar y luego cambiar**, **Cambiar ahora** o **Cancelar**. Una
-  sincronización detenida o que falla deja la unidad abierta como está.
-- Cuando la unidad que dejas está ausente, no se pueden comparar: el cambio
-  se hace, y la ficha lo dice. La ficha de una copia dice cuándo se
-  sincronizó por última vez.
+  sincronización detenida o que falla deja la fototeca abierta como está.
+- Cuando la fototeca que dejas está ausente, no se pueden comparar: el cambio
+  se hace, y la ficha lo dice. La ficha de una copia dice cuándo se sincronizó
+  por última vez.
 - Una copia que solo contiene algunos álbumes también se puede abrir: su ficha
   dice cuántos contiene. Lo que importes en ella irá, en la próxima
-  sincronización, a una unidad que guarde todos los álbumes.
+  sincronización, a una fototeca que guarde todos los álbumes.
 
 Lo que hace una sincronización:
 
@@ -399,12 +401,12 @@ Una copia puede contener solo algunos álbumes, para un disco más pequeño o
 un NAS. **Un álbum se copia entero o no se copia**, nunca solo algunas de
 sus fotos.
 
-Ninguna unidad está por encima de las demás: cada una guarda todos los
-álbumes, o solo algunos. **Conservar todos los álbumes en tus unidades
+Ninguna fototeca está por encima de las demás: cada una guarda todos los
+álbumes, o solo algunos. **Conservar todos los álbumes en tus fototecas
 abiertas**, en la configuración, en General, tiene un interruptor para cada
-unidad abierta. Actívalo para una que deba tenerlo todo: cada sincronización
+fototeca abierta. Actívalo para una que deba tenerlo todo: cada sincronización
 le trae los álbumes que le faltan. Al principio está activado. Si lo
-desactivas, la unidad conserva los álbumes que contiene y solo recibe los que
+desactivas, la fototeca conserva los álbumes que contiene y solo recibe los que
 elijas.
 
 Cada álbum tiene un estado para cada copia, como para cada copia de
@@ -418,27 +420,27 @@ seguridad en línea:
 
 El estado se elige en los mismos sitios que el de la copia de seguridad en
 línea: en la página de los álbumes; en el menú del álbum, en **Copias
-locales**; en el panel derecho, cuando el álbum está abierto y no hay
-ninguna foto seleccionada; y en la página Importar, para un álbum nuevo. Se
-puede elegir desde cualquiera de tus unidades. Nada se copia ni se elimina
-antes de la próxima sincronización.
+locales**; en el panel derecho, cuando el álbum está abierto y no hay ninguna
+foto seleccionada; y en la página Importar, para un álbum nuevo. Se puede
+elegir desde cualquiera de tus fototecas. Nada se copia ni se elimina antes de
+la próxima sincronización.
 
 **«No copiar» elimina el álbum de la copia.** La copia de seguridad en línea
 es distinta: allí, un álbum que ya no copias sigue en línea.
 
-- Primero se te pregunta. En la próxima sincronización, el álbum se
-  sincroniza; luego cada foto se vuelve a leer en la unidad original y se
-  compara. Una foto que falta o está dañada allí se queda en la copia, y
-  *rangée* te dice cuál es.
+- Primero se te pregunta. En la próxima sincronización, el álbum se sincroniza;
+  luego cada foto se vuelve a leer en la fototeca original y se compara. Una
+  foto que falta o está dañada allí se queda en la copia, y *rangée* te dice
+  cuál es.
 - Un álbum se queda entero en la copia, y *rangée* te dice por qué, cuando su
-  papelera allí aún contiene fotos, o cuando contiene archivos que la unidad
+  papelera allí aún contiene fotos, o cuando contiene archivos que la fototeca
   original no tiene, como los de darktable.
 - Al desactivar **Copiar todos los álbumes de forma predeterminada**, *rangée*
   pregunta si los álbumes que ya están en la copia se conservan o se
   eliminan.
-- Un álbum hecho en la copia va a la unidad original si esta guarda todos los
+- Un álbum hecho en la copia va a la fototeca original si esta guarda todos los
   álbumes, y se queda en la copia.
-- Un álbum que debe salir de las dos unidades se queda en una de ellas.
+- Un álbum que debe salir de las dos fototecas se queda en una de ellas.
 
 **Configuración**, en **Más** de la ficha de una copia, abre una ventana con
 su carpeta, su espacio, lo que hará la próxima sincronización y si todos los
@@ -453,14 +455,14 @@ programas escriben junto a las fotos, y las copias editadas.
 
 ## Traer a casa las fotos de un viaje
 
-De viaje, puedes trabajar en una unidad del portátil y luego traer sus fotos
-a la unidad que usas en casa. Son dos bibliotecas separadas, no copias una
-de otra.
+De viaje, puedes trabajar en una fototeca del portátil y luego traer sus fotos
+a la fototeca que usas en casa. Las dos están separadas, no son copias una de
+otra.
 
-1. Conecta la unidad de casa. Si no es la unidad de importación, pulsa
+1. Conecta la fototeca de casa. Si no es la fototeca de importación, pulsa
    **Importar aquí** en su ficha.
-2. En la ficha de la unidad del portátil, abre **Más** y luego **Llevar sus
-   fotos a la unidad de importación…**.
+2. En la ficha de la fototeca del portátil, abre **Más** y luego **Llevar sus
+   fotos a la fototeca de importación…**.
 3. Marca los álbumes que quieres traer. Cada uno dice cuántas de sus fotos
    son nuevas.
 4. Sigue el avance en **Tareas**. Se puede detener; repite lo mismo para
@@ -470,47 +472,47 @@ de otra.
 
 Qué se trae, y cómo:
 
-- Una foto se reconoce por su contenido. La que la unidad de casa ya tiene,
-  incluso en otro álbum o con otro nombre, no se copia de nuevo. La que está
-  en su papelera se omite.
+- Una foto se reconoce por su contenido. La que la fototeca de casa ya tiene,
+  incluso en otro álbum o con otro nombre, no se copia de nuevo. La que está en
+  su papelera se omite.
 - Cada archivo se vuelve a leer y se compara. Un archivo dañado en el
   portátil no se copia, y el **Registro** dice cuál es.
-- Cuando las dos unidades tienen un álbum con el mismo nombre y otras fotos,
+- Cuando las dos fototecas tienen un álbum con el mismo nombre y otras fotos,
   una ventana te pregunta: **Renombrar** el del portátil o **Fusionar** los
-  dos. Al fusionarlos, las fotos del portátil se copian en el álbum
-  de casa. Después eliges qué pasa en el portátil: no cambiar nada, mover sus
-  fotos a su papelera o copiar en él las que le faltan.
+  dos. Al fusionarlos, las fotos del portátil se copian en el álbum de casa.
+  Después eliges qué pasa en el portátil: no cambiar nada, mover sus fotos a su
+  papelera o copiar en él las que le faltan.
 - Una foto distinta con el mismo nombre recibe un número, junto con su
   archivo raw.
 - Lo que se dice de una foto y lo que se calculó vienen con ella. Cuando las
-  dos unidades dicen el mismo tipo de cosa, queda la más reciente.
-- Las ediciones de darktable y las copias exportadas también vienen. Cuando
-  son distintas, las de la unidad de casa se quedan como están.
-- Nada cambia en el portátil durante la copia. Solo las fotos que están en
-  la unidad de casa con todo lo que las acompaña pueden ir a la papelera del
+  dos fototecas dicen el mismo tipo de cosa, queda la más reciente.
+- Las ediciones de darktable y las copias exportadas también vienen. Cuando son
+  distintas, las de la fototeca de casa se quedan como están.
+- Nada cambia en el portátil durante la copia. Solo las fotos que están en la
+  fototeca de casa con todo lo que las acompaña pueden ir a la papelera del
   portátil, de donde se pueden recuperar.
 
 ### Vaciar el portátil para el próximo viaje
 
-Cuando las fotos están en la unidad de casa y en la papelera del portátil, el
-portátil se puede vaciar de una vez. La unidad de casa debe estar conectada y
-ser la unidad de importación: allí se comprueban primero las fotos.
+Cuando las fotos están en la fototeca de casa y en la papelera del portátil, el
+portátil se puede vaciar de una vez. La fototeca de casa debe estar conectada y
+ser la fototeca de importación: allí se comprueban primero las fotos.
 
-- En la tarjeta de la unidad del portátil, abre **Más** y luego **Vaciar
-  esta unidad para el próximo viaje…**. Una ventana dice cuántas fotos se
+- En la tarjeta de la fototeca del portátil, abre **Más** y luego **Vaciar esta
+  fototeca para el próximo viaje…**. Una ventana dice cuántas fotos se
   eliminarían y cuánto espacio se libera, y pregunta antes.
 - Solo se eliminan las fotos de la papelera, y solo después de leer cada
-  archivo de su copia en la unidad de casa y comprobar que es idéntico. Una
+  archivo de su copia en la fototeca de casa y comprobar que es idéntico. Una
   foto cuya copia falta o está dañada se queda, igual que una que se cambió
   después en el portátil. El **Registro** dice cuáles son.
-- Las fotos que tiraste durante el viaje nunca fueron a la unidad de casa.
+- Las fotos que tiraste durante el viaje nunca fueron a la fototeca de casa.
   Una casilla, sin marcar al principio, las elimina también.
-- Un álbum que se queda sin fotos va a la papelera de la unidad.
+- Un álbum que se queda sin fotos va a la papelera de la fototeca.
 - El portátil recuerda las fotos eliminadas así. Si siguen en la tarjeta en
   el próximo viaje, la página Importar las muestra como ya importadas.
 
-La tarjeta de la unidad del portátil dice cuántas de sus fotos no están en la
-unidad de importación.
+La tarjeta de la fototeca del portátil dice cuántas de sus fotos no están en la
+fototeca de importación.
 
 ## Cuentas
 
@@ -576,8 +578,8 @@ diminuta, la mira como lo haría cualquiera y la quita.
 - **Immich**: mira [Prepararlo](#prepararlo).
 - **Pixelfed**: mira [Conectar tu cuenta](#conectar-tu-cuenta).
 
-Las contraseñas y las claves se guardan en el depósito de claves del
-ordenador, nunca en la unidad.
+Las contraseñas y las claves se guardan en el depósito de claves del ordenador,
+nunca en la fototeca.
 
 ### Cambiar o quitar una cuenta
 
@@ -594,9 +596,9 @@ FTPS o FTP. Todo se cifra en tu ordenador antes de salir. La empresa que lo
 guarda no ve ni tus fotos ni sus nombres; ve cuántos archivos hay, su tamaño
 y cuándo llegan.
 
-Copiar y restaurar se han probado en OVH, en un almacenamiento S3, con un
-solo álbum de 20 fotos, pero todavía no con una biblioteca grande. La copia
-de seguridad por SFTP, FTPS y FTP aún no se ha probado con una empresa de
+Copiar y restaurar se han probado en OVH, en un almacenamiento S3, con un solo
+álbum de 20 fotos, pero todavía no con una fototeca grande. La copia de
+seguridad por SFTP, FTPS y FTP aún no se ha probado con una empresa de
 alojamiento real. Hasta entonces, no la tengas como única copia.
 
 ### Configurar la copia de seguridad
@@ -618,7 +620,7 @@ cuenta, con su copia de seguridad: elige desde ella [qué
 para eso, pulsa **Hacer copia**.
 
 Un contenedor, o una carpeta de un servidor, tiene la copia de seguridad de
-todas tus unidades, con una sola frase de contraseña. Lo que dos unidades
+todas tus fototecas, con una sola frase de contraseña. Lo que dos fototecas
 contienen a la vez se envía una sola vez.
 
 Escribe la frase de contraseña en papel y guárdala lejos del ordenador.
@@ -631,10 +633,10 @@ junto a ella en esta ventana y en la de la cuenta, mientras el depósito de
 claves la guarde. Cualquiera puede leer el archivo de texto: no lo dejes en
 el equipo.
 
-La frase de contraseña se guarda en el depósito de claves del ordenador,
-nunca en la unidad. **Olvidar** la quita de ahí. La copia de seguridad sigue
-en línea, pero *rangée* no puede usarla hasta que escribas de nuevo la frase
-de contraseña.
+La frase de contraseña se guarda en el depósito de claves del ordenador, nunca
+en la fototeca. **Olvidar** la quita de ahí. La copia de seguridad sigue en
+línea, pero *rangée* no puede usarla hasta que escribas de nuevo la frase de
+contraseña.
 
 Un servidor no comprueba lo que recibe. Por eso *rangée* vuelve a leer cada
 archivo después de enviarlo por SFTP, FTPS o FTP: es más lento que un
@@ -646,9 +648,9 @@ Cada copia de seguridad en línea tiene su ficha en la página de inicio, junto
 a las de tus copias: dice de qué tipo de almacenamiento se trata, cuántos
 álbumes contiene y cómo está.
 
-**Hacer ahora todas las copias**, en **Más** de la ficha de la primera unidad,
-las hace todas: primero las copias en discos y carpetas de red que están
-conectadas, luego las copias de seguridad en línea, una tras otra. Un
+**Hacer ahora todas las copias**, en **Más** de la ficha de la primera
+fototeca, las hace todas: primero las copias en discos y carpetas de red que
+están conectadas, luego las copias de seguridad en línea, una tras otra. Un
 almacenamiento barato puede contenerlo todo, y uno más rápido solo algunos
 álbumes: cada uno tiene su propia frase de contraseña y sus propios álbumes.
 
@@ -715,15 +717,15 @@ copia por sí solo: pulsa el botón después de cada importación. La ficha
 muestra cuatro de las fotos que contiene el almacenamiento, a partir de las
 imágenes pequeñas guardadas en tu equipo.
 
-Una copia de seguridad envía los álbumes de todas las unidades abiertas, una
-unidad tras otra. Una unidad que no está enchufada se nombra al final: sus
+Una copia de seguridad envía los álbumes de todas las fototecas abiertas, una
+fototeca tras otra. Una fototeca que no está conectada se nombra al final: sus
 álbumes siguen en línea tal como se enviaron la última vez. Con varias
-unidades abiertas, la fecha de la ficha es la de la unidad cuya copia es más
+fototecas abiertas, la fecha de la ficha es la de la fototeca cuya copia es más
 antigua.
 
-Si cambiaste un álbum en una copia de una unidad e hiciste la copia de
+Si cambiaste un álbum en una copia de una fototeca e hiciste la copia de
 seguridad desde allí, *rangée* te pide que sincronices primero las dos. Si no,
-los títulos y corazones más antiguos de esta unidad sustituirían en línea a
+los títulos y corazones más antiguos de esta fototeca sustituirían en línea a
 los más recientes.
 
 Un icono muestra cómo está cada copia de seguridad: copiado, espera la
@@ -742,15 +744,15 @@ textos.
 - Un doble clic abre una foto a tamaño completo. Izquierda y Derecha pasan a
   la anterior y a la siguiente, Escape vuelve a la lista.
 - Para recuperar fotos, márcalas y pulsa **Traer de vuelta**. Se copian a su
-  álbum, en la unidad de la que vienen si está abierta, y si no en la unidad
-  de importación. Sus archivos RAW, tus textos y tus corazones también vienen,
-  y cada archivo se comprueba. Un álbum que ya no existe se vuelve a crear.
+  álbum, en la fototeca de la que vienen si está abierta, y si no en la
+  fototeca de importación. Sus archivos RAW, tus textos y tus corazones también
+  vienen, y cada archivo se comprueba. Un álbum que ya no existe se vuelve a
+  crear.
 
-Una foto que sigue en la unidad no se copia dos veces, y una que está en la
+Una foto que sigue en la fototeca no se copia dos veces, y una que está en la
 papelera de su álbum sale de ella. Cuando otra foto del álbum tiene el mismo
-nombre, no se sustituye nada, y el **Registro** lo dice. Un archivo que está
-en la unidad pero dañado no se repara: restaura su álbum en una carpeta
-vacía.
+nombre, no se sustituye nada, y el **Registro** lo dice. Un archivo que está en
+la fototeca pero dañado no se repara: restaura su álbum en una carpeta vacía.
 
 Las imágenes pequeñas y los textos se guardan en tu equipo, para que un álbum
 se abra enseguida la próxima vez, incluso sin red. **Borrar las imágenes
@@ -767,7 +769,7 @@ todavía no en OVH.
 Pulsa **Restaurar…** en la ficha de la copia de seguridad, en la página de
 inicio. Una ventana pregunta:
 
-- **Qué unidad**, cuando el almacenamiento tiene la copia de seguridad de
+- **Qué fototeca**, cuando el almacenamiento tiene la copia de seguridad de
   varias: una restauración trae de vuelta los álbumes de una de ellas. Para
   otra, restaura de nuevo en otra carpeta.
 - **Qué copia de seguridad**: la última, o una anterior por su fecha.
@@ -777,15 +779,15 @@ inicio. Una ventana pregunta:
 
 La ventana dice cuánto hay por restaurar y cuánto espacio queda libre. Nada
 empieza si no cabe. Las fotos se descargan, se descifran y se comparan con su
-suma de comprobación una a una. Nada cambia en tus unidades ni en línea.
+suma de comprobación una a una. Nada cambia en tus fototecas ni en línea.
 
 Las Tareas muestran el avance, y puedes detenerla. Para continuar, restaura
 de nuevo los mismos álbumes en la misma carpeta: lo que ya está allí no se
 descarga dos veces. Al final, *rangée* dice cuántas fotos han vuelto, y nombra
 cada archivo que no ha vuelto, con el motivo.
 
-La carpeta es entonces una unidad de *rangée* como cualquier otra: pulsa
-**Abrir esta unidad** para ver sus álbumes. Si solo has restaurado algunos
+La carpeta es entonces una fototeca de *rangée* como cualquier otra: pulsa
+**Abrir esta fototeca** para ver sus álbumes. Si solo has restaurado algunos
 álbumes, es una copia que contiene solo esos. Se puede sincronizar y copiar en
 línea como cualquier otra.
 
@@ -925,25 +927,24 @@ alguien vio esa frase, empieza de nuevo en otro contenedor.
 
 ### Desde una tarjeta o una carpeta
 
-Un origen es un volumen con una carpeta `DCIM`, o cualquier carpeta que
-elijas, incluidas sus subcarpetas. Cada archivo se copia, se lee de nuevo
-desde la unidad y se compara mediante su suma de verificación SHA-256
-antes de darse por importado. Una importación se detiene en cuanto la
-unidad rechaza un archivo, o cuando tres copias seguidas resultan
-distintas de su origen.
+Un origen es un volumen con una carpeta `DCIM`, o cualquier carpeta que elijas,
+incluidas sus subcarpetas. Cada archivo se copia, se lee de nuevo desde la
+fototeca y se compara mediante su suma de verificación SHA-256 antes de darse
+por importado. Una importación se detiene en cuanto el disco rechaza un
+archivo, o cuando tres copias seguidas resultan distintas de su origen.
 
 ![Qué hace una importación con un archivo](import.svg)
 
 ### Desde un teléfono o una cámara por USB
 
-El dispositivo aparece en la página de inicio y entre los orígenes de la
-página Importar. Un teléfono debe estar desbloqueado, con «Transferir
-imágenes» (PTP) elegido como uso del USB. Sus carpetas de imágenes aparecen en
-una lista, cada una con una casilla: la carpeta de la cámara de un teléfono
-aparece marcada de entrada. Lo que se ha tomado de un dispositivo se recuerda
-en la unidad de importación, así que la próxima vez solo se muestra lo nuevo.
-Los archivos se copian, se verifican y se eliminan con las mismas reglas que
-los de una tarjeta de memoria.
+El dispositivo aparece en la página de inicio y entre los orígenes de la página
+Importar. Un teléfono debe estar desbloqueado, con «Transferir imágenes» (PTP)
+elegido como uso del USB. Sus carpetas de imágenes aparecen en una lista, cada
+una con una casilla: la carpeta de la cámara de un teléfono aparece marcada de
+entrada. Lo que se ha tomado de un dispositivo se recuerda en la fototeca de
+importación, así que la próxima vez solo se muestra lo nuevo. Los archivos se
+copian, se verifican y se eliminan con las mismas reglas que los de una tarjeta
+de memoria.
 
 Todavía no: los vídeos de un dispositivo no muestran vista previa antes de
 importarse, y una importación desde un dispositivo que se detuvo no se
@@ -967,17 +968,16 @@ reanuda sola.
 - Escribe un **nombre de álbum** y luego haz clic en las líneas que van en
   él. Las líneas con el mismo nombre comparten el álbum; las líneas sin
   álbum se guardan por día.
-- Bajo el nombre del álbum, tres campos opcionales admiten un **título, un
-  pie de foto y palabras clave**. Se escriben en cada foto importada a ese
-  álbum. Las fotos que ya están en la unidad se dejan como están.
+- Bajo el nombre del álbum, tres campos opcionales admiten un **título, un pie
+  de foto y palabras clave**. Se escriben en cada foto importada a ese álbum.
+  Las fotos que ya están en la fototeca se dejan como están.
 - Las líneas **ya importadas** lo indican, y dicen cuándo. Un archivo cuyo
-  contenido ya está en la unidad no se copia de nuevo, así que importar
-  dos veces la misma tarjeta no causa ningún daño. Una foto que está en la
-  papelera de un álbum cuenta como importada hasta que se vacía esa
-  papelera.
-- Cuando otra de tus unidades tiene las fotos, la línea lo dice y aparece sin
-  marcar, aunque esa unidad esté desenchufada. Márcala para tenerlas también
-  en esta unidad.
+  contenido ya está en la fototeca no se copia de nuevo, así que importar dos
+  veces la misma tarjeta no causa ningún daño. Una foto que está en la papelera
+  de un álbum cuenta como importada hasta que se vacía esa papelera.
+- Cuando otra de tus fototecas tiene las fotos, la línea lo dice y aparece sin
+  marcar, aunque esa fototeca no esté conectada. Márcala para tenerlas también
+  en esta fototeca.
 
 ### Después de la importación
 
@@ -1005,18 +1005,18 @@ En la parte superior de la página Importar, elige **Copiar** o **Mover**:
 
 **Mover** no se ofrece para un origen protegido contra escritura. Las carpetas
 que quedan vacías siguen donde están. Si se va la luz mientras se mueven fotos,
-*rangée* las encuentra la próxima vez que abre la unidad y devuelve a su sitio
-las que aún no están en un álbum.
+*rangée* las encuentra la próxima vez que abre la fototeca y devuelve a su
+sitio las que aún no están en un álbum.
 
-Los archivos XMP, como los de darktable, van con su foto. Cuando la foto ya está
-en la unidad, su archivo XMP se queda donde estaba.
+Los archivos XMP, como los de darktable, van con su foto. Cuando la foto ya
+está en la fototeca, su archivo XMP se queda donde estaba.
 
 ### Las fotos que ya tienes en carpetas
 
-*rangée* no trabaja en una carpeta que ya contiene fotos: una unidad nueva
+*rangée* no trabaja en una carpeta que ya contiene fotos: una fototeca nueva
 empieza vacía. Para poner orden en carpetas antiguas:
 
-1. Pulsa **Empezar una unidad nueva…** y elige una carpeta vacía, en el mismo
+1. Pulsa **Empezar una fototeca nueva…** y elige una carpeta vacía, en el mismo
    disco si quieres.
 2. En la página Importar, pulsa **Elegir una carpeta…** y elige la antigua.
 3. Elige **Mover** y da nombre a los álbumes como en cualquier importación.
@@ -1030,10 +1030,10 @@ Registro, a su lado, recoge lo ocurrido archivo por archivo. Mientras una
 tarea está en curso, un círculo alrededor del icono del botón **Tareas**
 muestra su avance.
 
-Los álbumes que esperan a ser procesados forman una cola en el mismo
-panel, con una línea por álbum. Unas flechas adelantan o retrasan un
-álbum, un botón lo pone en pausa, y otro detiene lo que queda por hacer en
-él. La cola se guarda en la unidad.
+Los álbumes que esperan a ser procesados forman una cola en el mismo panel, con
+una línea por álbum. Unas flechas adelantan o retrasan un álbum, un botón lo
+pone en pausa, y otro detiene lo que queda por hacer en él. La cola se guarda
+en la fototeca.
 
 ![La cola de álbumes por procesar](queue.svg)
 
@@ -1043,8 +1043,8 @@ Al salir mientras hay un trabajo en curso, *rangée* pregunta primero:
 - **Salir y detener las tareas**: nada continúa la próxima vez, y la cola
   de álbumes se vacía.
 - **Salir y reanudar en el próximo inicio**: una importación, una verificación
-  y los álbumes que esperan se reanudan donde se detuvieron, la próxima vez
-  que se abra su unidad.
+  y los álbumes que esperan se reanudan donde se detuvieron, la próxima vez que
+  se abra su fototeca.
 
 ## Mensajes
 
@@ -1061,8 +1061,8 @@ sin leer. Un clic en ella, o Ctrl+M, abre la lista, agrupada por tipo:
 - **Copias y copias de seguridad atrasadas**: hay fotos que esperan desde
   hace más de un mes para ir a una de tus copias o a una de tus
   copias de seguridad en línea.
-- **Unidades casi llenas**: queda menos del 5 % libre en la unidad de
-  importación o en una copia conectada.
+- **Discos casi llenos**: queda menos del 5 % libre en el disco de la fototeca
+  de importación o en una copia conectada.
 - **Álbumes aún compartidos**: un álbum se compartió como página web, o se
   actualizó, hace más de 6 meses, y quien tiene el enlace todavía lo ve. Un
   clic abre la lista donde puedes dejar de compartirlo.
@@ -1076,15 +1076,15 @@ sin leer. Un clic en ella, o Ctrl+M, abre la lista, agrupada por tipo:
 - **Recuerdos**: tus recuerdos del día. Un mensaje al día, que sustituye al
   del día anterior.
 
-Un clic en un problema abre el Registro; un clic en otro mensaje abre la
-página de la que habla. Un mensaje cuenta como nuevo hasta que lo abres o lo
-marcas como leído; entonces se muestra en gris, y su primer botón lo marca
-de nuevo como no leído. Los dos botones junto a un mensaje lo marcan como
-leído y lo eliminan; **Marcar todos como leídos** y **Eliminar todos** lo
-hacen con toda la lista. Una notificación del escritorio tiene los mismos
-dos botones. Los mensajes se quedan hasta que los eliminas, aunque *rangée* se
-haya cerrado entretanto. Se guardan en tu equipo, no en tus unidades. Una
-tarea que detienes tú no da ningún mensaje.
+Un clic en un problema abre el Registro; un clic en otro mensaje abre la página
+de la que habla. Un mensaje cuenta como nuevo hasta que lo abres o lo marcas
+como leído; entonces se muestra en gris, y su primer botón lo marca de nuevo
+como no leído. Los dos botones junto a un mensaje lo marcan como leído y lo
+eliminan; **Marcar todos como leídos** y **Eliminar todos** lo hacen con toda
+la lista. Una notificación del escritorio tiene los mismos dos botones. Los
+mensajes se quedan hasta que los eliminas, aunque *rangée* se haya cerrado
+entretanto. Se guardan en tu equipo, no en tus fototecas. Una tarea que
+detienes tú no da ningún mensaje.
 
 ### Los recordatorios
 
@@ -1094,11 +1094,11 @@ También se recuerda una copia que no está conectada. Un almacenamiento que
 llena otro contenedor no da ningún recordatorio: no tienes nada que hacer
 allí.
 
-Un recordatorio desaparece solo cuando se ha hecho la copia de seguridad o
-la sincronización, o cuando la unidad vuelve a tener espacio. Si lo quitas
-antes, vuelve pasado un mes. El recordatorio de un álbum compartido como
-página web desaparece cuando actualizas el álbum o dejas de compartirlo. Si lo
-quitas antes, vuelve pasados 6 meses.
+Un recordatorio desaparece solo cuando se ha hecho la copia de seguridad o la
+sincronización, o cuando el disco vuelve a tener espacio. Si lo quitas antes,
+vuelve pasado un mes. El recordatorio de un álbum compartido como página web
+desaparece cuando actualizas el álbum o dejas de compartirlo. Si lo quitas
+antes, vuelve pasados 6 meses.
 
 ### En el escritorio
 
@@ -1166,8 +1166,8 @@ en **Recuerdos**, muestra lo que has ocultado; **Volver a mostrar** lo
 recupera. Allí eliges también qué tipos quieres, o desactivas todos los
 recuerdos.
 
-Lo que se ha mostrado y lo que has ocultado se guardan en tu equipo, no en
-tus unidades.
+Lo que se ha mostrado y lo que has ocultado se guardan en tu equipo, no en tus
+fototecas.
 
 ### La línea pequeña bajo el título
 
@@ -1184,11 +1184,10 @@ que escribe un modelo, puede ser incorrecta.
 
 ### El panel izquierdo
 
-Muestra la unidad por álbumes, fechas, recuerdos, lugares, personas,
-palabras clave y cámaras. Un clic en **Álbumes** abre la página de los
-álbumes, uno en **Fechas** la Cronología, uno en **Recuerdos** las tarjetas
-del día, uno en **Lugares** el mapa, y uno en **Palabras clave** la nube de
-palabras clave.
+Muestra la fototeca por álbumes, fechas, recuerdos, lugares, personas, palabras
+clave y cámaras. Un clic en **Álbumes** abre la página de los álbumes, uno en
+**Fechas** la Cronología, uno en **Recuerdos** las tarjetas del día, uno en
+**Lugares** el mapa, y uno en **Palabras clave** la nube de palabras clave.
 
 **Álbumes** muestra los álbumes por año, el más reciente primero. Este está
 abierto al principio, los demás están plegados: la flecha los abre. Un clic
@@ -1234,11 +1233,11 @@ se ha encontrado algo.
 
 ### La Cronología
 
-Todas las fotos de la unidad en una sola página, las más antiguas primero, o
+Todas las fotos de la fototeca en una sola página, las más antiguas primero, o
 las más recientes: el botón a la derecha de **Fechas** lo elige. La primera
-foto de cada día lleva su fecha. Las miniaturas se leen a medida que la
-página llega a ellas, así que una unidad con decenas de miles de fotos se
-abre tan rápido como una pequeña.
+foto de cada día lleva su fecha. Las miniaturas se leen a medida que la página
+llega a ellas, así que una fototeca con decenas de miles de fotos se abre tan
+rápido como una pequeña.
 
 ### La regla
 
@@ -1435,11 +1434,11 @@ demás objetivos de las fotos que has importado, y la papelera quita un
 objetivo de la tabla. Un objetivo cuyo nombre dice «anamorphic» y un número
 se añade solo.
 
-Los archivos no se modifican nunca. Las relaciones se guardan en la unidad,
-en `.rangee/LENSES`. Immich recibe una copia corregida, un JPEG que conserva
-la fecha, la cámara y la posición; los archivos RAW se envían tal cual. Los
-demás programas siguen mostrando la imagen comprimida. Una imagen que ya es
-más de dos veces más larga que ancha se considera corregida en otro sitio.
+Los archivos no se modifican nunca. Las relaciones se guardan en la fototeca,
+en `.rangee/LENSES`. Immich recibe una copia corregida, un JPEG que conserva la
+fecha, la cámara y la posición; los archivos RAW se envían tal cual. Los demás
+programas siguen mostrando la imagen comprimida. Una imagen que ya es más de
+dos veces más larga que ancha se considera corregida en otro sitio.
 
 ### Fotos que indican un objetivo equivocado
 
@@ -1478,13 +1477,12 @@ puede equivocarse: nada cambia hasta que aceptas.
 **Copiar**, encima de las fotos o en el menú de una foto, ofrece dos
 copias:
 
-- **Imagen al portapapeles** hace un JPEG de la foto, sea cual sea su
-  formato, para pegarlo en un mensaje o un documento. En **General**, la
-  configuración dice cómo: su tamaño máximo (2048 píxeles al principio; las
-  opciones son las de las fotos compartidas), su calidad (85 %) y qué
-  metadatos lleva: todos, todos menos la ubicación, o ninguno, que es la
-  opción habitual. También dice cuánto pesa una imagen así, a partir de
-  algunas fotos de la unidad.
+- **Imagen al portapapeles** hace un JPEG de la foto, sea cual sea su formato,
+  para pegarlo en un mensaje o un documento. En **General**, la configuración
+  dice cómo: su tamaño máximo (2048 píxeles al principio; las opciones son las
+  de las fotos compartidas), su calidad (85 %) y qué metadatos lleva: todos,
+  todos menos la ubicación, o ninguno, que es la opción habitual. También dice
+  cuánto pesa una imagen así, a partir de algunas fotos de la fototeca.
 - **Archivos al portapapeles** copia los archivos originales de las fotos
   seleccionadas, tal cual, para pegarlos en un gestor de archivos.
 
@@ -1534,11 +1532,11 @@ el panel izquierdo se abre en el lugar de esa palabra en el árbol.
 - Para mover una palabra clave, arrástrala a una rama o a un grupo, o haz
   clic derecho en ella y elige **Mover a…**, donde también puedes crear un
   grupo. El modelo no vuelve a moverla.
-- El árbol se guarda una sola vez en la unidad, en `.rangee/KEYWORDS`. Los
+- El árbol se guarda una sola vez en la fototeca, en `.rangee/KEYWORDS`. Los
   archivos XMP contienen las palabras clave simples como antes y, junto a
   ellas, las ordenadas con sus ramas (`Object|Furniture|chair`), para los
-  programas que muestran un árbol. Los nombres de las ramas están ahí
-  siempre en inglés.
+  programas que muestran un árbol. Los nombres de las ramas están ahí siempre
+  en inglés.
 
 ### Comparar una al lado de otra
 
@@ -1572,10 +1570,9 @@ mueves a la papelera todas a la vez, cuando lo tienes claro.
    todos sus archivos, a la papelera de su álbum. **Desmarcar todo** quita
    en cambio todas las marcas.
 
-**Papelera de este álbum…**, encima de las fotos de un álbum, muestra lo
-que contiene su papelera, devuelve las fotos a donde estaban, y la vacía.
-Vaciar la papelera es la única manera en que *rangée* elimina una foto de la
-unidad.
+**Papelera de este álbum…**, encima de las fotos de un álbum, muestra lo que
+contiene su papelera, devuelve las fotos a donde estaban, y la vacía. Vaciar la
+papelera es la única manera en que *rangée* elimina una foto de la fototeca.
 
 Los tres botones tienen tres iconos: una papelera cerrada marca, una flecha
 que entra en una papelera mueve, y una flecha que sale de una papelera abre
@@ -1599,42 +1596,42 @@ tiene una con ese nombre.
 **Deshacer**, en la parte inferior de la ventana, devuelve las fotos a su
 sitio, también las arrastradas. Sigue ahí hasta que *rangée* tenga otra cosa
 que decir. Un álbum creado para ellas, ya vacío, va a la papelera de la
-unidad.
+fototeca.
 
-### Los álbumes y las demás unidades
+### Los álbumes y las demás fototecas
 
-*rangée* recuerda los álbumes de cada unidad que ha abierto, con cuatro
-imágenes pequeñas de cada uno. Los que no contiene ninguna unidad abierta
+*rangée* recuerda los álbumes de cada fototeca que ha abierto, con cuatro
+imágenes pequeñas de cada uno. Los que no contiene ninguna fototeca abierta
 están en gris, en el panel izquierdo y en la página de los álbumes. El ojo,
 junto a **Álbumes**, los muestra o los oculta.
 
-Un clic en un álbum gris abre una página sobre él: sus imágenes, las unidades
-y las copias de seguridad en línea que lo contienen, y si sigue la regla
-3-2-1. Si una de esas unidades está conectada, **Abrir esta unidad y el
-álbum** lo muestra; tus fotos nuevas siguen yendo a la unidad de importación.
-El panel derecho dice cómo está la regla 3-2-1 para los álbumes de las
-unidades abiertas.
+Un clic en un álbum gris abre una página sobre él: sus imágenes, las fototecas
+y las copias de seguridad en línea que lo contienen, y si sigue la regla 3-2-1.
+Si una de esas fototecas está conectada, **Abrir esta fototeca y el álbum** lo
+muestra; tus fotos nuevas siguen yendo a la fototeca de importación. El panel
+derecho dice cómo está la regla 3-2-1 para los álbumes de las fototecas
+abiertas.
 
 En el menú de un álbum, con un clic derecho:
 
-- **Copiar en otra unidad** lo copia en una copia conectada de la
-  biblioteca. En un álbum gris, **Copiar en esta unidad** lo trae aquí.
+- **Copiar en otra fototeca** lo copia en una copia conectada de la fototeca.
+  En un álbum gris, **Copiar en esta fototeca** lo trae aquí.
 - **Eliminar este álbum…** pregunta de dónde. **Eliminar solo de esta
-  unidad** vuelve a leer cada foto en otra unidad conectada que contiene el
+  fototeca** vuelve a leer cada foto en otra fototeca conectada que contiene el
   álbum, y luego la elimina aquí definitivamente. Una foto que falta o está
-  dañada allí se queda aquí. **Eliminar de todas partes** mueve el álbum a
-  la papelera de esta unidad y de las copias conectadas. Después solo se
-  puede recuperar a mano. Las copias desconectadas lo harán en su próxima
+  dañada allí se queda aquí. **Eliminar de todas partes** mueve el álbum a la
+  papelera de esta fototeca y de las copias conectadas. Después solo se puede
+  recuperar a mano. Las copias desconectadas lo harán en su próxima
   sincronización, y las copias de seguridad en línea lo conservan.
-- **Olvidar las unidades desconectadas que lo contienen…** hace que *rangée*
-  ya no cuente esas copias. En un álbum gris, **Olvidar este álbum…** lo
-  quita de la lista. No se elimina ninguna foto, y lo olvidado vuelve cuando
-  la unidad se conecta de nuevo.
+- **Olvidar las fototecas desconectadas que lo contienen…** hace que *rangée*
+  ya no cuente esas copias. En un álbum gris, **Olvidar este álbum…** lo quita
+  de la lista. No se elimina ninguna foto, y lo olvidado vuelve cuando la
+  fototeca se conecta de nuevo.
 
-Copiar un álbum, o eliminarlo solo de esta unidad, sincroniza las dos
-unidades por completo, no solo ese álbum. **Eliminar solo de esta unidad**
-está en gris en una unidad que guarda todos los álbumes, y cuando no hay
-conectada otra unidad que contenga el álbum.
+Copiar un álbum, o eliminarlo solo de esta fototeca, sincroniza las dos
+fototecas por completo, no solo ese álbum. **Eliminar solo de esta fototeca**
+está en gris en una fototeca que guarda todos los álbumes, y cuando no hay
+conectada otra fototeca que contenga el álbum.
 
 ## Lo que *rangée* calcula a partir de las fotos
 
@@ -1734,7 +1731,7 @@ Consulta [Buscar](#buscar).
 - Tarda unos 2 segundos por foto. Por eso su casilla en la página Importar
   no está marcada al principio. Los vídeos no se leen.
 - Lo que está escrito en la foto de un pasaporte o de una carta también se
-  puede buscar. Se queda en tus unidades y en tus copias.
+  puede buscar. Se queda en tus fototecas y en tus copias.
 - De la lectura se encarga un pequeño modelo dentro de *rangée*, PP-OCRv5, no
   un LLM. En nuestras pruebas, los LLM escribían a veces palabras que no
   estaban en la foto.
@@ -1908,21 +1905,21 @@ pierden.
   Esa conexión a veces se corta un rato: algunas fotos se quedan entonces
   sin posición, aunque las tomadas justo antes y justo después tienen la
   correcta. El préstamo rellena esos huecos.
-- Las fotos que ya están en la unidad y que podrían tomar una prestada
-  aparecen en **Pueden tomar una prestada**: acepta para todas o una por
-  una, rechaza, o fija la posición escribiendo unas coordenadas o un
-  nombre de lugar.
+- Las fotos que ya están en la fototeca y que podrían tomar una prestada
+  aparecen en **Pueden tomar una prestada**: acepta para todas o una por una,
+  rechaza, o fija la posición escribiendo unas coordenadas o un nombre de
+  lugar.
 - Las posiciones se escriben en los archivos propios de *rangée*, nunca en
   las fotos.
 
 ## Cámaras
 
-Al importar, *rangée* guarda lo que cada foto dice de la cámara, el
-objetivo, la distancia focal, la apertura, el tiempo de exposición, el ISO
-y el flash. El panel izquierdo tiene una sección Cámaras: cada cámara con
-sus fotos, y así se distinguen las fotos de un teléfono de las de una
-cámara. Bajo cada cámara van sus objetivos. Los álbumes importados antes de que esto se guardara se leen una
-vez, al abrir su unidad.
+Al importar, *rangée* guarda lo que cada foto dice de la cámara, el objetivo,
+la distancia focal, la apertura, el tiempo de exposición, el ISO y el flash. El
+panel izquierdo tiene una sección Cámaras: cada cámara con sus fotos, y así se
+distinguen las fotos de un teléfono de las de una cámara. Bajo cada cámara van
+sus objetivos. Los álbumes importados antes de que esto se guardara se leen una
+vez, al abrir su fototeca.
 
 ## Buscar
 
@@ -2115,8 +2112,8 @@ rangee --run green-label --on "date:2026 stars:5"
 ```
 
 Un script se indica por su archivo o por su nombre. Después de `--on` va una
-búsqueda, como en [Buscar](#buscar). `--library FOLDER` toma otra unidad que
-la unidad de importación. Se muestran los cambios, y se te pregunta antes de
+búsqueda, como en [Buscar](#buscar). `--library FOLDER` toma otra fototeca que
+la fototeca de importación. Se muestran los cambios, y se te pregunta antes de
 hacer nada. *rangée* tiene que estar cerrado, y estos cambios no se pueden
 deshacer en *rangée*.
 
@@ -2165,8 +2162,8 @@ puede ser distinta.
 Tu asistente tiene que ser un programa en tu equipo que pueda iniciar
 servidores MCP. Una página web por sí sola no puede llegar a *rangée*.
 
-El asistente inicia entonces *rangée* por sí solo, sin ventana. Nada escucha
-en la red. Mira tu unidad de importación, que tiene que estar conectada.
+El asistente inicia entonces *rangée* por sí solo, sin ventana. Nada escucha en
+la red. Mira tu fototeca de importación, que tiene que estar conectada.
 
 Siempre ve tus álbumes, fechas, corazones, etiquetas, títulos, pies de foto,
 palabras clave, cámaras y objetivos. Si has escrito un nombre o un lugar en
@@ -2258,7 +2255,7 @@ ollama pull qwen3.5:9b
 ollama create photos -f Modelfile
 ```
 
-Después, cada vez, con tu unidad de importación conectada:
+Después, cada vez, con tu fototeca de importación conectada:
 
 ```
 opencode mcp list
@@ -2281,7 +2278,8 @@ abierto para los cambios que dejes proponer al asistente.
 - **No conoce *rangée*.** Revisa las líneas y reinicia el asistente.
 - **Dice que no tiene permiso.** Activa lo que le falta en
   **Configuración**, **IA**.
-- **Dice que la unidad no está conectada.** Conecta tu unidad de importación.
+- **Dice que la fototeca no está conectada.** Conecta tu fototeca de
+  importación.
 - **No puede proponer cambios.** Abre *rangée*: es allí donde aceptas.
 
 **Desactivar toda la IA** también le cierra la puerta al asistente.
@@ -2292,7 +2290,7 @@ abierto para los cambios que dejes proponer al asistente.
 tuyo. No se envía nada si no pulsas Compartir y lo confirmas.
 
 Compartir es algo aparte de guardar. Un lugar donde se comparten fotos guarda
-copias para mostrar: no es ni una de tus unidades ni una copia de seguridad, y
+copias para mostrar: no es ni una de tus fototecas ni una copia de seguridad, y
 *rangée* nunca recupera tus fotos desde allí.
 
 ### Prepararlo
@@ -2311,7 +2309,7 @@ configuración de tu cuenta. Da a la clave estos permisos y ningún otro:
   página de inicio muestre las últimas fotos del servidor y las cuente.
 
 *rangée* pregunta al servidor si acepta la clave, y luego la pone en el
-depósito de claves del equipo, nunca en la unidad de las fotos.
+depósito de claves del equipo, nunca en la fototeca de las fotos.
 
 Puedes añadir varias cuentas, en varios servidores o en el mismo. Dos cuentas
 en el mismo servidor necesitan nombres distintos, y *rangée* no puede saber
@@ -2511,23 +2509,22 @@ Encuentras tus álbumes compartidos en tres sitios:
 
 - En la página de inicio, cada cuenta que contiene álbumes compartidos tiene
   una tarjeta, con cuatro de sus fotos. Al pulsarla, se ve la lista de todos
-  los álbumes compartidos allí, sea cual sea la unidad que tiene sus fotos.
+  los álbumes compartidos allí, sea cual sea la fototeca que tiene sus fotos.
 - El panel derecho de un álbum dice dónde está compartido, incluso cuando su
-  unidad no está conectada.
+  fototeca no está conectada.
 - La configuración, en Compartir, en **Página web**, muestra la lista de los
-  álbumes compartidos desde las unidades abiertas.
+  álbumes compartidos desde las fototecas abiertas.
 
-Otro equipo conoce estos álbumes cuando ha leído una unidad en la que están
+Otro equipo conoce estos álbumes cuando ha leído una fototeca en la que están
 anotados. Hay tres botones:
 
 - **Editar…** cambia el título, el texto, la dirección y lo que muestra la
-  página, o quita fotos. No necesita la unidad de las fotos. Tras un cambio
-  de dirección, el enlace antiguo ya no muestra nada, salvo si marcas
-  **Llevar del enlace antiguo al nuevo**.
-- **Actualizar…** envía lo que ha cambiado desde entonces, como fotos
-  nuevas, y permite cambiar la licencia, los códigos y el tamaño. Necesita
-  la unidad de las fotos. El enlace sigue siendo el mismo. Nada se actualiza
-  por sí solo.
+  página, o quita fotos. No necesita la fototeca de las fotos. Tras un cambio
+  de dirección, el enlace antiguo ya no muestra nada, salvo si marcas **Llevar
+  del enlace antiguo al nuevo**.
+- **Actualizar…** envía lo que ha cambiado desde entonces, como fotos nuevas, y
+  permite cambiar la licencia, los códigos y el tamaño. Necesita la fototeca de
+  las fotos. El enlace sigue siendo el mismo. Nada se actualiza por sí solo.
 - **Dejar de compartir…** elimina la página y las copias en línea. El enlace
   ya no muestra nada.
 
@@ -2538,13 +2535,13 @@ en el sitio web de la empresa.
 ## Licencia, nombre y códigos en las fotos compartidas
 
 Las fotos que compartes en Immich, en Pixelfed o como página web pueden decir
-quién las hizo, qué pueden hacer los demás con ellas y dónde se compartió
-cada copia. La configuración, en Compartir, tiene estas opciones para cada
-sitio. La licencia, el nombre y los códigos están desactivados al principio.
-Las fotos conservan su tamaño, salvo en los álbumes compartidos como
-página web: 2048 píxeles. La ventana para compartir empieza con ellas, te deja
-cambiarlas para esa vez y muestra la foto tal como se compartirá. Las fotos
-de tu unidad nunca se marcan.
+quién las hizo, qué pueden hacer los demás con ellas y dónde se compartió cada
+copia. La configuración, en Compartir, tiene estas opciones para cada sitio. La
+licencia, el nombre y los códigos están desactivados al principio. Las fotos
+conservan su tamaño, salvo en los álbumes compartidos como página web: 2048
+píxeles. La ventana para compartir empieza con ellas, te deja cambiarlas para
+esa vez y muestra la foto tal como se compartirá. Las fotos de tu fototeca
+nunca se marcan.
 
 - **Licencia**: todos los derechos reservados, CC0 o una de las seis
   licencias Creative Commons, con el nombre del autor. Se escribe en los
@@ -2592,33 +2589,33 @@ copia?**.
 *rangée* muestra qué foto es, dónde compartiste esa copia y cuándo. El código
 de cada copia también está en el panel derecho, junto a su enlace.
 
-Límites: solo se busca entre las fotos compartidas desde las unidades
-abiertas. Una copia sin código se reconoce, pero *rangée* no puede decir de
-qué vez que la compartiste viene. Es posible que no se reconozca un trozo muy
+Límites: solo se busca entre las fotos compartidas desde las fototecas
+abiertas. Una copia sin código se reconoce, pero *rangée* no puede decir de qué
+vez que la compartiste viene. Es posible que no se reconozca un trozo muy
 pequeño de una foto o una copia muy cambiada.
 
-## Verificar, y la salud de las unidades
+## Verificar, y la salud de los discos
 
 ### Verificar
 
-**Verificar las unidades**, en el menú de arriba a la derecha, lee de nuevo
-cada archivo y lo compara con la suma de verificación registrada al
-importarlo. Elige todas las unidades abiertas, una de ellas o un álbum. Los
-archivos dañados, los que faltan y los desconocidos aparecen en el Registro.
-Una unidad entera tarda horas; una comprobación se puede detener y reanudar.
+**Verificar las fototecas**, en el menú de arriba a la derecha, lee de nuevo
+cada archivo y lo compara con la suma de verificación registrada al importarlo.
+Elige todas las fototecas abiertas, una de ellas o un álbum. Los archivos
+dañados, los que faltan y los desconocidos aparecen en el Registro. Una
+fototeca entera tarda horas; una comprobación se puede detener y reanudar.
 
-### Salud de la unidad de importación
+### Salud de tu disco
 
-Al abrir la unidad, y después cada hora, *rangée* lee lo que la unidad dice
-de sí misma y lo muestra en la ficha de la unidad. Avisa cuando la unidad
-indica que está fallando, cuando tiene más zonas dañadas que antes, o
-cuando su última autoprueba encontró un fallo, y avisa de nuevo antes de
-una importación a esa unidad.
+Al abrir una fototeca, y después cada hora, *rangée* lee lo que su disco dice
+de sí mismo y lo muestra en la ficha de la fototeca. Avisa cuando el disco
+indica que está fallando, cuando tiene más zonas dañadas que antes, o cuando su
+última autoprueba encontró un fallo, y avisa de nuevo antes de una importación
+a esa fototeca.
 
 ### Informes de salud
 
-**Informes de salud…**, en **Más** en la ficha de una unidad, abre sus
-informes y hace uno nuevo. Para una unidad es el informe completo del disco
+**Informes de salud…**, en **Más** en la ficha de una fototeca, abre sus
+informes y hace uno nuevo. Para una fototeca es el informe completo del disco
 (el sistema pide la contraseña de administrador). Una tarjeta de memoria no da
 datos de salud, así que en su lugar se lee: todos sus archivos, o la tarjeta
 entera. El informe indica lo que no se pudo leer y la velocidad de lectura. No
@@ -2626,14 +2623,14 @@ se escribe nada en la tarjeta.
 
 ### Prueba de velocidad
 
-**Prueba de velocidad**, en **Más** en la ficha de una unidad o de una
+**Prueba de velocidad**, en **Más** en la ficha de una fototeca o de una
 tarjeta de memoria, mide su velocidad. Cada resultado se guarda con los
-informes de salud y dice cuánto tardarían 64 GB de fotos. Cuando la
-velocidad ha bajado a la mitad desde la primera prueba, el informe lo dice:
-puede que la unidad o la tarjeta se esté gastando.
+informes de salud y dice cuánto tardarían 64 GB de fotos. Cuando la velocidad
+ha bajado a la mitad desde la primera prueba, el informe lo dice: puede que el
+disco o la tarjeta se esté gastando.
 
-- **Una unidad**: *rangée* escribe un archivo temporal de 1 GB como máximo, lo
-  lee y lo elimina, en 30 segundos como máximo. Tus fotos no se tocan. Hacen
+- **Una fototeca**: *rangée* escribe un archivo temporal de 1 GB como máximo,
+  lo lee y lo elimina, en 30 segundos como máximo. Tus fotos no se tocan. Hacen
   falta 5 GB libres. En un NAS, la red también cuenta.
 - **Una tarjeta de memoria**: *rangée* solo lee fotos, durante 15 segundos
   como máximo. El lector de la tarjeta también cuenta: compara pruebas
@@ -2647,9 +2644,9 @@ puede que la unidad o la tarjeta se esté gastando.
 Algunas tarjetas no tienen un número que permita reconocerlas. Sus informes
 se guardan junto con los de otras tarjetas así del mismo tamaño.
 
-## Cómo se guardan las fotos en la unidad
+## Cómo se guardan las fotos en la fototeca
 
-![Cómo se organiza una unidad](drive.svg)
+![Cómo se organiza una fototeca](drive.svg)
 
 Las fotos se guardan según la fecha en que se tomaron:
 
@@ -2661,9 +2658,9 @@ Las fotos se guardan según la fecha en que se tomaron:
   `2026/Concert Paris/2026-06/2026-06-22/`
 - Álbum de varios años: `Concert Paris/2026/2026-06/2026-06-22/`
 
-Un nombre es un solo álbum en todas tus unidades. Un álbum que gana un día, un
-mes o un año cambia de carpeta por sí solo. Los nombres de archivo de la
-cámara se conservan.
+Un nombre es un solo álbum en todas tus fototecas. Un álbum que gana un día, un
+mes o un año cambia de carpeta por sí solo. Los nombres de archivo de la cámara
+se conservan.
 
 En cada carpeta, los archivos RAW van a una subcarpeta `raw/`, de modo que
 la carpeta misma muestra los JPEG cuando se explora sin *rangée*:
@@ -2769,9 +2766,9 @@ exiftool -T -FileName -Model -LensModel -DateTimeOriginal .
 No cambies `folder.db` a mano mientras *rangée* está en marcha. *rangée* anota
 ahí lo que sabe; las fotos y los archivos XMP nunca dependen de él.
 
-La carpeta `.rangee` de la raíz de la unidad contiene un índice de todas
-las carpetas. Es solo una copia: *rangée* lo reconstruye a partir de las
-carpetas cuando difieren.
+La carpeta `.rangee` de la raíz de la fototeca contiene un índice de todas las
+carpetas. Es solo una copia: *rangée* lo reconstruye a partir de las carpetas
+cuando difieren.
 
 ## La privacidad y la red
 
@@ -2808,18 +2805,17 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 
 ## Configuración
 
-- **General**: tema claro u oscuro; el color de acento, el del sistema o uno
-  de nueve; si los botones muestran un icono, texto o ambos (los de la barra
+- **General**: tema claro u oscuro; el color de acento, el del sistema o uno de
+  nueve; si los botones muestran un icono, texto o ambos (los de la barra
   superior son siempre iconos; los de la barra inferior y los enlaces de la
-  página de inicio muestran siempre ambos); el idioma (inglés, francés,
-  alemán, español, italiano, neerlandés), que se aplica en el próximo inicio;
-  qué hacer con lo que han escrito otros programas; qué hace un doble clic y
-  qué programas abren las fotos; cómo se hace una imagen copiada; cuánto
-  permanece cada foto de un pase de diapositivas; qué unidades abiertas
-  guardan todos los álbumes; qué mensajes da la campana, incluidos los del
-  sitio web de *rangée* y el desafío fotográfico, y si el escritorio los
-  muestra también; y un botón que reconstruye el índice de las unidades
-  abiertas.
+  página de inicio muestran siempre ambos); el idioma (inglés, francés, alemán,
+  español, italiano, neerlandés), que se aplica en el próximo inicio; qué hacer
+  con lo que han escrito otros programas; qué hace un doble clic y qué
+  programas abren las fotos; cómo se hace una imagen copiada; cuánto permanece
+  cada foto de un pase de diapositivas; qué fototecas abiertas guardan todos
+  los álbumes; qué mensajes da la campana, incluidos los del sitio web de
+  *rangée* y el desafío fotográfico, y si el escritorio los muestra también; y
+  un botón que reconstruye el índice de las fototecas abiertas.
 - **Importar**: si una importación empieza conservando o eliminando los
   archivos del origen; sonidos cuando termina una importación o una tarea
   encuentra un problema.
@@ -2851,12 +2847,12 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 ### Empezar de cero
 
 **Restablecer *rangée*…**, al final de **General**, borra todo lo que *rangée*
-guarda en tu equipo: tus ajustes, tus mensajes, la lista de tus unidades,
-tus copias de seguridad con sus frases de contraseña, y tus cuentas con sus
-claves y contraseñas. Pregunta dos veces, y la segunda vez hay que escribir
-`RESET`. *rangée* se cierra después, y vuelve a abrirse como el primer día.
+guarda en tu equipo: tus ajustes, tus mensajes, la lista de tus fototecas, tus
+copias de seguridad con sus frases de contraseña, y tus cuentas con sus claves
+y contraseñas. Pregunta dos veces, y la segunda vez hay que escribir `RESET`.
+*rangée* se cierra después, y vuelve a abrirse como el primer día.
 
-No se toca ninguna unidad: tus fotos, álbumes, corazones, palabras clave y
+No se toca ninguna fototeca: tus fotos, álbumes, corazones, palabras clave y
 nombres se quedan. Tu copia de seguridad en línea y lo que has compartido
 también se quedan. Anota antes tus claves y tus frases de contraseña: sin
 ellas, nadie podrá volver a abrir la copia de seguridad en línea.
@@ -2897,16 +2893,16 @@ instalado.
   servicio de depósito de claves para compartir, `smartmontools` y `pkexec`
   para los informes de salud completos, darktable para renderizar, los
   complementos de GStreamer para los vídeos.
-- **Flatpak**: se inicia y abre una unidad. No puede importar desde un
-  teléfono o una cámara, hacer informes de salud completos, leer una tarjeta
-  de memoria entera, mostrar los programas del equipo, ni renderizar con
+- **Flatpak**: se inicia y abre una fototeca. No puede importar desde un
+  teléfono o una cámara, hacer informes de salud completos, leer una tarjeta de
+  memoria entera, mostrar los programas del equipo, ni renderizar con
   darktable. Lo demás aún no se ha probado de esa manera.
 - **macOS y Windows**: todavía no hay versión. Está prevista una
   adaptación.
 
 ## Lo que aún falta
 
-![Tus unidades, sus copias y dónde se comparten las fotos](copies.svg)
+![Tus fototecas, sus copias y dónde se comparten las fotos](copies.svg)
 
 Esto está previsto y no está hecho:
 

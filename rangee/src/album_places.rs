@@ -65,20 +65,20 @@ pub fn refusal(error: &rangee_core::Error) -> String {
     }
     if let rangee_core::Error::InALibrary(_) = error {
         return tr(
-            "These photos are on another drive of rangée, whose albums would miss them. Choose “Copy” instead of “Move”.",
+            "These photos are in another library of rangée, whose albums would miss them. Choose “Copy” instead of “Move”.",
         );
     }
     let rangee_core::Error::AlbumNamedElsewhere { name, drive } = error else {
         return error.to_string();
     };
-    tr("“{album}” is already the name of another album, on the drive “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first.")
+    tr("“{album}” is already the name of another album, in the library “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first.")
         .replace("{drive}", &folder_name(drive))
         .replace("{album}", name)
 }
 
 /// Why nothing was changed on a locked drive, and how to unlock it.
 pub fn locked_told(drive: &Path) -> String {
-    tr("The drive “{}” is locked: nothing on it can be changed. To unlock it, untick “Locked” in the More menu of its card, on the home page.")
+    tr("The library “{}” is locked: nothing in it can be changed. To unlock it, untick “Locked” in the More menu of its card, on the home page.")
         .replace("{}", &folder_name(drive))
 }
 
@@ -89,7 +89,7 @@ pub fn clash_told(clash: &Clash, active: &str) -> String {
         let drive = drive.as_deref();
         drive.map_or_else(|| active.to_string(), folder_name)
     });
-    tr("The drives “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which.")
+    tr("The libraries “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which.")
         .replace("{first}", &first)
         .replace("{second}", &second)
 }
@@ -100,14 +100,14 @@ impl Reach {
     fn kept_on(&self, album: &str) -> Result<PathBuf, String> {
         if self.whole {
             return Err(tr(
-                "This drive only: not possible, because this drive keeps all the albums. You can change that in the settings, under General.",
+                "This library only: not possible, because this library keeps all the albums. You can change that in the settings, under General.",
             ));
         }
         let holders = self.elsewhere.get(album).map(Vec::as_slice);
         let there = self.reached_among(holders.unwrap_or_default());
         there.map(|holder| holder.root.clone()).ok_or_else(|| {
             tr(
-                "This drive only: not possible now. First plug in another drive that holds this album.",
+                "This library only: not possible now. First connect another library that holds this album.",
             )
         })
     }
@@ -213,7 +213,7 @@ pub fn menu_of_away(
         Some((open, _)) if reaches.of.len() > 1 => {
             tr("Copy to “{}”").replace("{}", &folder_name(open))
         }
-        _ => tr("Copy to this drive"),
+        _ => tr("Copy to this library"),
     };
     menu.append(Some(&copy_here), Some("album.copy-here"));
     let forget = match leaves {
@@ -226,7 +226,7 @@ pub fn menu_of_away(
 
 /// What forgetting is called when the album stays in the list.
 pub fn forget_places() -> String {
-    tr("Forget the unplugged drives that hold it…")
+    tr("Forget the disconnected libraries that hold it…")
 }
 
 /// Asks before an album is forgotten on these drives; `leaves` when it is
@@ -240,7 +240,7 @@ pub fn ask_to_forget(
 ) {
     let heading = match leaves {
         true => tr("Forget the album “{}”?"),
-        false => tr("Forget the unplugged drives that hold “{}”?"),
+        false => tr("Forget the disconnected libraries that hold “{}”?"),
     }
     .replace("{}", album);
     let dialog = adw::AlertDialog::new(Some(&heading), Some(&forgetting_told(&holders, leaves)));
@@ -261,7 +261,7 @@ fn forgetting_told(holders: &[Holder], leaves: bool) -> String {
         lines.push(tr("The album leaves the list of the albums."));
     }
     lines.push(tr(
-        "rangée no longer counts the copies on these drives, until they are plugged in again:",
+        "rangée no longer counts the copies in these libraries, until they are connected again:",
     ));
     let names = holders
         .iter()
@@ -287,7 +287,7 @@ pub fn ask_to_delete(
         Some(&deleting_told(photos, &reach.copies, &kept_on, safety)),
     );
     dialog.add_response("cancel", &tr("Cancel"));
-    dialog.add_response("here", &tr("Delete from this drive only"));
+    dialog.add_response("here", &tr("Delete from this library only"));
     dialog.add_response("everywhere", &tr("Delete from everywhere"));
     dialog.set_response_enabled("here", kept_on.is_ok());
     for deleting in ["here", "everywhere"] {
@@ -326,7 +326,7 @@ fn deleting_told(
     }
     told.push(match kept_on {
         Ok(drive) => tr(
-            "This drive only: the album stays on “{}”. rangée syncs both drives, checks the photos there, then deletes them here for good.",
+            "This library only: the album stays in “{}”. rangée syncs both libraries, checks the photos there, then deletes them here for good.",
         )
         .replace("{}", &folder_name(drive)),
         Err(why) => why.clone(),
@@ -335,15 +335,15 @@ fn deleting_told(
         .map(|root| format!("“{}”", folder_name(root)))
         .collect();
     let mut everywhere = vec![match copies.is_empty() {
-        true => tr("Everywhere: the album goes to the trash of this drive."),
-        false => tr("Everywhere: the album goes to the trash of this drive and of {}.")
+        true => tr("Everywhere: the album goes to the trash of this library."),
+        false => tr("Everywhere: the album goes to the trash of this library and of {}.")
             .replace("{}", &copies.join(", ")),
     }];
     everywhere.push(tr(
         "It can then only be taken back by hand, from the hidden folder .rangee/trash.",
     ));
     everywhere.push(tr(
-        "Unplugged drives follow at their next sync. Online backups keep it.",
+        "Disconnected libraries follow at their next sync. Online backups keep it.",
     ));
     told.push(everywhere.join(" "));
     told.join("\n\n")
@@ -397,7 +397,7 @@ mod tests {
         };
         assert_eq!(
             refusal(&taken),
-            "“Rome {drive}” is already the name of another album, on the drive “Photos 1979”. Two albums cannot have the same name: choose another one, or rename the other album first."
+            "“Rome {drive}” is already the name of another album, in the library “Photos 1979”. Two albums cannot have the same name: choose another one, or rename the other album first."
         );
         let clash = |first: Option<&str>| Clash {
             name: "Rome".to_string(),
@@ -405,12 +405,12 @@ mod tests {
         };
         let told = clash_told(&clash(None), "Photos");
         assert!(
-            told.starts_with("The drives “Photos” and “Old” each"),
+            told.starts_with("The libraries “Photos” and “Old” each"),
             "{told}"
         );
         let told = clash_told(&clash(Some("/media/New")), "Photos");
         assert!(
-            told.starts_with("The drives “New” and “Old” each"),
+            told.starts_with("The libraries “New” and “Old” each"),
             "{told}"
         );
     }

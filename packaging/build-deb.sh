@@ -44,8 +44,8 @@ Installed-Size: $(du -sk --exclude=DEBIAN "$stage" | cut -f1)
 Homepage: https://github.com/benjaminbellamy/rangee
 Description: Import, sort, share and back up your photos, on your laptop only
  rangée copies photos (JPEG and raw) from a memory card, or from any folder,
- to a drive, checks every copy against its original, and lets you
- browse what the drive holds.
+ to a library, checks every copy against its original, and lets you
+ browse what the library holds.
 CONTROL
 
 dpkg-deb --build --root-owner-group "$stage" "$work/rangee_${version}_${architecture}.deb"

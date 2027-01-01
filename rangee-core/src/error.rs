@@ -38,18 +38,18 @@ pub enum Error {
     #[error("album {0:?} already exists")]
     AlbumExists(String),
 
-    #[error("another album is already called {name:?} on the drive {drive}")]
+    #[error("another album is already called {name:?} in the library {drive}")]
     AlbumNamedElsewhere { name: String, drive: PathBuf },
 
     #[error(
-        "album {0:?} is at several places of the drive: open the drive again for it to be brought together"
+        "album {0:?} is at several places of the library: open the library again for it to be brought together"
     )]
     AlbumScattered(String),
 
-    #[error("the drive {0} is locked")]
+    #[error("the library {0} is locked")]
     DriveLocked(PathBuf),
 
-    #[error("album {0:?} is not on the drive")]
+    #[error("album {0:?} is not in the library")]
     NoSuchAlbum(String),
 
     #[error("{0}: no photo to read")]
@@ -61,14 +61,14 @@ pub enum Error {
     #[error("{0}: file name is not valid Unicode")]
     NonUnicodeName(PathBuf),
 
-    #[error("{file} is inside the drive {drive}: its files are already there")]
+    #[error("{file} is inside the library {drive}: its files are already there")]
     SourceInsideDrive { file: PathBuf, drive: PathBuf },
 
-    #[error("not enough space on the drive: {needed} bytes needed, {available} available")]
+    #[error("not enough space in the library: {needed} bytes needed, {available} available")]
     DriveFull { needed: u64, available: u64 },
 
     #[error(
-        "{drive}: {failures} copies in a row, read back, differ from their source: the drive is probably faulty"
+        "{drive}: {failures} copies in a row, read back, differ from their source: the disk is probably faulty"
     )]
     DriveFaulty { drive: PathBuf, failures: u32 },
 
@@ -87,10 +87,10 @@ pub enum Error {
     #[error("{path}: not a readable XMP file: {reason}")]
     Sidecar { path: PathBuf, reason: String },
 
-    #[error("{0}: not the identity of a drive as rangée writes it")]
+    #[error("{0}: not the identity of a library as rangée writes it")]
     Identity(PathBuf),
 
-    #[error("{0}: not a drive of rangée")]
+    #[error("{0}: not a library of rangée")]
     NoIdentity(PathBuf),
 
     #[error("{here} and {there} do not hold the same library")]

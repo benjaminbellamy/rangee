@@ -163,7 +163,7 @@ pub fn ask_after(
         )),
         Some(&between(
             &tr(
-                "“{to}” now has the photos of both drives. “{from}” still has only its own. What do you want to do on “{from}”?",
+                "“{to}” now has the photos of both libraries. “{from}” still has only its own. What do you want to do in “{from}”?",
             ),
             drives,
             "",

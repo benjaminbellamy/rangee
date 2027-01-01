@@ -63,13 +63,13 @@ impl AwayPage {
         self.holder.set_child(Some(&page));
         let Some(away) = away else {
             page.append(&left_label(
-                &tr("rangée does not remember this album on another drive any more."),
+                &tr("rangée does not remember this album in another library any more."),
                 Some("dim-label"),
             ));
             return;
         };
         page.append(&left_label(
-            &tr("This album is not on the open drives."),
+            &tr("This album is not in the open libraries."),
             Some("dim-label"),
         ));
         page.append(&self.pictures(away));
@@ -78,7 +78,7 @@ impl AwayPage {
             page.append(&heading(&tr("Shared")));
             page.append(&shares);
         }
-        page.append(&heading(&tr("Drives that hold it")));
+        page.append(&heading(&tr("Libraries that hold it")));
         for holder in &away.holders {
             page.append(&self.drive(holder));
         }
@@ -136,8 +136,8 @@ impl AwayPage {
             Some(labelled_button(
                 &self.sender,
                 "rangee-choose-drive-symbolic",
-                tr("Open this drive and the album"),
-                tr("To see this album now. Your new photos go on going to the import drive"),
+                tr("Open this library and the album"),
+                tr("To see this album now. Your new photos go on going to the import library"),
                 move || Message::OpenAlbumOn {
                     root: root.clone(),
                     album: album.clone(),

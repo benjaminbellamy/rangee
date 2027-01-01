@@ -92,8 +92,8 @@ msgstr "Clave de usuario (consumer key)"
 msgid "OVH wants three codes together, to be sure of who asks. This is the third it shows"
 msgstr "OVH quiere tres códigos juntos, para estar seguro de quién pregunta. Este es el tercero que muestra"
 
-msgid "The three codes are kept in the keyring of your computer, never on the drive."
-msgstr "Los tres códigos se guardan en el depósito de claves de tu equipo, nunca en la unidad."
+msgid "The three codes are kept in the keyring of your computer, never in the library."
+msgstr "Los tres códigos se guardan en el depósito de claves de tu equipo, nunca en la fototeca."
 
 msgid "At OVH"
 msgstr "En OVH"
@@ -146,8 +146,8 @@ msgstr "Clave secreta (Secret key)"
 msgid "Proves that it is you, as a password does: never give it to anybody. It is the second of the two keys"
 msgstr "Demuestra que eres tú, como una contraseña: no se la des nunca a nadie. Es la segunda de las dos claves"
 
-msgid "A container is the place your files go to. Others say bucket. The keys are kept in the keyring of your computer, never on the drive."
-msgstr "Un contenedor es el lugar al que van tus archivos. Otros dicen bucket. Las claves se guardan en el depósito de claves de tu equipo, nunca en la unidad."
+msgid "A container is the place your files go to. Others say bucket. The keys are kept in the keyring of your computer, never in the library."
+msgstr "Un contenedor es el lugar al que van tus archivos. Otros dicen bucket. Las claves se guardan en el depósito de claves de tu equipo, nunca en la fototeca."
 
 msgid "Tells rangée where to send your files. The company that hosts the server gives this name"
 msgstr "Le dice a rangée adónde enviar tus archivos. La empresa que aloja el servidor da este nombre"
@@ -215,8 +215,8 @@ msgstr "El servidor la pide para estar seguro de que eres tú"
 msgid "The company that hosts your website gives the server, the user and the password, often under “FTP access”."
 msgstr "La empresa que aloja tu sitio web da el servidor, el usuario y la contraseña, a menudo en «Acceso FTP»."
 
-msgid "The password is kept in the keyring of your computer, never on the drive."
-msgstr "La contraseña se guarda en el depósito de claves de tu equipo, nunca en la unidad."
+msgid "The password is kept in the keyring of your computer, never in the library."
+msgstr "La contraseña se guarda en el depósito de claves de tu equipo, nunca en la fototeca."
 
 msgid "rangée signs in with it, in place of a password. Choose the file whose name does not end with “.pub”"
 msgstr "rangée entra con ella, en lugar de una contraseña. Elige el archivo cuyo nombre no termina en «.pub»"
@@ -236,8 +236,8 @@ msgstr "Frase de contraseña de la clave"
 msgid "Some keys are locked with a passphrase, in case somebody steals the file. Leave it empty if yours has none"
 msgstr "Algunas claves están protegidas con una frase de contraseña, por si alguien roba el archivo. Déjalo vacío si la tuya no tiene"
 
-msgid "rangée remembers where this file is, and never copies it. The passphrase is kept in the keyring of your computer, never on the drive."
-msgstr "rangée recuerda dónde está este archivo y nunca lo copia. La frase de contraseña se guarda en el depósito de claves de tu equipo, nunca en la unidad."
+msgid "rangée remembers where this file is, and never copies it. The passphrase is kept in the keyring of your computer, never in the library."
+msgstr "rangée recuerda dónde está este archivo y nunca lo copia. La frase de contraseña se guarda en el depósito de claves de tu equipo, nunca en la fototeca."
 
 msgid "Tells rangée where to send your photos: it is the address you type in your browser to open Immich"
 msgstr "Le dice a rangée adónde enviar tus fotos: es la dirección que escribes en el navegador para abrir Immich"
@@ -254,11 +254,11 @@ msgstr "Permite a rangée enviar fotos sin conocer tu contraseña. Puedes elimin
 msgid "Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create."
 msgstr "Crea la clave en Immich, en la configuración de tu cuenta, con estos permisos y ningún otro: asset.upload, album.read, album.create, albumAsset.create, stack.create."
 
-msgid "It is kept in the keyring of your computer, never on the drive."
-msgstr "Se guarda en el depósito de claves de tu equipo, nunca en la unidad."
+msgid "It is kept in the keyring of your computer, never in the library."
+msgstr "Se guarda en el depósito de claves de tu equipo, nunca en la fototeca."
 
-msgid "Connect opens it in your browser: say yes there, and rangée is connected. rangée never sees your password. The key it is given is kept in the keyring of your computer, never on the drive."
-msgstr "Conectar lo abre en tu navegador: di que sí allí, y rangée queda conectado. rangée nunca ve tu contraseña. La clave que recibe se guarda en el depósito de claves de tu equipo, nunca en la unidad."
+msgid "Connect opens it in your browser: say yes there, and rangée is connected. rangée never sees your password. The key it is given is kept in the keyring of your computer, never in the library."
+msgstr "Conectar lo abre en tu navegador: di que sí allí, y rangée queda conectado. rangée nunca ve tu contraseña. La clave que recibe se guarda en el depósito de claves de tu equipo, nunca en la fototeca."
 
 msgid "Pixelfed is many servers: this says which one holds your account, such as https://pixelfed.social"
 msgstr "Pixelfed son muchos servidores: esto dice cuál tiene tu cuenta, como https://pixelfed.social"
@@ -578,44 +578,44 @@ msgstr "Ordenar los álbumes"
 msgid "Sort the dates"
 msgstr "Ordenar las fechas"
 
-msgid "These photos are on another drive of rangée, whose albums would miss them. Choose “Copy” instead of “Move”."
-msgstr "Estas fotos están en otra unidad de rangée, y faltarían en sus álbumes. Elige «Copiar» en lugar de «Mover»."
+msgid "These photos are in another library of rangée, whose albums would miss them. Choose “Copy” instead of “Move”."
+msgstr "Estas fotos están en otra fototeca de rangée, y faltarían en sus álbumes. Elige «Copiar» en lugar de «Mover»."
 
-msgid "“{album}” is already the name of another album, on the drive “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
-msgstr "«{album}» ya es el nombre de otro álbum, en la unidad «{drive}». Dos álbumes no pueden tener el mismo nombre: elige otro, o cambia antes el nombre del otro álbum."
+msgid "“{album}” is already the name of another album, in the library “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
+msgstr "«{album}» ya es el nombre de otro álbum, en la fototeca «{drive}». Dos álbumes no pueden tener el mismo nombre: elige otro, o cambia antes el nombre del otro álbum."
 
-msgid "The drive “{}” is locked: nothing on it can be changed. To unlock it, untick “Locked” in the More menu of its card, on the home page."
-msgstr "La unidad «{}» está bloqueada: no se puede cambiar nada en ella. Para desbloquearla, desmarca «Bloqueada» en el menú Más de su ficha, en la página de inicio."
+msgid "The library “{}” is locked: nothing in it can be changed. To unlock it, untick “Locked” in the More menu of its card, on the home page."
+msgstr "La fototeca «{}» está bloqueada: no se puede cambiar nada en ella. Para desbloquearla, desmarca «Bloqueada» en el menú Más de su ficha, en la página de inicio."
 
-msgid "The drives “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
-msgstr "Las unidades «{first}» y «{second}» tienen cada una un álbum con este nombre, con otras fotos. Cambia el nombre de uno de los dos, para saber cuál es cuál."
+msgid "The libraries “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
+msgstr "Las fototecas «{first}» y «{second}» tienen cada una un álbum con este nombre, con otras fotos. Cambia el nombre de uno de los dos, para saber cuál es cuál."
 
-msgid "This drive only: not possible, because this drive keeps all the albums. You can change that in the settings, under General."
-msgstr "Solo en esta unidad: no es posible, porque esta unidad guarda todos los álbumes. Puedes cambiarlo en la configuración, en General."
+msgid "This library only: not possible, because this library keeps all the albums. You can change that in the settings, under General."
+msgstr "Solo en esta fototeca: no es posible, porque esta fototeca guarda todos los álbumes. Puedes cambiarlo en la configuración, en General."
 
-msgid "This drive only: not possible now. First plug in another drive that holds this album."
-msgstr "Solo esta unidad: ahora no es posible. Conecta primero otra unidad que contenga este álbum."
+msgid "This library only: not possible now. First connect another library that holds this album."
+msgstr "Solo esta fototeca: ahora no es posible. Conecta primero otra fototeca que contenga este álbum."
 
 msgid "No other copy of this library is connected"
-msgstr "No hay otra copia de esta biblioteca conectada"
+msgstr "No hay otra copia de esta fototeca conectada"
 
 msgid "Copy to “{}”"
 msgstr "Copiar en «{}»"
 
-msgid "Copy to this drive"
-msgstr "Copiar en esta unidad"
+msgid "Copy to this library"
+msgstr "Copiar en esta fototeca"
 
 msgid "Forget this album…"
 msgstr "Olvidar este álbum…"
 
-msgid "Forget the unplugged drives that hold it…"
-msgstr "Olvidar las unidades desconectadas que lo contienen…"
+msgid "Forget the disconnected libraries that hold it…"
+msgstr "Olvidar las fototecas desconectadas que lo contienen…"
 
 msgid "Forget the album “{}”?"
 msgstr "¿Olvidar el álbum «{}»?"
 
-msgid "Forget the unplugged drives that hold “{}”?"
-msgstr "¿Olvidar las unidades desconectadas que contienen «{}»?"
+msgid "Forget the disconnected libraries that hold “{}”?"
+msgstr "¿Olvidar las fototecas desconectadas que contienen «{}»?"
 
 msgid "Cancel"
 msgstr "Cancelar"
@@ -629,14 +629,14 @@ msgstr "No se elimina ninguna foto."
 msgid "The album leaves the list of the albums."
 msgstr "El álbum desaparece de la lista de álbumes."
 
-msgid "rangée no longer counts the copies on these drives, until they are plugged in again:"
-msgstr "rangée ya no cuenta las copias de estas unidades, hasta que se vuelvan a conectar:"
+msgid "rangée no longer counts the copies in these libraries, until they are connected again:"
+msgstr "rangée ya no cuenta las copias de estas fototecas, hasta que se vuelvan a conectar:"
 
 msgid "Delete the album"
 msgstr "Eliminar el álbum"
 
-msgid "Delete from this drive only"
-msgstr "Eliminar solo de esta unidad"
+msgid "Delete from this library only"
+msgstr "Eliminar solo de esta fototeca"
 
 msgid "Delete from everywhere"
 msgstr "Eliminar de todas partes"
@@ -644,29 +644,29 @@ msgstr "Eliminar de todas partes"
 msgid "Warning: as far as rangée knows, all or some of these photos are on this disk only."
 msgstr "Atención: por lo que rangée sabe, estas fotos, o algunas de ellas, solo están en este disco."
 
-msgid "This drive only: the album stays on “{}”. rangée syncs both drives, checks the photos there, then deletes them here for good."
-msgstr "Solo esta unidad: el álbum se queda en «{}». rangée sincroniza las dos unidades, comprueba allí las fotos y luego las elimina aquí definitivamente."
+msgid "This library only: the album stays in “{}”. rangée syncs both libraries, checks the photos there, then deletes them here for good."
+msgstr "Solo esta fototeca: el álbum se queda en «{}». rangée sincroniza las dos fototecas, comprueba allí las fotos y luego las elimina aquí definitivamente."
 
-msgid "Everywhere: the album goes to the trash of this drive."
-msgstr "En todas partes: el álbum va a la papelera de esta unidad."
+msgid "Everywhere: the album goes to the trash of this library."
+msgstr "En todas partes: el álbum va a la papelera de esta fototeca."
 
-msgid "Everywhere: the album goes to the trash of this drive and of {}."
-msgstr "En todas partes: el álbum va a la papelera de esta unidad y a la de {}."
+msgid "Everywhere: the album goes to the trash of this library and of {}."
+msgstr "En todas partes: el álbum va a la papelera de esta fototeca y a la de {}."
 
 msgid "It can then only be taken back by hand, from the hidden folder .rangee/trash."
 msgstr "Después solo se puede recuperar a mano, desde la carpeta oculta .rangee/trash."
 
-msgid "Unplugged drives follow at their next sync. Online backups keep it."
-msgstr "Las unidades desconectadas lo harán en su próxima sincronización. Las copias de seguridad en línea lo conservan."
+msgid "Disconnected libraries follow at their next sync. Online backups keep it."
+msgstr "Las fototecas desconectadas lo harán en su próxima sincronización. Las copias de seguridad en línea lo conservan."
 
-msgid "Show the albums that are not on the open drives"
-msgstr "Mostrar los álbumes que no están en las unidades abiertas"
+msgid "Show the albums that are not in the open libraries"
+msgstr "Mostrar los álbumes que no están en las fototecas abiertas"
 
 msgid "last seen on {date}"
 msgstr "visto por última vez el {date}"
 
-msgid "This album is not on the open drives. It is on:"
-msgstr "Este álbum no está en las unidades abiertas. Está en:"
+msgid "This album is not in the open libraries. It is in:"
+msgstr "Este álbum no está en las fototecas abiertas. Está en:"
 
 msgid "Default (back up)"
 msgstr "Predeterminado (copiar)"
@@ -767,8 +767,8 @@ msgstr "Analizadas"
 msgid "Marked for the trash"
 msgstr "Marcada para la papelera"
 
-msgid "To find which drive an album is on, even when it is not connected. Those that are not on the open drives are grey."
-msgstr "Para saber en qué unidad está un álbum, aunque no esté conectada. Los que no están en las unidades abiertas aparecen en gris."
+msgid "To find which library an album is in, even when it is not connected. Those that are not in the open libraries are grey."
+msgstr "Para saber en qué fototeca está un álbum, aunque no esté conectada. Los que no están en las fototecas abiertas aparecen en gris."
 
 msgid "Settings"
 msgstr "Configuración"
@@ -794,8 +794,8 @@ msgstr "Palabras clave"
 msgid "Memories"
 msgstr "Recuerdos"
 
-msgid "Verify the drives"
-msgstr "Verificar las unidades"
+msgid "Verify the libraries"
+msgstr "Verificar las fototecas"
 
 msgid "General"
 msgstr "General"
@@ -851,17 +851,17 @@ msgstr "Buscar estas palabras"
 msgid "Looks for photos that have each of these words, without AI"
 msgstr "Busca fotos que tengan cada una de estas palabras, sin IA"
 
-msgid "rangée does not remember this album on another drive any more."
-msgstr "rangée ya no recuerda este álbum en otra unidad."
+msgid "rangée does not remember this album in another library any more."
+msgstr "rangée ya no recuerda este álbum en otra fototeca."
 
-msgid "This album is not on the open drives."
-msgstr "Este álbum no está en las unidades abiertas."
+msgid "This album is not in the open libraries."
+msgstr "Este álbum no está en las fototecas abiertas."
 
 msgid "Shared"
 msgstr "Compartida"
 
-msgid "Drives that hold it"
-msgstr "Unidades donde está"
+msgid "Libraries that hold it"
+msgstr "Fototecas donde está"
 
 msgid "All the photos of this album are there."
 msgstr "Todas las fotos de este álbum están ahí."
@@ -875,11 +875,11 @@ msgstr "Copias de seguridad en línea donde está"
 msgid "Connected"
 msgstr "Conectada"
 
-msgid "Open this drive and the album"
-msgstr "Abrir esta unidad y el álbum"
+msgid "Open this library and the album"
+msgstr "Abrir esta fototeca y el álbum"
 
-msgid "To see this album now. Your new photos go on going to the import drive"
-msgstr "Para ver este álbum ahora. Tus fotos nuevas siguen yendo a la unidad de importación"
+msgid "To see this album now. Your new photos go on going to the import library"
+msgstr "Para ver este álbum ahora. Tus fotos nuevas siguen yendo a la fototeca de importación"
 
 msgid "Connect to this network folder"
 msgstr "Conectarse a esta carpeta de red"
@@ -923,8 +923,8 @@ msgstr "Empieza a elegir de nuevo: nada vuelve hasta que pulses el botón para e
 msgid "Bring back"
 msgstr "Traer de vuelta"
 
-msgid "Use it for photos deleted by mistake: those selected are copied to their album, on the drive they come from when it is open, otherwise on the one that receives your imports. Their raw files come too, and each file is checked. An album that is gone is made again. The backup does not change"
-msgstr "Para las fotos borradas por error: las seleccionadas se copian a su álbum, en la unidad de la que vienen si está abierta, y si no en la que recibe tus importaciones. Sus archivos RAW también vienen, y cada archivo se comprueba. Un álbum que ya no existe se vuelve a crear. La copia de seguridad no cambia"
+msgid "Use it for photos deleted by mistake: those selected are copied to their album, in the library they come from when it is open, otherwise in the one that receives your imports. Their raw files come too, and each file is checked. An album that is gone is made again. The backup does not change"
+msgstr "Para las fotos borradas por error: las seleccionadas se copian a su álbum, en la fototeca de la que vienen si está abierta, y si no en la que recibe tus importaciones. Sus archivos RAW también vienen, y cada archivo se comprueba. Un álbum que ya no existe se vuelve a crear. La copia de seguridad no cambia"
 
 msgid "Browse the backup"
 msgstr "Explorar la copia de seguridad"
@@ -1058,8 +1058,8 @@ msgstr "Desafío fotográfico"
 msgid "Late copies and backups"
 msgstr "Copias y copias de seguridad atrasadas"
 
-msgid "Drives nearly full"
-msgstr "Unidades casi llenas"
+msgid "Disks nearly full"
+msgstr "Discos casi llenos"
 
 msgid "Albums still shared"
 msgstr "Álbumes aún compartidos"
@@ -1124,8 +1124,8 @@ msgstr "nada nuevo"
 msgid "Bring photos"
 msgstr "Traer fotos"
 
-msgid "Tick the albums to bring. Nothing changes on the drive they come from while they are copied."
-msgstr "Marca los álbumes que quieres traer. Nada cambia en su unidad de origen mientras se copian."
+msgid "Tick the albums to bring. Nothing changes in the library they come from while they are copied."
+msgstr "Marca los álbumes que quieres traer. Nada cambia en su fototeca de origen mientras se copian."
 
 msgid "All the albums"
 msgstr "Todos los álbumes"
@@ -1151,11 +1151,11 @@ msgstr "«{}» está marcada como en uso por otro equipo: {name}"
 msgid "rangée is open on your computer. Close it first, or run the script from its window."
 msgstr "rangée está abierto en tu equipo. Ciérralo primero, o ejecuta el script desde su ventana."
 
-msgid "There is no drive: name one with --library"
-msgstr "No hay unidad: indica una con --library"
+msgid "There is no library: name one with --library"
+msgstr "No hay fototeca: indica una con --library"
 
-msgid "“{}” is not a drive of rangée, or it is not connected"
-msgstr "«{}» no es una unidad de rangée, o no está conectada"
+msgid "“{}” is not a library of rangée, or it is not connected"
+msgstr "«{}» no es una fototeca de rangée, o no está conectada"
 
 msgid "No photo matches this search"
 msgstr "Ninguna foto corresponde a esta búsqueda"
@@ -1565,17 +1565,17 @@ msgstr "Ver los álbumes"
 msgid "For the albums that are not to follow the choice above, such as one too heavy for this copy"
 msgstr "Para los álbumes que no deben seguir la elección de arriba, como uno demasiado pesado para esta copia"
 
-msgid "On for a drive that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as the disk of a laptop: it keeps the albums it holds and those you choose"
-msgstr "Sí para una unidad que debe tenerlo todo: cada sincronización le trae los álbumes que le faltan. No para una pequeña, como la de un portátil: conserva los que tiene y los que elijas"
+msgid "On for a library that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as that of a laptop: it keeps the albums it holds and those you choose"
+msgstr "Sí para una fototeca que debe tenerlo todo: cada sincronización le trae los álbumes que le faltan. No para una pequeña, como la de un portátil: conserva los que tiene y los que elijas"
 
-msgid "No photo of this drive was shared with this code."
-msgstr "Ninguna foto de esta unidad se compartió con este código."
+msgid "No photo of this library was shared with this code."
+msgstr "Ninguna foto de esta fototeca se compartió con este código."
 
-msgid "No photo of this drive was shared yet."
-msgstr "Todavía no se ha compartido ninguna foto de esta unidad."
+msgid "No photo of this library was shared yet."
+msgstr "Todavía no se ha compartido ninguna foto de esta fototeca."
 
-msgid "This is none of the photos you shared from this drive."
-msgstr "No es ninguna de las fotos que compartiste desde esta unidad."
+msgid "This is none of the photos you shared from this library."
+msgstr "No es ninguna de las fotos que compartiste desde esta fototeca."
 
 msgid "Where does this copy come from?"
 msgstr "¿De dónde viene esta copia?"
@@ -1668,19 +1668,19 @@ msgid "3 copies"
 msgstr "3 copias"
 
 msgid "Each photo is on three disks. Two folders of the same disk count as one."
-msgstr "Cada foto está en tres unidades. Dos carpetas de la misma unidad cuentan como una."
+msgstr "Cada foto está en tres discos. Dos carpetas del mismo disco cuentan como una."
 
 msgid "2 kinds of disk"
-msgstr "2 tipos de unidad"
+msgstr "2 tipos de disco"
 
 msgid "Each photo is on two kinds of disk: inside the computer, plugged in, or on the network"
-msgstr "Cada foto está en dos tipos de unidad: dentro del equipo, conectada o en la red"
+msgstr "Cada foto está en dos tipos de disco: dentro del equipo, conectado o en la red"
 
 msgid "1 somewhere else"
 msgstr "1 en otro lugar"
 
-msgid "Each photo is on a drive kept somewhere else. Say which one under More, on its card."
-msgstr "Cada foto está en una unidad guardada en otro lugar. Di cuál en Más, en su ficha."
+msgid "Each photo is in a library kept somewhere else. Say which one under More, on its card."
+msgstr "Cada foto está en una fototeca guardada en otro lugar. Di cuál en Más, en su ficha."
 
 msgid "no photo known yet"
 msgstr "ninguna foto conocida todavía"
@@ -1707,19 +1707,19 @@ msgid "online storage"
 msgstr "almacenamiento en línea"
 
 msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
-msgstr "La regla 3-2-1: tres copias, en dos tipos de unidad, una de ellas guardada en otro lugar"
+msgstr "La regla 3-2-1: tres copias, en dos tipos de disco, una de ellas guardada en otro lugar"
 
-msgid "See all the photos of the open drives"
-msgstr "Ver todas las fotos de las unidades abiertas"
+msgid "See all the photos of the open libraries"
+msgstr "Ver todas las fotos de las fototecas abiertas"
 
-msgid "Under them, the photos of the drives connected now, then those of all the drives known, also those that are away. Each photo counts once."
-msgstr "Debajo, las fotos de las unidades conectadas ahora y después las de todas las unidades conocidas, también las ausentes. Cada foto cuenta una sola vez."
+msgid "Under them, the photos of the libraries connected now, then those of all the libraries known, also those that are away. Each photo counts once."
+msgstr "Debajo, las fotos de las fototecas conectadas ahora y después las de todas las fototecas conocidas, también las ausentes. Cada foto cuenta una sola vez."
 
-msgid "photos on the open drives"
-msgstr "fotos en las unidades abiertas"
+msgid "photos in the open libraries"
+msgstr "fotos en las fototecas abiertas"
 
-msgid "The room of all your drives, as it was when each was last connected"
-msgstr "El espacio de todas tus unidades, tal como estaba cuando cada una se conectó por última vez"
+msgid "The room on the disks of your libraries, as it was when each was last connected"
+msgstr "El espacio en los discos de tus fototecas, tal como estaba cuando cada una se conectó por última vez"
 
 msgid "free"
 msgstr "libres"
@@ -1751,8 +1751,8 @@ msgstr "accesibles ahora"
 msgid "known in all"
 msgstr "conocidas en total"
 
-msgid "All your drives together:"
-msgstr "Todas tus unidades juntas:"
+msgid "All your disks together:"
+msgstr "Todos tus discos juntos:"
 
 msgid "Your photos take:"
 msgstr "Tus fotos ocupan:"
@@ -1767,16 +1767,16 @@ msgid "With three copies or more:"
 msgstr "Con tres copias o más:"
 
 msgid "On one kind of disk only:"
-msgstr "En un solo tipo de unidad:"
+msgstr "En un solo tipo de disco:"
 
 msgid "Without a copy somewhere else:"
 msgstr "Sin copia en otro lugar:"
 
 msgid "Three copies of each photo, on two kinds of disk, one of them kept somewhere else."
-msgstr "Tres copias de cada foto, en dos tipos de unidad, una de ellas guardada en otro lugar."
+msgstr "Tres copias de cada foto, en dos tipos de disco, una de ellas guardada en otro lugar."
 
-msgid "Two folders of the same disk count as one copy. The encrypted backup online counts as a copy kept somewhere else, on a kind of disk of its own. To say that a drive is kept somewhere else, press More on its card."
-msgstr "Dos carpetas de la misma unidad cuentan como una sola copia. La copia de seguridad cifrada en línea cuenta como una copia guardada en otro lugar, en un tipo de disco aparte. Para decir que una unidad se guarda en otro lugar, pulsa Más en su ficha."
+msgid "Two folders of the same disk count as one copy. The encrypted backup online counts as a copy kept somewhere else, on a kind of disk of its own. To say that a library is kept somewhere else, press More on its card."
+msgstr "Dos carpetas del mismo disco cuentan como una sola copia. La copia de seguridad cifrada en línea cuenta como una copia guardada en otro lugar, en un tipo de disco aparte. Para decir que una fototeca se guarda en otro lugar, pulsa Más en su ficha."
 
 msgid "In all:"
 msgstr "En total:"
@@ -1802,8 +1802,8 @@ msgstr "Quitar esta foto de la página"
 msgid "Edit “{}”"
 msgstr "Editar «{}»"
 
-msgid "This changes the page online. Your own photos are not touched, and their drive is not needed."
-msgstr "Esto cambia la página en línea. Tus propias fotos no se tocan, y su unidad no hace falta."
+msgid "This changes the page online. Your own photos are not touched, and their library is not needed."
+msgstr "Esto cambia la página en línea. Tus propias fotos no se tocan, y su fototeca no hace falta."
 
 msgid "The first thing visitors read: it tells them what they are looking at"
 msgstr "Lo primero que leen los visitantes: les dice qué están viendo"
@@ -1847,8 +1847,8 @@ msgstr "Para quienes ya tienen el enlace antiguo: los lleva a la nueva direcció
 msgid "Else the old link shows nothing any more."
 msgstr "Si no, el enlace antiguo ya no muestra nada."
 
-msgid "To add photos, or to change the licence, the marks or the size, press Update… while you use the drive of these photos."
-msgstr "Para añadir fotos, o cambiar la licencia, las marcas o el tamaño, pulsa Actualizar… mientras usas la unidad de estas fotos."
+msgid "To add photos, or to change the licence, the marks or the size, press Update… while you use the library of these photos."
+msgstr "Para añadir fotos, o cambiar la licencia, las marcas o el tamaño, pulsa Actualizar… mientras usas la fototeca de estas fotos."
 
 msgid "Type a title."
 msgstr "Escribe un título."
@@ -2021,8 +2021,8 @@ msgstr "Sin etiqueta"
 msgid "Show the photos without a colour label"
 msgstr "Mostrar las fotos sin etiqueta de color"
 
-msgid "On your other drives"
-msgstr "En tus otras unidades"
+msgid "In your other libraries"
+msgstr "En tus otras fototecas"
 
 msgid "No album"
 msgstr "Ningún álbum"
@@ -2030,11 +2030,11 @@ msgstr "Ningún álbum"
 msgid "on “{}”"
 msgstr "en «{}»"
 
-msgid "These photos are not on the open drives. Connect the drive named here to see them"
-msgstr "Estas fotos no están en las unidades abiertas. Conecta la unidad indicada aquí para verlas"
+msgid "These photos are not in the open libraries. Connect the library named here to see them"
+msgstr "Estas fotos no están en las fototecas abiertas. Conecta la fototeca indicada aquí para verlas"
 
-msgid "See the drives, the backups and the shared pages where you can find this album"
-msgstr "Ver las unidades, las copias de seguridad y las páginas compartidas donde está este álbum"
+msgid "See the libraries, the backups and the shared pages where you can find this album"
+msgstr "Ver las fototecas, las copias de seguridad y las páginas compartidas donde está este álbum"
 
 msgid "Full report"
 msgstr "Informe completo"
@@ -2054,8 +2054,8 @@ msgstr "Copiar el informe mostrado"
 msgid "Health reports"
 msgstr "Informes de salud"
 
-msgid "Reports of a memory card are kept on the import drive: open a drive to make one."
-msgstr "Los informes de una tarjeta de memoria se guardan en la unidad de importación: abre una unidad para hacer uno."
+msgid "Reports of a memory card are kept in the import library: open a library to make one."
+msgstr "Los informes de una tarjeta de memoria se guardan en la fototeca de importación: abre una fototeca para hacer uno."
 
 msgid "No report yet. The buttons above make one; each is kept, so that they can be compared over time."
 msgstr "Aún no hay informes. Los botones de arriba hacen uno; cada uno se guarda, para poder compararlos a lo largo del tiempo."
@@ -2075,8 +2075,8 @@ msgstr "Velocidad de lectura"
 msgid "Writing {size} of photos on it takes about {time}."
 msgstr "Escribir {size} de fotos en ella tarda unos {time}."
 
-msgid "Copying {size} from this card takes about {time}, if the import drive is as fast."
-msgstr "Copiar {size} desde esta tarjeta tarda unos {time}, si la unidad de importación es igual de rápida."
+msgid "Copying {size} from this card takes about {time}, if the disk of the import library is as fast."
+msgstr "Copiar {size} desde esta tarjeta tarda unos {time}, si el disco de la fototeca de importación es igual de rápido."
 
 msgid "This is the speed of the network and of the NAS together."
 msgstr "Es la velocidad de la red y del NAS juntos."
@@ -2138,11 +2138,11 @@ msgstr "Tarjeta comprobada: se pudo leer todo"
 msgid "Card checked"
 msgstr "Tarjeta comprobada"
 
-msgid "Which drive do you want to copy?"
-msgstr "¿Qué unidad quieres copiar?"
+msgid "Which library do you want to copy?"
+msgstr "¿Qué fototeca quieres copiar?"
 
-msgid "A synced copy is the copy of one drive only. To have your other drives copied too, make a copy of each."
-msgstr "Una copia sincronizada es la copia de una sola unidad. Para que tus otras unidades también se copien, haz una copia de cada una."
+msgid "A synced copy is the copy of one library only. To have your other libraries copied too, make a copy of each."
+msgstr "Una copia sincronizada es la copia de una sola fototeca. Para que tus otras fototecas también se copien, haz una copia de cada una."
 
 msgid "Choose the folder…"
 msgstr "Elegir la carpeta…"
@@ -2159,8 +2159,8 @@ msgstr "Copiar todo"
 msgid "All the albums:"
 msgstr "Todos los álbumes:"
 
-msgid "“Copy everything” copies all the albums of this drive now, and at each sync those you make later. “Choose the albums” copies nothing yet: you say which ones, then press Sync."
-msgstr "«Copiar todo» copia ahora todos los álbumes de esta unidad y, en cada sincronización, los que crees más tarde. «Elegir los álbumes» no copia nada todavía: dices cuáles y luego pulsas Sincronizar."
+msgid "“Copy everything” copies all the albums of this library now, and at each sync those you make later. “Choose the albums” copies nothing yet: you say which ones, then press Sync."
+msgstr "«Copiar todo» copia ahora todos los álbumes de esta fototeca y, en cada sincronización, los que crees más tarde. «Elegir los álbumes» no copia nada todavía: dices cuáles y luego pulsas Sincronizar."
 
 msgid "There is not enough room for all of them."
 msgstr "No hay sitio suficiente para todos."
@@ -2180,29 +2180,29 @@ msgstr "¿Borrar el álbum «{album}» de la copia «{copy}»?"
 msgid "Delete the photos filed by day from the copy “{copy}”?"
 msgstr "¿Borrar las fotos ordenadas por día de la copia «{copy}»?"
 
-msgid "This frees {}. Nothing is deleted from the original drive."
-msgstr "Esto libera {}. No se elimina nada de la unidad original."
+msgid "This frees {}. Nothing is deleted from the original library."
+msgstr "Esto libera {}. No se elimina nada de la fototeca original."
 
-msgid "Each photo is first read on the original drive and compared. One that is missing or damaged there stays on the copy, and you are told which."
-msgstr "Cada foto se lee antes en la unidad original y se compara. La que falta o está dañada allí se queda en la copia, y rangée te dice cuál es."
+msgid "Each photo is first read in the original library and compared. One that is missing or damaged there stays on the copy, and you are told which."
+msgstr "Cada foto se lee antes en la fototeca original y se compara. La que falta o está dañada allí se queda en la copia, y rangée te dice cuál es."
 
-msgid "the other drive does not have these files, or not the same:"
-msgstr "la otra unidad no tiene estos archivos, o no son los mismos:"
+msgid "the other library does not have these files, or not the same:"
+msgstr "la otra fototeca no tiene estos archivos, o no son los mismos:"
 
-msgid "the other drive does not hold this album. It leaves once synced with a drive that does."
-msgstr "la otra unidad no contiene este álbum. Se irá al sincronizar con una unidad que lo contenga."
+msgid "the other library does not hold this album. It leaves once synced with a library that does."
+msgstr "la otra fototeca no contiene este álbum. Se irá al sincronizar con una fototeca que lo contenga."
 
-msgid "missing on the other drive"
-msgstr "falta en la otra unidad"
+msgid "missing in the other library"
+msgstr "falta en la otra fototeca"
 
-msgid "damaged or different on the other drive"
-msgstr "dañada o diferente en la otra unidad"
+msgid "damaged or different in the other library"
+msgstr "dañada o diferente en la otra fototeca"
 
-msgid "cannot be read on the other drive"
-msgstr "no se puede leer en la otra unidad"
+msgid "cannot be read in the other library"
+msgstr "no se puede leer en la otra fototeca"
 
-msgid "what is said of it did not reach the other drive"
-msgstr "lo que se dice de ella no llegó a la otra unidad"
+msgid "what is said of it did not reach the other library"
+msgstr "lo que se dice de ella no llegó a la otra fototeca"
 
 msgid "New album “{}”"
 msgstr "Álbum nuevo «{}»"
@@ -2243,8 +2243,8 @@ msgstr "Preguntando a Immich por sus álbumes…"
 msgid "Immich did not tell its albums: {}"
 msgstr "Immich no ha dicho sus álbumes: {}"
 
-msgid "A drive without a name"
-msgstr "Una unidad sin nombre"
+msgid "A library without a name"
+msgstr "Una fototeca sin nombre"
 
 msgid "No keyword yet. Type some in the right panel, or let “Analyse” find them."
 msgstr "Aún no hay palabras clave. Escribe algunas en el panel derecho, o deja que «Analizar» las encuentre."
@@ -2405,8 +2405,8 @@ msgstr "Renombrar"
 msgid "Merged on “{to}”: {album}"
 msgstr "Fusionados en «{to}»: {album}"
 
-msgid "“{to}” now has the photos of both drives. “{from}” still has only its own. What do you want to do on “{from}”?"
-msgstr "«{to}» tiene ahora las fotos de las dos unidades. «{from}» sigue teniendo solo las suyas. ¿Qué quieres hacer en «{from}»?"
+msgid "“{to}” now has the photos of both libraries. “{from}” still has only its own. What do you want to do in “{from}”?"
+msgstr "«{to}» tiene ahora las fotos de las dos fototecas. «{from}» sigue teniendo solo las suyas. ¿Qué quieres hacer en «{from}»?"
 
 msgid "Change nothing"
 msgstr "No cambiar nada"
@@ -2675,8 +2675,8 @@ msgstr "{shown} de {all}"
 msgid "Taken"
 msgstr "Tomada"
 
-msgid "Size on the drive"
-msgstr "Tamaño en la unidad"
+msgid "Size on the disk"
+msgstr "Tamaño en el disco"
 
 msgid "Cameras"
 msgstr "Cámaras"
@@ -3098,8 +3098,8 @@ msgstr "Se borra de tu equipo:"
 msgid "• all your settings"
 msgstr "• todos tus ajustes"
 
-msgid "• the list of your drives"
-msgstr "• la lista de tus unidades"
+msgid "• the list of your libraries"
+msgstr "• la lista de tus fototecas"
 
 msgid "• your accounts, with their keys and passwords"
 msgstr "• tus cuentas, con sus claves y contraseñas"
@@ -3110,8 +3110,8 @@ msgstr "• la lista de tus copias de seguridad, con sus frases de contraseña"
 msgid "Not touched:"
 msgstr "No se toca:"
 
-msgid "• your photos, albums, hearts, keywords and names, on all your drives"
-msgstr "• tus fotos, álbumes, corazones, palabras clave y nombres, en todas tus unidades"
+msgid "• your photos, albums, hearts, keywords and names, in all your libraries"
+msgstr "• tus fotos, álbumes, corazones, palabras clave y nombres, en todas tus fototecas"
 
 msgid "• your online backup"
 msgstr "• tu copia de seguridad en línea"
@@ -3149,14 +3149,14 @@ msgstr "No hay suficiente espacio en esta carpeta. Elige otro disco o menos álb
 msgid "Restore from “{}”"
 msgstr "Restaurar desde «{}»"
 
-msgid "The photos are downloaded, decrypted and checked one by one. Nothing changes on your other drives, nor online."
-msgstr "Las fotos se descargan, se descifran y se comprueban una a una. Nada cambia en tus otras unidades ni en línea."
+msgid "The photos are downloaded, decrypted and checked one by one. Nothing changes in your other libraries, nor online."
+msgstr "Las fotos se descargan, se descifran y se comprueban una a una. Nada cambia en tus otras fototecas ni en línea."
 
-msgid "This storage holds the backup of several drives. A restore brings back the albums of one of them: for another one, restore again into another folder"
-msgstr "Este almacenamiento contiene la copia de seguridad de varias unidades. Una restauración trae los álbumes de una sola: para otra, restaura de nuevo en otra carpeta"
+msgid "This storage holds the backup of several libraries. A restore brings back the albums of one of them: for another one, restore again into another folder"
+msgstr "Este almacenamiento contiene la copia de seguridad de varias fototecas. Una restauración trae los álbumes de una sola: para otra, restaura de nuevo en otra carpeta"
 
-msgid "Which drive"
-msgstr "Qué unidad"
+msgid "Which library"
+msgstr "Qué fototeca"
 
 msgid "Choose an earlier day if something was deleted or changed by mistake since: each backup tells the albums as they were that day"
 msgstr "Elige un día anterior si desde entonces se eliminó o cambió algo por error: cada copia da los álbumes como eran ese día"
@@ -3206,8 +3206,8 @@ msgstr "Tus fotos han vuelto"
 msgid "Some files did not come back"
 msgstr "Algunos archivos no han vuelto"
 
-msgid "Open this drive"
-msgstr "Abrir esta unidad"
+msgid "Open this library"
+msgstr "Abrir esta fototeca"
 
 msgid "Top left"
 msgstr "Arriba a la izquierda"
@@ -3968,8 +3968,8 @@ msgstr "Abrir en tu navegador: la primera foto, cuando cada una tiene su propia 
 msgid "Send what changed since: new photos, other titles. The link stays the same"
 msgstr "Enviar lo que ha cambiado desde entonces: fotos nuevas, otros títulos. El enlace sigue siendo el mismo"
 
-msgid "Needs the drive that holds these photos: switch to it first"
-msgstr "Necesita la unidad que contiene estas fotos: cambia antes a ella"
+msgid "Needs the library that holds these photos: switch to it first"
+msgstr "Necesita la fototeca que contiene estas fotos: cambia antes a ella"
 
 msgid "Update…"
 msgstr "Actualizar…"
@@ -3992,8 +3992,8 @@ msgstr "Eliminar la página y las copias en línea: el enlace ya no muestra nada
 msgid "This place is no longer in the settings."
 msgstr "Este lugar ya no está en la configuración."
 
-msgid "The albums you share from here as a web page, whatever drive holds their photos."
-msgstr "Los álbumes que compartes desde aquí como página web, esté donde esté la unidad de sus fotos."
+msgid "The albums you share from here as a web page, whatever library holds their photos."
+msgstr "Los álbumes que compartes desde aquí como página web, esté donde esté la fototeca de sus fotos."
 
 msgid "Open the settings of the albums shared as web pages"
 msgstr "Abrir la configuración de los álbumes compartidos como páginas web"
@@ -4139,14 +4139,14 @@ msgstr "Archivo XMP que no se puede leer:"
 msgid "read again:"
 msgstr "leído de nuevo:"
 
-msgid "no longer on the drive:"
-msgstr "ya no está en la unidad:"
+msgid "no longer in the library:"
+msgstr "ya no está en la fototeca:"
 
 msgid "not imported by rangée:"
 msgstr "no importado por rangée:"
 
-msgid "MISSING from the drive:"
-msgstr "FALTA en la unidad:"
+msgid "MISSING from the library:"
+msgstr "FALTA en la fototeca:"
 
 msgid "CHANGED since it was imported:"
 msgstr "MODIFICADO desde su importación:"
@@ -4208,11 +4208,11 @@ msgstr "archivos no traídos (ver el Registro)"
 msgid "Sync failed"
 msgstr "La sincronización falló"
 
-msgid "Reading the photos of the import drive"
-msgstr "Leyendo las fotos de la unidad de importación"
+msgid "Reading the photos of the import library"
+msgstr "Leyendo las fotos de la fototeca de importación"
 
-msgid "The drive was not emptied"
-msgstr "La unidad no se ha vaciado"
+msgid "The library was not emptied"
+msgstr "La fototeca no se ha vaciado"
 
 msgid "NOT deleted:"
 msgstr "NO eliminada:"
@@ -4223,8 +4223,8 @@ msgstr "NO traído:"
 msgid "The photos were not brought"
 msgstr "Las fotos no se han traído"
 
-msgid "Nothing moved on the drive they come from"
-msgstr "No se ha movido nada en la unidad de origen"
+msgid "Nothing moved in the library they come from"
+msgstr "No se ha movido nada en la fototeca de origen"
 
 msgid "no small picture"
 msgstr "sin miniatura"
@@ -4340,8 +4340,8 @@ msgstr "Wikidata no la muestra"
 msgid "The key of your Pixelfed account is gone: in the settings, under Accounts, press Edit beside it, then Connect"
 msgstr "La clave de tu cuenta de Pixelfed ya no está: en la configuración, en Cuentas, pulsa Editar junto a ella y luego Conectar"
 
-msgid "Open a drive first."
-msgstr "Abre primero una unidad."
+msgid "Open a library first."
+msgstr "Abre primero una fototeca."
 
 msgid "Shared on Pixelfed"
 msgstr "Compartido en Pixelfed"
@@ -4433,8 +4433,8 @@ msgstr "El mosaico no se guardó en el álbum «{}»"
 msgid "The mosaic is in the album “{}”"
 msgstr "El mosaico está en el álbum «{}»"
 
-msgid "This mosaic is already on the drive"
-msgstr "Este mosaico ya está en la unidad"
+msgid "This mosaic is already in the library"
+msgstr "Este mosaico ya está en la fototeca"
 
 msgid "Album deleted:"
 msgstr "Álbum eliminado:"
@@ -4442,8 +4442,8 @@ msgstr "Álbum eliminado:"
 msgid "No passphrase is saved: in the settings, under Accounts, press Edit beside the account, then type it"
 msgstr "No hay ninguna frase de contraseña guardada: en la configuración, en Cuentas, pulsa Editar junto a la cuenta y escríbela"
 
-msgid "No drive is open"
-msgstr "No hay ninguna unidad abierta"
+msgid "No library is open"
+msgstr "No hay ninguna fototeca abierta"
 
 msgid "Looking for what is new…"
 msgstr "Buscando lo que hay de nuevo…"
@@ -4454,8 +4454,8 @@ msgstr "Archivos enviados:"
 msgid "NOT backed up:"
 msgstr "SIN copia de seguridad:"
 
-msgid "Backup not started: another drive sent newer changes"
-msgstr "Copia de seguridad no iniciada: otra unidad envió cambios más recientes"
+msgid "Backup not started: another library sent newer changes"
+msgstr "Copia de seguridad no iniciada: otra fototeca envió cambios más recientes"
 
 msgid "Backup stopped, the next one goes on from there."
 msgstr "Copia de seguridad detenida, la próxima seguirá desde ahí."
@@ -4472,14 +4472,14 @@ msgstr "La copia de seguridad ha fallado"
 msgid "This folder is not empty. Choose an empty one, or make a new one."
 msgstr "Esta carpeta no está vacía. Elige una vacía o crea una nueva."
 
-msgid "This folder is inside a drive of rangée. Choose one that is outside."
-msgstr "Esta carpeta está dentro de una unidad de rangée. Elige una que esté fuera."
+msgid "This folder is inside a library of rangée. Choose one that is outside."
+msgstr "Esta carpeta está dentro de una fototeca de rangée. Elige una que esté fuera."
 
-msgid "This folder is not a drive of rangée, and it is not empty. If it holds your photos, start a new drive in an empty folder, then import them from this one: on the Import page, press “Choose a folder…”."
-msgstr "Esta carpeta no es una unidad de rangée, y no está vacía. Si contiene tus fotos, empieza una unidad nueva en una carpeta vacía y luego impórtalas desde esta: en la página Importar, pulsa «Elegir una carpeta…»."
+msgid "This folder is not a library of rangée, and it is not empty. If it holds your photos, start a new library in an empty folder, then import them from this one: on the Import page, press “Choose a folder…”."
+msgstr "Esta carpeta no es una fototeca de rangée, y no está vacía. Si contiene tus fotos, empieza una fototeca nueva en una carpeta vacía y luego impórtalas desde esta: en la página Importar, pulsa «Elegir una carpeta…»."
 
-msgid "This folder is a drive of rangée already. To put your new photos on it, press “Import here” on its card, on the home page."
-msgstr "Esta carpeta ya es una unidad de rangée. Para poner en ella tus fotos nuevas, pulsa «Importar aquí» en su ficha, en la página de inicio."
+msgid "This folder is a library of rangée already. To put your new photos in it, press “Import here” on its card, on the home page."
+msgstr "Esta carpeta ya es una fototeca de rangée. Para poner en ella tus fotos nuevas, pulsa «Importar aquí» en su ficha, en la página de inicio."
 
 msgid "Files restored:"
 msgstr "Archivos restaurados:"
@@ -4529,8 +4529,8 @@ msgstr "Ningún objetivo"
 msgid "the camera wrote"
 msgstr "la cámara escribió"
 
-msgid "The drive was unplugged"
-msgstr "Se desconectó la unidad"
+msgid "The disk of the library was unplugged"
+msgstr "Se desconectó el disco de la fototeca"
 
 msgid "copied and verified:"
 msgstr "copiado y verificado:"
@@ -4544,8 +4544,8 @@ msgstr "movido:"
 msgid "moved UNDER ANOTHER NAME:"
 msgstr "movido CON OTRO NOMBRE:"
 
-msgid "already on the drive:"
-msgstr "ya en la unidad:"
+msgid "already in the library:"
+msgstr "ya en la fototeca:"
 
 msgid "FAILED:"
 msgstr "FALLO:"
@@ -4562,20 +4562,20 @@ msgstr "se guardó con otro nombre"
 msgid "it changed after being read"
 msgstr "cambió después de leerse"
 
-msgid "its photo was already on the drive, where something else may be said of it"
-msgstr "su foto ya estaba en la unidad, donde quizá se dice otra cosa de ella"
+msgid "its photo was already in the library, where something else may be said of it"
+msgstr "su foto ya estaba en la fototeca, donde quizá se dice otra cosa de ella"
 
-msgid "the copy already on the drive is damaged"
-msgstr "la copia que ya está en la unidad está dañada"
+msgid "the copy already in the library is damaged"
+msgstr "la copia que ya está en la fototeca está dañada"
 
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "el origen es de solo lectura (en una tarjeta, comprueba la pestaña de bloqueo)"
 
-msgid "Those of another drive were copied and checked: the first ones are in the trash of the album they left"
-msgstr "Las de otra unidad se han copiado y comprobado: las primeras están en la papelera del álbum que han dejado"
+msgid "Those of another library were copied and checked: the first ones are in the trash of the album they left"
+msgstr "Las de otra fototeca se han copiado y comprobado: las primeras están en la papelera del álbum que han dejado"
 
-msgid "Left where they were, not copied or in another album of that drive already:"
-msgstr "Dejadas donde estaban, no copiadas o ya en otro álbum de esa unidad:"
+msgid "Left where they were, not copied or in another album of that library already:"
+msgstr "Dejadas donde estaban, no copiadas o ya en otro álbum de esa fototeca:"
 
 msgid "photos"
 msgstr "fotos"
@@ -4583,8 +4583,8 @@ msgstr "fotos"
 msgid "Writing a temporary file"
 msgstr "Escribiendo un archivo temporal"
 
-msgid "Reading it back from the drive"
-msgstr "Leyéndolo de nuevo desde la unidad"
+msgid "Reading it back from the library"
+msgstr "Leyéndolo de nuevo desde la fototeca"
 
 msgid "Reading photos of the card"
 msgstr "Leyendo fotos de la tarjeta"
@@ -4607,8 +4607,8 @@ msgstr "Importación no iniciada"
 msgid "copied and verified"
 msgstr "copiados y verificados"
 
-msgid "already on the drive"
-msgstr "ya en la unidad"
+msgid "already in the library"
+msgstr "ya en la fototeca"
 
 msgid "renamed"
 msgstr "renombrados"
@@ -4655,8 +4655,8 @@ msgstr "FALTA:"
 msgid "CORRUPTED (content changed):"
 msgstr "DAÑADO (contenido modificado):"
 
-msgid "CORRUPTED (the drive or the file system refused to read it):"
-msgstr "DAÑADO (la unidad o el sistema de archivos se negó a leerlo):"
+msgid "CORRUPTED (the disk or the file system refused to read it):"
+msgstr "DAÑADO (el disco o el sistema de archivos se negó a leerlo):"
 
 msgid "UNREADABLE:"
 msgstr "ILEGIBLE:"
@@ -4712,14 +4712,14 @@ msgstr "Un álbum se puede comprobar sin rangée: en su carpeta oculta .rangee, 
 msgid "A raw file and its JPEG are one photo: the list shows it once, with its formats."
 msgstr "Un archivo RAW y su JPEG son una sola foto: la lista la muestra una vez, con sus formatos."
 
-msgid "Importing the same card twice is harmless: files already on the drive are recognised and skipped."
-msgstr "Importar dos veces la misma tarjeta no causa ningún daño: los archivos que ya están en la unidad se reconocen y se omiten."
+msgid "Importing the same card twice is harmless: files already in the library are recognised and skipped."
+msgstr "Importar dos veces la misma tarjeta no causa ningún daño: los archivos que ya están en la fototeca se reconocen y se omiten."
 
 msgid "To tidy up old folders of photos, import them with “Move”: on the same disk, it takes no more room."
 msgstr "Para ordenar carpetas antiguas de fotos, impórtalas con «Mover»: en el mismo disco, no ocupa más espacio."
 
-msgid "Verify your drives now and then: every file is read again and compared with its checksum."
-msgstr "Verifica tus unidades de vez en cuando: cada archivo se lee de nuevo y se compara con su suma de verificación."
+msgid "Verify your libraries now and then: every file is read again and compared with its checksum."
+msgstr "Verifica tus fototecas de vez en cuando: cada archivo se lee de nuevo y se compara con su suma de verificación."
 
 msgid "This is a network folder: it is slower, and its databases can be damaged if the connection drops while rangée writes."
 msgstr "Esta es una carpeta de red: es más lenta, y sus bases de datos pueden dañarse si la conexión se corta mientras rangée escribe."
@@ -4769,17 +4769,17 @@ msgstr "Lo que está abierto sigue abierto: {}. Sus álbumes se quedan donde est
 msgid "Only {} left for your photos."
 msgstr "Solo quedan {} para tus fotos."
 
-msgid "To put the next ones on another drive, press “Start a new drive…” on the home page."
-msgstr "Para poner las próximas en otra unidad, pulsa «Empezar una unidad nueva…» en la página de inicio."
+msgid "To put the next ones in another library, press “Start a new library…” on the home page."
+msgstr "Para poner las próximas en otra fototeca, pulsa «Empezar una fototeca nueva…» en la página de inicio."
 
-msgid "Your new photos go to this drive from now on. The other drives stay open."
-msgstr "Tus fotos nuevas van a esta unidad a partir de ahora. Las otras unidades siguen abiertas."
+msgid "Your new photos go to this library from now on. The other libraries stay open."
+msgstr "Tus fotos nuevas van a esta fototeca a partir de ahora. Las otras fototecas siguen abiertas."
 
-msgid "Bring its photos to the import drive"
-msgstr "Llevar sus fotos a la unidad de importación"
+msgid "Bring its photos to the import library"
+msgstr "Llevar sus fotos a la fototeca de importación"
 
-msgid "Empty this drive for the next trip"
-msgstr "Vaciar esta unidad para el próximo viaje"
+msgid "Empty this library for the next trip"
+msgstr "Vaciar esta fototeca para el próximo viaje"
 
 msgid "this folder is not on a disk of your computer"
 msgstr "esta carpeta no está en un disco de tu equipo"
@@ -4832,8 +4832,8 @@ msgstr "Analizar"
 msgid "Local copies"
 msgstr "Copias locales"
 
-msgid "Copy to another drive"
-msgstr "Copiar en otra unidad"
+msgid "Copy to another library"
+msgstr "Copiar en otra fototeca"
 
 msgid "Fill them in again"
 msgstr "Volver a rellenarlos"
@@ -4937,8 +4937,8 @@ msgstr "Archivos al portapapeles"
 msgid "Show files in folder"
 msgstr "Mostrar los archivos en la carpeta"
 
-msgid "How long importing this line should take, from the speed of the last import onto this drive, or from a usual speed before any."
-msgstr "Cuánto debería tardar la importación de esta línea, según la velocidad de la última importación a esta unidad, o según una velocidad habitual si aún no ha habido ninguna."
+msgid "How long importing this line should take, from the speed of the last import into this library, or from a usual speed before any."
+msgstr "Cuánto debería tardar la importación de esta línea, según la velocidad de la última importación a esta fototeca, o según una velocidad habitual si aún no ha habido ninguna."
 
 msgid "Already imported"
 msgstr "Ya importado"
@@ -4952,11 +4952,11 @@ msgstr "Ya en «{}»"
 msgid "files already on “{}”"
 msgstr "archivos ya en «{}»"
 
-msgid "Another of your drives holds these files. rangée remembers it even when it is not connected. Tick the line to have them on this drive too"
-msgstr "Otra de tus unidades contiene estos archivos. rangée lo recuerda aunque no esté conectada. Marca la línea para tenerlos también en esta unidad"
+msgid "Another of your libraries holds these files. rangée remembers it even when it is not connected. Tick the line to have them in this library too"
+msgstr "Otra de tus fototecas contiene estos archivos. rangée lo recuerda aunque no esté conectada. Marca la línea para tenerlos también en esta fototeca"
 
-msgid "Another of your drives holds these files. rangée remembers it even when it is not connected. Only the other files of this line are imported"
-msgstr "Otra de tus unidades contiene estos archivos. rangée lo recuerda aunque no esté conectada. Solo se importan los demás archivos de esta línea"
+msgid "Another of your libraries holds these files. rangée remembers it even when it is not connected. Only the other files of this line are imported"
+msgstr "Otra de tus fototecas contiene estos archivos. rangée lo recuerda aunque no esté conectada. Solo se importan los demás archivos de esta línea"
 
 msgid "Tick every box of this list"
 msgstr "Marcar todas las casillas de esta lista"
@@ -5057,8 +5057,8 @@ msgstr "Pueden tomar una prestada"
 msgid "Refused"
 msgstr "Rechazadas"
 
-msgid "the drive says it is failing"
-msgstr "la unidad indica que está fallando"
+msgid "the disk says it is failing"
+msgstr "el disco indica que está fallando"
 
 msgid "more damaged areas than at the last check"
 msgstr "más zonas dañadas que en la última comprobación"
@@ -5096,8 +5096,8 @@ msgstr "Un equipo que no dice su nombre"
 msgid "since"
 msgstr "desde"
 
-msgid "sent from the open drives"
-msgstr "enviadas desde las unidades abiertas"
+msgid "sent from the open libraries"
+msgstr "enviadas desde las fototecas abiertas"
 
 msgid "Sharpness"
 msgstr "Nitidez"
@@ -5175,7 +5175,7 @@ msgid "“Switch now” works on “{to}” as it is. Nothing is lost: what is n
 msgstr "«Cambiar ahora» trabaja en «{to}» tal como está. No se pierde nada: lo nuevo de «{from}» se queda allí hasta que sincronices."
 
 msgid "“{from}” and “{to}” are two copies of the same library. rangée has not compared them yet: one may lack what is new on the other."
-msgstr "«{from}» y «{to}» son dos copias de la misma biblioteca. rangée todavía no las ha comparado: a una puede faltarle lo nuevo de la otra."
+msgstr "«{from}» y «{to}» son dos copias de la misma fototeca. rangée todavía no las ha comparado: a una puede faltarle lo nuevo de la otra."
 
 msgid "“{from}” and “{to}” could not be compared:"
 msgstr "«{from}» y «{to}» no se han podido comparar:"
@@ -5198,11 +5198,11 @@ msgstr "Contiene todos los álbumes elegidos"
 msgid "Holds all your photos"
 msgstr "Tiene todas tus fotos"
 
-msgid "Import drive"
-msgstr "Unidad de importación"
+msgid "Import library"
+msgstr "Fototeca de importación"
 
-msgid "Open drive"
-msgstr "Unidad abierta"
+msgid "Open library"
+msgstr "Fototeca abierta"
 
 msgid "Not plugged in"
 msgstr "Sin enchufar"
@@ -5222,11 +5222,11 @@ msgstr "Escribe un nombre de álbum y luego haz clic en las líneas que van en �
 msgid "Now click a line, or drag over several, to put them in"
 msgstr "Ahora haz clic en una línea, o arrastra sobre varias, para ponerlas en"
 
-msgid "All the open drives"
-msgstr "Todas las unidades abiertas"
+msgid "All the open libraries"
+msgstr "Todas las fototecas abiertas"
 
-msgid "The whole drive"
-msgstr "La unidad entera"
+msgid "The whole library"
+msgstr "La fototeca entera"
 
 msgid "Took"
 msgstr "Duró"
@@ -5417,8 +5417,8 @@ msgstr "Ningún marcador"
 msgid "Bookmarks"
 msgstr "Marcadores"
 
-msgid "Open a drive…"
-msgstr "Abrir una unidad…"
+msgid "Open a library…"
+msgstr "Abrir una fototeca…"
 
 msgid "About rangée"
 msgstr "Acerca de rangée"
@@ -5426,8 +5426,8 @@ msgstr "Acerca de rangée"
 msgid "Quit"
 msgstr "Salir"
 
-msgid "Verify the drives, documentation, quit"
-msgstr "Verificar las unidades, documentación, salir"
+msgid "Verify the libraries, documentation, quit"
+msgstr "Verificar las fototecas, documentación, salir"
 
 msgid "Full screen"
 msgstr "Pantalla completa"
@@ -5573,11 +5573,11 @@ msgstr "Color de acento"
 msgid "The language applies the next time rangée starts."
 msgstr "El idioma se aplica la próxima vez que se inicie rangée."
 
-msgid "Drives"
-msgstr "Unidades"
+msgid "Libraries"
+msgstr "Fototecas"
 
-msgid "Keep all the albums on your open drives"
-msgstr "Conservar todos los álbumes en tus unidades abiertas"
+msgid "Keep all the albums in your open libraries"
+msgstr "Conservar todos los álbumes en tus fototecas abiertas"
 
 msgid "Other software"
 msgstr "Otros programas"
@@ -5597,8 +5597,8 @@ msgstr "Si también ordenas fotos en darktable u otro programa, los dos pueden n
 msgid "Stars, labels, texts and keywords set in darktable or other software"
 msgstr "Estrellas, etiquetas, textos y palabras clave puestos en darktable u otros programas"
 
-msgid "Applies each time a drive is opened, to the XMP files that are new or changed since."
-msgstr "Se aplica cada vez que se abre una unidad, a los archivos XMP nuevos o modificados desde entonces."
+msgid "Applies each time a library is opened, to the XMP files that are new or changed since."
+msgstr "Se aplica cada vez que se abre una fototeca, a los archivos XMP nuevos o modificados desde entonces."
 
 msgid "Opening photos"
 msgstr "Apertura de las fotos"
@@ -5645,8 +5645,8 @@ msgstr "Para cuando faltan álbumes o los números parecen mal. Se vuelve a leer
 msgid "Rebuild the master database"
 msgstr "Reconstruir la base de datos principal"
 
-msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
-msgstr "La base de datos principal es un índice de los álbumes, guardado en la raíz del disco. rangée la mantiene al día por sí sola; reconstrúyala solo si parece incorrecta."
+msgid "The master database is an index of the albums, kept at the root of the library. rangée keeps it in step by itself; rebuild it only if it seems wrong."
+msgstr "La base de datos principal es un índice de los álbumes, guardado en la raíz de la fototeca. rangée la mantiene al día por sí sola; reconstrúyela solo si parece incorrecta."
 
 msgid "Longer if you talk about the photos while you show them, shorter if you only look"
 msgstr "Más si hablas de las fotos mientras las enseñas, menos si solo miras"
@@ -5666,11 +5666,11 @@ msgstr "Recordar las copias y copias de seguridad atrasadas"
 msgid "Photos that are only in one place can be lost. It is easy to forget a backup for months: this reminds you after the time chosen below"
 msgstr "Las fotos que solo están en un sitio se pueden perder. Es fácil olvidar una copia durante meses: esto te la recuerda pasado el plazo elegido abajo"
 
-msgid "Tell when a drive is nearly full"
-msgstr "Avisar cuando una unidad está casi llena"
+msgid "Tell when a disk is nearly full"
+msgstr "Avisar cuando un disco está casi lleno"
 
-msgid "So that you have time to get another drive before an import stops for lack of room. It warns when less than 5 % is free"
-msgstr "Para que tengas tiempo de conseguir otra unidad antes de que una importación se pare por falta de espacio. Avisa cuando queda menos del 5 % libre"
+msgid "So that you have time to get another disk before an import stops for lack of room. It warns when less than 5 % is free"
+msgstr "Para que tengas tiempo de conseguir otro disco antes de que una importación se pare por falta de espacio. Avisa cuando queda menos del 5 % libre"
 
 msgid "Remind of albums still shared as a web page"
 msgstr "Recordar los álbumes aún compartidos como página web"
@@ -5723,8 +5723,8 @@ msgstr "Para cuando regalas tu equipo, o quieres empezar como el primer día. Se
 msgid "Erase all that rangée keeps on your computer"
 msgstr "Borrar todo lo que rangée guarda en tu equipo"
 
-msgid "rangée closes, and opens again as on the first day. Your photos, your drives and your online backup are not touched."
-msgstr "rangée se cierra, y vuelve a abrirse como el primer día. Tus fotos, tus unidades y tu copia de seguridad en línea no se tocan."
+msgid "rangée closes, and opens again as on the first day. Your photos, your libraries and your online backup are not touched."
+msgstr "rangée se cierra, y vuelve a abrirse como el primer día. Tus fotos, tus fototecas y tu copia de seguridad en línea no se tocan."
 
 msgid "Copy: the photos stay there"
 msgstr "Copiar: las fotos se quedan allí"
@@ -5783,8 +5783,8 @@ msgstr "Cómo se comparten tus fotos: su tamaño, su licencia y lo que se escrib
 msgid "Nothing is shared by itself: select photos or open an album, then press Share."
 msgstr "Nada se comparte solo: selecciona fotos o abre un álbum, y luego pulsa Compartir."
 
-msgid "Only for the photos that hold no name: when your camera or another application wrote one in a photo, that one is used. It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
-msgstr "Solo para las fotos que no contienen ningún nombre: cuando tu cámara u otra aplicación escribió uno en una foto, se usa ese. Acompaña a la licencia en las copias que se comparten. Tus fotos en la unidad no se modifican nunca."
+msgid "Only for the photos that hold no name: when your camera or another application wrote one in a photo, that one is used. It goes with the licence, in the copies that are shared. Your photos in the library are never changed."
+msgstr "Solo para las fotos que no contienen ningún nombre: cuando tu cámara u otra aplicación escribió uno en una foto, se usa ese. Acompaña a la licencia en las copias que se comparten. Tus fotos en la fototeca no se modifican nunca."
 
 msgid "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it."
 msgstr "Un álbum se convierte en una página web. Quien tenga su enlace lo ve, sin cuenta, hasta que dejes de compartirlo."
@@ -5792,8 +5792,8 @@ msgstr "Un álbum se convierte en una página web. Quien tenga su enlace lo ve, 
 msgid "On the shared photos"
 msgstr "En las fotos compartidas"
 
-msgid "Albums shared now, from the open drives"
-msgstr "Álbumes compartidos ahora, desde las unidades abiertas"
+msgid "Albums shared now, from the open libraries"
+msgstr "Álbumes compartidos ahora, desde las fototecas abiertas"
 
 msgid "On if you also want your raw files on Immich, to download or edit them from there. Off if you only look at photos there: raw files are heavy"
 msgstr "Sí si también quieres tus archivos RAW en Immich, para descargarlos o editarlos desde allí. No si allí solo miras fotos: los archivos RAW pesan mucho"
@@ -5861,8 +5861,8 @@ msgstr "Copiar todos los álbumes de forma predeterminada"
 msgid "An album is copied whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first."
 msgstr "Un álbum se copia entero o no se copia: nunca solo una parte de sus fotos. Lo predeterminado vale para los álbumes de los que no dices nada; lo que dices de un álbum va primero."
 
-msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the original drive. The online backup is different: an album you no longer back up stays online."
-msgstr "«No copiar» borra el álbum de esta copia en la próxima sincronización, una vez encontrada cada una de sus fotos en la unidad original. La copia de seguridad en línea es distinta: un álbum que ya no copias sigue en línea."
+msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found in the original library. The online backup is different: an album you no longer back up stays online."
+msgstr "«No copiar» borra el álbum de esta copia en la próxima sincronización, una vez encontrada cada una de sus fotos en la fototeca original. La copia de seguridad en línea es distinta: un álbum que ya no copias sigue en línea."
 
 msgid "Locks your photos before they leave your computer: neither the company nor a thief can look at them"
 msgstr "Cierra tus fotos con llave antes de que salgan de tu equipo: ni la empresa ni un ladrón pueden verlas"
@@ -5912,8 +5912,8 @@ msgstr "Volver a poner la dirección del servicio habitual, el de OpenStreetMap"
 msgid "Service asked for place names"
 msgstr "Servicio consultado para los nombres de lugares"
 
-msgid "rangée sends the positions of the photos of a source drive, and of those on the import drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the import drive. Leave this empty to send nothing. Names from the default service are"
-msgstr "rangée envía a este servicio las posiciones de las fotos de una unidad de origen, y de las que están en la unidad de importación, redondeadas a un kilómetro aproximadamente, y este responde con el nombre de cada lugar. Cada lugar se consulta una sola vez: la respuesta se guarda en la unidad de importación. Deja este campo vacío para no enviar nada. Los nombres del servicio predeterminado son"
+msgid "rangée sends the positions of the photos of a source, and of those in the import library, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept in the import library. Leave this empty to send nothing. Names from the default service are"
+msgstr "rangée envía a este servicio las posiciones de las fotos de un origen, y de las que están en la fototeca de importación, redondeadas a un kilómetro aproximadamente, y este responde con el nombre de cada lugar. Cada lugar se consulta una sola vez: la respuesta se guarda en la fototeca de importación. Deja este campo vacío para no enviar nada. Los nombres del servicio predeterminado son"
 
 msgid "Photos without a position"
 msgstr "Fotos sin posición"
@@ -5930,8 +5930,8 @@ msgstr "Menos minutos si te mueves rápido, en coche o en tren: la posición de 
 msgid "Longest time between the two photos, in minutes"
 msgstr "Tiempo máximo entre las dos fotos, en minutos"
 
-msgid "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already on the import drive are not changed: those that could borrow a position are under “Can borrow” in the left panel."
-msgstr "A veces una cámara pierde su posición durante un rato. Una foto que ha tomado prestada una posición figura en ese lugar. Las fotos que ya están en la unidad de importación no se modifican: las que podrían tomar prestada una posición están en «Pueden tomar una prestada» en el panel izquierdo."
+msgid "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already in the import library are not changed: those that could borrow a position are under “Can borrow” in the left panel."
+msgstr "A veces una cámara pierde su posición durante un rato. Una foto que ha tomado prestada una posición figura en ese lugar. Las fotos que ya están en la fototeca de importación no se modifican: las que podrían tomar prestada una posición están en «Pueden tomar una prestada» en el panel izquierdo."
 
 msgid "After an import"
 msgstr "Después de una importación"
@@ -6029,8 +6029,8 @@ msgstr "En lugar de las fechas, la línea recuerda entonces lo que muestran las 
 msgid "Not shown again"
 msgstr "No se vuelven a mostrar"
 
-msgid "Nothing is hidden on the import drive."
-msgstr "No hay nada oculto en la unidad de importación."
+msgid "Nothing is hidden in the import library."
+msgstr "No hay nada oculto en la fototeca de importación."
 
 msgid "To hide a memory, or a person, use the button with three dots on its card. The photos of a hidden person come back in no memory."
 msgstr "Para ocultar un recuerdo, o a una persona, usa el botón de tres puntos de su tarjeta. Las fotos de una persona oculta no vuelven en ningún recuerdo."
@@ -6224,8 +6224,8 @@ msgstr "Para encontrar una foto por lo que hay escrito en ella, como un letrero,
 msgid "To find photos by what they show without typing it yourself: a model writes a title, a caption and keywords for photos that have none. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
 msgstr "Para encontrar fotos por lo que muestran sin escribirlo tú: un modelo escribe un título, un pie de foto y palabras clave para las que no tienen. Necesita «Calidad y fotos parecidas», así que marca esa casilla y la mantiene marcada."
 
-msgid "Copy or move the chosen photos to the import drive, and verify each"
-msgstr "Copiar o mover las fotos elegidas a la unidad de importación, y verificar cada una"
+msgid "Copy or move the chosen photos to the import library, and verify each"
+msgstr "Copiar o mover las fotos elegidas a la fototeca de importación, y verificar cada una"
 
 msgid "From"
 msgstr "Desde"
@@ -6236,8 +6236,8 @@ msgstr "Para cuando hay varias tarjetas, teléfonos o cámaras conectados: elige
 msgid "Choose a folder…"
 msgstr "Elegir una carpeta…"
 
-msgid "Import from a folder of your computer or of another drive"
-msgstr "Importar desde una carpeta de tu equipo o de otra unidad"
+msgid "Import from a folder of your computer or of another disk"
+msgstr "Importar desde una carpeta de tu equipo o de otro disco"
 
 msgid "Safer: the photos also stay where they are, until you delete them yourself"
 msgstr "Más seguro: las fotos también se quedan donde están, hasta que las borres tú"
@@ -6266,8 +6266,8 @@ msgstr "Raw"
 msgid "Untick it to save room if you never edit your photos"
 msgstr "Desmárcalo para ahorrar espacio si nunca editas tus fotos"
 
-msgid "Untick it if you only want photos on this drive: videos take much room"
-msgstr "Desmárcalo si solo quieres fotos en esta unidad: los vídeos ocupan mucho"
+msgid "Untick it if you only want photos in this library: videos take much room"
+msgstr "Desmárcalo si solo quieres fotos en esta fototeca: los vídeos ocupan mucho"
 
 msgid "What is not ticked stays where it is, and is never deleted"
 msgstr "Lo que no está marcado se queda donde está y nunca se elimina"
@@ -6278,8 +6278,8 @@ msgstr "Nombre del álbum"
 msgid "An album keeps the photos of an event together, so that you find, share and back them up as a whole. Without one, they are filed by day"
 msgstr "Un álbum mantiene juntas las fotos de un evento: las encuentras, compartes y copias en bloque. Sin álbum, se guardan por día"
 
-msgid "To find these photos by these words later, without typing them on each one. They are written on every photo imported into this album; those already on the drive are left as they are."
-msgstr "Para encontrar después estas fotos por estas palabras, sin escribirlas en cada una. Se escriben en todas las fotos importadas a este álbum; las que ya están en la unidad se quedan como están."
+msgid "To find these photos by these words later, without typing them on each one. They are written on every photo imported into this album; those already in the library are left as they are."
+msgstr "Para encontrar después estas fotos por estas palabras, sin escribirlas en cada una. Se escriben en todas las fotos importadas a este álbum; las que ya están en la fototeca se quedan como están."
 
 msgid "Keywords, separated by commas"
 msgstr "Palabras clave, separadas por comas"
@@ -6290,11 +6290,11 @@ msgstr "Vaciar el nombre del álbum"
 msgid "One line per event: the photos taken one after the other at the same place. An album is optional: lines given the same album go together, and lines without an album are filed by day."
 msgstr "Una línea por evento: las fotos tomadas una tras otra en el mismo lugar. El álbum es opcional: las líneas con el mismo álbum van juntas, y las líneas sin álbum se clasifican por día."
 
-msgid "Every file is read again from the drive and compared with the checksum recorded when it was imported. A full drive takes hours; the check can be stopped and resumed."
-msgstr "Cada archivo se lee de nuevo desde la unidad y se compara con la suma de verificación registrada al importarlo. Una unidad llena tarda horas; la comprobación se puede detener y reanudar."
+msgid "Every file is read again from the library and compared with the checksum recorded when it was imported. A full library takes hours; the check can be stopped and resumed."
+msgstr "Cada archivo se lee de nuevo desde la fototeca y se compara con la suma de verificación registrada al importarlo. Una fototeca llena tarda horas; la comprobación se puede detener y reanudar."
 
-msgid "Reading a whole drive takes hours. Choose one album to check it now"
-msgstr "Leer una unidad entera lleva horas. Elige un álbum para comprobar solo ese ahora"
+msgid "Reading a whole library takes hours. Choose one album to check it now"
+msgstr "Leer una fototeca entera lleva horas. Elige un álbum para comprobar solo ese ahora"
 
 msgid "Resume the previous check (skip the files it already verified)"
 msgstr "Reanudar la comprobación anterior (omitir los archivos que ya verificó)"
@@ -6353,11 +6353,11 @@ msgstr "Tailandés"
 msgid "Vietnamese"
 msgstr "Vietnamita"
 
-msgid "No drive receives the imports"
-msgstr "Ninguna unidad recibe las importaciones"
+msgid "No library receives the imports"
+msgstr "Ninguna fototeca recibe las importaciones"
 
-msgid "On the home page, press “Import here” on the card of the drive your new photos should go to."
-msgstr "En la página de inicio, pulsa «Importar aquí» en la ficha de la unidad a la que deben ir tus fotos nuevas."
+msgid "On the home page, press “Import here” on the card of the library your new photos should go to."
+msgstr "En la página de inicio, pulsa «Importar aquí» en la ficha de la fototeca a la que deben ir tus fotos nuevas."
 
 msgid "Could not save the settings"
 msgstr "No se pudo guardar la configuración"
@@ -6365,8 +6365,8 @@ msgstr "No se pudo guardar la configuración"
 msgid "{} will not be shown again. Settings, Memories brings it back."
 msgstr "{} no volverá a aparecer en los recuerdos. Para recuperarlo: Configuración, Recuerdos."
 
-msgid "Choose an empty folder on the new drive"
-msgstr "Elige una carpeta vacía en la unidad nueva"
+msgid "Choose an empty folder for the new library"
+msgstr "Elige una carpeta vacía para la fototeca nueva"
 
 msgid "Connecting to"
 msgstr "Conectando con"
@@ -6389,14 +6389,14 @@ msgstr "Importar desde una carpeta"
 msgid "New report"
 msgstr "Informe nuevo"
 
-msgid "Ask the drive for its full health report: the system asks for the administrator password"
-msgstr "Pedir a la unidad su informe de salud completo: el sistema pide la contraseña de administrador"
+msgid "Ask the disk for its full health report: the system asks for the administrator password"
+msgstr "Pedir al disco su informe de salud completo: el sistema pide la contraseña de administrador"
 
 msgid "Test the speed"
 msgstr "Probar la velocidad"
 
-msgid "Write a temporary file of up to 1 GB on the drive, read it back, then delete it: about 30 seconds. Your photos are not touched."
-msgstr "Escribir en la unidad un archivo temporal de 1 GB como máximo, leerlo y eliminarlo después: unos 30 segundos. Tus fotos no se tocan."
+msgid "Write a temporary file of up to 1 GB on the disk, read it back, then delete it: about 30 seconds. Your photos are not touched."
+msgstr "Escribir en el disco un archivo temporal de 1 GB como máximo, leerlo y eliminarlo después: unos 30 segundos. Tus fotos no se tocan."
 
 msgid "Do not write"
 msgstr "No escribir"
@@ -6443,14 +6443,14 @@ msgstr "Informe de salud no guardado"
 msgid "No health report"
 msgstr "Ningún informe de salud"
 
-msgid "Drive health not read"
-msgstr "Salud de la unidad no leída"
+msgid "Disk health not read"
+msgstr "Salud del disco no leída"
 
-msgid "Drive health"
-msgstr "Salud de la unidad"
+msgid "Disk health"
+msgstr "Salud del disco"
 
-msgid "The import drive reports a problem"
-msgstr "La unidad de importación notifica un problema"
+msgid "The disk of the import library reports a problem"
+msgstr "El disco de la fototeca de importación notifica un problema"
 
 msgid "No preview"
 msgstr "Sin vista previa"
@@ -6515,8 +6515,8 @@ msgstr "No conectado: se rechazó en el servidor."
 msgid "Choose the photo you found"
 msgstr "Elegir la foto encontrada"
 
-msgid "Open a drive first: the photos go to their album there."
-msgstr "Abre primero una unidad: las fotos van a su álbum allí."
+msgid "Open a library first: the photos go to their album there."
+msgstr "Abre primero una fototeca: las fotos van a su álbum allí."
 
 msgid "Another task is running: wait for it to finish, then press the button again."
 msgstr "Hay otra tarea en marcha: espera a que termine y vuelve a pulsar el botón."
@@ -6551,8 +6551,8 @@ msgstr "Álbum creado:"
 msgid "Rename the album"
 msgstr "Renombrar el álbum"
 
-msgid "Its folder on the drive is renamed; its photos are not touched."
-msgstr "Su carpeta en la unidad cambia de nombre; sus fotos no se tocan."
+msgid "Its folder in the library is renamed; its photos are not touched."
+msgstr "Su carpeta en la fototeca cambia de nombre; sus fotos no se tocan."
 
 msgid "The name is what you look for later: choose the words you will remember"
 msgstr "El nombre es lo que buscarás más tarde: elige palabras que vayas a recordar"
@@ -6560,8 +6560,8 @@ msgstr "El nombre es lo que buscarás más tarde: elige palabras que vayas a rec
 msgid "Album renamed:"
 msgstr "Álbum renombrado:"
 
-msgid "It is in the trash of the drive:"
-msgstr "Está en la papelera de la unidad:"
+msgid "It is in the trash of the library:"
+msgstr "Está en la papelera de la fototeca:"
 
 msgid "the folders by day"
 msgstr "las carpetas por día"
@@ -6596,8 +6596,8 @@ msgstr "ninguna imagen que copiar"
 msgid "Image copied"
 msgstr "Imagen copiada"
 
-msgid "The drive has no photo yet to tell what an image weighs."
-msgstr "La unidad aún no tiene fotos para decir cuánto pesa una imagen."
+msgid "The library has no photo yet to tell what an image weighs."
+msgstr "La fototeca aún no tiene fotos para decir cuánto pesa una imagen."
 
 msgid "rangée cannot be reset while a task is running: stop it, or wait for it to finish."
 msgstr "rangée no se puede restablecer mientras hay una tarea en curso: detenla, o espera a que termine."
@@ -6617,8 +6617,8 @@ msgstr "Salir y detener las tareas"
 msgid "Quit and resume at next launch"
 msgstr "Salir y reanudar en el próximo inicio"
 
-msgid "Quitting stops it before it is done. Resumed, an import, a verification and the albums that wait to be worked on start again where they stopped, the next time their drive is opened; stopped, they do not. See the Tasks panel at the bottom of the window."
-msgstr "Al salir se detiene lo que está en curso antes de que termine. Si se reanudan, una importación, una verificación y los álbumes que esperan a ser procesados continúan donde se detuvieron, la próxima vez que se abra su unidad; si se detienen, no. Consulta el panel Tareas en la parte inferior de la ventana."
+msgid "Quitting stops it before it is done. Resumed, an import, a verification and the albums that wait to be worked on start again where they stopped, the next time their library is opened; stopped, they do not. See the Tasks panel at the bottom of the window."
+msgstr "Al salir se detiene lo que está en curso antes de que termine. Si se reanudan, una importación, una verificación y los álbumes que esperan a ser procesados continúan donde se detuvieron, la próxima vez que se abra su fototeca; si se detienen, no. Consulta el panel Tareas en la parte inferior de la ventana."
 
 msgid "Stopping the tasks before quitting…"
 msgstr "Deteniendo las tareas antes de salir…"
@@ -6650,11 +6650,11 @@ msgstr "Leyendo los archivos:"
 msgid "The 3-2-1 rule"
 msgstr "La regla 3-2-1"
 
-msgid "The room of all your drives"
-msgstr "El espacio de todas tus unidades"
+msgid "The room on all your disks"
+msgstr "El espacio de todos tus discos"
 
-msgid "Open a drive first: a copy is made of it."
-msgstr "Abre primero una unidad: la copia se hace de ella."
+msgid "Open a library first: a copy is made of it."
+msgstr "Abre primero una fototeca: la copia se hace de ella."
 
 msgid "Choose an empty folder for the copy"
 msgstr "Elegir una carpeta vacía para la copia"
@@ -6701,11 +6701,11 @@ msgstr "marcada como en uso por otro ordenador; no se vacía"
 msgid "Looking at the trash of"
 msgstr "Leyendo la papelera de"
 
-msgid "Its trash is empty. Bring its photos to the import drive first, then move them to its trash when asked."
-msgstr "Su papelera está vacía. Lleva primero sus fotos a la unidad de importación y muévelas a su papelera cuando se te pregunte."
+msgid "Its trash is empty. Bring its photos to the import library first, then move them to its trash when asked."
+msgstr "Su papelera está vacía. Lleva primero sus fotos a la fototeca de importación y muévelas a su papelera cuando se te pregunte."
 
-msgid "Empty the drive"
-msgstr "Vaciar la unidad"
+msgid "Empty the library"
+msgstr "Vaciar la fototeca"
 
 msgid "Select photos first"
 msgstr "Selecciona primero unas fotos"
@@ -6728,14 +6728,14 @@ msgstr "Compartido como página web desde el {}. Quien tiene el enlace todavía 
 msgid "The messages could not be kept on your computer"
 msgstr "No se han podido guardar los mensajes en tu equipo"
 
-msgid "Open this drive first, to see what the message is about:"
-msgstr "Para ver aquello de lo que habla el mensaje, abre primero esta unidad:"
+msgid "Open this library first, to see what the message is about:"
+msgstr "Para ver aquello de lo que habla el mensaje, abre primero esta fototeca:"
 
-msgid "These photos are on several drives: select those of one drive at a time"
-msgstr "Estas fotos están en varias unidades: selecciona las de una sola unidad a la vez"
+msgid "These photos are in several libraries: select those of one library at a time"
+msgstr "Estas fotos están en varias fototecas: selecciona las de una sola fototeca a la vez"
 
-msgid "No drive"
-msgstr "Ninguna unidad"
+msgid "No library"
+msgstr "Ninguna fototeca"
 
 msgid "Set the position"
 msgstr "Fijar la posición"
@@ -6863,8 +6863,8 @@ msgstr "marcada como en uso por otro ordenador; no se cambia"
 msgid "No album is to be backed up yet: say here which ones are"
 msgstr "Aún no hay ningún álbum que copiar: di aquí cuáles"
 
-msgid "Open a drive first: it is what is backed up."
-msgstr "Abre primero una unidad: es la que se copia."
+msgid "Open a library first: it is what is backed up."
+msgstr "Abre primero una fototeca: es la que se copia."
 
 msgid "A backup is running already: see the Tasks, where that can be stopped"
 msgstr "Ya hay una copia de seguridad en curso: consulta las Tareas, donde se puede detener"
@@ -6884,17 +6884,17 @@ msgstr "Si continúas, el servidor rechazará las últimas fotos."
 msgid "Back up anyway"
 msgstr "Hacer copia de todos modos"
 
-msgid "“{}” has them: sync it with this drive first."
-msgstr "«{}» los tiene: sincronízala primero con esta unidad."
+msgid "“{}” has them: sync it with this library first."
+msgstr "«{}» los tiene: sincronízala primero con esta fototeca."
 
-msgid "Plug in the other drive, and sync it with this one first."
-msgstr "Conecta la otra unidad y sincronízala primero con esta."
+msgid "Connect the other library, and sync it with this one first."
+msgstr "Conecta la otra fototeca y sincronízala primero con esta."
 
-msgid "You changed these albums on another drive (titles, hearts, names…), and backed them up from there:"
-msgstr "Cambiaste estos álbumes en otra unidad (títulos, corazones, nombres…) e hiciste la copia desde allí:"
+msgid "You changed these albums in another library (titles, hearts, names…), and backed them up from there:"
+msgstr "Cambiaste estos álbumes en otra fototeca (títulos, corazones, nombres…) e hiciste la copia desde allí:"
 
-msgid "This drive does not have these changes. A backup from this drive would replace them with what was there before."
-msgstr "Esta unidad no tiene esos cambios. Una copia desde esta unidad los sustituiría por lo que había antes."
+msgid "This library does not have these changes. A backup from this library would replace them with what was there before."
+msgstr "Esta fototeca no tiene esos cambios. Una copia desde esta fototeca los sustituiría por lo que había antes."
 
 msgid "Sync first?"
 msgstr "¿Sincronizar primero?"
@@ -7001,14 +7001,14 @@ msgstr "En espera"
 msgid "“{}” is no longer connected"
 msgstr "«{}» ya no está conectada"
 
-msgid "Another task is running, which would make the drive look slower than it is. Test the speed once it is over."
-msgstr "Hay otra tarea en marcha: la unidad parecería más lenta de lo que es. Prueba la velocidad cuando termine."
+msgid "Another task is running, which would make the disk look slower than it is. Test the speed once it is over."
+msgstr "Hay otra tarea en marcha: el disco parecería más lento de lo que es. Prueba la velocidad cuando termine."
 
 msgid "Testing the speed: 30 seconds at most. The result is then shown here."
 msgstr "Probando la velocidad: 30 segundos como máximo. El resultado se muestra después aquí."
 
-msgid "Open a drive first: the reports of a memory card are kept on it."
-msgstr "Abre primero una unidad: los informes de una tarjeta de memoria se guardan en ella."
+msgid "Open a library first: the reports of a memory card are kept in it."
+msgstr "Abre primero una fototeca: los informes de una tarjeta de memoria se guardan en ella."
 
 msgid "Script"
 msgstr "Script"
@@ -7019,17 +7019,17 @@ msgstr "Abre rangée para aceptar o no"
 msgid "Select a photo in rangée first"
 msgstr "Selecciona primero una foto en rangée"
 
-msgid "Two open drives have an album called “{}”: rename one of them first"
-msgstr "Dos unidades abiertas tienen un álbum llamado «{}»: cambia primero el nombre de uno de ellos"
+msgid "Two open libraries have an album called “{}”: rename one of them first"
+msgstr "Dos fototecas abiertas tienen un álbum llamado «{}»: cambia primero el nombre de uno de ellos"
 
-msgid "“{}” is not the copy of a drive that is open: first open its original."
-msgstr "«{}» no es la copia de una unidad abierta: abre primero su original."
+msgid "“{}” is not the copy of a library that is open: first open its original."
+msgstr "«{}» no es la copia de una fototeca abierta: abre primero su original."
 
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
 msgstr "Los álbumes no se pueden modificar mientras hay una tarea en curso: espera a que termine."
 
-msgid "New photos do not go to “{}”. To add some to this album, press “Import here” on the card of that drive first."
-msgstr "Las fotos nuevas no van a «{}». Para añadir algunas a este álbum, pulsa primero «Importar aquí» en la ficha de esa unidad."
+msgid "New photos do not go to “{}”. To add some to this album, press “Import here” on the card of that library first."
+msgstr "Las fotos nuevas no van a «{}». Para añadir algunas a este álbum, pulsa primero «Importar aquí» en la ficha de esa fototeca."
 
 msgid "Reading the files dropped on"
 msgstr "Leyendo los archivos soltados sobre"
@@ -7106,26 +7106,26 @@ msgstr "No se pudo reproducir un sonido"
 msgid "connect this folder in Files first"
 msgstr "conecta primero esta carpeta en Archivos"
 
-msgid "No drive can be started here"
-msgstr "Aquí no se puede empezar una unidad"
+msgid "No library can be started here"
+msgstr "Aquí no se puede empezar una fototeca"
 
 msgid "Choose another folder…"
 msgstr "Elegir otra carpeta…"
 
-msgid "Start a new drive in “{}”?"
-msgstr "¿Empezar una unidad nueva en «{}»?"
+msgid "Start a new library in “{}”?"
+msgstr "¿Empezar una fototeca nueva en «{}»?"
 
-msgid "Start this drive"
-msgstr "Empezar esta unidad"
+msgid "Start this library"
+msgstr "Empezar esta fototeca"
 
 msgid "Use it anyway"
 msgstr "Usarla de todos modos"
 
-msgid "Another computer is marked as using this drive"
-msgstr "Hay otro equipo marcado como si estuviera usando esta unidad"
+msgid "Another computer is marked as using this library"
+msgstr "Hay otro equipo marcado como si estuviera usando esta fototeca"
 
-msgid "If rangée is still open on this drive there, using it here as well could damage what rangée keeps on it. If that computer is off, or rangée stopped there without closing, the drive can be used here."
-msgstr "Si rangée sigue abierto allí con esta unidad, usarla también aquí podría dañar lo que rangée guarda en ella. Si ese equipo está apagado, o si rangée se detuvo allí sin cerrarse, la unidad se puede usar aquí."
+msgid "If rangée is still using this library there, using it here as well could damage what rangée keeps in it. If that computer is off, or rangée stopped there without closing, the library can be used here."
+msgstr "Si rangée sigue abierto allí con esta fototeca, usarla también aquí podría dañar lo que rangée guarda en ella. Si ese equipo está apagado, o si rangée se detuvo allí sin cerrarse, la fototeca se puede usar aquí."
 
 msgid "Not compared with “{}”, which is away"
 msgstr "No comparada con «{}», ausente"
@@ -7148,11 +7148,11 @@ msgstr "devuelto a su sitio:"
 msgid "An import was cut short. Photos that were moving are back where they were: {}. Import them again."
 msgstr "Una importación se interrumpió. Fotos que se estaban moviendo y han vuelto a su sitio: {}. Impórtalas de nuevo."
 
-msgid "Could not eject the drive"
-msgstr "No se pudo expulsar la unidad"
+msgid "Could not eject the disk"
+msgstr "No se pudo expulsar el disco"
 
 msgid "ejected, it can be unplugged"
-msgstr "expulsada, ya se puede desconectar"
+msgstr "expulsado, ya se puede desconectar"
 
 msgid "Search:"
 msgstr "Búsqueda:"
@@ -7178,26 +7178,26 @@ msgstr "Código fuente"
 msgid "One photo software to import, sort, share, back up. Running on your laptop only."
 msgstr "Un solo programa de fotos para importar, clasificar, compartir y respaldar. Funciona solo en tu ordenador."
 
-msgid "Choose the drive or the folder where rangée keeps the photos"
-msgstr "Elegir la unidad o la carpeta donde rangée guarda las fotos"
+msgid "Choose the folder or the disk where rangée keeps the photos"
+msgstr "Elegir la carpeta o el disco donde rangée guarda las fotos"
 
-msgid "Copy photos from a card, a phone, a camera or a folder to the import drive"
-msgstr "Copiar fotos de una tarjeta, un teléfono, una cámara o una carpeta a la unidad de importación"
+msgid "Copy photos from a card, a phone, a camera or a folder to the import library"
+msgstr "Copiar fotos de una tarjeta, un teléfono, una cámara o una carpeta a la fototeca de importación"
 
-msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of one of your drives"
-msgstr "Elegir una carpeta vacía, en otro disco o en un NAS, que pasa a ser una segunda copia de una de tus unidades"
+msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of one of your libraries"
+msgstr "Elegir una carpeta vacía, en otro disco o en un NAS, que pasa a ser una segunda copia de una de tus fototecas"
 
-msgid "Start a new drive…"
-msgstr "Empezar una unidad nueva…"
+msgid "Start a new library…"
+msgstr "Empezar una fototeca nueva…"
 
-msgid "When your drive is full: your new photos go to another one, and the albums of the first stay where they are"
-msgstr "Cuando tu unidad está llena: tus fotos nuevas van a otra, y los álbumes de la primera se quedan donde están"
+msgid "When your disk is full: your new photos go to another library, and the albums of the first stay where they are"
+msgstr "Cuando tu disco está lleno: tus fotos nuevas van a otra fototeca, y los álbumes de la primera se quedan donde están"
 
 msgid "Import here"
 msgstr "Importar aquí"
 
-msgid "See the album you last opened on this drive"
-msgstr "Ver el último álbum abierto en esta unidad"
+msgid "See the album you last opened in this library"
+msgstr "Ver el último álbum abierto en esta fototeca"
 
 msgid "Back up everything now"
 msgstr "Hacer ahora todas las copias"
@@ -7217,8 +7217,8 @@ msgstr "Abrir esta copia"
 msgid "Health reports…"
 msgstr "Informes de salud…"
 
-msgid "Close this drive"
-msgstr "Cerrar esta unidad"
+msgid "Close this library"
+msgstr "Cerrar esta fototeca"
 
 msgid "Remove from this list"
 msgstr "Quitar de esta lista"
@@ -7230,16 +7230,16 @@ msgid "Locked"
 msgstr "Bloqueada"
 
 msgid "Connected, no rangée photos here"
-msgstr "Conectada, sin fotos de rangée"
+msgstr "Conectado, sin fotos de rangée"
 
 msgid "Turn on its switch to keep photos on it."
 msgstr "Activa su interruptor para guardar fotos en ella."
 
-msgid "Your new photos go to this drive"
-msgstr "Tus fotos nuevas van a esta unidad"
+msgid "Your new photos go to this library"
+msgstr "Tus fotos nuevas van a esta fototeca"
 
-msgid "Source drive"
-msgstr "Unidad de origen"
+msgid "Source"
+msgstr "Origen"
 
 msgid "Eject"
 msgstr "Expulsar"
@@ -7247,8 +7247,8 @@ msgstr "Expulsar"
 msgid "Choose what to import from it"
 msgstr "Elegir qué importar de él"
 
-msgid "Eject this drive, to unplug it safely"
-msgstr "Expulsar esta unidad, para desconectarla de forma segura"
+msgid "Eject this disk, to unplug it safely"
+msgstr "Expulsar este disco, para desconectarlo de forma segura"
 
 msgid "Phone or camera by USB"
 msgstr "Teléfono o cámara por USB"
@@ -7265,8 +7265,8 @@ msgstr "No se pudo leer"
 msgid "Its photos are not known yet"
 msgstr "Sus fotos aún no se conocen"
 
-msgid "Start by opening a drive: the external disk or the folder that will hold your photos."
-msgstr "Empieza por abrir una unidad: el disco externo o la carpeta que contendrá tus fotos."
+msgid "Start by opening a library: the folder that will hold your photos, on your computer or on an external disk."
+msgstr "Empieza por abrir una fototeca: la carpeta que contendrá tus fotos, en tu equipo o en un disco externo."
 
 msgid "Read how rangée works"
 msgstr "Leer cómo funciona rangée"
@@ -7286,8 +7286,8 @@ msgstr "No se pudo leer: mira el Registro"
 msgid "Counting the photos…"
 msgstr "Contando las fotos…"
 
-msgid "Of the open drives"
-msgstr "De las unidades abiertas"
+msgid "Of the open libraries"
+msgstr "De las fototecas abiertas"
 
 msgid "The trash is empty"
 msgstr "La papelera está vacía"
@@ -7355,11 +7355,11 @@ msgstr "Abrir la configuración para compartir"
 msgid "Holds only some albums"
 msgstr "Solo contiene algunos álbumes"
 
-msgid "This drive keeps only the albums you choose, and those you import on it. You can change that in the settings, under General."
-msgstr "Esta unidad guarda solo los álbumes que eliges, y los que importas en ella. Puedes cambiarlo en la configuración, en General."
+msgid "This library keeps only the albums you choose, and those you import into it. You can change that in the settings, under General."
+msgstr "Esta fototeca guarda solo los álbumes que eliges, y los que importas en ella. Puedes cambiarlo en la configuración, en General."
 
-msgid "This drive keeps only the albums you choose. Choose them on the page of the albums."
-msgstr "Esta unidad guarda solo los álbumes que eliges. Elígelos en la página de los álbumes."
+msgid "This library keeps only the albums you choose. Choose them on the page of the albums."
+msgstr "Esta fototeca guarda solo los álbumes que eliges. Elígelos en la página de los álbumes."
 
 msgid "Comparing with “{}”…"
 msgstr "Comparando con «{}»…"
@@ -7367,20 +7367,20 @@ msgstr "Comparando con «{}»…"
 msgid "What a sync would do"
 msgstr "Lo que haría una sincronización"
 
-msgid "Comparing with the import drive…"
-msgstr "Comparando con la unidad de importación…"
+msgid "Comparing with the import library…"
+msgstr "Comparando con la fototeca de importación…"
 
-msgid "What this drive has that the import drive lacks"
-msgstr "Lo que esta unidad tiene y le falta a la unidad de importación"
+msgid "What this library has that the import library lacks"
+msgstr "Lo que esta fototeca tiene y le falta a la fototeca de importación"
 
 msgid "Not connected: its pictures are those of the last time it was"
 msgstr "No conectada: sus imágenes son las de la última vez que lo estuvo"
 
-msgid "On: you see the photos of this drive, beside those of the other open drives. Turning it off changes nothing on the drive and does not eject it."
-msgstr "Activado: ves las fotos de esta unidad junto con las de las otras unidades abiertas. Desactivarlo no cambia nada en la unidad ni la expulsa."
+msgid "On: you see the photos of this library, beside those of the other open libraries. Turning it off changes nothing in the library and does not eject its disk."
+msgstr "Activado: ves las fotos de esta fototeca junto con las de las otras fototecas abiertas. Desactivarlo no cambia nada en la fototeca ni expulsa su disco."
 
-msgid "Turn this on to put your new photos on this drive."
-msgstr "Activa esto para poner tus fotos nuevas en esta unidad."
+msgid "Turn this on to put your new photos in this library."
+msgstr "Activa esto para poner tus fotos nuevas en esta fototeca."
 
 msgid "Add a lens"
 msgstr "Añadir un objetivo"
@@ -7436,8 +7436,8 @@ msgstr "Base de datos principal"
 msgid "Reading the files…"
 msgstr "Leyendo los archivos…"
 
-msgid "Plug in a source drive, or choose a folder."
-msgstr "Conecta una unidad de origen, o elige una carpeta."
+msgid "Plug in a card, a phone or a disk, or choose a folder."
+msgstr "Conecta una tarjeta, un teléfono o un disco, o elige una carpeta."
 
 msgid "Not possible: these files are write-protected. On a card, check the lock switch"
 msgstr "No es posible: estos archivos están protegidos contra escritura. En una tarjeta, comprueba el seguro"
@@ -7490,8 +7490,8 @@ msgstr "archivos"
 msgid "Goes to"
 msgstr "Va a"
 
-msgid "The import drive reports a problem with its health:"
-msgstr "La unidad de importación notifica un problema de salud:"
+msgid "The disk of the import library reports a problem with its health:"
+msgstr "El disco de la fototeca de importación notifica un problema de salud:"
 
 msgid "The album"
 msgstr "El álbum"
@@ -7529,14 +7529,14 @@ msgstr "Esta copia se está comprobando: espera a que termine, o detén la compr
 msgid "Could not keep the tasks for the next launch"
 msgstr "No se pudieron guardar las tareas para el próximo inicio"
 
-msgid "An import waits to be resumed. Plug in its origin, then open the drive again:"
-msgstr "Hay una importación a la espera de reanudarse. Conecta su origen y luego abre de nuevo la unidad:"
+msgid "An import waits to be resumed. Plug in its origin, then open the library again:"
+msgstr "Hay una importación a la espera de reanudarse. Conecta su origen y luego abre de nuevo la fototeca:"
 
 msgid "Resuming the import from"
 msgstr "Reanudando la importación desde"
 
-msgid "Photos wait to be brought. Plug in their drive, then open the import drive again:"
-msgstr "Hay fotos a la espera de traerse. Conecta su unidad y luego abre de nuevo la unidad de importación:"
+msgid "Photos wait to be brought. Connect their library, then open the import library again:"
+msgstr "Hay fotos a la espera de traerse. Conecta su fototeca y luego abre de nuevo la fototeca de importación:"
 
 msgid "Open a page of photos first"
 msgstr "Abre primero una página de fotos"
@@ -7641,10 +7641,10 @@ msgid_plural "{} photos to complete"
 msgstr[0] "{} foto por completar"
 msgstr[1] "{} fotos por completar"
 
-msgid "{} left out, in the trash of the import drive"
-msgid_plural "{} left out, in the trash of the import drive"
-msgstr[0] "{} omitida, en la papelera de la unidad de importación"
-msgstr[1] "{} omitidas, en la papelera de la unidad de importación"
+msgid "{} left out, in the trash of the import library"
+msgid_plural "{} left out, in the trash of the import library"
+msgstr[0] "{} omitida, en la papelera de la fototeca de importación"
+msgstr[1] "{} omitidas, en la papelera de la fototeca de importación"
 
 msgid "This photo goes to Wikimedia Commons."
 msgid_plural "These photos go to Wikimedia Commons."
@@ -7726,20 +7726,20 @@ msgid_plural "{} photos are taken out: they are deleted online, and stay in your
 msgstr[0] "{} foto se quita: se borra en línea y se queda en tu álbum."
 msgstr[1] "{} fotos se quitan: se borran en línea y se quedan en tu álbum."
 
-msgid "{} photo stays: the import drive no longer holds it whole."
-msgid_plural "{} photos stay: the import drive no longer holds them whole."
-msgstr[0] "{} foto se queda: la unidad de importación ya no la tiene entera."
-msgstr[1] "{} fotos se quedan: la unidad de importación ya no las tiene enteras."
+msgid "{} photo stays: the import library no longer holds it whole."
+msgid_plural "{} photos stay: the import library no longer holds them whole."
+msgstr[0] "{} foto se queda: la fototeca de importación ya no la tiene entera."
+msgstr[1] "{} fotos se quedan: la fototeca de importación ya no las tiene enteras."
 
-msgid "{} photo stays: it was changed there, and the import drive does not have the change."
-msgid_plural "{} photos stay: they were changed there, and the import drive does not have the changes."
-msgstr[0] "{} foto se queda: se cambió allí, y la unidad de importación no tiene el cambio."
-msgstr[1] "{} fotos se quedan: se cambiaron allí, y la unidad de importación no tiene los cambios."
+msgid "{} photo stays: it was changed there, and the import library does not have the change."
+msgid_plural "{} photos stay: they were changed there, and the import library does not have the changes."
+msgstr[0] "{} foto se queda: se cambió allí, y la fototeca de importación no tiene el cambio."
+msgstr[1] "{} fotos se quedan: se cambiaron allí, y la fototeca de importación no tiene los cambios."
 
-msgid "{} photo stays: its copy on the import drive is damaged or cannot be read."
-msgid_plural "{} photos stay: their copies on the import drive are damaged or cannot be read."
-msgstr[0] "{} foto se queda: su copia en la unidad de importación está dañada o no se puede leer."
-msgstr[1] "{} fotos se quedan: sus copias en la unidad de importación están dañadas o no se pueden leer."
+msgid "{} photo stays: its copy in the import library is damaged or cannot be read."
+msgid_plural "{} photos stay: their copies in the import library are damaged or cannot be read."
+msgstr[0] "{} foto se queda: su copia en la fototeca de importación está dañada o no se puede leer."
+msgstr[1] "{} fotos se quedan: sus copias en la fototeca de importación están dañadas o no se pueden leer."
 
 msgid "{} photo in the trash of “{from}” is also on “{to}”. It will be deleted from “{from}” for good, once its copy on “{to}” is read and found the same."
 msgid_plural "{} photos in the trash of “{from}” are also on “{to}”. They will be deleted from “{from}” for good, once their copies on “{to}” are read and found the same."
@@ -7751,10 +7751,10 @@ msgid_plural "{} photos are not in the trash, and stay."
 msgstr[0] "{} foto no está en la papelera, y se queda."
 msgstr[1] "{} fotos no están en la papelera, y se quedan."
 
-msgid "Also delete {} photo you threw away, which is not among those of the import drive"
-msgid_plural "Also delete {} photos you threw away, which are not among those of the import drive"
-msgstr[0] "Eliminar también {} foto que tiraste, y que no está entre las de la unidad de importación"
-msgstr[1] "Eliminar también {} fotos que tiraste, y que no están entre las de la unidad de importación"
+msgid "Also delete {} photo you threw away, which is not among those of the import library"
+msgid_plural "Also delete {} photos you threw away, which are not among those of the import library"
+msgstr[0] "Eliminar también {} foto que tiraste, y que no está entre las de la fototeca de importación"
+msgstr[1] "Eliminar también {} fotos que tiraste, y que no están entre las de la fototeca de importación"
 
 msgid "Photos you gave {} heart or more"
 msgid_plural "Photos you gave {} hearts or more"
@@ -7791,10 +7791,10 @@ msgid_plural "The next sync deletes its {} photos, not before: until then you ca
 msgstr[0] "La próxima sincronización borrará su foto, no antes: hasta entonces puedes cambiar de idea."
 msgstr[1] "La próxima sincronización borrará sus {} fotos, no antes: hasta entonces puedes cambiar de idea."
 
-msgid "{} file is in its trash on this drive. Empty it, then sync again."
-msgid_plural "{} files are in its trash on this drive. Empty it, then sync again."
-msgstr[0] "{} archivo está en su papelera en esta unidad. Vacíala y vuelve a sincronizar."
-msgstr[1] "{} archivos están en su papelera en esta unidad. Vacíala y vuelve a sincronizar."
+msgid "{} file is in its trash in this library. Empty it, then sync again."
+msgid_plural "{} files are in its trash in this library. Empty it, then sync again."
+msgstr[0] "{} archivo está en su papelera en esta fototeca. Vacíala y vuelve a sincronizar."
+msgstr[1] "{} archivos están en su papelera en esta fototeca. Vacíala y vuelve a sincronizar."
 
 msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"
@@ -7883,8 +7883,8 @@ msgstr[1] "{} copias ahora"
 
 msgid "{} kind of disk now"
 msgid_plural "{} kinds of disk now"
-msgstr[0] "{} tipo de unidad ahora"
-msgstr[1] "{} tipos de unidad ahora"
+msgstr[0] "{} tipo de disco ahora"
+msgstr[1] "{} tipos de disco ahora"
 
 msgid "Your AI assistant would change {} photo"
 msgid_plural "Your AI assistant would change {} photos"
@@ -7911,20 +7911,20 @@ msgid_plural "{} new photos brought and verified"
 msgstr[0] "{} foto nueva traída y verificada"
 msgstr[1] "{} fotos nuevas traídas y verificadas"
 
-msgid "{} photo moved to the trash of the drive it comes from"
-msgid_plural "{} photos moved to the trash of the drive they come from"
-msgstr[0] "{} foto movida a la papelera de su unidad de origen"
-msgstr[1] "{} fotos movidas a la papelera de su unidad de origen"
+msgid "{} photo moved to the trash of the library it comes from"
+msgid_plural "{} photos moved to the trash of the library they come from"
+msgstr[0] "{} foto movida a la papelera de su fototeca de origen"
+msgstr[1] "{} fotos movidas a la papelera de su fototeca de origen"
 
 msgid "{} photo is back in its album."
 msgid_plural "{} photos are back in their album."
 msgstr[0] "{} foto ha vuelto a su álbum."
 msgstr[1] "{} fotos han vuelto a su álbum."
 
-msgid "{} photo was on the drive already."
-msgid_plural "{} photos were on the drive already."
-msgstr[0] "{} foto ya estaba en la unidad."
-msgstr[1] "{} fotos ya estaban en la unidad."
+msgid "{} photo was in the library already."
+msgid_plural "{} photos were in the library already."
+msgstr[0] "{} foto ya estaba en la fototeca."
+msgstr[1] "{} fotos ya estaban en la fototeca."
 
 msgid "{} file did NOT come back: the Log says why."
 msgid_plural "{} files did NOT come back: the Log says why."
@@ -8011,10 +8011,10 @@ msgid_plural "photos deleted from the trash"
 msgstr[0] "foto eliminada de la papelera"
 msgstr[1] "fotos eliminadas de la papelera"
 
-msgid "photo will be deleted from the drive"
-msgid_plural "photos will be deleted from the drive"
-msgstr[0] "foto se eliminará de la unidad"
-msgstr[1] "fotos se eliminarán de la unidad"
+msgid "photo will be deleted from the library"
+msgid_plural "photos will be deleted from the library"
+msgstr[0] "foto se eliminará de la fototeca"
+msgstr[1] "fotos se eliminarán de la fototeca"
 
 msgid "It cannot be taken back afterwards."
 msgid_plural "They cannot be taken back afterwards."
@@ -8026,10 +8026,10 @@ msgid_plural "photos and films there"
 msgstr[0] "foto o vídeo ahí"
 msgstr[1] "fotos y vídeos ahí"
 
-msgid "An image weighs about {weight}, from {} photo of the drive."
-msgid_plural "An image weighs about {weight} on average, from {} photos of the drive."
-msgstr[0] "Una imagen pesa unos {weight}, según {} foto de la unidad."
-msgstr[1] "Una imagen pesa de media unos {weight}, según {} fotos de la unidad."
+msgid "An image weighs about {weight}, from {} photo of the library."
+msgid_plural "An image weighs about {weight} on average, from {} photos of the library."
+msgstr[0] "Una imagen pesa unos {weight}, según {} foto de la fototeca."
+msgstr[1] "Una imagen pesa de media unos {weight}, según {} fotos de la fototeca."
 
 msgid "album to delete from the copy"
 msgid_plural "albums to delete from the copy"
@@ -8076,10 +8076,10 @@ msgid_plural "Tasks are still running"
 msgstr[0] "Aún hay una tarea en curso"
 msgstr[1] "Aún hay tareas en curso"
 
-msgid "{} photo of these albums is on the import drive, with all that goes with it."
-msgid_plural "{} photos of these albums are on the import drive, with all that goes with them."
-msgstr[0] "{} foto de estos álbumes está en la unidad de importación, con todo lo que la acompaña."
-msgstr[1] "{} fotos de estos álbumes están en la unidad de importación, con todo lo que las acompaña."
+msgid "{} photo of these albums is in the import library, with all that goes with it."
+msgid_plural "{} photos of these albums are in the import library, with all that goes with them."
+msgstr[0] "{} foto de estos álbumes está en la fototeca de importación, con todo lo que la acompaña."
+msgstr[1] "{} fotos de estos álbumes están en la fototeca de importación, con todo lo que las acompaña."
 
 msgid "{} photo is waiting to be backed up."
 msgid_plural "{} photos are waiting to be backed up."

@@ -106,8 +106,8 @@ pub fn features() -> Vec<Feature> {
         ),
         feature(
             "rangee-health-symbolic",
-            tr("Verify the drives"),
-            "check that no file of the drive is damaged",
+            tr("Verify the libraries"),
+            "check that no file of the library is damaged",
             || Message::Go(Place::Verify),
         ),
         setting(

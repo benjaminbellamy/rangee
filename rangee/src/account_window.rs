@@ -199,7 +199,7 @@ fn ovh_fields(column: &gtk::Box, sender: &Sender<Message>) -> [gtk::PasswordEntr
     ]
     .map(|(name, tooltip)| secret_field(column, &name, &tooltip));
     column.append(&setting_note(&tr(
-        "The three codes are kept in the keyring of your computer, never on the drive.",
+        "The three codes are kept in the keyring of your computer, never in the library.",
     )));
     fields
 }
@@ -389,7 +389,7 @@ pub fn open(
         ),
     );
     column.append(&setting_note(&tr(
-        "A container is the place your files go to. Others say bucket. The keys are kept in the keyring of your computer, never on the drive.",
+        "A container is the place your files go to. Others say bucket. The keys are kept in the keyring of your computer, never in the library.",
     )));
     sides.append(&at_ovh(sender));
 
@@ -485,7 +485,7 @@ pub fn open(
     of_password.append(&setting_note(&format!(
         "{} {}",
         tr("The company that hosts your website gives the server, the user and the password, often under “FTP access”."),
-        tr("The password is kept in the keyring of your computer, never on the drive."),
+        tr("The password is kept in the keyring of your computer, never in the library."),
     )));
     column.append(&of_password);
     let of_key = gtk::Box::new(gtk::Orientation::Vertical, 8);
@@ -511,7 +511,7 @@ pub fn open(
         ),
     );
     of_key.append(&setting_note(&tr(
-        "rangée remembers where this file is, and never copies it. The passphrase is kept in the keyring of your computer, never on the drive.",
+        "rangée remembers where this file is, and never copies it. The passphrase is kept in the keyring of your computer, never in the library.",
     )));
     column.append(&of_key);
 
@@ -536,10 +536,10 @@ pub fn open(
         tr(
             "Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create.",
         ),
-        tr("It is kept in the keyring of your computer, never on the drive."),
+        tr("It is kept in the keyring of your computer, never in the library."),
     )));
     let browser = tr(
-        "Connect opens it in your browser: say yes there, and rangée is connected. rangée never sees your password. The key it is given is kept in the keyring of your computer, never on the drive.",
+        "Connect opens it in your browser: say yes there, and rangée is connected. rangée never sees your password. The key it is given is kept in the keyring of your computer, never in the library.",
     );
     let (column, _) = page(Kind::Pixelfed.code());
     let pixelfed = field(

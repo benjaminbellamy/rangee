@@ -89,7 +89,7 @@ impl SharedPage {
         };
         page.append(&left_label(&place.account.called(), Some("title-1")));
         page.append(&dim(&tr(
-            "The albums you share from here as a web page, whatever drive holds their photos.",
+            "The albums you share from here as a web page, whatever library holds their photos.",
         )));
         let settings = labelled_button(
             &self.sender,

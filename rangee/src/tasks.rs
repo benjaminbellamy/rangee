@@ -177,13 +177,13 @@ pub fn spawn_sync(
                 for album in &report.removed {
                     post(
                         &sender,
-                        Message::Log(format!("{} {album}", tr("no longer on the drive:"))),
+                        Message::Log(format!("{} {album}", tr("no longer in the library:"))),
                     );
                 }
                 for discrepancy in &report.discrepancies {
                     let what = match discrepancy.kind {
                         DiscrepancyKind::Untracked => tr("not imported by rangée:"),
-                        DiscrepancyKind::Missing => tr("MISSING from the drive:"),
+                        DiscrepancyKind::Missing => tr("MISSING from the library:"),
                         DiscrepancyKind::Changed => tr("CHANGED since it was imported:"),
                         DiscrepancyKind::Unreadable => tr("XMP file that cannot be read:"),
                         DiscrepancyKind::Scattered => {
@@ -550,7 +550,7 @@ pub fn spawn_empty_brought(
     thread::spawn(move || {
         // Counted twice, as the pace expects of what is copied.
         let mut pace = Pace::new(2 * bytes);
-        let reading = tr("Reading the photos of the import drive");
+        let reading = tr("Reading the photos of the import library");
         let done = empty_brought(
             &here,
             &there,
@@ -578,7 +578,7 @@ pub fn spawn_empty_brought(
             Err(error) => {
                 let summary = format!(
                     "{}: {}",
-                    tr("The drive was not emptied"),
+                    tr("The library was not emptied"),
                     album_places::refusal(&error)
                 );
                 return finish(&sender, task, summary, true);
@@ -772,7 +772,7 @@ fn names_here(here: &Path, albums: &[Option<String>]) -> rangee_core::Result<Vec
 }
 
 fn nothing_moved() -> String {
-    tr("Nothing moved on the drive they come from")
+    tr("Nothing moved in the library they come from")
 }
 
 /// Moves to the trash at `there` the photos of these albums that are all at
@@ -784,8 +784,8 @@ fn moved_there(
 ) -> rangee_core::Result<String> {
     let moved = trash_brought(here, there, albums, &rangee_core::now_utc())?;
     Ok(ngettext(
-        "{} photo moved to the trash of the drive it comes from",
-        "{} photos moved to the trash of the drive they come from",
+        "{} photo moved to the trash of the library it comes from",
+        "{} photos moved to the trash of the library they come from",
         moved as u32,
     )
     .replace("{}", &moved.to_string()))
@@ -2197,7 +2197,7 @@ pub fn spawn_ask(
                     });
                 }
             };
-            let root = root.ok_or_else(|| tr("Open a drive first."))?;
+            let root = root.ok_or_else(|| tr("Open a library first."))?;
             let library = Library::open_or_create(&root).map_err(said)?;
             let (search, left_out) =
                 asked::search_for(&library, &wanted, language).map_err(said)?;
@@ -3017,7 +3017,7 @@ pub fn spawn_save_mosaic(
                         false,
                     ),
                     (None, Some(Outcome::AlreadyInLibrary { .. })) => {
-                        (tr("This mosaic is already on the drive"), false)
+                        (tr("This mosaic is already in the library"), false)
                     }
                     (Some(error), _) => (format!("{}: {error}", failed()), true),
                     (None, Some(Outcome::Failed { reason, .. })) => {
@@ -3437,7 +3437,7 @@ pub fn spawn_check_storage(
                     wanted.extend(photos.iter().map(|photo| photo.id));
                 }
             }
-            let all = all.ok_or_else(|| tr("No drive is open"))?;
+            let all = all.ok_or_else(|| tr("No library is open"))?;
             kept::keep_drive(&kept::drives_folder(), &name, &all)
                 .map_err(|error| error.to_string())?;
             if wanted.is_empty() {
@@ -3565,7 +3565,7 @@ pub fn spawn_backup(
                     newer,
                 };
                 post(&sender, waits);
-                let summary = tr("Backup not started: another drive sent newer changes");
+                let summary = tr("Backup not started: another library sent newer changes");
                 return finish(&sender, task, summary, false);
             }
             Ok(Some(report)) => {
@@ -3670,7 +3670,7 @@ fn not_there(error: rangee_core::Error) -> String {
             tr("This folder is not empty. Choose an empty one, or make a new one.")
         }
         rangee_core::Error::InALibrary(_) => {
-            tr("This folder is inside a drive of rangée. Choose one that is outside.")
+            tr("This folder is inside a library of rangée. Choose one that is outside.")
         }
         _ => error.to_string(),
     }
@@ -3694,7 +3694,7 @@ pub fn spawn_look_at_drive(sender: Sender<Message>, folder: PathBuf) {
 fn room_for_a_drive(folder: &Path, to_open: bool) -> Result<u64, String> {
     can_start_in(folder).map_err(|error| match error {
         rangee_core::Error::NotEmpty(_) if to_open => tr(
-            "This folder is not a drive of rangée, and it is not empty. If it holds your photos, start a new drive in an empty folder, then import them from this one: on the Import page, press “Choose a folder…”.",
+            "This folder is not a library of rangée, and it is not empty. If it holds your photos, start a new library in an empty folder, then import them from this one: on the Import page, press “Choose a folder…”.",
         ),
         error => not_there(error),
     })?;
@@ -3707,7 +3707,7 @@ pub fn spawn_look_at_new_drive(sender: Sender<Message>, folder: PathBuf) {
         let look = || {
             if Library::exists(&folder) {
                 return Err(tr(
-                    "This folder is a drive of rangée already. To put your new photos on it, press “Import here” on its card, on the home page.",
+                    "This folder is a library of rangée already. To put your new photos in it, press “Import here” on its card, on the home page.",
                 ));
             }
             room_for_a_drive(&folder, false)
@@ -3923,8 +3923,8 @@ fn brought_back_summary(back: &BroughtBack) -> String {
     }
     if back.already > 0 {
         let text = ngettext(
-            "{} photo was on the drive already.",
-            "{} photos were on the drive already.",
+            "{} photo was in the library already.",
+            "{} photos were in the library already.",
             back.already as u32,
         );
         told.push(count(text, back.already));
@@ -4757,7 +4757,7 @@ fn remember_albums(root: &Path) -> Result<Vec<String>, String> {
         };
         let (pictures, errors) = pictures_among(files);
         if !root.is_dir() {
-            return Err(tr("The drive was unplugged"));
+            return Err(tr("The disk of the library was unplugged"));
         }
         untold.extend(errors.iter().map(ToString::to_string));
         let (ids, pictures): (Vec<u64>, Vec<Thumbnail>) = pictures.into_iter().unzip();
@@ -5202,7 +5202,7 @@ fn describe(file: &ImportedFile) -> String {
         Outcome::AlreadyInLibrary { existing } => {
             format!(
                 "{} {name} = {}",
-                tr("already on the drive:"),
+                tr("already in the library:"),
                 existing.display()
             )
         }
@@ -5217,9 +5217,9 @@ fn describe_keep(path: &Path, reason: &KeepReason) -> String {
         KeepReason::Renamed => tr("it was stored under another name"),
         KeepReason::ChangedOnCard => tr("it changed after being read"),
         KeepReason::LibraryCopyDiffers if is_xmp(&path.to_string_lossy()) => {
-            tr("its photo was already on the drive, where something else may be said of it")
+            tr("its photo was already in the library, where something else may be said of it")
         }
-        KeepReason::LibraryCopyDiffers => tr("the copy already on the drive is damaged"),
+        KeepReason::LibraryCopyDiffers => tr("the copy already in the library is damaged"),
         KeepReason::ReadOnlyCard => {
             tr("the origin is read-only (on a card, check the lock switch)")
         }
@@ -5662,13 +5662,13 @@ pub fn spawn_move_photos(
         let mut summary = crate::window::moved_summary(told.moved, &told.kept, &to.label);
         if told.from_elsewhere > 0 {
             let what = tr(
-                "Those of another drive were copied and checked: the first ones are in the trash of the album they left",
+                "Those of another library were copied and checked: the first ones are in the trash of the album they left",
             );
             summary = format!("{summary}. {what}");
         }
         if !told.not_brought.is_empty() {
             let what =
-                tr("Left where they were, not copied or in another album of that drive already:");
+                tr("Left where they were, not copied or in another album of that library already:");
             summary = format!("{summary}. {what} {}", told.not_brought.join(", "));
         }
         if told.stopped {
@@ -6362,7 +6362,7 @@ pub fn spawn_speed_test(
         let mut written = |done: f64, reads: bool| {
             tell(done, &|| match reads {
                 false => tr("Writing a temporary file"),
-                true => tr("Reading it back from the drive"),
+                true => tr("Reading it back from the library"),
             })
         };
         let measured = match tested {
@@ -6656,7 +6656,7 @@ pub fn spawn_import(
                 let mut summary = format!(
                     "{copied} {}, {known} {}, {renamed} {}, {failed} {}, {undated} {}",
                     tr("copied and verified"),
-                    tr("already on the drive"),
+                    tr("already in the library"),
                     tr("renamed"),
                     tr("failed"),
                     tr("without a shooting date"),
@@ -6831,7 +6831,7 @@ fn verify(
                         Problem::Missing => tr("MISSING:"),
                         Problem::ChecksumMismatch => tr("CORRUPTED (content changed):"),
                         Problem::DeviceReadError(_) => {
-                            tr("CORRUPTED (the drive or the file system refused to read it):")
+                            tr("CORRUPTED (the disk or the file system refused to read it):")
                         }
                         Problem::Unreadable(_) => tr("UNREADABLE:"),
                     };
@@ -6904,7 +6904,7 @@ mod tests {
         };
         assert_eq!(
             brought_back_summary(&back(2, 1, 0, false)),
-            "2 photos are back in their album. 1 photo was on the drive already."
+            "2 photos are back in their album. 1 photo was in the library already."
         );
         assert_eq!(
             brought_back_summary(&back(0, 0, 1, false)),

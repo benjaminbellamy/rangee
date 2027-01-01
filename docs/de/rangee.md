@@ -9,8 +9,8 @@ Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie l�
 - [Wofür *rangée* da ist](#wofür-rangée-da-ist)
 - [Hier verwendete Begriffe](#hier-verwendete-begriffe)
 - [Ein typischer Arbeitsablauf](#ein-typischer-arbeitsablauf)
-- [Ihre Laufwerke](#ihre-laufwerke)
-- [Kopien eines Laufwerks](#kopien-eines-laufwerks)
+- [Ihre Sammlungen](#ihre-sammlungen)
+- [Kopien einer Sammlung](#kopien-einer-sammlung)
 - [Die Fotos einer Reise nach Hause holen](#die-fotos-einer-reise-nach-hause-holen)
 - [Konten](#konten)
 - [Online sichern](#online-sichern)
@@ -32,8 +32,8 @@ Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie l�
 - [Auf Pixelfed teilen](#auf-pixelfed-teilen)
 - [Ein Album als Webseite teilen](#ein-album-als-webseite-teilen)
 - [Lizenz, Name und Codes auf geteilten Fotos](#lizenz-name-und-codes-auf-geteilten-fotos)
-- [Überprüfen, und der Zustand der Laufwerke](#überprüfen-und-der-zustand-der-laufwerke)
-- [Wie Fotos auf dem Laufwerk abgelegt werden](#wie-fotos-auf-dem-laufwerk-abgelegt-werden)
+- [Überprüfen, und der Zustand der Festplatten](#überprüfen-und-der-zustand-der-festplatten)
+- [Wie Fotos in der Sammlung abgelegt werden](#wie-fotos-in-der-sammlung-abgelegt-werden)
 - [Privatsphäre und das Netzwerk](#privatsphäre-und-das-netzwerk)
 - [Einstellungen](#einstellungen)
 - [Tastatur](#tastatur)
@@ -54,15 +54,15 @@ eigenen Rechner läuft, ohne Konto und ohne Abonnement.
 Die verschlüsselte Sicherung geht an S3-kompatiblen Speicher, den Sie mieten
 oder selbst betreiben, oder über SFTP, FTPS oder FTP an einen Server, etwa den
 Ihrer Website. Ein Album lässt sich über dieselben Orte als Webseite teilen.
-Mit Ihrem Laufwerk, einer synchronisierten Kopie auf einer zweiten Platte oder
-einem NAS und dieser Sicherung anderswo folgen Ihre Fotos der
+Mit Ihrer Fotosammlung, einer synchronisierten Kopie auf einer zweiten
+Festplatte oder einem NAS und dieser Sicherung anderswo folgen Ihre Fotos der
 [3-2-1-Regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drei
 Kopien, auf zwei Arten von Speicher, eine davon außer Haus.
 
 *rangée* holt die Fotos von einer Speicherkarte, einem Telefon oder einer
-Kamera, legt sie auf einem Ihrer Laufwerke ab, weist nach, dass jede Kopie
+Kamera, legt sie in einer Ihrer Fotosammlungen ab, weist nach, dass jede Kopie
 ihrem Original gleicht, und hilft Ihnen dann, sie zu finden, zu sortieren und
-zu teilen. Ein Telefon oder eine Kamera, die als gewöhnliches Laufwerk
+zu teilen. Ein Telefon oder eine Kamera, die als gewöhnliche Festplatte
 erscheinen, werden wie eine Speicherkarte gelesen, alle anderen über
 [PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol).
 
@@ -72,15 +72,14 @@ Es beruht auf einigen Grundsätzen:
   gewöhnliche Dateien in gewöhnlichen Ordnern, benannt nach Datum und
   Album. Nichts davon braucht *rangée*, um geöffnet, verschoben oder geprüft
   zu werden.
-- **Eine Kopie zählt erst, wenn sie nachgewiesen ist.** Jede Datei wird vom
-  Laufwerk zurückgelesen und mit ihrem Original verglichen, bevor *rangée*
-  sie als importiert meldet und bevor irgendetwas von der Karte gelöscht
-  wird.
-- **Das Laufwerk ist für sich allein vollständig.** Alles, was *rangée* über
-  Ihre Fotos weiß, liegt auf dem Laufwerk, neben den Fotos. Der Rechner
-  behält nur die Einstellungen und, für die Startseite, einige kleine Bilder
-  und die Zahlen Ihrer Laufwerke. Schließen Sie das Laufwerk an einen
-  anderen Rechner an, und alles ist da.
+- **Eine Kopie zählt erst, wenn sie nachgewiesen ist.** Jede Datei wird aus der
+  Sammlung zurückgelesen und mit ihrem Original verglichen, bevor *rangée* sie
+  als importiert meldet und bevor irgendetwas von der Karte gelöscht wird.
+- **Die Sammlung ist für sich allein vollständig.** Alles, was *rangée* über
+  Ihre Fotos weiß, liegt in der Sammlung, neben den Fotos. Der Rechner behält
+  nur die Einstellungen und, für die Startseite, einige kleine Bilder und die
+  Zahlen Ihrer Sammlungen. Schließen Sie ihre Festplatte an einen anderen
+  Rechner an, und alles ist da.
 - **Originale werden nie verändert.** Was Sie über ein Foto sagen, kommt in
   eine kleine Standarddatei daneben.
 - **Nichts verlässt den Rechner, wenn Sie es nicht verlangen.** Gesichter,
@@ -96,10 +95,10 @@ getestet.
 
 ### Warum es wichtig ist, dass alles lokal bleibt
 
-- **Ihre Daten gehören Ihnen, und nur Ihnen.** Ihre Fotos, die Gesichter
-  Ihrer Familie und Ihrer Freunde und die Orte, die Sie besuchen, liegen auf
-  Ihren eigenen Laufwerken. Keine Firma liest sie, verkauft sie oder
-  trainiert eine KI damit.
+- **Ihre Daten gehören Ihnen, und nur Ihnen.** Ihre Fotos, die Gesichter Ihrer
+  Familie und Ihrer Freunde und die Orte, die Sie besuchen, liegen auf Ihren
+  eigenen Festplatten. Keine Firma liest sie, verkauft sie oder trainiert eine
+  KI damit.
 - **Kein Datenleck bei *rangée*.** *rangée* hat kein Konto und keinen Server,
   der Ihre Fotos aufbewahrt: Dort gibt es nichts zu stehlen. Das Wenige, das
   über das Netzwerk geht, steht unter [Privatsphäre und das
@@ -134,18 +133,19 @@ haben das Recht:
 
 ## Hier verwendete Begriffe
 
-- **Laufwerk**: der Ordner, der Ihre Fotos enthält. Das kann eine externe
-  Festplatte, ein Ordner Ihres Rechners oder ein Netzwerkordner sein.
-- **Offenes Laufwerk**: ein Laufwerk, dessen Alben Sie sehen und ändern.
-  Mehrere können gleichzeitig offen sein.
-- **Import-Laufwerk**: das offene Laufwerk, auf das Ihre neuen Fotos kommen.
-  Es gibt nur eines.
-- **Synchronisierte Kopie**: ein Laufwerk, das die Alben eines anderen
+- **Fotosammlung**, kurz „Sammlung“: der Ordner, der Ihre Fotos enthält. Er
+  kann auf Ihrem Rechner, auf einer externen Festplatte oder im Netzwerk
+  liegen.
+- **Offene Sammlung**: eine Sammlung, deren Alben Sie sehen und ändern. Mehrere
+  können gleichzeitig offen sein.
+- **Import-Sammlung**: die offene Sammlung, in die Ihre neuen Fotos kommen. Es
+  gibt nur eine.
+- **Synchronisierte Kopie**: eine Sammlung, die die Alben einer anderen
   enthält. **Synchronisierung** bringt sie auf den neuesten Stand.
 - **Quelle**: woher die Fotos kommen: eine Speicherkarte, ein per USB
   angeschlossenes Telefon oder eine Kamera, oder ein beliebiger Ordner.
-- **Album**: eine benannte Gruppe von Fotos, die ein Ordner auf dem
-  Laufwerk ist. Fotos ohne Album werden nach Tag abgelegt.
+- **Album**: eine benannte Gruppe von Fotos, die ein Ordner in der Sammlung
+  ist. Fotos ohne Album werden nach Tag abgelegt.
 - **Foto**: ein Bild mit allen seinen Dateien. Eine Rohdatei und das JPEG
   gleichen Namens sind ein Foto.
 - **Prüfsumme**: ein Fingerabdruck des Inhalts einer Datei. Zwei Dateien
@@ -157,10 +157,10 @@ haben das Recht:
 
 ### Kopien und Sicherungen nehmen Alben, das Teilen nimmt Fotos
 
-![Wo Ihre Alben sind: Laufwerke, Kopien, Sicherungen und geteilte Fotos](places.svg)
+![Wo Ihre Alben sind: Sammlungen, Kopien, Sicherungen und geteilte Fotos](places.svg)
 
-- **Eine Kopie auf einem anderen Laufwerk nimmt Alben.** Alle Fotos eines
-  Albums kommen dorthin oder keines.
+- **Eine Kopie in einer anderen Sammlung nimmt Alben.** Alle Fotos eines Albums
+  kommen dorthin oder keines.
 - **Eine Online-Sicherung nimmt Alben.** Alle Fotos eines Albums kommen dorthin
   oder keines.
 - **Das Teilen nimmt beliebige Fotos.** Ein Foto, mehrere oder ein ganzes
@@ -171,17 +171,17 @@ kopiert oder gesichert wird: Jedes Album hat seine eigene Wahl, für jede Kopie
 und jede Sicherung. Um ein Foto aus einer Kopie oder einer Sicherung
 herauszuhalten, verschieben Sie es in ein anderes Album.
 
-Ein Name steht für ein einziges Album auf allen Ihren Laufwerken. *rangée*
-legt kein Album mit dem Namen eines anderen an, auch wenn dessen Laufwerk
-nicht angeschlossen ist: Es sagt, welches Laufwerk es hat. Haben zwei
-Laufwerke, die sich nie begegnet sind, je ein Album dieses Namens mit anderen
-Fotos, bittet eine Nachricht Sie, eines umzubenennen.
+Ein Name steht für ein einziges Album in allen Ihren Sammlungen. *rangée* legt
+kein Album mit dem Namen eines anderen an, auch wenn dessen Sammlung nicht
+verbunden ist: Es sagt, welche Sammlung es hat. Haben zwei Sammlungen, die sich
+nie begegnet sind, je ein Album dieses Namens mit anderen Fotos, bittet eine
+Nachricht Sie, eines umzubenennen.
 
 ## Ein typischer Arbeitsablauf
 
 ![Ein typischer Arbeitsablauf](workflow.svg)
 
-1. Schließen Sie das Import-Laufwerk und die Speicherkarte an.
+1. Schließen Sie die Speicherkarte und die Festplatte der Import-Sammlung an.
 2. Haken Sie auf der Seite Importieren die Tage an, die importiert werden
    sollen, und geben Sie denen, die zusammengehören, ein Album.
 3. Klicken Sie auf Importieren. Jede Datei wird kopiert und überprüft;
@@ -199,112 +199,111 @@ Fotos, bittet eine Nachricht Sie, eines umzubenennen.
    *rangée* zeigt die bearbeitete Kopie.
 8. Teilen Sie die gewählten Fotos auf Ihrem Immich-Server, auf Pixelfed oder
    als Webseite.
-9. Überprüfen Sie die Laufwerke von Zeit zu Zeit: Jede Datei wird erneut
+9. Überprüfen Sie die Sammlungen von Zeit zu Zeit: Jede Datei wird erneut
    gelesen und mit ihrer Prüfsumme verglichen.
 
-## Ihre Laufwerke
+## Ihre Sammlungen
 
-Die Startseite führt die Laufwerke auf, die *rangée* kennt, die
-angeschlossenen Quellen und den Ort zum Teilen, sobald einer
-eingerichtet ist.
+Die Startseite führt die Sammlungen auf, die *rangée* kennt, die
+angeschlossenen Quellen und den Ort zum Teilen, sobald einer eingerichtet ist.
 
-- **Ein Laufwerk öffnen…** fragt nach einem Ordner. Ist er ein Laufwerk von
-  *rangée*, wird es geöffnet. Sonst fragt *rangée*, ob Ihre neuen Fotos
+- **Eine Sammlung öffnen…** fragt nach einem Ordner. Ist er eine Sammlung von
+  *rangée*, wird sie geöffnet. Sonst fragt *rangée*, ob Ihre neuen Fotos
   dorthin sollen: Es legt dann darin einen versteckten Ordner `.rangee` an,
-  ändert sonst nichts, was bereits dort ist, und dieses Laufwerk wird das
-  Import-Laufwerk.
-- Die Karte eines Laufwerks sagt zuerst, was es ist: **Dieser Computer**,
-  **Externe Festplatte** oder **NAS**; dann seinen Zustand: Import-Laufwerk,
-  offenes Laufwerk, synchronisierte Kopie, angeschlossen, aber nicht offen,
-  nicht angeschlossen, nicht verbunden; und ob es gesperrt ist. Das sagt sie
-  auch, wenn das Laufwerk fehlt, und was zu tun ist, um seine Fotos zu sehen.
-  **Verbunden, keine Fotos von *rangée*** heißt: Das Laufwerk ist da, enthält
-  aber keine Bibliothek.
-- Der Schalter auf der Karte eines Laufwerks öffnet es neben denen, die schon
+  ändert sonst nichts, was bereits dort ist, und diese Sammlung wird die
+  Import-Sammlung.
+- Die Karte einer Sammlung sagt zuerst, was sie ist: **Dieser Computer**,
+  **Externe Festplatte** oder **NAS**; dann ihren Zustand: Import-Sammlung,
+  offene Sammlung, synchronisierte Kopie, verbunden, aber nicht offen, nicht
+  angeschlossen, nicht verbunden; und ob sie gesperrt ist. Das sagt sie auch,
+  wenn die Sammlung fehlt, und was zu tun ist, um ihre Fotos zu sehen.
+  **Verbunden, keine Fotos von *rangée*** heißt: Die Festplatte ist da, enthält
+  aber keine Sammlung.
+- Der Schalter auf der Karte einer Sammlung öffnet sie neben denen, die schon
   offen sind: Sie sehen dann die Alben, Tage, Orte und Personen von allen
-  zusammen. Ihn auszuschalten schließt das Laufwerk. Das ändert nichts darauf
-  und wirft es nicht aus.
-- **Hierher importieren** auf der Karte eines offenen Laufwerks schickt Ihre
-  neuen Fotos von da an dorthin. Schließen Sie das Import-Laufwerk oder ziehen
-  Sie es ab, tritt kein anderes an seine Stelle: *rangée* wählt nie für Sie.
-- Die Karte eines Laufwerks zeigt seine Größe, seinen freien Platz, seine
-  neuesten Fotos und seinen Zustand. Unten stehen für das Übliche **Öffnen**,
-  **Importieren** oder **Hierher importieren**. **Mehr** enthält den Rest:
-  seine Zustandsberichte, **Dieses Laufwerk schließen** oder das Entfernen aus
-  der Liste (auf dem Laufwerk wird nichts gelöscht). Die Fotos bleiben auf der
-  Karte, in Grau, solange das Laufwerk nicht verbunden ist.
+  zusammen. Ihn auszuschalten schließt die Sammlung. Das ändert nichts darin
+  und wirft ihre Festplatte nicht aus.
+- **Hierher importieren** auf der Karte einer offenen Sammlung schickt Ihre
+  neuen Fotos von da an dorthin. Schließen Sie die Import-Sammlung oder ziehen
+  Sie ihre Festplatte ab, tritt keine andere an ihre Stelle: *rangée* wählt nie
+  für Sie.
+- Die Karte einer Sammlung zeigt die Größe und den freien Platz ihrer
+  Festplatte, ihre neuesten Fotos und ihren Zustand. Unten stehen für das
+  Übliche **Öffnen**, **Importieren** oder **Hierher importieren**. **Mehr**
+  enthält den Rest: ihre Zustandsberichte, **Diese Sammlung schließen** oder
+  das Entfernen aus der Liste (in der Sammlung wird nichts gelöscht). Die Fotos
+  bleiben auf der Karte, in Grau, solange die Sammlung nicht verbunden ist.
 - Ein Netzwerkordner muss zuerst in der Dateiverwaltung verbunden werden;
   *rangée* kann ihn danach mit einem Klick wieder verbinden. Er ist
   langsamer, und seine Datenbanken können beschädigt werden, wenn die
   Verbindung abbricht, während *rangée* schreibt.
-- Solange *rangée* auf einem Laufwerk arbeitet, hinterlässt es dort einen
-  Vermerk, der den Rechner nennt. Ein Laufwerk mit dem Vermerk eines
-  anderen Rechners wird nicht von selbst geöffnet: *rangée* sagt, welcher
-  Rechner es ist und seit wann, und fragt, bevor es das Laufwerk trotzdem
-  verwendet. So arbeiten nie zwei Rechner gleichzeitig auf demselben
-  Netzlaufwerk.
+- Solange *rangée* in einer Sammlung arbeitet, hinterlässt es dort einen
+  Vermerk, der den Rechner nennt. Eine Sammlung mit dem Vermerk eines anderen
+  Rechners wird nicht von selbst geöffnet: *rangée* sagt, welcher Rechner es
+  ist und seit wann, und fragt, bevor es die Sammlung trotzdem verwendet. So
+  arbeiten nie zwei Rechner gleichzeitig im selben Netzwerkordner.
 
-### Was jedes Laufwerk kann
+### Was jede Sammlung kann
 
-- **Import-Laufwerk**: Sie sehen, ändern, teilen und sichern seine Alben, und
+- **Import-Sammlung**: Sie sehen, ändern, teilen und sichern ihre Alben, und
   Ihre neuen Fotos kommen dorthin.
-- **Offenes Laufwerk**: dasselbe, ohne die neuen Fotos.
+- **Offene Sammlung**: dasselbe, ohne die neuen Fotos.
 - **Synchronisierte Kopie**: **Synchronisierung** füllt sie. Sie können sie
   anstelle ihres Originals öffnen.
-- **Ein nicht angeschlossenes Laufwerk**: Seine Alben bleiben in der Liste, in
-  Grau. Eine Suche sagt, welches Laufwerk sie hat.
-- **Ein gesperrtes Laufwerk**: Sie sehen, teilen und sichern seine Alben, aber
-  nichts darauf ändert sich. Siehe [Ein Laufwerk
-  sperren](#ein-laufwerk-sperren).
+- **Eine nicht verbundene Sammlung**: Deren Alben bleiben in der Liste, in
+  Grau. Eine Suche sagt, welche Sammlung sie hat.
+- **Eine gesperrte Sammlung**: Sie sehen, teilen und sichern ihre Alben, aber
+  nichts darin ändert sich. Siehe [Eine Sammlung
+  sperren](#eine-sammlung-sperren).
 
-Eine Online-Sicherung ist kein Laufwerk: Sie wird nie geöffnet, nur
+Eine Online-Sicherung ist keine Sammlung: Sie wird nie geöffnet, nur
 [durchgesehen](#die-sicherung-durchsehen) und
 [wiederhergestellt](#die-fotos-wiederherstellen), ganz oder zum Teil.
 
-Die Erinnerungen und Ihr KI-Assistent schauen nur auf das Import-Laufwerk.
+Die Erinnerungen und Ihr KI-Assistent schauen nur in die Import-Sammlung.
 
-Jedes Laufwerk trägt auch die Liste der Alben Ihrer anderen Laufwerke, mit je
+Jede Sammlung trägt auch die Liste der Alben Ihrer anderen Sammlungen, mit je
 vier kleinen Bildern, aber nie Ihre Schlüssel oder Passwörter. Öffnen Sie auf
-einem neuen Rechner das zuletzt benutzte Laufwerk: *rangée* kennt dann alle.
+einem neuen Rechner die zuletzt benutzte Sammlung: *rangée* kennt dann alle.
 
-### Ein neues Laufwerk beginnen
+### Eine neue Sammlung beginnen
 
-Ist Ihr Laufwerk fast voll, drücken Sie auf der Startseite **Neues Laufwerk
-beginnen…** und wählen Sie einen leeren Ordner auf dem neuen. Ihre neuen Fotos
-kommen von da an dorthin. Das alte Laufwerk bleibt offen, und nichts wird
-kopiert: Seine Alben bleiben, wo sie sind.
+Ist Ihre Festplatte fast voll, drücken Sie auf der Startseite **Neue Sammlung
+beginnen…** und wählen Sie einen leeren Ordner auf der neuen. Ihre neuen Fotos
+kommen von da an dorthin. Die alte Sammlung bleibt offen, und nichts wird
+kopiert: Deren Alben bleiben, wo sie sind.
 
 Der Ordner muss leer sein. Es kann eine ganze Festplatte sein: Was das System
 von sich aus dort ablegt, etwa seinen Papierkorb oder `lost+found`, zählt nicht.
 
-Ein Album liegt auf einem einzigen Laufwerk. Um ein altes fortzuführen, geben
+Ein Album liegt in einer einzigen Sammlung. Um ein altes fortzuführen, geben
 Sie dem neuen einen anderen Namen, etwa „Familie 2027“ nach „Familie 2026“.
 
-### Fotos auf ein anderes Laufwerk verschieben
+### Fotos in eine andere Sammlung verschieben
 
-Sind beide Laufwerke offen, wählen Sie die Fotos aus, drücken Sie
-**Verschieben** und wählen Sie ein Album des anderen Laufwerks. Die Fotos
-werden dorthin kopiert und geprüft. Die ersten kommen danach in den Papierkorb
-des Albums, das sie verlassen.
+Sind beide Sammlungen offen, wählen Sie die Fotos aus, drücken Sie
+**Verschieben** und wählen Sie ein Album der anderen Sammlung. Die Fotos werden
+dorthin kopiert und geprüft. Die ersten kommen danach in den Papierkorb des
+Albums, das sie verlassen.
 
-### Ein Laufwerk sperren
+### Eine Sammlung sperren
 
-Ein gesperrtes Laufwerk wird nur angesehen: Kein Versehen kann es ändern.
-Sperren Sie ein altes Laufwerk, das voll ist, oder eines, das Sie verleihen.
-Setzen Sie dazu im Menü **Mehr** seiner Karte auf der Startseite das Häkchen
-bei **Gesperrt**; entfernen Sie es, um das Laufwerk zu entsperren.
+Eine gesperrte Sammlung wird nur angesehen: Kein Versehen kann sie ändern.
+Sperren Sie eine alte Sammlung, die voll ist, oder eine, die Sie verleihen.
+Setzen Sie dazu im Menü **Mehr** ihrer Karte auf der Startseite das Häkchen bei
+**Gesperrt**; entfernen Sie es, um die Sammlung zu entsperren.
 
 - Nichts kann hinzugefügt, verschoben, umbenannt, markiert, in den Papierkorb
   gelegt oder gelöscht werden. Herzen, Bildunterschriften, Stichwörter,
-  Personen und Orte bleiben, wie sie sind. *rangée* sagt beim Versuch, dass
-  das Laufwerk gesperrt ist.
+  Personen und Orte bleiben, wie sie sind. *rangée* sagt beim Versuch, dass die
+  Sammlung gesperrt ist.
 - Sie können weiterhin Fotos ansehen, suchen, die Dateien prüfen, sichern und
-  teilen. Von einem geteilten Foto wird nur sein Link auf das Laufwerk
+  teilen. Von einem geteilten Foto wird nur sein Link in die Sammlung
   geschrieben.
-- Die Synchronisierung wird abgelehnt, wenn eines der beiden Laufwerke
-  gesperrt ist.
-- Fotos, die auf die Analyse warten, warten, bis das Laufwerk entsperrt ist.
-- Die Sperre liegt auf dem Laufwerk: Sie gilt auf jedem Rechner. Andere
+- Die Synchronisierung wird abgelehnt, wenn eine der beiden Sammlungen gesperrt
+  ist.
+- Fotos, die auf die Analyse warten, warten, bis die Sammlung entsperrt ist.
+- Die Sperre liegt in der Sammlung: Sie gilt auf jedem Rechner. Andere
   Programme und die Dateiverwaltung hält sie nicht auf.
 
 ### Die Zahlen der Startseite
@@ -312,43 +311,43 @@ bei **Gesperrt**; entfernen Sie es, um das Laufwerk zu entsperren.
 Die Kacheln oben auf der Startseite sagen, wie es um Ihre Fotos steht.
 Drücken Sie auf eine, um mehr zu erfahren.
 
-- **3 Kopien, 2 Arten von Laufwerken, 1 an einem anderen Ort** sind die drei
+- **3 Kopien, 2 Arten von Festplatten, 1 an einem anderen Ort** sind die drei
   Teile der 3-2-1-Regel. Grün: Alle Ihre Fotos folgen ihr. Rot: Keines folgt
   ihr. Gelb: Einige folgen ihr, und *rangée* sagt, wie viele Alben ihr ganz
   folgen, etwa **1 von 3 Alben**; oder wie viele Fotos ihr nicht folgen, wenn
-  sie in keinem Album oder nicht auf den offenen Laufwerken sind. Zwei Ordner
-  desselben Laufwerks zählen als eine Kopie, und ein Ort zum Teilen ist keine.
-- Die verschlüsselte Online-Sicherung zählt als Kopie an einem anderen Ort,
-  auf einer eigenen Art von Laufwerk. Noch nicht gesendete Fotos machen die
-  Regel gelb.
-- *rangée* kann nicht wissen, wo ein Laufwerk aufbewahrt wird. Um es
-  anzugeben, setzen Sie im Menü **Mehr** seiner Karte das Häkchen bei **An
-  einem anderen Ort**.
-- **Fotos** zählt die Fotos der offenen Laufwerke; dann die, die jetzt
-  erreichbar sind, auf allen verbundenen Laufwerken; dann alle, die *rangée*
-  kennt, auch auf Laufwerken, die gerade nicht da sind. Jedes Foto zählt nur
+  sie in keinem Album oder nicht in den offenen Sammlungen sind. Zwei Ordner
+  derselben Festplatte zählen als eine Kopie, und ein Ort zum Teilen ist keine.
+- Die verschlüsselte Online-Sicherung zählt als Kopie an einem anderen Ort, auf
+  einer eigenen Art von Festplatte. Noch nicht gesendete Fotos machen die Regel
+  gelb.
+- *rangée* kann nicht wissen, wo eine Festplatte aufbewahrt wird. Um es
+  anzugeben, setzen Sie im Menü **Mehr** ihrer Karte das Häkchen bei **An einem
+  anderen Ort**.
+- **Fotos** zählt die Fotos der offenen Sammlungen; dann die, die jetzt
+  erreichbar sind, in allen verbundenen Sammlungen; dann alle, die *rangée*
+  kennt, auch in den Sammlungen, die gerade nicht da sind. Jedes Foto zählt nur
   einmal, wie viele Kopien es auch hat.
-- **Frei** ist der Platz, der auf allen Ihren Laufwerken bleibt, mit dem,
-  was Ihre Fotos und was andere Dateien belegen.
+- **Frei** ist der Platz, der auf allen Ihren Festplatten bleibt, mit dem, was
+  Ihre Fotos und was andere Dateien belegen.
 - **Online-Speicher** ist, was Ihre Speicher bei OVH wirklich kosten, in
   diesem Monat bis jetzt und im Vormonat. Die Kachel ist erst da, wenn
   *rangée* es lesen konnte: siehe [Was es wirklich
   kostet](#was-es-wirklich-kostet).
 - Alben, Kameras, Objektive, Länder, Gesichter und Stichwörter sind die der
-  offenen Laufwerke.
+  offenen Sammlungen.
 - Ein Druck auf die 3-2-1-Kachel sagt, wie vielen Fotos eine Kopie fehlt,
   einer auf **Frei** zeigt den Platz im Einzelnen. **Fotos** öffnet die
   Zeitleiste, Gesichter öffnen die Seite der Personen, und die anderen
   zeigen ihren Abschnitt der linken Seitenleiste.
-- Eine Karte **Papierkorb** neben dem ersten Laufwerk zeigt vier der Fotos der
-  offenen Laufwerke, die für den Papierkorb markiert sind oder im Papierkorb
+- Eine Karte **Papierkorb** neben der ersten Sammlung zeigt vier der Fotos der
+  offenen Sammlungen, die für den Papierkorb markiert sind oder im Papierkorb
   ihres Albums liegen. Sie sagt, wie viele es sind, wie viele Alben Fotos im
   Papierkorb haben und wie viel Platz sie belegen, oder dass der Papierkorb
   leer ist. Ihre Schaltfläche ist der nächste Schritt: **Alle in den
   Papierkorb**, dann **Papierkorb leeren…**, das zuerst nachfragt. **Alle
   Markierungen aufheben** und **Alle wiederherstellen** stehen unter **Mehr**.
   Ein Klick auf die Karte zeigt alle Fotos im Papierkorb.
-- Ein Klick auf ein offenes Laufwerk öffnet das Album, das Sie dort zuletzt
+- Ein Klick auf eine offene Sammlung öffnet das Album, das Sie dort zuletzt
   angesehen haben.
 - Eine Karte **Geteilte Alben** steht für jedes Konto, von dem Sie Alben
   als Webseite teilen. Sie zeigt vier ihrer Fotos und sagt, wie viele
@@ -356,48 +355,47 @@ Drücken Sie auf eine, um mehr zu erfahren.
 - Ein Ort, der nichts enthält, sagt es. Ein Fragezeichen bedeutet, dass
   *rangée* seine Fotos nicht kennt, und die Karte sagt, warum.
 
-Für Laufwerke, die nicht verbunden sind, gelten die Zahlen vom letzten Mal,
+Für Sammlungen, die nicht verbunden sind, gelten die Zahlen vom letzten Mal,
 als sie es waren. *rangée* bewahrt sie auf Ihrem Rechner auf und löscht sie,
-wenn Sie das Laufwerk aus der Liste entfernen.
+wenn Sie die Sammlung aus der Liste entfernen.
 
-## Kopien eines Laufwerks
+## Kopien einer Sammlung
 
-Eine Kopie ist ein zweites Laufwerk oder ein Ordner auf einem NAS, der
-dieselbe Bibliothek enthält wie eines Ihrer Laufwerke, ihr Original: dieselben
-Ordner, ohne *rangée* lesbar wie die ersten. Nichts wandert von selbst
-zwischen beiden: Sie stoßen jede Synchronisierung an.
+Eine Kopie ist eine zweite Sammlung oder ein Ordner auf einem NAS, der
+dieselben Alben enthält wie eine Ihrer Sammlungen, ihr Original: dieselben
+Ordner, ohne *rangée* lesbar wie die ersten. Nichts wandert von selbst zwischen
+beiden: Sie stoßen jede Synchronisierung an.
 
-- **Synchronisierte Kopie anlegen…** auf der Startseite fragt nach einem
-  leeren Ordner. Sind mehrere Laufwerke offen, wird zuerst gefragt, welches
-  kopiert werden soll: Eine Kopie ist die eines einzigen Laufwerks. **Alles
-  kopieren** kopiert sofort alle Alben und bei jeder Synchronisierung die, die
-  Sie später anlegen. **Alben auswählen** kopiert noch nichts: Sie sagen
-  zuerst, welche.
+- **Synchronisierte Kopie anlegen…** auf der Startseite fragt nach einem leeren
+  Ordner. Sind mehrere Sammlungen offen, wird zuerst gefragt, welche kopiert
+  werden soll: Eine Kopie ist die einer einzigen Sammlung. **Alles kopieren**
+  kopiert sofort alle Alben und bei jeder Synchronisierung die, die Sie später
+  anlegen. **Alben auswählen** kopiert noch nichts: Sie sagen zuerst, welche.
 - Auf der Karte einer Kopie steht **Synchronisierte Kopie**. Sie sagt, was
   eine Synchronisierung täte: Dateien zu übertragen, Dateien in den Papierkorb
   zu verschieben, Angaben zu Fotos zu übernehmen; oder dass sie ihrem Original
   gleicht.
 - **Synchronisierung** auf dieser Karte startet eine Synchronisierung. Sie
   läuft als Aufgabe, zeigt ihren Fortschritt und lässt sich anhalten; der Rest
-  folgt beim nächsten Mal. **Jetzt alles sichern** unter **Mehr** auf der
-  Karte des ersten Laufwerks synchronisiert nacheinander alle Kopien, die
-  verbunden sind, und sendet dann die Online-Sicherungen.
+  folgt beim nächsten Mal. **Jetzt alles sichern** unter **Mehr** auf der Karte
+  der ersten Sammlung synchronisiert nacheinander alle Kopien, die verbunden
+  sind, und sendet dann die Online-Sicherungen.
 - **Prüfen**, unter **Mehr** auf dieser Karte, liest jedes Foto der Kopie
   erneut und vergleicht es mit seiner Prüfsumme. Beschädigte und fehlende
   Dateien stehen im Protokoll. Das kann Stunden dauern und lässt sich
   anhalten; die nächste Prüfung beginnt dann von vorn.
 - Um eine Kopie anstelle ihres Originals zu öffnen, schalten Sie den Schalter
   ihrer Karte ein oder wählen Sie **Diese Kopie öffnen** unter **Mehr**. Sind
-  beide gleich, geschieht es sofort. Sonst werden Sie gefragt und erfahren,
-  was jeder fehlt: **Synchronisieren, dann wechseln**, **Jetzt wechseln** oder
+  beide gleich, geschieht es sofort. Sonst werden Sie gefragt und erfahren, was
+  jeder fehlt: **Synchronisieren, dann wechseln**, **Jetzt wechseln** oder
   **Abbrechen**. Eine Synchronisierung, die angehalten wird oder fehlschlägt,
-  lässt das offene Laufwerk, wie es ist.
-- Ist das Laufwerk, das Sie verlassen, nicht da, können die beiden nicht
+  lässt die offene Sammlung, wie sie ist.
+- Ist die Sammlung, die Sie verlassen, nicht da, können die beiden nicht
   verglichen werden: Der Wechsel geschieht, und die Karte sagt es. Die Karte
   einer Kopie sagt, wann sie zuletzt synchronisiert wurde.
 - Eine Kopie, die nur einige Alben enthält, kann auch geöffnet werden: Ihre
   Karte sagt, wie viele sie enthält. Was Sie dort importieren, kommt bei der
-  nächsten Synchronisierung auf ein Laufwerk, das alle Alben behält.
+  nächsten Synchronisierung in eine Sammlung, die alle Alben behält.
 
 Was eine Synchronisierung tut:
 
@@ -416,17 +414,16 @@ Was eine Synchronisierung tut:
 
 ### Die Alben einer Kopie auswählen
 
-Eine Kopie kann auch nur einige Alben enthalten, für ein kleineres Laufwerk
+Eine Kopie kann auch nur einige Alben enthalten, für eine kleinere Sammlung
 oder ein NAS. **Ein Album wird ganz oder gar nicht kopiert**, nie nur einige
 seiner Fotos.
 
-Kein Laufwerk steht über den anderen: Jedes behält alle Alben oder nur einige.
-**Alle Alben auf Ihren offenen Laufwerken behalten**, in den Einstellungen
-unter Allgemein, hat einen Schalter für jedes offene Laufwerk. Schalten Sie
-ihn für eines ein, das alles haben soll: Jede Synchronisierung bringt ihm die
-Alben, die ihm fehlen. Am Anfang ist er eingeschaltet. Ausgeschaltet behält
-das Laufwerk die Alben, die es enthält, und bekommt nur die, die Sie
-auswählen.
+Keine Sammlung steht über den anderen: Jede behält alle Alben oder nur einige.
+**Alle Alben in Ihren offenen Sammlungen behalten**, in den Einstellungen unter
+Allgemein, hat einen Schalter für jede offene Sammlung. Schalten Sie ihn für
+eine ein, die alles haben soll: Jede Synchronisierung bringt ihr die Alben, die
+ihr fehlen. Am Anfang ist er eingeschaltet. Ausgeschaltet behält die Sammlung
+die Alben, die sie enthält, und bekommt nur die, die Sie auswählen.
 
 Jedes Album hat für jede Kopie einen Status, wie für jede Online-Sicherung:
 
@@ -436,51 +433,49 @@ Jedes Album hat für jede Kopie einen Status, wie für jede Online-Sicherung:
 - **Kopieren**: Es kommt dorthin, was auch immer der Standard ist.
 - **Nicht kopieren**: Es bleibt nicht dort, was auch immer der Standard ist.
 
-Der Status wird an denselben Stellen gewählt wie der der Online-Sicherung:
-auf der Seite der Alben; im Menü des Albums unter **Lokale Kopien**; in der
-rechten Seitenleiste, wenn das Album offen und kein Foto ausgewählt ist; und
-auf der Import-Seite für ein neues Album. Er lässt sich von jedem Ihrer
-Laufwerke aus wählen. Vor der nächsten Synchronisierung wird nichts kopiert
-oder gelöscht.
+Der Status wird an denselben Stellen gewählt wie der der Online-Sicherung: auf
+der Seite der Alben; im Menü des Albums unter **Lokale Kopien**; in der rechten
+Seitenleiste, wenn das Album offen und kein Foto ausgewählt ist; und auf der
+Import-Seite für ein neues Album. Er lässt sich von jeder Ihrer Sammlungen aus
+wählen. Vor der nächsten Synchronisierung wird nichts kopiert oder gelöscht.
 
 **„Nicht kopieren“ löscht das Album von der Kopie.** Die Online-Sicherung
 ist anders: Dort bleibt ein Album online, das Sie nicht mehr sichern.
 
 - Sie werden zuerst gefragt. Bei der nächsten Synchronisierung wird das Album
-  synchronisiert, dann wird jedes Foto auf dem Originallaufwerk erneut gelesen
+  synchronisiert, dann wird jedes Foto in der Originalsammlung erneut gelesen
   und verglichen. Ein Foto, das dort fehlt oder beschädigt ist, bleibt auf der
   Kopie, und *rangée* nennt es Ihnen.
-- Ein Album bleibt ganz auf der Kopie, und *rangée* sagt Ihnen warum, wenn
-  sein Papierkorb dort noch Fotos enthält oder wenn es Dateien enthält, die
-  dem Originallaufwerk fehlen, etwa die von darktable.
+- Ein Album bleibt ganz auf der Kopie, und *rangée* sagt Ihnen warum, wenn sein
+  Papierkorb dort noch Fotos enthält oder wenn es Dateien enthält, die der
+  Originalsammlung fehlen, etwa die von darktable.
 - Schalten Sie **Standardmäßig alle Alben kopieren** aus, fragt *rangée*, ob
   die Alben, die schon auf der Kopie sind, behalten oder gelöscht werden.
-- Ein auf der Kopie angelegtes Album kommt auf das Originallaufwerk, wenn
-  dieses alle Alben behält, und bleibt auf der Kopie.
-- Ein Album, das beide Laufwerke verlassen soll, bleibt auf einem von ihnen.
+- Ein auf der Kopie angelegtes Album kommt in die Originalsammlung, wenn diese
+  alle Alben behält, und bleibt auf der Kopie.
+- Ein Album, das beide Sammlungen verlassen soll, bleibt in einer von ihnen.
 
-**Einstellungen**, unter **Mehr** auf der Karte einer Kopie, öffnet ein
-Fenster mit ihrem Ordner, ihrem Platz, dem, was die nächste Synchronisierung
-tut, und ob standardmäßig alle Alben dorthin gehen. Eine Synchronisierung
-beginnt nicht, wenn der Platz nicht reicht. **Aus dieser Liste entfernen**,
-ebenfalls unter **Mehr**, nimmt eine Kopie von der Startseite, und was sie
-enthält, bleibt auf ihrem Laufwerk. Ist eine Kopie nicht verbunden, zeigen
-die Alben, was zuletzt auf ihr gesehen wurde, mit dem Datum, und für sie
-lässt sich nichts auswählen.
+**Einstellungen**, unter **Mehr** auf der Karte einer Kopie, öffnet ein Fenster
+mit ihrem Ordner, ihrem Platz, dem, was die nächste Synchronisierung tut, und
+ob standardmäßig alle Alben dorthin gehen. Eine Synchronisierung beginnt nicht,
+wenn der Platz nicht reicht. **Aus dieser Liste entfernen**, ebenfalls unter
+**Mehr**, nimmt eine Kopie von der Startseite, und was sie enthält, bleibt auf
+ihrer Festplatte. Ist eine Kopie nicht verbunden, zeigen die Alben, was zuletzt
+auf ihr gesehen wurde, mit dem Datum, und für sie lässt sich nichts auswählen.
 
 Noch nicht übernommen: der Inhalt des Papierkorbs, die Dateien, die andere
 Software neben die Fotos schreibt, und bearbeitete Kopien.
 
 ## Die Fotos einer Reise nach Hause holen
 
-Auf Reisen können Sie auf einem Laufwerk des Laptops arbeiten und seine
-Fotos danach auf das Laufwerk holen, das Sie zu Hause benutzen. Es sind zwei
-getrennte Bibliotheken, keine Kopien voneinander.
+Auf Reisen können Sie in einer Sammlung des Laptops arbeiten und deren Fotos
+danach in die Sammlung holen, die Sie zu Hause benutzen. Die beiden sind
+getrennt, keine Kopien voneinander.
 
-1. Schließen Sie das Laufwerk zu Hause an. Ist es nicht das Import-Laufwerk,
-   drücken Sie auf seiner Karte **Hierher importieren**.
-2. Öffnen Sie auf der Karte des Laptop-Laufwerks **Mehr**, dann **Seine Fotos
-   auf das Import-Laufwerk holen…**.
+1. Verbinden Sie die Sammlung zu Hause. Ist sie nicht die Import-Sammlung,
+   drücken Sie auf ihrer Karte **Hierher importieren**.
+2. Öffnen Sie auf der Karte der Laptop-Sammlung **Mehr**, dann **Fotos dieser
+   Sammlung in die Import-Sammlung holen…**.
 3. Kreuzen Sie die Alben an, die geholt werden sollen. Jedes sagt, wie viele
    seiner Fotos neu sind.
 4. Verfolgen Sie den Fortschritt unter **Aufgaben**. Es lässt sich anhalten;
@@ -490,47 +485,47 @@ getrennte Bibliotheken, keine Kopien voneinander.
 
 Was geholt wird, und wie:
 
-- Ein Foto wird an seinem Inhalt erkannt. Eines, das das Laufwerk zu Hause
-  schon hat, auch in einem anderen Album oder unter anderem Namen, wird
-  nicht noch einmal kopiert. Eines in seinem Papierkorb wird ausgelassen.
+- Ein Foto wird an seinem Inhalt erkannt. Eines, das die Sammlung zu Hause
+  schon hat, auch in einem anderen Album oder unter anderem Namen, wird nicht
+  noch einmal kopiert. Eines in ihrem Papierkorb wird ausgelassen.
 - Jede Datei wird zurückgelesen und verglichen. Eine auf dem Laptop
   beschädigte Datei wird nicht kopiert, und das **Protokoll** nennt sie.
-- Haben beide Laufwerke ein Album gleichen Namens mit anderen Fotos, fragt ein
+- Haben beide Sammlungen ein Album gleichen Namens mit anderen Fotos, fragt ein
   Fenster: das des Laptops **Umbenennen** oder beide **Zusammenführen**. Das
   Zusammenführen kopiert die Fotos des Laptops in das Album zu Hause. Danach
   wählen Sie, was auf dem Laptop geschieht: nichts ändern, seine Fotos in
   seinen Papierkorb verschieben oder die fehlenden Fotos dorthin kopieren.
 - Ein anderes Foto mit gleichem Namen bekommt eine Nummer, samt seiner
   Raw-Datei.
-- Was über ein Foto gesagt wird und was berechnet wurde, kommt mit. Sagen
-  beide Laufwerke dieselbe Art von Angabe, bleibt die spätere.
+- Was über ein Foto gesagt wird und was berechnet wurde, kommt mit. Sagen beide
+  Sammlungen dieselbe Art von Angabe, bleibt die spätere.
 - Die Bearbeitungen von darktable und die exportierten Kopien kommen mit.
-  Unterscheiden sie sich, bleiben die des Laufwerks zu Hause, wie sie sind.
-- Auf dem Laptop ändert sich während des Kopierens nichts. Nur Fotos, die
-  mit allem, was dazugehört, auf dem Laufwerk zu Hause sind, können in den
+  Unterscheiden sie sich, bleiben die der Sammlung zu Hause, wie sie sind.
+- Auf dem Laptop ändert sich während des Kopierens nichts. Nur Fotos, die mit
+  allem, was dazugehört, in der Sammlung zu Hause sind, können in den
   Papierkorb des Laptops kommen, aus dem sie zurückgeholt werden können.
 
 ### Den Laptop für die nächste Reise leeren
 
-Sind die Fotos auf dem Laufwerk zu Hause und im Papierkorb des Laptops, lässt
-sich der Laptop in einem Zug leeren. Das Laufwerk zu Hause muss angeschlossen
-und das Import-Laufwerk sein: Dort werden die Fotos zuerst geprüft.
+Sind die Fotos in der Sammlung zu Hause und im Papierkorb des Laptops, lässt
+sich der Laptop in einem Zug leeren. Die Sammlung zu Hause muss verbunden und
+die Import-Sammlung sein: Dort werden die Fotos zuerst geprüft.
 
-- Öffnen Sie auf der Karte des Laptop-Laufwerks **Mehr**, dann **Dieses
-  Laufwerk für die nächste Reise leeren…**. Ein Fenster sagt, wie viele
-  Fotos gelöscht würden und wie viel Platz das schafft, und fragt zuerst.
+- Öffnen Sie auf der Karte der Laptop-Sammlung **Mehr**, dann **Diese Sammlung
+  für die nächste Reise leeren…**. Ein Fenster sagt, wie viele Fotos gelöscht
+  würden und wie viel Platz das schafft, und fragt zuerst.
 - Gelöscht werden nur Fotos im Papierkorb, und erst nachdem jede Datei ihrer
-  Kopie auf dem Laufwerk zu Hause gelesen und als gleich befunden wurde. Ein
+  Kopie in der Sammlung zu Hause gelesen und als gleich befunden wurde. Ein
   Foto, dessen Kopie fehlt oder beschädigt ist, bleibt, ebenso eines, das
   seitdem auf dem Laptop geändert wurde. Das **Protokoll** nennt sie.
-- Fotos, die Sie auf der Reise weggeworfen haben, kamen nie auf das Laufwerk
-  zu Hause. Ein Kästchen, zunächst nicht angekreuzt, löscht auch sie.
-- Ein Album ohne Fotos kommt in den Papierkorb des Laufwerks.
+- Fotos, die Sie auf der Reise weggeworfen haben, kamen nie in die Sammlung zu
+  Hause. Ein Kästchen, zunächst nicht angekreuzt, löscht auch sie.
+- Ein Album ohne Fotos kommt in den Papierkorb der Sammlung.
 - Der Laptop merkt sich die so gelöschten Fotos. Sind sie bei der nächsten
   Reise noch auf der Karte, zeigt die Importseite sie als schon importiert.
 
-Die Karte des Laptop-Laufwerks sagt, wie viele seiner Fotos nicht auf dem
-Import-Laufwerk sind.
+Die Karte der Laptop-Sammlung sagt, wie viele ihrer Fotos nicht in der
+Import-Sammlung sind.
 
 ## Konten
 
@@ -599,8 +594,8 @@ Seite, sieht sie an wie jeder andere und nimmt sie wieder weg.
 - **Immich**: siehe [Einrichten](#einrichten).
 - **Pixelfed**: siehe [Ihr Konto verbinden](#ihr-konto-verbinden).
 
-Passwörter und Schlüssel liegen im Schlüsselbund des Rechners, nie auf dem
-Laufwerk.
+Passwörter und Schlüssel liegen im Schlüsselbund des Rechners, nie in der
+Sammlung.
 
 ### Ein Konto ändern oder entfernen
 
@@ -620,7 +615,7 @@ groß sie sind und wann sie ankommen.
 
 Sichern und Wiederherstellen wurden beide bei OVH erprobt, auf einem
 S3-Speicher, mit einem einzigen Album von 20 Fotos, aber noch nicht mit
-einer großen Bibliothek. Die Sicherung über SFTP, FTPS und FTP wurde noch
+einer großen Sammlung. Die Sicherung über SFTP, FTPS und FTP wurde noch
 nicht mit einem echten Hosting-Anbieter erprobt. Verlassen Sie sich bis
 dahin nicht auf sie als einzige Kopie.
 
@@ -644,7 +639,7 @@ Alben](#die-alben-auswählen) dorthin gehen. Noch wird kein Foto gesendet:
 Drücken Sie dafür **Jetzt sichern**.
 
 Ein Container oder ein Ordner eines Servers enthält die Sicherung aller Ihrer
-Laufwerke, mit einer einzigen Passphrase. Was zwei Laufwerke beide enthalten,
+Sammlungen, mit einer einzigen Passphrase. Was zwei Sammlungen beide enthalten,
 wird nur einmal gesendet.
 
 Schreiben Sie die Passphrase auf Papier und bewahren Sie sie getrennt vom
@@ -657,9 +652,9 @@ ihr in diesem Fenster und in dem des Kontos, solange der Schlüsselbund sie
 aufbewahrt. Jeder kann die Textdatei lesen: Lassen Sie sie nicht auf dem
 Rechner.
 
-Die Passphrase liegt im Schlüsselbund des Rechners, nie auf dem Laufwerk.
-**Vergessen** nimmt sie heraus. Die Sicherung bleibt online, aber *rangée*
-kann sie erst wieder nutzen, wenn Sie die Passphrase neu eingeben.
+Die Passphrase liegt im Schlüsselbund des Rechners, nie in der Sammlung.
+**Vergessen** nimmt sie heraus. Die Sicherung bleibt online, aber *rangée* kann
+sie erst wieder nutzen, wenn Sie die Passphrase neu eingeben.
 
 Ein Server prüft nicht, was er empfängt. Deshalb liest *rangée* jede Datei
 zurück, nachdem es sie über SFTP, FTPS oder FTP gesendet hat: Das dauert
@@ -671,7 +666,7 @@ Jede Online-Sicherung hat ihre Karte auf der Startseite, neben denen Ihrer
 Kopien: Sie nennt die Art des Speichers, wie viele Alben sie enthält und wie
 es um sie steht.
 
-**Jetzt alles sichern**, unter **Mehr** auf der Karte des ersten Laufwerks,
+**Jetzt alles sichern**, unter **Mehr** auf der Karte der ersten Sammlung,
 führt alle aus: zuerst die Kopien, die verbunden sind, dann die
 Online-Sicherungen, eine nach der anderen. Ein günstiger Speicher kann alles
 enthalten und ein schnellerer nur einige Alben: Jeder hat eine eigene
@@ -746,15 +741,15 @@ die Schaltfläche nach jedem Import. Die Karte zeigt vier der Fotos, die der
 Speicher enthält, aus den kleinen Bildern, die auf Ihrem Rechner aufbewahrt
 werden.
 
-Eine Sicherung sendet die Alben aller offenen Laufwerke, ein Laufwerk nach dem
-anderen. Ein Laufwerk, das nicht angeschlossen ist, wird am Ende genannt:
-Seine Alben bleiben online, wie sie zuletzt gesendet wurden. Sind mehrere
-Laufwerke offen, ist das Datum auf der Karte das des Laufwerks, dessen
-Sicherung am längsten her ist.
+Eine Sicherung sendet die Alben aller offenen Sammlungen, eine Sammlung nach
+der anderen. Eine Sammlung, die nicht verbunden ist, wird am Ende genannt:
+Deren Alben bleiben online, wie sie zuletzt gesendet wurden. Sind mehrere
+Sammlungen offen, ist das Datum auf der Karte das der Sammlung, deren Sicherung
+am längsten her ist.
 
-Haben Sie ein Album auf einer Kopie eines Laufwerks geändert und von dort aus
+Haben Sie ein Album auf einer Kopie einer Sammlung geändert und von dort aus
 gesichert, bittet *rangée* Sie, die beiden zuerst zu synchronisieren. Sonst
-würden die älteren Titel und Herzen dieses Laufwerks online die neueren
+würden die älteren Titel und Herzen dieser Sammlung online die neueren
 ersetzen.
 
 Ein Symbol zeigt, wie es um jede Sicherung steht: gesichert, wartet auf die
@@ -774,15 +769,15 @@ Texten.
 - Ein Doppelklick öffnet ein Foto in voller Größe. Links und Rechts gehen zum
   vorigen und zum nächsten, Escape geht zurück zur Liste.
 - Um Fotos zurückzubekommen, haken Sie sie an und drücken Sie **Zurückholen**.
-  Sie werden in ihr Album kopiert, auf das Laufwerk, von dem sie kommen, wenn
-  es offen ist, sonst auf das Import-Laufwerk. Ihre Rohdateien, Ihre Texte und
-  Ihre Herzen kommen mit, und jede Datei wird geprüft. Ein verschwundenes
-  Album wird neu angelegt.
+  Sie werden in ihr Album kopiert, in die Sammlung, aus der sie kommen, wenn
+  sie offen ist, sonst in die Import-Sammlung. Ihre Rohdateien, Ihre Texte und
+  Ihre Herzen kommen mit, und jede Datei wird geprüft. Ein verschwundenes Album
+  wird neu angelegt.
 
-Ein Foto, das noch auf dem Laufwerk ist, wird nicht zweimal kopiert, und
-eines im Papierkorb seines Albums kommt von dort zurück. Hat ein anderes Foto
-des Albums denselben Namen, wird nichts ersetzt, und das **Protokoll** sagt
-es. Eine Datei, die auf dem Laufwerk liegt, aber beschädigt ist, wird nicht
+Ein Foto, das noch in der Sammlung ist, wird nicht zweimal kopiert, und eines
+im Papierkorb seines Albums kommt von dort zurück. Hat ein anderes Foto des
+Albums denselben Namen, wird nichts ersetzt, und das **Protokoll** sagt es.
+Eine Datei, die in der Sammlung liegt, aber beschädigt ist, wird nicht
 repariert: Stellen Sie dafür ihr Album in einem leeren Ordner wieder her.
 
 Die kleinen Bilder und die Texte bleiben auf Ihrem Rechner, damit sich ein
@@ -801,18 +796,18 @@ erprobt, noch nicht bei OVH.
 Drücken Sie **Wiederherstellen…** auf der Karte der Sicherung, auf der
 Startseite. Ein Fenster fragt:
 
-- **Welches Laufwerk**, wenn der Speicher die Sicherung mehrerer enthält: Eine
-  Wiederherstellung bringt die Alben von einem zurück. Für ein anderes stellen
+- **Welche Sammlung**, wenn der Speicher die Sicherung mehrerer enthält: Eine
+  Wiederherstellung bringt die Alben von einer zurück. Für eine andere stellen
   Sie noch einmal wieder her, in einem anderen Ordner.
 - **Welche Sicherung**: die letzte oder eine frühere, nach Datum.
 - **Welche Alben**: alle oder die, die Sie ankreuzen. Bei jedem stehen die
   Anzahl der Fotos und die Größe.
-- **Wohin**: in einen leeren Ordner oder auf ein leeres Laufwerk.
+- **Wohin**: in einen leeren Ordner oder auf eine leere Festplatte.
 
 Das Fenster sagt, wie viel wiederherzustellen ist und wie viel Platz frei ist.
 Reicht der Platz nicht, beginnt nichts. Die Fotos werden einzeln
-heruntergeladen, entschlüsselt und mit ihrer Prüfsumme verglichen. Auf Ihren
-Laufwerken und online ändert sich nichts.
+heruntergeladen, entschlüsselt und mit ihrer Prüfsumme verglichen. In Ihren
+Sammlungen und online ändert sich nichts.
 
 Die Aufgaben zeigen den Fortschritt, und Sie können anhalten. Um
 fortzufahren, stellen Sie dieselben Alben erneut in denselben Ordner wieder
@@ -820,10 +815,10 @@ her: Was schon da ist, wird nicht zweimal heruntergeladen. Am Ende sagt
 *rangée*, wie viele Fotos zurück sind, und nennt jede Datei, die nicht
 zurückkam, mit dem Grund.
 
-Der Ordner ist dann ein Laufwerk von *rangée* wie jedes andere: Drücken Sie
-**Dieses Laufwerk öffnen**, um seine Alben zu sehen. Haben Sie nur einige
-Alben wiederhergestellt, ist es eine Kopie, die nur diese enthält. Sie lässt
-sich wie jede andere synchronisieren und online sichern.
+Der Ordner ist dann eine Sammlung von *rangée* wie jede andere: Drücken Sie
+**Diese Sammlung öffnen**, um ihre Alben zu sehen. Haben Sie nur einige Alben
+wiederhergestellt, ist es eine Kopie, die nur diese enthält. Sie lässt sich wie
+jede andere synchronisieren und online sichern.
 
 Die Firma kann das Zurückholen der Fotos berechnen, vor allem bei den
 Speicherarten für selten Gelesenes.
@@ -967,10 +962,10 @@ in einem neuen Container von vorn.
 ### Von einer Karte oder aus einem Ordner
 
 Eine Quelle ist ein Datenträger mit einem Ordner `DCIM` oder ein beliebiger
-Ordner, den Sie wählen, samt Unterordnern. Jede Datei wird kopiert, vom
-Laufwerk zurückgelesen und anhand der SHA-256-Prüfsumme verglichen, bevor
-sie als importiert zählt. Ein Import hält an, sobald das Laufwerk eine
-Datei ablehnt oder wenn drei Kopien in Folge von ihrer Quelle abweichen.
+Ordner, den Sie wählen, samt Unterordnern. Jede Datei wird kopiert, aus der
+Sammlung zurückgelesen und anhand der SHA-256-Prüfsumme verglichen, bevor sie
+als importiert zählt. Ein Import hält an, sobald die Festplatte eine Datei
+ablehnt oder wenn drei Kopien in Folge von ihrer Quelle abweichen.
 
 ![Was ein Import mit einer Datei macht](import.svg)
 
@@ -980,7 +975,7 @@ Das Gerät erscheint auf der Startseite und unter den Quellen der Seite
 Importieren. Ein Telefon muss entsperrt sein, und als USB-Verwendung muss
 „Bilder übertragen“ (PTP) gewählt sein. Seine Bildordner werden aufgeführt,
 jeder mit einem Feld: Der Kameraordner eines Telefons ist von Anfang an
-angehakt. Was von einem Gerät geholt wurde, wird auf dem Import-Laufwerk
+angehakt. Was von einem Gerät geholt wurde, wird in der Import-Sammlung
 vermerkt, sodass beim nächsten Mal nur das Neue gezeigt wird. Dateien werden
 nach den Regeln einer Speicherkarte kopiert, überprüft und gelöscht.
 
@@ -1008,16 +1003,15 @@ ein angehaltener Import von einem Gerät beginnt nicht von selbst wieder.
   Zeilen ohne Album werden nach Tag abgelegt.
 - Unter dem Albumnamen nehmen drei freiwillige Felder einen **Titel, eine
   Bildunterschrift und Stichwörter** auf. Sie werden auf jedes Foto
-  geschrieben, das in dieses Album importiert wird. Fotos, die bereits auf
-  dem Laufwerk sind, bleiben, wie sie sind.
-- **Bereits importierte** Zeilen sagen das, und auch wann. Eine Datei,
-  deren Inhalt bereits auf dem Laufwerk ist, wird nicht noch einmal
-  kopiert; dieselbe Karte zweimal zu importieren schadet also nicht. Ein
-  Foto im Papierkorb eines Albums zählt als importiert, bis dieser
-  Papierkorb geleert wird.
-- Hat ein anderes Ihrer Laufwerke die Fotos, sagt die Zeile es und ist am
-  Anfang nicht angehakt, auch wenn dieses Laufwerk nicht angeschlossen ist.
-  Haken Sie sie an, um sie auch auf diesem Laufwerk zu haben.
+  geschrieben, das in dieses Album importiert wird. Fotos, die bereits in der
+  Sammlung sind, bleiben, wie sie sind.
+- **Bereits importierte** Zeilen sagen das, und auch wann. Eine Datei, deren
+  Inhalt bereits in der Sammlung ist, wird nicht noch einmal kopiert; dieselbe
+  Karte zweimal zu importieren schadet also nicht. Ein Foto im Papierkorb eines
+  Albums zählt als importiert, bis dieser Papierkorb geleert wird.
+- Hat eine andere Ihrer Sammlungen die Fotos, sagt die Zeile es und ist am
+  Anfang nicht angehakt, auch wenn diese Sammlung nicht verbunden ist. Haken
+  Sie sie an, um sie auch in dieser Sammlung zu haben.
 
 ### Nach dem Import
 
@@ -1047,18 +1041,18 @@ Wählen Sie oben auf der Import-Seite **Kopieren** oder **Verschieben**:
 
 **Verschieben** wird bei einer schreibgeschützten Quelle nicht angeboten. Leer
 gewordene Ordner bleiben, wo sie sind. Fällt beim Verschieben der Strom aus,
-findet *rangée* die Fotos beim nächsten Öffnen des Laufwerks wieder und legt
-die zurück, die noch in keinem Album sind.
+findet *rangée* die Fotos beim nächsten Öffnen der Sammlung wieder und legt die
+zurück, die noch in keinem Album sind.
 
 XMP-Dateien, etwa die von darktable, gehen mit ihrem Foto. Ist das Foto schon
-auf dem Laufwerk, bleibt seine XMP-Datei, wo sie war.
+in der Sammlung, bleibt seine XMP-Datei, wo sie war.
 
 ### Fotos, die Sie schon in Ordnern haben
 
-*rangée* arbeitet nicht in einem Ordner, der schon Fotos enthält: Ein neues
-Laufwerk beginnt leer. So bringen Sie alte Ordner in Ordnung:
+*rangée* arbeitet nicht in einem Ordner, der schon Fotos enthält: Eine neue
+Sammlung beginnt leer. So bringen Sie alte Ordner in Ordnung:
 
-1. Drücken Sie **Neues Laufwerk beginnen…** und wählen Sie einen leeren Ordner,
+1. Drücken Sie **Neue Sammlung beginnen…** und wählen Sie einen leeren Ordner,
    wenn Sie möchten auf derselben Festplatte.
 2. Drücken Sie auf der Import-Seite **Ordner wählen…** und wählen Sie den alten.
 3. Wählen Sie **Verschieben** und benennen Sie die Alben wie bei jedem Import.
@@ -1073,9 +1067,9 @@ geschehen ist. Während eine Aufgabe läuft, zeigt ein Kreis um das Symbol der
 Schaltfläche **Aufgaben**, wie weit sie ist.
 
 Alben, die auf Verarbeitung warten, bilden im selben Bereich eine
-Warteschlange, eine Zeile pro Album. Pfeile rücken ein Album nach vorn
-oder nach hinten, eine Schaltfläche pausiert es, und eine weitere hält an,
-was für es noch zu tun bleibt. Die Warteschlange liegt auf dem Laufwerk.
+Warteschlange, eine Zeile pro Album. Pfeile rücken ein Album nach vorn oder
+nach hinten, eine Schaltfläche pausiert es, und eine weitere hält an, was für
+es noch zu tun bleibt. Die Warteschlange liegt in der Sammlung.
 
 ![Die Warteschlange der zu verarbeitenden Alben](queue.svg)
 
@@ -1086,7 +1080,7 @@ Wenn Sie beenden, während ein Vorgang läuft, fragt *rangée* zuerst:
   und die Warteschlange der Alben wird geleert.
 - **Beenden und beim nächsten Start fortsetzen**: Ein Import, eine Überprüfung
   und die wartenden Alben machen dort weiter, wo sie angehalten haben, sobald
-  ihr Laufwerk das nächste Mal geöffnet wird.
+  ihre Sammlung das nächste Mal geöffnet wird.
 
 ## Mitteilungen
 
@@ -1105,8 +1099,8 @@ geordnet:
 - **Überfällige Kopien und Sicherungen**: Fotos warten seit mehr als einem
   Monat darauf, auf eine Ihrer Kopien oder in eine Ihrer Online-Sicherungen zu
   kommen.
-- **Fast volle Laufwerke**: Auf dem Import-Laufwerk oder auf einer
-  angeschlossenen Kopie sind weniger als 5 % frei.
+- **Fast volle Festplatten**: Auf der Festplatte der Import-Sammlung oder auf
+  einer angeschlossenen Kopie sind weniger als 5 % frei.
 - **Noch geteilte Alben**: Ein Album wurde vor mehr als 6 Monaten als
   Webseite geteilt oder zuletzt aktualisiert, und wer den Link hat, sieht es
   noch. Ein Klick öffnet die Liste, in der Sie das Teilen beenden können.
@@ -1122,15 +1116,15 @@ geordnet:
   die vom Vortag ersetzt.
 
 Ein Klick auf ein Problem öffnet das Protokoll; ein Klick auf eine andere
-Mitteilung öffnet die Seite, um die es geht. Eine Mitteilung gilt als neu,
-bis Sie sie öffnen oder als gelesen markieren; dann erscheint sie in Grau,
-und ihr erster Knopf markiert sie wieder als ungelesen. Die beiden Knöpfe
-neben einer Mitteilung markieren sie als gelesen und löschen sie; **Alle als
-gelesen markieren** und **Alle löschen** tun das für die ganze Liste. Eine
+Mitteilung öffnet die Seite, um die es geht. Eine Mitteilung gilt als neu, bis
+Sie sie öffnen oder als gelesen markieren; dann erscheint sie in Grau, und ihr
+erster Knopf markiert sie wieder als ungelesen. Die beiden Knöpfe neben einer
+Mitteilung markieren sie als gelesen und löschen sie; **Alle als gelesen
+markieren** und **Alle löschen** tun das für die ganze Liste. Eine
 Benachrichtigung auf dem Desktop hat dieselben beiden Knöpfe. Mitteilungen
 bleiben, bis Sie sie löschen, auch wenn *rangée* inzwischen geschlossen war.
-Sie liegen auf Ihrem Rechner, nicht auf Ihren Laufwerken. Eine Aufgabe, die
-Sie selbst anhalten, ergibt keine Mitteilung.
+Sie liegen auf Ihrem Rechner, nicht in Ihren Sammlungen. Eine Aufgabe, die Sie
+selbst anhalten, ergibt keine Mitteilung.
 
 ### Erinnerungen
 
@@ -1141,11 +1135,10 @@ erinnert. Ein Speicher, den ein anderer Container füllt, ergibt keine
 Erinnerung: Für Sie gibt es dort nichts zu tun.
 
 Eine Erinnerung verschwindet von selbst, sobald die Sicherung oder die
-Synchronisierung erledigt ist oder das Laufwerk wieder Platz hat. Entfernen
-Sie sie vorher, kommt sie nach einem Monat wieder. Die Erinnerung an ein
-als Webseite geteiltes Album verschwindet, sobald Sie das Album
-aktualisieren oder nicht mehr teilen. Vorher entfernt, kommt sie nach 6
-Monaten wieder.
+Synchronisierung erledigt ist oder die Festplatte wieder Platz hat. Entfernen
+Sie sie vorher, kommt sie nach einem Monat wieder. Die Erinnerung an ein als
+Webseite geteiltes Album verschwindet, sobald Sie das Album aktualisieren oder
+nicht mehr teilen. Vorher entfernt, kommt sie nach 6 Monaten wieder.
 
 ### Auf dem Desktop
 
@@ -1214,7 +1207,7 @@ Einstellungen führen unter **Rückblicke** auf, was Sie ausgeblendet haben;
 wollen, oder schalten alle Rückblicke aus.
 
 Was gezeigt wurde und was Sie ausgeblendet haben, liegt auf Ihrem Rechner,
-nicht auf Ihren Laufwerken.
+nicht in Ihren Sammlungen.
 
 ### Die kleine Zeile unter dem Titel
 
@@ -1232,11 +1225,11 @@ alles, was ein Modell schreibt, kann sie falsch sein.
 
 ### Die linke Seitenleiste
 
-Sie führt das Laufwerk nach Alben, Datum, Rückblicken, Orten, Personen,
+Sie führt die Sammlung nach Alben, Datum, Rückblicken, Orten, Personen,
 Stichwörtern und Kameras auf. Ein Klick auf **Alben** öffnet die Seite der
-Alben, einer auf **Datum** die Zeitleiste, einer auf **Rückblicke** die
-Karten des Tages, einer auf **Orte** die Karte und einer auf **Stichwörter**
-die Stichwortwolke.
+Alben, einer auf **Datum** die Zeitleiste, einer auf **Rückblicke** die Karten
+des Tages, einer auf **Orte** die Karte und einer auf **Stichwörter** die
+Stichwortwolke.
 
 **Alben** zeigt die Alben nach Jahr, das neueste zuerst. Dieses ist anfangs
 offen, die anderen sind zugeklappt: Der Pfeil öffnet sie. Ein Klick auf ein
@@ -1283,11 +1276,11 @@ in denen etwas gefunden wurde.
 
 ### Die Zeitleiste
 
-Alle Fotos des Laufwerks auf einer Seite, die ältesten zuerst oder die
-neuesten: Der Knopf rechts von **Datum** wählt es. Das erste Foto jedes
-Tages trägt sein Datum. Vorschaubilder werden erst gelesen, wenn die Seite
-bei ihnen ankommt; ein Laufwerk mit Zehntausenden von Fotos öffnet sich
-deshalb so schnell wie ein kleines.
+Alle Fotos der Sammlung auf einer Seite, die ältesten zuerst oder die neuesten:
+Der Knopf rechts von **Datum** wählt es. Das erste Foto jedes Tages trägt sein
+Datum. Vorschaubilder werden erst gelesen, wenn die Seite bei ihnen ankommt;
+eine Sammlung mit Zehntausenden von Fotos öffnet sich deshalb so schnell wie
+eine kleine.
 
 ### Das Lineal
 
@@ -1489,12 +1482,11 @@ Mit 1,6 wird aus 7728×5152 7728×3220. **Objektiv hinzufügen…** bietet die
 Objektiv aus der Tabelle. Ein Objektiv, dessen Name „anamorphic“ und eine
 Zahl nennt, wird von selbst hinzugefügt.
 
-Die Dateien werden nie verändert. Die Verhältnisse werden auf dem Laufwerk
+Die Dateien werden nie verändert. Die Verhältnisse werden in der Sammlung
 aufbewahrt, in `.rangee/LENSES`. Immich erhält eine korrigierte Kopie, ein
 JPEG, das Datum, Kamera und Position behält; Rohdateien werden unverändert
-gesendet. Andere Programme zeigen das Bild weiterhin gestaucht. Ein Bild,
-das schon mehr als doppelt so lang wie breit ist, gilt als anderswo
-korrigiert.
+gesendet. Andere Programme zeigen das Bild weiterhin gestaucht. Ein Bild, das
+schon mehr als doppelt so lang wie breit ist, gilt als anderswo korrigiert.
 
 ### Fotos mit falsch angegebenem Objektiv
 
@@ -1535,13 +1527,13 @@ sich, bevor Sie zustimmen.
 **Kopieren**, über den Fotos oder im Menü eines Fotos, bietet zwei Kopien
 an:
 
-- **Bild in die Zwischenablage** macht aus dem Foto ein JPEG, welches Format
-  es auch hat, zum Einfügen in eine Nachricht oder ein Dokument. Unter
+- **Bild in die Zwischenablage** macht aus dem Foto ein JPEG, welches Format es
+  auch hat, zum Einfügen in eine Nachricht oder ein Dokument. Unter
   **Allgemein** sagen die Einstellungen, wie: seine maximale Größe (anfangs
-  2048 Pixel; die Auswahl ist die der geteilten Fotos), seine Qualität (85
-  %) und welche Metadaten es mitnimmt: alle, alle außer dem Ort oder keine,
-  was die übliche Wahl ist. Sie sagen auch, wie groß ein solches Bild wird,
-  anhand einiger Fotos des Laufwerks.
+  2048 Pixel; die Auswahl ist die der geteilten Fotos), seine Qualität (85 %)
+  und welche Metadaten es mitnimmt: alle, alle außer dem Ort oder keine, was
+  die übliche Wahl ist. Sie sagen auch, wie groß ein solches Bild wird, anhand
+  einiger Fotos der Sammlung.
 - **Dateien in die Zwischenablage** kopiert die Originaldateien der
   ausgewählten Fotos unverändert, zum Einfügen in eine Dateiverwaltung.
 
@@ -1593,11 +1585,11 @@ linke Seitenleiste öffnet sich an der Stelle dieses Worts im Baum.
   Gruppe, oder klicken Sie es rechts an und wählen Sie **Verschieben
   nach…**, wo Sie auch eine Gruppe anlegen können. Das Modell verschiebt es
   nie wieder.
-- Der Baum wird einmal auf dem Laufwerk aufbewahrt, in `.rangee/KEYWORDS`.
-  Die XMP-Dateien enthalten wie bisher die einfachen Stichwörter und daneben
-  die einsortierten mit ihren übergeordneten (`Object|Furniture|chair`), für
-  Programme, die einen Baum zeigen. Die Namen der Zweige stehen dort immer
-  auf Englisch.
+- Der Baum wird einmal in der Sammlung aufbewahrt, in `.rangee/KEYWORDS`. Die
+  XMP-Dateien enthalten wie bisher die einfachen Stichwörter und daneben die
+  einsortierten mit ihren übergeordneten (`Object|Furniture|chair`), für
+  Programme, die einen Baum zeigen. Die Namen der Zweige stehen dort immer auf
+  Englisch.
 
 ### Nebeneinander vergleichen
 
@@ -1635,10 +1627,10 @@ wenn Sie sicher sind.
    jedes mit allen seinen Dateien, in den Papierkorb ihres Albums. **Alle
    Markierungen aufheben** nimmt stattdessen jede Markierung weg.
 
-**Papierkorb dieses Albums…**, über den Fotos eines Albums, führt auf, was
-sein Papierkorb enthält, stellt Fotos so wieder her, wie sie waren, und
-leert ihn. Den Papierkorb zu leeren ist der einzige Weg, auf dem *rangée* ein
-Foto vom Laufwerk löscht.
+**Papierkorb dieses Albums…**, über den Fotos eines Albums, führt auf, was sein
+Papierkorb enthält, stellt Fotos so wieder her, wie sie waren, und leert ihn.
+Den Papierkorb zu leeren ist der einzige Weg, auf dem *rangée* ein Foto aus der
+Sammlung löscht.
 
 Die drei Schaltflächen haben drei Symbole: ein geschlossener Papierkorb
 markiert, ein Pfeil in einen Papierkorb verschiebt, und ein Pfeil aus einem
@@ -1660,46 +1652,44 @@ Sie und *rangée* darüber wissen, geht mit. Ein Foto bleibt, wo es ist, wenn
 das Album schon eines mit diesem Namen enthält.
 
 **Rückgängig**, unten im Fenster, legt die Fotos zurück, auch gezogene. Es
-bleibt da, bis *rangée* etwas anderes zu sagen hat. Ein für sie angelegtes,
-nun leeres Album kommt in den Papierkorb des Laufwerks.
+bleibt da, bis *rangée* etwas anderes zu sagen hat. Ein für sie angelegtes, nun
+leeres Album kommt in den Papierkorb der Sammlung.
 
-### Alben und die anderen Laufwerke
+### Alben und die anderen Sammlungen
 
-*rangée* merkt sich die Alben jedes Laufwerks, das es geöffnet hat, mit je
-vier kleinen Bildern. Alben, die kein offenes Laufwerk enthält, sind grau, in
-der linken Seitenleiste und auf der Seite der Alben. Das Auge neben **Alben**
-zeigt oder verbirgt sie.
+*rangée* merkt sich die Alben jeder Sammlung, die es geöffnet hat, mit je vier
+kleinen Bildern. Alben, die keine offene Sammlung enthält, sind grau, in der
+linken Seitenleiste und auf der Seite der Alben. Das Auge neben **Alben** zeigt
+oder verbirgt sie.
 
 Ein Klick auf ein graues Album öffnet eine Seite darüber: seine Bilder, die
-Laufwerke und die Online-Sicherungen, die es enthalten, und ob es der
-3-2-1-Regel folgt. Ist eines dieser Laufwerke verbunden, zeigt **Dieses
-Laufwerk und das Album öffnen** es an; Ihre neuen Fotos kommen weiter auf das
-Import-Laufwerk. Die rechte Seitenleiste sagt für die Alben der offenen
-Laufwerke, wie es um die 3-2-1-Regel steht.
+Sammlungen und die Online-Sicherungen, die es enthalten, und ob es der
+3-2-1-Regel folgt. Ist eine dieser Sammlungen verbunden, zeigt **Diese Sammlung
+und das Album öffnen** es an; Ihre neuen Fotos kommen weiter in die
+Import-Sammlung. Die rechte Seitenleiste sagt für die Alben der offenen
+Sammlungen, wie es um die 3-2-1-Regel steht.
 
 Im Menü eines Albums, mit einem Rechtsklick:
 
-- **Auf ein anderes Laufwerk kopieren** kopiert es auf eine verbundene Kopie
-  der Bibliothek. Bei einem grauen Album holt **Auf dieses Laufwerk
-  kopieren** es hierher.
-- **Dieses Album löschen…** fragt, wo. **Nur von diesem Laufwerk löschen**
-  liest jedes Foto auf einem anderen verbundenen Laufwerk, das das Album
+- **In eine andere Sammlung kopieren** kopiert es auf eine verbundene Kopie der
+  Sammlung. Bei einem grauen Album holt **In diese Sammlung kopieren** es
+  hierher.
+- **Dieses Album löschen…** fragt, wo. **Nur aus dieser Sammlung löschen**
+  liest jedes Foto in einer anderen verbundenen Sammlung, die das Album
   enthält, noch einmal und löscht es dann hier endgültig. Ein Foto, das dort
-  fehlt oder beschädigt ist, bleibt hier. **Überall löschen** legt das Album
-  in den Papierkorb dieses Laufwerks und der verbundenen Kopien. Es kann
-  dann nur noch von Hand zurückgeholt werden. Nicht angeschlossene Kopien
-  folgen bei ihrer nächsten Synchronisierung, und Online-Sicherungen
-  behalten es.
-- **Nicht angeschlossene Laufwerke mit diesem Album vergessen…** lässt
-  *rangée* diese Kopien nicht mehr zählen. Bei einem grauen Album nimmt
-  **Dieses Album vergessen…** es aus der Liste. Es wird kein Foto gelöscht,
-  und das Vergessene kommt zurück, wenn das Laufwerk wieder angeschlossen
-  wird.
+  fehlt oder beschädigt ist, bleibt hier. **Überall löschen** legt das Album in
+  den Papierkorb dieser Sammlung und der verbundenen Kopien. Es kann dann nur
+  noch von Hand zurückgeholt werden. Nicht angeschlossene Kopien folgen bei
+  ihrer nächsten Synchronisierung, und Online-Sicherungen behalten es.
+- **Nicht verbundene Sammlungen mit diesem Album vergessen…** lässt *rangée*
+  diese Kopien nicht mehr zählen. Bei einem grauen Album nimmt **Dieses Album
+  vergessen…** es aus der Liste. Es wird kein Foto gelöscht, und das Vergessene
+  kommt zurück, wenn die Sammlung wieder verbunden wird.
 
-Ein Album kopieren oder nur von diesem Laufwerk löschen synchronisiert die
-beiden Laufwerke ganz, nicht nur dieses Album. **Nur von diesem Laufwerk
-löschen** ist grau auf einem Laufwerk, das alle Alben behält, und wenn kein
-anderes Laufwerk mit diesem Album verbunden ist.
+Ein Album kopieren oder nur aus dieser Sammlung löschen synchronisiert die
+beiden Sammlungen ganz, nicht nur dieses Album. **Nur aus dieser Sammlung
+löschen** ist grau in einer Sammlung, die alle Alben behält, und wenn keine
+andere Sammlung mit diesem Album verbunden ist.
 
 ## Was *rangée* aus Fotos berechnet
 
@@ -1800,8 +1790,8 @@ darauf gesehen haben. Siehe [Suchen](#suchen).
   zu.
 - Das dauert etwa 2 Sekunden pro Foto. Deshalb ist das Feld auf der Seite
   Importieren am Anfang nicht angehakt. Videos werden nicht gelesen.
-- Auch was auf dem Foto eines Passes oder eines Briefs steht, wird
-  auffindbar. Es bleibt auf Ihren Laufwerken und in Ihren Kopien.
+- Auch was auf dem Foto eines Passes oder eines Briefs steht, wird auffindbar.
+  Es bleibt in Ihren Sammlungen und in Ihren Kopien.
 - Gelesen wird von einem kleinen Modell in *rangée*, PP-OCRv5, nicht von einem
   LLM. In unseren Tests schrieben die LLM manchmal Wörter, die nicht auf dem
   Foto standen.
@@ -1983,21 +1973,22 @@ wird dort neu durchgesehen, und die Namen seiner Gesichter gehen verloren.
   Telefon. Diese Verbindung bricht manchmal eine Weile ab: Einige Fotos
   haben dann keine Position, obwohl die Fotos kurz davor und kurz danach die
   richtige haben. Die Übernahme schließt diese Lücken.
-- Fotos, die bereits auf dem Laufwerk sind und eine Position übernehmen
-  könnten, stehen unter **Übernahme möglich**: Nehmen Sie für alle oder
-  einzeln an, lehnen Sie ab, oder legen Sie die Position fest, indem Sie
-  Koordinaten oder einen Ortsnamen eingeben.
+- Fotos, die bereits in der Sammlung sind und eine Position übernehmen könnten,
+  stehen unter **Übernahme möglich**: Nehmen Sie für alle oder einzeln an,
+  lehnen Sie ab, oder legen Sie die Position fest, indem Sie Koordinaten oder
+  einen Ortsnamen eingeben.
 - Positionen werden in rangées eigene Dateien geschrieben, nie in die
   Fotos.
 
 ## Kameras
 
-Beim Import behält *rangée*, was jedes Foto über die Kamera, das Objektiv,
-die Brennweite, die Blende, die Belichtungszeit, den ISO-Wert und den
-Blitz sagt. Die linke Seitenleiste hat einen Abschnitt Kameras: jede
-Kamera mit ihren Fotos; so lassen sich die Fotos eines Telefons von denen
-einer Kamera unterscheiden. Unter jeder Kamera stehen ihre Objektive. Alben, die importiert wurden, bevor das
-aufbewahrt wurde, werden einmal gelesen, wenn ihr Laufwerk geöffnet wird.
+Beim Import behält *rangée*, was jedes Foto über die Kamera, das Objektiv, die
+Brennweite, die Blende, die Belichtungszeit, den ISO-Wert und den Blitz sagt.
+Die linke Seitenleiste hat einen Abschnitt Kameras: jede Kamera mit ihren
+Fotos; so lassen sich die Fotos eines Telefons von denen einer Kamera
+unterscheiden. Unter jeder Kamera stehen ihre Objektive. Alben, die importiert
+wurden, bevor das aufbewahrt wurde, werden einmal gelesen, wenn ihre Sammlung
+geöffnet wird.
 
 ## Suchen
 
@@ -2201,10 +2192,10 @@ rangee --run green-label --on "date:2026 stars:5"
 ```
 
 Ein Skript wird mit seiner Datei oder mit seinem Namen angegeben. Nach `--on`
-kommt eine Suche, wie unter [Suchen](#suchen). `--library FOLDER` nimmt ein
-anderes Laufwerk als das Import-Laufwerk. Die Änderungen werden aufgelistet,
-und Sie werden gefragt, bevor etwas geschieht. *rangée* muss geschlossen sein,
-und diese Änderungen lassen sich in *rangée* nicht rückgängig machen.
+kommt eine Suche, wie unter [Suchen](#suchen). `--library FOLDER` nimmt eine
+andere Sammlung als die Import-Sammlung. Die Änderungen werden aufgelistet, und
+Sie werden gefragt, bevor etwas geschieht. *rangée* muss geschlossen sein, und
+diese Änderungen lassen sich in *rangée* nicht rückgängig machen.
 
 ## Einen KI-Assistenten hereinlassen
 
@@ -2251,8 +2242,8 @@ Programms kann anders sein.
 Ihr Assistent muss ein Programm auf Ihrem Rechner sein, das MCP-Server
 starten kann. Eine Webseite allein erreicht *rangée* nicht.
 
-Der Assistent startet *rangée* dann von selbst, ohne Fenster. Nichts lauscht
-im Netzwerk. Er schaut auf Ihr Import-Laufwerk, das angeschlossen sein muss.
+Der Assistent startet *rangée* dann von selbst, ohne Fenster. Nichts lauscht im
+Netzwerk. Er schaut in Ihre Import-Sammlung, die verbunden sein muss.
 
 Er sieht immer Ihre Alben, Daten, Herzen, Markierungen, Titel,
 Bildunterschriften, Stichwörter, Kameras und Objektive. Haben Sie einen
@@ -2347,7 +2338,7 @@ ollama pull qwen3.5:9b
 ollama create photos -f Modelfile
 ```
 
-Danach jedes Mal, mit angeschlossenem Import-Laufwerk:
+Danach jedes Mal, mit verbundener Import-Sammlung:
 
 ```
 opencode mcp list
@@ -2373,8 +2364,8 @@ lassen.
   Assistenten neu.
 - **Er sagt, dass er nicht darf.** Schalten Sie unter **Einstellungen**,
   **KI** ein, was ihm fehlt.
-- **Er sagt, dass das Laufwerk nicht angeschlossen ist.** Schließen Sie Ihr
-  Import-Laufwerk an.
+- **Er sagt, dass die Sammlung nicht verbunden ist.** Verbinden Sie Ihre
+  Import-Sammlung.
 - **Er kann keine Änderungen vorschlagen.** Öffnen Sie *rangée*: Dort stimmen
   Sie zu.
 
@@ -2387,7 +2378,7 @@ lassen.
 Sie nicht auf Teilen klicken und bestätigen.
 
 Teilen ist vom Speichern getrennt. Ein Ort, an dem Fotos geteilt werden, hält
-Kopien zum Zeigen: Er ist weder eines Ihrer Laufwerke noch eine Sicherung, und
+Kopien zum Zeigen: Er ist weder eine Ihrer Sammlungen noch eine Sicherung, und
 *rangée* holt Ihre Fotos nie von dort zurück.
 
 ### Einrichten
@@ -2407,7 +2398,7 @@ Schlüssel diese Berechtigungen und keine anderen:
   Startseite die neuesten Fotos des Servers zeigen und sie zählen kann.
 
 *rangée* fragt den Server, ob er den Schlüssel annimmt, und legt ihn dann im
-Schlüsselbund des Rechners ab, nie auf dem Laufwerk der Fotos.
+Schlüsselbund des Rechners ab, nie in der Sammlung der Fotos.
 
 Sie können mehrere Konten hinzufügen, auf mehreren Servern oder auf
 demselben. Zwei Konten auf demselben Server brauchen verschiedene Namen, und
@@ -2613,22 +2604,22 @@ Papierkorb markiert oder darin sind, werden nie geteilt.
 Ihre geteilten Alben finden Sie an drei Stellen:
 
 - Auf der Startseite hat jedes Konto, das geteilte Alben enthält, eine Karte
-  mit vier seiner Fotos. Ein Klick darauf listet alle dort geteilten Alben
-  auf, egal welches Laufwerk ihre Fotos enthält.
-- Die rechte Seitenleiste eines Albums sagt, wo es geteilt ist, auch wenn
-  sein Laufwerk nicht verbunden ist.
+  mit vier seiner Fotos. Ein Klick darauf listet alle dort geteilten Alben auf,
+  egal welche Sammlung ihre Fotos enthält.
+- Die rechte Seitenleiste eines Albums sagt, wo es geteilt ist, auch wenn seine
+  Sammlung nicht verbunden ist.
 - Die Einstellungen führen unter Teilen, bei **Webseite**, die Alben auf, die
-  von den offenen Laufwerken geteilt sind.
+  aus den offenen Sammlungen geteilt sind.
 
-Ein anderer Rechner kennt diese Alben, sobald er ein Laufwerk gelesen hat,
-auf dem sie vermerkt sind. Es gibt drei Schaltflächen:
+Ein anderer Rechner kennt diese Alben, sobald er eine Sammlung gelesen hat, in
+der sie vermerkt sind. Es gibt drei Schaltflächen:
 
 - **Bearbeiten…** ändert den Titel, den Text, die Adresse und was die Seite
-  zeigt, oder nimmt Fotos heraus. Das Laufwerk der Fotos ist dafür nicht
-  nötig. Nach einer Änderung der Adresse zeigt der alte Link nichts mehr,
-  außer wenn Sie **Den alten Link zum neuen weiterleiten** ankreuzen.
+  zeigt, oder nimmt Fotos heraus. Die Sammlung der Fotos ist dafür nicht nötig.
+  Nach einer Änderung der Adresse zeigt der alte Link nichts mehr, außer wenn
+  Sie **Den alten Link zum neuen weiterleiten** ankreuzen.
 - **Aktualisieren…** sendet, was sich seitdem geändert hat, etwa neue Fotos,
-  und lässt Sie die Lizenz, die Codes und die Größe ändern. Das Laufwerk der
+  und lässt Sie die Lizenz, die Codes und die Größe ändern. Die Sammlung der
   Fotos ist dafür nötig. Der Link bleibt derselbe. Nichts wird von selbst
   aktualisiert.
 - **Nicht mehr teilen…** löscht die Seite und die Kopien online. Der Link
@@ -2640,14 +2631,14 @@ selbst, auf der Website der Firma.
 
 ## Lizenz, Name und Codes auf geteilten Fotos
 
-Die Fotos, die Sie auf Immich, auf Pixelfed oder als Webseite teilen,
-können sagen, wer sie aufgenommen hat, was andere damit tun dürfen und wo
-jede Kopie geteilt wurde. In den Einstellungen, unter Teilen, gibt es diese
-Möglichkeiten für jeden Ort. Die Lizenz, der Name und die Codes sind anfangs
-ausgeschaltet. Die Fotos behalten ihre volle Größe, außer in den als
-Webseite geteilten Alben: 2048 Pixel. Das Fenster zum Teilen beginnt damit,
-lässt Sie sie für dieses Mal ändern und zeigt das Foto, wie es geteilt wird.
-Die Fotos Ihres Laufwerks werden nie gekennzeichnet.
+Die Fotos, die Sie auf Immich, auf Pixelfed oder als Webseite teilen, können
+sagen, wer sie aufgenommen hat, was andere damit tun dürfen und wo jede Kopie
+geteilt wurde. In den Einstellungen, unter Teilen, gibt es diese Möglichkeiten
+für jeden Ort. Die Lizenz, der Name und die Codes sind anfangs ausgeschaltet.
+Die Fotos behalten ihre volle Größe, außer in den als Webseite geteilten Alben:
+2048 Pixel. Das Fenster zum Teilen beginnt damit, lässt Sie sie für dieses Mal
+ändern und zeigt das Foto, wie es geteilt wird. Die Fotos Ihrer Sammlung werden
+nie gekennzeichnet.
 
 - **Lizenz**: alle Rechte vorbehalten, CC0 oder eine der sechs Lizenzen von
   Creative Commons, mit dem Namen des Autors. Sie steht in den gesendeten
@@ -2696,52 +2687,51 @@ genommen wurde. Wählen Sie im Menü oben rechts **Woher kommt diese Kopie?**.
 wann. Der Code jeder Kopie steht auch in der rechten Seitenleiste, neben
 ihrem Link.
 
-Grenzen: Nur die Fotos, die von den offenen Laufwerken geteilt wurden, werden
+Grenzen: Nur die Fotos, die aus den offenen Sammlungen geteilt wurden, werden
 durchsucht. Eine Kopie ohne Code wird erkannt, aber *rangée* kann nicht sagen,
 von welchem Teilen sie stammt. Ein sehr kleines Stück eines Fotos oder eine
 stark veränderte Kopie wird vielleicht nicht erkannt.
 
-## Überprüfen, und der Zustand der Laufwerke
+## Überprüfen, und der Zustand der Festplatten
 
 ### Überprüfen
 
-**Laufwerke überprüfen** im Menü oben rechts liest jede Datei erneut und
+**Sammlungen überprüfen** im Menü oben rechts liest jede Datei erneut und
 vergleicht sie mit der beim Import aufgezeichneten Prüfsumme. Wählen Sie alle
-offenen Laufwerke, eines davon oder ein Album. Beschädigte, fehlende und
-unbekannte Dateien werden im Protokoll aufgeführt. Ein ganzes Laufwerk dauert
+offenen Sammlungen, eine davon oder ein Album. Beschädigte, fehlende und
+unbekannte Dateien werden im Protokoll aufgeführt. Eine ganze Sammlung dauert
 Stunden; eine Prüfung kann angehalten und fortgesetzt werden.
 
-### Zustand des Import-Laufwerks
+### Zustand Ihrer Festplatte
 
-Wenn das Laufwerk geöffnet wird und danach jede Stunde liest *rangée*, was
-das Laufwerk über sich selbst sagt, und zeigt es auf der Karte des
-Laufwerks. Es warnt, wenn das Laufwerk einen drohenden Ausfall meldet,
-wenn es mehr beschädigte Bereiche hat als zuvor oder wenn sein letzter
-Selbsttest einen Fehler gefunden hat, und noch einmal vor einem Import auf
-dieses Laufwerk.
+Wenn eine Sammlung geöffnet wird und danach jede Stunde liest *rangée*, was
+ihre Festplatte über sich selbst sagt, und zeigt es auf der Karte der Sammlung.
+Es warnt, wenn die Festplatte einen drohenden Ausfall meldet, wenn sie mehr
+beschädigte Bereiche hat als zuvor oder wenn ihr letzter Selbsttest einen
+Fehler gefunden hat, und noch einmal vor einem Import in diese Sammlung.
 
 ### Zustandsberichte
 
-**Zustandsberichte…**, unter **Mehr** auf der Karte eines Laufwerks, öffnet
-seine Berichte und erstellt einen neuen. Bei einem Laufwerk ist es der
-vollständige Bericht des Datenträgers (das System fragt nach dem
-Administratorpasswort). Eine Speicherkarte liefert keine Zustandsdaten; sie
-wird deshalb gelesen: alle ihre Dateien oder die ganze Karte. Der Bericht
-sagt, was nicht gelesen werden konnte, und nennt die Lesegeschwindigkeit. Auf
-die Karte wird nichts geschrieben.
+**Zustandsberichte…**, unter **Mehr** auf der Karte einer Sammlung, öffnet ihre
+Berichte und erstellt einen neuen. Bei einer Sammlung ist es der vollständige
+Bericht der Festplatte (das System fragt nach dem Administratorpasswort). Eine
+Speicherkarte liefert keine Zustandsdaten; sie wird deshalb gelesen: alle ihre
+Dateien oder die ganze Karte. Der Bericht sagt, was nicht gelesen werden
+konnte, und nennt die Lesegeschwindigkeit. Auf die Karte wird nichts
+geschrieben.
 
 ### Geschwindigkeitstest
 
-**Geschwindigkeitstest**, unter **Mehr** auf der Karte eines Laufwerks oder
-einer Speicherkarte, misst, wie schnell es ist. Jedes Ergebnis bleibt bei
-den Gesundheitsberichten und sagt, wie lange 64 GB Fotos dauern würden. Hat
-sich die Geschwindigkeit seit dem ersten Test halbiert, sagt es der Bericht:
-Das Laufwerk oder die Karte ist vielleicht abgenutzt.
+**Geschwindigkeitstest**, unter **Mehr** auf der Karte einer Sammlung oder
+einer Speicherkarte, misst, wie schnell sie ist. Jedes Ergebnis bleibt bei den
+Gesundheitsberichten und sagt, wie lange 64 GB Fotos dauern würden. Hat sich
+die Geschwindigkeit seit dem ersten Test halbiert, sagt es der Bericht: Die
+Festplatte oder die Karte ist vielleicht abgenutzt.
 
-- **Ein Laufwerk**: *rangée* schreibt eine temporäre Datei von höchstens 1 GB,
-  liest sie zurück und löscht sie, in höchstens 30 Sekunden. Ihre Fotos
-  werden nicht angerührt. Es braucht 5 GB freien Platz. Bei einem NAS zählt
-  auch das Netzwerk.
+- **Eine Sammlung**: *rangée* schreibt eine temporäre Datei von höchstens 1 GB,
+  liest sie zurück und löscht sie, in höchstens 30 Sekunden. Ihre Fotos werden
+  nicht angerührt. Es braucht 5 GB freien Platz. Bei einem NAS zählt auch das
+  Netzwerk.
 - **Eine Speicherkarte**: *rangée* liest nur Fotos, höchstens 15 Sekunden
   lang. Auch das Lesegerät zählt: Vergleichen Sie Tests mit demselben.
 - **Auf eine Speicherkarte schreiben**: **Auch Schreiben testen…**, in den
@@ -2753,9 +2743,9 @@ Das Laufwerk oder die Karte ist vielleicht abgenutzt.
 Manche Karten haben keine Nummer, an der man sie erkennt. Ihre Berichte
 liegen zusammen mit denen anderer solcher Karten gleicher Größe.
 
-## Wie Fotos auf dem Laufwerk abgelegt werden
+## Wie Fotos in der Sammlung abgelegt werden
 
-![Wie ein Laufwerk aufgebaut ist](drive.svg)
+![Wie eine Sammlung aufgebaut ist](drive.svg)
 
 Fotos werden nach ihrem Aufnahmedatum abgelegt:
 
@@ -2767,7 +2757,7 @@ Fotos werden nach ihrem Aufnahmedatum abgelegt:
   `2026/Concert Paris/2026-06/2026-06-22/`
 - Album über mehrere Jahre: `Concert Paris/2026/2026-06/2026-06-22/`
 
-Ein Name ist ein Album auf allen Ihren Laufwerken. Ein Album, das einen Tag,
+Ein Name ist ein Album in allen Ihren Sammlungen. Ein Album, das einen Tag,
 einen Monat oder ein Jahr hinzubekommt, wechselt von selbst den Ordner. Die
 Dateinamen der Kamera bleiben erhalten.
 
@@ -2875,9 +2865,9 @@ exiftool -T -FileName -Model -LensModel -DateTimeOriginal .
 Ändern Sie `folder.db` nicht von Hand, während *rangée* läuft. *rangée* hält
 dort fest, was es weiß; die Fotos und die XMP-Dateien hängen nie davon ab.
 
-Der Ordner `.rangee` an der Wurzel des Laufwerks enthält einen Index aller
-Ordner. Er ist nur eine Kopie: *rangée* erstellt ihn aus den Ordnern neu,
-wenn sie voneinander abweichen.
+Der Ordner `.rangee` an der Wurzel der Sammlung enthält einen Index aller
+Ordner. Er ist nur eine Kopie: *rangée* erstellt ihn aus den Ordnern neu, wenn
+sie voneinander abweichen.
 
 ## Privatsphäre und das Netzwerk
 
@@ -2917,17 +2907,16 @@ oder eine Karte zu zeichnen.
 ## Einstellungen
 
 - **Allgemein**: heller oder dunkler Stil; die Akzentfarbe, die des Systems
-  oder eine von neun; ob Schaltflächen ein Symbol, Text oder beides zeigen
-  (die der oberen Leiste sind immer Symbole, die der unteren und die Links der
-  Startseite zeigen immer beides); die Sprache (Englisch, Französisch,
-  Deutsch, Spanisch, Italienisch, Niederländisch), die ab dem nächsten Start
-  gilt; was mit dem geschieht, was andere Software geschrieben hat; was ein
-  Doppelklick tut und welche Programme Fotos öffnen; wie lange jedes Foto
-  einer Diaschau bleibt; wie ein kopiertes Bild gemacht wird; welche offenen
-  Laufwerke alle Alben behalten; welche Mitteilungen die Glocke gibt, auch die
-  der Website von *rangée* und den Foto-Wettbewerb, und ob der Desktop sie
-  auch zeigt; und eine Schaltfläche, die den Index der offenen Laufwerke neu
-  aufbaut.
+  oder eine von neun; ob Schaltflächen ein Symbol, Text oder beides zeigen (die
+  der oberen Leiste sind immer Symbole, die der unteren und die Links der
+  Startseite zeigen immer beides); die Sprache (Englisch, Französisch, Deutsch,
+  Spanisch, Italienisch, Niederländisch), die ab dem nächsten Start gilt; was
+  mit dem geschieht, was andere Software geschrieben hat; was ein Doppelklick
+  tut und welche Programme Fotos öffnen; wie lange jedes Foto einer Diaschau
+  bleibt; wie ein kopiertes Bild gemacht wird; welche offenen Sammlungen alle
+  Alben behalten; welche Mitteilungen die Glocke gibt, auch die der Website von
+  *rangée* und den Foto-Wettbewerb, und ob der Desktop sie auch zeigt; und eine
+  Schaltfläche, die den Index der offenen Sammlungen neu aufbaut.
 - **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.
@@ -2959,16 +2948,16 @@ oder eine Karte zu zeichnen.
 ### Ganz von vorn anfangen
 
 ***rangée* zurücksetzen…**, unten in **Allgemein**, löscht alles, was *rangée*
-auf Ihrem Rechner aufbewahrt: Ihre Einstellungen, Ihre Mitteilungen, die
-Liste Ihrer Laufwerke, Ihre Sicherungen mit ihren Passphrasen und Ihre
-Konten mit ihren Schlüsseln und Passwörtern. Es wird zweimal gefragt, und
-beim zweiten Mal tippen Sie `RESET`. *rangée* schließt sich danach und öffnet
-sich wieder wie am ersten Tag.
+auf Ihrem Rechner aufbewahrt: Ihre Einstellungen, Ihre Mitteilungen, die Liste
+Ihrer Sammlungen, Ihre Sicherungen mit ihren Passphrasen und Ihre Konten mit
+ihren Schlüsseln und Passwörtern. Es wird zweimal gefragt, und beim zweiten Mal
+tippen Sie `RESET`. *rangée* schließt sich danach und öffnet sich wieder wie am
+ersten Tag.
 
-Kein Laufwerk wird angerührt: Ihre Fotos, Alben, Herzen, Stichwörter und
-Namen bleiben. Ihre Online-Sicherung und was Sie geteilt haben, bleiben
-ebenfalls. Schreiben Sie zuerst Ihre Schlüssel und Passphrasen auf: Ohne sie
-kann niemand die Online-Sicherung wieder öffnen.
+Keine Sammlung wird angerührt: Ihre Fotos, Alben, Herzen, Stichwörter und Namen
+bleiben. Ihre Online-Sicherung und was Sie geteilt haben, bleiben ebenfalls.
+Schreiben Sie zuerst Ihre Schlüssel und Passphrasen auf: Ohne sie kann niemand
+die Online-Sicherung wieder öffnen.
 
 ## Tastatur
 
@@ -3008,16 +2997,16 @@ installiert ist.
   für das Teilen, `smartmontools` und `pkexec` für vollständige
   Zustandsberichte, darktable für das Rendern, GStreamer-Plugins für
   Videos.
-- **Flatpak**: Es startet und öffnet ein Laufwerk. Es kann nicht von einem
+- **Flatpak**: Es startet und öffnet eine Sammlung. Es kann nicht von einem
   Telefon oder einer Kamera importieren, keine vollständigen Zustandsberichte
   erstellen, keine ganze Speicherkarte lesen, die Programme des Rechners nicht
-  auflisten und nicht mit darktable rendern. Der Rest wurde auf diesem Weg
-  noch nicht ausprobiert.
+  auflisten und nicht mit darktable rendern. Der Rest wurde auf diesem Weg noch
+  nicht ausprobiert.
 - **macOS und Windows**: noch keine Version. Eine Portierung ist geplant.
 
 ## Noch nicht vorhanden
 
-![Ihre Laufwerke, ihre Kopien und wo Fotos geteilt werden](copies.svg)
+![Ihre Sammlungen, ihre Kopien und wo Fotos geteilt werden](copies.svg)
 
 Das ist geplant und noch nicht gebaut:
 

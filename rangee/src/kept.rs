@@ -249,7 +249,7 @@ pub fn drive_called(library: &str, told: Option<&str>) -> String {
     let known = drives.iter().find(|drive| drive.library == library);
     let name = known.and_then(|drive| drive.root.file_name());
     name.map_or_else(
-        || tr("A drive without a name"),
+        || tr("A library without a name"),
         |name| name.to_string_lossy().into_owned(),
     )
 }

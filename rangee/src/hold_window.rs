@@ -36,9 +36,9 @@ pub fn ask_which_drive(
         first.set_active(true);
     }
     let dialog = adw::AlertDialog::new(
-        Some(&tr("Which drive do you want to copy?")),
+        Some(&tr("Which library do you want to copy?")),
         Some(&tr(
-            "A synced copy is the copy of one drive only. To have your other drives copied too, make a copy of each.",
+            "A synced copy is the copy of one library only. To have your other libraries copied too, make a copy of each.",
         )),
     );
     dialog.set_extra_child(Some(&choices));
@@ -95,7 +95,7 @@ fn new_copy_told(needed: u64, free: u64) -> String {
         tr("Free on its disk:"),
         format_size(free),
         tr(
-            "“Copy everything” copies all the albums of this drive now, and at each sync those you make later. “Choose the albums” copies nothing yet: you say which ones, then press Sync.",
+            "“Copy everything” copies all the albums of this library now, and at each sync those you make later. “Choose the albums” copies nothing yet: you say which ones, then press Sync.",
         ),
     );
     if needed > free {
@@ -201,10 +201,10 @@ pub fn ask_to_leave(
 fn what_deleting_does(bytes: u64) -> String {
     format!(
         "{}\n\n{}",
-        tr("This frees {}. Nothing is deleted from the original drive.")
+        tr("This frees {}. Nothing is deleted from the original library.")
             .replace("{}", &format_size(bytes)),
         tr(
-            "Each photo is first read on the original drive and compared. One that is missing or damaged there stays on the copy, and you are told which.",
+            "Each photo is first read in the original library and compared. One that is missing or damaged there stays on the copy, and you are told which.",
         )
     )
 }
@@ -228,31 +228,33 @@ pub fn stays_told<'a>(left: impl IntoIterator<Item = &'a Left>) -> Vec<String> {
             Some(AlbumStays::InTrash(files)) => lines.push(format!(
                 "{name}: {}",
                 ngettext(
-                    "{} file is in its trash on this drive. Empty it, then sync again.",
-                    "{} files are in its trash on this drive. Empty it, then sync again.",
+                    "{} file is in its trash in this library. Empty it, then sync again.",
+                    "{} files are in its trash in this library. Empty it, then sync again.",
                     *files as u32,
                 )
                 .replace("{}", &files.to_string())
             )),
             Some(AlbumStays::OtherFiles(files)) => lines.push(format!(
                 "{name}: {} {}",
-                tr("the other drive does not have these files, or not the same:"),
+                tr("the other library does not have these files, or not the same:"),
                 files.join(", ")
             )),
             Some(AlbumStays::OnlyHere) => lines.push(format!(
                 "{name}: {}",
-                tr("the other drive does not hold this album. It leaves once synced with a drive that does.")
+                tr("the other library does not hold this album. It leaves once synced with a library that does.")
             )),
             None => {}
         }
         for (folder, stem, why) in &album.kept {
             let why = match why {
-                PhotoStays::Missing => tr("missing on the other drive"),
-                PhotoStays::Differs => tr("damaged or different on the other drive"),
+                PhotoStays::Missing => tr("missing in the other library"),
+                PhotoStays::Differs => tr("damaged or different in the other library"),
                 PhotoStays::Unreadable(error) => {
-                    format!("{} ({error})", tr("cannot be read on the other drive"))
+                    format!("{} ({error})", tr("cannot be read in the other library"))
                 }
-                PhotoStays::SaidHereOnly => tr("what is said of it did not reach the other drive"),
+                PhotoStays::SaidHereOnly => {
+                    tr("what is said of it did not reach the other library")
+                }
             };
             lines.push(format!("{folder}/{stem}: {why}"));
         }
@@ -287,8 +289,8 @@ mod tests {
         assert_eq!(
             stays_told(&left),
             [
-                "2026/T/A: missing on the other drive",
-                "Home: 2 files are in its trash on this drive. Empty it, then sync again.",
+                "2026/T/A: missing in the other library",
+                "Home: 2 files are in its trash in this library. Empty it, then sync again.",
             ]
         );
         assert!(stays_told(&[Left::default()]).is_empty());

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="860" height="330" viewBox="0 0 860 330" font-family="sans-serif" font-size="14">
-  <title>Ihre Laufwerke, ihre Kopien und wo Fotos geteilt werden</title>
+  <title>Ihre Sammlungen, ihre Kopien und wo Fotos geteilt werden</title>
   <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
   <style>
 @media (prefers-color-scheme: dark) {
@@ -26,9 +26,9 @@ rect[fill="#ffffff"] { fill: #1f2125; }
 }
   </style>
   <rect x="320" y="120" width="220" height="90" rx="8" fill="#f3f4f6" stroke="#c2410c" stroke-width="2"/>
-  <text x="430.0" y="152.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Offene Laufwerke</text>
+  <text x="430.0" y="152.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Offene Sammlungen</text>
   <text x="430.0" y="170.0" text-anchor="middle" fill="#1f2328" font-size="12">jedes Foto, überprüft,</text>
-  <text x="430.0" y="188.0" text-anchor="middle" fill="#1f2328" font-size="12">eines erhält Ihre Importe</text>
+  <text x="430.0" y="188.0" text-anchor="middle" fill="#1f2328" font-size="12">eine erhält Ihre Importe</text>
   <rect x="30" y="30" width="200" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="130.0" y="66.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Karte, Ordner,</text>
   <text x="130.0" y="84.0" text-anchor="middle" fill="#1f2328" font-size="12">Telefon oder Kamera</text>
@@ -41,7 +41,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <line x1="540" y1="140" x2="627" y2="85" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
   <text x="575" y="96" text-anchor="end" fill="#57606a" font-size="12">teilen</text>
   <rect x="30" y="220" width="200" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
-  <text x="130.0" y="247.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Zweites Laufwerk, NAS</text>
+  <text x="130.0" y="247.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Zweite Platte oder NAS</text>
   <text x="130.0" y="265.0" text-anchor="middle" fill="#1f2328" font-size="12">lesbare Kopie,</text>
   <text x="130.0" y="283.0" text-anchor="middle" fill="#1f2328" font-size="12">auf Wunsch synchronisiert</text>
   <line x1="317" y1="190" x2="233" y2="245" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>

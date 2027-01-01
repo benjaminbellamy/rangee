@@ -180,7 +180,7 @@ impl Setup {
             // Without a copy, there is nothing to bring it albums from.
             switch.set_sensitive(copies.iter().any(|copy| copy.of == *drive));
             switch.set_tooltip_text(Some(&tr(
-                "On for a drive that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as the disk of a laptop: it keeps the albums it holds and those you choose",
+                "On for a library that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as that of a laptop: it keeps the albums it holds and those you choose",
             )));
             let (asked, drive) = (self.sender.clone(), drive.clone());
             switch.connect_active_notify(move |switch| {

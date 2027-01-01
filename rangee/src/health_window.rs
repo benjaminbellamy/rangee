@@ -142,7 +142,7 @@ impl HealthWindow {
         let Some(dir) = &self.dir else {
             self.reports.borrow_mut().clear();
             self.say(&tr(
-                "Reports of a memory card are kept on the import drive: open a drive to make one.",
+                "Reports of a memory card are kept in the import library: open a library to make one.",
             ));
             return;
         };
@@ -279,7 +279,9 @@ pub fn speed_report(
             written,
         ),
         _ => (
-            tr("Copying {size} from this card takes about {time}, if the import drive is as fast."),
+            tr(
+                "Copying {size} from this card takes about {time}, if the disk of the import library is as fast.",
+            ),
             measured.read,
         ),
     };
@@ -526,7 +528,7 @@ mod tests {
                 "Speed test",
                 "Reading speed: 125.0\u{a0}MB/s",
                 "",
-                "Copying 64.0\u{a0}GB from this card takes about 9 min, if the import drive is as fast.",
+                "Copying 64.0\u{a0}GB from this card takes about 9 min, if the disk of the import library is as fast.",
                 "This is the speed of the card and of its reader together: compare tests made with the same reader.",
                 "Nothing was written on the card.",
             ]

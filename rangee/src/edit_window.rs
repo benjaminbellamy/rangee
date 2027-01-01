@@ -151,7 +151,7 @@ pub fn ask(
     let dialog = adw::AlertDialog::new(
         Some(&tr("Edit “{}”").replace("{}", &album.title)),
         Some(&tr(
-            "This changes the page online. Your own photos are not touched, and their drive is not needed.",
+            "This changes the page online. Your own photos are not touched, and their library is not needed.",
         )),
     );
     let fields = gtk::Box::new(gtk::Orientation::Vertical, 6);
@@ -262,7 +262,7 @@ pub fn ask(
     let told = setting_note("");
     photos.append(&told);
     photos.append(&setting_note(&tr(
-        "To add photos, or to change the licence, the marks or the size, press Update… while you use the drive of these photos.",
+        "To add photos, or to change the licence, the marks or the size, press Update… while you use the library of these photos.",
     )));
 
     let columns = gtk::Box::new(gtk::Orientation::Horizontal, 24);

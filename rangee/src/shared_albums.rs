@@ -142,7 +142,7 @@ pub fn lines(album: &SharedAlbum, around: &Around, sender: &Sender<Message>) -> 
             true => {
                 tr("Send what changed since: new photos, other titles. The link stays the same")
             }
-            false => tr("Needs the drive that holds these photos: switch to it first"),
+            false => tr("Needs the library that holds these photos: switch to it first"),
         };
         let update = labelled_button(
             sender,

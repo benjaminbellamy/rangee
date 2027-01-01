@@ -138,9 +138,9 @@ fn seen_by_assistant() -> Result<Seen, String> {
             .to_string());
     }
     let root = settings.active_drive();
-    let root = root.ok_or("No drive is in use in rangée")?;
+    let root = root.ok_or("No library is open in rangée")?;
     if !Library::exists(&root) {
-        return Err(format!("The drive is not connected: {}", root.display()));
+        return Err(format!("The library is not connected: {}", root.display()));
     }
     let allowed = Allowed {
         people: settings.assistant_may(Assistant::SeePeople),
@@ -247,9 +247,9 @@ pub fn run(asked: &Run, settings: &Settings) -> Result<bool, String> {
     };
     tasks::delete_copies_left().map_err(|error| error.to_string())?;
     let root = asked.library.clone().or_else(|| settings.active_drive());
-    let root = root.ok_or_else(|| tr("There is no drive: name one with --library"))?;
+    let root = root.ok_or_else(|| tr("There is no library: name one with --library"))?;
     if !Library::exists(&root) {
-        let none = tr("“{}” is not a drive of rangée, or it is not connected");
+        let none = tr("“{}” is not a library of rangée, or it is not connected");
         return Err(none.replace("{}", &root.display().to_string()));
     }
     let scripts = scripts::list(&scripts::folder())?;

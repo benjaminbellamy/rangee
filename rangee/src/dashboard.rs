@@ -109,7 +109,7 @@ pub fn rule() -> [(String, String); 3] {
         (
             tr("1 somewhere else"),
             tr(
-                "Each photo is on a drive kept somewhere else. Say which one under More, on its card.",
+                "Each photo is in a library kept somewhere else. Say which one under More, on its card.",
             ),
         ),
     ]
@@ -448,24 +448,28 @@ impl Dashboard {
             sender,
             &format!(
                 "{}\n{}",
-                tr("See all the photos of the open drives"),
+                tr("See all the photos of the open libraries"),
                 tr(
-                    "Under them, the photos of the drives connected now, then those of all the drives known, also those that are away. Each photo counts once."
+                    "Under them, the photos of the libraries connected now, then those of all the libraries known, also those that are away. Each photo counts once."
                 )
             ),
             || Message::Go(Place::Timeline),
         );
         photos_tile.set_size_request(LARGE_WIDTH, -1);
         let numbers = shown.clone();
-        let photos = Large::new(&photos_tile, &tr("photos on the open drives"), move || {
-            let shown = numbers.get();
-            let all = shown[PHOTOS];
-            let others = shown[WITHIN_REACH] - shown[ON_ACTIVE];
-            vec![
-                (share(shown[ON_ACTIVE], all), BarColour::Accent),
-                (share(others, all), BarColour::LightAccent),
-            ]
-        });
+        let photos = Large::new(
+            &photos_tile,
+            &tr("photos in the open libraries"),
+            move || {
+                let shown = numbers.get();
+                let all = shown[PHOTOS];
+                let others = shown[WITHIN_REACH] - shown[ON_ACTIVE];
+                vec![
+                    (share(shown[ON_ACTIVE], all), BarColour::Accent),
+                    (share(others, all), BarColour::LightAccent),
+                ]
+            },
+        );
         // On two lines beside the number: on one, the tile would be so wide
         // that the small ones would no longer fit on its row.
         photos.name.set_wrap(true);
@@ -475,7 +479,7 @@ impl Dashboard {
 
         let room_tile = tile(
             sender,
-            &tr("The room of all your drives, as it was when each was last connected"),
+            &tr("The room on the disks of your libraries, as it was when each was last connected"),
             || Message::ShowRoom,
         );
         room_tile.set_size_request(LARGE_WIDTH, -1);
@@ -685,7 +689,7 @@ impl Tiles {
         self.room.number.set_label(&bytes(ROOM_FREE));
         self.room.details.set_label(&format!(
             "{} {}\n{} {}",
-            tr("All your drives together:"),
+            tr("All your disks together:"),
             bytes(ROOM_TOTAL),
             tr("Your photos take:"),
             bytes(ROOM_PHOTOS)
@@ -741,7 +745,7 @@ pub fn rule_details(tally: &Tally) -> String {
         lines.join("\n"),
         missing(tally).join("\n"),
         tr(
-            "Two folders of the same disk count as one copy. The encrypted backup online counts as a copy kept somewhere else, on a kind of disk of its own. To say that a drive is kept somewhere else, press More on its card."
+            "Two folders of the same disk count as one copy. The encrypted backup online counts as a copy kept somewhere else, on a kind of disk of its own. To say that a library is kept somewhere else, press More on its card."
         )
     )
 }

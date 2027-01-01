@@ -607,7 +607,7 @@ impl Browser {
         let bring_back = gtk::Button::new();
         dress_in_full(&bring_back, "document-save-symbolic", &tr("Bring back"));
         bring_back.set_tooltip_text(Some(&tr(
-            "Use it for photos deleted by mistake: those selected are copied to their album, on the drive they come from when it is open, otherwise on the one that receives your imports. Their raw files come too, and each file is checked. An album that is gone is made again. The backup does not change",
+            "Use it for photos deleted by mistake: those selected are copied to their album, in the library they come from when it is open, otherwise in the one that receives your imports. Their raw files come too, and each file is checked. An album that is gone is made again. The backup does not change",
         )));
         bring_back.set_sensitive(false);
         bar.append(&bring_back);

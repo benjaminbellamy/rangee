@@ -48,8 +48,8 @@ pub fn told(album: &OtherAlbum) -> String {
     if thrown > 0 {
         parts.push(counted(thrown, |n| {
             ngettext(
-                "{} left out, in the trash of the import drive",
-                "{} left out, in the trash of the import drive",
+                "{} left out, in the trash of the import library",
+                "{} left out, in the trash of the import library",
                 n,
             )
         }));
@@ -69,7 +69,7 @@ pub fn ask(
     let dialog = adw::AlertDialog::new(
         Some(&format!("{} — {from} → {to}", tr("Bring photos"))),
         Some(&tr(
-            "Tick the albums to bring. Nothing changes on the drive they come from while they are copied.",
+            "Tick the albums to bring. Nothing changes in the library they come from while they are copied.",
         )),
     );
     let list = gtk::Box::new(gtk::Orientation::Vertical, 6);
@@ -213,7 +213,7 @@ mod tests {
         );
         assert_eq!(
             told(&album(vec![Fate::ThrownAway])),
-            "nothing new, 1 left out, in the trash of the import drive"
+            "nothing new, 1 left out, in the trash of the import library"
         );
         let another = OtherAlbum {
             is_another: true,

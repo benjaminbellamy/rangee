@@ -65,11 +65,11 @@ fn when(shared: &Published) -> String {
 /// What is said when no photo is found.
 fn nothing(clue: &Clue, search: &Search) -> String {
     match clue {
-        Clue::Code(_) => tr("No photo of this drive was shared with this code."),
+        Clue::Code(_) => tr("No photo of this library was shared with this code."),
         Clue::Picture(_) if search.compared + search.unread == 0 => {
-            tr("No photo of this drive was shared yet.")
+            tr("No photo of this library was shared yet.")
         }
-        Clue::Picture(_) => tr("This is none of the photos you shared from this drive."),
+        Clue::Picture(_) => tr("This is none of the photos you shared from this library."),
     }
 }
 

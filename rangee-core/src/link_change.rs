@@ -132,7 +132,7 @@ pub fn edit(
 ) -> Result<SharedAlbum> {
     let mut album = current(root, host, wanted)?;
     if album.on_page.is_empty() || !held(host, &album.id)?.contains(&album.key(PAGE)) {
-        return Err(refused("this album must be updated from its drive first"));
+        return Err(refused("this album must be updated from its library first"));
     }
     album.title = wanted.title.clone();
     album.text = wanted.text.clone();
@@ -190,7 +190,7 @@ pub fn rename(
         .filter(|name| is_ours(name))
         .collect();
     if !names.iter().any(|name| name == PAGE) {
-        return Err(refused("this album must be updated from its drive first"));
+        return Err(refused("this album must be updated from its library first"));
     }
     album.former.retain(|former| former.id != id);
 

@@ -20,11 +20,11 @@ const INCOMING_DIR: &str = "incoming";
 pub enum CopyError {
     #[error("cannot read the source: {0}")]
     Source(io::Error),
-    #[error("cannot write to the drive: {0}")]
+    #[error("cannot write to the library: {0}")]
     Destination(io::Error),
-    #[error("the copy read back from the drive differs from the source")]
+    #[error("the copy read back from the library differs from the source")]
     Mismatch,
-    #[error("the file no longer matches the checksum its drive keeps of it")]
+    #[error("the file no longer matches the checksum its library keeps of it")]
     Damaged,
     #[error("cancelled")]
     Cancelled,

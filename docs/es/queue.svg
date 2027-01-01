@@ -34,7 +34,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <rect x="290" y="70" width="200" height="110" rx="8" fill="#f3f4f6" stroke="#c2410c" stroke-width="2"/>
   <text x="390" y="96" text-anchor="middle" fill="#1f2328" font-weight="bold">Cola</text>
   <text x="390" y="120" text-anchor="middle" fill="#1f2328" font-size="12">una línea por álbum,</text>
-  <text x="390" y="138" text-anchor="middle" fill="#1f2328" font-size="12">guardada en la unidad,</text>
+  <text x="390" y="138" text-anchor="middle" fill="#1f2328" font-size="12">guardada en la fototeca,</text>
   <text x="390" y="156" text-anchor="middle" fill="#1f2328" font-size="12">reordenada o en pausa</text>
   <line x1="255" y1="85" x2="287" y2="105" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
   <line x1="255" y1="165" x2="287" y2="145" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>

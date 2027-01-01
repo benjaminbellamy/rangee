@@ -34,7 +34,7 @@ impl FoundList {
         root.set_margin_start(12);
         root.set_margin_end(12);
         root.set_margin_bottom(12);
-        root.append(&left_label(&tr("On your other drives"), Some("heading")));
+        root.append(&left_label(&tr("In your other libraries"), Some("heading")));
         let albums = adw::WrapBox::new();
         albums.set_child_spacing(8);
         albums.set_line_spacing(8);
@@ -111,14 +111,14 @@ impl FoundList {
             card.set_margin_start(10);
             card.set_margin_end(10);
             card.set_tooltip_text(Some(&tr(
-                "These photos are not on the open drives. Connect the drive named here to see them",
+                "These photos are not in the open libraries. Connect the library named here to see them",
             )));
             return card.upcast();
         };
         let button = gtk::Button::new();
         button.set_child(Some(&card));
         button.set_tooltip_text(Some(&tr(
-            "See the drives, the backups and the shared pages where you can find this album",
+            "See the libraries, the backups and the shared pages where you can find this album",
         )));
         let sender = self.sender.clone();
         button.connect_clicked(move |_| post(&sender, Message::Go(place.clone())));

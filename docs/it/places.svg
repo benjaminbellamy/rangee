@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="716" viewBox="0 0 1000 716" font-family="sans-serif" font-size="14">
-  <title>Dove sono gli album: unità, copie, backup e foto condivise</title>
+  <title>Dove sono gli album: raccolte, copie, backup e foto condivise</title>
   <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
   <style>
 @media (prefers-color-scheme: dark) {
@@ -29,10 +29,10 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   </style>
   <rect x="20" y="20" width="960" height="60" rx="14" fill="#da3450"/>
   <text x="500" y="45" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="20">rangée</text>
-  <text x="500" y="67" text-anchor="middle" fill="#ffffff" font-size="12">sul proprio computer: sa che cosa contiene ogni luogo, anche con un&#x27;unità scollegata</text>
+  <text x="500" y="67" text-anchor="middle" fill="#ffffff" font-size="12">sul proprio computer: sa che cosa contiene ogni luogo, anche con una raccolta non connessa</text>
   <rect x="20" y="104" width="400" height="216" rx="12" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
-  <text font-weight="bold" font-size="16" x="36" y="130" text-anchor="start" fill="#0073e5">Le unità</text>
-  <text x="36" y="150" text-anchor="start" fill="#1f2328" font-size="12">Si vedono e si modificano gli album delle unità aperte.</text>
+  <text font-weight="bold" font-size="16" x="36" y="130" text-anchor="start" fill="#0073e5">Le raccolte</text>
+  <text x="36" y="150" text-anchor="start" fill="#1f2328" font-size="12">Si vedono e si modificano gli album delle raccolte aperte.</text>
   <rect x="32" y="164" width="376" height="42" rx="8" fill="#0073e5" fill-opacity="0.12"/>
   <text x="46" y="190" text-anchor="start" fill="#1f2328">Portatile</text>
   <rect x="200" y="173" width="50" height="24" rx="12" fill="#ffffff" stroke="#0073e5" stroke-width="1.5"/>
@@ -48,7 +48,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <rect x="200" y="273" width="81" height="24" rx="12" fill="#ffffff" stroke="#0073e5" stroke-width="1.5"/>
   <text x="240" y="290" text-anchor="middle" fill="#1f2328" font-size="12">Famiglia</text>
   <rect x="20" y="350" width="400" height="116" rx="12" fill="#57606a" fill-opacity="0.04" stroke="#57606a" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text font-weight="bold" font-size="16" x="36" y="376" text-anchor="start" fill="#57606a">Vecchie unità</text>
+  <text font-weight="bold" font-size="16" x="36" y="376" text-anchor="start" fill="#57606a">Vecchie raccolte</text>
   <text x="36" y="396" text-anchor="start" fill="#1f2328" font-size="12">Piene, in un cassetto: una ricerca dice quale ha l&#x27;album.</text>
   <rect x="32" y="410" width="376" height="42" rx="8" fill="#57606a" fill-opacity="0.12"/>
   <text x="46" y="436" text-anchor="start" fill="#1f2328">Disco rigido esterno</text>
@@ -109,7 +109,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <rect x="20" y="494" width="400" height="198" rx="12" fill="none" stroke="#57606a" stroke-width="1.2"/>
   <rect x="36" y="512" width="50" height="24" rx="12" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
   <text x="61" y="529" text-anchor="middle" fill="#1f2328" font-size="12">Roma</text>
-  <text x="36" y="558" text-anchor="start" fill="#1f2328" font-size="12">Un album è una cartella di foto, su una sola unità.</text>
+  <text x="36" y="558" text-anchor="start" fill="#1f2328" font-size="12">Un album è una cartella di foto, in una sola raccolta.</text>
   <text x="36" y="576" text-anchor="start" fill="#1f2328" font-size="12">Le sue copie e i suoi backup lo contengono intero.</text>
   <rect x="36" y="602" width="50" height="24" rx="12" fill="#ffffff" stroke="#57606a" stroke-width="1.5" stroke-dasharray="4 3"/>
   <text x="61" y="619" text-anchor="middle" fill="#1f2328" font-size="12">Roma</text>

@@ -128,7 +128,7 @@ impl Page {
         [
             (tr("Taken"), taken),
             (
-                tr("Size on the drive"),
+                tr("Size on the disk"),
                 gtk::glib::format_size(size).to_string(),
             ),
             (tr("Your rating"), of_all(count(&rated))),

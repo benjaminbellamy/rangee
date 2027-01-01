@@ -92,8 +92,8 @@ msgstr "Gebruikerssleutel (consumer key)"
 msgid "OVH wants three codes together, to be sure of who asks. This is the third it shows"
 msgstr "OVH wil drie codes samen, om zeker te weten wie het vraagt. Dit is de derde die het toont"
 
-msgid "The three codes are kept in the keyring of your computer, never on the drive."
-msgstr "De drie codes worden bewaard in de sleutelbos van uw computer, nooit op de schijf."
+msgid "The three codes are kept in the keyring of your computer, never in the library."
+msgstr "De drie codes worden bewaard in de sleutelbos van uw computer, nooit in de fotoverzameling."
 
 msgid "At OVH"
 msgstr "Bij OVH"
@@ -146,8 +146,8 @@ msgstr "Geheime sleutel (Secret key)"
 msgid "Proves that it is you, as a password does: never give it to anybody. It is the second of the two keys"
 msgstr "Bewijst dat u het bent, zoals een wachtwoord: geef hem nooit aan iemand. Het is de tweede van de twee sleutels"
 
-msgid "A container is the place your files go to. Others say bucket. The keys are kept in the keyring of your computer, never on the drive."
-msgstr "Een container is de plaats waar uw bestanden naartoe gaan. Anderen zeggen bucket. De sleutels worden bewaard in de sleutelbos van uw computer, nooit op de schijf."
+msgid "A container is the place your files go to. Others say bucket. The keys are kept in the keyring of your computer, never in the library."
+msgstr "Een container is de plaats waar uw bestanden naartoe gaan. Anderen zeggen bucket. De sleutels worden bewaard in de sleutelbos van uw computer, nooit in de fotoverzameling."
 
 msgid "Tells rangée where to send your files. The company that hosts the server gives this name"
 msgstr "Zegt rangée waar uw bestanden heen moeten. Het bedrijf dat de server host, geeft deze naam"
@@ -215,8 +215,8 @@ msgstr "De server vraagt erom om zeker te weten dat u het bent"
 msgid "The company that hosts your website gives the server, the user and the password, often under “FTP access”."
 msgstr "Het bedrijf dat uw website host, geeft de server, de gebruiker en het wachtwoord, vaak onder “FTP-toegang”."
 
-msgid "The password is kept in the keyring of your computer, never on the drive."
-msgstr "Het wachtwoord wordt bewaard in de sleutelbos van uw computer, nooit op de schijf."
+msgid "The password is kept in the keyring of your computer, never in the library."
+msgstr "Het wachtwoord wordt bewaard in de sleutelbos van uw computer, nooit in de fotoverzameling."
 
 msgid "rangée signs in with it, in place of a password. Choose the file whose name does not end with “.pub”"
 msgstr "rangée meldt zich ermee aan, in plaats van met een wachtwoord. Kies het bestand waarvan de naam niet op “.pub” eindigt"
@@ -236,8 +236,8 @@ msgstr "Wachtwoordzin van de sleutel"
 msgid "Some keys are locked with a passphrase, in case somebody steals the file. Leave it empty if yours has none"
 msgstr "Sommige sleutels zijn met een wachtwoordzin vergrendeld, voor als iemand het bestand steelt. Laat het leeg als de uwe er geen heeft"
 
-msgid "rangée remembers where this file is, and never copies it. The passphrase is kept in the keyring of your computer, never on the drive."
-msgstr "rangée onthoudt waar dit bestand staat en kopieert het nooit. De wachtwoordzin wordt bewaard in de sleutelbos van uw computer, nooit op de schijf."
+msgid "rangée remembers where this file is, and never copies it. The passphrase is kept in the keyring of your computer, never in the library."
+msgstr "rangée onthoudt waar dit bestand staat en kopieert het nooit. De wachtwoordzin wordt bewaard in de sleutelbos van uw computer, nooit in de fotoverzameling."
 
 msgid "Tells rangée where to send your photos: it is the address you type in your browser to open Immich"
 msgstr "Zegt rangée waar uw foto’s heen moeten: het is het adres dat u in uw browser typt om Immich te openen"
@@ -254,11 +254,11 @@ msgstr "Laat rangée foto’s versturen zonder uw wachtwoord te kennen. U kunt h
 msgid "Make the key in Immich, in your account settings, with these permissions and no other: asset.upload, album.read, album.create, albumAsset.create, stack.create."
 msgstr "Maak de sleutel in Immich, in de instellingen van uw account, met deze rechten en geen andere: asset.upload, album.read, album.create, albumAsset.create, stack.create."
 
-msgid "It is kept in the keyring of your computer, never on the drive."
-msgstr "Die wordt bewaard in de sleutelbos van uw computer, nooit op de schijf."
+msgid "It is kept in the keyring of your computer, never in the library."
+msgstr "Die wordt bewaard in de sleutelbos van uw computer, nooit in de fotoverzameling."
 
-msgid "Connect opens it in your browser: say yes there, and rangée is connected. rangée never sees your password. The key it is given is kept in the keyring of your computer, never on the drive."
-msgstr "Verbinden opent het in uw browser: zeg daar ja, en rangée is verbonden. rangée ziet nooit uw wachtwoord. De sleutel die het krijgt, wordt bewaard in de sleutelbos van uw computer, nooit op de schijf."
+msgid "Connect opens it in your browser: say yes there, and rangée is connected. rangée never sees your password. The key it is given is kept in the keyring of your computer, never in the library."
+msgstr "Verbinden opent het in uw browser: zeg daar ja, en rangée is verbonden. rangée ziet nooit uw wachtwoord. De sleutel die het krijgt, wordt bewaard in de sleutelbos van uw computer, nooit in de fotoverzameling."
 
 msgid "Pixelfed is many servers: this says which one holds your account, such as https://pixelfed.social"
 msgstr "Pixelfed bestaat uit veel servers: dit zegt op welke uw account staat, zoals https://pixelfed.social"
@@ -578,44 +578,44 @@ msgstr "Albums sorteren"
 msgid "Sort the dates"
 msgstr "Datums sorteren"
 
-msgid "These photos are on another drive of rangée, whose albums would miss them. Choose “Copy” instead of “Move”."
-msgstr "Deze foto’s staan op een andere schijf van rangée en zouden in de albums daar ontbreken. Kies “Kopiëren” in plaats van “Verplaatsen”."
+msgid "These photos are in another library of rangée, whose albums would miss them. Choose “Copy” instead of “Move”."
+msgstr "Deze foto’s staan in een andere fotoverzameling van rangée en zouden in de albums daar ontbreken. Kies “Kopiëren” in plaats van “Verplaatsen”."
 
-msgid "“{album}” is already the name of another album, on the drive “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
-msgstr "“{album}” is al de naam van een ander album, op de schijf “{drive}”. Twee albums kunnen niet dezelfde naam hebben: kies een andere, of hernoem eerst het andere album."
+msgid "“{album}” is already the name of another album, in the library “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
+msgstr "“{album}” is al de naam van een ander album, in de fotoverzameling “{drive}”. Twee albums kunnen niet dezelfde naam hebben: kies een andere, of hernoem eerst het andere album."
 
-msgid "The drive “{}” is locked: nothing on it can be changed. To unlock it, untick “Locked” in the More menu of its card, on the home page."
-msgstr "De schijf “{}” is vergrendeld: er kan niets op worden gewijzigd. Om haar te ontgrendelen, haalt u het vinkje weg bij “Vergrendeld” in het menu Meer van haar kaart, op de startpagina."
+msgid "The library “{}” is locked: nothing in it can be changed. To unlock it, untick “Locked” in the More menu of its card, on the home page."
+msgstr "De fotoverzameling “{}” is vergrendeld: er kan niets in worden gewijzigd. Om haar te ontgrendelen, haalt u het vinkje weg bij “Vergrendeld” in het menu Meer van haar kaart, op de startpagina."
 
-msgid "The drives “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
-msgstr "De schijven “{first}” en “{second}” hebben elk een album met deze naam, met andere foto's. Hernoem een van de twee, zodat u weet welk album welk is."
+msgid "The libraries “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
+msgstr "De fotoverzamelingen “{first}” en “{second}” hebben elk een album met deze naam, met andere foto’s. Hernoem een van de twee, zodat u weet welk album welk is."
 
-msgid "This drive only: not possible, because this drive keeps all the albums. You can change that in the settings, under General."
-msgstr "Alleen op deze schijf: niet mogelijk, want deze schijf bewaart alle albums. U kunt dat wijzigen in de instellingen, onder Algemeen."
+msgid "This library only: not possible, because this library keeps all the albums. You can change that in the settings, under General."
+msgstr "Alleen in deze verzameling: niet mogelijk, want deze verzameling bewaart alle albums. U kunt dat wijzigen in de instellingen, onder Algemeen."
 
-msgid "This drive only: not possible now. First plug in another drive that holds this album."
-msgstr "Alleen deze schijf: nu niet mogelijk. Sluit eerst een andere schijf aan waarop dit album staat."
+msgid "This library only: not possible now. First connect another library that holds this album."
+msgstr "Alleen deze verzameling: nu niet mogelijk. Verbind eerst een andere verzameling waarin dit album staat."
 
 msgid "No other copy of this library is connected"
-msgstr "Er is geen andere kopie van deze bibliotheek verbonden"
+msgstr "Er is geen andere kopie van deze verzameling verbonden"
 
 msgid "Copy to “{}”"
 msgstr "Kopiëren naar “{}”"
 
-msgid "Copy to this drive"
-msgstr "Naar deze schijf kopiëren"
+msgid "Copy to this library"
+msgstr "Naar deze verzameling kopiëren"
 
 msgid "Forget this album…"
 msgstr "Dit album vergeten…"
 
-msgid "Forget the unplugged drives that hold it…"
-msgstr "Losgekoppelde schijven met dit album vergeten…"
+msgid "Forget the disconnected libraries that hold it…"
+msgstr "Niet-verbonden verzamelingen met dit album vergeten…"
 
 msgid "Forget the album “{}”?"
 msgstr "Het album “{}” vergeten?"
 
-msgid "Forget the unplugged drives that hold “{}”?"
-msgstr "De losgekoppelde schijven met “{}” vergeten?"
+msgid "Forget the disconnected libraries that hold “{}”?"
+msgstr "De niet-verbonden verzamelingen met “{}” vergeten?"
 
 msgid "Cancel"
 msgstr "Annuleren"
@@ -629,14 +629,14 @@ msgstr "Er wordt geen foto verwijderd."
 msgid "The album leaves the list of the albums."
 msgstr "Het album verdwijnt uit de lijst met albums."
 
-msgid "rangée no longer counts the copies on these drives, until they are plugged in again:"
-msgstr "rangée telt de kopieën op deze schijven niet meer mee, tot ze weer worden aangesloten:"
+msgid "rangée no longer counts the copies in these libraries, until they are connected again:"
+msgstr "rangée telt de kopieën in deze verzamelingen niet meer mee, tot ze weer worden verbonden:"
 
 msgid "Delete the album"
 msgstr "Het album verwijderen"
 
-msgid "Delete from this drive only"
-msgstr "Alleen van deze schijf verwijderen"
+msgid "Delete from this library only"
+msgstr "Alleen uit deze verzameling verwijderen"
 
 msgid "Delete from everywhere"
 msgstr "Overal verwijderen"
@@ -644,29 +644,29 @@ msgstr "Overal verwijderen"
 msgid "Warning: as far as rangée knows, all or some of these photos are on this disk only."
 msgstr "Let op: voor zover rangée weet, staan deze foto’s, of een deel ervan, alleen op dit fysieke apparaat."
 
-msgid "This drive only: the album stays on “{}”. rangée syncs both drives, checks the photos there, then deletes them here for good."
-msgstr "Alleen deze schijf: het album blijft op “{}”. rangée synchroniseert beide schijven, controleert de foto’s daar en verwijdert ze hier dan definitief."
+msgid "This library only: the album stays in “{}”. rangée syncs both libraries, checks the photos there, then deletes them here for good."
+msgstr "Alleen deze verzameling: het album blijft in “{}”. rangée synchroniseert beide verzamelingen, controleert de foto’s daar en verwijdert ze hier dan definitief."
 
-msgid "Everywhere: the album goes to the trash of this drive."
-msgstr "Overal: het album gaat naar de prullenbak van deze schijf."
+msgid "Everywhere: the album goes to the trash of this library."
+msgstr "Overal: het album gaat naar de prullenbak van deze verzameling."
 
-msgid "Everywhere: the album goes to the trash of this drive and of {}."
-msgstr "Overal: het album gaat naar de prullenbak van deze schijf en van {}."
+msgid "Everywhere: the album goes to the trash of this library and of {}."
+msgstr "Overal: het album gaat naar de prullenbak van deze verzameling en van {}."
 
 msgid "It can then only be taken back by hand, from the hidden folder .rangee/trash."
 msgstr "Het kan dan alleen nog met de hand worden teruggehaald, uit de verborgen map .rangee/trash."
 
-msgid "Unplugged drives follow at their next sync. Online backups keep it."
-msgstr "Losgekoppelde schijven volgen bij hun volgende synchronisatie. Online back-ups bewaren het."
+msgid "Disconnected libraries follow at their next sync. Online backups keep it."
+msgstr "Niet-verbonden verzamelingen volgen bij hun volgende synchronisatie. Online back-ups bewaren het."
 
-msgid "Show the albums that are not on the open drives"
-msgstr "De albums tonen die niet op de open schijven staan"
+msgid "Show the albums that are not in the open libraries"
+msgstr "De albums tonen die niet in de open verzamelingen staan"
 
 msgid "last seen on {date}"
 msgstr "voor het laatst gezien op {date}"
 
-msgid "This album is not on the open drives. It is on:"
-msgstr "Dit album staat niet op de open schijven. Het staat op:"
+msgid "This album is not in the open libraries. It is in:"
+msgstr "Dit album staat niet in de open verzamelingen. Het staat in:"
 
 msgid "Default (back up)"
 msgstr "Standaard (wel back-uppen)"
@@ -767,8 +767,8 @@ msgstr "Geanalyseerd"
 msgid "Marked for the trash"
 msgstr "Gemarkeerd voor de prullenbak"
 
-msgid "To find which drive an album is on, even when it is not connected. Those that are not on the open drives are grey."
-msgstr "Om te weten op welke schijf een album staat, ook als die niet is aangesloten. Albums die niet op de open schijven staan, zijn grijs."
+msgid "To find which library an album is in, even when it is not connected. Those that are not in the open libraries are grey."
+msgstr "Om te weten in welke fotoverzameling een album staat, ook als die niet verbonden is. Albums die niet in de open verzamelingen staan, zijn grijs."
 
 msgid "Settings"
 msgstr "Instellingen"
@@ -794,8 +794,8 @@ msgstr "Trefwoorden"
 msgid "Memories"
 msgstr "Terugblikken"
 
-msgid "Verify the drives"
-msgstr "De schijven verifiëren"
+msgid "Verify the libraries"
+msgstr "De verzamelingen verifiëren"
 
 msgid "General"
 msgstr "Algemeen"
@@ -851,17 +851,17 @@ msgstr "Deze woorden zoeken"
 msgid "Looks for photos that have each of these words, without AI"
 msgstr "Zoekt foto’s die elk van deze woorden hebben, zonder AI"
 
-msgid "rangée does not remember this album on another drive any more."
-msgstr "rangée kent dit album niet meer op een andere schijf."
+msgid "rangée does not remember this album in another library any more."
+msgstr "rangée kent dit album niet meer in een andere verzameling."
 
-msgid "This album is not on the open drives."
-msgstr "Dit album staat niet op de open schijven."
+msgid "This album is not in the open libraries."
+msgstr "Dit album staat niet in de open verzamelingen."
 
 msgid "Shared"
 msgstr "Gedeeld"
 
-msgid "Drives that hold it"
-msgstr "Schijven waar het op staat"
+msgid "Libraries that hold it"
+msgstr "Verzamelingen waar het in staat"
 
 msgid "All the photos of this album are there."
 msgstr "Alle foto’s van dit album staan daar."
@@ -875,11 +875,11 @@ msgstr "Online back-ups waar het in staat"
 msgid "Connected"
 msgstr "Verbonden"
 
-msgid "Open this drive and the album"
-msgstr "Deze schijf en het album openen"
+msgid "Open this library and the album"
+msgstr "Deze verzameling en het album openen"
 
-msgid "To see this album now. Your new photos go on going to the import drive"
-msgstr "Om dit album nu te bekijken. Uw nieuwe foto’s blijven naar de importschijf gaan"
+msgid "To see this album now. Your new photos go on going to the import library"
+msgstr "Om dit album nu te bekijken. Uw nieuwe foto’s blijven naar de importverzameling gaan"
 
 msgid "Connect to this network folder"
 msgstr "Verbinden met deze netwerkmap"
@@ -923,8 +923,8 @@ msgstr "Opnieuw kiezen: er wordt niets teruggehaald tot u op de knop daarvoor dr
 msgid "Bring back"
 msgstr "Terughalen"
 
-msgid "Use it for photos deleted by mistake: those selected are copied to their album, on the drive they come from when it is open, otherwise on the one that receives your imports. Their raw files come too, and each file is checked. An album that is gone is made again. The backup does not change"
-msgstr "Voor foto’s die per ongeluk zijn verwijderd: de geselecteerde worden naar hun album gekopieerd, op de schijf waar ze vandaan komen als die open is, en anders op de schijf die uw imports ontvangt. Hun raw-bestanden komen mee, en elk bestand wordt gecontroleerd. Een verdwenen album wordt opnieuw gemaakt. De back-up verandert niet"
+msgid "Use it for photos deleted by mistake: those selected are copied to their album, in the library they come from when it is open, otherwise in the one that receives your imports. Their raw files come too, and each file is checked. An album that is gone is made again. The backup does not change"
+msgstr "Voor foto’s die per ongeluk zijn verwijderd: de geselecteerde worden naar hun album gekopieerd, in de verzameling waar ze vandaan komen als die open is, en anders in de verzameling die uw imports ontvangt. Hun raw-bestanden komen mee, en elk bestand wordt gecontroleerd. Een verdwenen album wordt opnieuw gemaakt. De back-up verandert niet"
 
 msgid "Browse the backup"
 msgstr "Door de back-up bladeren"
@@ -1058,7 +1058,7 @@ msgstr "Foto-uitdaging"
 msgid "Late copies and backups"
 msgstr "Late kopieën en back-ups"
 
-msgid "Drives nearly full"
+msgid "Disks nearly full"
 msgstr "Bijna volle schijven"
 
 msgid "Albums still shared"
@@ -1124,8 +1124,8 @@ msgstr "niets nieuws"
 msgid "Bring photos"
 msgstr "Foto’s overbrengen"
 
-msgid "Tick the albums to bring. Nothing changes on the drive they come from while they are copied."
-msgstr "Vink de albums aan die u wilt overbrengen. Op hun schijf van herkomst verandert niets tijdens het kopiëren."
+msgid "Tick the albums to bring. Nothing changes in the library they come from while they are copied."
+msgstr "Vink de albums aan die u wilt overbrengen. In hun verzameling van herkomst verandert niets tijdens het kopiëren."
 
 msgid "All the albums"
 msgstr "Alle albums"
@@ -1151,11 +1151,11 @@ msgstr "“{}” is gemarkeerd als in gebruik door een andere computer: {name}"
 msgid "rangée is open on your computer. Close it first, or run the script from its window."
 msgstr "rangée is open op uw computer. Sluit het eerst, of voer het script uit vanuit het venster."
 
-msgid "There is no drive: name one with --library"
-msgstr "Er is geen schijf: geef er een op met --library"
+msgid "There is no library: name one with --library"
+msgstr "Er is geen fotoverzameling: geef er een op met --library"
 
-msgid "“{}” is not a drive of rangée, or it is not connected"
-msgstr "“{}” is geen schijf van rangée, of is niet verbonden"
+msgid "“{}” is not a library of rangée, or it is not connected"
+msgstr "“{}” is geen fotoverzameling van rangée, of is niet verbonden"
 
 msgid "No photo matches this search"
 msgstr "Geen enkele foto past bij deze zoekopdracht"
@@ -1565,17 +1565,17 @@ msgstr "Albums bekijken"
 msgid "For the albums that are not to follow the choice above, such as one too heavy for this copy"
 msgstr "Voor de albums die de keuze hierboven niet moeten volgen, zoals een dat te zwaar is voor deze kopie"
 
-msgid "On for a drive that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as the disk of a laptop: it keeps the albums it holds and those you choose"
-msgstr "Aan voor een schijf die alles moet bevatten: elke synchronisatie brengt de albums die ontbreken. Uit voor een kleine, zoals die van een laptop: die houdt de albums die hij heeft en die u kiest"
+msgid "On for a library that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as that of a laptop: it keeps the albums it holds and those you choose"
+msgstr "Aan voor een verzameling die alles moet bevatten: elke synchronisatie brengt de albums die ontbreken. Uit voor een kleine, zoals die van een laptop: die houdt de albums die ze heeft en die u kiest"
 
-msgid "No photo of this drive was shared with this code."
-msgstr "Geen foto van deze schijf is met deze code gedeeld."
+msgid "No photo of this library was shared with this code."
+msgstr "Geen foto uit deze verzameling is met deze code gedeeld."
 
-msgid "No photo of this drive was shared yet."
-msgstr "Er is nog geen foto van deze schijf gedeeld."
+msgid "No photo of this library was shared yet."
+msgstr "Er is nog geen foto uit deze verzameling gedeeld."
 
-msgid "This is none of the photos you shared from this drive."
-msgstr "Dit is geen van de foto’s die u vanaf deze schijf hebt gedeeld."
+msgid "This is none of the photos you shared from this library."
+msgstr "Dit is geen van de foto’s die u vanuit deze verzameling hebt gedeeld."
 
 msgid "Where does this copy come from?"
 msgstr "Waar komt deze kopie vandaan?"
@@ -1679,8 +1679,8 @@ msgstr "Elke foto staat op twee soorten schijven: in de computer, aangesloten of
 msgid "1 somewhere else"
 msgstr "1 op een andere plaats"
 
-msgid "Each photo is on a drive kept somewhere else. Say which one under More, on its card."
-msgstr "Elke foto staat op een schijf die op een andere plaats wordt bewaard. Geef onder Meer op de kaart aan welke."
+msgid "Each photo is in a library kept somewhere else. Say which one under More, on its card."
+msgstr "Elke foto staat in een verzameling die op een andere plaats wordt bewaard. Geef onder Meer op de kaart aan welke."
 
 msgid "no photo known yet"
 msgstr "nog geen foto bekend"
@@ -1709,17 +1709,17 @@ msgstr "online opslag"
 msgid "The 3-2-1 rule: three copies, on two kinds of disk, one kept somewhere else"
 msgstr "De 3-2-1-regel: drie kopieën, op twee soorten schijven, waarvan één op een andere plaats"
 
-msgid "See all the photos of the open drives"
-msgstr "Alle foto's van de open schijven bekijken"
+msgid "See all the photos of the open libraries"
+msgstr "Alle foto’s van de open verzamelingen bekijken"
 
-msgid "Under them, the photos of the drives connected now, then those of all the drives known, also those that are away. Each photo counts once."
-msgstr "Daaronder de foto’s van de schijven die nu verbonden zijn, daarna die van alle bekende schijven, ook de afwezige. Elke foto telt één keer."
+msgid "Under them, the photos of the libraries connected now, then those of all the libraries known, also those that are away. Each photo counts once."
+msgstr "Daaronder de foto’s van de verzamelingen die nu verbonden zijn, daarna die van alle bekende verzamelingen, ook de afwezige. Elke foto telt één keer."
 
-msgid "photos on the open drives"
-msgstr "foto's op de open schijven"
+msgid "photos in the open libraries"
+msgstr "foto’s in de open verzamelingen"
 
-msgid "The room of all your drives, as it was when each was last connected"
-msgstr "De ruimte op al uw schijven, zoals die was toen elke schijf voor het laatst verbonden was"
+msgid "The room on the disks of your libraries, as it was when each was last connected"
+msgstr "De ruimte op de schijven van uw verzamelingen, zoals die was toen elke verzameling voor het laatst verbonden was"
 
 msgid "free"
 msgstr "vrij"
@@ -1751,7 +1751,7 @@ msgstr "nu bereikbaar"
 msgid "known in all"
 msgstr "in totaal bekend"
 
-msgid "All your drives together:"
+msgid "All your disks together:"
 msgstr "Al uw schijven samen:"
 
 msgid "Your photos take:"
@@ -1775,8 +1775,8 @@ msgstr "Zonder kopie op een andere plaats:"
 msgid "Three copies of each photo, on two kinds of disk, one of them kept somewhere else."
 msgstr "Drie kopieën van elke foto, op twee soorten schijven, waarvan één op een andere plaats."
 
-msgid "Two folders of the same disk count as one copy. The encrypted backup online counts as a copy kept somewhere else, on a kind of disk of its own. To say that a drive is kept somewhere else, press More on its card."
-msgstr "Twee mappen op dezelfde schijf tellen als één kopie. De versleutelde online back-up telt als een kopie op een andere plaats, op een eigen soort schijf. Om aan te geven dat een schijf op een andere plaats wordt bewaard, drukt u op Meer op de kaart ervan."
+msgid "Two folders of the same disk count as one copy. The encrypted backup online counts as a copy kept somewhere else, on a kind of disk of its own. To say that a library is kept somewhere else, press More on its card."
+msgstr "Twee mappen op dezelfde schijf tellen als één kopie. De versleutelde online back-up telt als een kopie op een andere plaats, op een eigen soort schijf. Om aan te geven dat een verzameling op een andere plaats wordt bewaard, drukt u op Meer op de kaart ervan."
 
 msgid "In all:"
 msgstr "In totaal:"
@@ -1802,8 +1802,8 @@ msgstr "Deze foto van de pagina halen"
 msgid "Edit “{}”"
 msgstr "“{}” bewerken"
 
-msgid "This changes the page online. Your own photos are not touched, and their drive is not needed."
-msgstr "Dit wijzigt de pagina online. Uw eigen foto’s blijven onaangeroerd, en hun schijf is niet nodig."
+msgid "This changes the page online. Your own photos are not touched, and their library is not needed."
+msgstr "Dit wijzigt de pagina online. Uw eigen foto’s blijven onaangeroerd, en hun verzameling is niet nodig."
 
 msgid "The first thing visitors read: it tells them what they are looking at"
 msgstr "Het eerste wat bezoekers lezen: het zegt hun waar ze naar kijken"
@@ -1847,8 +1847,8 @@ msgstr "Voor wie de oude link al heeft: die leidt naar het nieuwe adres"
 msgid "Else the old link shows nothing any more."
 msgstr "Anders toont de oude link niets meer."
 
-msgid "To add photos, or to change the licence, the marks or the size, press Update… while you use the drive of these photos."
-msgstr "Om foto’s toe te voegen, of de licentie, de tekens of de grootte te wijzigen, klikt u op Bijwerken… terwijl u de schijf van deze foto’s gebruikt."
+msgid "To add photos, or to change the licence, the marks or the size, press Update… while you use the library of these photos."
+msgstr "Om foto’s toe te voegen, of de licentie, de tekens of de grootte te wijzigen, klikt u op Bijwerken… terwijl u de verzameling van deze foto’s gebruikt."
 
 msgid "Type a title."
 msgstr "Typ een titel."
@@ -2021,8 +2021,8 @@ msgstr "Geen label"
 msgid "Show the photos without a colour label"
 msgstr "De foto’s zonder kleurlabel tonen"
 
-msgid "On your other drives"
-msgstr "Op uw andere schijven"
+msgid "In your other libraries"
+msgstr "In uw andere verzamelingen"
 
 msgid "No album"
 msgstr "Geen album"
@@ -2030,11 +2030,11 @@ msgstr "Geen album"
 msgid "on “{}”"
 msgstr "op “{}”"
 
-msgid "These photos are not on the open drives. Connect the drive named here to see them"
-msgstr "Deze foto’s staan niet op de open schijven. Sluit de hier genoemde schijf aan om ze te zien"
+msgid "These photos are not in the open libraries. Connect the library named here to see them"
+msgstr "Deze foto’s staan niet in de open verzamelingen. Verbind de hier genoemde verzameling om ze te zien"
 
-msgid "See the drives, the backups and the shared pages where you can find this album"
-msgstr "De schijven, back-ups en gedeelde pagina’s zien waar u dit album vindt"
+msgid "See the libraries, the backups and the shared pages where you can find this album"
+msgstr "De verzamelingen, back-ups en gedeelde pagina’s zien waar u dit album vindt"
 
 msgid "Full report"
 msgstr "Volledig rapport"
@@ -2054,8 +2054,8 @@ msgstr "Het getoonde rapport kopiëren"
 msgid "Health reports"
 msgstr "Gezondheidsrapporten"
 
-msgid "Reports of a memory card are kept on the import drive: open a drive to make one."
-msgstr "Rapporten van een geheugenkaart worden op de importschijf bewaard: open een schijf om er een te maken."
+msgid "Reports of a memory card are kept in the import library: open a library to make one."
+msgstr "Rapporten van een geheugenkaart worden in de importverzameling bewaard: open een verzameling om er een te maken."
 
 msgid "No report yet. The buttons above make one; each is kept, so that they can be compared over time."
 msgstr "Nog geen rapport. De knoppen hierboven maken er een; elk rapport wordt bewaard, zodat ze in de loop van de tijd kunnen worden vergeleken."
@@ -2075,8 +2075,8 @@ msgstr "Leessnelheid"
 msgid "Writing {size} of photos on it takes about {time}."
 msgstr "Er {size} aan foto’s op schrijven duurt ongeveer {time}."
 
-msgid "Copying {size} from this card takes about {time}, if the import drive is as fast."
-msgstr "{size} van deze kaart kopiëren duurt ongeveer {time}, als de importschijf even snel is."
+msgid "Copying {size} from this card takes about {time}, if the disk of the import library is as fast."
+msgstr "{size} van deze kaart kopiëren duurt ongeveer {time}, als de schijf van de importverzameling even snel is."
 
 msgid "This is the speed of the network and of the NAS together."
 msgstr "Dit is de snelheid van het netwerk en de NAS samen."
@@ -2138,11 +2138,11 @@ msgstr "Kaart gecontroleerd: alles kon worden gelezen"
 msgid "Card checked"
 msgstr "Kaart gecontroleerd"
 
-msgid "Which drive do you want to copy?"
-msgstr "Welke schijf wilt u kopiëren?"
+msgid "Which library do you want to copy?"
+msgstr "Welke verzameling wilt u kopiëren?"
 
-msgid "A synced copy is the copy of one drive only. To have your other drives copied too, make a copy of each."
-msgstr "Een gesynchroniseerde kopie is de kopie van één schijf. Maak van elke andere schijf ook een kopie als u die gekopieerd wilt hebben."
+msgid "A synced copy is the copy of one library only. To have your other libraries copied too, make a copy of each."
+msgstr "Een gesynchroniseerde kopie is de kopie van één verzameling. Maak van elke andere verzameling ook een kopie als u die gekopieerd wilt hebben."
 
 msgid "Choose the folder…"
 msgstr "De map kiezen…"
@@ -2159,8 +2159,8 @@ msgstr "Alles kopiëren"
 msgid "All the albums:"
 msgstr "Alle albums:"
 
-msgid "“Copy everything” copies all the albums of this drive now, and at each sync those you make later. “Choose the albums” copies nothing yet: you say which ones, then press Sync."
-msgstr "“Alles kopiëren” kopieert nu alle albums van deze schijf, en bij elke synchronisatie de albums die u later maakt. “De albums kiezen” kopieert nog niets: u zegt welke, en drukt dan op Synchroniseren."
+msgid "“Copy everything” copies all the albums of this library now, and at each sync those you make later. “Choose the albums” copies nothing yet: you say which ones, then press Sync."
+msgstr "“Alles kopiëren” kopieert nu alle albums van deze verzameling, en bij elke synchronisatie de albums die u later maakt. “De albums kiezen” kopieert nog niets: u zegt welke, en drukt dan op Synchroniseren."
 
 msgid "There is not enough room for all of them."
 msgstr "Er is niet genoeg ruimte voor allemaal."
@@ -2180,29 +2180,29 @@ msgstr "Het album “{album}” van de kopie “{copy}” verwijderen?"
 msgid "Delete the photos filed by day from the copy “{copy}”?"
 msgstr "De per dag opgeborgen foto’s van de kopie “{copy}” verwijderen?"
 
-msgid "This frees {}. Nothing is deleted from the original drive."
-msgstr "Dit maakt {} vrij. Van de originele schijf wordt niets verwijderd."
+msgid "This frees {}. Nothing is deleted from the original library."
+msgstr "Dit maakt {} vrij. Uit de originele verzameling wordt niets verwijderd."
 
-msgid "Each photo is first read on the original drive and compared. One that is missing or damaged there stays on the copy, and you are told which."
-msgstr "Elke foto wordt eerst op de originele schijf gelezen en vergeleken. Een foto die daar ontbreekt of beschadigd is, blijft op de kopie, en rangée zegt u welke."
+msgid "Each photo is first read in the original library and compared. One that is missing or damaged there stays on the copy, and you are told which."
+msgstr "Elke foto wordt eerst in de originele verzameling gelezen en vergeleken. Een foto die daar ontbreekt of beschadigd is, blijft op de kopie, en rangée zegt u welke."
 
-msgid "the other drive does not have these files, or not the same:"
-msgstr "de andere schijf heeft deze bestanden niet, of niet dezelfde:"
+msgid "the other library does not have these files, or not the same:"
+msgstr "de andere verzameling heeft deze bestanden niet, of niet dezelfde:"
 
-msgid "the other drive does not hold this album. It leaves once synced with a drive that does."
-msgstr "op de andere schijf staat dit album niet. Het verdwijnt bij een synchronisatie met een schijf waarop het wel staat."
+msgid "the other library does not hold this album. It leaves once synced with a library that does."
+msgstr "in de andere verzameling staat dit album niet. Het verdwijnt bij een synchronisatie met een verzameling waarin het wel staat."
 
-msgid "missing on the other drive"
-msgstr "ontbreekt op de andere schijf"
+msgid "missing in the other library"
+msgstr "ontbreekt in de andere verzameling"
 
-msgid "damaged or different on the other drive"
-msgstr "beschadigd of anders op de andere schijf"
+msgid "damaged or different in the other library"
+msgstr "beschadigd of anders in de andere verzameling"
 
-msgid "cannot be read on the other drive"
-msgstr "niet leesbaar op de andere schijf"
+msgid "cannot be read in the other library"
+msgstr "niet leesbaar in de andere verzameling"
 
-msgid "what is said of it did not reach the other drive"
-msgstr "wat erover is gezegd, kwam niet aan op de andere schijf"
+msgid "what is said of it did not reach the other library"
+msgstr "wat erover is gezegd, kwam niet aan in de andere verzameling"
 
 msgid "New album “{}”"
 msgstr "Nieuw album ‘{}’"
@@ -2243,8 +2243,8 @@ msgstr "Immich wordt om zijn albums gevraagd…"
 msgid "Immich did not tell its albums: {}"
 msgstr "Immich heeft zijn albums niet genoemd: {}"
 
-msgid "A drive without a name"
-msgstr "Een schijf zonder naam"
+msgid "A library without a name"
+msgstr "Een verzameling zonder naam"
 
 msgid "No keyword yet. Type some in the right panel, or let “Analyse” find them."
 msgstr "Nog geen trefwoorden. Typ er enkele in het rechterpaneel, of laat “Analyseren” ze vinden."
@@ -2405,8 +2405,8 @@ msgstr "Hernoemen"
 msgid "Merged on “{to}”: {album}"
 msgstr "Samengevoegd op “{to}”: {album}"
 
-msgid "“{to}” now has the photos of both drives. “{from}” still has only its own. What do you want to do on “{from}”?"
-msgstr "“{to}” heeft nu de foto's van beide schijven. “{from}” heeft nog steeds alleen de eigen foto's. Wat wilt u op “{from}” doen?"
+msgid "“{to}” now has the photos of both libraries. “{from}” still has only its own. What do you want to do in “{from}”?"
+msgstr "“{to}” heeft nu de foto’s van beide verzamelingen. “{from}” heeft nog steeds alleen de eigen foto’s. Wat wilt u in “{from}” doen?"
 
 msgid "Change nothing"
 msgstr "Niets wijzigen"
@@ -2675,7 +2675,7 @@ msgstr "{shown} van {all}"
 msgid "Taken"
 msgstr "Gemaakt"
 
-msgid "Size on the drive"
+msgid "Size on the disk"
 msgstr "Grootte op de schijf"
 
 msgid "Cameras"
@@ -3098,8 +3098,8 @@ msgstr "Van uw computer gewist:"
 msgid "• all your settings"
 msgstr "• al uw instellingen"
 
-msgid "• the list of your drives"
-msgstr "• de lijst van uw schijven"
+msgid "• the list of your libraries"
+msgstr "• de lijst van uw verzamelingen"
 
 msgid "• your accounts, with their keys and passwords"
 msgstr "• uw accounts, met hun sleutels en wachtwoorden"
@@ -3110,8 +3110,8 @@ msgstr "• de lijst van uw back-ups, met hun wachtwoordzinnen"
 msgid "Not touched:"
 msgstr "Blijft onaangeroerd:"
 
-msgid "• your photos, albums, hearts, keywords and names, on all your drives"
-msgstr "• uw foto’s, albums, hartjes, trefwoorden en namen, op al uw schijven"
+msgid "• your photos, albums, hearts, keywords and names, in all your libraries"
+msgstr "• uw foto’s, albums, hartjes, trefwoorden en namen, in al uw verzamelingen"
 
 msgid "• your online backup"
 msgstr "• uw online back-up"
@@ -3149,14 +3149,14 @@ msgstr "Er is niet genoeg ruimte in deze map. Kies een andere schijf of minder a
 msgid "Restore from “{}”"
 msgstr "Terugzetten uit “{}”"
 
-msgid "The photos are downloaded, decrypted and checked one by one. Nothing changes on your other drives, nor online."
-msgstr "De foto’s worden één voor één gedownload, ontsleuteld en gecontroleerd. Er verandert niets op uw andere schijven of online."
+msgid "The photos are downloaded, decrypted and checked one by one. Nothing changes in your other libraries, nor online."
+msgstr "De foto’s worden één voor één gedownload, ontsleuteld en gecontroleerd. Er verandert niets in uw andere verzamelingen of online."
 
-msgid "This storage holds the backup of several drives. A restore brings back the albums of one of them: for another one, restore again into another folder"
-msgstr "Deze opslag bevat de back-up van meerdere schijven. Bij het terugzetten komen de albums van één schijf terug: voor een andere zet u opnieuw terug, in een andere map"
+msgid "This storage holds the backup of several libraries. A restore brings back the albums of one of them: for another one, restore again into another folder"
+msgstr "Deze opslag bevat de back-up van meerdere verzamelingen. Bij het terugzetten komen de albums van één verzameling terug: voor een andere zet u opnieuw terug, in een andere map"
 
-msgid "Which drive"
-msgstr "Welke schijf"
+msgid "Which library"
+msgstr "Welke verzameling"
 
 msgid "Choose an earlier day if something was deleted or changed by mistake since: each backup tells the albums as they were that day"
 msgstr "Kies een eerdere dag als er sindsdien iets per ongeluk is verwijderd of gewijzigd: elke back-up toont de albums zoals ze die dag waren"
@@ -3206,8 +3206,8 @@ msgstr "Uw foto’s zijn terug"
 msgid "Some files did not come back"
 msgstr "Sommige bestanden zijn niet teruggekomen"
 
-msgid "Open this drive"
-msgstr "Deze schijf openen"
+msgid "Open this library"
+msgstr "Deze verzameling openen"
 
 msgid "Top left"
 msgstr "Linksboven"
@@ -3968,8 +3968,8 @@ msgstr "In uw browser openen: de eerste foto, als elke foto een eigen pagina hee
 msgid "Send what changed since: new photos, other titles. The link stays the same"
 msgstr "Versturen wat sindsdien is veranderd: nieuwe foto’s, andere titels. De link blijft dezelfde"
 
-msgid "Needs the drive that holds these photos: switch to it first"
-msgstr "Heeft de schijf met deze foto’s nodig: schakel daar eerst naar over"
+msgid "Needs the library that holds these photos: switch to it first"
+msgstr "Heeft de verzameling met deze foto’s nodig: schakel daar eerst naar over"
 
 msgid "Update…"
 msgstr "Bijwerken…"
@@ -3992,8 +3992,8 @@ msgstr "De pagina en de kopieën online verwijderen: de link toont dan niets mee
 msgid "This place is no longer in the settings."
 msgstr "Deze plaats staat niet meer in de instellingen."
 
-msgid "The albums you share from here as a web page, whatever drive holds their photos."
-msgstr "De albums die u vanaf hier als webpagina deelt, op welke schijf hun foto’s ook staan."
+msgid "The albums you share from here as a web page, whatever library holds their photos."
+msgstr "De albums die u vanaf hier als webpagina deelt, in welke verzameling hun foto’s ook staan."
 
 msgid "Open the settings of the albums shared as web pages"
 msgstr "De instellingen openen van de albums die als webpagina gedeeld zijn"
@@ -4139,14 +4139,14 @@ msgstr "XMP-bestand dat niet kan worden gelezen:"
 msgid "read again:"
 msgstr "opnieuw gelezen:"
 
-msgid "no longer on the drive:"
-msgstr "niet meer op de schijf:"
+msgid "no longer in the library:"
+msgstr "niet meer in de verzameling:"
 
 msgid "not imported by rangée:"
 msgstr "niet door rangée geïmporteerd:"
 
-msgid "MISSING from the drive:"
-msgstr "ONTBREEKT op de schijf:"
+msgid "MISSING from the library:"
+msgstr "ONTBREEKT in de verzameling:"
 
 msgid "CHANGED since it was imported:"
 msgstr "GEWIJZIGD sinds het importeren:"
@@ -4208,11 +4208,11 @@ msgstr "bestanden niet overgebracht (zie het Logboek)"
 msgid "Sync failed"
 msgstr "Synchronisatie mislukt"
 
-msgid "Reading the photos of the import drive"
-msgstr "De foto’s van de importschijf worden gelezen"
+msgid "Reading the photos of the import library"
+msgstr "De foto’s van de importverzameling worden gelezen"
 
-msgid "The drive was not emptied"
-msgstr "De schijf is niet leeggemaakt"
+msgid "The library was not emptied"
+msgstr "De verzameling is niet leeggemaakt"
 
 msgid "NOT deleted:"
 msgstr "NIET verwijderd:"
@@ -4223,8 +4223,8 @@ msgstr "NIET overgebracht:"
 msgid "The photos were not brought"
 msgstr "De foto’s zijn niet overgebracht"
 
-msgid "Nothing moved on the drive they come from"
-msgstr "Op de schijf van herkomst is niets verplaatst"
+msgid "Nothing moved in the library they come from"
+msgstr "In de verzameling van herkomst is niets verplaatst"
 
 msgid "no small picture"
 msgstr "geen miniatuur"
@@ -4340,8 +4340,8 @@ msgstr "Wikidata toont ze niet"
 msgid "The key of your Pixelfed account is gone: in the settings, under Accounts, press Edit beside it, then Connect"
 msgstr "De sleutel van uw Pixelfed-account is weg: druk in de instellingen, onder Accounts, ernaast op Bewerken en dan op Verbinden"
 
-msgid "Open a drive first."
-msgstr "Open eerst een schijf."
+msgid "Open a library first."
+msgstr "Open eerst een verzameling."
 
 msgid "Shared on Pixelfed"
 msgstr "Gedeeld op Pixelfed"
@@ -4433,8 +4433,8 @@ msgstr "Het mozaïek is niet opgeslagen in het album “{}”"
 msgid "The mosaic is in the album “{}”"
 msgstr "Het mozaïek staat in het album “{}”"
 
-msgid "This mosaic is already on the drive"
-msgstr "Dit mozaïek staat al op de schijf"
+msgid "This mosaic is already in the library"
+msgstr "Dit mozaïek staat al in de verzameling"
 
 msgid "Album deleted:"
 msgstr "Album verwijderd:"
@@ -4442,8 +4442,8 @@ msgstr "Album verwijderd:"
 msgid "No passphrase is saved: in the settings, under Accounts, press Edit beside the account, then type it"
 msgstr "Er is geen wachtwoordzin bewaard: druk in de instellingen, onder Accounts, op Bewerken naast het account en typ hem"
 
-msgid "No drive is open"
-msgstr "Er is geen schijf open"
+msgid "No library is open"
+msgstr "Er is geen verzameling open"
 
 msgid "Looking for what is new…"
 msgstr "Zoeken naar wat nieuw is…"
@@ -4454,8 +4454,8 @@ msgstr "Verzonden bestanden:"
 msgid "NOT backed up:"
 msgstr "NIET in de back-up:"
 
-msgid "Backup not started: another drive sent newer changes"
-msgstr "Back-up niet gestart: een andere schijf heeft nieuwere wijzigingen verstuurd"
+msgid "Backup not started: another library sent newer changes"
+msgstr "Back-up niet gestart: een andere verzameling heeft nieuwere wijzigingen verstuurd"
 
 msgid "Backup stopped, the next one goes on from there."
 msgstr "Back-up gestopt, de volgende gaat daar verder."
@@ -4472,14 +4472,14 @@ msgstr "De back-up is mislukt"
 msgid "This folder is not empty. Choose an empty one, or make a new one."
 msgstr "Deze map is niet leeg. Kies een lege map of maak een nieuwe."
 
-msgid "This folder is inside a drive of rangée. Choose one that is outside."
-msgstr "Deze map staat op een schijf van rangée. Kies een map daarbuiten."
+msgid "This folder is inside a library of rangée. Choose one that is outside."
+msgstr "Deze map staat in een fotoverzameling van rangée. Kies een map daarbuiten."
 
-msgid "This folder is not a drive of rangée, and it is not empty. If it holds your photos, start a new drive in an empty folder, then import them from this one: on the Import page, press “Choose a folder…”."
-msgstr "Deze map is geen schijf van rangée en is niet leeg. Als uw foto’s erin staan, begin dan een nieuwe schijf in een lege map en importeer ze daarna vanuit deze: klik op de pagina Importeren op “Map kiezen…”."
+msgid "This folder is not a library of rangée, and it is not empty. If it holds your photos, start a new library in an empty folder, then import them from this one: on the Import page, press “Choose a folder…”."
+msgstr "Deze map is geen fotoverzameling van rangée en is niet leeg. Als uw foto’s erin staan, begin dan een nieuwe verzameling in een lege map en importeer ze daarna vanuit deze: klik op de pagina Importeren op “Map kiezen…”."
 
-msgid "This folder is a drive of rangée already. To put your new photos on it, press “Import here” on its card, on the home page."
-msgstr "Deze map is al een schijf van rangée. Om uw nieuwe foto’s erop te zetten, drukt u op “Hierheen importeren” op de kaart ervan, op de startpagina."
+msgid "This folder is a library of rangée already. To put your new photos in it, press “Import here” on its card, on the home page."
+msgstr "Deze map is al een fotoverzameling van rangée. Om uw nieuwe foto’s erin te zetten, drukt u op “Hierheen importeren” op de kaart ervan, op de startpagina."
 
 msgid "Files restored:"
 msgstr "Teruggezette bestanden:"
@@ -4529,8 +4529,8 @@ msgstr "Geen objectief"
 msgid "the camera wrote"
 msgstr "de camera schreef"
 
-msgid "The drive was unplugged"
-msgstr "De schijf is losgekoppeld"
+msgid "The disk of the library was unplugged"
+msgstr "De schijf van de verzameling is losgekoppeld"
 
 msgid "copied and verified:"
 msgstr "gekopieerd en geverifieerd:"
@@ -4544,8 +4544,8 @@ msgstr "verplaatst:"
 msgid "moved UNDER ANOTHER NAME:"
 msgstr "verplaatst ONDER EEN ANDERE NAAM:"
 
-msgid "already on the drive:"
-msgstr "al op de schijf:"
+msgid "already in the library:"
+msgstr "al in de verzameling:"
 
 msgid "FAILED:"
 msgstr "MISLUKT:"
@@ -4562,20 +4562,20 @@ msgstr "het is onder een andere naam opgeslagen"
 msgid "it changed after being read"
 msgstr "het is gewijzigd nadat het was gelezen"
 
-msgid "its photo was already on the drive, where something else may be said of it"
-msgstr "de foto stond al op de schijf, waar er misschien iets anders over staat"
+msgid "its photo was already in the library, where something else may be said of it"
+msgstr "de foto stond al in de verzameling, waar er misschien iets anders over staat"
 
-msgid "the copy already on the drive is damaged"
-msgstr "de kopie die al op de schijf staat is beschadigd"
+msgid "the copy already in the library is damaged"
+msgstr "de kopie die al in de verzameling staat is beschadigd"
 
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "de bron is alleen-lezen (controleer bij een kaart het schrijfbeveiligingsschuifje)"
 
-msgid "Those of another drive were copied and checked: the first ones are in the trash of the album they left"
-msgstr "Die van een andere schijf zijn gekopieerd en gecontroleerd: de eerste staan in de prullenbak van het album dat ze hebben verlaten"
+msgid "Those of another library were copied and checked: the first ones are in the trash of the album they left"
+msgstr "Die van een andere verzameling zijn gekopieerd en gecontroleerd: de eerste staan in de prullenbak van het album dat ze hebben verlaten"
 
-msgid "Left where they were, not copied or in another album of that drive already:"
-msgstr "Gelaten waar ze waren, niet gekopieerd of al in een ander album van die schijf:"
+msgid "Left where they were, not copied or in another album of that library already:"
+msgstr "Gelaten waar ze waren, niet gekopieerd of al in een ander album van die verzameling:"
 
 msgid "photos"
 msgstr "foto’s"
@@ -4583,8 +4583,8 @@ msgstr "foto’s"
 msgid "Writing a temporary file"
 msgstr "Een tijdelijk bestand wordt geschreven"
 
-msgid "Reading it back from the drive"
-msgstr "Het wordt teruggelezen van de schijf"
+msgid "Reading it back from the library"
+msgstr "Het wordt teruggelezen uit de verzameling"
 
 msgid "Reading photos of the card"
 msgstr "Foto’s van de kaart worden gelezen"
@@ -4607,8 +4607,8 @@ msgstr "Import niet gestart"
 msgid "copied and verified"
 msgstr "gekopieerd en geverifieerd"
 
-msgid "already on the drive"
-msgstr "al op de schijf"
+msgid "already in the library"
+msgstr "al in de verzameling"
 
 msgid "renamed"
 msgstr "hernoemd"
@@ -4655,7 +4655,7 @@ msgstr "ONTBREEKT:"
 msgid "CORRUPTED (content changed):"
 msgstr "BESCHADIGD (inhoud gewijzigd):"
 
-msgid "CORRUPTED (the drive or the file system refused to read it):"
+msgid "CORRUPTED (the disk or the file system refused to read it):"
 msgstr "BESCHADIGD (de schijf of het bestandssysteem weigerde het te lezen):"
 
 msgid "UNREADABLE:"
@@ -4712,14 +4712,14 @@ msgstr "Een album kan zonder rangée worden gecontroleerd: voer in de verborgen 
 msgid "A raw file and its JPEG are one photo: the list shows it once, with its formats."
 msgstr "Een raw-bestand en zijn JPEG zijn één foto: de lijst toont die één keer, met de formaten."
 
-msgid "Importing the same card twice is harmless: files already on the drive are recognised and skipped."
-msgstr "Dezelfde kaart twee keer importeren kan geen kwaad: bestanden die al op de schijf staan worden herkend en overgeslagen."
+msgid "Importing the same card twice is harmless: files already in the library are recognised and skipped."
+msgstr "Dezelfde kaart twee keer importeren kan geen kwaad: bestanden die al in de verzameling staan worden herkend en overgeslagen."
 
 msgid "To tidy up old folders of photos, import them with “Move”: on the same disk, it takes no more room."
 msgstr "Om oude fotomappen op te ruimen, importeert u ze met “Verplaatsen”: op dezelfde harde schijf kost dat geen extra ruimte."
 
-msgid "Verify your drives now and then: every file is read again and compared with its checksum."
-msgstr "Verifieer uw schijven af en toe: elk bestand wordt opnieuw gelezen en met zijn controlesom vergeleken."
+msgid "Verify your libraries now and then: every file is read again and compared with its checksum."
+msgstr "Verifieer uw verzamelingen af en toe: elk bestand wordt opnieuw gelezen en met zijn controlesom vergeleken."
 
 msgid "This is a network folder: it is slower, and its databases can be damaged if the connection drops while rangée writes."
 msgstr "Dit is een netwerkmap: die is trager, en de databases erin kunnen beschadigd raken als de verbinding wegvalt terwijl rangée schrijft."
@@ -4769,17 +4769,17 @@ msgstr "Wat open is, blijft open: {}. De albums daar blijven waar ze zijn en er 
 msgid "Only {} left for your photos."
 msgstr "Nog maar {} over voor uw foto’s."
 
-msgid "To put the next ones on another drive, press “Start a new drive…” on the home page."
-msgstr "Om de volgende op een andere schijf te zetten, drukt u op “Een nieuwe schijf beginnen…” op de startpagina."
+msgid "To put the next ones in another library, press “Start a new library…” on the home page."
+msgstr "Om de volgende in een andere verzameling te zetten, drukt u op “Een nieuwe verzameling beginnen…” op de startpagina."
 
-msgid "Your new photos go to this drive from now on. The other drives stay open."
-msgstr "Uw nieuwe foto's gaan voortaan naar deze schijf. De andere schijven blijven open."
+msgid "Your new photos go to this library from now on. The other libraries stay open."
+msgstr "Uw nieuwe foto’s gaan voortaan naar deze verzameling. De andere verzamelingen blijven open."
 
-msgid "Bring its photos to the import drive"
-msgstr "Zijn foto’s naar de importschijf brengen"
+msgid "Bring its photos to the import library"
+msgstr "De foto’s ervan naar de importverzameling brengen"
 
-msgid "Empty this drive for the next trip"
-msgstr "Deze schijf leegmaken voor de volgende reis"
+msgid "Empty this library for the next trip"
+msgstr "Deze verzameling leegmaken voor de volgende reis"
 
 msgid "this folder is not on a disk of your computer"
 msgstr "deze map staat niet op een schijf van uw computer"
@@ -4832,8 +4832,8 @@ msgstr "Analyseren"
 msgid "Local copies"
 msgstr "Lokale kopieën"
 
-msgid "Copy to another drive"
-msgstr "Naar een andere schijf kopiëren"
+msgid "Copy to another library"
+msgstr "Naar een andere verzameling kopiëren"
 
 msgid "Fill them in again"
 msgstr "Opnieuw invullen"
@@ -4937,8 +4937,8 @@ msgstr "Bestanden naar het klembord"
 msgid "Show files in folder"
 msgstr "Bestanden in de map tonen"
 
-msgid "How long importing this line should take, from the speed of the last import onto this drive, or from a usual speed before any."
-msgstr "Hoe lang het importeren van deze regel naar verwachting duurt, op basis van de snelheid van de laatste import naar deze schijf, of van een gebruikelijke snelheid als er nog geen was."
+msgid "How long importing this line should take, from the speed of the last import into this library, or from a usual speed before any."
+msgstr "Hoe lang het importeren van deze regel naar verwachting duurt, op basis van de snelheid van de laatste import naar deze verzameling, of van een gebruikelijke snelheid als er nog geen was."
 
 msgid "Already imported"
 msgstr "Al geïmporteerd"
@@ -4952,11 +4952,11 @@ msgstr "Al op “{}”"
 msgid "files already on “{}”"
 msgstr "bestanden al op “{}”"
 
-msgid "Another of your drives holds these files. rangée remembers it even when it is not connected. Tick the line to have them on this drive too"
-msgstr "Een andere schijf van u bevat deze bestanden. rangée onthoudt dat, ook als ze niet verbonden is. Vink de regel aan om ze ook op deze schijf te hebben"
+msgid "Another of your libraries holds these files. rangée remembers it even when it is not connected. Tick the line to have them in this library too"
+msgstr "Een andere verzameling van u bevat deze bestanden. rangée onthoudt dat, ook als ze niet verbonden is. Vink de regel aan om ze ook in deze verzameling te hebben"
 
-msgid "Another of your drives holds these files. rangée remembers it even when it is not connected. Only the other files of this line are imported"
-msgstr "Een andere schijf van u bevat deze bestanden. rangée onthoudt dat, ook als ze niet verbonden is. Alleen de andere bestanden van deze regel worden geïmporteerd"
+msgid "Another of your libraries holds these files. rangée remembers it even when it is not connected. Only the other files of this line are imported"
+msgstr "Een andere verzameling van u bevat deze bestanden. rangée onthoudt dat, ook als ze niet verbonden is. Alleen de andere bestanden van deze regel worden geïmporteerd"
 
 msgid "Tick every box of this list"
 msgstr "Alle vakjes van deze lijst aanvinken"
@@ -5057,7 +5057,7 @@ msgstr "Kunnen lenen"
 msgid "Refused"
 msgstr "Geweigerd"
 
-msgid "the drive says it is failing"
+msgid "the disk says it is failing"
 msgstr "de schijf meldt een naderend defect"
 
 msgid "more damaged areas than at the last check"
@@ -5096,8 +5096,8 @@ msgstr "Een computer die zijn naam niet noemt"
 msgid "since"
 msgstr "sinds"
 
-msgid "sent from the open drives"
-msgstr "verzonden vanaf de open schijven"
+msgid "sent from the open libraries"
+msgstr "verzonden vanuit de open verzamelingen"
 
 msgid "Sharpness"
 msgstr "Scherpte"
@@ -5175,7 +5175,7 @@ msgid "“Switch now” works on “{to}” as it is. Nothing is lost: what is n
 msgstr "“Nu wisselen” werkt op “{to}” zoals die is. Er gaat niets verloren: wat nieuw is op “{from}” blijft daar tot u synchroniseert."
 
 msgid "“{from}” and “{to}” are two copies of the same library. rangée has not compared them yet: one may lack what is new on the other."
-msgstr "“{from}” en “{to}” zijn twee kopieën van dezelfde bibliotheek. rangée heeft ze nog niet vergeleken: op de ene kan ontbreken wat nieuw is op de andere."
+msgstr "“{from}” en “{to}” zijn twee kopieën van dezelfde verzameling. rangée heeft ze nog niet vergeleken: op de ene kan ontbreken wat nieuw is op de andere."
 
 msgid "“{from}” and “{to}” could not be compared:"
 msgstr "“{from}” en “{to}” konden niet worden vergeleken:"
@@ -5198,11 +5198,11 @@ msgstr "Bevat alle gekozen albums"
 msgid "Holds all your photos"
 msgstr "Bevat al uw foto’s"
 
-msgid "Import drive"
-msgstr "Importschijf"
+msgid "Import library"
+msgstr "Importverzameling"
 
-msgid "Open drive"
-msgstr "Open schijf"
+msgid "Open library"
+msgstr "Open verzameling"
 
 msgid "Not plugged in"
 msgstr "Niet aangesloten"
@@ -5222,11 +5222,11 @@ msgstr "Typ een albumnaam en klik dan op de regels die erin horen, of sleep erov
 msgid "Now click a line, or drag over several, to put them in"
 msgstr "Klik nu op een regel, of sleep over meerdere, om ze te plaatsen in"
 
-msgid "All the open drives"
-msgstr "Alle open schijven"
+msgid "All the open libraries"
+msgstr "Alle open verzamelingen"
 
-msgid "The whole drive"
-msgstr "De hele schijf"
+msgid "The whole library"
+msgstr "De hele verzameling"
 
 msgid "Took"
 msgstr "Duurde"
@@ -5417,8 +5417,8 @@ msgstr "Geen bladwijzer"
 msgid "Bookmarks"
 msgstr "Bladwijzers"
 
-msgid "Open a drive…"
-msgstr "Een schijf openen…"
+msgid "Open a library…"
+msgstr "Een verzameling openen…"
 
 msgid "About rangée"
 msgstr "Over rangée"
@@ -5426,8 +5426,8 @@ msgstr "Over rangée"
 msgid "Quit"
 msgstr "Afsluiten"
 
-msgid "Verify the drives, documentation, quit"
-msgstr "De schijven verifiëren, documentatie, afsluiten"
+msgid "Verify the libraries, documentation, quit"
+msgstr "De verzamelingen verifiëren, documentatie, afsluiten"
 
 msgid "Full screen"
 msgstr "Volledig scherm"
@@ -5573,11 +5573,11 @@ msgstr "Accentkleur"
 msgid "The language applies the next time rangée starts."
 msgstr "De taal wordt toegepast wanneer rangée opnieuw wordt gestart."
 
-msgid "Drives"
-msgstr "Schijven"
+msgid "Libraries"
+msgstr "Verzamelingen"
 
-msgid "Keep all the albums on your open drives"
-msgstr "Alle albums op uw open schijven bewaren"
+msgid "Keep all the albums in your open libraries"
+msgstr "Alle albums in uw open verzamelingen bewaren"
 
 msgid "Other software"
 msgstr "Andere software"
@@ -5597,8 +5597,8 @@ msgstr "Als u foto’s ook in darktable of andere software ordent, kunnen de twe
 msgid "Stars, labels, texts and keywords set in darktable or other software"
 msgstr "Sterren, labels, teksten en trefwoorden die in darktable of andere software zijn ingesteld"
 
-msgid "Applies each time a drive is opened, to the XMP files that are new or changed since."
-msgstr "Geldt telkens wanneer een schijf wordt geopend, voor de XMP-bestanden die sindsdien nieuw of gewijzigd zijn."
+msgid "Applies each time a library is opened, to the XMP files that are new or changed since."
+msgstr "Geldt telkens wanneer een verzameling wordt geopend, voor de XMP-bestanden die sindsdien nieuw of gewijzigd zijn."
 
 msgid "Opening photos"
 msgstr "Foto’s openen"
@@ -5645,8 +5645,8 @@ msgstr "Voor als er albums ontbreken of aantallen niet lijken te kloppen. Elk al
 msgid "Rebuild the master database"
 msgstr "De hoofddatabase opnieuw opbouwen"
 
-msgid "The master database is an index of the albums, kept at the root of the drive. rangée keeps it in step by itself; rebuild it only if it seems wrong."
-msgstr "De hoofddatabase is een index van de albums, bewaard in de hoofdmap van de schijf. rangée houdt die zelf bij; bouw ze alleen opnieuw op als ze niet lijkt te kloppen."
+msgid "The master database is an index of the albums, kept at the root of the library. rangée keeps it in step by itself; rebuild it only if it seems wrong."
+msgstr "De hoofddatabase is een index van de albums, bewaard in de hoofdmap van de verzameling. rangée houdt die zelf bij; bouw ze alleen opnieuw op als ze niet lijkt te kloppen."
 
 msgid "Longer if you talk about the photos while you show them, shorter if you only look"
 msgstr "Langer als u over de foto’s praat terwijl u ze toont, korter als u alleen kijkt"
@@ -5666,10 +5666,10 @@ msgstr "Herinneren aan late kopieën en back-ups"
 msgid "Photos that are only in one place can be lost. It is easy to forget a backup for months: this reminds you after the time chosen below"
 msgstr "Foto’s die maar op één plaats staan, kunnen verloren gaan. Een back-up vergeet men makkelijk maandenlang: dit herinnert u eraan na de hieronder gekozen tijd"
 
-msgid "Tell when a drive is nearly full"
+msgid "Tell when a disk is nearly full"
 msgstr "Melden wanneer een schijf bijna vol is"
 
-msgid "So that you have time to get another drive before an import stops for lack of room. It warns when less than 5 % is free"
+msgid "So that you have time to get another disk before an import stops for lack of room. It warns when less than 5 % is free"
 msgstr "Zodat u tijd hebt om een andere schijf te regelen voordat een import stopt door ruimtegebrek. Het waarschuwt als minder dan 5 % vrij is"
 
 msgid "Remind of albums still shared as a web page"
@@ -5723,8 +5723,8 @@ msgstr "Voor als u uw computer weggeeft, of opnieuw wilt beginnen zoals op de ee
 msgid "Erase all that rangée keeps on your computer"
 msgstr "Alles wissen wat rangée op uw computer bewaart"
 
-msgid "rangée closes, and opens again as on the first day. Your photos, your drives and your online backup are not touched."
-msgstr "rangée sluit, en opent daarna weer zoals op de eerste dag. Uw foto’s, uw schijven en uw online back-up blijven onaangeroerd."
+msgid "rangée closes, and opens again as on the first day. Your photos, your libraries and your online backup are not touched."
+msgstr "rangée sluit, en opent daarna weer zoals op de eerste dag. Uw foto’s, uw verzamelingen en uw online back-up blijven onaangeroerd."
 
 msgid "Copy: the photos stay there"
 msgstr "Kopiëren: de foto’s blijven daar"
@@ -5783,8 +5783,8 @@ msgstr "Hoe uw foto’s worden gedeeld: hun grootte, hun licentie en wat erop wo
 msgid "Nothing is shared by itself: select photos or open an album, then press Share."
 msgstr "Niets wordt vanzelf gedeeld: selecteer foto’s of open een album en klik dan op Delen."
 
-msgid "Only for the photos that hold no name: when your camera or another application wrote one in a photo, that one is used. It goes with the licence, in the copies that are shared. Your photos on the drive are never changed."
-msgstr "Alleen voor de foto’s die geen naam bevatten: heeft uw camera of een ander programma er een in een foto geschreven, dan wordt die gebruikt. Hij staat bij de licentie, in de gedeelde kopieën. Uw foto’s op de schijf worden nooit gewijzigd."
+msgid "Only for the photos that hold no name: when your camera or another application wrote one in a photo, that one is used. It goes with the licence, in the copies that are shared. Your photos in the library are never changed."
+msgstr "Alleen voor de foto’s die geen naam bevatten: heeft uw camera of een ander programma er een in een foto geschreven, dan wordt die gebruikt. Hij staat bij de licentie, in de gedeelde kopieën. Uw foto’s in de verzameling worden nooit gewijzigd."
 
 msgid "An album becomes a web page. Whoever has its link sees it, without an account, until you stop sharing it."
 msgstr "Een album wordt een webpagina. Wie de link heeft, ziet het, zonder account, tot u het niet meer deelt."
@@ -5792,8 +5792,8 @@ msgstr "Een album wordt een webpagina. Wie de link heeft, ziet het, zonder accou
 msgid "On the shared photos"
 msgstr "Op de gedeelde foto’s"
 
-msgid "Albums shared now, from the open drives"
-msgstr "Nu gedeelde albums, van de open schijven"
+msgid "Albums shared now, from the open libraries"
+msgstr "Nu gedeelde albums, uit de open verzamelingen"
 
 msgid "On if you also want your raw files on Immich, to download or edit them from there. Off if you only look at photos there: raw files are heavy"
 msgstr "Aan als u ook uw raw-bestanden op Immich wilt, om ze daar te downloaden of te bewerken. Uit als u daar alleen foto’s bekijkt: raw-bestanden zijn zwaar"
@@ -5861,8 +5861,8 @@ msgstr "Standaard alle albums kopiëren"
 msgid "An album is copied whole or not at all: never only some of its photos. By default is for the albums you say nothing of; what you say of an album comes first."
 msgstr "Een album wordt in zijn geheel gekopieerd of helemaal niet: nooit maar een deel van de foto’s. “Standaard” geldt voor de albums waarover u niets zegt; wat u van een album zegt, gaat voor."
 
-msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found on the original drive. The online backup is different: an album you no longer back up stays online."
-msgstr "“Niet kopiëren” verwijdert het album bij de volgende synchronisatie van deze kopie, zodra elke foto ervan op de originele schijf is teruggevonden. De online back-up is anders: een album dat u niet meer back-upt, blijft online."
+msgid "“Do not copy” deletes the album from this copy at the next sync, once each of its photos was found in the original library. The online backup is different: an album you no longer back up stays online."
+msgstr "“Niet kopiëren” verwijdert het album bij de volgende synchronisatie van deze kopie, zodra elke foto ervan in de originele verzameling is teruggevonden. De online back-up is anders: een album dat u niet meer back-upt, blijft online."
 
 msgid "Locks your photos before they leave your computer: neither the company nor a thief can look at them"
 msgstr "Vergrendelt uw foto’s voordat ze uw computer verlaten: noch het bedrijf noch een dief kan ze bekijken"
@@ -5912,8 +5912,8 @@ msgstr "Het adres van de gebruikelijke dienst, die van OpenStreetMap, terugzette
 msgid "Service asked for place names"
 msgstr "Dienst die om plaatsnamen wordt gevraagd"
 
-msgid "rangée sends the positions of the photos of a source drive, and of those on the import drive, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept on the import drive. Leave this empty to send nothing. Names from the default service are"
-msgstr "rangée stuurt de posities van de foto’s op een bronschijf, en van die op de importschijf, afgerond op ongeveer een kilometer, naar deze dienst, die antwoordt met de naam van elke plaats. Elke plaats wordt één keer opgevraagd: het antwoord wordt op de importschijf bewaard. Laat dit leeg om niets te versturen. Namen van de standaarddienst zijn"
+msgid "rangée sends the positions of the photos of a source, and of those in the import library, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept in the import library. Leave this empty to send nothing. Names from the default service are"
+msgstr "rangée stuurt de posities van de foto’s van een bron, en van die in de importverzameling, afgerond op ongeveer een kilometer, naar deze dienst, die antwoordt met de naam van elke plaats. Elke plaats wordt één keer opgevraagd: het antwoord wordt in de importverzameling bewaard. Laat dit leeg om niets te versturen. Namen van de standaarddienst zijn"
 
 msgid "Photos without a position"
 msgstr "Foto’s zonder positie"
@@ -5930,8 +5930,8 @@ msgstr "Minder minuten als u snel reist, zoals met auto of trein: de positie van
 msgid "Longest time between the two photos, in minutes"
 msgstr "Langste tijd tussen de twee foto’s, in minuten"
 
-msgid "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already on the import drive are not changed: those that could borrow a position are under “Can borrow” in the left panel."
-msgstr "Het komt voor dat een camera zijn positie een tijdje kwijt is. Een foto die een positie heeft geleend, staat bij die plaats. Foto’s die al op de importschijf staan worden niet gewijzigd: de foto’s die een positie zouden kunnen lenen staan onder “Kunnen lenen” in het linkerpaneel."
+msgid "It happens that a camera loses its position for a while. A photo that borrowed a position is listed at that place. Photos already in the import library are not changed: those that could borrow a position are under “Can borrow” in the left panel."
+msgstr "Het komt voor dat een camera zijn positie een tijdje kwijt is. Een foto die een positie heeft geleend, staat bij die plaats. Foto’s die al in de importverzameling staan worden niet gewijzigd: de foto’s die een positie zouden kunnen lenen staan onder “Kunnen lenen” in het linkerpaneel."
 
 msgid "After an import"
 msgstr "Na een import"
@@ -6029,8 +6029,8 @@ msgstr "In plaats van de datums vertelt de regel dan wat de foto’s laten zien.
 msgid "Not shown again"
 msgstr "Niet meer getoond"
 
-msgid "Nothing is hidden on the import drive."
-msgstr "Op de importschijf is niets verborgen."
+msgid "Nothing is hidden in the import library."
+msgstr "In de importverzameling is niets verborgen."
 
 msgid "To hide a memory, or a person, use the button with three dots on its card. The photos of a hidden person come back in no memory."
 msgstr "Gebruik de knop met drie puntjes op de kaart om een terugblik of een persoon te verbergen. Foto’s van een verborgen persoon komen in geen enkele terugblik terug."
@@ -6224,8 +6224,8 @@ msgstr "Om een foto te vinden op wat erop staat, zoals een bord, een menukaart o
 msgid "To find photos by what they show without typing it yourself: a model writes a title, a caption and keywords for photos that have none. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
 msgstr "Om foto’s te vinden op wat ze tonen zonder het zelf te typen: een model schrijft een titel, een bijschrift en trefwoorden voor foto’s die er geen hebben. Het heeft “Kwaliteit en gelijkende foto’s” nodig, vinkt dat vakje aan en houdt het aangevinkt."
 
-msgid "Copy or move the chosen photos to the import drive, and verify each"
-msgstr "De gekozen foto’s naar de importschijf kopiëren of verplaatsen, en elke foto verifiëren"
+msgid "Copy or move the chosen photos to the import library, and verify each"
+msgstr "De gekozen foto’s naar de importverzameling kopiëren of verplaatsen, en elke foto verifiëren"
 
 msgid "From"
 msgstr "Van"
@@ -6236,7 +6236,7 @@ msgstr "Voor als er meerdere kaarten, telefoons of camera’s zijn aangesloten: 
 msgid "Choose a folder…"
 msgstr "Map kiezen…"
 
-msgid "Import from a folder of your computer or of another drive"
+msgid "Import from a folder of your computer or of another disk"
 msgstr "Importeren uit een map van uw computer of van een andere schijf"
 
 msgid "Safer: the photos also stay where they are, until you delete them yourself"
@@ -6266,8 +6266,8 @@ msgstr "Raw"
 msgid "Untick it to save room if you never edit your photos"
 msgstr "Vink het uit om ruimte te besparen als u uw foto’s nooit bewerkt"
 
-msgid "Untick it if you only want photos on this drive: videos take much room"
-msgstr "Vink het uit als u alleen foto’s op deze schijf wilt: video’s nemen veel ruimte in"
+msgid "Untick it if you only want photos in this library: videos take much room"
+msgstr "Vink het uit als u alleen foto’s in deze verzameling wilt: video’s nemen veel ruimte in"
 
 msgid "What is not ticked stays where it is, and is never deleted"
 msgstr "Wat niet is aangevinkt, blijft waar het is en wordt nooit verwijderd"
@@ -6278,8 +6278,8 @@ msgstr "Albumnaam"
 msgid "An album keeps the photos of an event together, so that you find, share and back them up as a whole. Without one, they are filed by day"
 msgstr "Een album houdt de foto’s van een gebeurtenis bij elkaar: u vindt, deelt en bewaart ze als geheel. Zonder album worden ze per dag opgeborgen"
 
-msgid "To find these photos by these words later, without typing them on each one. They are written on every photo imported into this album; those already on the drive are left as they are."
-msgstr "Om deze foto’s later op deze woorden te vinden, zonder ze op elke foto te typen. Ze worden op elke foto geschreven die in dit album wordt geïmporteerd; die al op de schijf staan, blijven zoals ze zijn."
+msgid "To find these photos by these words later, without typing them on each one. They are written on every photo imported into this album; those already in the library are left as they are."
+msgstr "Om deze foto’s later op deze woorden te vinden, zonder ze op elke foto te typen. Ze worden op elke foto geschreven die in dit album wordt geïmporteerd; die al in de verzameling staan, blijven zoals ze zijn."
 
 msgid "Keywords, separated by commas"
 msgstr "Trefwoorden, gescheiden door komma’s"
@@ -6290,11 +6290,11 @@ msgstr "Albumnaam leegmaken"
 msgid "One line per event: the photos taken one after the other at the same place. An album is optional: lines given the same album go together, and lines without an album are filed by day."
 msgstr "Eén regel per gebeurtenis: de foto’s die na elkaar op dezelfde plaats zijn gemaakt. Een album is optioneel: regels met hetzelfde album horen bij elkaar, en regels zonder album worden per dag opgeborgen."
 
-msgid "Every file is read again from the drive and compared with the checksum recorded when it was imported. A full drive takes hours; the check can be stopped and resumed."
-msgstr "Elk bestand wordt opnieuw van de schijf gelezen en vergeleken met de controlesom die bij het importeren is vastgelegd. Een volle schijf duurt uren; de controle kan worden gestopt en hervat."
+msgid "Every file is read again from the library and compared with the checksum recorded when it was imported. A full library takes hours; the check can be stopped and resumed."
+msgstr "Elk bestand wordt opnieuw uit de verzameling gelezen en vergeleken met de controlesom die bij het importeren is vastgelegd. Een volle verzameling duurt uren; de controle kan worden gestopt en hervat."
 
-msgid "Reading a whole drive takes hours. Choose one album to check it now"
-msgstr "Een hele schijf lezen duurt uren. Kies één album om alleen dat nu te controleren"
+msgid "Reading a whole library takes hours. Choose one album to check it now"
+msgstr "Een hele verzameling lezen duurt uren. Kies één album om alleen dat nu te controleren"
 
 msgid "Resume the previous check (skip the files it already verified)"
 msgstr "De vorige controle hervatten (de al geverifieerde bestanden overslaan)"
@@ -6353,11 +6353,11 @@ msgstr "Thais"
 msgid "Vietnamese"
 msgstr "Vietnamees"
 
-msgid "No drive receives the imports"
-msgstr "Geen enkele schijf ontvangt de imports"
+msgid "No library receives the imports"
+msgstr "Geen enkele verzameling ontvangt de imports"
 
-msgid "On the home page, press “Import here” on the card of the drive your new photos should go to."
-msgstr "Druk op de startpagina op “Hierheen importeren” op de kaart van de schijf waar uw nieuwe foto’s naartoe moeten."
+msgid "On the home page, press “Import here” on the card of the library your new photos should go to."
+msgstr "Druk op de startpagina op “Hierheen importeren” op de kaart van de verzameling waar uw nieuwe foto’s naartoe moeten."
 
 msgid "Could not save the settings"
 msgstr "Kon de instellingen niet opslaan"
@@ -6365,8 +6365,8 @@ msgstr "Kon de instellingen niet opslaan"
 msgid "{} will not be shown again. Settings, Memories brings it back."
 msgstr "{} verschijnt niet meer in de terugblikken. Terughalen: Instellingen, Terugblikken."
 
-msgid "Choose an empty folder on the new drive"
-msgstr "Kies een lege map op de nieuwe schijf"
+msgid "Choose an empty folder for the new library"
+msgstr "Kies een lege map voor de nieuwe verzameling"
 
 msgid "Connecting to"
 msgstr "Verbinden met"
@@ -6389,13 +6389,13 @@ msgstr "Importeren uit een map"
 msgid "New report"
 msgstr "Nieuw rapport"
 
-msgid "Ask the drive for its full health report: the system asks for the administrator password"
+msgid "Ask the disk for its full health report: the system asks for the administrator password"
 msgstr "De schijf om het volledige gezondheidsrapport vragen: het systeem vraagt om het beheerderswachtwoord"
 
 msgid "Test the speed"
 msgstr "Snelheid testen"
 
-msgid "Write a temporary file of up to 1 GB on the drive, read it back, then delete it: about 30 seconds. Your photos are not touched."
+msgid "Write a temporary file of up to 1 GB on the disk, read it back, then delete it: about 30 seconds. Your photos are not touched."
 msgstr "Een tijdelijk bestand van hoogstens 1 GB op de schijf schrijven, teruglezen en dan verwijderen: ongeveer 30 seconden. Uw foto’s worden niet aangeraakt."
 
 msgid "Do not write"
@@ -6443,14 +6443,14 @@ msgstr "Gezondheidsrapport niet bewaard"
 msgid "No health report"
 msgstr "Geen gezondheidsrapport"
 
-msgid "Drive health not read"
+msgid "Disk health not read"
 msgstr "Gezondheid van de schijf niet gelezen"
 
-msgid "Drive health"
+msgid "Disk health"
 msgstr "Gezondheid van de schijf"
 
-msgid "The import drive reports a problem"
-msgstr "De importschijf meldt een probleem"
+msgid "The disk of the import library reports a problem"
+msgstr "De schijf van de importverzameling meldt een probleem"
 
 msgid "No preview"
 msgstr "Geen voorbeeld"
@@ -6515,8 +6515,8 @@ msgstr "Niet verbonden: op de server is geweigerd."
 msgid "Choose the photo you found"
 msgstr "De gevonden foto kiezen"
 
-msgid "Open a drive first: the photos go to their album there."
-msgstr "Open eerst een schijf: daar gaan de foto’s naar hun album."
+msgid "Open a library first: the photos go to their album there."
+msgstr "Open eerst een verzameling: daar gaan de foto’s naar hun album."
 
 msgid "Another task is running: wait for it to finish, then press the button again."
 msgstr "Er loopt een andere taak: wacht tot die klaar is en druk dan opnieuw op de knop."
@@ -6551,8 +6551,8 @@ msgstr "Album aangemaakt:"
 msgid "Rename the album"
 msgstr "Het album hernoemen"
 
-msgid "Its folder on the drive is renamed; its photos are not touched."
-msgstr "De map ervan op de schijf wordt hernoemd; de foto’s worden niet aangeraakt."
+msgid "Its folder in the library is renamed; its photos are not touched."
+msgstr "De map ervan in de verzameling wordt hernoemd; de foto’s worden niet aangeraakt."
 
 msgid "The name is what you look for later: choose the words you will remember"
 msgstr "Naar de naam zoekt u later: kies woorden die u zult onthouden"
@@ -6560,8 +6560,8 @@ msgstr "Naar de naam zoekt u later: kies woorden die u zult onthouden"
 msgid "Album renamed:"
 msgstr "Album hernoemd:"
 
-msgid "It is in the trash of the drive:"
-msgstr "Het staat in de prullenbak van de schijf:"
+msgid "It is in the trash of the library:"
+msgstr "Het staat in de prullenbak van de verzameling:"
 
 msgid "the folders by day"
 msgstr "de mappen per dag"
@@ -6596,8 +6596,8 @@ msgstr "geen afbeelding om te kopiëren"
 msgid "Image copied"
 msgstr "Afbeelding gekopieerd"
 
-msgid "The drive has no photo yet to tell what an image weighs."
-msgstr "De schijf heeft nog geen foto om te zeggen hoe groot een afbeelding is."
+msgid "The library has no photo yet to tell what an image weighs."
+msgstr "De verzameling heeft nog geen foto om te zeggen hoe groot een afbeelding is."
 
 msgid "rangée cannot be reset while a task is running: stop it, or wait for it to finish."
 msgstr "rangée kan niet opnieuw worden ingesteld terwijl er een taak loopt: stop die, of wacht tot die klaar is."
@@ -6617,8 +6617,8 @@ msgstr "Afsluiten en de taken stoppen"
 msgid "Quit and resume at next launch"
 msgstr "Afsluiten en bij de volgende start hervatten"
 
-msgid "Quitting stops it before it is done. Resumed, an import, a verification and the albums that wait to be worked on start again where they stopped, the next time their drive is opened; stopped, they do not. See the Tasks panel at the bottom of the window."
-msgstr "Afsluiten stopt dit voordat het klaar is. Bij hervatten gaan een import, een verificatie en de albums die op verwerking wachten verder waar ze waren gestopt, de volgende keer dat hun schijf wordt geopend; bij stoppen niet. Zie het paneel Taken onderaan het venster."
+msgid "Quitting stops it before it is done. Resumed, an import, a verification and the albums that wait to be worked on start again where they stopped, the next time their library is opened; stopped, they do not. See the Tasks panel at the bottom of the window."
+msgstr "Afsluiten stopt dit voordat het klaar is. Bij hervatten gaan een import, een verificatie en de albums die op verwerking wachten verder waar ze waren gestopt, de volgende keer dat hun verzameling wordt geopend; bij stoppen niet. Zie het paneel Taken onderaan het venster."
 
 msgid "Stopping the tasks before quitting…"
 msgstr "De taken stoppen vóór het afsluiten…"
@@ -6650,11 +6650,11 @@ msgstr "De bestanden lezen:"
 msgid "The 3-2-1 rule"
 msgstr "De 3-2-1-regel"
 
-msgid "The room of all your drives"
+msgid "The room on all your disks"
 msgstr "De ruimte op al uw schijven"
 
-msgid "Open a drive first: a copy is made of it."
-msgstr "Open eerst een schijf: daarvan wordt de kopie gemaakt."
+msgid "Open a library first: a copy is made of it."
+msgstr "Open eerst een verzameling: daarvan wordt de kopie gemaakt."
 
 msgid "Choose an empty folder for the copy"
 msgstr "Kies een lege map voor de kopie"
@@ -6696,16 +6696,16 @@ msgid "Only these would move. They can be put back from that trash until you emp
 msgstr "Alleen deze zouden worden verplaatst. Ze kunnen uit die prullenbak worden teruggezet totdat u hem leegt."
 
 msgid "marked as in use by another computer; it is not emptied"
-msgstr "gemarkeerd als in gebruik door een andere computer; hij wordt niet leeggemaakt"
+msgstr "gemarkeerd als in gebruik door een andere computer; ze wordt niet leeggemaakt"
 
 msgid "Looking at the trash of"
 msgstr "De prullenbak wordt gelezen van"
 
-msgid "Its trash is empty. Bring its photos to the import drive first, then move them to its trash when asked."
-msgstr "De prullenbak daar is leeg. Breng eerst de foto’s naar de importschijf en verplaats ze daarna naar die prullenbak als erom wordt gevraagd."
+msgid "Its trash is empty. Bring its photos to the import library first, then move them to its trash when asked."
+msgstr "De prullenbak daar is leeg. Breng eerst de foto’s naar de importverzameling en verplaats ze daarna naar die prullenbak als erom wordt gevraagd."
 
-msgid "Empty the drive"
-msgstr "De schijf leegmaken"
+msgid "Empty the library"
+msgstr "De verzameling leegmaken"
 
 msgid "Select photos first"
 msgstr "Selecteer eerst foto’s"
@@ -6728,14 +6728,14 @@ msgstr "Als webpagina gedeeld sinds {}. Wie de link heeft, ziet het nog. Heeft n
 msgid "The messages could not be kept on your computer"
 msgstr "De berichten konden niet op uw computer worden bewaard"
 
-msgid "Open this drive first, to see what the message is about:"
-msgstr "Open eerst deze schijf om te zien waar het bericht over gaat:"
+msgid "Open this library first, to see what the message is about:"
+msgstr "Open eerst deze verzameling om te zien waar het bericht over gaat:"
 
-msgid "These photos are on several drives: select those of one drive at a time"
-msgstr "Deze foto’s staan op meerdere schijven: selecteer die van één schijf tegelijk"
+msgid "These photos are in several libraries: select those of one library at a time"
+msgstr "Deze foto’s staan in meerdere verzamelingen: selecteer die van één verzameling tegelijk"
 
-msgid "No drive"
-msgstr "Geen schijf"
+msgid "No library"
+msgstr "Geen verzameling"
 
 msgid "Set the position"
 msgstr "Positie instellen"
@@ -6863,8 +6863,8 @@ msgstr "gemarkeerd als in gebruik door een andere computer; ze wordt niet gewijz
 msgid "No album is to be backed up yet: say here which ones are"
 msgstr "Er is nog geen album om een back-up van te maken: zeg hier welke"
 
-msgid "Open a drive first: it is what is backed up."
-msgstr "Open eerst een schijf: daarvan wordt de back-up gemaakt."
+msgid "Open a library first: it is what is backed up."
+msgstr "Open eerst een verzameling: daarvan wordt de back-up gemaakt."
 
 msgid "A backup is running already: see the Tasks, where that can be stopped"
 msgstr "Er loopt al een back-up: zie de Taken, waar hij kan worden gestopt"
@@ -6884,17 +6884,17 @@ msgstr "Als u doorgaat, weigert de server de laatste foto’s."
 msgid "Back up anyway"
 msgstr "Toch een back-up maken"
 
-msgid "“{}” has them: sync it with this drive first."
-msgstr "“{}” heeft ze: synchroniseer die eerst met deze schijf."
+msgid "“{}” has them: sync it with this library first."
+msgstr "“{}” heeft ze: synchroniseer die eerst met deze verzameling."
 
-msgid "Plug in the other drive, and sync it with this one first."
-msgstr "Sluit de andere schijf aan en synchroniseer die eerst met deze."
+msgid "Connect the other library, and sync it with this one first."
+msgstr "Verbind de andere verzameling en synchroniseer die eerst met deze."
 
-msgid "You changed these albums on another drive (titles, hearts, names…), and backed them up from there:"
-msgstr "U hebt deze albums op een andere schijf gewijzigd (titels, hartjes, namen…) en er van daaruit een back-up van gemaakt:"
+msgid "You changed these albums in another library (titles, hearts, names…), and backed them up from there:"
+msgstr "U hebt deze albums in een andere verzameling gewijzigd (titels, hartjes, namen…) en er van daaruit een back-up van gemaakt:"
 
-msgid "This drive does not have these changes. A backup from this drive would replace them with what was there before."
-msgstr "Deze schijf heeft deze wijzigingen niet. Een back-up vanaf deze schijf zou ze vervangen door wat er eerder stond."
+msgid "This library does not have these changes. A backup from this library would replace them with what was there before."
+msgstr "Deze verzameling heeft deze wijzigingen niet. Een back-up vanuit deze verzameling zou ze vervangen door wat er eerder stond."
 
 msgid "Sync first?"
 msgstr "Eerst synchroniseren?"
@@ -7001,14 +7001,14 @@ msgstr "Wacht"
 msgid "“{}” is no longer connected"
 msgstr "“{}” is niet meer aangesloten"
 
-msgid "Another task is running, which would make the drive look slower than it is. Test the speed once it is over."
+msgid "Another task is running, which would make the disk look slower than it is. Test the speed once it is over."
 msgstr "Er loopt een andere taak: de schijf zou langzamer lijken dan ze is. Test de snelheid als die klaar is."
 
 msgid "Testing the speed: 30 seconds at most. The result is then shown here."
 msgstr "Snelheid wordt getest: hoogstens 30 seconden. Het resultaat staat daarna hier."
 
-msgid "Open a drive first: the reports of a memory card are kept on it."
-msgstr "Open eerst een schijf: de rapporten van een geheugenkaart worden daarop bewaard."
+msgid "Open a library first: the reports of a memory card are kept in it."
+msgstr "Open eerst een verzameling: de rapporten van een geheugenkaart worden daarin bewaard."
 
 msgid "Script"
 msgstr "Script"
@@ -7019,17 +7019,17 @@ msgstr "Open rangée om akkoord te gaan of niet"
 msgid "Select a photo in rangée first"
 msgstr "Selecteer eerst een foto in rangée"
 
-msgid "Two open drives have an album called “{}”: rename one of them first"
-msgstr "Twee open schijven hebben een album met de naam “{}”: hernoem er eerst één"
+msgid "Two open libraries have an album called “{}”: rename one of them first"
+msgstr "Twee open verzamelingen hebben een album met de naam “{}”: hernoem er eerst één"
 
-msgid "“{}” is not the copy of a drive that is open: first open its original."
-msgstr "“{}” is niet de kopie van een open schijf: open eerst het origineel."
+msgid "“{}” is not the copy of a library that is open: first open its original."
+msgstr "“{}” is niet de kopie van een open verzameling: open eerst het origineel."
 
 msgid "Albums cannot be changed while a task is running: wait for it to finish."
 msgstr "Albums kunnen niet worden gewijzigd terwijl een taak loopt: wacht tot die klaar is."
 
-msgid "New photos do not go to “{}”. To add some to this album, press “Import here” on the card of that drive first."
-msgstr "Nieuwe foto’s gaan niet naar “{}”. Om er aan dit album toe te voegen, drukt u eerst op “Hierheen importeren” op de kaart van die schijf."
+msgid "New photos do not go to “{}”. To add some to this album, press “Import here” on the card of that library first."
+msgstr "Nieuwe foto’s gaan niet naar “{}”. Om er aan dit album toe te voegen, drukt u eerst op “Hierheen importeren” op de kaart van die verzameling."
 
 msgid "Reading the files dropped on"
 msgstr "De bestanden lezen die zijn neergezet op"
@@ -7106,26 +7106,26 @@ msgstr "Kon geen geluid afspelen"
 msgid "connect this folder in Files first"
 msgstr "verbind deze map eerst in Bestanden"
 
-msgid "No drive can be started here"
-msgstr "Hier kan geen schijf worden begonnen"
+msgid "No library can be started here"
+msgstr "Hier kan geen verzameling worden begonnen"
 
 msgid "Choose another folder…"
 msgstr "Een andere map kiezen…"
 
-msgid "Start a new drive in “{}”?"
-msgstr "Een nieuwe schijf beginnen in “{}”?"
+msgid "Start a new library in “{}”?"
+msgstr "Een nieuwe verzameling beginnen in “{}”?"
 
-msgid "Start this drive"
-msgstr "Deze schijf beginnen"
+msgid "Start this library"
+msgstr "Deze verzameling beginnen"
 
 msgid "Use it anyway"
 msgstr "Toch gebruiken"
 
-msgid "Another computer is marked as using this drive"
-msgstr "Een andere computer is gemarkeerd als gebruiker van deze schijf"
+msgid "Another computer is marked as using this library"
+msgstr "Een andere computer is gemarkeerd als gebruiker van deze verzameling"
 
-msgid "If rangée is still open on this drive there, using it here as well could damage what rangée keeps on it. If that computer is off, or rangée stopped there without closing, the drive can be used here."
-msgstr "Als rangée daar nog op deze schijf geopend is, kan het gebruik hier beschadigen wat rangée erop bewaart. Als die computer uit staat, of rangée daar is gestopt zonder af te sluiten, kan de schijf hier worden gebruikt."
+msgid "If rangée is still using this library there, using it here as well could damage what rangée keeps in it. If that computer is off, or rangée stopped there without closing, the library can be used here."
+msgstr "Als rangée daar nog deze verzameling gebruikt, kan het gebruik hier beschadigen wat rangée erin bewaart. Als die computer uit staat, of rangée daar is gestopt zonder af te sluiten, kan de verzameling hier worden gebruikt."
 
 msgid "Not compared with “{}”, which is away"
 msgstr "Niet vergeleken met “{}”, afwezig"
@@ -7140,7 +7140,7 @@ msgid "Sync, then switch"
 msgstr "Synchroniseren, dan wisselen"
 
 msgid "marked as in use by another computer; open it from the home page to use it here"
-msgstr "gemarkeerd als in gebruik door een andere computer; open de schijf vanaf de startpagina om die hier te gebruiken"
+msgstr "gemarkeerd als in gebruik door een andere computer; open de verzameling vanaf de startpagina om die hier te gebruiken"
 
 msgid "put back:"
 msgstr "teruggezet:"
@@ -7148,7 +7148,7 @@ msgstr "teruggezet:"
 msgid "An import was cut short. Photos that were moving are back where they were: {}. Import them again."
 msgstr "Een import is onderbroken. Foto’s die werden verplaatst en weer op hun oude plek staan: {}. Importeer ze opnieuw."
 
-msgid "Could not eject the drive"
+msgid "Could not eject the disk"
 msgstr "Kon de schijf niet uitwerpen"
 
 msgid "ejected, it can be unplugged"
@@ -7178,26 +7178,26 @@ msgstr "Broncode"
 msgid "One photo software to import, sort, share, back up. Running on your laptop only."
 msgstr "Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait alleen op uw computer."
 
-msgid "Choose the drive or the folder where rangée keeps the photos"
-msgstr "De schijf of de map kiezen waar rangée de foto’s bewaart"
+msgid "Choose the folder or the disk where rangée keeps the photos"
+msgstr "De map of de schijf kiezen waar rangée de foto’s bewaart"
 
-msgid "Copy photos from a card, a phone, a camera or a folder to the import drive"
-msgstr "Foto’s van een kaart, een telefoon, een camera of een map naar de importschijf kopiëren"
+msgid "Copy photos from a card, a phone, a camera or a folder to the import library"
+msgstr "Foto’s van een kaart, een telefoon, een camera of een map naar de importverzameling kopiëren"
 
-msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of one of your drives"
-msgstr "Kies een lege map, op een andere schijf of een NAS, die een tweede kopie van een van uw schijven wordt"
+msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of one of your libraries"
+msgstr "Kies een lege map, op een andere schijf of een NAS, die een tweede kopie van een van uw verzamelingen wordt"
 
-msgid "Start a new drive…"
-msgstr "Een nieuwe schijf beginnen…"
+msgid "Start a new library…"
+msgstr "Een nieuwe verzameling beginnen…"
 
-msgid "When your drive is full: your new photos go to another one, and the albums of the first stay where they are"
-msgstr "Als uw schijf vol is: uw nieuwe foto’s gaan naar een andere, en de albums van de eerste blijven waar ze zijn"
+msgid "When your disk is full: your new photos go to another library, and the albums of the first stay where they are"
+msgstr "Als uw schijf vol is: uw nieuwe foto’s gaan naar een andere verzameling, en de albums van de eerste blijven waar ze zijn"
 
 msgid "Import here"
 msgstr "Hierheen importeren"
 
-msgid "See the album you last opened on this drive"
-msgstr "Het laatst geopende album op deze schijf bekijken"
+msgid "See the album you last opened in this library"
+msgstr "Het laatst geopende album in deze verzameling bekijken"
 
 msgid "Back up everything now"
 msgstr "Nu alles back-uppen"
@@ -7206,7 +7206,7 @@ msgid "Sync"
 msgstr "Synchronisatie"
 
 msgid "Sync with “{}”: bring to each what the other has more, and what is said of the photos"
-msgstr "Synchroniseren met “{}”: elke schijf krijgt wat de andere meer heeft, en wat er over de foto’s is gezegd"
+msgstr "Synchroniseren met “{}”: elke verzameling krijgt wat de andere meer heeft, en wat er over de foto’s is gezegd"
 
 msgid "Check"
 msgstr "Controleren"
@@ -7217,8 +7217,8 @@ msgstr "Deze kopie openen"
 msgid "Health reports…"
 msgstr "Gezondheidsrapporten…"
 
-msgid "Close this drive"
-msgstr "Deze schijf sluiten"
+msgid "Close this library"
+msgstr "Deze verzameling sluiten"
 
 msgid "Remove from this list"
 msgstr "Uit deze lijst verwijderen"
@@ -7235,11 +7235,11 @@ msgstr "Verbonden, geen foto’s van rangée"
 msgid "Turn on its switch to keep photos on it."
 msgstr "Zet de schakelaar aan om er foto’s op te bewaren."
 
-msgid "Your new photos go to this drive"
-msgstr "Uw nieuwe foto’s gaan naar deze schijf"
+msgid "Your new photos go to this library"
+msgstr "Uw nieuwe foto’s gaan naar deze verzameling"
 
-msgid "Source drive"
-msgstr "Bronschijf"
+msgid "Source"
+msgstr "Bron"
 
 msgid "Eject"
 msgstr "Uitwerpen"
@@ -7247,7 +7247,7 @@ msgstr "Uitwerpen"
 msgid "Choose what to import from it"
 msgstr "Kiezen wat ervan te importeren"
 
-msgid "Eject this drive, to unplug it safely"
+msgid "Eject this disk, to unplug it safely"
 msgstr "Deze schijf uitwerpen, om die veilig los te koppelen"
 
 msgid "Phone or camera by USB"
@@ -7265,8 +7265,8 @@ msgstr "Lezen is niet gelukt"
 msgid "Its photos are not known yet"
 msgstr "De foto’s hiervan zijn nog niet bekend"
 
-msgid "Start by opening a drive: the external disk or the folder that will hold your photos."
-msgstr "Open eerst een schijf: de externe schijf of de map die uw foto’s gaat bevatten."
+msgid "Start by opening a library: the folder that will hold your photos, on your computer or on an external disk."
+msgstr "Open eerst een fotoverzameling: de map die uw foto’s gaat bevatten, op uw computer of op een externe schijf."
 
 msgid "Read how rangée works"
 msgstr "Lezen hoe rangée werkt"
@@ -7286,8 +7286,8 @@ msgstr "Lezen is niet gelukt: zie het Logboek"
 msgid "Counting the photos…"
 msgstr "De foto’s worden geteld…"
 
-msgid "Of the open drives"
-msgstr "Van de open schijven"
+msgid "Of the open libraries"
+msgstr "Van de open verzamelingen"
 
 msgid "The trash is empty"
 msgstr "De prullenbak is leeg"
@@ -7355,11 +7355,11 @@ msgstr "De instellingen voor delen openen"
 msgid "Holds only some albums"
 msgstr "Bevat maar enkele albums"
 
-msgid "This drive keeps only the albums you choose, and those you import on it. You can change that in the settings, under General."
-msgstr "Deze schijf bewaart alleen de albums die u kiest, en die u erop importeert. U kunt dat wijzigen in de instellingen, onder Algemeen."
+msgid "This library keeps only the albums you choose, and those you import into it. You can change that in the settings, under General."
+msgstr "Deze verzameling bewaart alleen de albums die u kiest, en die u erin importeert. U kunt dat wijzigen in de instellingen, onder Algemeen."
 
-msgid "This drive keeps only the albums you choose. Choose them on the page of the albums."
-msgstr "Deze schijf bewaart alleen de albums die u kiest. Kies ze op de pagina van de albums."
+msgid "This library keeps only the albums you choose. Choose them on the page of the albums."
+msgstr "Deze verzameling bewaart alleen de albums die u kiest. Kies ze op de pagina van de albums."
 
 msgid "Comparing with “{}”…"
 msgstr "Vergelijken met “{}”…"
@@ -7367,20 +7367,20 @@ msgstr "Vergelijken met “{}”…"
 msgid "What a sync would do"
 msgstr "Wat een synchronisatie zou doen"
 
-msgid "Comparing with the import drive…"
-msgstr "Vergelijken met de importschijf…"
+msgid "Comparing with the import library…"
+msgstr "Vergelijken met de importverzameling…"
 
-msgid "What this drive has that the import drive lacks"
-msgstr "Wat deze schijf heeft en op de importschijf ontbreekt"
+msgid "What this library has that the import library lacks"
+msgstr "Wat deze verzameling heeft en in de importverzameling ontbreekt"
 
 msgid "Not connected: its pictures are those of the last time it was"
-msgstr "Niet verbonden: de afbeeldingen zijn die van de laatste keer dat hij dat was"
+msgstr "Niet verbonden: de afbeeldingen zijn die van de laatste keer dat ze dat was"
 
-msgid "On: you see the photos of this drive, beside those of the other open drives. Turning it off changes nothing on the drive and does not eject it."
-msgstr "Aan: u ziet de foto's van deze schijf naast die van de andere open schijven. Uitzetten verandert niets op de schijf en werpt haar niet uit."
+msgid "On: you see the photos of this library, beside those of the other open libraries. Turning it off changes nothing in the library and does not eject its disk."
+msgstr "Aan: u ziet de foto’s van deze verzameling naast die van de andere open verzamelingen. Uitzetten verandert niets in de verzameling en werpt haar schijf niet uit."
 
-msgid "Turn this on to put your new photos on this drive."
-msgstr "Zet dit aan om uw nieuwe foto’s op deze schijf te zetten."
+msgid "Turn this on to put your new photos in this library."
+msgstr "Zet dit aan om uw nieuwe foto’s in deze verzameling te zetten."
 
 msgid "Add a lens"
 msgstr "Objectief toevoegen"
@@ -7436,8 +7436,8 @@ msgstr "Hoofddatabase"
 msgid "Reading the files…"
 msgstr "De bestanden lezen…"
 
-msgid "Plug in a source drive, or choose a folder."
-msgstr "Sluit een bronschijf aan, of kies een map."
+msgid "Plug in a card, a phone or a disk, or choose a folder."
+msgstr "Sluit een kaart, een telefoon of een schijf aan, of kies een map."
 
 msgid "Not possible: these files are write-protected. On a card, check the lock switch"
 msgstr "Niet mogelijk: deze bestanden zijn tegen schrijven beveiligd. Controleer bij een kaart het schuifje"
@@ -7490,8 +7490,8 @@ msgstr "bestanden"
 msgid "Goes to"
 msgstr "Gaat naar"
 
-msgid "The import drive reports a problem with its health:"
-msgstr "De importschijf meldt een gezondheidsprobleem:"
+msgid "The disk of the import library reports a problem with its health:"
+msgstr "De schijf van de importverzameling meldt een gezondheidsprobleem:"
 
 msgid "The album"
 msgstr "Het album"
@@ -7529,14 +7529,14 @@ msgstr "Deze kopie wordt gecontroleerd: wacht tot het klaar is, of stop de contr
 msgid "Could not keep the tasks for the next launch"
 msgstr "Kon de taken niet bewaren voor de volgende start"
 
-msgid "An import waits to be resumed. Plug in its origin, then open the drive again:"
-msgstr "Een import wacht om te worden hervat. Sluit de bron ervan aan en open de schijf opnieuw:"
+msgid "An import waits to be resumed. Plug in its origin, then open the library again:"
+msgstr "Een import wacht om te worden hervat. Sluit de bron ervan aan en open de verzameling opnieuw:"
 
 msgid "Resuming the import from"
 msgstr "De import hervatten vanaf"
 
-msgid "Photos wait to be brought. Plug in their drive, then open the import drive again:"
-msgstr "Er wachten foto’s om te worden overgebracht. Sluit hun schijf aan en open de importschijf opnieuw:"
+msgid "Photos wait to be brought. Connect their library, then open the import library again:"
+msgstr "Er wachten foto’s om te worden overgebracht. Verbind hun verzameling en open de importverzameling opnieuw:"
 
 msgid "Open a page of photos first"
 msgstr "Open eerst een pagina met foto’s"
@@ -7641,10 +7641,10 @@ msgid_plural "{} photos to complete"
 msgstr[0] "{} foto aan te vullen"
 msgstr[1] "{} foto’s aan te vullen"
 
-msgid "{} left out, in the trash of the import drive"
-msgid_plural "{} left out, in the trash of the import drive"
-msgstr[0] "{} overgeslagen, in de prullenbak van de importschijf"
-msgstr[1] "{} overgeslagen, in de prullenbak van de importschijf"
+msgid "{} left out, in the trash of the import library"
+msgid_plural "{} left out, in the trash of the import library"
+msgstr[0] "{} overgeslagen, in de prullenbak van de importverzameling"
+msgstr[1] "{} overgeslagen, in de prullenbak van de importverzameling"
 
 msgid "This photo goes to Wikimedia Commons."
 msgid_plural "These photos go to Wikimedia Commons."
@@ -7726,20 +7726,20 @@ msgid_plural "{} photos are taken out: they are deleted online, and stay in your
 msgstr[0] "{} foto wordt weggehaald: die wordt online verwijderd en blijft in uw album."
 msgstr[1] "{} foto’s worden weggehaald: ze worden online verwijderd en blijven in uw album."
 
-msgid "{} photo stays: the import drive no longer holds it whole."
-msgid_plural "{} photos stay: the import drive no longer holds them whole."
-msgstr[0] "{} foto blijft: de importschijf heeft haar niet meer volledig."
-msgstr[1] "{} foto’s blijven: de importschijf heeft ze niet meer volledig."
+msgid "{} photo stays: the import library no longer holds it whole."
+msgid_plural "{} photos stay: the import library no longer holds them whole."
+msgstr[0] "{} foto blijft: de importverzameling heeft haar niet meer volledig."
+msgstr[1] "{} foto’s blijven: de importverzameling heeft ze niet meer volledig."
 
-msgid "{} photo stays: it was changed there, and the import drive does not have the change."
-msgid_plural "{} photos stay: they were changed there, and the import drive does not have the changes."
-msgstr[0] "{} foto blijft: ze is daar gewijzigd, en de importschijf heeft de wijziging niet."
-msgstr[1] "{} foto’s blijven: ze zijn daar gewijzigd, en de importschijf heeft de wijzigingen niet."
+msgid "{} photo stays: it was changed there, and the import library does not have the change."
+msgid_plural "{} photos stay: they were changed there, and the import library does not have the changes."
+msgstr[0] "{} foto blijft: ze is daar gewijzigd, en de importverzameling heeft de wijziging niet."
+msgstr[1] "{} foto’s blijven: ze zijn daar gewijzigd, en de importverzameling heeft de wijzigingen niet."
 
-msgid "{} photo stays: its copy on the import drive is damaged or cannot be read."
-msgid_plural "{} photos stay: their copies on the import drive are damaged or cannot be read."
-msgstr[0] "{} foto blijft: haar kopie op de importschijf is beschadigd of onleesbaar."
-msgstr[1] "{} foto’s blijven: hun kopieën op de importschijf zijn beschadigd of onleesbaar."
+msgid "{} photo stays: its copy in the import library is damaged or cannot be read."
+msgid_plural "{} photos stay: their copies in the import library are damaged or cannot be read."
+msgstr[0] "{} foto blijft: haar kopie in de importverzameling is beschadigd of onleesbaar."
+msgstr[1] "{} foto’s blijven: hun kopieën in de importverzameling zijn beschadigd of onleesbaar."
 
 msgid "{} photo in the trash of “{from}” is also on “{to}”. It will be deleted from “{from}” for good, once its copy on “{to}” is read and found the same."
 msgid_plural "{} photos in the trash of “{from}” are also on “{to}”. They will be deleted from “{from}” for good, once their copies on “{to}” are read and found the same."
@@ -7751,10 +7751,10 @@ msgid_plural "{} photos are not in the trash, and stay."
 msgstr[0] "{} foto ligt niet in de prullenbak, en blijft."
 msgstr[1] "{} foto’s liggen niet in de prullenbak, en blijven."
 
-msgid "Also delete {} photo you threw away, which is not among those of the import drive"
-msgid_plural "Also delete {} photos you threw away, which are not among those of the import drive"
-msgstr[0] "Ook {} foto verwijderen die u hebt weggegooid en die niet bij die van de importschijf hoort"
-msgstr[1] "Ook {} foto’s verwijderen die u hebt weggegooid en die niet bij die van de importschijf horen"
+msgid "Also delete {} photo you threw away, which is not among those of the import library"
+msgid_plural "Also delete {} photos you threw away, which are not among those of the import library"
+msgstr[0] "Ook {} foto verwijderen die u hebt weggegooid en die niet bij die van de importverzameling hoort"
+msgstr[1] "Ook {} foto’s verwijderen die u hebt weggegooid en die niet bij die van de importverzameling horen"
 
 msgid "Photos you gave {} heart or more"
 msgid_plural "Photos you gave {} hearts or more"
@@ -7791,10 +7791,10 @@ msgid_plural "The next sync deletes its {} photos, not before: until then you ca
 msgstr[0] "Pas de volgende synchronisatie verwijdert de foto: tot dan kunt u zich bedenken."
 msgstr[1] "Pas de volgende synchronisatie verwijdert de {} foto’s: tot dan kunt u zich bedenken."
 
-msgid "{} file is in its trash on this drive. Empty it, then sync again."
-msgid_plural "{} files are in its trash on this drive. Empty it, then sync again."
-msgstr[0] "{} bestand zit in de prullenbak ervan op deze schijf. Leeg die en synchroniseer opnieuw."
-msgstr[1] "{} bestanden zitten in de prullenbak ervan op deze schijf. Leeg die en synchroniseer opnieuw."
+msgid "{} file is in its trash in this library. Empty it, then sync again."
+msgid_plural "{} files are in its trash in this library. Empty it, then sync again."
+msgstr[0] "{} bestand zit in de prullenbak ervan in deze verzameling. Leeg die en synchroniseer opnieuw."
+msgstr[1] "{} bestanden zitten in de prullenbak ervan in deze verzameling. Leeg die en synchroniseer opnieuw."
 
 msgid "Share {} photo on Immich"
 msgid_plural "Share {} photos on Immich"
@@ -7911,20 +7911,20 @@ msgid_plural "{} new photos brought and verified"
 msgstr[0] "{} nieuwe foto overgebracht en gecontroleerd"
 msgstr[1] "{} nieuwe foto’s overgebracht en gecontroleerd"
 
-msgid "{} photo moved to the trash of the drive it comes from"
-msgid_plural "{} photos moved to the trash of the drive they come from"
-msgstr[0] "{} foto naar de prullenbak van de schijf van herkomst verplaatst"
-msgstr[1] "{} foto’s naar de prullenbak van de schijf van herkomst verplaatst"
+msgid "{} photo moved to the trash of the library it comes from"
+msgid_plural "{} photos moved to the trash of the library they come from"
+msgstr[0] "{} foto naar de prullenbak van de verzameling van herkomst verplaatst"
+msgstr[1] "{} foto’s naar de prullenbak van de verzameling van herkomst verplaatst"
 
 msgid "{} photo is back in its album."
 msgid_plural "{} photos are back in their album."
 msgstr[0] "{} foto staat weer in het album."
 msgstr[1] "{} foto’s staan weer in hun album."
 
-msgid "{} photo was on the drive already."
-msgid_plural "{} photos were on the drive already."
-msgstr[0] "{} foto stond al op de schijf."
-msgstr[1] "{} foto’s stonden al op de schijf."
+msgid "{} photo was in the library already."
+msgid_plural "{} photos were in the library already."
+msgstr[0] "{} foto stond al in de verzameling."
+msgstr[1] "{} foto’s stonden al in de verzameling."
 
 msgid "{} file did NOT come back: the Log says why."
 msgid_plural "{} files did NOT come back: the Log says why."
@@ -8011,10 +8011,10 @@ msgid_plural "photos deleted from the trash"
 msgstr[0] "foto uit de prullenbak verwijderd"
 msgstr[1] "foto’s uit de prullenbak verwijderd"
 
-msgid "photo will be deleted from the drive"
-msgid_plural "photos will be deleted from the drive"
-msgstr[0] "foto wordt van de schijf verwijderd"
-msgstr[1] "foto’s worden van de schijf verwijderd"
+msgid "photo will be deleted from the library"
+msgid_plural "photos will be deleted from the library"
+msgstr[0] "foto wordt uit de verzameling verwijderd"
+msgstr[1] "foto’s worden uit de verzameling verwijderd"
 
 msgid "It cannot be taken back afterwards."
 msgid_plural "They cannot be taken back afterwards."
@@ -8026,10 +8026,10 @@ msgid_plural "photos and films there"
 msgstr[0] "foto of film aanwezig"
 msgstr[1] "foto’s en films aanwezig"
 
-msgid "An image weighs about {weight}, from {} photo of the drive."
-msgid_plural "An image weighs about {weight} on average, from {} photos of the drive."
-msgstr[0] "Een afbeelding is ongeveer {weight}, op basis van {} foto van de schijf."
-msgstr[1] "Een afbeelding is gemiddeld ongeveer {weight}, op basis van {} foto’s van de schijf."
+msgid "An image weighs about {weight}, from {} photo of the library."
+msgid_plural "An image weighs about {weight} on average, from {} photos of the library."
+msgstr[0] "Een afbeelding is ongeveer {weight}, op basis van {} foto uit de verzameling."
+msgstr[1] "Een afbeelding is gemiddeld ongeveer {weight}, op basis van {} foto’s uit de verzameling."
 
 msgid "album to delete from the copy"
 msgid_plural "albums to delete from the copy"
@@ -8076,10 +8076,10 @@ msgid_plural "Tasks are still running"
 msgstr[0] "Er loopt nog een taak"
 msgstr[1] "Er lopen nog taken"
 
-msgid "{} photo of these albums is on the import drive, with all that goes with it."
-msgid_plural "{} photos of these albums are on the import drive, with all that goes with them."
-msgstr[0] "{} foto van deze albums staat op de importschijf, met alles wat erbij hoort."
-msgstr[1] "{} foto’s van deze albums staan op de importschijf, met alles wat erbij hoort."
+msgid "{} photo of these albums is in the import library, with all that goes with it."
+msgid_plural "{} photos of these albums are in the import library, with all that goes with them."
+msgstr[0] "{} foto van deze albums staat in de importverzameling, met alles wat erbij hoort."
+msgstr[1] "{} foto’s van deze albums staan in de importverzameling, met alles wat erbij hoort."
 
 msgid "{} photo is waiting to be backed up."
 msgid_plural "{} photos are waiting to be backed up."

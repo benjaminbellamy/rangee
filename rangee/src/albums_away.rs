@@ -17,7 +17,7 @@ const PICTURE_SIZE: i32 = 72;
 
 /// What the button that shows them says.
 pub fn about_showing() -> String {
-    tr("Show the albums that are not on the open drives")
+    tr("Show the albums that are not in the open libraries")
 }
 
 /// The button of the left panel that shows the albums away while it is
@@ -84,7 +84,7 @@ fn lines(away: &AlbumAway) -> Vec<String> {
     let photos = away.album.photos.len();
     let mut lines = vec![
         ngettext("{} photo", "{} photos", photos as u32).replace("{}", &photos.to_string()),
-        tr("This album is not on the open drives. It is on:"),
+        tr("This album is not in the open libraries. It is in:"),
     ];
     for holder in &away.holders {
         let (name, seen) = (holder_name(holder), last_seen(holder.read_at));

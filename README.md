@@ -14,8 +14,8 @@
 <img src="bowerbird-animation.svg" width="310" alt="The mascot of rangée: a black bird that picks up photos and puts them on a pile">
 
 *rangée* is meant to replace online photo services with something you own. It
-takes photos (JPEG, HEIF and raw) and videos out of a memory card, a folder,
-a phone or a camera, files them on a drive of yours, proves every copy, and
+takes photos (JPEG, HEIF and raw) and videos out of a memory card, a folder, a
+phone or a camera, files them in a library of yours, proves every copy, and
 lets you sort, annotate, find and share them.
 
 *rangée* was developed with the help of generative AI.
@@ -28,45 +28,46 @@ lets you sort, annotate, find and share them.
   albums, search, faces, places, memories, sharing, backup: what you are used
   to there, *rangée* aims to give you on your own computer. What comes next is
   in the [roadmap](#️-roadmap).
-- **Local first.** Your photos live on a drive of yours. *rangée* needs no
-  account, no subscription and no server to file, browse, sort and
-  annotate them.
-- **Three copies, two kinds of storage, one elsewhere.** The [3-2-1 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule):
-  your drive, a second one or a NAS holding a readable copy, and an
-  encrypted backup on S3-compatible storage that you rent or run yourself, or
-  on a server by SFTP, FTPS or FTP, such as the one of your website.
-  You say of each album whether it goes to each copy and each backup; an
-  album goes whole or not at all. The copies and the backups are brought up
-  to date when you ask. A backup is restored to an empty folder, all of it
-  or some albums, each file checked. You can also browse it, and bring back
-  only the photos you miss.
+- **Local first.** Your photos live on a disk of yours. *rangée* needs no
+  account, no subscription and no server to file, browse, sort and annotate
+  them.
+- **Three copies, two kinds of storage, one elsewhere.** The [3-2-1
+  rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): your library,
+  a readable copy of it on another disk or a NAS, and an encrypted backup on
+  S3-compatible storage that you rent or run yourself, or on a server by SFTP,
+  FTPS or FTP, such as the one of your website. You say of each album whether
+  it goes to each copy and each backup; an album goes whole or not at all. The
+  copies and the backups are brought up to date when you ask. A backup is
+  restored to an empty folder, all of it or some albums, each file checked. You
+  can also browse it, and bring back only the photos you miss.
 - **Sharing is apart from storage.** Chosen photos are sent to places where
   others see them: an Immich server, Pixelfed, or a web page anyone can open
   with its link; Wikimedia Commons is planned. Such a place holds copies to
-  show, never your library: it is neither a drive of yours nor a backup.
+  show: it is neither a library of yours nor a backup.
 - **Local AI.** Rating, look-alikes, faces and captions are worked out on
   your computer. No photo is sent to an AI service, unless you let an AI
   assistant of your own look at them.
 
 **Copies and backups work with albums. Sharing works with photos.**
 
-![Where your albums are: drives, copies, backups and shared photos](docs/en/places.svg)
+![Where your albums are: libraries, copies, backups and shared photos](docs/en/places.svg)
 
 | | What you choose | Part of an album? |
 |---|---|---|
-| **Copy** on another drive, by Sync | an album | Never: all its photos, or none |
+| **Copy** in another library, by Sync | an album | Never: all its photos, or none |
 | **Backup** on S3 or FTP | an album | Never: all its photos, or none |
 | **Sharing** on Immich, Pixelfed or a web page | any photos | Yes: one photo, several, or a whole album |
 
-**An album is on one drive, and on its copies. You can open several drives at once.**
+**An album is in one library, and on its copies. You can open several libraries
+at once.**
 
 | | Your new photos go there | You see, change and share its albums |
 |---|---|---|
-| **Import drive**, only one | Yes | Yes |
-| **Open drive**, as many as you want | No | Yes |
-| **Synced copy** of a drive | No: Sync fills it | Once you open it in place of its original |
-| **Locked** drive | No | You see and share them, nothing changes |
-| **Unplugged** drive | No | No, but a search tells what it holds |
+| **Import library**, only one | Yes | Yes |
+| **Open library**, as many as you want | No | Yes |
+| **Synced copy** of a library | No: Sync fills it | Once you open it in place of its original |
+| **Locked** library | No | You see and share them, nothing changes |
+| Library **not connected** | No | No, but a search tells what it holds |
 | **Online backup** | No: Back up now fills it | No: you browse it, or restore it |
 
 You choose album by album. There is no group of albums to copy or to back up
@@ -82,8 +83,8 @@ assistant of your own look at them. What stays with you cannot be used to feed
 any AI model.
 
 - **Your data stays yours, and yours only.** Your photos, the names of the
-  people on them and the places you go are on your own drives. No company
-  reads them, sells them or trains an AI on them.
+  people on them and the places you go are on your own disks. No company reads
+  them, sells them or trains an AI on them.
 - **No data breach at *rangée*.** *rangée* has no account and no server that
   holds your photos: there is nothing there to steal. The little that goes
   over the network is told under [Privacy and the
@@ -175,19 +176,19 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 
 ![A cloud of the features of rangée](docs/en/features.svg)
 
-- Imports from a memory card, a folder, or a phone or camera plugged by
-  USB, and verifies every copy by checksum. A phone or camera that shows up
-  as a regular drive is read like a memory card. One that does not is read
-  through [PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol).
+- Imports from a memory card, a folder, or a phone or camera plugged by USB,
+  and verifies every copy by checksum. A phone or camera that shows up as a
+  regular disk is read like a memory card. One that does not is read through
+  [PTP](https://en.wikipedia.org/wiki/Picture_Transfer_Protocol).
 - Shows what is left to import as one line per event: what was taken at
   one place, even past midnight.
-- Files photos by date and album on a drive of yours, each folder standing
+- Files photos by date and album in a library of yours, each folder standing
   alone with its own database and checksums.
-- Opens several drives at once, and shows their albums together. One of them
+- Opens several libraries at once, and shows their albums together. One of them
   receives your new photos: you choose which.
-- Starts a new drive when the old one is full, and still knows what was already
+- Starts a new library when the disk is full, and still knows what was already
   imported.
-- Moves photos to an album of another drive, once each copy was checked.
+- Moves photos to an album of another library, once each copy was checked.
 - Browses by album, date, place, keyword, person, camera and lens, with a
   map, a cloud of the keywords and a search field.
 - Shows a ruler of the dates beside the photos: it tells where you are and
@@ -237,26 +238,26 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   until you stop it. The photos go to an S3 storage, or to the server of your
   own website by SFTP, FTPS or FTP.
 - Changes an album already shared as a web page, its title, its address or its
-  photos, even while the drive that holds them is away.
+  photos, even while the library that holds them is away.
 - Writes a licence, the name of the author and a code on the shared copies, if
   you ask for it. The name is the one your camera wrote in the photo, or yours
   when there is none. The code can be hidden in the photo, where no one sees it.
 - Tells where a copy of your photo found on a website comes from: which photo
   it is, and where and when you shared that copy.
-- Keeps a second copy of each drive, on another disk or a NAS, in
-  sync when you ask. You say of each album whether it goes to each copy; an
-  icon shows whether it is there.
-- Remembers the albums of all your drives, even unplugged ones: they stay in
-  the list, in grey, with small pictures, the drives that hold them, and
-  whether they follow the 3-2-1 rule.
-- Locks a drive, if you ask: its photos can be seen and shared, but nothing on
-  it can be changed or deleted by mistake.
-- Copies an album to another drive, and deletes one from a single drive, once
-  its photos were checked on another, or from everywhere.
+- Keeps a second copy of each library, on another disk or a NAS, in sync when
+  you ask. You say of each album whether it goes to each copy; an icon shows
+  whether it is there.
+- Remembers the albums of all your libraries, even those that are not
+  connected: they stay in the list, in grey, with small pictures, the libraries
+  that hold them, and whether they follow the 3-2-1 rule.
+- Locks a library, if you ask: its photos can be seen and shared, but nothing
+  in it can be changed or deleted by mistake.
+- Copies an album to another library, and deletes one from a single library,
+  once its photos were checked in another, or from everywhere.
 - Backs up the albums you choose, encrypted, to one or more S3-compatible
   storages or servers (SFTP, FTPS, FTP). One storage holds the backups of all
-  your drives. Each album has its own choice for
-  each backup, and an icon shows how its backup stands.
+  your libraries. Each album has its own choice for each backup, and an icon
+  shows how its backup stands.
 - Shows the photos of a backup without restoring it, as they were on the day
   you choose, and brings back to their album those deleted by mistake.
 - Keeps all your accounts online on one page, several of the same kind if you
@@ -271,15 +272,15 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
   copies and their backups.
 - Brings home the photos of a trip from the laptop, only what is new, with
   all that was said and done of them.
-- Empties the laptop for the next trip, once each photo is proven to be on
-  the drive at home, and remembers what it held.
-- Verifies all the open drives, one of them or one album, and reports on the
-  health of a drive.
-- Tests how fast a drive or a memory card is, and tells when it has become much
+- Empties the laptop for the next trip, once each photo is proven to be in the
+  library at home, and remembers what it held.
+- Verifies all the open libraries, one of them or one album, and reports on the
+  health of a disk.
+- Tests how fast a disk or a memory card is, and tells when it has become much
   slower.
-- Tells you, behind a bell, what went wrong, which copies and backups are
-  late, which drives are nearly full, which albums have long been shared as
-  a web page, and when photos are shared or a long task is done.
+- Tells you, behind a bell, what went wrong, which copies and backups are late,
+  which disks are nearly full, which albums have long been shared as a web
+  page, and when photos are shared or a long task is done.
 - Shows there too the messages of its website: a new version, something
   important. They are read once a day, nothing is sent about you, and a
   switch turns this off. The photo challenge of Wikimedia Commons is told
@@ -287,7 +288,7 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Brings back a few old photos each day: a year ago, someone over the years,
   people often together, a trip, a season. They open as a slideshow. No AI
   picks them, and you can hide a memory or a person.
-- Tells on its home page how many photos all your drives hold, whether they
+- Tells on its home page how many photos all your libraries hold, whether they
   follow the 3-2-1 rule, and how much room is left.
 
 The interface is in English, French, Spanish, German, Italian and Dutch.
@@ -344,7 +345,7 @@ To use it:
    }
    ```
 
-4. Start your assistant again, connect your import drive, and ask: "Which
+4. Start your assistant again, connect your import library, and ask: "Which
    albums do I have from last year?"
 
 The assistant must be a program on your computer that can start MCP servers:
@@ -376,11 +377,11 @@ What is planned and not built yet, roughly in this order:
 
 ## 📖 Documentation
 
-[docs/en/rangee.md](docs/en/rangee.md) explains what *rangée* is for, a
-typical workflow, every feature, how photos are filed on the drive, what
-goes over the network, and what works in which package. Its part "Without
-*rangée*" lists the commands that read a photo folder with common tools
-(`sha256sum`, `sqlite3`, `exiftool`), no *rangée* needed.
+[docs/en/rangee.md](docs/en/rangee.md) explains what *rangée* is for, a typical
+workflow, every feature, how photos are filed in the library, what goes over
+the network, and what works in which package. Its part "Without *rangée*" lists
+the commands that read a photo folder with common tools (`sha256sum`,
+`sqlite3`, `exiftool`), no *rangée* needed.
 
 It is also written in [German](docs/de/rangee.md),
 [Spanish](docs/es/rangee.md), [French](docs/fr/rangee.md),
@@ -428,7 +429,7 @@ For some features only:
   graphics card with 8 GB: speed, quality, memory and power.
 - [darktable](https://www.darktable.org), to develop raw files and to
   render photos it holds edits for.
-- `smartmontools` and `pkexec`, for the full health report of a drive.
+- `smartmontools` and `pkexec`, for the full health report of a disk.
 - A keyring service, such as GNOME Keyring, to keep the keys of the places
   you share on.
 - An [Immich](https://immich.app) server or a
@@ -465,7 +466,7 @@ extensions for the Flatpak.
 cargo run --release -p rangee
 ```
 
-Options, mostly useful for trying *rangée* without touching a real drive:
+Options, mostly useful for trying *rangée* without touching your photos:
 
 ```
 rangee [--card FOLDER]... [--library FOLDER]... [--go PLACE]
@@ -475,7 +476,7 @@ rangee --mcp
 
 - `--card FOLDER` treats a folder (which must contain `DCIM`) as a memory
   card.
-- `--library FOLDER` treats a folder as a drive of *rangée*.
+- `--library FOLDER` treats a folder as a library of *rangée*.
 - `--go PLACE` opens on a place, written as in the bookmarks file.
 - `--run SCRIPT --on SEARCH` runs a script on the photos a search finds,
   without the window, and asks before it changes anything.

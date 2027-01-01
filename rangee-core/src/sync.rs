@@ -10,6 +10,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::choose::{HoldsSome, holds_some};
 use crate::copy::{CopyError, copy_verified, remove_empty_incoming};
+use crate::drives::holds_nothing;
 use crate::folder_db::{FileRecord, FolderDb, RANGEE_DIR, Said};
 use crate::gone;
 use crate::identity::Identity;
@@ -736,9 +737,7 @@ pub fn start_copy(from: &Path, to: &Path) -> Result<Identity> {
     let library = Identity::read(from)?
         .ok_or_else(|| Error::NoIdentity(from.to_path_buf()))?
         .library;
-    if fs::read_dir(to).map_err(Error::io(to))?.next().is_some() {
-        return Err(Error::NotEmpty(to.to_path_buf()));
-    }
+    holds_nothing(to)?;
     let rangee_dir = to.join(RANGEE_DIR);
     fs::create_dir(&rangee_dir).map_err(Error::io(&rangee_dir))?;
     let identity = Identity::new_copy_of(&library, to)?;

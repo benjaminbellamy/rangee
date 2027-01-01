@@ -741,6 +741,8 @@ fn a_first_copy_is_started_in_an_empty_folder_only_and_shares_the_library() {
     let (here, _) = two_copies(dir.path());
     let empty = dir.path().join("new");
     fs::create_dir(&empty).unwrap();
+    // What Linux puts on a disk just formatted.
+    fs::create_dir(empty.join("lost+found")).unwrap();
 
     let given = start_copy(&here, &empty).unwrap();
 

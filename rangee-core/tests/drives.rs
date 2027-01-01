@@ -11,7 +11,7 @@ use chrono::NaiveDate;
 use common::{card, import_card, jpeg_taken_with, show_someone, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
-use rangee_core::drives::{Folder, OpenDrives, can_start_in};
+use rangee_core::drives::{Folder, OpenDrives, can_start_in, was_a_drive};
 use rangee_core::identity::Identity;
 use rangee_core::library_db::{AlbumTarget, Library, PositionChoice};
 use rangee_core::search::Search;
@@ -275,6 +275,14 @@ fn a_new_drive_starts_only_where_nothing_is() {
         std::fs::create_dir_all(disk.join(name)).unwrap();
     }
     can_start_in(&disk).unwrap();
+    // One that Windows and macOS have seen.
+    for name in ["$RECYCLE.BIN", "System Volume Information", ".Trashes"] {
+        std::fs::create_dir(disk.join(name)).unwrap();
+    }
+    for name in [".DS_Store", "._.Trashes", "Desktop.ini"] {
+        std::fs::write(disk.join(name), b"").unwrap();
+    }
+    can_start_in(&disk).unwrap();
 
     std::fs::write(disk.join("a letter"), b"mine").unwrap();
     assert!(matches!(can_start_in(&disk), Err(Error::NotEmpty(_))));
@@ -284,6 +292,31 @@ fn a_new_drive_starts_only_where_nothing_is() {
     let inside = full.root().join("new");
     std::fs::create_dir(&inside).unwrap();
     assert!(matches!(can_start_in(&inside), Err(Error::InALibrary(_))));
+}
+
+#[test]
+fn a_drive_that_lost_its_list_is_told_from_a_folder_of_photos() {
+    let dir = tempfile::tempdir().unwrap();
+    let rome = drive(dir.path(), "Ours", "Rome");
+    let root = rome.root().to_path_buf();
+    drop(rome);
+    std::fs::remove_dir_all(root.join(".rangee")).unwrap();
+    assert!(was_a_drive(&root).unwrap());
+    // Its hidden folder alone tells too.
+    let bare = dir.path().join("bare");
+    std::fs::create_dir_all(bare.join(".rangee")).unwrap();
+    assert!(was_a_drive(&bare).unwrap());
+
+    let old = dir.path().join("old");
+    std::fs::create_dir_all(old.join("2015/Italy")).unwrap();
+    std::fs::write(old.join("2015/Italy/1.JPG"), b"one").unwrap();
+    assert!(!was_a_drive(&old).unwrap());
+    // Nor is the folder a drive is in, nor an album of it.
+    assert!(!was_a_drive(dir.path()).unwrap());
+    let mut again = Library::open_or_create(&root).unwrap();
+    again.sync().unwrap();
+    let album = root.join(again.albums().unwrap()[0].target.relative_path());
+    assert!(!was_a_drive(&album).unwrap());
 }
 
 #[test]

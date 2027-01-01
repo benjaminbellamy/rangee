@@ -15,11 +15,11 @@ use chrono::{NaiveDate, TimeDelta};
 
 use crate::albums::TrashedPhoto;
 use crate::error::{Error, Result};
-use crate::folder_db::RANGEE_DIR;
+use crate::folder_db::{RANGEE_DIR, has_folder_db};
 use crate::lens_check::{Doubt, KnownLens};
 use crate::library_db::{
     AlbumInfo, AlbumTarget, Borrowable, FaceSet, InTrash, Levelled, Library, ListedFace, MapPhoto,
-    NamedPerson, People, PhotoFace, PhotoRow, PositionChoice, Ranked, Whereabouts,
+    NamedPerson, People, PhotoFace, PhotoRow, PositionChoice, Ranked, Whereabouts, discover_albums,
 };
 use crate::places::{PlaceKey, PlaceName};
 use crate::publish::Published;
@@ -27,14 +27,53 @@ use crate::search::Search;
 use crate::tally::Counts;
 use crate::xmp::Annotations;
 
-/// What a system puts by itself at the root of an empty disk.
-const OF_THE_SYSTEM: [&str; 3] = ["lost+found", "System Volume Information", "$RECYCLE.BIN"];
+/// What Linux, Windows, macOS or a network storage put by themselves at the
+/// root of a disk where the user keeps nothing, in lowercase.
+const OF_THE_SYSTEM: [&str; 20] = [
+    "lost+found",
+    ".trash",
+    ".directory",
+    ".snapshots",
+    "system volume information",
+    "$recycle.bin",
+    "recycler",
+    "desktop.ini",
+    "thumbs.db",
+    ".trashes",
+    ".ds_store",
+    ".spotlight-v100",
+    ".fseventsd",
+    ".temporaryitems",
+    ".documentrevisions-v100",
+    ".volumeicon.icns",
+    ".apdisk",
+    "@eadir",
+    "#recycle",
+    "#snapshot",
+];
 
 /// Checks that a new drive can be started in the folder at `root`: it holds
 /// nothing, and is in no other drive.
 pub fn can_start_in(root: &Path) -> Result<()> {
     in_no_library(root)?;
     holds_nothing(root)
+}
+
+/// Whether the folder at `root`, that lost the list of its albums, is a drive
+/// all the same: opening it makes that list again.
+pub fn was_a_drive(root: &Path) -> Result<bool> {
+    let hidden = root.join(RANGEE_DIR);
+    if hidden.is_dir() && !has_folder_db(root) {
+        return Ok(true);
+    }
+    // An album over several years is at the root too, but so may be a whole
+    // other drive: only the folders of years tell.
+    let in_a_year = |album: &AlbumTarget| {
+        let path = album.relative_path();
+        let first = path.split('/').next().unwrap_or_default();
+        first.len() == 4 && first.bytes().all(|byte| byte.is_ascii_digit())
+    };
+    Ok(discover_albums(root)?.iter().any(in_a_year))
 }
 
 pub(crate) fn in_no_library(folder: &Path) -> Result<()> {
@@ -45,11 +84,17 @@ pub(crate) fn in_no_library(folder: &Path) -> Result<()> {
     }
 }
 
-pub(crate) fn holds_nothing(folder: &Path) -> Result<()> {
+/// Checks that the user keeps nothing in `folder`. What a system put there by
+/// itself does not count: a disk just formatted holds some.
+pub fn holds_nothing(folder: &Path) -> Result<()> {
     for entry in fs::read_dir(folder).map_err(Error::io(folder))? {
         let name = entry.map_err(Error::io(folder))?.file_name();
-        let name = name.to_string_lossy();
-        if !OF_THE_SYSTEM.contains(&&*name) && !name.starts_with(".Trash-") {
+        let name = name.to_string_lossy().to_lowercase();
+        // `._` begins the file macOS puts beside each of its own.
+        let by_itself = OF_THE_SYSTEM.contains(&&*name)
+            || name.starts_with(".trash-")
+            || name.starts_with("._");
+        if !by_itself {
             return Err(Error::NotEmpty(folder.to_path_buf()));
         }
     }

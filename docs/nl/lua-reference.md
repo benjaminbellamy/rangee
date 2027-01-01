@@ -10,6 +10,7 @@ Wat in een voorbeeld op `-->` volgt, is wat het toont.
 - [De foto › Om te lezen en te wijzigen](#de-foto--om-te-lezen-en-te-wijzigen)
 - [De foto › Trefwoorden](#de-foto--trefwoorden)
 - [De foto › Album en prullenbak](#de-foto--album-en-prullenbak)
+- [De foto › Het model dat naar de foto’s kijkt](#de-foto--het-model-dat-naar-de-fotos-kijkt)
 - [De foto › Andere programma’s](#de-foto--andere-programmas)
 - [Om een regel te tonen](#om-een-regel-te-tonen)
 - [De taal Lua › Om een script op te bouwen](#de-taal-lua--om-een-script-op-te-bouwen)
@@ -266,6 +267,18 @@ Haalt de markering voor de prullenbak weg.
 ```lua
 if image.rating > 3 then
     image:unmark()
+end
+```
+
+## De foto › Het model dat naar de foto’s kijkt
+
+### `image:ask()`
+
+Stelt het LLM een vraag over de foto en geeft het antwoord. Met een lijst is het antwoord er een uit de lijst; zonder lijst is het een tekst. Elke vraag duurt enkele seconden.
+
+```lua
+if image:ask("Is there a dog?", {"yes", "no"}) == "yes" then
+    image:attach_tag("dog")
 end
 ```
 

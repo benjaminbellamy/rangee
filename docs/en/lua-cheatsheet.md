@@ -163,6 +163,20 @@ In a pattern, `%d` is a figure, `%a` a letter, `.` anything, `+` several and
 - `string.lower()` leaves letters with accents as they are.
 - Files, the network and the clock are out of reach.
 
+## A question to the LLM
+
+It looks at the photo and answers. With a list, the answer is one of the
+list; without one, it is a text.
+
+```lua
+if image:ask("Is there a dog?", {"yes", "no"}) == "yes" then
+    image:attach_tag("dog")
+end
+```
+
+It needs the LLM enabled, in **Settings**, **AI**. Each question takes a few
+seconds. For a video, the answer is `nil`.
+
 ## Another program
 
 Only once you allowed it, in **Settings**, **Scripts**:

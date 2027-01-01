@@ -216,6 +216,17 @@ pub fn tree() -> Vec<Entry> {
                     ],
                 ),
                 group(
+                    tr("The model that looks at photos"),
+                    vec![word(
+                        "image:ask()",
+                        "image:ask(\"Is there a dog?\", {\"yes\", \"no\"})",
+                        tr(
+                            "Asks the LLM about the photo, and gives its answer. With a list, the answer is one of the list; without one, it is a text. Each question takes a few seconds",
+                        ),
+                        "if image:ask(\"Is there a dog?\", {\"yes\", \"no\"}) == \"yes\" then\n    image:attach_tag(\"dog\")\nend",
+                    )],
+                ),
+                group(
                     tr("Other programs"),
                     vec![
                         word(
@@ -795,7 +806,7 @@ pub fn in_words() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rangee_core::script::{Photo, names_of_an_image, run};
+    use rangee_core::script::{Asking, Photo, names_of_an_image, run};
     use rangee_core::xmp::Annotations;
     use std::collections::BTreeSet;
 
@@ -853,10 +864,17 @@ mod tests {
             },
             ..Photo::default()
         };
-        run(text, "a.lua", &[photo], &Default::default(), &mut |_| {})
-            .unwrap_or_else(|error| panic!("{text}: {error}"))
-            .expect("nothing stopped it")
-            .printed
+        run(
+            text,
+            "a.lua",
+            &[photo],
+            Asking::Pretended,
+            &Default::default(),
+            &mut |_| {},
+        )
+        .unwrap_or_else(|error| panic!("{text}: {error}"))
+        .expect("nothing stopped it")
+        .printed
     }
 
     #[test]

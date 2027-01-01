@@ -81,6 +81,9 @@ const MOST_SUBJECTS: usize = 6;
 /// How much of what is said of the photos of a post the model is told, in
 /// characters: less than half of [`ROOM`].
 const MOST_SAID: usize = 3000;
+/// The longest question a script may ask about a photo, with the answers it
+/// gives to choose from, in characters: the photo takes most of [`ROOM`].
+pub const LONGEST_QUESTION: usize = 1000;
 /// Posts as people write them: an album, what its photos show, and the post.
 /// Told the tone without examples, small models write bad poetry or describe
 /// the photos once more. No city: asked for Portuguese, the model gave the
@@ -785,6 +788,49 @@ impl Describer {
 
     /// Asks the model for a text, read as it is written: `None` once
     /// `cancel` is set, which stops the model too.
+    /// Asks a question about a photo, given as a JPEG. With `answers`, the
+    /// model gives one of them, as it is written there. `None` once `cancel`
+    /// is set.
+    pub(crate) fn ask_about(
+        &self,
+        jpeg: &[u8],
+        question: &str,
+        answers: &[String],
+        cancel: &AtomicBool,
+    ) -> Result<Option<String>> {
+        let how = match answers {
+            [] => "Answer with nothing but what is asked for, in the language of the question."
+                .to_string(),
+            answers => format!("Choose one of these answers: {}.", json!(answers)),
+        };
+        let mut asked = json!({
+            "prompt": format!("{question}\n\n{how}"),
+            "images": [base64::engine::general_purpose::STANDARD.encode(jpeg)],
+            "options": { "temperature": 0, "num_ctx": ROOM, "num_predict": LONGEST_ANSWER }
+        });
+        if !answers.is_empty() {
+            asked["format"] = json!({
+                "type": "object",
+                "properties": { "answer": { "type": "string", "enum": answers } },
+                "required": ["answer"]
+            });
+        }
+        let Some(answer) = self.ask_until(asked, cancel)? else {
+            return Ok(None);
+        };
+        if answers.is_empty() {
+            return Ok(Some(answer.trim().to_string()));
+        }
+        let given = serde_json::from_str::<Value>(&answer).ok();
+        let given = given.and_then(|given| given["answer"].as_str().map(str::to_string));
+        match given.filter(|given| answers.contains(given)) {
+            Some(given) => Ok(Some(given)),
+            None => Err(Error::Describing(
+                "the model gave none of the answers of the list".to_string(),
+            )),
+        }
+    }
+
     pub(crate) fn ask_until(&self, question: Value, cancel: &AtomicBool) -> Result<Option<String>> {
         let written = self.send(question, true)?;
         let mut text = String::new();
@@ -1042,6 +1088,19 @@ fn sharing(photos: &[Option<&Measures>], limit: Option<u32>) -> Vec<Vec<usize>> 
     together
 }
 
+/// The picture of a file to show a model, as a JPEG. `None` for a video, and
+/// for what holds no picture rangée can read.
+pub(crate) fn picture_in(path: &Path) -> Result<Option<Vec<u8>>> {
+    let Some(picture) = picture_within(path, EDGE)? else {
+        return Ok(None);
+    };
+    let jpeg = encoded_small(&picture).map_err(|reason| Error::Picture {
+        path: path.to_path_buf(),
+        reason,
+    })?;
+    Ok(Some(jpeg))
+}
+
 /// The picture to show a model for a group of photos that share a
 /// description: of the first that gives one, as a JPEG. With it, the files
 /// that could not be read.
@@ -1053,12 +1112,8 @@ pub(crate) fn picture_of(
     let mut unreadable = Vec::new();
     for file in group.iter().flat_map(|place| &photos[*place]) {
         let path = album_dir.join(&file.name);
-        match picture_within(&path, EDGE) {
-            Ok(Some(picture)) => {
-                let jpeg =
-                    encoded_small(&picture).map_err(|reason| Error::Picture { path, reason })?;
-                return Ok((Some(jpeg), unreadable));
-            }
+        match picture_in(&path) {
+            Ok(Some(jpeg)) => return Ok((Some(jpeg), unreadable)),
             Ok(None) => {}
             Err(Error::Picture { reason, .. }) => unreadable.push(NotDescribed {
                 name: file.name.clone(),

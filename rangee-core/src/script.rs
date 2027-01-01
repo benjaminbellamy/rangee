@@ -5,11 +5,13 @@
 use std::cell::RefCell;
 use std::fs;
 use std::io::{Read, Seek};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{RecvTimeoutError, channel};
+use std::thread;
 use std::time::Duration;
 
 use mlua::{
@@ -18,8 +20,10 @@ use mlua::{
 };
 
 use crate::albums::Change;
+use crate::describe::{Describer, LONGEST_QUESTION, picture_in};
 use crate::folder_db::FolderDb;
 use crate::library_db::{AlbumTarget, Library};
+use crate::script_help::code_of;
 use crate::xmp::{Annotations, Label, MOST_STARS};
 use crate::{Error, Result};
 use chrono::NaiveDate;
@@ -37,6 +41,12 @@ const MOST_PROGRAMS: usize = 20;
 const SAID: &str = ".said";
 /// How often it is looked whether a program ended, or is to be stopped.
 const LOOK_AGAIN: Duration = Duration::from_millis(20);
+
+/// Why `image:ask()` is refused, for the window to say it in the language
+/// of the user.
+pub const NO_LLM: &str =
+    "image:ask() needs the LLM: it is disabled in the settings of rangée, under AI";
+pub const NO_TEXTS: &str = "the settings of rangée do not let the LLM write texts: give image:ask() a list of answers to choose from";
 
 /// What a script says of itself in its first lines:
 ///
@@ -95,6 +105,32 @@ pub struct Photo {
     pub copy: Option<String>,
     /// The programs the script asked for, each with its words.
     pub programs: Vec<Vec<String>>,
+    /// Its file, to show it to a model.
+    pub file: PathBuf,
+}
+
+/// What answers the questions a script asks about photos.
+pub enum Asking {
+    /// Nothing may: a script that asks is told so.
+    Off,
+    /// The first of the answers it gives to choose from, or a few words. To
+    /// try a script on photos that do not exist.
+    Pretended,
+    /// A model of Ollama, that looks at the photo.
+    Model {
+        model: Arc<Describer>,
+        /// Whether it may also answer in its own words.
+        writes: bool,
+    },
+}
+
+/// Whether a script asks a model about photos.
+pub fn asks(text: &str) -> bool {
+    let code = code_of(text);
+    code.split(':').skip(1).any(|after| {
+        let within = |one: char| one.is_alphanumeric() || one == '_';
+        after.trim_start().split(|one| !within(one)).next() == Some("ask")
+    })
 }
 
 /// What a script asks for a photo.
@@ -156,6 +192,94 @@ fn one_line(text: &str) -> mlua::Result<String> {
 
 fn no_programs() -> mlua::Error {
     told("this script may not run other programs: the settings of rangée allow it, under Scripts")
+}
+
+/// What `image:ask()` needs besides the photo.
+struct Answering {
+    asking: Asking,
+    cancel: Arc<AtomicBool>,
+}
+
+impl Answering {
+    /// `None` for what holds no picture, as a video.
+    fn answer(
+        &self,
+        photo: &Photo,
+        question: &str,
+        answers: Option<Vec<String>>,
+    ) -> mlua::Result<Option<String>> {
+        let question = question.trim();
+        if question.is_empty() {
+            return Err(told("image:ask() needs a question"));
+        }
+        let answers = match answers {
+            Some(answers) if answers.len() < 2 => {
+                return Err(told(
+                    "image:ask() needs two answers at least to choose from",
+                ));
+            }
+            answers => answers.unwrap_or_default(),
+        };
+        let long = answers.iter().map(|answer| answer.chars().count());
+        if question.chars().count() + long.sum::<usize>() > LONGEST_QUESTION {
+            return Err(told(format!(
+                "a question and its answers hold {LONGEST_QUESTION} letters at most"
+            )));
+        }
+        match &self.asking {
+            Asking::Off => Err(told(NO_LLM)),
+            Asking::Model { writes: false, .. } if answers.is_empty() => Err(told(NO_TEXTS)),
+            Asking::Pretended => Ok(Some(
+                answers
+                    .into_iter()
+                    .next()
+                    .unwrap_or("an answer".to_string()),
+            )),
+            Asking::Model { model, .. } => {
+                // Before the picture is read: a script that catches the stop
+                // asks again at once.
+                if self.cancel.load(Ordering::Relaxed) {
+                    return Err(told("stopped"));
+                }
+                let failed = |error: Error| told(error.to_string());
+                let Some(jpeg) = picture_in(&photo.file).map_err(failed)? else {
+                    return Ok(None);
+                };
+                self.wait_for(model.clone(), jpeg, question.to_string(), answers)
+            }
+        }
+    }
+
+    /// Ollama says nothing while it loads the model and looks at the photo:
+    /// it is waited for elsewhere, so that the script can be stopped at once.
+    fn wait_for(
+        &self,
+        model: Arc<Describer>,
+        jpeg: Vec<u8>,
+        question: String,
+        answers: Vec<String>,
+    ) -> mlua::Result<Option<String>> {
+        let (answered, waits) = channel();
+        let cancel = self.cancel.clone();
+        thread::spawn(move || {
+            // Nobody listens any more once the script was stopped.
+            let _ = answered.send(model.ask_about(&jpeg, &question, &answers, &cancel));
+        });
+        loop {
+            if self.cancel.load(Ordering::Relaxed) {
+                return Err(told("stopped"));
+            }
+            match waits.recv_timeout(LOOK_AGAIN) {
+                Ok(Ok(Some(answer))) => return Ok(Some(answer)),
+                Ok(Ok(None)) => return Err(told("stopped")),
+                Ok(Err(error)) => return Err(told(error.to_string())),
+                Err(RecvTimeoutError::Timeout) => {}
+                Err(RecvTimeoutError::Disconnected) => {
+                    return Err(told("the model could not be asked"));
+                }
+            }
+        }
+    }
 }
 
 /// What a script calls the parts of a photo: as the scripts of darktable do
@@ -264,6 +388,14 @@ impl UserData for Photo {
             photo.marked = false;
             Ok(())
         });
+        methods.add_method(
+            "ask",
+            |lua, photo, (question, answers): (String, Option<Vec<String>>)| {
+                let answering = lua.app_data_ref::<Answering>();
+                let answering = answering.expect("it is there before the script runs");
+                answering.answer(photo, &question, answers)
+            },
+        );
         // Asked for only, as all the rest: it is run once agreed to.
         methods.add_method_mut("run", |_, photo, words: mlua::Variadic<String>| {
             if photo.copy.is_none() {
@@ -498,12 +630,14 @@ pub fn line_of<'a>(error: &'a str, file: &str) -> Option<(u32, &'a str)> {
 }
 
 /// Runs the script `text`, in the file of that name, on each photo.
+/// `asking` answers what it asks about them.
 /// `progress` is told how many are done. `Ok(None)` once stopped; an error
 /// is told with its line and the photo it came with.
 pub fn run(
     text: &str,
     file: &str,
     photos: &[Photo],
+    asking: Asking,
     cancel: &Arc<AtomicBool>,
     progress: &mut dyn FnMut(usize),
 ) -> std::result::Result<Option<Ran>, String> {
@@ -511,6 +645,10 @@ pub fn run(
     let mut wishes = Vec::with_capacity(photos.len());
     let plain = |error: mlua::Error| in_plain_words(&error, file);
     let lua = enclosed(cancel.clone(), printed.clone()).map_err(plain)?;
+    lua.set_app_data(Answering {
+        asking,
+        cancel: cancel.clone(),
+    });
     let script = lua
         .load(text)
         .set_name(format!("={file}"))
@@ -921,7 +1059,12 @@ fn where_they_are(
 
 #[cfg(test)]
 mod tests {
+    use std::io::Write;
+    use std::net::TcpListener;
+
     use super::*;
+    use crate::heif::Pixels;
+    use crate::thumbs::encoded_small;
 
     fn photo(name: &str) -> Photo {
         Photo {
@@ -941,8 +1084,15 @@ mod tests {
     }
 
     fn ran(text: &str, photos: &[Photo]) -> std::result::Result<Ran, String> {
-        run(text, "mine.lua", photos, &Arc::default(), &mut |_| {})
-            .map(|ran| ran.expect("nothing stopped it"))
+        run(
+            text,
+            "mine.lua",
+            photos,
+            Asking::Off,
+            &Arc::default(),
+            &mut |_| {},
+        )
+        .map(|ran| ran.expect("nothing stopped it"))
     }
 
     #[test]
@@ -1179,6 +1329,203 @@ mod tests {
         assert!(begun.elapsed() < Duration::from_secs(30));
     }
 
+    /// A stand-in for Ollama that gives these answers, one each time it is
+    /// asked, and then what it was asked.
+    fn stand_in(
+        answers: &'static [&'static str],
+    ) -> (Arc<Describer>, thread::JoinHandle<Vec<serde_json::Value>>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = format!("http://{}", listener.local_addr().unwrap());
+        let served = thread::spawn(move || {
+            let mut asked = Vec::new();
+            for answer in answers {
+                let (mut stream, _) = listener.accept().unwrap();
+                let mut got = Vec::new();
+                let mut part = [0; 4096];
+                asked.push(loop {
+                    let read = stream.read(&mut part).unwrap();
+                    got.extend_from_slice(&part[..read]);
+                    let text = String::from_utf8_lossy(&got).into_owned();
+                    if let Some((_, body)) = text.split_once("\r\n\r\n")
+                        && let Ok(whole) = serde_json::from_str(body)
+                    {
+                        break whole;
+                    }
+                });
+                let body = serde_json::json!({ "response": answer, "done": true });
+                write!(
+                    stream,
+                    "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n{body}\n"
+                )
+                .unwrap();
+            }
+            asked
+        });
+        (
+            Arc::new(Describer::new(&address, "a-model", "English")),
+            served,
+        )
+    }
+
+    /// Two photos with their files, and one whose file is a video.
+    fn with_files(dir: &Path) -> Vec<Photo> {
+        let photos = ["A.JPG", "B.JPG", "C.MOV"].map(|name| {
+            let file = dir.join(name);
+            let picture = Pixels {
+                width: 64,
+                height: 48,
+                rgb: vec![0; 64 * 48 * 3],
+            };
+            let written = match name.ends_with("JPG") {
+                true => encoded_small(&picture).unwrap(),
+                false => b"a video".to_vec(),
+            };
+            fs::write(&file, written).unwrap();
+            Photo {
+                file,
+                ..photo(name)
+            }
+        });
+        photos.to_vec()
+    }
+
+    fn asked(
+        text: &str,
+        photos: &[Photo],
+        model: &Arc<Describer>,
+        writes: bool,
+    ) -> std::result::Result<Option<Ran>, String> {
+        let asking = Asking::Model {
+            model: model.clone(),
+            writes,
+        };
+        run(
+            text,
+            "mine.lua",
+            photos,
+            asking,
+            &Arc::default(),
+            &mut |_| {},
+        )
+    }
+
+    #[test]
+    fn a_script_asks_a_model_about_each_photo() {
+        let dir = tempfile::tempdir().unwrap();
+        let (model, served) = stand_in(&[r#"{"answer": "yes"}"#, r#"{"answer": "no"}"#]);
+        let text = r#"
+            local dog = image:ask("Is there a dog?", {"yes", "no"})
+            print(dog)
+            if dog == "yes" then image:attach_tag("dog") end
+        "#;
+        // Short answers are allowed without the texts.
+        let ran = asked(text, &with_files(dir.path()), &model, false);
+        let ran = ran.unwrap().unwrap();
+        // A video is not shown to the model.
+        assert_eq!(ran.printed, ["yes", "no", "nil"]);
+        assert_eq!(ran.wishes[0].change.add_keywords, ["dog"]);
+        assert!(ran.wishes[1].is_empty() && ran.wishes[2].is_empty());
+        for question in served.join().unwrap() {
+            assert_eq!(question["model"], "a-model");
+            let prompt = question["prompt"].as_str().unwrap();
+            assert!(prompt.contains("Is there a dog?"));
+            let answers = &question["format"]["properties"]["answer"]["enum"];
+            assert_eq!(*answers, serde_json::json!(["yes", "no"]));
+            assert!(!question["images"][0].as_str().unwrap().is_empty());
+        }
+    }
+
+    #[test]
+    fn a_model_answers_in_its_own_words_where_it_may_write_texts() {
+        let dir = tempfile::tempdir().unwrap();
+        let photos = &with_files(dir.path())[..1];
+        let text = r#"image.description = image:ask("Describe it.")"#;
+        let (model, served) = stand_in(&[" A black square.\n"]);
+        let refused = asked(text, photos, &model, false).unwrap_err();
+        assert!(refused.contains("a list"), "{refused}");
+        let ran = asked(text, photos, &model, true).unwrap().unwrap();
+        let caption = ran.wishes[0].change.caption.as_deref();
+        assert_eq!(caption, Some("A black square."));
+        assert!(served.join().unwrap()[0].get("format").is_none());
+    }
+
+    #[test]
+    fn a_script_ends_when_its_question_cannot_be_answered() {
+        let dir = tempfile::tempdir().unwrap();
+        let photos = with_files(dir.path());
+        let question = r#"image:ask("Is there a dog?", {"yes", "no"})"#;
+        let disabled = ran(question, &photos).unwrap_err();
+        assert!(disabled.contains("disabled"), "{disabled}");
+
+        // Ollama answers for the first photo and is gone for the second.
+        let (model, served) = stand_in(&[r#"{"answer": "yes"}"#]);
+        assert!(asked(question, &photos, &model, true).is_err());
+        served.join().unwrap();
+
+        let (model, served) = stand_in(&[r#"{"answer": "perhaps"}"#]);
+        let other = asked(question, &photos, &model, true).unwrap_err();
+        assert!(other.contains("none of the answers"), "{other}");
+        served.join().unwrap();
+
+        for (wrong, told) in [
+            (r#"image:ask(" ")"#, "a question"),
+            (r#"image:ask("A dog?", {"yes"})"#, "two answers"),
+            (r#"image:ask(string.rep("a", 2000))"#, "letters at most"),
+        ] {
+            let error = ran(wrong, &photos).unwrap_err();
+            assert!(error.contains(told), "{error}");
+        }
+    }
+
+    #[test]
+    fn a_script_is_stopped_while_the_model_says_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        // It takes the question and never answers.
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = format!("http://{}", listener.local_addr().unwrap());
+        let cancel: Arc<AtomicBool> = Arc::default();
+        let stop = cancel.clone();
+        let silent = thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            stop.store(true, Ordering::Relaxed);
+            stream
+        });
+        let asking = Asking::Model {
+            model: Arc::new(Describer::new(&address, "a-model", "English")),
+            writes: true,
+        };
+        let ran = run(
+            // Nor can the script go on after it.
+            r#"while true do pcall(function() image:ask("A dog?") end) end"#,
+            "x.lua",
+            &with_files(dir.path()),
+            asking,
+            &cancel,
+            &mut |_| {},
+        );
+        assert_eq!(ran, Ok(None));
+        drop(silent.join().unwrap());
+    }
+
+    #[test]
+    fn a_script_that_asks_a_model_is_told_from_the_others() {
+        for asking in [
+            r#"image:ask("A dog?")"#,
+            "local photo = image\nphoto:ask ('A dog?')",
+            r#"image : ask "A dog?""#,
+        ] {
+            assert!(asks(asking), "{asking}");
+        }
+        for not in [
+            r#"-- image:ask("A dog?")"#,
+            r#"print("image:ask()")"#,
+            "image:mark()",
+            "image:asked()",
+        ] {
+            assert!(!asks(not), "{not}");
+        }
+    }
+
     #[test]
     fn a_script_that_never_ends_can_be_stopped() {
         let cancel: Arc<AtomicBool> = Arc::default();
@@ -1192,6 +1539,7 @@ mod tests {
             "while true do pcall(function() while true do end end) end",
             "x.lua",
             &[photo("A")],
+            Asking::Off,
             &cancel,
             &mut |_| {},
         );

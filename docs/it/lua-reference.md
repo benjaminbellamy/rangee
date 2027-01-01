@@ -10,6 +10,7 @@ Ciò che segue `-->` in un esempio è quello che mostra.
 - [La foto › Da leggere e cambiare](#la-foto--da-leggere-e-cambiare)
 - [La foto › Parole chiave](#la-foto--parole-chiave)
 - [La foto › Album e cestino](#la-foto--album-e-cestino)
+- [La foto › Il modello che guarda le foto](#la-foto--il-modello-che-guarda-le-foto)
 - [La foto › Altri programmi](#la-foto--altri-programmi)
 - [Per mostrare una riga](#per-mostrare-una-riga)
 - [Il linguaggio Lua › Per costruire uno script](#il-linguaggio-lua--per-costruire-uno-script)
@@ -266,6 +267,18 @@ Toglie il contrassegno per il cestino.
 ```lua
 if image.rating > 3 then
     image:unmark()
+end
+```
+
+## La foto › Il modello che guarda le foto
+
+### `image:ask()`
+
+Fa all'LLM una domanda sulla foto e dà la sua risposta. Con un elenco, la risposta è una dell'elenco; senza, è un testo. Ogni domanda richiede qualche secondo.
+
+```lua
+if image:ask("Is there a dog?", {"yes", "no"}) == "yes" then
+    image:attach_tag("dog")
 end
 ```
 

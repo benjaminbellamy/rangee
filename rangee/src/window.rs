@@ -20560,6 +20560,7 @@ impl Ui {
         let script = tasks::ScriptToRun {
             file: scripts::folder().join(file),
             programs: scripts::Chosen::read(&self.settings).may_run_programs(file),
+            asked: tasks::AskedByScripts::read(&self.settings),
         };
         tasks::spawn_script(
             self.sender.clone(),
@@ -20751,6 +20752,7 @@ impl Ui {
                 root,
                 photos: rows_there(photos),
                 programs: scripts::Chosen::read(&self.settings).may_run_programs(file),
+                asked: tasks::AskedByScripts::read(&self.settings),
                 language: self.place_language(),
             });
         }

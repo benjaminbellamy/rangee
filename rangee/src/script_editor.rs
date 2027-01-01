@@ -16,7 +16,7 @@ use gettextrs::gettext as tr;
 use gtk::{gdk, gio, glib};
 use rangee_core::describe::Describer;
 use rangee_core::library_db::PhotoRow;
-use rangee_core::script::{Header, line_of};
+use rangee_core::script::{Header, asks, line_of};
 use rangee_core::script_help::{About, Helped, LONGEST_SCRIPT, Wanted, help};
 use sourceview5::prelude::*;
 
@@ -26,8 +26,8 @@ use crate::script_help::{Act, HelpLine, Wish, are_alike, changes_view};
 use crate::script_tree::{Entry, Word, in_words, tree};
 use crate::scripts::{asked_words, changes_list, told};
 use crate::settings::Ai;
-use crate::tasks::{Proposal, Text, try_script};
-use crate::window::{block_spinner, close_on_escape};
+use crate::tasks::{AskedByScripts, Proposal, Text, try_script};
+use crate::window::{block_spinner, close_on_escape, sparkle_spinner};
 
 /// The two pages of the script.
 const SCRIPT: &str = "script";
@@ -44,6 +44,8 @@ pub struct Trial {
     pub photos: Vec<PhotoRow>,
     /// Whether the script may ask for other programs.
     pub programs: bool,
+    /// The model it may ask about the photos.
+    pub asked: Option<AskedByScripts>,
     /// The language of the names of places.
     pub language: String,
 }
@@ -620,7 +622,11 @@ impl Editor {
         self.stop.set_visible(true);
         self.mistakes.remove_all();
         self.empty_result();
-        self.result.append(&block_spinner(24));
+        let waits_for_ollama = on.asked.is_some() && asks(&self.text());
+        self.result.append(&match waits_for_ollama {
+            true => sparkle_spinner(24),
+            false => block_spinner(24),
+        });
         let (text, file) = (self.text(), self.file.clone());
         let editor = self.clone();
         glib::spawn_future_local(async move {
@@ -629,6 +635,7 @@ impl Editor {
                     called: &file,
                     text: &text,
                     programs: on.programs,
+                    asked: on.asked.as_ref(),
                 };
                 let ran = try_script(&on.root, &script, on.photos, &on.language, &cancel);
                 (ran, text)

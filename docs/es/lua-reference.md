@@ -10,6 +10,7 @@ Lo que sigue a `-->` en un ejemplo es lo que muestra.
 - [La foto › Para leer y cambiar](#la-foto--para-leer-y-cambiar)
 - [La foto › Palabras clave](#la-foto--palabras-clave)
 - [La foto › Álbum y papelera](#la-foto--álbum-y-papelera)
+- [La foto › El modelo que mira las fotos](#la-foto--el-modelo-que-mira-las-fotos)
 - [La foto › Otros programas](#la-foto--otros-programas)
 - [Para mostrar una línea](#para-mostrar-una-línea)
 - [El lenguaje Lua › Para construir un script](#el-lenguaje-lua--para-construir-un-script)
@@ -266,6 +267,18 @@ Quita la marca para la papelera.
 ```lua
 if image.rating > 3 then
     image:unmark()
+end
+```
+
+## La foto › El modelo que mira las fotos
+
+### `image:ask()`
+
+Hace al LLM una pregunta sobre la foto y da su respuesta. Con una lista, la respuesta es una de la lista; sin ella, es un texto. Cada pregunta tarda unos segundos.
+
+```lua
+if image:ask("Is there a dog?", {"yes", "no"}) == "yes" then
+    image:attach_tag("dog")
 end
 ```
 

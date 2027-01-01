@@ -10,6 +10,7 @@ Ce qui suit `-->` dans un exemple est ce qu’il affiche.
 - [La photo › À lire et à changer](#la-photo--à-lire-et-à-changer)
 - [La photo › Mots-clés](#la-photo--mots-clés)
 - [La photo › Album et corbeille](#la-photo--album-et-corbeille)
+- [La photo › Le modèle qui regarde les photos](#la-photo--le-modèle-qui-regarde-les-photos)
 - [La photo › Autres programmes](#la-photo--autres-programmes)
 - [Pour afficher une ligne](#pour-afficher-une-ligne)
 - [Le langage Lua › Pour construire un script](#le-langage-lua--pour-construire-un-script)
@@ -266,6 +267,18 @@ Enlève la marque pour la corbeille.
 ```lua
 if image.rating > 3 then
     image:unmark()
+end
+```
+
+## La photo › Le modèle qui regarde les photos
+
+### `image:ask()`
+
+Pose au LLM une question sur la photo et donne sa réponse. Avec une liste, la réponse est l’une de la liste ; sans liste, c’est un texte. Chaque question prend quelques secondes.
+
+```lua
+if image:ask("Is there a dog?", {"yes", "no"}) == "yes" then
+    image:attach_tag("dog")
 end
 ```
 

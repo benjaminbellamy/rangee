@@ -5285,6 +5285,38 @@ pub enum RunOn {
 pub struct ScriptToRun {
     pub file: PathBuf,
     pub programs: bool,
+    pub asked: Option<AskedByScripts>,
+}
+
+/// The model scripts ask about photos.
+#[derive(Debug, Clone)]
+pub struct AskedByScripts {
+    pub address: String,
+    pub model: String,
+    /// Whether it may answer in its own words.
+    pub writes: bool,
+}
+
+impl AskedByScripts {
+    /// `None` when no LLM may be asked anything.
+    pub fn read(settings: &crate::settings::Settings) -> Option<AskedByScripts> {
+        settings.ai().asks_llm().then(|| AskedByScripts {
+            address: settings.describe_address(),
+            model: settings.describe_model(),
+            writes: settings.ai().writes(),
+        })
+    }
+
+    fn asking(asked: Option<&AskedByScripts>) -> script::Asking {
+        match asked {
+            None => script::Asking::Off,
+            Some(asked) => script::Asking::Model {
+                // It answers in the language it is asked in.
+                model: Arc::new(Describer::new(&asked.address, &asked.model, "English")),
+                writes: asked.writes,
+            },
+        }
+    }
 }
 
 /// The folder of the copies given to the programs of one run of a script.
@@ -5331,6 +5363,7 @@ pub fn propose(
         called: &called,
         text: &text,
         programs: script.programs,
+        asked: script.asked.as_ref(),
     };
     proposal_of(&library, root, &text, photos, language, cancel, progress)
 }
@@ -5342,6 +5375,7 @@ pub struct Text<'a> {
     pub text: &'a str,
     /// Whether it may ask for other programs.
     pub programs: bool,
+    pub asked: Option<&'a AskedByScripts>,
 }
 
 /// The same for a script being written, on a drive that is only looked at.
@@ -5375,7 +5409,7 @@ fn proposal_of(
 ) -> Result<Option<(Proposal, Vec<String>)>, String> {
     let of = photos.len();
     let mut read =
-        read_for_script(library, &photos, language).map_err(|error| error.to_string())?;
+        read_for_script(library, root, &photos, language).map_err(|error| error.to_string())?;
     if script.programs {
         let copies = folder_of_copies();
         for (nth, photo) in read.iter_mut().enumerate() {
@@ -5384,9 +5418,16 @@ fn proposal_of(
             photo.copy = Some(copy.to_string_lossy().into_owned());
         }
     }
-    let ran = script::run(script.text, script.called, &read, cancel, &mut |done| {
-        progress(done, of)
-    })?;
+    let asking = AskedByScripts::asking(script.asked);
+    let ran = script::run(
+        script.text,
+        script.called,
+        &read,
+        asking,
+        cancel,
+        &mut |done| progress(done, of),
+    )
+    .map_err(|error| why_not_asked(&error))?;
     let Some(ran) = ran else {
         return Ok(None);
     };
@@ -5410,6 +5451,19 @@ fn proposal_of(
         asked_by: None,
     };
     Ok(Some((proposal, ran.printed)))
+}
+
+/// What stopped a script, in the language of the user where their settings
+/// did.
+fn why_not_asked(error: &str) -> String {
+    let no_llm =
+        tr("image:ask() needs the LLM: it is disabled in the settings of rangée, under AI");
+    let no_texts = tr(
+        "the settings of rangée do not let the LLM write texts: give image:ask() a list of answers to choose from",
+    );
+    error
+        .replace(script::NO_LLM, &no_llm)
+        .replace(script::NO_TEXTS, &no_texts)
 }
 
 /// Reads what an AI assistant proposes.
@@ -5531,19 +5585,31 @@ pub fn spawn_script(
     language: String,
 ) {
     thread::spawn(move || {
+        // Only for who waits for a model is its name worth telling. That the
+        // script cannot be read is told when it is run.
+        let asks = std::fs::read_to_string(&script.file).is_ok_and(|text| script::asks(&text));
+        let model = script.asked.as_ref().filter(|_| asks);
+        let model = model.map(|asked| format!("{} — ", asked.model));
+        let model = model.unwrap_or_default();
+        let tell = |fraction: f64, text: String| {
+            post(
+                &sender,
+                Message::Progress {
+                    task,
+                    fraction,
+                    text,
+                },
+            );
+        };
+        if !model.is_empty() {
+            tell(0.0, model.trim_end_matches(" — ").to_string());
+        }
         let mut told = Instant::now();
         let mut progress = |done: usize, of: usize| {
             // A script does thousands of photos a second.
             if told.elapsed() > Duration::from_millis(100) {
                 told = Instant::now();
-                post(
-                    &sender,
-                    Message::Progress {
-                        task,
-                        fraction: done as f64 / of as f64,
-                        text: format!("{done} / {of}"),
-                    },
-                );
+                tell(done as f64 / of as f64, format!("{model}{done} / {of}"));
             }
         };
         let proposed = propose(&root, &script, photos, &language, &cancel, &mut progress);
@@ -5586,6 +5652,7 @@ pub fn spawn_script(
 /// What a script can read of these photos.
 fn read_for_script(
     library: &Library,
+    root: &Path,
     photos: &[PhotoRow],
     language: &str,
 ) -> rangee_core::Result<Vec<script::Photo>> {
@@ -5625,6 +5692,7 @@ fn read_for_script(
                 lens: lenses.get(&known).cloned(),
                 said: said.remove(&known).unwrap_or_default(),
                 marked: photo.marked,
+                file: root.join(&photo.album).join(&photo.viewable_file),
                 ..script::Photo::default()
             })
         })
@@ -7075,6 +7143,7 @@ mod tests {
             let script = ScriptToRun {
                 file: file.clone(),
                 programs,
+                asked: None,
             };
             let named = came.iter();
             let named = named.map(|(folder, stem)| (folder.path().to_string(), stem.clone()));

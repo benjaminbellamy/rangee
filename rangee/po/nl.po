@@ -3578,6 +3578,12 @@ msgstr "Markeert de foto voor de prullenbak"
 msgid "Takes the mark for the trash away"
 msgstr "Haalt de markering voor de prullenbak weg"
 
+msgid "The model that looks at photos"
+msgstr "Het model dat naar de foto’s kijkt"
+
+msgid "Asks the LLM about the photo, and gives its answer. With a list, the answer is one of the list; without one, it is a text. Each question takes a few seconds"
+msgstr "Stelt het LLM een vraag over de foto en geeft het antwoord. Met een lijst is het antwoord er een uit de lijst; zonder lijst is het een tekst. Elke vraag duurt enkele seconden"
+
 msgid "Other programs"
 msgstr "Andere programma’s"
 
@@ -4576,6 +4582,12 @@ msgstr "de kopie die al in de verzameling staat is beschadigd"
 
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "de bron is alleen-lezen (controleer bij een kaart het schrijfbeveiligingsschuifje)"
+
+msgid "image:ask() needs the LLM: it is disabled in the settings of rangée, under AI"
+msgstr "image:ask() heeft het LLM nodig: het is uitgeschakeld in de instellingen van rangée, onder AI"
+
+msgid "the settings of rangée do not let the LLM write texts: give image:ask() a list of answers to choose from"
+msgstr "de instellingen van rangée laten het LLM geen teksten schrijven: geef image:ask() een lijst met antwoorden om uit te kiezen"
 
 msgid "Those of another library were copied and checked: the first ones are in the trash of the album they left"
 msgstr "Die van een andere verzameling zijn gekopieerd en gecontroleerd: de eerste staan in de prullenbak van het album dat ze hebben verlaten"

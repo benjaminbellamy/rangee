@@ -10,6 +10,7 @@ Was in einem Beispiel auf `-->` folgt, ist das, was es ausgibt.
 - [Das Foto › Zum Lesen und Ändern](#das-foto--zum-lesen-und-ändern)
 - [Das Foto › Stichwörter](#das-foto--stichwörter)
 - [Das Foto › Album und Papierkorb](#das-foto--album-und-papierkorb)
+- [Das Foto › Das Modell, das die Fotos ansieht](#das-foto--das-modell-das-die-fotos-ansieht)
 - [Das Foto › Andere Programme](#das-foto--andere-programme)
 - [Um eine Zeile anzuzeigen](#um-eine-zeile-anzuzeigen)
 - [Die Sprache Lua › Um ein Skript aufzubauen](#die-sprache-lua--um-ein-skript-aufzubauen)
@@ -266,6 +267,18 @@ Entfernt die Markierung für den Papierkorb.
 ```lua
 if image.rating > 3 then
     image:unmark()
+end
+```
+
+## Das Foto › Das Modell, das die Fotos ansieht
+
+### `image:ask()`
+
+Stellt dem LLM eine Frage zum Foto und gibt seine Antwort. Mit einer Liste ist die Antwort eine aus der Liste, ohne Liste ist sie ein Text. Jede Frage dauert einige Sekunden.
+
+```lua
+if image:ask("Is there a dog?", {"yes", "no"}) == "yes" then
+    image:attach_tag("dog")
 end
 ```
 

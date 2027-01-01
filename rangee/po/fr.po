@@ -3578,6 +3578,12 @@ msgstr "Marque la photo pour la corbeille"
 msgid "Takes the mark for the trash away"
 msgstr "Enlève la marque pour la corbeille"
 
+msgid "The model that looks at photos"
+msgstr "Le modèle qui regarde les photos"
+
+msgid "Asks the LLM about the photo, and gives its answer. With a list, the answer is one of the list; without one, it is a text. Each question takes a few seconds"
+msgstr "Pose au LLM une question sur la photo et donne sa réponse. Avec une liste, la réponse est l’une de la liste ; sans liste, c’est un texte. Chaque question prend quelques secondes"
+
 msgid "Other programs"
 msgstr "Autres programmes"
 
@@ -4576,6 +4582,12 @@ msgstr "la copie déjà dans la photothèque est endommagée"
 
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "l’origine est en lecture seule (sur une carte, vérifiez le verrou)"
+
+msgid "image:ask() needs the LLM: it is disabled in the settings of rangée, under AI"
+msgstr "image:ask() a besoin du LLM : il est désactivé dans les paramètres de rangée, sous IA"
+
+msgid "the settings of rangée do not let the LLM write texts: give image:ask() a list of answers to choose from"
+msgstr "les paramètres de rangée ne laissent pas le LLM écrire de textes : donnez à image:ask() une liste de réponses parmi lesquelles choisir"
 
 msgid "Those of another library were copied and checked: the first ones are in the trash of the album they left"
 msgstr "Celles d’une autre photothèque ont été copiées et vérifiées : les premières sont dans la corbeille de l’album qu’elles ont quitté"

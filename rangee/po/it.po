@@ -3578,6 +3578,12 @@ msgstr "Contrassegna la foto per il cestino"
 msgid "Takes the mark for the trash away"
 msgstr "Toglie il contrassegno per il cestino"
 
+msgid "The model that looks at photos"
+msgstr "Il modello che guarda le foto"
+
+msgid "Asks the LLM about the photo, and gives its answer. With a list, the answer is one of the list; without one, it is a text. Each question takes a few seconds"
+msgstr "Fa all'LLM una domanda sulla foto e dà la sua risposta. Con un elenco, la risposta è una dell'elenco; senza, è un testo. Ogni domanda richiede qualche secondo"
+
 msgid "Other programs"
 msgstr "Altri programmi"
 
@@ -4576,6 +4582,12 @@ msgstr "la copia già presente nella raccolta è danneggiata"
 
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "l'origine è in sola lettura (su una scheda, controllare il blocco di protezione)"
+
+msgid "image:ask() needs the LLM: it is disabled in the settings of rangée, under AI"
+msgstr "image:ask() ha bisogno dell'LLM: è disattivato nelle impostazioni di rangée, sotto IA"
+
+msgid "the settings of rangée do not let the LLM write texts: give image:ask() a list of answers to choose from"
+msgstr "le impostazioni di rangée non permettono all'LLM di scrivere testi: dai a image:ask() un elenco di risposte tra cui scegliere"
 
 msgid "Those of another library were copied and checked: the first ones are in the trash of the album they left"
 msgstr "Quelle di un'altra raccolta sono state copiate e verificate: le prime sono nel cestino dell'album che hanno lasciato"

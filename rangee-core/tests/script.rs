@@ -9,7 +9,7 @@ use std::sync::atomic::AtomicBool;
 use common::{card, import_card, jpeg, target};
 use rangee_core::albums::Change;
 use rangee_core::library_db::Library;
-use rangee_core::script::{Agreed, Done, Photo, carry_out, run, take_back};
+use rangee_core::script::{Agreed, Asking, Done, Photo, carry_out, run, take_back};
 use rangee_core::xmp::Annotations;
 
 /// The photos of the drive as a script reads them.
@@ -40,7 +40,14 @@ fn photos(library: &Library) -> Vec<(String, String, Photo)> {
 fn agreed(library: &Library, text: &str) -> Vec<Agreed> {
     let photos = photos(library);
     let read: Vec<Photo> = photos.iter().map(|(_, _, photo)| photo.clone()).collect();
-    let ran = run(text, "test.lua", &read, &Arc::default(), &mut |_| {});
+    let ran = run(
+        text,
+        "test.lua",
+        &read,
+        Asking::Off,
+        &Arc::default(),
+        &mut |_| {},
+    );
     let wishes = ran.unwrap().unwrap().wishes;
     photos
         .into_iter()

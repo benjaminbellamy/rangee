@@ -11,7 +11,7 @@ use serde_json::json;
 
 use crate::Result;
 use crate::describe::Describer;
-use crate::script::{Header, Photo, names_of_an_image, run};
+use crate::script::{Asking, Header, Photo, names_of_an_image, run};
 use crate::xmp::Annotations;
 
 /// The room for the question and its answer, in tokens: all that a script
@@ -263,6 +263,7 @@ fn try_out(text: &str, file: &str) -> std::result::Result<(), String> {
         &format!("{STRICT}{text}"),
         file,
         &samples(),
+        Asking::Pretended,
         &late,
         &mut |_| {},
     );
@@ -277,7 +278,14 @@ fn try_out(text: &str, file: &str) -> std::result::Result<(), String> {
 /// photo only what there is.
 fn check(text: &str, file: &str) -> std::result::Result<(), String> {
     // On no photo, nothing runs.
-    run(text, file, &[], &Default::default(), &mut |_| {})?;
+    run(
+        text,
+        file,
+        &[],
+        Asking::Pretended,
+        &Default::default(),
+        &mut |_| {},
+    )?;
     let known = names_of_an_image();
     let known = |name: String| known.contains(&name);
     let code = code_of(text);
@@ -348,7 +356,7 @@ fn check_programs(text: &str, wanted: &Wanted, script: &About) -> std::result::R
 }
 
 /// The script with its notes and its texts blank, on the same lines.
-fn code_of(text: &str) -> String {
+pub(crate) fn code_of(text: &str) -> String {
     let mut code = String::new();
     let mut rest = text;
     while let Some(first) = rest.chars().next() {
@@ -575,6 +583,7 @@ mod tests {
                 &format!("assert({line})"),
                 FILE,
                 std::slice::from_ref(&photo),
+                Asking::Off,
                 &Default::default(),
                 &mut |_| {},
             );

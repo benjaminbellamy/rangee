@@ -6,7 +6,7 @@ use std::io::{BufRead, IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use gettextrs::{LocaleCategory, gettext as tr, setlocale};
 use gtk::glib;
@@ -271,17 +271,30 @@ pub fn run(asked: &Run, settings: &Settings) -> Result<bool, String> {
     let to_run = ScriptToRun {
         file: scripts::folder().join(&script.file),
         programs: Chosen::read(settings).may_run_programs(&script.file),
+        asked: tasks::AskedByScripts::read(settings),
     };
     // Ctrl+C ends the whole: nothing else stops it here.
     let cancel = Arc::new(AtomicBool::new(false));
+    // Most scripts are done at once: only one that asks a model is waited for.
+    let mut shown = false;
+    let begun = Instant::now();
+    let mut progress = |done: usize, of: usize| {
+        if begun.elapsed() > Duration::from_secs(1) && std::io::stderr().is_terminal() {
+            shown = true;
+            eprint!("\r{done} / {of}");
+        }
+    };
     let proposed = tasks::propose(
         &root,
         &to_run,
         RunOn::Rows(photos),
         &window::interface_language(),
         &cancel,
-        &mut |_, _| {},
+        &mut progress,
     )?;
+    if shown {
+        eprint!("\r\x1b[K");
+    }
     let (proposal, printed) = proposed.expect("nothing stops it");
     for line in printed {
         println!("{line}");

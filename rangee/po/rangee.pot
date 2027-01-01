@@ -3572,6 +3572,12 @@ msgstr ""
 msgid "Takes the mark for the trash away"
 msgstr ""
 
+msgid "The model that looks at photos"
+msgstr ""
+
+msgid "Asks the LLM about the photo, and gives its answer. With a list, the answer is one of the list; without one, it is a text. Each question takes a few seconds"
+msgstr ""
+
 msgid "Other programs"
 msgstr ""
 
@@ -4569,6 +4575,12 @@ msgid "the copy already in the library is damaged"
 msgstr ""
 
 msgid "the origin is read-only (on a card, check the lock switch)"
+msgstr ""
+
+msgid "image:ask() needs the LLM: it is disabled in the settings of rangée, under AI"
+msgstr ""
+
+msgid "the settings of rangée do not let the LLM write texts: give image:ask() a list of answers to choose from"
 msgstr ""
 
 msgid "Those of another library were copied and checked: the first ones are in the trash of the album they left"

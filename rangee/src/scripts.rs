@@ -546,7 +546,7 @@ pub fn ask(parent: &impl IsA<gtk::Widget>, sender: &Sender<Message>, proposal: P
 mod tests {
     use super::*;
     use rangee_core::albums::Change;
-    use rangee_core::script::{Photo, run};
+    use rangee_core::script::{Asking, Photo, run};
     use rangee_core::xmp::{Annotations, Label};
 
     #[test]
@@ -580,6 +580,7 @@ mod tests {
                 &text,
                 &script.file,
                 photos,
+                Asking::Off,
                 &Default::default(),
                 &mut |_| {},
             );
@@ -606,6 +607,7 @@ mod tests {
             &text,
             "a.lua",
             &[Photo::default()],
+            Asking::Off,
             &Default::default(),
             &mut |_| {},
         );

@@ -3578,6 +3578,12 @@ msgstr "Marca la foto para la papelera"
 msgid "Takes the mark for the trash away"
 msgstr "Quita la marca para la papelera"
 
+msgid "The model that looks at photos"
+msgstr "El modelo que mira las fotos"
+
+msgid "Asks the LLM about the photo, and gives its answer. With a list, the answer is one of the list; without one, it is a text. Each question takes a few seconds"
+msgstr "Hace al LLM una pregunta sobre la foto y da su respuesta. Con una lista, la respuesta es una de la lista; sin ella, es un texto. Cada pregunta tarda unos segundos"
+
 msgid "Other programs"
 msgstr "Otros programas"
 
@@ -4576,6 +4582,12 @@ msgstr "la copia que ya está en la fototeca está dañada"
 
 msgid "the origin is read-only (on a card, check the lock switch)"
 msgstr "el origen es de solo lectura (en una tarjeta, comprueba la pestaña de bloqueo)"
+
+msgid "image:ask() needs the LLM: it is disabled in the settings of rangée, under AI"
+msgstr "image:ask() necesita el LLM: está desactivado en la configuración de rangée, en IA"
+
+msgid "the settings of rangée do not let the LLM write texts: give image:ask() a list of answers to choose from"
+msgstr "la configuración de rangée no deja que el LLM escriba textos: dale a image:ask() una lista de respuestas entre las que elegir"
 
 msgid "Those of another library were copied and checked: the first ones are in the trash of the album they left"
 msgstr "Las de otra fototeca se han copiado y comprobado: las primeras están en la papelera del álbum que han dejado"

@@ -10,6 +10,7 @@ What follows `-->` in an example is what it prints.
 - [The photo › To read and change](#the-photo--to-read-and-change)
 - [The photo › Keywords](#the-photo--keywords)
 - [The photo › Album and trash](#the-photo--album-and-trash)
+- [The photo › The model that looks at photos](#the-photo--the-model-that-looks-at-photos)
 - [The photo › Other programs](#the-photo--other-programs)
 - [To show a line](#to-show-a-line)
 - [The Lua language › To build a script](#the-lua-language--to-build-a-script)
@@ -266,6 +267,18 @@ Takes the mark for the trash away.
 ```lua
 if image.rating > 3 then
     image:unmark()
+end
+```
+
+## The photo › The model that looks at photos
+
+### `image:ask()`
+
+Asks the LLM about the photo, and gives its answer. With a list, the answer is one of the list; without one, it is a text. Each question takes a few seconds.
+
+```lua
+if image:ask("Is there a dog?", {"yes", "no"}) == "yes" then
+    image:attach_tag("dog")
 end
 ```
 

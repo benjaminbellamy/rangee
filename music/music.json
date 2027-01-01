@@ -1,0 +1,26 @@
+{
+ "pieces": [
+  {
+   "file": "silence-1.mp3",
+   "title": "Silence 1 (test)",
+   "artist": "rangée",
+   "album": null,
+   "licence": "CC0 1.0",
+   "terms": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://rangee.benjaminbellamy.fr/",
+   "size": 80410,
+   "sha256": "6171bacee0fd0a932adcda13a4f53d24409db4aa5c504039f3bc9c4eb6af55d5"
+  },
+  {
+   "file": "silence-2.mp3",
+   "title": "Silence 2 (test)",
+   "artist": "rangée",
+   "album": null,
+   "licence": "CC0 1.0",
+   "terms": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://rangee.benjaminbellamy.fr/",
+   "size": 160449,
+   "sha256": "4c7ecb6a0b429753d2deb1029f0fdfea03e04c7ce2feb6a1bae50b15bb1508d8"
+  }
+ ]
+}

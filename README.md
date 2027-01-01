@@ -3,7 +3,7 @@
 
 *One photo software to import, sort, share, back up. Running on your laptop only.*
 
-![rangée](rangee.svg)
+<img src="rangee.svg" width="24" alt="rangée">
 
 > *rangée* \\ʁɑ̃.ʒe\\  
 > French. Feminine singular past participle of *ranger* (arrange things in a specific order).  

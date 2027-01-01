@@ -4,6 +4,8 @@ Alles wat een script in *rangée* kan gebruiken, telkens met een voorbeeld. Hoe 
 
 Wat in een voorbeeld op `-->` volgt, is wat het toont.
 
+![De mascotte van rangée](../../bowerbird.svg)
+
 ## Inhoud
 
 - [De foto › Om te lezen](#de-foto--om-te-lezen)

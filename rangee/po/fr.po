@@ -2411,20 +2411,11 @@ msgstr "Rouvrez rangée quand il sera terminé."
 msgid "Not found"
 msgstr "Introuvable"
 
-msgid "Manual"
-msgstr "Manuel"
-
 msgid "When you want to know how to do something in rangée"
 msgstr "Quand vous voulez savoir comment faire quelque chose dans rangée"
 
-msgid "Lua reference"
-msgstr "Référence Lua"
-
 msgid "When you write a script: every word it can use, with an example"
 msgstr "Quand vous écrivez un script : chaque mot qu’il peut utiliser, avec un exemple"
-
-msgid "AI tools"
-msgstr "Outils d’IA"
 
 msgid "When you want to install Ollama and its models, or let an AI assistant in"
 msgstr "Quand vous voulez installer Ollama et ses modèles, ou laisser entrer un assistant IA"

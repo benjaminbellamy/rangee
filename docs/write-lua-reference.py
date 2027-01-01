@@ -26,6 +26,15 @@ SAID = {
     "it": ("Riferimento Lua", "Indice", "Tutto ciò che uno script può usare in *rangée*, ogni volta con un esempio. Come scrivere uno script ed eseguirlo è spiegato nella [documentazione](rangee.md#script).", "Ciò che segue `-->` in un esempio è quello che mostra."),
     "nl": ("Lua-naslag", "Inhoud", "Alles wat een script in *rangée* kan gebruiken, telkens met een voorbeeld. Hoe u een script schrijft en uitvoert, staat in [de documentatie](rangee.md#scripts).", "Wat in een voorbeeld op `-->` volgt, is wat het toont."),
 }
+# What the picture at the top of every document is, for who cannot see it.
+MASCOT = {
+    "en": "The mascot of rangée",
+    "fr": "La mascotte de rangée",
+    "de": "Das Maskottchen von rangée",
+    "es": "La mascota de rangée",
+    "it": "La mascotte di rangée",
+    "nl": "De mascotte van rangée",
+}
 TEXT = r'"((?:[^"\\]|\\.)*)"'
 PIECE = re.compile(
     rf"word\(\s*{TEXT},\s*{TEXT},\s*tr\(\s*{TEXT},?\s*\),\s*{TEXT},?\s*\)"
@@ -77,7 +86,7 @@ def markdown(language, tree):
     tr = translated(language)
     title, contents, about, prints = SAID[language]
     parts = [(" › ".join(map(tr, titles)), words) for titles, words in tree]
-    lines = [f"# {title}", "", about, "", prints, "", f"## {contents}", ""]
+    lines = [f"# {title}", "", about, "", prints, "", f"![{MASCOT[language]}](../../bowerbird.svg)", "", f"## {contents}", ""]
     lines += [f"- [{name}](#{anchor(name)})" for name, _ in parts]
     for name, words in parts:
         lines += ["", f"## {name}"]
@@ -156,6 +165,8 @@ def page(name, language, text):
             level = len(marks)
             named = f' id="{html.escape(anchor(heading))}"' if level == 2 else ""
             body.append(f"<h{level}{named}>{inline(heading)}</h{level}>")
+        elif line.startswith("!["):
+            body.append(f'<p><img src="bowerbird.svg" width="150" alt="{html.escape(MASCOT[language])}"></p>')
         elif line.startswith("- "):
             end = at
             while lines[end].startswith("- "):

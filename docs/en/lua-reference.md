@@ -4,6 +4,8 @@ All that a script can use in *rangée*, each with an example. How to write a scr
 
 What follows `-->` in an example is what it prints.
 
+![The mascot of rangée](../../bowerbird.svg)
+
 ## Contents
 
 - [The photo › To read](#the-photo--to-read)

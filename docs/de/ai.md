@@ -4,6 +4,8 @@
 erklärt, wie man sie installiert und einrichtet. Was *rangée* damit tut, steht
 im [Handbuch](rangee.md#wählen-was-ki-tut).
 
+![Das Maskottchen von rangée](../../bowerbird.svg)
+
 ## Inhalt
 
 - [Was Sie brauchen](#was-sie-brauchen)

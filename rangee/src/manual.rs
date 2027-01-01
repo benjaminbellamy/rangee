@@ -20,9 +20,11 @@ use crate::window::{close_on_escape, language_names};
 
 /// The documents and their pictures, by the name they give them.
 struct Manual {
+    /// What each of [`PAGES`] is called, a line each.
+    names: &'static str,
     text: &'static str,
     pictures: [(&'static str, &'static [u8]); 14],
-    /// All that a script can use: a document of its own, without pictures.
+    /// All that a script can use: a document of its own.
     lua: &'static str,
     /// The AI programs made by others: how to install them and set them up.
     ai: &'static str,
@@ -42,6 +44,7 @@ impl Manual {
 macro_rules! manual {
     ($language:literal) => {
         Manual {
+            names: include_str!(concat!("../../docs/", $language, "/titles.txt")),
             text: include_str!(concat!("../../docs/", $language, "/rangee.md")),
             pictures: [
                 ("../../bowerbird.svg", include_bytes!("../../bowerbird.svg")),
@@ -643,12 +646,16 @@ struct Shown {
     language: RefCell<String>,
     /// Which of [`PAGES`], told by the choice at the top too.
     page: gio::SimpleAction,
+    choices: [gtk::ToggleButton; PAGES.len()],
 }
 
 impl Shown {
     /// Lays out the page again, in its language.
     fn lay_out(&self) {
         let manual = manual_for(&languages_for(&self.language.borrow()));
+        for (button, name) in self.choices.iter().zip(manual.names.lines()) {
+            button.set_label(name);
+        }
         let page = self.page.state().and_then(|state| state.get::<String>());
         let text = manual.page(page.as_deref().unwrap_or(MANUAL));
         let page = laid_out(manual, text);
@@ -685,34 +692,30 @@ impl Shown {
     }
 }
 
-/// The choice of the page, at the top of the window.
-fn page_choice() -> gtk::Box {
-    let choice = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    choice.add_css_class("linked");
-    for (page, name, tooltip) in [
+/// The choice of the page, at the top of the window. Each button is named in
+/// the language of the documentation, which may not be that of rangée.
+fn page_choice() -> [gtk::ToggleButton; PAGES.len()] {
+    [
         (
             MANUAL,
-            tr("Manual"),
             tr("When you want to know how to do something in rangée"),
         ),
         (
             LUA,
-            tr("Lua reference"),
             tr("When you write a script: every word it can use, with an example"),
         ),
         (
             AI,
-            tr("AI tools"),
             tr("When you want to install Ollama and its models, or let an AI assistant in"),
         ),
-    ] {
-        let button = gtk::ToggleButton::with_label(&name);
+    ]
+    .map(|(page, tooltip)| {
+        let button = gtk::ToggleButton::new();
         button.set_tooltip_text(Some(&tooltip));
         button.set_action_name(Some("manual.page"));
         button.set_action_target_value(Some(&page.to_variant()));
-        choice.append(&button);
-    }
-    choice
+        button
+    })
 }
 
 impl ManualWindow {
@@ -776,7 +779,13 @@ impl ManualWindow {
             });
         }
         header.pack_start(&told);
-        header.set_title_widget(Some(&page_choice()));
+        let choices = page_choice();
+        let choice = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        choice.add_css_class("linked");
+        for button in &choices {
+            choice.append(button);
+        }
+        header.set_title_widget(Some(&choice));
         let searched = Rc::downgrade(&finder);
         field.connect_search_changed(move |_| {
             if let Some(finder) = searched.upgrade() {
@@ -855,6 +864,7 @@ impl ManualWindow {
             finder,
             language: RefCell::new(language.to_string()),
             page: page.clone(),
+            choices,
         });
         let turned = Rc::downgrade(&shown);
         page.connect_activate(move |_, target| {
@@ -1105,6 +1115,20 @@ mod tests {
     use crate::script_tree::{self, Entry, Word};
 
     #[test]
+    fn every_page_has_a_name_in_every_language() {
+        for (language, manual) in &MANUALS {
+            let names: Vec<&str> = manual.names.lines().collect();
+            assert_eq!(names.len(), PAGES.len(), "{language}");
+            // The Lua reference opens with its name: the order is that of the
+            // pages.
+            let titled = manual.lua.lines().next();
+            assert_eq!(titled, Some(format!("# {}", names[1]).as_str()));
+            let of_ai = manual.ai.lines().next().unwrap_or_default();
+            assert!(of_ai.starts_with(&format!("# {}", names[2])), "{language}");
+        }
+    }
+
+    #[test]
     fn a_document_is_read_block_by_block() {
         let read = parse(
             "# Title\n\nOne line\nand its end.\n\n- first\n  goes on\n- second\n  - inner\n\n1. step\n\n![Said](a.svg)\n\n```\ncd \"x\"\n  two\n```\n",
@@ -1302,7 +1326,7 @@ mod tests {
                 named.collect()
             };
             let headings = [0, 1, 2].map(headings);
-            let (mut links, mut between, mut pictures) = (0, 0, 0);
+            let (mut links, mut between, mut pictures) = (0, 0, Vec::new());
             for (at, block) in texts
                 .iter()
                 .enumerate()
@@ -1314,7 +1338,7 @@ mod tests {
                             manual.pictures.iter().any(|(name, _)| name == file),
                             "{language}: {file}"
                         );
-                        pictures += 1;
+                        pictures.push((at, file.as_str()));
                     }
                     Block::Paragraph(text) | Block::Item { text, .. } => {
                         for target in markup(text).split("<a href=\"").skip(1) {
@@ -1343,7 +1367,18 @@ mod tests {
             }
             assert!(between >= 2, "{language}: the pages lead to each other");
             assert!(links > 20, "{language}: only {links} links to headings");
-            assert_eq!(pictures, manual.pictures.len(), "{language}");
+            // The mascot opens every page; the others are shown once.
+            let (mascot, _) = manual.pictures[0];
+            let mut expected: Vec<&str> = vec![mascot; PAGES.len() - 1];
+            expected.extend(manual.pictures.iter().map(|(name, _)| *name));
+            for page in 0..PAGES.len() {
+                let first = pictures.iter().find(|(at, _)| *at == page);
+                assert_eq!(first, Some(&(page, mascot)), "{language}");
+            }
+            let mut shown: Vec<&str> = pictures.iter().map(|(_, file)| *file).collect();
+            shown.sort_unstable();
+            expected.sort_unstable();
+            assert_eq!(shown, expected, "{language}");
         }
     }
 

@@ -4,6 +4,8 @@ Alles, was ein Skript in *rangée* verwenden kann, jeweils mit einem Beispiel. W
 
 Was in einem Beispiel auf `-->` folgt, ist das, was es ausgibt.
 
+![Das Maskottchen von rangée](../../bowerbird.svg)
+
 ## Inhalt
 
 - [Das Foto › Zum Lesen](#das-foto--zum-lesen)

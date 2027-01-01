@@ -2405,19 +2405,10 @@ msgstr ""
 msgid "Not found"
 msgstr ""
 
-msgid "Manual"
-msgstr ""
-
 msgid "When you want to know how to do something in rangée"
 msgstr ""
 
-msgid "Lua reference"
-msgstr ""
-
 msgid "When you write a script: every word it can use, with an example"
-msgstr ""
-
-msgid "AI tools"
 msgstr ""
 
 msgid "When you want to install Ollama and its models, or let an AI assistant in"

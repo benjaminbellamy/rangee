@@ -4,6 +4,8 @@
 hoe u ze installeert en instelt. Wat *rangée* ermee doet, staat in [de
 handleiding](rangee.md#kiezen-wat-ai-doet).
 
+![De mascotte van rangée](../../bowerbird.svg)
+
 ## Inhoud
 
 - [Wat u nodig hebt](#wat-u-nodig-hebt)

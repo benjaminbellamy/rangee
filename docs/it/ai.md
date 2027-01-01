@@ -4,6 +4,8 @@
 spiega come installarli e configurarli. Che cosa ne fa *rangée* è spiegato nel
 [manuale](rangee.md#scegliere-che-cosa-fa-lia).
 
+![La mascotte di rangée](../../bowerbird.svg)
+
 ## Indice
 
 - [Che cosa serve](#che-cosa-serve)

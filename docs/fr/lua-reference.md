@@ -4,6 +4,8 @@ Tout ce qu’un script peut utiliser dans *rangée*, avec chaque fois un exemple
 
 Ce qui suit `-->` dans un exemple est ce qu’il affiche.
 
+![La mascotte de rangée](../../bowerbird.svg)
+
 ## Sommaire
 
 - [La photo › À lire](#la-photo--à-lire)

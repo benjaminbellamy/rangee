@@ -4,6 +4,8 @@
 document explique comment les installer et les régler. Ce que *rangée* en fait
 est expliqué dans [le manuel](rangee.md#choisir-ce-que-fait-lia).
 
+![La mascotte de rangée](../../bowerbird.svg)
+
 ## Sommaire
 
 - [Ce qu’il vous faut](#ce-quil-vous-faut)

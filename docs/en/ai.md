@@ -4,6 +4,8 @@
 install them and set them up. What *rangée* does with them is told in [the
 manual](rangee.md#choosing-what-ai-does).
 
+![The mascot of rangée](../../bowerbird.svg)
+
 ## Contents
 
 - [What you need](#what-you-need)

@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use common::{card, import_card, jpeg, raf, target};
+use common::{card, import_card, jpeg, raf, show_someone, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
 use rangee_core::elsewhere::{
@@ -336,6 +336,31 @@ fn a_search_finds_the_photos_of_the_drives_that_are_away() {
     )
     .unwrap();
     assert!(found.is_empty());
+}
+
+#[test]
+fn who_is_named_on_an_open_drive_is_nobody_else_on_those_away() {
+    let mut desk = desk();
+    let computer = desk.computer("computer");
+    let album = target(2026, 8, "Shoot");
+    show_someone(&mut desk.old, &album.relative_path(), "DSCF0001", "Zoe");
+    remember(&desk.old, &computer, 100).unwrap();
+    let look = |open: &Library, typed: &str| {
+        let typed = Search::parse(typed).unwrap();
+        let (found, errors) = search(&computer, &[open], &typed).unwrap();
+        assert!(errors.is_empty(), "{errors:?}");
+        found.len()
+    };
+    assert_eq!(look(&desk.new, "person:Zoé"), 1);
+    let card = card(
+        &desk.dir.path().join("card 3"),
+        &[("DSCF0009.JPG", jpeg(AUGUST, b"ten"))],
+    );
+    let party = target(2026, 8, "Party");
+    import_card(&mut desk.new, &card, &party);
+    show_someone(&mut desk.new, &party.relative_path(), "DSCF0009", "Zoé");
+    assert_eq!(look(&desk.new, "person:Zoé"), 0);
+    assert_eq!(look(&desk.new, "person:Zoe"), 1);
 }
 
 /// What each drive holds is passed on to the other through the computer.

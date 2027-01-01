@@ -4,6 +4,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
+use rangee_core::faces::{ClearFace, SIGNATURE_LENGTH};
+use rangee_core::folder_db::{FolderDb, SaidOfFace};
 use rangee_core::import::{ImportReport, import};
 use rangee_core::library_db::{AlbumTarget, Library};
 use rangee_core::scan::scan_card;
@@ -254,4 +256,21 @@ pub fn raf_holding(embedded: &[u8], payload: &[u8]) -> Vec<u8> {
     raf.extend_from_slice(embedded);
     raf.extend_from_slice(payload);
     raf
+}
+
+/// Has a photo show someone.
+pub fn show_someone(library: &mut Library, folder: &str, stem: &str, name: &str) {
+    let mut kept = FolderDb::open_or_create(&library.root().join(folder)).unwrap();
+    let face = ClearFace {
+        x: 0.5,
+        y: 0.4,
+        width: 0.1,
+        signature: [0.5; SIGNATURE_LENGTH],
+        picture: b"a face".to_vec(),
+    };
+    kept.set_faces(stem, &[face]).unwrap();
+    let is = SaidOfFace::Is(name.to_string());
+    kept.say_of_face(stem, 0, &is).unwrap();
+    drop(kept);
+    library.rebuild().unwrap();
 }

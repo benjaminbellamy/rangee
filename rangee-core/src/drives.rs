@@ -467,7 +467,13 @@ impl OpenDrives {
     }
 
     pub fn photos_matching(&self, search: &Search) -> Result<Vec<PhotoRow<Folder>>> {
-        self.photos(|library| library.photos_matching(search))
+        // Who is named on one drive is not looked for under another name on
+        // the others.
+        let search = search.with_names(|name| {
+            let named = self.each(|open| Ok(vec![open.is_named(name)?]), |_, named| named)?;
+            Ok(named.contains(&true))
+        })?;
+        self.photos(|library| library.photos_matching(&search))
     }
 
     pub fn photos_taken_in(

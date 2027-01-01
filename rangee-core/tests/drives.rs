@@ -8,7 +8,7 @@ mod common;
 use std::path::Path;
 
 use chrono::NaiveDate;
-use common::{card, import_card, jpeg_taken_with, target};
+use common::{card, import_card, jpeg_taken_with, show_someone, target};
 use rangee_core::Error;
 use rangee_core::albums::Change;
 use rangee_core::drives::{Folder, OpenDrives, can_start_in};
@@ -284,4 +284,24 @@ fn a_new_drive_starts_only_where_nothing_is() {
     let inside = full.root().join("new");
     std::fs::create_dir(&inside).unwrap();
     assert!(matches!(can_start_in(&inside), Err(Error::InALibrary(_))));
+}
+
+#[test]
+fn someone_named_on_one_drive_is_not_who_is_nearly_called_so_on_the_other() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut first = drive(dir.path(), "first", "Lake");
+    let mut second = drive(dir.path(), "second", "Hill");
+    show_someone(&mut first, DAY, "DSCF0001", "Zoé");
+    show_someone(&mut second, DAY, "DSCF0001", "Zoe");
+    let [here, there] = [&first, &second].map(|library| Folder::new(library.root(), DAY));
+    let mut drives = OpenDrives::from(first);
+    drives.add(second);
+    let found = |typed: &str| -> Vec<Folder> {
+        let found = drives.photos_matching(&Search::parse(typed).unwrap());
+        found.unwrap().into_iter().map(|one| one.album).collect()
+    };
+    assert_eq!(found("person:Zoé"), std::slice::from_ref(&here));
+    assert_eq!(found("person:zoe"), std::slice::from_ref(&there));
+    // Nobody is called that: both nearly are.
+    assert_eq!(found("person:zoè"), [here, there]);
 }

@@ -1787,6 +1787,7 @@ impl Library {
         people: bool,
         text: bool,
     ) -> Result<Vec<PhotoRow>> {
+        let search = search.with_names(|name| self.is_named(name))?;
         // What is said of the photo of a file; a photo nothing is said of
         // has no row, which is no star and no label.
         let said = |column: &str, nothing: &str| {
@@ -1838,11 +1839,10 @@ impl Library {
                     conditions.push(format!("{} = ?{at}", said("label", "''")));
                     values.push(Box::new(label.map_or("", Label::as_str)));
                 }
-                Term::Person(name) => {
-                    // The page of Zoe is not that of Zoé when there are both.
-                    let (compared, name) = match self.is_named(name)? {
-                        true => ("lower", name.to_ascii_lowercase()),
-                        false => ("plain", plain(name)),
+                Term::Person(name) | Term::PersonIs(name) => {
+                    let (compared, name) = match term {
+                        Term::PersonIs(_) => ("lower", name.to_ascii_lowercase()),
+                        _ => ("plain", plain(name)),
                     };
                     conditions.push(format!(
                         "EXISTS (SELECT 1 FROM faces p
@@ -1968,7 +1968,7 @@ impl Library {
 
     /// Whether someone has this very name, whatever the case of its ASCII
     /// letters.
-    fn is_named(&self, name: &str) -> Result<bool> {
+    pub(crate) fn is_named(&self, name: &str) -> Result<bool> {
         self.conn
             .query_row(
                 "SELECT EXISTS (SELECT 1 FROM faces

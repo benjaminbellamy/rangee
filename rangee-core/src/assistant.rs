@@ -731,7 +731,7 @@ fn search(library: &Library, given: &Value, shown: &Shown<'_>) -> Result<Vec<Pho
     for term in &asked.terms {
         // Finding a photo by it would tell it.
         let kept_from = match term {
-            Term::Person(_) => (!allowed.people).then_some(PEOPLE),
+            Term::Person(_) | Term::PersonIs(_) => (!allowed.people).then_some(PEOPLE),
             Term::Place(_) => (!allowed.places).then_some(PLACES),
             Term::Text(_) => (!allowed.text).then_some(TEXT),
             _ => None,

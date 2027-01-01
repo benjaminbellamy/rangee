@@ -545,9 +545,18 @@ pub fn search(
         .map(|one| one.identity().copy.as_str())
         .collect();
     let (libraries, mut errors) = others(known, &copies);
+    let search = search.with_names(|name| {
+        let away = libraries.iter().map(|(_, library)| library);
+        for library in open.iter().copied().chain(away) {
+            if library.is_named(name)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    })?;
     let mut groups: Vec<Group> = Vec::new();
     for (root, library) in libraries {
-        let found = match library.ids_matching(search) {
+        let found = match library.ids_matching(&search) {
             Ok(found) => found,
             Err(error) => {
                 errors.push(error);

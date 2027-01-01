@@ -17,8 +17,10 @@ pub enum Term {
     /// `label:red`, or `label:none` for no label.
     Label(Option<Label>),
     /// `person:Lou`, or `person:"Sarah B."`: a face of the photo was
-    /// given that name.
+    /// given that name, give or take its accents.
     Person(String),
+    /// That very name: what [`Search::with_names`] makes of the one above.
+    PersonIs(String),
     /// A word, or several between quotes: a keyword of the photo, or part
     /// of its title, of its caption or of the name of someone it shows.
     /// The text written on the photo counts too, as for [`Term::Text`].
@@ -160,6 +162,20 @@ impl Search {
             }
         }
         self
+    }
+
+    /// The same search, by the very name of those who are `named` as it says:
+    /// the page of Zoe is not that of Zoé when there are both.
+    pub(crate) fn with_names(&self, named: impl Fn(&str) -> Result<bool>) -> Result<Search> {
+        let mut search = self.clone();
+        for term in &mut search.terms {
+            if let Term::Person(name) = term
+                && named(name)?
+            {
+                *term = Term::PersonIs(std::mem::take(name));
+            }
+        }
+        Ok(search)
     }
 }
 

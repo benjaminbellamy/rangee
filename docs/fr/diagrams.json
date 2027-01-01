@@ -369,7 +369,6 @@
  "what your other libraries hold": "contenu des autres photothèques",
  "Which model of Ollama for which work": "Quel modèle d’Ollama pour quel travail",
  "Looking at photos": "Regarder les photos",
- "keywords, captions, titles": "mots-clés, légendes, titres",
  "Vision": "Vision",
  "It answers without thinking first.": "Il répond sans réfléchir d’abord.",
  "Writing": "Écrire",
@@ -387,5 +386,9 @@
  "Tried, the best first": "Essayés, le meilleur d’abord",
  "Not tried": "Pas essayés",
  "The size is that of the download. To be fast, a model needs about as much memory on the graphics card.": "La taille est celle du téléchargement. Pour être rapide, un modèle demande à peu près autant de mémoire sur la carte graphique.",
- "With 8 GB on the card, qwen3.5:4b for the first three is a good start: one model to load, and it is fast.": "Avec 8 Go sur la carte, qwen3.5:4b pour les trois premiers est un bon début : un seul modèle à charger, et il est rapide."
+ "With 8 GB on the card, qwen3.5:4b for the first three is a good start: one model to load, and it is fast.": "Avec 8 Go sur la carte, qwen3.5:4b pour les trois premiers est un bon début : un seul modèle à charger, et il est rapide.",
+ "Give your scripts a short answer": "Donner à vos scripts une réponse courte",
+ "Write texts for your scripts": "Écrire des textes pour vos scripts",
+ "ask the LLM about a photo,": "interroger le LLM sur une photo,",
+ "keywords, captions, titles, scripts": "mots-clés, légendes, titres, scripts"
 }

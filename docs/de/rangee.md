@@ -1830,7 +1830,8 @@ KI tut in *rangée* vier Dinge. Sie wählen, welche sie tun darf.
   wiederfinden. Auch das ist Teil von *rangée*.
 - **Verstehen**: Sie sieht ein Foto an und findet seine Stichwörter, ordnet
   die Stichwörter, die Sie eingegeben haben, versteht die Sätze, die Sie in
-  die Adressleiste eingeben, und hilft Ihnen, Skripte zu schreiben.
+  die Adressleiste eingeben, hilft Ihnen, Skripte zu schreiben, und
+  beantwortet die Fragen Ihrer Skripte.
 - **Texte schreiben**: Sie schreibt Bildunterschriften, Titel und den Text
   Ihrer Beiträge, übersetzt sie, und kann eine Zeile zu Ihren Rückblicken
   schreiben. Eine KI, die versteht und schreibt, heißt LLM. Sie läuft in
@@ -2147,6 +2148,7 @@ Handbuch, oben im Fenster.
   `image:has_tag("…")`, `image:get_tags()`.
 - Album und Papierkorb: `image:move_to("…")`, `image:mark()`,
   `image:unmark()`.
+- Eine Frage an das LLM: `image:ask("…", {"…", "…"})`.
 - `print("…")` schreibt eine Zeile ins Protokoll.
 
 ### Der Skripteditor
@@ -2177,6 +2179,38 @@ Sie sehen, was es am Skript ändern würde, und drücken dann **Annehmen** oder
 Fotos. Es macht Fehler: Probieren Sie das Skript aus, nachdem Sie angenommen
 haben. Ein größeres Modell schreibt oft bessere Skripte: Wählen Sie es unter
 **Einstellungen**, **KI**, **Modell für Skripte**.
+
+### Das LLM zu einem Foto befragen
+
+Ein Skript kann eine Frage zu einem Foto stellen und die Antwort verwenden:
+
+```lua
+if image:ask("Is there a dog?", {"yes", "no"}) == "yes" then
+    image:attach_tag("dog")
+end
+image.description = image:ask("Describe this photo in one sentence.") or image.description
+```
+
+- **Mit einer Liste von Antworten** ist die Antwort immer eine aus der
+  Liste. Geben Sie Antworten vor, von denen nur eine wahr sein kann: Bei
+  einem Haus auf einem Feld sind „Gebäude“ und „Landschaft“ beide wahr.
+- **Ohne Liste** ist die Antwort ein Text, in der Sprache der Frage.
+- **Bei einem Video** ist die Antwort `nil`, das heißt nichts: Es gibt kein
+  Bild zu zeigen. Im Beispiel behält `or image.description` dann die
+  Bildunterschrift, wie sie ist.
+
+Das LLM muss [eingeschaltet](#wählen-was-ki-tut) sein. Mit **LLM
+einschalten, aber nicht zum Schreiben von Texten** werden nur die Fragen mit
+einer Liste beantwortet.
+
+Es antwortet das Modell, das Fotos ansieht. Es erhält eine kleine Kopie des
+Fotos. Jede Frage dauert einige Sekunden: bei 1.000 Fotos eine halbe Stunde
+oder mehr. Sie können das Skript jederzeit im Bereich „Aufgaben“ anhalten.
+Wenn Ollama nicht mehr antwortet, hält das Skript an, und nichts wird
+geschrieben.
+
+Ein LLM macht Fehler: Lesen Sie die Liste der Änderungen, bevor Sie
+zustimmen.
 
 ### Andere Programme starten
 

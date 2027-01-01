@@ -1768,7 +1768,8 @@ La IA hace cuatro cosas en *rangée*. Tú eliges cuáles.
   para que las encuentres por ese texto. También forma parte de *rangée*.
 - **Comprender**: mira una foto y encuentra sus palabras clave, ordena las
   palabras clave que has escrito tú, comprende las frases que escribes en la
-  barra de direcciones, y te ayuda a escribir scripts.
+  barra de direcciones, te ayuda a escribir scripts, y responde a las
+  preguntas de tus scripts.
 - **Escribir textos**: escribe pies de foto, títulos y el texto de tus
   publicaciones, los traduce, y puede escribir una línea sobre tus
   recuerdos. Una IA que comprende y escribe se llama LLM. Funciona en
@@ -2069,6 +2070,7 @@ la parte de arriba de la ventana.
 - Palabras clave: `image:attach_tag("…")`, `image:detach_tag("…")`,
   `image:has_tag("…")`, `image:get_tags()`.
 - Álbum y papelera: `image:move_to("…")`, `image:mark()`, `image:unmark()`.
+- Una pregunta al LLM: `image:ask("…", {"…", "…"})`.
 - `print("…")` escribe una línea en el Registro.
 
 ### El editor de scripts
@@ -2097,6 +2099,36 @@ Ves lo que cambiaría en el script, y luego pulsas **Aceptar** o
 Comete errores: una vez aceptado el cambio, prueba el script. Un modelo más
 grande suele escribir mejores scripts: elígelo en **Configuración**, **IA**,
 **Modelo para los scripts**.
+
+### Preguntar al LLM sobre una foto
+
+Un script puede hacer una pregunta sobre una foto, y usar la respuesta:
+
+```lua
+if image:ask("Is there a dog?", {"yes", "no"}) == "yes" then
+    image:attach_tag("dog")
+end
+image.description = image:ask("Describe this photo in one sentence.") or image.description
+```
+
+- **Con una lista de respuestas**, la respuesta es siempre una de la lista.
+  Da respuestas de las que solo una pueda ser cierta: para una casa en un
+  campo, «edificio» y «paisaje» lo son las dos.
+- **Sin lista**, la respuesta es un texto, en el idioma de la pregunta.
+- **Para un vídeo**, la respuesta es `nil`, es decir, nada: no hay imagen
+  que mostrar. En el ejemplo, `or image.description` deja entonces el pie de
+  foto como está.
+
+El LLM tiene que estar [activado](#elegir-qué-hace-la-ia). Con **Activar los
+LLM, pero no para escribir textos**, solo obtienen respuesta las preguntas
+con una lista.
+
+Responde el modelo que mira las fotos. Recibe una copia pequeña de la foto.
+Cada pregunta tarda unos segundos: con 1.000 fotos, media hora o más. Puedes
+detener el script en cualquier momento en el panel Tareas. Si Ollama deja de
+responder, el script se detiene, y no se escribe nada.
+
+Un LLM comete errores: lee la lista de los cambios antes de aceptar.
 
 ### Ejecutar otros programas
 

@@ -1760,7 +1760,8 @@ L'IA fa quattro cose in *rangée*. Scegli tu quali.
   menù, per ritrovarle con quel testo. Anche questo fa parte di *rangée*.
 - **Capire**: guarda una foto e ne trova le parole chiave, ordina le parole
   chiave digitate a mano, capisce le frasi scritte nella barra degli
-  indirizzi, e aiuta a scrivere gli script.
+  indirizzi, aiuta a scrivere gli script, e risponde alle domande degli
+  script.
 - **Scrivere testi**: scrive didascalie, titoli e il testo dei post, li
   traduce, e può scrivere una riga sui ricordi. Un'IA che capisce e scrive
   si chiama LLM. Funziona in Ollama, un programma separato da installare.
@@ -2058,6 +2059,7 @@ alto nella finestra.
 - Parole chiave: `image:attach_tag("…")`, `image:detach_tag("…")`,
   `image:has_tag("…")`, `image:get_tags()`.
 - Album e cestino: `image:move_to("…")`, `image:mark()`, `image:unmark()`.
+- Una domanda all'LLM: `image:ask("…", {"…", "…"})`.
 - `print("…")` scrive una riga nel Registro.
 
 ### L'editor di script
@@ -2087,6 +2089,36 @@ Si vede ciò che cambierebbe nello script, poi si preme **Accetta** o
 foto. Fa errori: una volta accettato, provare lo script. Un modello più
 grande scrive spesso script migliori: sceglierlo sotto **Impostazioni**,
 **IA**, **Modello per gli script**.
+
+### Fare all'LLM una domanda su una foto
+
+Uno script può fare una domanda su una foto, e usare la risposta:
+
+```lua
+if image:ask("Is there a dog?", {"yes", "no"}) == "yes" then
+    image:attach_tag("dog")
+end
+image.description = image:ask("Describe this photo in one sentence.") or image.description
+```
+
+- **Con un elenco di risposte**, la risposta è sempre una dell'elenco. Dare
+  risposte di cui una sola può essere vera: per una casa in un campo,
+  «edificio» e «paesaggio» lo sono entrambe.
+- **Senza elenco**, la risposta è un testo, nella lingua della domanda.
+- **Per un video**, la risposta è `nil`, cioè niente: non c'è un'immagine da
+  mostrare. Nell'esempio, `or image.description` lascia allora la didascalia
+  com'è.
+
+L'LLM deve essere [attivato](#scegliere-che-cosa-fa-lia). Con **Attiva gli
+LLM, ma non per scrivere testi**, ottengono una risposta solo le domande con
+un elenco.
+
+Risponde il modello che guarda le foto. Riceve una piccola copia della foto.
+Ogni domanda richiede qualche secondo: per 1.000 foto, mezz'ora o più. Lo
+script si può fermare in qualsiasi momento nel pannello Attività. Se Ollama
+non risponde più, lo script si ferma, e non viene scritto nulla.
+
+Un LLM fa errori: leggere l'elenco delle modifiche prima di accettare.
 
 ### Eseguire altri programmi
 

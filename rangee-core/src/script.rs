@@ -1438,14 +1438,17 @@ mod tests {
     #[test]
     fn a_model_answers_in_its_own_words_where_it_may_write_texts() {
         let dir = tempfile::tempdir().unwrap();
-        let photos = &with_files(dir.path())[..1];
-        let text = r#"image.description = image:ask("Describe it.")"#;
+        let [first, _, video] = with_files(dir.path()).try_into().unwrap();
+        let photos = &[first, video];
+        // As the manual writes it: a video keeps its caption.
+        let text = r#"image.description = image:ask("Describe it.") or image.description"#;
         let (model, served) = stand_in(&[" A black square.\n"]);
         let refused = asked(text, photos, &model, false).unwrap_err();
         assert!(refused.contains("a list"), "{refused}");
         let ran = asked(text, photos, &model, true).unwrap().unwrap();
         let caption = ran.wishes[0].change.caption.as_deref();
         assert_eq!(caption, Some("A black square."));
+        assert!(ran.wishes[1].is_empty());
         assert!(served.join().unwrap()[0].get("format").is_none());
     }
 

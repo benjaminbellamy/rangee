@@ -1828,7 +1828,8 @@ L’IA fait quatre choses dans *rangée*. Vous choisissez lesquelles.
   de *rangée*.
 - **Comprendre** : elle regarde une photo et trouve ses mots-clés, range les
   mots-clés que vous avez tapés, comprend les phrases que vous tapez dans la
-  barre d’adresse, et vous aide à écrire des scripts.
+  barre d’adresse, vous aide à écrire des scripts, et répond aux questions
+  de vos scripts.
 - **Écrire des textes** : elle écrit des légendes, des titres et le texte de
   vos publications, les traduit, et peut écrire une ligne sur vos souvenirs.
   Une IA qui comprend et écrit s’appelle un LLM. Elle tourne dans Ollama, un
@@ -2136,6 +2137,7 @@ en haut de la fenêtre.
   `image:has_tag("…")`, `image:get_tags()`.
 - Album et corbeille : `image:move_to("…")`, `image:mark()`,
   `image:unmark()`.
+- Une question au LLM : `image:ask("…", {"…", "…"})`.
 - `print("…")` écrit une ligne dans le Journal.
 
 ### L’éditeur de scripts
@@ -2165,6 +2167,38 @@ Vous voyez ce qu’il changerait dans le script, puis vous appuyez sur
 il ne voit jamais vos photos. Il fait des erreurs : après avoir accepté,
 essayez le script. Un modèle plus grand écrit souvent de meilleurs scripts :
 choisissez-le sous **Paramètres**, **IA**, **Modèle pour les scripts**.
+
+### Interroger le LLM sur une photo
+
+Un script peut poser une question sur une photo, et se servir de la
+réponse :
+
+```lua
+if image:ask("Is there a dog?", {"yes", "no"}) == "yes" then
+    image:attach_tag("dog")
+end
+image.description = image:ask("Describe this photo in one sentence.") or image.description
+```
+
+- **Avec une liste de réponses**, la réponse est toujours l’une de la liste.
+  Donnez des réponses dont une seule peut être vraie : pour une maison dans
+  un champ, « bâtiment » et « paysage » le sont toutes les deux.
+- **Sans liste**, la réponse est un texte, dans la langue de la question.
+- **Pour une vidéo**, la réponse est `nil`, c’est-à-dire rien : il n’y a pas
+  d’image à montrer. Dans l’exemple, `or image.description` garde alors la
+  légende telle quelle.
+
+Le LLM doit être [activé](#choisir-ce-que-fait-lia). Avec **Activer les LLM,
+mais pas pour écrire des textes**, seules les questions avec une liste
+obtiennent une réponse.
+
+C’est le modèle qui regarde les photos qui répond. Il reçoit une petite
+copie de la photo. Chaque question prend quelques secondes : pour 1 000
+photos, une demi-heure ou plus. Vous pouvez arrêter le script à tout moment
+dans le panneau Tâches. Si Ollama ne répond plus, le script s’arrête, et
+rien n’est écrit.
+
+Un LLM fait des erreurs : lisez la liste des changements avant d’accepter.
 
 ### Lancer d’autres programmes
 

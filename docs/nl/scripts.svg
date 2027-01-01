@@ -67,10 +67,11 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="289" y="358" text-anchor="start" fill="#1f2328" font-size="12">de markering voor de prullenbak</text>
   <rect x="506" y="196" width="221" height="196" rx="10" fill="#7764d8" fill-opacity="0.04" stroke="#7764d8" stroke-width="1.5" stroke-dasharray="6 4"/>
   <text font-weight="bold" x="522" y="222" text-anchor="start" fill="#7764d8">Als u het toestaat</text>
-  <text x="522" y="250" text-anchor="start" fill="#1f2328" font-size="12">een ander programma starten,</text>
-  <text x="522" y="268" text-anchor="start" fill="#1f2328" font-size="12">dat een kopie krijgt</text>
-  <text x="522" y="286" text-anchor="start" fill="#1f2328" font-size="12">van de foto,</text>
-  <text x="522" y="304" text-anchor="start" fill="#1f2328" font-size="12">nooit de foto zelf</text>
+  <text x="522" y="250" text-anchor="start" fill="#1f2328" font-size="12">het LLM iets vragen over een foto,</text>
+  <text x="522" y="268" text-anchor="start" fill="#1f2328" font-size="12">een ander programma starten,</text>
+  <text x="522" y="286" text-anchor="start" fill="#1f2328" font-size="12">dat een kopie krijgt</text>
+  <text x="522" y="304" text-anchor="start" fill="#1f2328" font-size="12">van de foto,</text>
+  <text x="522" y="322" text-anchor="start" fill="#1f2328" font-size="12">nooit de foto zelf</text>
   <rect x="739" y="196" width="221" height="196" rx="10" fill="#57606a" fill-opacity="0.12" stroke="#57606a" stroke-width="1.5"/>
   <text font-weight="bold" x="755" y="222" text-anchor="start" fill="#57606a">Nooit uit zichzelf</text>
   <text x="755" y="250" text-anchor="start" fill="#1f2328" font-size="12">een foto verwijderen</text>

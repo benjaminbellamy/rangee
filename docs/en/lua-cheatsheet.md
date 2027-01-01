@@ -169,7 +169,8 @@ It looks at the photo and answers. With a list, the answer is one of the
 list; without one, it is a text.
 
 ```lua
-if image:ask("Is there a dog?", {"yes", "no"}) == "yes" then
+local dog = image:ask("A dog?", {"yes", "no"})
+if dog == "yes" then
     image:attach_tag("dog")
 end
 ```

@@ -1657,7 +1657,7 @@ AI does four things in *rangée*. You choose which ones it may do.
   menu, so that you find them by it. This too is part of *rangée*.
 - **Understanding**: it looks at a photo and finds its keywords, sorts the
   keywords you typed, understands the sentences you type in the address bar,
-  and helps you write scripts.
+  helps you write scripts, and answers the questions of your scripts.
 - **Writing texts**: it writes captions, titles and the text of your posts,
   translates them, and can write a line about your memories. An AI that
   understands and writes is called an LLM. It runs in Ollama, a separate
@@ -1946,6 +1946,7 @@ the window.
 - Keywords: `image:attach_tag("…")`, `image:detach_tag("…")`,
   `image:has_tag("…")`, `image:get_tags()`.
 - Album and trash: `image:move_to("…")`, `image:mark()`, `image:unmark()`.
+- A question to the LLM: `image:ask("…", {"…", "…"})`.
 - `print("…")` writes a line in the Log.
 
 ### The script editor
@@ -1974,6 +1975,35 @@ You see what it would change in the script, then press **Accept** or
 photos. It makes mistakes: once you accepted, try the script. A larger model
 often writes better scripts: choose it under **Settings**, **AI**, **Model for
 scripts**.
+
+### Asking the LLM about a photo
+
+A script can ask a question about a photo, and use the answer:
+
+```lua
+if image:ask("Is there a dog?", {"yes", "no"}) == "yes" then
+    image:attach_tag("dog")
+end
+image.description = image:ask("Describe this photo in one sentence.") or image.description
+```
+
+- **With a list of answers**, the answer is always one of the list. Give
+  answers of which only one can be true: for a house in a field, “building”
+  and “landscape” both are.
+- **Without a list**, the answer is a text, in the language of the question.
+- **For a video**, the answer is `nil`, which means nothing: there is no
+  picture to show. In the example, `or image.description` then keeps the
+  caption as it is.
+
+The LLM must be [enabled](#choosing-what-ai-does). With **Enable LLM, but
+not to write texts**, only the questions with a list are answered.
+
+The model that looks at photos answers. It gets a small copy of the photo.
+Each question takes a few seconds: on 1,000 photos, half an hour or more.
+You can stop the script at any time in the Tasks panel. If Ollama no longer
+answers, the script stops, and nothing is written.
+
+An LLM makes mistakes: read the list of the changes before you agree.
 
 ### Running other programs
 

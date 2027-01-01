@@ -1799,7 +1799,8 @@ AI doet vier dingen in *rangée*. U kiest welke.
   of een menukaart, zodat u ze daarmee terugvindt. Ook dit hoort bij *rangée*.
 - **Begrijpen**: ze bekijkt een foto en vindt de trefwoorden, sorteert de
   trefwoorden die u hebt getypt, begrijpt de zinnen die u in de adresbalk
-  typt, en helpt u scripts te schrijven.
+  typt, helpt u scripts te schrijven, en beantwoordt de vragen van uw
+  scripts.
 - **Teksten schrijven**: ze schrijft bijschriften, titels en de tekst van uw
   berichten, vertaalt ze, en kan een regel over uw terugblikken schrijven.
   Een AI die begrijpt en schrijft heet een LLM. Ze draait in Ollama, een
@@ -2104,6 +2105,7 @@ handleiding, boven in het venster.
   `image:has_tag("…")`, `image:get_tags()`.
 - Album en prullenbak: `image:move_to("…")`, `image:mark()`,
   `image:unmark()`.
+- Een vraag aan het LLM: `image:ask("…", {"…", "…"})`.
 - `print("…")` schrijft een regel in het Logboek.
 
 ### De scripteditor
@@ -2133,6 +2135,36 @@ of **Weigeren**. Het start nooit een script en slaat er nooit een op, en het
 ziet uw foto’s nooit. Het maakt fouten: probeer het script zodra u het hebt
 geaccepteerd. Een groter model schrijft vaak betere scripts: kies het onder
 **Instellingen**, **AI**, **Model voor scripts**.
+
+### Het LLM iets vragen over een foto
+
+Een script kan een vraag over een foto stellen, en het antwoord gebruiken:
+
+```lua
+if image:ask("Is there a dog?", {"yes", "no"}) == "yes" then
+    image:attach_tag("dog")
+end
+image.description = image:ask("Describe this photo in one sentence.") or image.description
+```
+
+- **Met een lijst van antwoorden** is het antwoord er altijd een uit de
+  lijst. Geef antwoorden waarvan er maar één waar kan zijn: voor een huis in
+  een veld zijn “gebouw” en “landschap” allebei waar.
+- **Zonder lijst** is het antwoord een tekst, in de taal van de vraag.
+- **Voor een video** is het antwoord `nil`, dat wil zeggen niets: er is geen
+  beeld om te tonen. In het voorbeeld houdt `or image.description` het
+  bijschrift dan zoals het is.
+
+Het LLM moet [ingeschakeld](#kiezen-wat-ai-doet) zijn. Met **LLM
+inschakelen, maar niet om teksten te schrijven** worden alleen de vragen met
+een lijst beantwoord.
+
+Het model dat naar foto’s kijkt, antwoordt. Het krijgt een kleine kopie van
+de foto. Elke vraag duurt enkele seconden: voor 1.000 foto’s een half uur of
+langer. U kunt het script op elk moment stoppen in het paneel Taken. Als
+Ollama niet meer antwoordt, stopt het script, en er wordt niets geschreven.
+
+Een LLM maakt fouten: lees de lijst met wijzigingen voordat u akkoord gaat.
 
 ### Andere programma’s starten
 

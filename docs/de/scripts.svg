@@ -67,10 +67,11 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="289" y="358" text-anchor="start" fill="#1f2328" font-size="12">das Zeichen für den Papierkorb</text>
   <rect x="506" y="196" width="221" height="196" rx="10" fill="#7764d8" fill-opacity="0.04" stroke="#7764d8" stroke-width="1.5" stroke-dasharray="6 4"/>
   <text font-weight="bold" x="522" y="222" text-anchor="start" fill="#7764d8">Wenn Sie es erlauben</text>
-  <text x="522" y="250" text-anchor="start" fill="#1f2328" font-size="12">ein anderes Programm starten,</text>
-  <text x="522" y="268" text-anchor="start" fill="#1f2328" font-size="12">das eine Kopie</text>
-  <text x="522" y="286" text-anchor="start" fill="#1f2328" font-size="12">des Fotos bekommt,</text>
-  <text x="522" y="304" text-anchor="start" fill="#1f2328" font-size="12">nie das Foto selbst</text>
+  <text x="522" y="250" text-anchor="start" fill="#1f2328" font-size="12">das LLM zu einem Foto befragen,</text>
+  <text x="522" y="268" text-anchor="start" fill="#1f2328" font-size="12">ein anderes Programm starten,</text>
+  <text x="522" y="286" text-anchor="start" fill="#1f2328" font-size="12">das eine Kopie</text>
+  <text x="522" y="304" text-anchor="start" fill="#1f2328" font-size="12">des Fotos bekommt,</text>
+  <text x="522" y="322" text-anchor="start" fill="#1f2328" font-size="12">nie das Foto selbst</text>
   <rect x="739" y="196" width="221" height="196" rx="10" fill="#57606a" fill-opacity="0.12" stroke="#57606a" stroke-width="1.5"/>
   <text font-weight="bold" x="755" y="222" text-anchor="start" fill="#57606a">Niemals von sich aus</text>
   <text x="755" y="250" text-anchor="start" fill="#1f2328" font-size="12">ein Foto löschen</text>

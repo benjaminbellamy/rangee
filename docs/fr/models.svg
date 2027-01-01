@@ -34,7 +34,8 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="768" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Pas essayés</text>
   <rect x="20" y="84" width="960" height="96" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
   <text x="36" y="112" text-anchor="start" fill="#0073e5" font-size="15" font-weight="bold">Regarder les photos</text>
-  <text x="36" y="132" text-anchor="start" fill="#1f2328" font-size="12">mots-clés, légendes, titres</text>
+  <text x="36" y="132" text-anchor="start" fill="#1f2328" font-size="12">mots-clés, légendes, titres,</text>
+  <text x="36" y="148" text-anchor="start" fill="#1f2328" font-size="12">scripts</text>
   <text x="262" y="112" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Vision</text>
   <text x="262" y="132" text-anchor="start" fill="#1f2328" font-size="12">Il répond sans réfléchir d’abord.</text>
   <text x="516" y="112" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3,3 Go</tspan></text>

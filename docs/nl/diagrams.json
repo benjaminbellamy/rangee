@@ -369,7 +369,6 @@
  "what your other libraries hold": "wat uw andere verzamelingen bevatten",
  "Which model of Ollama for which work": "Welk model van Ollama voor welk werk",
  "Looking at photos": "Foto’s bekijken",
- "keywords, captions, titles": "trefwoorden, bijschriften, titels",
  "Vision": "Zien (vision)",
  "It answers without thinking first.": "Het antwoordt zonder eerst na te denken.",
  "Writing": "Schrijven",
@@ -387,5 +386,9 @@
  "Tried, the best first": "Geprobeerd, het beste eerst",
  "Not tried": "Niet geprobeerd",
  "The size is that of the download. To be fast, a model needs about as much memory on the graphics card.": "De grootte is die van de download. Om snel te zijn heeft een model ongeveer evenveel geheugen op de grafische kaart nodig.",
- "With 8 GB on the card, qwen3.5:4b for the first three is a good start: one model to load, and it is fast.": "Met 8 GB op de kaart is qwen3.5:4b voor de eerste drie een goed begin: één model om te laden, en het is snel."
+ "With 8 GB on the card, qwen3.5:4b for the first three is a good start: one model to load, and it is fast.": "Met 8 GB op de kaart is qwen3.5:4b voor de eerste drie een goed begin: één model om te laden, en het is snel.",
+ "Give your scripts a short answer": "Scripts een kort antwoord geven",
+ "Write texts for your scripts": "Teksten schrijven voor uw scripts",
+ "ask the LLM about a photo,": "het LLM iets vragen over een foto,",
+ "keywords, captions, titles, scripts": "trefwoorden, teksten, scripts"
 }

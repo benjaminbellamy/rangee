@@ -34,8 +34,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="768" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Niet geprobeerd</text>
   <rect x="20" y="84" width="960" height="96" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
   <text x="36" y="112" text-anchor="start" fill="#0073e5" font-size="15" font-weight="bold">Foto’s bekijken</text>
-  <text x="36" y="132" text-anchor="start" fill="#1f2328" font-size="12">trefwoorden, bijschriften,</text>
-  <text x="36" y="148" text-anchor="start" fill="#1f2328" font-size="12">titels</text>
+  <text x="36" y="132" text-anchor="start" fill="#1f2328" font-size="12">trefwoorden, teksten, scripts</text>
   <text x="262" y="112" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Zien (vision)</text>
   <text x="262" y="132" text-anchor="start" fill="#1f2328" font-size="12">Het antwoordt zonder eerst na te</text>
   <text x="262" y="148" text-anchor="start" fill="#1f2328" font-size="12">denken.</text>

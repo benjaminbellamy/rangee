@@ -309,6 +309,15 @@ You write it in *rangée*, in an editor that explains every word a script can
 use. If you enabled the LLM, say in your own words what the script should do:
 it writes the script, and you accept it or not.
 
+A script can also ask the LLM about each photo, and use the answer. This one
+gives the keyword "dog" to the photos that show a dog:
+
+```lua
+if image:ask("Is there a dog?", {"yes", "no"}) == "yes" then
+    image:attach_tag("dog")
+end
+```
+
 ![What a script can do in rangée, and how](docs/en/scripts.svg)
 
 All of it on two pages: the
@@ -368,8 +377,6 @@ What is planned and not built yet, roughly in this order:
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.
-- **Ollama in scripts**: a Lua script asks a model about a photo, and uses the
-  answer.
 - **Music for the slideshows**, under Creative Commons licences.
 - **macOS and Windows** versions.
 - **Help with Ollama**: install it from *rangée* and fetch a model that can
@@ -463,7 +470,7 @@ extensions for the Flatpak.
 
 | Work | The model must have | Tried, the best first | Not tried |
 |---|---|---|---|
-| **Looking at photos**: keywords, captions, titles | **Vision**. It answers without thinking first | 1. `qwen3.5:4b`<br>2. `qwen3.5:9b`<br>3. `qwen3-vl:4b-instruct` | `gemma4:e4b`<br>`ministral-3:8b` |
+| **Looking at photos**: keywords, captions, titles, the questions of your scripts | **Vision**. It answers without thinking first | 1. `qwen3.5:4b`<br>2. `qwen3.5:9b`<br>3. `qwen3-vl:4b-instruct` | `gemma4:e4b`<br>`ministral-3:8b` |
 | **Writing**: posts, translations, the address bar | No special ability. It writes your languages well, and answers without thinking first | 1. `qwen3.5:4b`<br>2. `qwen3.5:9b` | `gemma4:e4b`<br>`ministral-3:8b` |
 | **Scripts** in Lua | No special ability. It knows Lua, and has room for 8,000 tokens | 1. `qwen3.5:9b`<br>2. `qwen3.5:4b` | `qwen3-coder:30b` |
 | **Your AI assistant**, over MCP | **Tools**, and vision for it to see the photos. It has room for 32,000 tokens | 1. `qwen3.5:9b`<br>2. `qwen3.5:4b` | `gemma4:e4b`<br>`ministral-3:8b` |

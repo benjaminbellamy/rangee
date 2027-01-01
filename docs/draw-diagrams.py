@@ -191,7 +191,7 @@ def panels(y, h, columns):
 CAN = [
     (BLUE, "It can read", ["file name and date", "camera and lens", "place, city, country", "album and people", "hearts and label", "title and caption", "keywords"], False),
     (GREEN, "It can change", ["your hearts", "the label", "the title", "the caption", "the keywords", "the album", "the mark for the trash"], False),
-    (PURPLE, "If you allow it", ["run another program,", "which gets a copy", "of the photo,", "never the photo itself"], True),
+    (PURPLE, "If you allow it", ["ask the LLM about a photo,", "run another program,", "which gets a copy", "of the photo,", "never the photo itself"], True),
     (LINE, "Never by itself", ["delete a photo", "change the file of a photo", "read your other files", "use the network"], False),
 ]
 panels(196, 196, CAN)
@@ -227,12 +227,12 @@ SHADES = [("#ffdde3", "#4a0614"), ("#ff9aab", "#4a0614"), ("#d9173f", "#fffefd")
 KINDS = [
     (GREEN, "Without AI", "calculated by rangée", [("Sharpness, light, automatic rating", 0), ("Look-alikes", 0)]),
     (BLUE, "AI inside rangée", "small models, nothing to install", [("Find faces, group people", 1), ("See smiles and open eyes", 1), ("Read the text on photos", 1)]),
-    (PURPLE, "LLM in Ollama", "a program you install, on your computer", [("Find the keywords of a photo", 2), ("Sort your keywords", 2), ("Understand the address bar", 2), ("Write, correct and explain scripts", 2), ("Write captions and titles", 3), ("Write and translate posts", 3), ("Fill in the fields of Wikimedia Commons", 3), ("Write the lines of the memories", 3), ("Write the captions of mosaics", 3)]),
+    (PURPLE, "LLM in Ollama", "a program you install, on your computer", [("Find the keywords of a photo", 2), ("Sort your keywords", 2), ("Understand the address bar", 2), ("Write, correct and explain scripts", 2), ("Give your scripts a short answer", 2), ("Write captions and titles", 3), ("Write and translate posts", 3), ("Fill in the fields of Wikimedia Commons", 3), ("Write the lines of the memories", 3), ("Write the captions of mosaics", 3), ("Write texts for your scripts", 3)]),
     (LINE, "Your AI assistant", "a program of yours, off at first", [("Search your photos for it", 1), ("Propose changes, if you agree", 1)]),
 ]
 ROW, LEFT, WIDE = 34, 540, 112
 TITLE = "What AI does in rangée, depending on your choice"
-d = D(1000, 908, TITLE)
+d = D(1000, 976, TITLE)
 lines_at(500, 32, [tr(TITLE)], bold=True, size=20)
 RIGHT = LEFT + 4 * WIDE
 # What each side of the table is: without that, nobody can read it.
@@ -368,7 +368,7 @@ d.save("places")
 TITLE = "Which model of Ollama for which work"
 SIZES = {"qwen3.5:4b": 3.3, "qwen3.5:9b": 6.6, "qwen3-vl:4b-instruct": 3.3, "gemma4:e4b": 6.6, "ministral-3:8b": 6.0, "qwen3-coder:30b": 19}
 WORKS = [
-    (BLUE, "Looking at photos", "keywords, captions, titles", "Vision", "It answers without thinking first.", ["qwen3.5:4b", "qwen3.5:9b", "qwen3-vl:4b-instruct"], ["gemma4:e4b", "ministral-3:8b"]),
+    (BLUE, "Looking at photos", "keywords, captions, titles, scripts", "Vision", "It answers without thinking first.", ["qwen3.5:4b", "qwen3.5:9b", "qwen3-vl:4b-instruct"], ["gemma4:e4b", "ministral-3:8b"]),
     (GREEN, "Writing", "posts, translations, address bar", "No special ability", "It writes your languages well, and answers without thinking first.", ["qwen3.5:4b", "qwen3.5:9b"], ["gemma4:e4b", "ministral-3:8b"]),
     (PURPLE, "Scripts", "write, correct and explain them", "No special ability", "It knows Lua, and has room for 8,000 tokens.", ["qwen3.5:9b", "qwen3.5:4b"], ["qwen3-coder:30b"]),
     (YELLOW, "Your AI assistant", "questions about your photos, over MCP", "Tools", "Vision too, for it to see the photos. It has room for 32,000 tokens.", ["qwen3.5:9b", "qwen3.5:4b"], ["gemma4:e4b", "ministral-3:8b"]),

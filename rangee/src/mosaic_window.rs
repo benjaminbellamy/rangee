@@ -143,8 +143,8 @@ pub struct MosaicWindow {
     waiting: gtk::Box,
     said: gtk::Label,
     count: gtk::SpinButton,
-    places: gtk::DropDown,
-    backgrounds: gtk::DropDown,
+    places: [gtk::CheckButton; 3],
+    backgrounds: [gtk::CheckButton; 2],
     name: gtk::Entry,
     caption: gtk::Entry,
     writing: Writing,
@@ -335,6 +335,50 @@ fn named(of: &gtk::Box, name: &str, control: &impl IsA<gtk::Widget>, why: &str) 
     of.append(&both);
 }
 
+/// Buttons of which one is on, the first at first.
+fn radios<const COUNT: usize>(names: [String; COUNT]) -> [gtk::CheckButton; COUNT] {
+    let buttons = names.map(|name| gtk::CheckButton::with_label(&name));
+    for button in &buttons[1..] {
+        button.set_group(Some(&buttons[0]));
+    }
+    buttons[0].set_active(true);
+    buttons
+}
+
+fn boxed(way: gtk::Orientation, buttons: &[gtk::CheckButton]) -> gtk::Box {
+    let all = gtk::Box::new(
+        way,
+        if way == gtk::Orientation::Vertical {
+            2
+        } else {
+            18
+        },
+    );
+    for button in buttons {
+        all.append(button);
+    }
+    all
+}
+
+/// Which of them is on.
+fn chosen(buttons: &[gtk::CheckButton]) -> usize {
+    let on = buttons.iter().position(|button| button.is_active());
+    on.expect("one of a group is on")
+}
+
+/// Calls this once each time another of them is chosen.
+fn on_change(buttons: &[gtk::CheckButton], changed: impl Fn() + Clone + 'static) {
+    for button in buttons {
+        let changed = changed.clone();
+        button.connect_toggled(move |button| {
+            // The one that goes off tells it too.
+            if button.is_active() {
+                changed();
+            }
+        });
+    }
+}
+
 /// The line below the caption, while a model writes it.
 struct Writing {
     line: gtk::Box,
@@ -407,12 +451,12 @@ impl MosaicWindow {
         let first = if chosen { all } else { all.min(AT_FIRST) };
         let count = gtk::SpinButton::with_range(FEWEST as f64, all as f64, 1.0);
         count.set_value(first as f64);
-        let places = gtk::DropDown::from_strings(&[
-            &tr("In a bar below the photos"),
-            &tr("In a tile among the photos"),
-            &tr("No title"),
+        let places = radios([
+            tr("In a bar below the photos"),
+            tr("In a tile among the photos"),
+            tr("No title"),
         ]);
-        let backgrounds = gtk::DropDown::from_strings(&[&tr("Black"), &tr("White")]);
+        let backgrounds = radios([tr("Black"), tr("White")]);
         let name = field("", "");
         name.set_text(&title.name);
         let caption = field("", "");
@@ -464,13 +508,13 @@ impl MosaicWindow {
         named(
             &side,
             &tr("Where the title goes"),
-            &places,
+            &boxed(gtk::Orientation::Vertical, &places),
             &tr("A bar suits a picture to print, a tile leaves more room to the photos"),
         );
         named(
             &side,
             &tr("Background"),
-            &backgrounds,
+            &boxed(gtk::Orientation::Horizontal, &backgrounds),
             &tr(
                 "White suits a picture to print, and takes less ink. Black makes the colours stand out on a screen",
             ),
@@ -574,10 +618,9 @@ impl MosaicWindow {
             entry.connect_changed(move |_| typed());
         }
         let placed = when(|window| window.titled());
-        self.places.connect_selected_notify(move |_| placed());
+        on_change(&self.places, placed);
         let coloured = when(|window| window.show());
-        self.backgrounds
-            .connect_selected_notify(move |_| coloured());
+        on_change(&self.backgrounds, coloured);
         let asked = when(|window| window.arrange(true));
         self.again.connect_clicked(move |_| asked());
         let copied = when(|window| {
@@ -653,16 +696,12 @@ impl MosaicWindow {
         let title = self.title();
         match title.name.is_empty() && title.when.is_empty() {
             true => Heading::None,
-            false => HEADINGS
-                .get(self.places.selected() as usize)
-                .copied()
-                .unwrap_or(Heading::None),
+            false => HEADINGS[chosen(&self.places)],
         }
     }
 
     fn background(&self) -> Background {
-        let chosen = BACKGROUNDS.get(self.backgrounds.selected() as usize);
-        chosen.copied().unwrap_or(Background::Black)
+        BACKGROUNDS[chosen(&self.backgrounds)]
     }
 
     /// The title or its place changed.
@@ -857,6 +896,11 @@ impl MosaicWindow {
             );
             snapshot.restore();
         }
+        // A white picture on a light window, or a black one on a dark window,
+        // would have no edge. It is not in the mosaic that is made.
+        let edge = gtk::gsk::RoundedRect::from_rect(whole, 0.0);
+        let grey = gdk::RGBA::new(0.5, 0.5, 0.5, 1.0);
+        snapshot.append_border(&edge, &[2.0; 4], &[grey; 4]);
         self.preview.set_paintable(
             snapshot
                 .to_paintable(Some(&graphene::Size::new(whole.width(), whole.height())))

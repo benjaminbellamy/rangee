@@ -66,8 +66,7 @@ fn new_list(
     faces.set_column_spacing(4);
     faces.set_margin_start(12);
     faces.set_margin_end(12);
-    // Selecting by dragging scrolls the page with these; GTK reads them
-    // without checking that they were given.
+    // Moving with the keyboard scrolls the page with these.
     faces.set_hadjustment(&scroller.hadjustment());
     faces.set_vadjustment(&scroller.vadjustment());
     // The tick of a face follows the selection, however it was made.
@@ -92,8 +91,87 @@ fn new_list(
         }
     });
     faces.add_controller(keys);
+    select_by_dragging(&faces);
     scroller.set_child(Some(&faces));
     faces
+}
+
+/// Where a drag over faces started: the face, and those selected before it.
+type DragStart = Option<(i32, Vec<i32>)>;
+
+/// Selects the faces from the one where a drag starts to the one it is over,
+/// with those selected before when Ctrl or Shift is held.
+///
+/// In place of what GTK does: it draws a stepped line around the faces dragged
+/// over, and cairo 1.18 crashes when the page is then drawn again only where
+/// that line has an empty corner.
+fn select_by_dragging(faces: &gtk::FlowBox) {
+    let controllers = faces.observe_controllers();
+    for controller in controllers.iter::<glib::Object>().flatten() {
+        if let Some(of_gtk) = controller.downcast_ref::<gtk::GestureDrag>() {
+            of_gtk.set_propagation_phase(gtk::PropagationPhase::None);
+        }
+    }
+    let drag = gtk::GestureDrag::new();
+    drag.set_button(gdk::BUTTON_PRIMARY);
+    let start: Rc<RefCell<DragStart>> = Rc::default();
+    let dragging = Rc::new(Cell::new(false));
+    let (begun, still) = (start.clone(), dragging.clone());
+    drag.connect_drag_begin(move |drag, x, y| {
+        still.set(false);
+        let list = drag.widget().and_downcast::<gtk::FlowBox>();
+        *begun.borrow_mut() = list.and_then(|list| {
+            let first = list.child_at_pos(x as i32, y as i32)?.index();
+            let adds = drag
+                .current_event_state()
+                .intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::SHIFT_MASK);
+            let before = match adds {
+                true => list
+                    .selected_children()
+                    .iter()
+                    .map(|face| face.index())
+                    .collect(),
+                false => Vec::new(),
+            };
+            Some((first, before))
+        });
+    });
+    drag.connect_drag_update(move |drag, along, down| {
+        let Some(list) = drag.widget().and_downcast::<gtk::FlowBox>() else {
+            return;
+        };
+        let (start, Some((x, y))) = (start.borrow(), drag.start_point()) else {
+            return;
+        };
+        let Some((first, before)) = &*start else {
+            return;
+        };
+        let (to_x, to_y) = (x + along, y + down);
+        // A click that trembles is a click; a drag that comes back to where
+        // it started stays a drag.
+        if !dragging.get() {
+            if !list.drag_check_threshold(x as i32, y as i32, to_x as i32, to_y as i32) {
+                return;
+            }
+            dragging.set(true);
+            drag.set_state(gtk::EventSequenceState::Claimed);
+        }
+        // Between two faces, the last one dragged over stays the end.
+        let Some(last) = list.child_at_pos(to_x as i32, to_y as i32) else {
+            return;
+        };
+        let dragged = (*first).min(last.index())..=(*first).max(last.index());
+        for (index, face) in (0..).map_while(|index| Some((index, list.child_at_index(index)?))) {
+            let wanted = dragged.contains(&index) || before.contains(&index);
+            if wanted != face.is_selected() {
+                match wanted {
+                    true => list.select_child(&face),
+                    false => list.unselect_child(&face),
+                }
+            }
+        }
+    });
+    faces.add_controller(drag);
 }
 
 fn button(

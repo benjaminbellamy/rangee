@@ -41,7 +41,10 @@ LEFT_OUT = re.compile(
 # The Latin names of families and orders.
 LATIN = re.compile(r"(aceae|idae|inae|iformes|oidea|ales)$")
 # Other names that mean something else in the description of a photo.
-MISLEADING = {"object", "stand", "setting"}
+MISLEADING = {
+    "action", "cabinet", "climber", "hanging", "object", "ramp", "setting", "shot", "side", "stand",
+    "stick",
+}
 
 
 def fetched(url, data=None, accept="*/*"):

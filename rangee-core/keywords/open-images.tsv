@@ -796,7 +796,7 @@ cheese	fromage	Käse	queso	formaggio	kaas	cheeses
 eyewear	lunettes	Brillen	gafas	occhiali	brillen	eyewear accessories
 windshield	pare-brise	Windschutzscheibe	parabrisas	parabrezza	windscherm	windscreen
 layered hair		Stufenschnitt				
-airport apron	aire de stationnement	Vorfeld	plataforma	area di stazionamento	platform	airport ramp|airport tarmac|ramp
+airport apron	aire de stationnement	Vorfeld	plataforma	area di stazionamento	platform	airport ramp|airport tarmac
 shelving	rayonnage	Regale	estantería	scaffalatura	schappen	
 personal computer hardware	matériel informatique	Computerhardware	hardware de ordenador	componenti del computer	computerhardware	
 butterfly	papillon	Schmetterling	mariposa	farfalla	vlinder	butterflies|butterflys|rhopalocera
@@ -911,7 +911,7 @@ computer keyboard	clavier d'ordinateur	Computertastatur	teclado	tastiera	toetsen
 rapid	rapides	Stromschnelle	rápido	rapida	stroomversnelling	rapids
 active undergarment						
 rose family	famille des roses	Rosengewächse	familia de las rosas	famiglia delle rose	rozenfamilie	
-garnish	accompagnement	Garnitur	guarnición	guarnizione	garnering	side|side item|side order
+garnish	accompagnement	Garnitur	guarnición	guarnizione	garnering	side item|side order
 box	boîte	Kasten	caja	scatola	doos	boxes|storage box
 microcontroller	microcontrôleur	Mikrocontroller	microcontrolador	microcontrollore	microcontroller	mcu|microcontroller unit|mpu|single-chip microcomputer|soc
 bangs	frange	Pony	flequillo	frangia	pony	fringe
@@ -3006,7 +3006,7 @@ website	site web	Website	sitio web	sito web	website	internet site|websites|world
 turkey	dinde	Truthahn	pavo	tacchino	kalkoen	meleagris|turkey bird|turkey genus
 volkswagen type 2						
 wood rabbit		Baumwollschwanzkaninchen				cottontail rabbit|sylvilagus
-british bulldogs	L'Épervier				Hollandse leeuwen	action|bacca|baccare|black tom|blackthorn|bulldogs charge|bullies|bullrush|chinese wall|click|cock heaving|cock-a-rooster|cockaroosha|cockarusty|cockie duntie|crack the whip|dare-goal|dog and deer,|fishy fishy|fox and dowdy|fox and geese|fox-a'-dowdy|hill dill|hill, dill, come over the hill|hop and dodge|hop the barger|hopping bases|hopping caesar|hopping cockerals|hopping jinny|hoppy bowfie|king caesar|king senio|kingasini|pom-pom-pete-away|pom-pom-pull-away|pom-pom-pullaway|pull away|pullaway|pum-pum-pullaway|pump-pump-pullaway|rexa-boxa-king|rushing bases|russian bulldog|sharks and minnows|simply bulldogs
+british bulldogs	L'Épervier				Hollandse leeuwen	bacca|baccare|black tom|blackthorn|bulldogs charge|bullies|bullrush|chinese wall|click|cock heaving|cock-a-rooster|cockaroosha|cockarusty|cockie duntie|crack the whip|dare-goal|dog and deer,|fishy fishy|fox and dowdy|fox and geese|fox-a'-dowdy|hill dill|hill, dill, come over the hill|hop and dodge|hop the barger|hopping bases|hopping caesar|hopping cockerals|hopping jinny|hoppy bowfie|king caesar|king senio|kingasini|pom-pom-pete-away|pom-pom-pull-away|pom-pom-pullaway|pull away|pullaway|pum-pum-pullaway|pump-pump-pullaway|rexa-boxa-king|rushing bases|russian bulldog|sharks and minnows|simply bulldogs
 fly		Zweiflügler		Ditteri	tweevleugeligen	dipteran|dipterans|dipterous|flies|true flies|true fly
 chrysanths		Chrysanthemen				chrysanthemum|florist's daisy|hardy garden mum
 para table tennis	tennis de table		Tenis de mesa adaptado	Tennistavolo paralimpico	tafeltennis voor gehandicapten	
@@ -4043,7 +4043,7 @@ bull riding		Bullenreiten	monta de toros		stierenrijden	bullriding
 barbary sheep	Mouflon à manchettes	Mähnenspringer			Manenschaap	
 cross-stitch	point de croix	Kreuzstich	punto de cruz	punto croce	kruissteek	cross stitch|cross-stitch embroidery
 oyster mushroom		Austern-Seitling			gewone oesterzwam	pearl oyster mushroom|tree oyster mushroom
-tapestry	tapisserie	Bildwirkerei	tapiz	arazzo	wandtapijt	gobelin|hanging|woven tapestry
+tapestry	tapisserie	Bildwirkerei	tapiz	arazzo	wandtapijt	gobelin|woven tapestry
 grave	tombe	Grab	sepultura	sepoltura	graf	burial site|grave (place of interment)
 condor	condor	Kondor	cóndor	Condor	condor	
 gerbera	Gerbera	Gerbera	Gerbera	Gerbera	Gerbera	african daisy.
@@ -4097,7 +4097,7 @@ radio telescope	radiotélescope	Radioteleskop	radiotelescopio	radiotelescopio	ra
 wreath	couronne de fleurs	Kranz	corona de flores	corona di fiori	krans	floral wreath|flower crowns|garland
 dreadnought	dreadnought	Großlinienschiff	dreadnought	dreadnought	dreadnought	dreadnought battleship
 chutney	chutney	Chutney	chutney	chutney	chutney	chatney|chatni
-computer case	boîtier d'ordinateur	Computergehäuse	carcasa	case	computerkast	base unit|cabinet|computer box|computer chassis|computer enclosure|pc case
+computer case	boîtier d'ordinateur	Computergehäuse	carcasa	case	computerkast	base unit|computer box|computer chassis|computer enclosure|pc case
 choi kwang-do			Choi Kwang Do			
 eye shadow	Fard à paupières	Lidschatten	sombra de ojos	ombretto	Oogschaduw	
 bean	haricot	Bohne	legumbre	legume	boon	beans
@@ -4968,7 +4968,7 @@ electrical connector	connectique	Steckverbinder	conector eléctrico	connettore e
 olive	olivier européen	Olivenbaum	Olivo		olijf	olive tree
 wedding reception	réception de mariage	Hochzeitsparty	Recepción de boda	ricevimento nuziale		
 powder	poudre	Pulver	polvo	polvere	poeder	powder material|powdered|powders
-cigar	cigare	Zigarre	puro	sigaro	sigaar	cigars|stick
+cigar	cigare	Zigarre	puro	sigaro	sigaar	cigars
 seaplane tender	transport d'hydravions	Flugzeugmutterschiff	portahidroaviones	nave appoggio idrovolanti	Vliegtuigmoederschip	av
 loft			loft	loft	vliering	
 eastern grey kangaroo	Kangourou géant	Östliches Graues Riesenkänguru			Grijze reuzenkangoeroe	forester kangaroo|great grey kangaroo
@@ -7708,7 +7708,7 @@ giant oceanic manta ray	Raie manta océanique	Riesenmanta	Manta birostris	Manta 
 ranch dressing	Sauce ranch	Ranch-Dressing	Aderezo ranchero	salsa ranch	Ranch dressing	
 tradescantia	Tradescantia	Dreimasterblumen	Tradescantia	Tradescantia	Tradescantia	spiderwort|spiderworts
 siu yeh						
-vine	plante grimpante	Kletterpflanze	Planta de guía	pianta rampicante	klimplant	climber|climbing plant|climbing plants|creeper|vines
+vine	plante grimpante	Kletterpflanze	Planta de guía	pianta rampicante	klimplant	climbing plant|climbing plants|creeper|vines
 russet burbank potato	Russet Burbank					
 tárogató	tárogató	Tárogató	tarogato	taragot	taragot	taragot|tarakava|tarogato|torogoată
 machaca			machaca	Machaca		
@@ -10108,7 +10108,7 @@ ninjutsu	Ninjutsu	Ninjutsu	Ninjutsu	Ninjutsu	Ninjutsu	ninja moves|ninpō
 baghara baingan	bagara baingan			baghara baingan	Baghara baingan	
 ford fairlane 500 skyliner						
 solifugae	Solifugae	Walzenspinnen	Solifugae	Solifugae	rolspinnen	camel spider|solifuge|sun spider|wind scorpion
-injection	injection	Injektion	inyección	iniezione	injectie	injections|shot
+injection	injection	Injektion	inyección	iniezione	injectie	injections
 dog food	nourriture pour chien	Hundefutter	comida para perros	Cibo per cani	hondenvoer	
 snow bunting	Bruant des neiges	Schneeammer			Sneeuwgors	
 thymelicus	Thymelicus	Thymelicus	Thymelicus	Thymelicus	Thymelicus	

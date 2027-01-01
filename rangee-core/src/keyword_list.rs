@@ -180,6 +180,7 @@ mod tests {
     fn other_names_and_longer_ones_lead_to_the_word_of_the_list() {
         for (said, word) in [
             ("baby", "infant"),
+            ("curtains", "curtain"),
             ("cow", "cattle"),
             ("wooden floor", "floor"),
             ("wooden_floor", "floor"),
@@ -202,6 +203,24 @@ mod tests {
             "lanyard",
             "",
             " ",
+        ] {
+            assert_eq!(listed(said), None, "{said}");
+        }
+    }
+
+    #[test]
+    fn a_common_word_is_not_the_other_name_of_something_rare() {
+        // A children's game, an injection, a cigar, a computer case, an
+        // airport apron, a tapestry, a garnish and a vine have these other names.
+        for said in [
+            "action",
+            "action shot",
+            "stick",
+            "cabinet",
+            "ramp",
+            "hanging",
+            "side",
+            "climber",
         ] {
             assert_eq!(listed(said), None, "{said}");
         }

@@ -113,8 +113,30 @@ p { max-width: 65ch; margin: 0 0 10px; }
 li { margin-bottom: 4px; }
 code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
 pre { margin: 0; padding: 12px 16px; border-radius: 8px; background: var(--code); overflow-x: auto; font-size: 15px; line-height: 1.5; }
+pre .remark { color: light-dark(#6b5560, #b79aa8); }
+pre .text { color: light-dark(#0b6b3a, #8fe0a8); }
+pre .word { color: light-dark(#a8255a, #ff9fc2); font-weight: 600; }
+pre .number { color: light-dark(#6a35b0, #cdb0ff); }
 a { color: var(--link); }
 a:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }"""
+
+
+# In this order: nothing inside a remark or a text is looked at again.
+LUA = re.compile(
+    r"(?P<remark>--[^\n]*)"
+    r"|(?P<text>\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*')"
+    r"|(?P<word>\b(?:and|break|do|else|elseif|end|false|for|function|goto|if|in|local|nil|not|or|repeat|return|then|true|until|while)\b)"
+    r"|(?P<number>\b\d+(?:\.\d+)?\b)")
+
+
+def coloured(code):
+    """Lua with its words in colours, as HTML."""
+    shown, at = [], 0
+    for found in LUA.finditer(code):
+        shown.append(html.escape(code[at:found.start()], quote=False))
+        shown.append(f'<span class="{found.lastgroup}">{html.escape(found[0], quote=False)}</span>')
+        at = found.end()
+    return "".join(shown) + html.escape(code[at:], quote=False)
 
 
 def page(name, language, text):
@@ -127,7 +149,7 @@ def page(name, language, text):
         line = lines[at]
         if line == "```lua":
             end = lines.index("```", at)
-            body.append("<pre tabindex=\"0\"><code>" + html.escape("\n".join(lines[at + 1:end]), quote=False) + "</code></pre>")
+            body.append("<pre tabindex=\"0\"><code>" + coloured("\n".join(lines[at + 1:end])) + "</code></pre>")
             at = end
         elif line.startswith("#"):
             marks, heading = line.split(" ", 1)

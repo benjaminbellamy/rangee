@@ -12,6 +12,8 @@ use gettextrs::gettext as tr;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib, graphene, pango};
 
+use sourceview5::prelude::BufferExt;
+
 use crate::message::{Message, post};
 use crate::settings::LANGUAGES;
 use crate::window::{close_on_escape, language_names};
@@ -186,7 +188,11 @@ enum Block {
         depth: usize,
         text: String,
     },
-    Code(String),
+    Code {
+        text: String,
+        /// Whether it is said to be Lua: its words have colours.
+        lua: bool,
+    },
     Picture {
         said: String,
         file: String,
@@ -214,13 +220,17 @@ fn picture(line: &str) -> Option<(&str, &str)> {
 
 fn parse(document: &str) -> Vec<Block> {
     let mut blocks: Vec<Block> = Vec::new();
-    let mut code: Option<String> = None;
+    let mut code: Option<(String, bool)> = None;
     // Whether the next line of text goes on with the block before it.
     let mut open = false;
     for line in document.lines() {
-        if let Some(lines) = &mut code {
+        if let Some((lines, lua)) = &mut code {
             if line.trim_start().starts_with("```") {
-                blocks.push(Block::Code(code.take().unwrap_or_default()));
+                blocks.push(Block::Code {
+                    text: std::mem::take(lines),
+                    lua: *lua,
+                });
+                code = None;
             } else {
                 if !lines.is_empty() {
                     lines.push('\n');
@@ -232,7 +242,7 @@ fn parse(document: &str) -> Vec<Block> {
         let text = line.trim_start();
         let indent = line.len() - text.len();
         if text.starts_with("```") {
-            code = Some(String::new());
+            code = Some((String::new(), text == "```lua"));
             open = false;
         } else if text.is_empty() {
             open = false;
@@ -869,6 +879,43 @@ fn coloured(svg: &'static [u8], dark: bool) -> glib::Bytes {
     }
 }
 
+/// Lua in the colours of the script editor, for the theme in use.
+fn lua_markup(code: &str) -> String {
+    let buffer = sourceview5::Buffer::new(None);
+    let lua = sourceview5::LanguageManager::default().language("lua");
+    buffer.set_language(lua.as_ref());
+    let scheme = match adw::StyleManager::default().is_dark() {
+        true => "Adwaita-dark",
+        false => "Adwaita",
+    };
+    let schemes = sourceview5::StyleSchemeManager::default();
+    buffer.set_style_scheme(schemes.scheme(scheme).as_ref());
+    buffer.set_text(code);
+    let (mut from, end) = buffer.bounds();
+    buffer.ensure_highlight(&from, &end);
+    let mut markup = String::new();
+    while from < end {
+        let mut to = from;
+        to.forward_to_tag_toggle(None::<&gtk::TextTag>);
+        let words = glib::markup_escape_text(&buffer.text(&from, &to, false)).to_string();
+        // The last of them is drawn over the others.
+        let mut tags = from.tags().into_iter().rev();
+        let colour = tags.find(|tag| tag.is_foreground_set());
+        match colour.and_then(|tag| tag.foreground_rgba()) {
+            Some(colour) => {
+                let [red, green, blue] = [colour.red(), colour.green(), colour.blue()]
+                    .map(|part| (part * 255.0).round() as u8);
+                markup.push_str(&format!(
+                    "<span foreground=\"#{red:02x}{green:02x}{blue:02x}\">{words}</span>"
+                ));
+            }
+            None => markup.push_str(&words),
+        }
+        from = to;
+    }
+    markup
+}
+
 /// The headings of a document, each leading to its place in the text, and
 /// that text.
 fn laid_out(manual: &'static Manual, document: &str) -> Page {
@@ -948,8 +995,11 @@ fn laid_out(manual: &'static Manual, document: &str) -> Page {
                     lines: lines.clone(),
                 });
             }
-            Block::Code(code) => {
+            Block::Code { text: code, lua } => {
                 let label = gtk::Label::new(Some(&code));
+                if lua {
+                    label.set_markup(&lua_markup(&code));
+                }
                 label.set_xalign(0.0);
                 label.set_selectable(true);
                 label.add_css_class("monospace");
@@ -1051,7 +1101,10 @@ mod tests {
                     said: "Said".to_string(),
                     file: "a.svg".to_string()
                 },
-                Block::Code("cd \"x\"\n  two".to_string()),
+                Block::Code {
+                    text: "cd \"x\"\n  two".to_string(),
+                    lua: false,
+                },
             ]
         );
     }
@@ -1248,7 +1301,7 @@ mod tests {
                             links += 1;
                         }
                     }
-                    Block::Heading { .. } | Block::Code(_) => {}
+                    Block::Heading { .. } | Block::Code { .. } => {}
                 }
             }
             assert!(between >= 2, "{language}: the pages lead to each other");

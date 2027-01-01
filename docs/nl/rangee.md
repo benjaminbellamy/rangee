@@ -2873,11 +2873,31 @@ waarmee *rangée* werkt, wat het gebruikt of waarop het is geprobeerd:
   [Lua](https://www.lua.org), [SQLite](https://www.sqlite.org),
   [GNOME](https://www.gnome.org), [GTK](https://www.gtk.org),
   [GStreamer](https://gstreamer.freedesktop.org),
-  [Flatpak](https://flatpak.org), [Flathub](https://flathub.org),
-  [Montserrat](https://github.com/JulietaUla/Montserrat).
+  [Flatpak](https://flatpak.org), [Flathub](https://flathub.org).
 - **Computers en camera’s**: [Linux](https://www.kernel.org),
   [Ubuntu](https://ubuntu.com), [Debian](https://www.debian.org),
   [Windows](https://www.microsoft.com/windows),
   [macOS](https://www.apple.com/macos), [NVIDIA](https://www.nvidia.com),
   [AMD](https://www.amd.com), [Fujifilm](https://www.fujifilm.com),
   [Bluetooth](https://www.bluetooth.com).
+
+*rangée* gebruikt ook bronnen die anderen hebben gemaakt. Dank aan de makers:
+
+- **Lettertype**: [Montserrat](https://github.com/JulietaUla/Montserrat), voor
+  de titels van de diavoorstellingen, de mozaïeken en de trefwoordenwolk ([SIL
+  Open Font License 1.1](https://openfontlicense.org)).
+- **Trefwoorden**: de woorden van [Open
+  Images](https://storage.googleapis.com/openimages/web/index.html) van Google
+  (Apache 2.0 en [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) en
+  hun vertalingen uit [Wikidata](https://www.wikidata.org)
+  ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
+- **Modellen die gezichten vinden**:
+  [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker)
+  van Google en SFace van [OpenCV](https://opencv.org) (Apache 2.0).
+- **Modellen die tekst lezen**: PP-OCRv5 van
+  [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache 2.0).
+- **Kaarten en plaatsnamen**: © de bijdragers van
+  [OpenStreetMap](https://www.openstreetmap.org/copyright)
+  ([ODbL](https://opendatacommons.org/licenses/odbl/)).
+- **Woorden van de wachtwoordzinnen**: de Engelse lijst van [BIP
+  39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).

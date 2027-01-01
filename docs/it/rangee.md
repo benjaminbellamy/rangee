@@ -2821,11 +2821,31 @@ rispettivi proprietari, e sono citati solo per dire con che cosa funziona
   [Lua](https://www.lua.org), [SQLite](https://www.sqlite.org),
   [GNOME](https://www.gnome.org), [GTK](https://www.gtk.org),
   [GStreamer](https://gstreamer.freedesktop.org),
-  [Flatpak](https://flatpak.org), [Flathub](https://flathub.org),
-  [Montserrat](https://github.com/JulietaUla/Montserrat).
+  [Flatpak](https://flatpak.org), [Flathub](https://flathub.org).
 - **Computer e fotocamere**: [Linux](https://www.kernel.org),
   [Ubuntu](https://ubuntu.com), [Debian](https://www.debian.org),
   [Windows](https://www.microsoft.com/windows),
   [macOS](https://www.apple.com/macos), [NVIDIA](https://www.nvidia.com),
   [AMD](https://www.amd.com), [Fujifilm](https://www.fujifilm.com),
   [Bluetooth](https://www.bluetooth.com).
+
+*rangée* usa anche risorse create da altri. Grazie ai loro autori:
+
+- **Carattere**: [Montserrat](https://github.com/JulietaUla/Montserrat), per i
+  titoli delle presentazioni, i mosaici e la nuvola di parole chiave ([SIL Open
+  Font License 1.1](https://openfontlicense.org)).
+- **Parole chiave**: le parole di [Open
+  Images](https://storage.googleapis.com/openimages/web/index.html), di Google
+  (Apache 2.0 e [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), e
+  le loro traduzioni da [Wikidata](https://www.wikidata.org)
+  ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
+- **Modelli che trovano i volti**:
+  [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),
+  di Google, e SFace, di [OpenCV](https://opencv.org) (Apache 2.0).
+- **Modelli che leggono il testo**: PP-OCRv5, di
+  [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache 2.0).
+- **Mappe e nomi dei luoghi**: © i collaboratori di
+  [OpenStreetMap](https://www.openstreetmap.org/copyright)
+  ([ODbL](https://opendatacommons.org/licenses/odbl/)).
+- **Parole delle passphrase**: l'elenco inglese di [BIP
+  39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).

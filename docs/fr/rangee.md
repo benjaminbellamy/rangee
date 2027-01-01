@@ -2914,11 +2914,32 @@ appartiennent à leurs propriétaires, et ne sont cités que pour dire avec quoi
   [Lua](https://www.lua.org), [SQLite](https://www.sqlite.org),
   [GNOME](https://www.gnome.org), [GTK](https://www.gtk.org),
   [GStreamer](https://gstreamer.freedesktop.org),
-  [Flatpak](https://flatpak.org), [Flathub](https://flathub.org),
-  [Montserrat](https://github.com/JulietaUla/Montserrat).
+  [Flatpak](https://flatpak.org), [Flathub](https://flathub.org).
 - **Ordinateurs et appareils photo** : [Linux](https://www.kernel.org),
   [Ubuntu](https://ubuntu.com), [Debian](https://www.debian.org),
   [Windows](https://www.microsoft.com/windows),
   [macOS](https://www.apple.com/macos), [NVIDIA](https://www.nvidia.com),
   [AMD](https://www.amd.com), [Fujifilm](https://www.fujifilm.com),
   [Bluetooth](https://www.bluetooth.com).
+
+*rangée* utilise aussi des ressources faites par d’autres. Merci à leurs
+auteurs :
+
+- **Police** : [Montserrat](https://github.com/JulietaUla/Montserrat), pour les
+  titres des diaporamas, les mosaïques et le nuage de mots-clés ([SIL Open Font
+  License 1.1](https://openfontlicense.org)).
+- **Mots-clés** : les mots d’[Open
+  Images](https://storage.googleapis.com/openimages/web/index.html), de Google
+  (Apache 2.0 et [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), et
+  leurs traductions venant de [Wikidata](https://www.wikidata.org)
+  ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
+- **Modèles qui trouvent les visages** :
+  [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),
+  de Google, et SFace, d’[OpenCV](https://opencv.org) (Apache 2.0).
+- **Modèles qui lisent le texte** : PP-OCRv5, de
+  [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache 2.0).
+- **Cartes et noms de lieux** : © les contributeurs
+  d’[OpenStreetMap](https://www.openstreetmap.org/copyright)
+  ([ODbL](https://opendatacommons.org/licenses/odbl/)).
+- **Mots des phrases secrètes** : la liste anglaise de [BIP
+  39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).

@@ -603,11 +603,31 @@ what it was tried on:
   [Lua](https://www.lua.org), [SQLite](https://www.sqlite.org),
   [GNOME](https://www.gnome.org), [GTK](https://www.gtk.org),
   [GStreamer](https://gstreamer.freedesktop.org),
-  [Flatpak](https://flatpak.org), [Flathub](https://flathub.org),
-  [Montserrat](https://github.com/JulietaUla/Montserrat).
+  [Flatpak](https://flatpak.org), [Flathub](https://flathub.org).
 - **Computers and cameras**: [Linux](https://www.kernel.org),
   [Ubuntu](https://ubuntu.com), [Debian](https://www.debian.org),
   [Windows](https://www.microsoft.com/windows),
   [macOS](https://www.apple.com/macos), [NVIDIA](https://www.nvidia.com),
   [AMD](https://www.amd.com), [Fujifilm](https://www.fujifilm.com),
   [Bluetooth](https://www.bluetooth.com).
+
+*rangée* also uses resources made by others. Thank you to their authors:
+
+- **Font**: [Montserrat](https://github.com/JulietaUla/Montserrat), for the
+  titles of the slideshows, the mosaics and the cloud of keywords ([SIL Open
+  Font License 1.1](https://openfontlicense.org)).
+- **Keywords**: the words of [Open
+  Images](https://storage.googleapis.com/openimages/web/index.html) by Google
+  (Apache 2.0 and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)),
+  and their translations from [Wikidata](https://www.wikidata.org)
+  ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
+- **Models that find faces**:
+  [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker)
+  by Google and SFace by [OpenCV](https://opencv.org) (Apache 2.0).
+- **Models that read text**: PP-OCRv5 by
+  [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache 2.0).
+- **Maps and names of places**: © the contributors of
+  [OpenStreetMap](https://www.openstreetmap.org/copyright)
+  ([ODbL](https://opendatacommons.org/licenses/odbl/)).
+- **Words of the passphrases**: the English list of [BIP
+  39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).

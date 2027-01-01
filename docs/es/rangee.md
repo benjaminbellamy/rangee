@@ -2830,11 +2830,31 @@ funciona *rangée*, qué utiliza o en qué se ha probado:
   [Lua](https://www.lua.org), [SQLite](https://www.sqlite.org),
   [GNOME](https://www.gnome.org), [GTK](https://www.gtk.org),
   [GStreamer](https://gstreamer.freedesktop.org),
-  [Flatpak](https://flatpak.org), [Flathub](https://flathub.org),
-  [Montserrat](https://github.com/JulietaUla/Montserrat).
+  [Flatpak](https://flatpak.org), [Flathub](https://flathub.org).
 - **Ordenadores y cámaras**: [Linux](https://www.kernel.org),
   [Ubuntu](https://ubuntu.com), [Debian](https://www.debian.org),
   [Windows](https://www.microsoft.com/windows),
   [macOS](https://www.apple.com/macos), [NVIDIA](https://www.nvidia.com),
   [AMD](https://www.amd.com), [Fujifilm](https://www.fujifilm.com),
   [Bluetooth](https://www.bluetooth.com).
+
+*rangée* también usa recursos hechos por otras personas. Gracias a sus autores:
+
+- **Tipo de letra**: [Montserrat](https://github.com/JulietaUla/Montserrat),
+  para los títulos de los pases de diapositivas, los mosaicos y la nube de
+  palabras clave ([SIL Open Font License 1.1](https://openfontlicense.org)).
+- **Palabras clave**: las palabras de [Open
+  Images](https://storage.googleapis.com/openimages/web/index.html), de Google
+  (Apache 2.0 y [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), y
+  sus traducciones de [Wikidata](https://www.wikidata.org)
+  ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
+- **Modelos que encuentran las caras**:
+  [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),
+  de Google, y SFace, de [OpenCV](https://opencv.org) (Apache 2.0).
+- **Modelos que leen el texto**: PP-OCRv5, de
+  [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache 2.0).
+- **Mapas y nombres de lugares**: © los colaboradores de
+  [OpenStreetMap](https://www.openstreetmap.org/copyright)
+  ([ODbL](https://opendatacommons.org/licenses/odbl/)).
+- **Palabras de las frases de contraseña**: la lista inglesa de [BIP
+  39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).

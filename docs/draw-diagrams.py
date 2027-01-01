@@ -3,7 +3,7 @@
 
     docs/draw-diagrams.py LANGUAGE
 
-writes the eleven pictures in docs/LANGUAGE, and for "en" the one the
+writes the twelve pictures in docs/LANGUAGE, and for "en" the one the
 website shows. For a language other than "en",
 docs/LANGUAGE/diagrams.json gives each English text its translation; a text
 it lacks is an error. The pictures have no background, and colours of their
@@ -363,6 +363,37 @@ for y, to, color in [(180, 180, GREEN), (240, 366, PURPLE), (300, 560, YELLOW)]:
 for y, color, label in [(170, GREEN, "Sync"), (262, PURPLE, "Back up"), (394, YELLOW, "Share")]:
     d.text(554, y, [label], anchor="end", color=color)
 d.save("places")
+
+# 12. What a model of Ollama must be able to do, and which ones do it
+TITLE = "Which model of Ollama for which work"
+SIZES = {"qwen3.5:4b": 3.3, "qwen3.5:9b": 6.6, "qwen3-vl:4b-instruct": 3.3, "gemma4:e4b": 6.6, "ministral-3:8b": 6.0, "qwen3-coder:30b": 19}
+WORKS = [
+    (BLUE, "Looking at photos", "keywords, captions, titles", "Vision", "It answers without thinking first.", ["qwen3.5:4b", "qwen3.5:9b", "qwen3-vl:4b-instruct"], ["gemma4:e4b", "ministral-3:8b"]),
+    (GREEN, "Writing", "posts, translations, address bar", "No special ability", "It writes your languages well, and answers without thinking first.", ["qwen3.5:4b", "qwen3.5:9b"], ["gemma4:e4b", "ministral-3:8b"]),
+    (PURPLE, "Scripts", "write, correct and explain them", "No special ability", "It knows Lua, and has room for 8,000 tokens.", ["qwen3.5:9b", "qwen3.5:4b"], ["qwen3-coder:30b"]),
+    (YELLOW, "Your AI assistant", "questions about your photos, over MCP", "Tools", "Vision too, for it to see the photos. It has room for 32,000 tokens.", ["qwen3.5:9b", "qwen3.5:4b"], ["gemma4:e4b", "ministral-3:8b"]),
+]
+COLUMNS = [(36, "Work"), (262, "What the model must have"), (516, "Tried, the best first"), (768, "Not tried")]
+d = D(1000, 562, TITLE)
+lines_at(500, 32, [tr(TITLE)], bold=True, size=20)
+for x, name in COLUMNS:
+    lines_at(x, 70, [tr(name)], anchor="start", bold=True, size=15)
+for row, (color, work, what, ability, more, tried, others) in enumerate(WORKS):
+    top = 84 + row * 106
+    d.b.append(f'  <rect x="20" y="{top}" width="960" height="96" rx="10" fill="{color}" fill-opacity="0.12" stroke="{color}" stroke-width="1.5"/>')
+    lines_at(COLUMNS[0][0], top + 28, [tr(work)], anchor="start", bold=True, size=15, color=color)
+    lines_at(COLUMNS[0][0], top + 48, wrapped(tr(what), 30), anchor="start", size=12)
+    lines_at(COLUMNS[1][0], top + 28, [tr(ability)], anchor="start", bold=True)
+    lines_at(COLUMNS[1][0], top + 48, wrapped(tr(more), 36), anchor="start", size=12)
+    for x, models, numbered in [(COLUMNS[2][0], tried, True), (COLUMNS[3][0], others, False)]:
+        for at, model in enumerate(models):
+            size = f"{SIZES[model]} GB".replace(".", "." if language == "en" else ",")
+            size = size.replace("GB", "Go") if language == "fr" else size
+            number = f"{at + 1}. " if numbered else ""
+            d.b.append(f'  <text x="{x}" y="{top + 28 + at * 24}" fill="{INK}">{number}<tspan{" font-weight=\"bold\"" if numbered and at == 0 else ""}>{model}</tspan><tspan fill="{LINE}" font-size="12" dx="8">{size}</tspan></text>')
+lines_at(500, 526, [tr("The size is that of the download. To be fast, a model needs about as much memory on the graphics card.")], size=12)
+lines_at(500, 546, [tr("With 8 GB on the card, qwen3.5:4b for the first three is a good start: one model to load, and it is fast.")], size=12)
+d.save("models")
 
 if language == "texts":
     print("\n".join(dict.fromkeys(texts)))

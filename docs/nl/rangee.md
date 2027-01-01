@@ -1845,6 +1845,15 @@ begin `qwen3.5:4b`, en scripts gebruiken het model dat teksten schrijft tot
 u een ander kiest. Is er een niet geïnstalleerd, dan tonen de instellingen
 de opdracht daarvoor.
 
+Wat elk werk van een model vraagt, en de modellen waaruit u kunt kiezen:
+
+![Welk model van Ollama voor welk werk](models.svg)
+
+De vermogens zijn die welke de pagina van een model bij
+[Ollama](https://ollama.com/search) toont: “vision”, “tools”. Voor het bekijken
+van foto’s bieden de instellingen alleen modellen aan die kunnen zien. De niet
+geprobeerde hebben de nodige vermogens; meer is hier niet over ze bekend.
+
 Bijschriften kunnen in 15 talen zijn: Engels, Frans, Duits, Spaans,
 Italiaans, Nederlands, Catalaans, Chinees, Indonesisch, Japans, Portugees,
 Russisch, Zweeds, Thais en Vietnamees. Er zijn twee modellen in 36 talen
@@ -2994,6 +3003,8 @@ waarmee *rangée* werkt, wat het gebruikt of waarop het is geprobeerd:
 - **AI**: [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
+  [Gemma](https://deepmind.google/models/gemma/),
+  [Mistral AI](https://mistral.ai),
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
   [OpenCV](https://opencv.org),
   [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),

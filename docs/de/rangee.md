@@ -1877,6 +1877,16 @@ es anfangs `qwen3.5:4b`, und Skripte verwenden das, das die Texte schreibt,
 bis Sie ein anderes wählen. Ist eines nicht installiert, zeigen die
 Einstellungen den Befehl dafür.
 
+Was jede Arbeit von einem Modell verlangt, und welche Modelle zur Wahl stehen:
+
+![Welches Ollama-Modell für welche Arbeit](models.svg)
+
+Die Fähigkeiten sind die, die die Seite eines Modells bei
+[Ollama](https://ollama.com/search) zeigt: „vision“, „tools“. Zum Ansehen der
+Fotos bieten die Einstellungen nur Modelle an, die sehen können. Die nicht
+ausprobierten haben die nötigen Fähigkeiten; mehr ist hier nicht über sie
+bekannt.
+
 Bildunterschriften gibt es in 15 Sprachen: Englisch, Französisch, Deutsch,
 Spanisch, Italienisch, Niederländisch, Katalanisch, Chinesisch, Indonesisch,
 Japanisch, Portugiesisch, Russisch, Schwedisch, Thailändisch und
@@ -3053,6 +3063,8 @@ ausprobiert wurde:
 - **KI**: [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
+  [Gemma](https://deepmind.google/models/gemma/),
+  [Mistral AI](https://mistral.ai),
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
   [OpenCV](https://opencv.org),
   [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),

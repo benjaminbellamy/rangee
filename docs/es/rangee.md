@@ -1813,6 +1813,15 @@ los textos y otro es para los scripts. Al principio, los dos primeros son
 otro. Cuando uno no está instalado, la configuración muestra el comando que
 hay que escribir.
 
+Lo que cada trabajo pide a un modelo, y los modelos entre los que elegir:
+
+![Qué modelo de Ollama para qué trabajo](models.svg)
+
+Las capacidades son las que muestra la página de un modelo en
+[Ollama](https://ollama.com/search): «vision», «tools». Para mirar las fotos,
+la configuración solo ofrece modelos que tienen visión. Los que están sin
+probar tienen las capacidades necesarias, y aquí no se sabe nada más de ellos.
+
 Los pies de foto pueden estar en 15 idiomas: inglés, francés, alemán,
 español, italiano, neerlandés, catalán, chino, indonesio, japonés,
 portugués, ruso, sueco, tailandés y vietnamita. Dos modelos se probaron
@@ -2951,6 +2960,8 @@ funciona *rangée*, qué utiliza o en qué se ha probado:
 - **IA**: [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
+  [Gemma](https://deepmind.google/models/gemma/),
+  [Mistral AI](https://mistral.ai),
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
   [OpenCV](https://opencv.org),
   [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),

@@ -1874,6 +1874,16 @@ autre écrit les textes, et le dernier sert aux scripts. Au départ, c’est
 les textes tant que vous n’en choisissez pas un autre. Quand l’un n’est pas
 installé, les paramètres montrent la commande à taper.
 
+Ce que chaque travail demande à un modèle, et les modèles parmi lesquels
+choisir :
+
+![Quel modèle d’Ollama pour quel travail](models.svg)
+
+Les capacités sont celles que montre la page d’un modèle sur
+[Ollama](https://ollama.com/search) : « vision », « tools ». Pour regarder les
+photos, les paramètres ne proposent que des modèles qui ont la vision. Ceux qui
+ne sont pas essayés ont les capacités qu’il faut, et on n’en sait pas plus ici.
+
 Les légendes peuvent être en 15 langues : anglais, français, allemand,
 espagnol, italien, néerlandais, catalan, chinois, indonésien, japonais,
 portugais, russe, suédois, thaï et vietnamien. Deux modèles ont été essayés
@@ -3039,6 +3049,8 @@ appartiennent à leurs propriétaires, et ne sont cités que pour dire avec quoi
 - **IA** : [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
+  [Gemma](https://deepmind.google/models/gemma/),
+  [Mistral AI](https://mistral.ai),
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
   [OpenCV](https://opencv.org),
   [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),

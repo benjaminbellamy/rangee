@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="562" viewBox="0 0 1000 562" font-family="sans-serif" font-size="14">
+  <title>Which model of Ollama for which work</title>
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+  <style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"] { fill: #e8eaed; }
+[stroke="#1f2328"] { stroke: #e8eaed; }
+[fill="#57606a"] { fill: #a9b1ba; }
+[stroke="#57606a"] { stroke: #a9b1ba; }
+[fill="#f3f4f6"] { fill: #35383d; }
+[stroke="#f3f4f6"] { stroke: #35383d; }
+[fill="#c2410c"] { fill: #f0793a; }
+[stroke="#c2410c"] { stroke: #f0793a; }
+[fill="#0073e5"] { fill: #62a0ea; }
+[stroke="#0073e5"] { stroke: #62a0ea; }
+[fill="#308280"] { fill: #5fb8b5; }
+[stroke="#308280"] { stroke: #5fb8b5; }
+[fill="#4b8501"] { fill: #8fc74a; }
+[stroke="#4b8501"] { stroke: #8fc74a; }
+[fill="#7764d8"] { fill: #b0a4f5; }
+[stroke="#7764d8"] { stroke: #b0a4f5; }
+[fill="#c88800"] { fill: #e5b040; }
+[stroke="#c88800"] { stroke: #e5b040; }
+[fill="#c4123a"] { fill: #ff7a90; }
+[stroke="#c4123a"] { stroke: #ff7a90; }
+rect[fill="#ffffff"] { fill: #1f2125; }
+}
+  </style>
+  <text x="500" y="32" text-anchor="middle" fill="#1f2328" font-size="20" font-weight="bold">Which model of Ollama for which work</text>
+  <text x="36" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Work</text>
+  <text x="262" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">What the model must have</text>
+  <text x="516" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Tried, the best first</text>
+  <text x="768" y="70" text-anchor="start" fill="#1f2328" font-size="15" font-weight="bold">Not tried</text>
+  <rect x="20" y="84" width="960" height="96" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
+  <text x="36" y="112" text-anchor="start" fill="#0073e5" font-size="15" font-weight="bold">Looking at photos</text>
+  <text x="36" y="132" text-anchor="start" fill="#1f2328" font-size="12">keywords, captions, titles</text>
+  <text x="262" y="112" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Vision</text>
+  <text x="262" y="132" text-anchor="start" fill="#1f2328" font-size="12">It answers without thinking first.</text>
+  <text x="516" y="112" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3.3 GB</tspan></text>
+  <text x="516" y="136" fill="#1f2328">2. <tspan>qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6.6 GB</tspan></text>
+  <text x="516" y="160" fill="#1f2328">3. <tspan>qwen3-vl:4b-instruct</tspan><tspan fill="#57606a" font-size="12" dx="8">3.3 GB</tspan></text>
+  <text x="768" y="112" fill="#1f2328"><tspan>gemma4:e4b</tspan><tspan fill="#57606a" font-size="12" dx="8">6.6 GB</tspan></text>
+  <text x="768" y="136" fill="#1f2328"><tspan>ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6.0 GB</tspan></text>
+  <rect x="20" y="190" width="960" height="96" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
+  <text x="36" y="218" text-anchor="start" fill="#4b8501" font-size="15" font-weight="bold">Writing</text>
+  <text x="36" y="238" text-anchor="start" fill="#1f2328" font-size="12">posts, translations, address</text>
+  <text x="36" y="254" text-anchor="start" fill="#1f2328" font-size="12">bar</text>
+  <text x="262" y="218" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">No special ability</text>
+  <text x="262" y="238" text-anchor="start" fill="#1f2328" font-size="12">It writes your languages well, and</text>
+  <text x="262" y="254" text-anchor="start" fill="#1f2328" font-size="12">answers without thinking first.</text>
+  <text x="516" y="218" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3.3 GB</tspan></text>
+  <text x="516" y="242" fill="#1f2328">2. <tspan>qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6.6 GB</tspan></text>
+  <text x="768" y="218" fill="#1f2328"><tspan>gemma4:e4b</tspan><tspan fill="#57606a" font-size="12" dx="8">6.6 GB</tspan></text>
+  <text x="768" y="242" fill="#1f2328"><tspan>ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6.0 GB</tspan></text>
+  <rect x="20" y="296" width="960" height="96" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
+  <text x="36" y="324" text-anchor="start" fill="#7764d8" font-size="15" font-weight="bold">Scripts</text>
+  <text x="36" y="344" text-anchor="start" fill="#1f2328" font-size="12">write, correct and explain</text>
+  <text x="36" y="360" text-anchor="start" fill="#1f2328" font-size="12">them</text>
+  <text x="262" y="324" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">No special ability</text>
+  <text x="262" y="344" text-anchor="start" fill="#1f2328" font-size="12">It knows Lua, and has room for 8,000</text>
+  <text x="262" y="360" text-anchor="start" fill="#1f2328" font-size="12">tokens.</text>
+  <text x="516" y="324" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6.6 GB</tspan></text>
+  <text x="516" y="348" fill="#1f2328">2. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3.3 GB</tspan></text>
+  <text x="768" y="324" fill="#1f2328"><tspan>qwen3-coder:30b</tspan><tspan fill="#57606a" font-size="12" dx="8">19 GB</tspan></text>
+  <rect x="20" y="402" width="960" height="96" rx="10" fill="#c88800" fill-opacity="0.12" stroke="#c88800" stroke-width="1.5"/>
+  <text x="36" y="430" text-anchor="start" fill="#c88800" font-size="15" font-weight="bold">Your AI assistant</text>
+  <text x="36" y="450" text-anchor="start" fill="#1f2328" font-size="12">questions about your photos,</text>
+  <text x="36" y="466" text-anchor="start" fill="#1f2328" font-size="12">over MCP</text>
+  <text x="262" y="430" text-anchor="start" fill="#1f2328" font-size="14" font-weight="bold">Tools</text>
+  <text x="262" y="450" text-anchor="start" fill="#1f2328" font-size="12">Vision too, for it to see the</text>
+  <text x="262" y="466" text-anchor="start" fill="#1f2328" font-size="12">photos. It has room for 32,000</text>
+  <text x="262" y="482" text-anchor="start" fill="#1f2328" font-size="12">tokens.</text>
+  <text x="516" y="430" fill="#1f2328">1. <tspan font-weight="bold">qwen3.5:9b</tspan><tspan fill="#57606a" font-size="12" dx="8">6.6 GB</tspan></text>
+  <text x="516" y="454" fill="#1f2328">2. <tspan>qwen3.5:4b</tspan><tspan fill="#57606a" font-size="12" dx="8">3.3 GB</tspan></text>
+  <text x="768" y="430" fill="#1f2328"><tspan>gemma4:e4b</tspan><tspan fill="#57606a" font-size="12" dx="8">6.6 GB</tspan></text>
+  <text x="768" y="454" fill="#1f2328"><tspan>ministral-3:8b</tspan><tspan fill="#57606a" font-size="12" dx="8">6.0 GB</tspan></text>
+  <text x="500" y="526" text-anchor="middle" fill="#1f2328" font-size="12">The size is that of the download. To be fast, a model needs about as much memory on the graphics card.</text>
+  <text x="500" y="546" text-anchor="middle" fill="#1f2328" font-size="12">With 8 GB on the card, qwen3.5:4b for the first three is a good start: one model to load, and it is fast.</text>
+</svg>

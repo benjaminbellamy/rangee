@@ -1700,6 +1700,15 @@ writes texts and one for scripts. The first two are `qwen3.5:4b` at first,
 and scripts use the one that writes texts until you choose another. When one
 is not installed, the settings show the command to type.
 
+What each work asks of a model, and the models to choose from:
+
+![Which model of Ollama for which work](models.svg)
+
+The abilities are those the page of a model on
+[Ollama](https://ollama.com/search) shows: “vision”, “tools”. The settings only
+offer, for looking at photos, models that have vision. Those not tried have the
+abilities they need, and nothing more is known of them here.
+
 Captions can be in 15 languages: English, French, German, Spanish, Italian,
 Dutch, Catalan, Chinese, Indonesian, Japanese, Portuguese, Russian, Swedish,
 Thai and Vietnamese. Two models were tried in 36 languages, and these
@@ -2787,6 +2796,8 @@ what it was tried on:
 - **AI**: [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
+  [Gemma](https://deepmind.google/models/gemma/),
+  [Mistral AI](https://mistral.ai),
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
   [OpenCV](https://opencv.org),
   [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),

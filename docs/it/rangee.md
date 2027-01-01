@@ -1804,6 +1804,15 @@ e gli script usano quello che scrive i testi finché non se ne sceglie un
 altro. Quando uno non è installato, le impostazioni mostrano il comando da
 scrivere.
 
+Che cosa ogni lavoro chiede a un modello, e i modelli tra cui scegliere:
+
+![Quale modello di Ollama per quale lavoro](models.svg)
+
+Le capacità sono quelle mostrate dalla pagina di un modello su
+[Ollama](https://ollama.com/search): «vision», «tools». Per guardare le foto,
+le impostazioni propongono solo modelli che hanno la visione. Quelli non
+provati hanno le capacità necessarie, e qui non se ne sa altro.
+
 Le didascalie possono essere in 15 lingue: inglese, francese, tedesco,
 spagnolo, italiano, olandese, catalano, cinese, indonesiano, giapponese,
 portoghese, russo, svedese, thailandese e vietnamita. Due modelli sono stati
@@ -2942,6 +2951,8 @@ rispettivi proprietari, e sono citati solo per dire con che cosa funziona
 - **IA**: [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
+  [Gemma](https://deepmind.google/models/gemma/),
+  [Mistral AI](https://mistral.ai),
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
   [OpenCV](https://opencv.org),
   [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),

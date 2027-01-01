@@ -424,11 +424,8 @@ To run, besides the libraries above:
 
 For some features only:
 
-- [Ollama](https://ollama.com), with a model that looks at pictures, to
-  describe photos, and one that writes, for posts, keywords and scripts
-  (`qwen3.5:4b` for both to start with).
-  [Which models to choose](docs/models.md) compares three of them on a
-  graphics card with 8 GB: speed, quality, memory and power.
+- [Ollama](https://ollama.com), to describe photos, and to write posts,
+  keywords and scripts: see [which model to choose](#which-model-of-ollama).
 - [darktable](https://www.darktable.org), to develop raw files and to
   render photos it holds edits for.
 - `smartmontools` and `pkexec`, for the full health report of a disk.
@@ -461,6 +458,29 @@ into the program.
 To make the packages: `python3`, `dpkg-deb` and `dpkg-shlibdeps` for the
 `.deb`; `flatpak-builder`, the GNOME 50 SDK and its Rust and LLVM 21
 extensions for the Flatpak.
+
+### Which model of Ollama
+
+| Work | The model must have | Tried, the best first | Not tried |
+|---|---|---|---|
+| **Looking at photos**: keywords, captions, titles | **Vision**. It answers without thinking first | 1. `qwen3.5:4b`<br>2. `qwen3.5:9b`<br>3. `qwen3-vl:4b-instruct` | `gemma4:e4b`<br>`ministral-3:8b` |
+| **Writing**: posts, translations, the address bar | No special ability. It writes your languages well, and answers without thinking first | 1. `qwen3.5:4b`<br>2. `qwen3.5:9b` | `gemma4:e4b`<br>`ministral-3:8b` |
+| **Scripts** in Lua | No special ability. It knows Lua, and has room for 8,000 tokens | 1. `qwen3.5:9b`<br>2. `qwen3.5:4b` | `qwen3-coder:30b` |
+| **Your AI assistant**, over MCP | **Tools**, and vision for it to see the photos. It has room for 32,000 tokens | 1. `qwen3.5:9b`<br>2. `qwen3.5:4b` | `gemma4:e4b`<br>`ministral-3:8b` |
+
+- **One model for everything:** `qwen3.5:4b` is the one *rangée* starts with. On
+  photos and short texts, it did as well as `qwen3.5:9b`, and faster. For
+  scripts and an assistant, the larger one makes fewer mistakes.
+- **Size of the download:** 3.3 GB for `qwen3.5:4b` and `qwen3-vl:4b-instruct`,
+  6.0 GB for `ministral-3:8b`, 6.6 GB for `qwen3.5:9b` and `gemma4:e4b`, 19 GB
+  for `qwen3-coder:30b`. To be fast, a model needs about as much memory on the
+  graphics card.
+- **Not tried** means that Ollama says they have what the work needs, and that
+  nobody has tried them with *rangée* yet. If you do, [tell
+  us](https://github.com/benjaminbellamy/rangee/issues/new).
+
+[The comparison](docs/models.md) of the first three, on a graphics card with
+8 GB, tells their speed, mistakes, memory and power.
 
 ## 🔨 Build and run
 
@@ -599,6 +619,8 @@ what it was tried on:
 - **AI**: [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
+  [Gemma](https://deepmind.google/models/gemma/),
+  [Mistral AI](https://mistral.ai),
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR),
   [OpenCV](https://opencv.org),
   [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker),

@@ -1885,6 +1885,9 @@ Was jede Arbeit von einem Modell verlangt, und welche Modelle zur Wahl stehen:
 
 ![Welches Ollama-Modell für welche Arbeit](models.svg)
 
+Das Modell mit den wenigsten Fehlern steht an erster Stelle. Bei Gleichstand
+ist es das schnellere.
+
 Die Fähigkeiten sind die, die die Seite eines Modells bei
 [Ollama](https://ollama.com/search) zeigt: „vision“, „tools“. Zum Ansehen der
 Fotos bieten die Einstellungen nur Modelle an, die sehen können. Die nicht

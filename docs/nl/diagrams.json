@@ -383,7 +383,7 @@
  "Vision too, for it to see the photos. It has room for 32,000 tokens.": "Ook zien, zodat het de foto’s ziet. Het heeft plaats voor 32.000 tokens.",
  "Work": "Werk",
  "What the model must have": "Wat het model moet hebben",
- "Tried, the best first": "Geprobeerd, het beste eerst",
+ "Tried, fewest mistakes first": "Geprobeerd, minste fouten eerst",
  "Not tried": "Niet geprobeerd",
  "The size is that of the download. To be fast, a model needs about as much memory on the graphics card.": "De grootte is die van de download. Om snel te zijn heeft een model ongeveer evenveel geheugen op de grafische kaart nodig.",
  "With 8 GB on the card, qwen3.5:4b for the first three is a good start: one model to load, and it is fast.": "Met 8 GB op de kaart is qwen3.5:4b voor de eerste drie een goed begin: één model om te laden, en het is snel.",

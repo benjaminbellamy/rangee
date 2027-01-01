@@ -1883,6 +1883,9 @@ choisir :
 
 ![Quel modèle d’Ollama pour quel travail](models.svg)
 
+Le modèle qui a fait le moins d’erreurs vient en premier. À égalité, c’est le
+plus rapide.
+
 Les capacités sont celles que montre la page d’un modèle sur
 [Ollama](https://ollama.com/search) : « vision », « tools ». Pour regarder les
 photos, les paramètres ne proposent que des modèles qui ont la vision. Ceux qui

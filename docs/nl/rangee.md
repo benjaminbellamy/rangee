@@ -1853,6 +1853,9 @@ Wat elk werk van een model vraagt, en de modellen waaruit u kunt kiezen:
 
 ![Welk model van Ollama voor welk werk](models.svg)
 
+Het model met de minste fouten staat bovenaan. Zijn er twee gelijk, dan is dat
+het snelste.
+
 De vermogens zijn die welke de pagina van een model bij
 [Ollama](https://ollama.com/search) toont: “vision”, “tools”. Voor het bekijken
 van foto’s bieden de instellingen alleen modellen aan die kunnen zien. De niet

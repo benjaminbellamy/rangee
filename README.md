@@ -468,7 +468,7 @@ extensions for the Flatpak.
 
 ### Which model of Ollama
 
-| Work | The model must have | Tried, the best first | Not tried |
+| Work | The model must have | Tried, fewest mistakes first | Not tried |
 |---|---|---|---|
 | **Looking at photos**: keywords, captions, titles, the questions of your scripts | **Vision**. It answers without thinking first | 1. `qwen3.5:4b`<br>2. `qwen3.5:9b`<br>3. `qwen3-vl:4b-instruct` | `gemma4:e4b`<br>`ministral-3:8b` |
 | **Writing**: posts, translations, the address bar | No special ability. It writes your languages well, and answers without thinking first | 1. `qwen3.5:4b`<br>2. `qwen3.5:9b` | `gemma4:e4b`<br>`ministral-3:8b` |
@@ -482,6 +482,8 @@ extensions for the Flatpak.
   6.0 GB for `ministral-3:8b`, 6.6 GB for `qwen3.5:9b` and `gemma4:e4b`, 19 GB
   for `qwen3-coder:30b`. To be fast, a model needs about as much memory on the
   graphics card.
+- **The order:** the model that made the fewest mistakes comes first. When two
+  are equal, the faster one does.
 - **Not tried** means that Ollama says they have what the work needs, and that
   nobody has tried them with *rangée* yet. If you do, [tell
   us](https://github.com/benjaminbellamy/rangee/issues/new).

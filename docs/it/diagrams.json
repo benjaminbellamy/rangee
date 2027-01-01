@@ -383,7 +383,7 @@
  "Vision too, for it to see the photos. It has room for 32,000 tokens.": "Anche la visione, perché veda le foto. Ha spazio per 32.000 token.",
  "Work": "Lavoro",
  "What the model must have": "Che cosa deve avere il modello",
- "Tried, the best first": "Provati, il migliore per primo",
+ "Tried, fewest mistakes first": "Provati, il più esatto per primo",
  "Not tried": "Non provati",
  "The size is that of the download. To be fast, a model needs about as much memory on the graphics card.": "La dimensione è quella del download. Per essere veloce, un modello richiede circa altrettanta memoria sulla scheda grafica.",
  "With 8 GB on the card, qwen3.5:4b for the first three is a good start: one model to load, and it is fast.": "Con 8 GB sulla scheda, qwen3.5:4b per i primi tre è un buon inizio: un solo modello da caricare, ed è veloce.",

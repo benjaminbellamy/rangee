@@ -1707,6 +1707,9 @@ What each work asks of a model, and the models to choose from:
 
 ![Which model of Ollama for which work](models.svg)
 
+The model that made the fewest mistakes comes first. When two are equal, the
+faster one does.
+
 The abilities are those the page of a model on
 [Ollama](https://ollama.com/search) shows: “vision”, “tools”. The settings only
 offer, for looking at photos, models that have vision. Those not tried have the

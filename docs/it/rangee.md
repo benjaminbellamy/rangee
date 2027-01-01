@@ -1812,6 +1812,9 @@ Che cosa ogni lavoro chiede a un modello, e i modelli tra cui scegliere:
 
 ![Quale modello di Ollama per quale lavoro](models.svg)
 
+Il modello che ha fatto meno errori viene per primo. A parità, viene prima il
+più veloce.
+
 Le capacità sono quelle mostrate dalla pagina di un modello su
 [Ollama](https://ollama.com/search): «vision», «tools». Per guardare le foto,
 le impostazioni propongono solo modelli che hanno la visione. Quelli non

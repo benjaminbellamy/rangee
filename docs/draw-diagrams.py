@@ -373,7 +373,7 @@ WORKS = [
     (PURPLE, "Scripts", "write, correct and explain them", "No special ability", "It knows Lua, and has room for 8,000 tokens.", ["qwen3.5:9b", "qwen3.5:4b"], ["qwen3-coder:30b"]),
     (YELLOW, "Your AI assistant", "questions about your photos, over MCP", "Tools", "Vision too, for it to see the photos. It has room for 32,000 tokens.", ["qwen3.5:9b", "qwen3.5:4b"], ["gemma4:e4b", "ministral-3:8b"]),
 ]
-COLUMNS = [(36, "Work"), (262, "What the model must have"), (516, "Tried, the best first"), (768, "Not tried")]
+COLUMNS = [(36, "Work"), (262, "What the model must have"), (516, "Tried, fewest mistakes first"), (768, "Not tried")]
 d = D(1000, 562, TITLE)
 lines_at(500, 32, [tr(TITLE)], bold=True, size=20)
 for x, name in COLUMNS:

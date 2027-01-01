@@ -7,6 +7,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::{gdk, glib};
+use rangee_core::search::plain;
 
 /// Why an album is asked for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -30,7 +31,8 @@ pub enum Choice {
 
 /// What is offered for the words typed: the albums whose name holds them,
 /// those used last first, then a new album of that name when there is none.
-/// The names of albums are the same whatever their case, as on the drive.
+/// The names of albums are the same whatever their case, as on the drive;
+/// without its accents, a name finds an album but may be that of another.
 pub fn choices(
     albums: &[String],
     recent: &[String],
@@ -41,7 +43,7 @@ pub fn choices(
     let wanted = typed.to_lowercase();
     let mut held: Vec<&String> = albums
         .iter()
-        .filter(|name| name.to_lowercase().contains(&wanted))
+        .filter(|name| plain(name).contains(&plain(typed)))
         .collect();
     held.sort_by_key(|name| {
         let used = recent.iter().position(|recent| recent == *name);
@@ -287,6 +289,11 @@ mod tests {
                 album("Tour 2025"),
                 Choice::New("tou".to_string())
             ]
+        );
+        // An album is found without its accents, which make another name.
+        assert_eq!(
+            choices(&names(&["Été"]), &[], true, "ete"),
+            [album("Été"), Choice::New("ete".to_string())]
         );
         // Whatever its case, that name is taken.
         assert_eq!(

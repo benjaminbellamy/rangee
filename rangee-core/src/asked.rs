@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use crate::describe::{Describer, answer_in};
 use crate::keyword_list::{listed, shown};
 use crate::library_db::Library;
-use crate::search::Search;
+use crate::search::{Search, plain};
 use crate::{Error, Result};
 
 /// From how many words on a text is a sentence rather than words to look for.
@@ -110,10 +110,10 @@ fn meaning_in(sentence: &str, said: &Value) -> Meaning {
     if said["wants"] == "help" {
         return Meaning::Help;
     }
-    let lower = sentence.to_lowercase();
+    let sentence_said = plain(sentence);
     let is_said = |words: &str| {
-        let words = words.trim().to_lowercase();
-        !words.is_empty() && lower.contains(&words)
+        let words = plain(words.trim());
+        !words.is_empty() && sentence_said.contains(&words)
     };
     let names = |field: &str| -> Vec<String> {
         said[field]
@@ -198,8 +198,7 @@ pub fn search_for(
         Ok(())
     };
     for name in &wanted.people {
-        let small = name.to_lowercase();
-        let same = known.iter().find(|one| one.name.to_lowercase() == small);
+        let same = known.iter().find(|one| plain(&one.name) == plain(name));
         // A first name alone is part of the name of someone.
         let mut ways = Vec::from_iter(same.map(|one| term("person:", &one.name)));
         ways.push(term("", name));

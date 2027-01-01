@@ -9,12 +9,12 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use fast_image_resize as fr;
-use icu_normalizer::DecomposingNormalizerBorrowed;
 use tract_onnx::prelude::*;
 
 use crate::folder_db::FolderDb;
 use crate::heif::Pixels;
 use crate::quality::NotMeasured;
+use crate::search::plain;
 use crate::thumbs::picture_within;
 use crate::{Error, Result};
 
@@ -489,20 +489,6 @@ const TWO_WRONG: usize = 9;
 /// From how many letters on a word is also looked for inside longer ones: a
 /// reader sometimes misses the space between two.
 const INSIDE: usize = 4;
-
-/// A text without what a reader or someone typing leaves out: capitals and
-/// accents.
-pub(crate) fn plain(text: &str) -> String {
-    let apart = DecomposingNormalizerBorrowed::new_nfd().normalize(text);
-    apart
-        .to_lowercase()
-        .chars()
-        .filter(|sign| !matches!(sign, '\u{300}'..='\u{36F}'))
-        .collect::<String>()
-        .replace('œ', "oe")
-        .replace('æ', "ae")
-        .replace('ß', "ss")
-}
 
 fn words_of(text: &str) -> Vec<&str> {
     text.split(|sign: char| !sign.is_alphanumeric())

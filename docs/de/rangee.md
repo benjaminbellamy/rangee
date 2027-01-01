@@ -1992,6 +1992,10 @@ Foto muss auf alle passen.
   im Text auf dem Foto enthalten. Anführungszeichen halten mehrere Wörter
   zusammen. Ein Stichwort wird in Ihrer Sprache und auf Englisch gefunden.
 
+Großbuchstaben und Akzente zählen nicht: `heloise` findet die Fotos von
+Héloïse und `muller` die von Müller. Sind eine Zoe und eine Zoé benannt,
+unterscheidet `person:` die beiden.
+
 Eine Suche ist eine Seite wie jede andere: Für sie lässt sich ein
 Lesezeichen setzen.
 

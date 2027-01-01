@@ -2,6 +2,8 @@
 //! label, people, words of their keywords, title or caption, when, where and
 //! with what they were taken, and whether they are photos or videos.
 
+use icu_normalizer::DecomposingNormalizerBorrowed;
+
 use crate::xmp::{Label, MOST_STARS};
 use crate::{Error, Result, keyword_list};
 
@@ -151,7 +153,7 @@ impl Search {
     pub fn in_language(mut self, language: &str) -> Search {
         for term in &mut self.terms {
             if let Term::Word(word) = term {
-                let keywords = keyword_list::shown_as(word, language);
+                let keywords = keyword_list::found_as(word, language);
                 if !keywords.is_empty() {
                     *term = Term::Named(std::mem::take(word), keywords.to_vec());
                 }
@@ -159,6 +161,24 @@ impl Search {
         }
         self
     }
+}
+
+/// A text without what someone who looks for it leaves out, and what a
+/// reader of photos may miss: capitals and accents.
+pub fn plain(text: &str) -> String {
+    // Most texts are, and taking letters apart is slow.
+    if text.is_ascii() {
+        return text.to_ascii_lowercase();
+    }
+    let apart = DecomposingNormalizerBorrowed::new_nfd().normalize(text);
+    apart
+        .to_lowercase()
+        .chars()
+        .filter(|sign| !matches!(sign, '\u{300}'..='\u{36F}'))
+        .collect::<String>()
+        .replace('œ', "oe")
+        .replace('æ', "ae")
+        .replace('ß', "ss")
 }
 
 fn bad(term: &str, reason: &'static str) -> Error {

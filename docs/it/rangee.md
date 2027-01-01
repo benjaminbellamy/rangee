@@ -1902,6 +1902,10 @@ una foto deve corrispondere a tutti.
   nel testo scritto sulla foto. Le virgolette tengono insieme più parole.
   Una parola chiave si trova nella tua lingua e in inglese.
 
+Le maiuscole e gli accenti non contano: `heloise` trova le foto di Héloïse,
+e `citta` quelle di una città. Se hanno un nome sia una Zoe sia una Zoé,
+`person:` le distingue.
+
 Una ricerca è una pagina come un'altra: può essere aggiunta ai segnalibri.
 
 ### Scrivere una frase

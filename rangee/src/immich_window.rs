@@ -8,6 +8,7 @@ use gettextrs::{gettext as tr, ngettext};
 use rangee_core::drives::PhotoKey;
 use rangee_core::immich::HeldAlbum;
 use rangee_core::publish::Destination;
+use rangee_core::search::plain;
 
 use crate::accounts::{self, Account};
 use crate::message::{Message, post};
@@ -34,7 +35,7 @@ fn choices(held: &[HeldAlbum], proposed: &str, typed: &str) -> (Vec<Choice>, usi
     let name = if typed.is_empty() { proposed } else { typed };
     let mut offered: Vec<Choice> = held
         .iter()
-        .filter(|album| album.name.to_lowercase().contains(&typed.to_lowercase()))
+        .filter(|album| plain(&album.name).contains(&plain(typed)))
         .cloned()
         .map(Choice::Held)
         .collect();

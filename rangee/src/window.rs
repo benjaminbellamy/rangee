@@ -49,7 +49,7 @@ use rangee_core::publish::{Files, Published, SharedTogether, shared_together};
 use rangee_core::queue::{self, Job, Queue};
 use rangee_core::scan::{DCIM, Kind, SourceFile, Takes};
 use rangee_core::script_help::Wanted;
-use rangee_core::search::{Search, Term};
+use rangee_core::search::{Search, Term, plain};
 use rangee_core::tally::Tally;
 use rangee_core::thumbs::{make_thumbnail, thumbnail_of_pixels};
 use rangee_core::xmp::{Annotations, Label, MOST_STARS, SaidLens};
@@ -6462,7 +6462,7 @@ fn shown_new_first(new: usize, known: usize, room: i32) -> Vec<usize> {
 }
 
 /// The album names to offer for what is typed: those that hold it, whatever
-/// the case, a few at most. Nothing typed, or a name typed in full, offers
+/// the case and the accents, a few at most. Nothing typed, or a name typed in full, offers
 /// nothing.
 pub fn names_holding(names: &[String], typed: &str) -> Vec<String> {
     if typed.is_empty() {
@@ -6471,8 +6471,7 @@ pub fn names_holding(names: &[String], typed: &str) -> Vec<String> {
     names
         .iter()
         .filter(|name| {
-            let name = name.to_lowercase();
-            name.contains(typed) && name != typed
+            plain(name).contains(&plain(typed)) && name.to_lowercase() != typed.to_lowercase()
         })
         .take(MAX_ALBUM_CHOICES)
         .cloned()
@@ -25830,6 +25829,7 @@ impl Ui {
             return;
         }
 
+        let query = plain(&query);
         let mut lines: Vec<Line> = Vec::new();
         let typed = self.prompt.text().trim().to_string();
         if self.settings.ai().asks_llm()
@@ -25854,7 +25854,7 @@ impl Ui {
             (tr("Documentation"), Place::Help),
             (tr("Home"), Place::Home),
         ] {
-            if label.to_lowercase().contains(&query) {
+            if plain(&label).contains(&query) {
                 lines.push(Line::to(label, place, 0));
             }
         }
@@ -25869,7 +25869,7 @@ impl Ui {
         lines.extend(search_first);
         if !query.is_empty() {
             for album in self.albums() {
-                if album.target.label().to_lowercase().contains(&query) {
+                if plain(&album.target.label()).contains(&query) {
                     lines.push(Line::to(
                         format!(
                             "{}  {} › {}",
@@ -25883,7 +25883,7 @@ impl Ui {
                 }
             }
             for (name, photos, place, _) in place_lines(&self.photos_by_place(), 0, 0) {
-                if matches!(place, Place::TakenAt { .. }) && name.to_lowercase().contains(&query) {
+                if matches!(place, Place::TakenAt { .. }) && plain(&name).contains(&query) {
                     lines.push(Line::to(
                         format!("{}  {name} ({photos})", tr("Place")),
                         place,
@@ -25892,7 +25892,7 @@ impl Ui {
                 }
             }
             for (year, month, photos) in self.months() {
-                if month_label(year, month).starts_with(&query) {
+                if plain(&month_label(year, month)).starts_with(&query) {
                     lines.push(Line::to(
                         format!(
                             "{}  {} ({photos} {})",
@@ -27256,7 +27256,7 @@ impl Ui {
     /// Shows, under the album name being typed, the existing albums whose
     /// name holds it.
     fn suggest_albums(&self) {
-        let typed = self.import.brush_name.text().trim().to_lowercase();
+        let typed = self.import.brush_name.text().trim().to_string();
         let mut names: Vec<String> = self
             .albums()
             .iter()
@@ -29200,6 +29200,10 @@ mod tests {
         // A name typed in full is not offered again, only longer ones.
         assert_eq!(names_holding(&names, "salon"), ["Salon du livre"]);
         assert!(names_holding(&names, "").is_empty());
+        // Typed in full but for its accents, a name is still offered.
+        let accented = ["Héloïse".to_string()];
+        assert_eq!(names_holding(&accented, "heloise"), ["Héloïse"]);
+        assert!(names_holding(&accented, "HÉLOÏSE").is_empty());
         assert!(names_holding(&names, "zoo").is_empty());
     }
 

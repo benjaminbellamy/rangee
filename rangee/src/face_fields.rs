@@ -174,7 +174,7 @@ fn suggestions(entry: &gtk::Entry, names: &Rc<Vec<String>>) -> gtk::Box {
         while let Some(child) = list.first_child() {
             list.remove(&child);
         }
-        let typed = entry.text().trim().to_lowercase();
+        let typed = entry.text().trim().to_string();
         for name in crate::window::names_holding(&names, &typed) {
             let label = gtk::Label::new(Some(&name));
             label.set_xalign(0.0);

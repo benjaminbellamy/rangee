@@ -1939,6 +1939,10 @@ moet aan alle termen voldoen.
   op de foto. Aanhalingstekens houden meerdere woorden bij elkaar. Een
   trefwoord wordt gevonden in uw taal en in het Engels.
 
+Hoofdletters en accenten tellen niet: `heloise` vindt de foto’s van Héloïse,
+en `cafe` die van een café. Zijn zowel een Zoe als een Zoé benoemd, dan
+houdt `person:` ze uit elkaar.
+
 Een zoekopdracht is een pagina als elke andere: er kan een bladwijzer voor
 worden gemaakt.
 

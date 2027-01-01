@@ -4539,12 +4539,88 @@ fn photos_are_found_by_when_and_where_they_were_taken() {
     assert_eq!(found("date:2024-2025").len(), 3);
     assert!(found("date:2023").is_empty());
     // In any language, by the city, the country or the district.
-    for place in ["paris", "Parigi", "france", "pigalle"] {
+    for place in ["paris", "Parigi", "frânce", "pigalle"] {
         assert_eq!(found(&format!("place:{place}")), ["DSCF0001"], "{place}");
     }
     // Lyon was never named: nothing is said of it.
     assert!(found("place:Lyon").is_empty());
     assert!(found("place:Paris date:2025").is_empty());
+}
+
+#[test]
+fn accents_and_capitals_do_not_count_in_a_search() {
+    use rangee_core::asked::{Wanted, search_for};
+    let dir = tempfile::tempdir().unwrap();
+    let (root, mut library) = annotated_tour(dir.path());
+    let tour = target(2026, 8, "Tour");
+    let change = Change {
+        title: Some("Une soirée".to_string()),
+        caption: Some("Le cœur de la FÊTE".to_string()),
+        add_keywords: vec!["forest".to_string(), "Pêche à pied".to_string()],
+        ..Change::default()
+    };
+    library
+        .annotate(&tour, &["DSCF0002".to_string()], &change)
+        .unwrap();
+    let name = |library: &mut Library, stem: &str, names: &[&str]| {
+        let mut folder = FolderDb::open_or_create(&root.join("2026/2026-08 Tour")).unwrap();
+        let face = || ClearFace {
+            x: 0.5,
+            y: 0.4,
+            width: 0.1,
+            signature: [0.5; SIGNATURE_LENGTH],
+            picture: b"a face".to_vec(),
+        };
+        let faces: Vec<ClearFace> = names.iter().map(|_| face()).collect();
+        folder.set_faces(stem, &faces).unwrap();
+        for (number, name) in names.iter().enumerate() {
+            let is = SaidOfFace::Is(name.to_string());
+            folder.say_of_face(stem, number, &is).unwrap();
+        }
+        drop(folder);
+        library.rebuild().unwrap();
+    };
+    name(&mut library, "DSCF0001", &["Zoe"]);
+    name(&mut library, "DSCF0002", &["Héloïse", "Zoé"]);
+    let found = |text: &str, language: &str| -> Vec<String> {
+        let search = rangee_core::search::Search::parse(text).unwrap();
+        library
+            .photos_matching(&search.in_language(language))
+            .unwrap()
+            .into_iter()
+            .map(|photo| photo.stem)
+            .collect()
+    };
+    for typed in [
+        "heloise",
+        "HÉLOÏSE",
+        "helo",
+        "person:heloise",
+        "person:\"HÉLOÏSE\"",
+        "soiree",
+        "fête",
+        "coeur",
+        "\"peche a pied\"",
+        // The keyword "forest", as French shows it: "forêt".
+        "foret",
+        "FORÊT",
+    ] {
+        assert_eq!(found(typed, "fr"), ["DSCF0002"], "{typed}");
+    }
+    assert!(found("heloisa", "fr").is_empty());
+    // Two people told apart by an accent only each keep their page.
+    assert_eq!(found("person:Zoe", "fr"), ["DSCF0001"]);
+    assert_eq!(found("person:Zoé", "fr"), ["DSCF0002"]);
+    assert_eq!(found("zoe", "fr"), ["DSCF0001", "DSCF0002"]);
+
+    let wanted = Wanted {
+        people: vec!["heloise".to_string()],
+        ..Wanted::default()
+    };
+    assert_eq!(
+        search_for(&library, &wanted, "fr").unwrap().0,
+        "person:Héloïse"
+    );
 }
 
 #[test]

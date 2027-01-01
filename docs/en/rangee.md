@@ -1793,6 +1793,10 @@ match them all.
   written on them. Quotes keep several words together. A keyword is found in
   your language and in English.
 
+Capitals and accents do not count: `heloise` finds the photos of Héloïse, and
+`foret` those of a forêt. If both a Zoe and a Zoé are named, `person:` tells
+them apart.
+
 A search is a page like another: it can be bookmarked.
 
 ### Typing a sentence

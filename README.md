@@ -367,7 +367,6 @@ What is planned and not built yet, roughly in this order:
 - **Drives that already hold photos**: taking them in as they are.
 - **People**: learning from your answers. A face you refuse for someone should
   also keep away the faces that look like it.
-- **Search without accents**: “heloise” should find the photos of “Héloïse”.
 - **The codes on shared photos**, visible or hidden: a simpler way to choose and
   use them.
 - **The main menu**, tidied up or removed: little is left in it.

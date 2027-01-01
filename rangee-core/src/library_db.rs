@@ -32,7 +32,7 @@ use crate::places::{PlaceKey, PlaceName};
 use crate::publish::Published;
 use crate::quality::{LEVELS, Measures, automatic_stars, levels, ranks, scores};
 use crate::scan::{Kind, SourceFile};
-use crate::search::{Search, Setting, Term};
+use crate::search::{Search, Setting, Term, plain};
 use crate::tally::{Counts, seen_id};
 use crate::thumbs::{ThumbStore, small_pixels};
 use crate::xmp::{Annotations, Label, SaidLens, sidecar_name};
@@ -973,6 +973,14 @@ impl Library {
                 Ok(written::says(&lines, &wanted))
             },
         )
+        .and_then(|()| {
+            conn.create_scalar_function(
+                "plain",
+                1,
+                FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DETERMINISTIC,
+                |given| Ok(plain(given.get_raw(0).as_str()?)),
+            )
+        })
         .map_err(Error::db(&db_path))?;
         Ok(Library {
             conn,
@@ -1764,8 +1772,8 @@ impl Library {
     }
 
     /// The photos that match every term of a search. A word matches a
-    /// keyword of the photo, or part of its title or caption, whatever the
-    /// case of its ASCII letters, or what is written on it.
+    /// keyword of the photo, or part of its title or caption, or what is
+    /// written on it. Capitals and accents do not count.
     pub fn photos_matching(&self, search: &Search) -> Result<Vec<PhotoRow>> {
         self.photos_matching_within(search, true, true)
     }
@@ -1831,19 +1839,26 @@ impl Library {
                     values.push(Box::new(label.map_or("", Label::as_str)));
                 }
                 Term::Person(name) => {
+                    // The page of Zoe is not that of Zoé when there are both.
+                    let (compared, name) = match self.is_named(name)? {
+                        true => ("lower", name.to_ascii_lowercase()),
+                        false => ("plain", plain(name)),
+                    };
                     conditions.push(format!(
                         "EXISTS (SELECT 1 FROM faces p
                                  WHERE p.album_id = f.album_id AND lower(p.stem) = lower(f.stem)
-                                   AND NOT p.ignored AND lower(p.person) = lower(?{at}))"
+                                   AND NOT p.ignored AND {compared}(p.person) = ?{at})"
                     ));
-                    values.push(Box::new(name.clone()));
+                    values.push(Box::new(name));
                 }
                 Term::Camera(None) => {
                     conditions.push(format!("NOT {}", taken("h.camera IS NOT NULL")));
                 }
                 Term::Camera(Some(part)) => {
-                    conditions.push(taken(&format!("instr(lower(h.camera), lower(?{at})) > 0")));
-                    values.push(Box::new(part.clone()));
+                    conditions.push(taken(&format!(
+                        "h.camera IS NOT NULL AND instr(plain(h.camera), ?{at}) > 0"
+                    )));
+                    values.push(Box::new(plain(part)));
                 }
                 Term::CameraIs(camera) => {
                     conditions.push(taken(&format!("lower(h.camera) = lower(?{at})")));
@@ -1853,8 +1868,10 @@ impl Library {
                     conditions.push(format!("NOT {}", taken("h.lens IS NOT NULL")));
                 }
                 Term::Lens(Some(part)) => {
-                    conditions.push(taken(&format!("instr(lower(h.lens), lower(?{at})) > 0")));
-                    values.push(Box::new(part.clone()));
+                    conditions.push(taken(&format!(
+                        "h.lens IS NOT NULL AND instr(plain(h.lens), ?{at}) > 0"
+                    )));
+                    values.push(Box::new(plain(part)));
                 }
                 Term::LensIs(lens) => {
                     conditions.push(taken(&format!("lower(h.lens) = lower(?{at})")));
@@ -1879,11 +1896,11 @@ impl Library {
                         "EXISTS (SELECT 1 FROM places p
                                  WHERE p.latitude = f.place_latitude
                                    AND p.longitude = f.place_longitude
-                                   AND (instr(lower(p.country), lower(?{at})) > 0
-                                        OR instr(lower(p.city), lower(?{at})) > 0
-                                        OR instr(lower(p.district), lower(?{at})) > 0))"
+                                   AND (instr(plain(p.country), ?{at}) > 0
+                                        OR instr(plain(p.city), ?{at}) > 0
+                                        OR instr(plain(p.district), ?{at}) > 0))"
                     ));
-                    values.push(Box::new(part.clone()));
+                    values.push(Box::new(plain(part)));
                 }
                 Term::Text(words) => {
                     conditions.push(written(at));
@@ -1926,27 +1943,40 @@ impl Library {
                     conditions.push(format!(
                         "(EXISTS (SELECT 1 FROM keywords k
                                   WHERE k.album_id = f.album_id AND lower(k.stem) = lower(f.stem)
-                                    AND lower(k.word) IN (lower(?{at}){others}))
+                                    AND plain(k.word) IN (?{at}{others}))
                           OR ({people} AND EXISTS (SELECT 1 FROM faces p
                                      WHERE p.album_id = f.album_id AND lower(p.stem) = lower(f.stem)
                                        AND NOT p.ignored
-                                       AND instr(lower(p.person), lower(?{at})) > 0))
-                          OR instr(lower({}), lower(?{at})) > 0
-                          OR instr(lower({}), lower(?{at})) > 0
+                                       AND instr(plain(p.person), ?{at}) > 0))
+                          OR instr(plain({}), ?{at}) > 0
+                          OR instr(plain({}), ?{at}) > 0
                           OR ({text} AND {}))",
                         said("title", "''"),
                         said("caption", "''"),
                         written(at)
                     ));
-                    values.push(Box::new(word.clone()));
+                    values.push(Box::new(plain(word)));
                     for keyword in keywords {
-                        values.push(Box::new(*keyword));
+                        values.push(Box::new(plain(keyword)));
                     }
                 }
             }
         }
         let values: Vec<&dyn ToSql> = values.iter().map(Box::as_ref).collect();
         self.photos_where(&conditions.join(" AND "), &values)
+    }
+
+    /// Whether someone has this very name, whatever the case of its ASCII
+    /// letters.
+    fn is_named(&self, name: &str) -> Result<bool> {
+        self.conn
+            .query_row(
+                "SELECT EXISTS (SELECT 1 FROM faces
+                                WHERE NOT ignored AND lower(person) = lower(?1))",
+                [name],
+                |row| row.get(0),
+            )
+            .map_err(Error::db(&self.db_path))
     }
 
     pub fn photos_in_album(&self, album_path: &str) -> Result<Vec<PhotoRow>> {

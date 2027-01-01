@@ -6,6 +6,8 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
+use crate::search::plain;
+
 const LIST: &str = include_str!("../keywords/open-images.tsv");
 /// The languages the words are translated to, as the columns after the
 /// English word are.
@@ -60,6 +62,19 @@ static SHOWN_AS: LazyLock<[HashMap<String, Vec<&'static str>>; LANGUAGES.len()]>
         })
     });
 
+/// The same under their names without accents, for the searches.
+static FOUND_AS: LazyLock<[HashMap<String, Vec<&'static str>>; LANGUAGES.len()]> =
+    LazyLock::new(|| {
+        std::array::from_fn(|language| {
+            let mut words: HashMap<String, Vec<&str>> = HashMap::new();
+            for word in &WORDS.in_order {
+                let name = plain(WORDS.translated[word][language]);
+                words.entry(name).or_default().push(word);
+            }
+            words
+        })
+    });
+
 fn column(language: &str) -> Option<usize> {
     LANGUAGES.iter().position(|known| *known == language)
 }
@@ -73,9 +88,16 @@ pub fn shown<'a>(keyword: &'a str, language: &str) -> &'a str {
 }
 
 /// The words of the list shown under this name in a language.
-pub(crate) fn shown_as(name: &str, language: &str) -> &'static [&'static str] {
+fn shown_as(name: &str, language: &str) -> &'static [&'static str] {
     column(language)
         .and_then(|at| SHOWN_AS[at].get(&name.to_lowercase()))
+        .map_or(&[], Vec::as_slice)
+}
+
+/// The same, whether the accents of the name were typed or not.
+pub(crate) fn found_as(name: &str, language: &str) -> &'static [&'static str] {
+    column(language)
+        .and_then(|at| FOUND_AS[at].get(&plain(name)))
         .map_or(&[], Vec::as_slice)
 }
 

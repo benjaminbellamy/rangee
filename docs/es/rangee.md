@@ -1917,6 +1917,10 @@ foto debe cumplirlos todos.
   mantienen juntas varias palabras. Una palabra clave se encuentra en tu
   idioma y en inglés.
 
+Las mayúsculas y los acentos no cuentan: `heloise` encuentra las fotos de
+Héloïse, y `arbol` las de un árbol. Si hay una Zoe y una Zoé con nombre,
+`person:` las distingue.
+
 Una búsqueda es una página como cualquier otra: se puede añadir a los
 marcadores.
 

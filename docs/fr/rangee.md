@@ -1962,6 +1962,10 @@ une photo doit correspondre à tous.
   texte écrit dessus. Les guillemets gardent plusieurs mots ensemble. Un
   mot-clé se trouve dans votre langue et en anglais.
 
+Les majuscules et les accents ne comptent pas : `heloise` trouve les photos
+d’Héloïse, et `foret` celles d’une forêt. Si une Zoe et une Zoé sont toutes
+deux nommées, `person:` les distingue.
+
 Une recherche est une page comme une autre : elle peut être ajoutée aux
 favoris.
 

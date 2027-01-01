@@ -31,8 +31,8 @@ use crate::marks::{Borne, Codes, Marks};
 use crate::publish::{Files, NotPublished, Published, files_to_send};
 use crate::rights::{Licence, Rights, author_of};
 use crate::s3::{Bucket, Object};
+use crate::search::plain;
 use crate::web_space::{PART, Refusal};
-use crate::written::plain;
 use crate::{Error, Result, TIMESTAMP_FORMAT, now_utc};
 
 /// The name the photos keep of this way of sharing.

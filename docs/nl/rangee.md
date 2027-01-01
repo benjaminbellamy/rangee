@@ -1889,6 +1889,8 @@ begin.
   taken het gaat. **Alles opnieuw** neemt alle getoonde foto’s als er geen
   is geselecteerd; **Resultaten wissen** werkt alleen op geselecteerde
   foto’s.
+- **Alle vier**, onder **Alles opnieuw**, doet de vier taken in één keer
+  opnieuw. Taken die een uitgeschakelde AI nodig hebben, worden overgeslagen.
 - **Resultaten wissen** haalt weg wat *rangée* heeft berekend en bewaart wat
   u hebt gezegd: uw sterren, de teksten die u hebt getypt, de gezichten die
   u een naam hebt gegeven.

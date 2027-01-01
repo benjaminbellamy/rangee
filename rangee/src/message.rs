@@ -565,19 +565,19 @@ pub enum Message {
         job: rangee_core::queue::Job,
         result: Result<bool, String>,
     },
-    /// Asked from the menu of an album, about one job.
+    /// Asked from the menu of an album, about these jobs.
     AlbumWork(
         rangee_core::library_db::AlbumTarget,
-        rangee_core::queue::Job,
+        Vec<rangee_core::queue::Job>,
         WorkAsk,
     ),
-    /// Asked from the menu of photos about those selected, about one job.
-    PhotosWork(rangee_core::queue::Job, WorkAsk),
+    /// Asked from the menu of photos about those selected, about these jobs.
+    PhotosWork(Vec<rangee_core::queue::Job>, WorkAsk),
     /// What a job had worked out was erased in these folders of a drive;
     /// with `redo` they are to be worked on again.
     Erased {
         folders: Vec<Folder>,
-        job: rangee_core::queue::Job,
+        jobs: Vec<rangee_core::queue::Job>,
         redo: bool,
         result: Result<(), String>,
     },
@@ -829,8 +829,6 @@ pub enum Message {
     /// Gives stars to one photo, told by its album and its name, whatever is
     /// selected.
     RatePhoto(rangee_core::drives::Folder, String, u8),
-    /// All that is missing of the photos of an album is to be worked out.
-    AnalyseAlbum(rangee_core::library_db::AlbumTarget),
     /// The task that works on chosen photos ended, by itself or stopped.
     Processed {
         stopped: bool,

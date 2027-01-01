@@ -4940,6 +4940,9 @@ msgstr ""
 msgid "Erase the results"
 msgstr ""
 
+msgid "All four"
+msgstr ""
+
 msgid "later"
 msgstr ""
 

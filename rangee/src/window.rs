@@ -2523,14 +2523,19 @@ impl PlaceList {
         }
         about_album("delete", Message::DeleteAlbum);
         about_album("trash", |album| Message::ShowTrash(Some(album)));
-        about_album("analyse", Message::AnalyseAlbum);
+        about_album("analyse", |album| {
+            Message::AlbumWork(album, Job::OF_ANY_ALBUM.to_vec(), WorkAsk::Do)
+        });
+        about_album(REDO_ALL, |album| {
+            Message::AlbumWork(album, Job::OF_ANY_ALBUM.to_vec(), WorkAsk::Redo)
+        });
         for ask in [WorkAsk::Redo, WorkAsk::Erase] {
             for job in Job::ALL {
                 let action = gio::SimpleAction::new(&work_action(ask, job), None);
                 let (sender, chosen) = (self.sender.clone(), chosen.clone());
                 action.connect_activate(move |_, _| {
                     if let Some(album) = chosen.borrow().clone() {
-                        post(&sender, Message::AlbumWork(album, job, ask));
+                        post(&sender, Message::AlbumWork(album, vec![job], ask));
                     }
                 });
                 actions.add_action(&action);
@@ -3039,6 +3044,10 @@ fn analysis_menu(prefix: &str) -> gio::Menu {
         (WorkAsk::Erase, tr("Erase the results")),
     ] {
         let jobs = gio::Menu::new();
+        // Erasing all at once is too easy to regret.
+        if ask == WorkAsk::Redo {
+            jobs.append(Some(&tr("All four")), Some(&format!("{prefix}.{REDO_ALL}")));
+        }
         for job in Job::OF_ANY_ALBUM {
             jobs.append(
                 Some(&worked_out_name(job)),
@@ -3162,6 +3171,9 @@ fn open_with_menu() -> gio::Menu {
     menu.append(Some(&tr("Show files in folder")), Some("photo.show-files"));
     menu
 }
+
+/// The action that does the four jobs of any album again.
+const REDO_ALL: &str = "redo-all";
 
 fn work_action(ask: WorkAsk, job: Job) -> String {
     let ask = match ask {
@@ -8814,13 +8826,20 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         for job in Job::OF_ANY_ALBUM {
             let entry = gio::SimpleAction::new(&work_action(ask, job), None);
             let sender = sender.clone();
-            entry.connect_activate(move |_, _| post(&sender, Message::PhotosWork(job, ask)));
+            entry.connect_activate(move |_, _| post(&sender, Message::PhotosWork(vec![job], ask)));
             photo_actions.add_action(&entry);
             if ask == WorkAsk::Redo {
                 actions_need_ai.push((job, entry));
             }
         }
     }
+    let all_again = gio::SimpleAction::new(REDO_ALL, None);
+    let to = sender.clone();
+    all_again.connect_activate(move |_, _| {
+        let jobs = Job::OF_ANY_ALBUM.to_vec();
+        post(&to, Message::PhotosWork(jobs, WorkAsk::Redo));
+    });
+    photo_actions.add_action(&all_again);
     let photo_menu_model = gio::Menu::new();
     let judging = gio::Menu::new();
     for name in ["rating", "label"] {
@@ -13699,15 +13718,6 @@ impl Ui {
                 self.show_compared();
                 self.fill_info();
             }
-            Message::AnalyseAlbum(album) => {
-                let ai = self.settings.ai();
-                for job in Job::OF_ANY_ALBUM.into_iter().filter(|job| ai.does(*job)) {
-                    post(
-                        &self.sender,
-                        Message::AlbumWork(album.clone(), job, WorkAsk::Do),
-                    );
-                }
-            }
             Message::Processed { stopped } => {
                 let next = {
                     let mut state = self.state.borrow_mut();
@@ -16560,11 +16570,11 @@ impl Ui {
                 }
             }
             Message::JobEnded { album, job, result } => self.job_ended(&album, job, result),
-            Message::AlbumWork(album, job, ask) => {
+            Message::AlbumWork(album, jobs, ask) => {
                 let folders = self.folders_meant(&album).into_iter();
-                self.work_on(folders.map(|folder| (folder, None)).collect(), job, ask);
+                self.work_on(folders.map(|folder| (folder, None)).collect(), jobs, ask);
             }
-            Message::PhotosWork(job, ask) => {
+            Message::PhotosWork(jobs, ask) => {
                 let photos = match ask {
                     // Nothing is erased for good without a selection.
                     WorkAsk::Erase => self.selected_photos(),
@@ -16580,25 +16590,26 @@ impl Ui {
                         .into_iter()
                         .map(|(folder, stems)| (folder, Some(stems)))
                         .collect();
-                    self.work_on(folders, job, ask);
+                    self.work_on(folders, jobs, ask);
                 }
             }
             Message::Erased {
                 folders,
-                job,
+                jobs,
                 redo,
                 result,
             } => {
+                let names: Vec<String> = jobs.iter().map(|job| worked_out_name(*job)).collect();
                 match result {
-                    Ok(()) => self.say(&format!("{}: {}", worked_out_name(job), tr("erased"))),
+                    Ok(()) => self.say(&format!("{}: {}", names.join(", "), tr("erased"))),
                     Err(error) => self.say(&error.to_string()),
                 }
-                if job == Job::People {
+                if jobs.contains(&Job::People) {
                     self.fill_sidebar();
                 }
                 post(&self.sender, Message::LibraryChanged);
                 if redo {
-                    self.ask_of_folders(&folders, &[job]);
+                    self.ask_of_folders(&folders, &jobs);
                 }
             }
             Message::Queue(ask) => {
@@ -16690,7 +16701,6 @@ impl Ui {
                 | AlbumDeletionConfirmed(_)
                 | AlbumForCommons { .. }
                 | AlbumRenamed { .. }
-                | AnalyseAlbum(_)
                 | Annotate { .. }
                 | AskPosition
                 | BringBack { .. }
@@ -16767,7 +16777,6 @@ impl Ui {
             AlbumForCommons { album, .. } => self.drive_of_album(album).into_iter().collect(),
             AlbumDeletionConfirmed(album)
             | AlbumRenamed { album, .. }
-            | AnalyseAlbum(album)
             | DeleteAlbum(album)
             | RenameAlbum(album) => self.drive_of(album).into_iter().collect(),
             ScriptAgreed(proposal) => vec![proposal.root.clone()],
@@ -19899,13 +19908,23 @@ impl Ui {
         (lines, one_album.then(|| first.clone()))
     }
 
-    /// Does what was asked about a job in folders of the drive, for the
+    /// Does what was asked about jobs in folders of the drive, for the
     /// photos named when some are: has them wait to be worked on, or
     /// erases what was worked out, to work it out again with `Redo`.
-    fn work_on(&self, folders: Vec<(Folder, Option<Vec<String>>)>, job: Job, ask: WorkAsk) {
+    fn work_on(
+        &self,
+        folders: Vec<(Folder, Option<Vec<String>>)>,
+        mut jobs: Vec<Job>,
+        ask: WorkAsk,
+    ) {
+        if ask != WorkAsk::Erase {
+            // Those that need an AI that is turned off.
+            let ai = self.settings.ai();
+            jobs.retain(|job| ai.does(*job));
+        }
         if ask == WorkAsk::Do {
             let folders: Vec<Folder> = folders.into_iter().map(|(folder, _)| folder).collect();
-            return self.ask_of_folders(&folders, &[job]);
+            return self.ask_of_folders(&folders, &jobs);
         }
         // Two cannot write what is known of the photos of an album at once.
         let busy = self
@@ -19919,7 +19938,7 @@ impl Ui {
                 "This album is being worked on: pause it in the Tasks first",
             ));
         }
-        tasks::spawn_erase(self.sender.clone(), folders, job, ask == WorkAsk::Redo);
+        tasks::spawn_erase(self.sender.clone(), folders, jobs, ask == WorkAsk::Redo);
     }
 
     /// The next job of the queue. One that needs an AI that is turned off

@@ -1741,6 +1741,8 @@ mistakes and more things that are not true. 1 is a good start.
   and **Erase the results** ask which of the four jobs is meant. **All
   again** takes all the photos shown when none is selected; **Erase the
   results** only acts on selected photos.
+- **All four**, under **All again**, does the four jobs again in one go. Those
+  that need an AI you turned off are left out.
 - **Erase the results** takes away what *rangée* worked out and keeps what
   you said: your stars, the texts you typed, the faces you named.
 - The right panel has a line for each job: its result, "Not analysed",

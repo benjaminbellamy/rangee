@@ -4946,6 +4946,9 @@ msgstr "Todo de nuevo"
 msgid "Erase the results"
 msgstr "Borrar los resultados"
 
+msgid "All four"
+msgstr "Los cuatro"
+
 msgid "later"
 msgstr "más adelante"
 

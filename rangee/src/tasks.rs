@@ -1252,23 +1252,25 @@ pub fn spawn_thumbnails(
 pub fn spawn_erase(
     sender: Sender<Message>,
     wanted: Vec<(Folder, Option<Vec<String>>)>,
-    job: Job,
+    jobs: Vec<Job>,
     redo: bool,
 ) {
     thread::spawn(move || {
         let run = || -> rangee_core::Result<()> {
             for (folder, stems) in &wanted {
                 let album_dir = folder.dir();
-                match job {
-                    Job::Measure => erase(&album_dir, MEASURES, stems.as_deref())?,
-                    Job::People => erase(&album_dir, FACES, stems.as_deref())?,
-                    Job::Text => erase_text(&album_dir, stems.as_deref())?,
-                    Job::Describe => erase_described(&album_dir, stems.as_deref())?,
-                    Job::Commons => erase_fields(&album_dir, stems.as_deref())?,
+                for job in &jobs {
+                    match job {
+                        Job::Measure => erase(&album_dir, MEASURES, stems.as_deref())?,
+                        Job::People => erase(&album_dir, FACES, stems.as_deref())?,
+                        Job::Text => erase_text(&album_dir, stems.as_deref())?,
+                        Job::Describe => erase_described(&album_dir, stems.as_deref())?,
+                        Job::Commons => erase_fields(&album_dir, stems.as_deref())?,
+                    }
                 }
                 let mut library = Library::open_or_create(folder.drive())?;
                 library.refresh_album(&folder_named(folder)?)?;
-                if job == Job::People {
+                if jobs.contains(&Job::People) {
                     // The faces gone leave their place among people.
                     library.group_people()?;
                 }
@@ -1280,7 +1282,7 @@ pub fn spawn_erase(
             &sender,
             Message::Erased {
                 folders: wanted.into_iter().map(|(folder, _)| folder).collect(),
-                job,
+                jobs,
                 redo,
                 result,
             },

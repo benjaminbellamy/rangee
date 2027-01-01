@@ -1858,6 +1858,8 @@ buen comienzo.
   trabajos se trata. **Todo de nuevo** toma todas las fotos mostradas cuando
   no hay ninguna seleccionada; **Borrar los resultados** solo actúa sobre
   fotos seleccionadas.
+- **Los cuatro**, en **Todo de nuevo**, repite los cuatro trabajos de una vez.
+  Los que necesitan una IA que has desactivado se dejan de lado.
 - **Borrar los resultados** quita lo que *rangée* ha calculado y conserva lo
   que has dicho tú: tus estrellas, los textos que has escrito, las caras
   que has nombrado.

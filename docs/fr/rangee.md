@@ -1920,6 +1920,8 @@ choses fausses. 1 est un bon début.
   est concerné. **Tout refaire** prend toutes les photos affichées quand
   aucune n’est sélectionnée ; **Effacer les résultats** n’agit que sur des
   photos sélectionnées.
+- **Les quatre**, sous **Tout refaire**, refait les quatre travaux d’un coup.
+  Ceux qui demandent une IA que vous avez désactivée sont laissés de côté.
 - **Effacer les résultats** enlève ce que *rangée* a calculé et garde ce que
   vous avez dit : vos étoiles, les textes que vous avez tapés, les visages
   que vous avez nommés.

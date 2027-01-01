@@ -1847,6 +1847,8 @@ sorprendenti, ma con più errori e più cose non vere. 1 è un buon inizio.
   nuovo** e **Cancella i risultati** chiedono di quale dei quattro lavori si
   tratta. **Tutto di nuovo** prende tutte le foto mostrate quando nessuna è
   selezionata; **Cancella i risultati** agisce solo su foto selezionate.
+- **Tutti e quattro**, sotto **Tutto di nuovo**, rifà i quattro lavori in una
+  volta. Quelli che richiedono un'IA disattivata vengono tralasciati.
 - **Cancella i risultati** toglie ciò che *rangée* ha calcolato e conserva
   ciò che ha detto l'utente: le sue stelle, i testi digitati, i volti a cui
   ha dato un nome.

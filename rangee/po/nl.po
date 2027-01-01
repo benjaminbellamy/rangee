@@ -4946,6 +4946,9 @@ msgstr "Alles opnieuw"
 msgid "Erase the results"
 msgstr "Resultaten wissen"
 
+msgid "All four"
+msgstr "Alle vier"
+
 msgid "later"
 msgstr "later"
 

@@ -1423,7 +1423,7 @@ ausgelassen.
 Alle Felder des Rasters sind gleich groß. Ein Foto nimmt eines ein, oder
 zwei neben- oder übereinander. Es wird beschnitten, um sie zu füllen, aber
 nie durch die Augen oder den Mund einer Person: Ein Foto, das sich nicht so
-weit beschneiden lässt, behält an zwei Seiten einen schwarzen Streifen. Mit
+weit beschneiden lässt, behält an zwei Seiten einen leeren Streifen. Mit
 **Alle KI ausschalten** weiß *rangée* nicht, wo die Gesichter sind, und
 zeigt jedes Foto ganz.
 
@@ -1432,6 +1432,9 @@ ihnen oder nirgends. Sie können ihn ändern, ebenso die Bildunterschrift
 darunter. Sie nennt die Daten; mit **LLM für alles einschalten**
 schlägt ein Modell eine andere vor, wenn genug Fotos eine eigene
 Bildunterschrift haben. Es sieht kein Foto, und was Sie schreiben, bleibt.
+
+**Hintergrund** ist schwarz oder weiß, zwischen den Fotos und um sie herum.
+Weiß passt zu einem Bild zum Drucken und braucht weniger Tinte.
 
 **Andere Anordnung** verteilt dieselben Fotos anders. Danach:
 

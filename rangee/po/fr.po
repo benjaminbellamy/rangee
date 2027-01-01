@@ -2423,6 +2423,12 @@ msgstr "Dans une case parmi les photos"
 msgid "No title"
 msgstr "Pas de titre"
 
+msgid "Black"
+msgstr "Noir"
+
+msgid "White"
+msgstr "Blanc"
+
 msgid "Another arrangement"
 msgstr "Autre disposition"
 
@@ -2446,6 +2452,12 @@ msgstr "Place du titre"
 
 msgid "A bar suits a picture to print, a tile leaves more room to the photos"
 msgstr "Une bande convient à une image à imprimer, une case laisse plus de place aux photos"
+
+msgid "Background"
+msgstr "Fond"
+
+msgid "White suits a picture to print, and takes less ink. Black makes the colours stand out on a screen"
+msgstr "Le blanc convient à une image à imprimer, et demande moins d’encre. Le noir fait ressortir les couleurs à l’écran"
 
 msgid "Save to an album…"
 msgstr "Enregistrer dans un album…"

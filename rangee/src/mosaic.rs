@@ -724,7 +724,7 @@ mod imp {
                 snapshot.push_opacity(title_seen);
                 let lines = Lines::new(&*widget, title, 0.13 * height, TITLE * height);
                 let y = (height - lines.size[1]) / 2.0;
-                lines.draw(snapshot, [0.1 * height, y]);
+                lines.draw(snapshot, [0.1 * height, y], &gdk::RGBA::WHITE);
                 snapshot.pop();
             }
             let Some(course) = &playing.course else {

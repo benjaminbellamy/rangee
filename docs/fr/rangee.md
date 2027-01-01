@@ -1420,15 +1420,18 @@ corbeille sont laissées de côté.
 Toutes les cases de la grille sont égales. Une photo en prend une, ou deux
 côte à côte ou l’une au-dessus de l’autre. Elle est coupée pour les remplir,
 mais jamais à travers les yeux ou la bouche de quelqu’un : une photo qui ne
-peut pas être coupée autant garde une bande noire de deux côtés. Avec
-**Désactiver toute IA**, *rangée* ne sait pas où sont les visages, et
-chaque photo est montrée entière.
+peut pas être coupée autant garde une bande vide de deux côtés. Avec
+**Désactiver toute IA**, *rangée* ne sait pas où sont les visages, et chaque
+photo est montrée entière.
 
 Le titre va dans une bande sous les photos, dans une case parmi elles, ou
 nulle part. Vous pouvez le changer, comme la légende qui le suit. La légende
 donne les dates ; avec **Activer les LLM pour tout**, un modèle en propose
 une autre si assez de photos ont leur propre légende. Il ne voit aucune
 photo, et ce que vous écrivez reste.
+
+**Fond** est noir ou blanc, entre les photos et autour d’elles. Le blanc
+convient à une image à imprimer, et demande moins d’encre.
 
 **Autre disposition** place les mêmes photos autrement. Ensuite :
 

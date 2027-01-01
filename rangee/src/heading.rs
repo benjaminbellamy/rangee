@@ -159,8 +159,8 @@ impl Lines {
         }
     }
 
-    /// Draws them with their corner there.
-    pub fn draw(&self, snapshot: &gtk::Snapshot, at: [f64; 2]) {
+    /// Draws them with their corner there, in the colour `letters`.
+    pub fn draw(&self, snapshot: &gtk::Snapshot, at: [f64; 2], letters: &gdk::RGBA) {
         let mut y = at[1];
         for line in &self.lines {
             // By what is drawn of the letters, for both to start at the same
@@ -173,7 +173,7 @@ impl Lines {
             let x = at[0] + aside - f64::from(drawn.x());
             snapshot.save();
             snapshot.translate(&graphene::Point::new(x as f32, y as f32));
-            snapshot.append_layout(line, &gdk::RGBA::WHITE);
+            snapshot.append_layout(line, letters);
             snapshot.restore();
             y += f64::from(line.pixel_size().1);
         }
@@ -214,7 +214,7 @@ mod imp {
             snapshot.push_rounded_clip(&rounded);
             snapshot.append_color(&gdk::RGBA::new(0.0, 0.0, 0.0, 0.45), &behind);
             snapshot.pop();
-            lines.draw(snapshot, [margin + inside; 2]);
+            lines.draw(snapshot, [margin + inside; 2], &gdk::RGBA::WHITE);
         }
     }
 }

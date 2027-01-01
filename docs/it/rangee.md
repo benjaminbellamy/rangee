@@ -1368,7 +1368,7 @@ I video e le foto segnate per il cestino sono lasciati fuori.
 Tutte le caselle della griglia sono uguali. Una foto ne occupa una, o due
 affiancate o una sopra l'altra. È tagliata per riempirle, ma mai attraverso
 gli occhi o la bocca di qualcuno: una foto che non si può tagliare così
-tanto conserva una fascia nera su due lati. Con **Disattiva tutta l'IA**,
+tanto conserva una fascia vuota su due lati. Con **Disattiva tutta l'IA**,
 *rangée* non sa dove sono i volti, e ogni foto è mostrata intera.
 
 Il titolo va in una fascia sotto le foto, in un riquadro tra di esse, o da
@@ -1376,6 +1376,9 @@ nessuna parte. Si può cambiare, come la didascalia che lo segue. Questa
 indica le date; con **Attiva gli LLM per tutto**, un modello ne propone
 un'altra se abbastanza foto hanno una propria didascalia. Non vede nessuna
 foto, e ciò che si scrive resta.
+
+**Sfondo** è nero o bianco, tra le foto e attorno a esse. Il bianco è adatto
+a un'immagine da stampare, e consuma meno inchiostro.
 
 **Altra disposizione** colloca le stesse foto in altro modo. Poi:
 

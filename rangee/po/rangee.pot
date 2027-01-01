@@ -2417,6 +2417,12 @@ msgstr ""
 msgid "No title"
 msgstr ""
 
+msgid "Black"
+msgstr ""
+
+msgid "White"
+msgstr ""
+
 msgid "Another arrangement"
 msgstr ""
 
@@ -2439,6 +2445,12 @@ msgid "Where the title goes"
 msgstr ""
 
 msgid "A bar suits a picture to print, a tile leaves more room to the photos"
+msgstr ""
+
+msgid "Background"
+msgstr ""
+
+msgid "White suits a picture to print, and takes less ink. Black makes the colours stand out on a screen"
 msgstr ""
 
 msgid "Save to an album…"

@@ -1377,7 +1377,7 @@ fotos marcadas para la papelera se dejan fuera.
 Todas las casillas de la cuadrícula son iguales. Una foto ocupa una, o dos
 una al lado de la otra o una encima de la otra. Se recorta para llenarlas,
 pero nunca a través de los ojos o la boca de alguien: una foto que no se
-puede recortar tanto conserva una franja negra en dos lados. Con
+puede recortar tanto conserva una franja vacía en dos lados. Con
 **Desactivar toda la IA**, *rangée* no sabe dónde están las caras, y cada
 foto se muestra entera.
 
@@ -1386,6 +1386,9 @@ en ningún sitio. Puedes cambiarlo, igual que el pie de foto que lo sigue.
 Este indica las fechas; con **Activar los LLM para todo**, un modelo propone
 otro si bastantes fotos tienen su propio pie. No ve ninguna foto, y lo que
 escribas se queda.
+
+**Fondo** es negro o blanco, entre las fotos y alrededor de ellas. El blanco
+va bien para una imagen que se imprime, y gasta menos tinta.
 
 **Otra disposición** coloca las mismas fotos de otra manera. Después:
 

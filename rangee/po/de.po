@@ -2423,6 +2423,12 @@ msgstr "In einem Feld zwischen den Fotos"
 msgid "No title"
 msgstr "Kein Titel"
 
+msgid "Black"
+msgstr "Schwarz"
+
+msgid "White"
+msgstr "Weiß"
+
 msgid "Another arrangement"
 msgstr "Andere Anordnung"
 
@@ -2446,6 +2452,12 @@ msgstr "Platz des Titels"
 
 msgid "A bar suits a picture to print, a tile leaves more room to the photos"
 msgstr "Eine Leiste passt zu einem Bild zum Drucken, ein Feld lässt den Fotos mehr Platz"
+
+msgid "Background"
+msgstr "Hintergrund"
+
+msgid "White suits a picture to print, and takes less ink. Black makes the colours stand out on a screen"
+msgstr "Weiß passt zu einem Bild zum Drucken und braucht weniger Tinte. Schwarz lässt die Farben auf einem Bildschirm leuchten"
 
 msgid "Save to an album…"
 msgstr "In einem Album speichern…"

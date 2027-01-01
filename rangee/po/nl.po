@@ -2423,6 +2423,12 @@ msgstr "In een vak tussen de foto’s"
 msgid "No title"
 msgstr "Geen titel"
 
+msgid "Black"
+msgstr "Zwart"
+
+msgid "White"
+msgstr "Wit"
+
 msgid "Another arrangement"
 msgstr "Andere indeling"
 
@@ -2446,6 +2452,12 @@ msgstr "Plaats van de titel"
 
 msgid "A bar suits a picture to print, a tile leaves more room to the photos"
 msgstr "Een balk past bij een afbeelding om af te drukken, een vak laat meer ruimte aan de foto’s"
+
+msgid "Background"
+msgstr "Achtergrond"
+
+msgid "White suits a picture to print, and takes less ink. Black makes the colours stand out on a screen"
+msgstr "Wit past bij een afbeelding om af te drukken, en kost minder inkt. Zwart laat de kleuren op een scherm beter uitkomen"
 
 msgid "Save to an album…"
 msgstr "Opslaan in een album…"

@@ -90,6 +90,13 @@ pub struct Placed {
     pub part: Place,
 }
 
+/// What is seen between the photos, and around them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Background {
+    Black,
+    White,
+}
+
 /// Where each photo is, in the order they were given.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Arrangement {
@@ -448,16 +455,26 @@ impl Arrangement {
         f64::from(longest) / self.height.max(1.0)
     }
 
-    /// The picture, on black, its longer side `longest` pixels. `title` is
-    /// drawn already, as large as its place. Fails on the first photo that
-    /// cannot be read.
-    fn picture(&self, photos: &[PathBuf], title: Option<&Pixels>, longest: u32) -> Result<Pixels> {
+    /// The picture, its longer side `longest` pixels. `title` is drawn
+    /// already, as large as its place. Fails on the first photo that cannot
+    /// be read.
+    fn picture(
+        &self,
+        photos: &[PathBuf],
+        title: Option<&Pixels>,
+        background: Background,
+        longest: u32,
+    ) -> Result<Pixels> {
+        let empty = match background {
+            Background::Black => 0,
+            Background::White => 255,
+        };
         let scale = self.scale(longest);
         let (width, height) = (scale.round() as u32, (self.height * scale).round() as u32);
         let mut whole = Pixels {
             width,
             height,
-            rgb: vec![0; width as usize * height as usize * 3],
+            rgb: vec![empty; width as usize * height as usize * 3],
         };
         if let (Some(place), Some(title)) = (&self.title, title) {
             paint(&mut whole, title, place.pixels(scale));
@@ -495,10 +512,11 @@ pub fn jpeg_of(
     arranged: &Arrangement,
     photos: &[PathBuf],
     title: Option<&Pixels>,
+    background: Background,
     longest: u32,
     quality: u8,
 ) -> Result<Vec<u8>> {
-    let picture = arranged.picture(photos, title, longest)?;
+    let picture = arranged.picture(photos, title, background, longest)?;
     encoded(&picture, quality.clamp(1, 100)).map_err(|reason| Error::Picture {
         path: PathBuf::from("mosaic.jpg"),
         reason,
@@ -823,7 +841,13 @@ mod tests {
             rgb: vec![255; (width * height * 3) as usize],
         };
 
-        let picture = arranged.picture(&photos, Some(&title), 1000).unwrap();
+        let on = |background| {
+            arranged
+                .picture(&photos, Some(&title), background, 1000)
+                .unwrap()
+        };
+        assert_eq!(on(Background::White).rgb[..3], [255; 3]);
+        let picture = on(Background::Black);
         assert_eq!(picture.width.max(picture.height), 1000);
         let at = |x: u32, y: u32| {
             let start = ((y * picture.width + x) * 3) as usize;
@@ -883,7 +907,10 @@ mod tests {
         let bad = folder.path().join("bad.jpg");
         std::fs::write(&bad, b"not a picture").unwrap();
         let arranged = arrange(&mixed(2), Heading::None, 1).unwrap();
-        let told = arranged.picture(&[good, bad], None, 500).err().unwrap();
+        let told = arranged
+            .picture(&[good, bad], None, Background::Black, 500)
+            .err()
+            .unwrap();
         assert!(told.to_string().contains("bad.jpg"), "{told}");
     }
 }

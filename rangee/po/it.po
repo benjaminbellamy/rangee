@@ -2423,6 +2423,12 @@ msgstr "In un riquadro tra le foto"
 msgid "No title"
 msgstr "Nessun titolo"
 
+msgid "Black"
+msgstr "Nero"
+
+msgid "White"
+msgstr "Bianco"
+
 msgid "Another arrangement"
 msgstr "Altra disposizione"
 
@@ -2446,6 +2452,12 @@ msgstr "Posizione del titolo"
 
 msgid "A bar suits a picture to print, a tile leaves more room to the photos"
 msgstr "Una fascia è adatta a un'immagine da stampare, un riquadro lascia più spazio alle foto"
+
+msgid "Background"
+msgstr "Sfondo"
+
+msgid "White suits a picture to print, and takes less ink. Black makes the colours stand out on a screen"
+msgstr "Il bianco è adatto a un'immagine da stampare, e consuma meno inchiostro. Il nero fa risaltare i colori su uno schermo"
 
 msgid "Save to an album…"
 msgstr "Salva in un album…"

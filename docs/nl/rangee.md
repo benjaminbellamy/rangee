@@ -1398,7 +1398,7 @@ prullenbak zijn gemarkeerd, worden overgeslagen.
 Alle vakken van het raster zijn even groot. Een foto neemt er één in, of
 twee naast of boven elkaar. Ze wordt bijgesneden om ze te vullen, maar nooit
 door de ogen of de mond van iemand: een foto die niet zo ver kan worden
-bijgesneden, houdt aan twee kanten een zwarte balk. Met **Alle AI
+bijgesneden, houdt aan twee kanten een lege balk. Met **Alle AI
 uitschakelen** weet *rangée* niet waar de gezichten zijn, en wordt elke foto
 in haar geheel getoond.
 
@@ -1407,6 +1407,9 @@ U kunt hem wijzigen, net als het bijschrift eronder. Dat noemt de datums;
 met **LLM voor alles inschakelen** stelt een model een ander voor als
 genoeg foto’s een eigen bijschrift hebben. Het ziet geen enkele foto, en wat
 u typt, blijft staan.
+
+**Achtergrond** is zwart of wit, tussen de foto’s en eromheen. Wit past bij
+een afbeelding om af te drukken, en kost minder inkt.
 
 **Andere indeling** plaatst dezelfde foto’s anders. Daarna:
 

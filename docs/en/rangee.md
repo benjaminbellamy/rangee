@@ -1289,7 +1289,7 @@ trash are left out.
 
 All squares of the grid are the same. A photo takes one, or two side by side
 or one above the other. It is cut to fill them, but never through the eyes
-or the mouth of someone: a photo that cannot be cut that much keeps a black
+or the mouth of someone: a photo that cannot be cut that much keeps an empty
 band on two sides. With **Disable all AI**, *rangée* does not know where the
 faces are, and every photo is shown whole.
 
@@ -1298,6 +1298,9 @@ You can change it, and the caption under it. The caption tells the dates;
 with **Enable LLM for everything**, a model proposes another one if enough
 photos have a caption of their own. It sees no photo, and what you type
 stays.
+
+**Background** is black or white, between the photos and around them. White
+suits a picture to print, and takes less ink.
 
 **Another arrangement** places the same photos differently. Then:
 

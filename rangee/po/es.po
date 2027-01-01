@@ -2423,6 +2423,12 @@ msgstr "En una casilla entre las fotos"
 msgid "No title"
 msgstr "Sin título"
 
+msgid "Black"
+msgstr "Negro"
+
+msgid "White"
+msgstr "Blanco"
+
 msgid "Another arrangement"
 msgstr "Otra disposición"
 
@@ -2446,6 +2452,12 @@ msgstr "Lugar del título"
 
 msgid "A bar suits a picture to print, a tile leaves more room to the photos"
 msgstr "Una franja va bien para una imagen que se imprime, una casilla deja más sitio a las fotos"
+
+msgid "Background"
+msgstr "Fondo"
+
+msgid "White suits a picture to print, and takes less ink. Black makes the colours stand out on a screen"
+msgstr "El blanco va bien para una imagen que se imprime, y gasta menos tinta. El negro hace resaltar los colores en una pantalla"
 
 msgid "Save to an album…"
 msgstr "Guardar en un álbum…"

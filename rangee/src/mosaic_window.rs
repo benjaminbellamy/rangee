@@ -18,7 +18,7 @@ use rangee_core::describe::Describer;
 use rangee_core::faces::FaceFinder;
 use rangee_core::heif::Pixels;
 use rangee_core::image_copy::CopyAs;
-use rangee_core::mosaic::{self, Arrangement, Heading, Photo, Place, arrange, jpeg_of};
+use rangee_core::mosaic::{self, Arrangement, Background, Heading, Photo, Place, arrange, jpeg_of};
 
 use crate::account_window::field;
 use crate::bell::day_said;
@@ -59,6 +59,17 @@ const IN_TILE: f64 = 0.24;
 
 /// Where the title goes, in the order of the list.
 const HEADINGS: [Heading; 3] = [Heading::Bar, Heading::Tile, Heading::None];
+
+/// The backgrounds, in the order of the list.
+const BACKGROUNDS: [Background; 2] = [Background::Black, Background::White];
+
+/// The colour of a background, and the one of the letters on it.
+fn colours(background: Background) -> [gdk::RGBA; 2] {
+    match background {
+        Background::Black => [gdk::RGBA::BLACK, gdk::RGBA::WHITE],
+        Background::White => [gdk::RGBA::WHITE, gdk::RGBA::BLACK],
+    }
+}
 
 /// A photo that can go in a mosaic.
 pub struct Source {
@@ -133,6 +144,7 @@ pub struct MosaicWindow {
     said: gtk::Label,
     count: gtk::SpinButton,
     places: gtk::DropDown,
+    backgrounds: gtk::DropDown,
     name: gtk::Entry,
     caption: gtk::Entry,
     writing: Writing,
@@ -180,6 +192,7 @@ fn draw_title(
     snapshot: &gtk::Snapshot,
     title: &Title,
     heading: Heading,
+    letters: &gdk::RGBA,
     [width, height]: [f64; 2],
 ) {
     // A single line takes the heavy letters.
@@ -207,19 +220,23 @@ fn draw_title(
         (width - lines.size[0]) / 2.0,
         (height - lines.size[1]) / 2.0,
     ];
-    lines.draw(snapshot, at);
+    lines.draw(snapshot, at, letters);
 }
 
-/// The same as pixels, on black.
+/// The same as pixels, on the background.
 fn title_pixels(
     widget: &impl IsA<gtk::Widget>,
     title: &Title,
     heading: Heading,
+    background: Background,
     [width, height]: [u32; 2],
 ) -> Result<Pixels, String> {
     let snapshot = gtk::Snapshot::new();
     let size = [f64::from(width), f64::from(height)];
-    draw_title(widget, &snapshot, title, heading, size);
+    let [ground, letters] = colours(background);
+    let whole = graphene::Rect::new(0.0, 0.0, width as f32, height as f32);
+    snapshot.append_color(&ground, &whole);
+    draw_title(widget, &snapshot, title, heading, &letters, size);
     let failed = |error: cairo::Error| error.to_string();
     let format = cairo::Format::Rgb24;
     let mut surface =
@@ -395,6 +412,7 @@ impl MosaicWindow {
             &tr("In a tile among the photos"),
             &tr("No title"),
         ]);
+        let backgrounds = gtk::DropDown::from_strings(&[&tr("Black"), &tr("White")]);
         let name = field("", "");
         name.set_text(&title.name);
         let caption = field("", "");
@@ -448,6 +466,14 @@ impl MosaicWindow {
             &tr("Where the title goes"),
             &places,
             &tr("A bar suits a picture to print, a tile leaves more room to the photos"),
+        );
+        named(
+            &side,
+            &tr("Background"),
+            &backgrounds,
+            &tr(
+                "White suits a picture to print, and takes less ink. Black makes the colours stand out on a screen",
+            ),
         );
         side.append(&again);
 
@@ -515,6 +541,7 @@ impl MosaicWindow {
             said,
             count,
             places,
+            backgrounds,
             name,
             caption,
             writing,
@@ -548,6 +575,9 @@ impl MosaicWindow {
         }
         let placed = when(|window| window.titled());
         self.places.connect_selected_notify(move |_| placed());
+        let coloured = when(|window| window.show());
+        self.backgrounds
+            .connect_selected_notify(move |_| coloured());
         let asked = when(|window| window.arrange(true));
         self.again.connect_clicked(move |_| asked());
         let copied = when(|window| {
@@ -628,6 +658,11 @@ impl MosaicWindow {
                 .copied()
                 .unwrap_or(Heading::None),
         }
+    }
+
+    fn background(&self) -> Background {
+        let chosen = BACKGROUNDS.get(self.backgrounds.selected() as usize);
+        chosen.copied().unwrap_or(Background::Black)
     }
 
     /// The title or its place changed.
@@ -787,7 +822,8 @@ impl MosaicWindow {
             width: 1.0,
             height: shown.arranged.height,
         });
-        snapshot.append_color(&gdk::RGBA::BLACK, &whole);
+        let [ground, letters] = colours(self.background());
+        snapshot.append_color(&ground, &whole);
         let read = self.read.borrow();
         for (photo, placed) in shown.photos.iter().zip(&shown.arranged.photos) {
             if let Some(Some((_, picture))) = read.get(photo) {
@@ -811,7 +847,14 @@ impl MosaicWindow {
             snapshot.save();
             snapshot.translate(&graphene::Point::new(place.x(), place.y()));
             let size = [f64::from(place.width()), f64::from(place.height())];
-            draw_title(&self.preview, &snapshot, &self.title(), shown.heading, size);
+            draw_title(
+                &self.preview,
+                &snapshot,
+                &self.title(),
+                shown.heading,
+                &letters,
+                size,
+            );
             snapshot.restore();
         }
         self.preview.set_paintable(
@@ -823,6 +866,7 @@ impl MosaicWindow {
 
     /// Makes the whole picture, as a JPEG.
     async fn make(&self, longest: u32, quality: u8) -> Result<Vec<u8>, String> {
+        let background = self.background();
         let (arranged, photos, title) = {
             let shown = self.shown.borrow();
             let shown = shown.as_ref().ok_or_else(|| tr("Nothing to copy yet"))?;
@@ -832,7 +876,13 @@ impl MosaicWindow {
                 .map(|place| {
                     let [across, down] = place.pixels(shown.arranged.scale(longest));
                     let size = [across[1] - across[0], down[1] - down[0]];
-                    title_pixels(&self.preview, &self.title(), shown.heading, size)
+                    title_pixels(
+                        &self.preview,
+                        &self.title(),
+                        shown.heading,
+                        background,
+                        size,
+                    )
                 })
                 .transpose()?;
             let photos: Vec<PathBuf> = (shown.photos.iter())
@@ -844,8 +894,15 @@ impl MosaicWindow {
         self.waiting.set_visible(true);
         self.said.set_text(&tr("Making the picture…"));
         let made = gio::spawn_blocking(move || {
-            jpeg_of(&arranged, &photos, title.as_ref(), longest, quality)
-                .map_err(|error| error.to_string())
+            jpeg_of(
+                &arranged,
+                &photos,
+                title.as_ref(),
+                background,
+                longest,
+                quality,
+            )
+            .map_err(|error| error.to_string())
         })
         .await
         .expect("making the picture does not panic");

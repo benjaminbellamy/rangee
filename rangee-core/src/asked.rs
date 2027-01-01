@@ -198,7 +198,10 @@ pub fn search_for(
         Ok(())
     };
     for name in &wanted.people {
-        let same = known.iter().find(|one| plain(&one.name) == plain(name));
+        // Zoe is somebody else when there is a Zoé.
+        let (exact, loose) = (name.to_lowercase(), plain(name));
+        let same = (known.iter().find(|one| one.name.to_lowercase() == exact))
+            .or_else(|| known.iter().find(|one| plain(&one.name) == loose));
         // A first name alone is part of the name of someone.
         let mut ways = Vec::from_iter(same.map(|one| term("person:", &one.name)));
         ways.push(term("", name));

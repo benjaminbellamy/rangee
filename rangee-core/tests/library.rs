@@ -4613,14 +4613,17 @@ fn accents_and_capitals_do_not_count_in_a_search() {
     assert_eq!(found("person:Zoé", "fr"), ["DSCF0002"]);
     assert_eq!(found("zoe", "fr"), ["DSCF0001", "DSCF0002"]);
 
-    let wanted = Wanted {
-        people: vec!["heloise".to_string()],
-        ..Wanted::default()
-    };
-    assert_eq!(
-        search_for(&library, &wanted, "fr").unwrap().0,
-        "person:Héloïse"
-    );
+    for (said, asked) in [
+        ("heloise", "person:Héloïse"),
+        ("zoe", "person:Zoe"),
+        ("zoé", "person:Zoé"),
+    ] {
+        let wanted = Wanted {
+            people: vec![said.to_string()],
+            ..Wanted::default()
+        };
+        assert_eq!(search_for(&library, &wanted, "fr").unwrap().0, asked);
+    }
 }
 
 #[test]

@@ -690,15 +690,15 @@ impl Settings {
         self.file.save_to_file(&self.path)
     }
 
-    /// Whether a new import starts with "delete from the card" ticked.
-    pub fn delete_from_card_default(&self) -> bool {
+    /// Whether an import from a card starts as a move.
+    pub fn move_from_card_default(&self) -> bool {
         // Absent until the user chooses: off.
         self.file
             .boolean(GROUP, DELETE_FROM_CARD_DEFAULT)
             .unwrap_or(false)
     }
 
-    pub fn set_delete_from_card_default(&self, value: bool) -> Result<(), glib::Error> {
+    pub fn set_move_from_card_default(&self, value: bool) -> Result<(), glib::Error> {
         self.file
             .set_boolean(GROUP, DELETE_FROM_CARD_DEFAULT, value);
         self.save()

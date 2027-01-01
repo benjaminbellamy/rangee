@@ -803,7 +803,7 @@ fn tips() -> Vec<String> {
             "Importing the same card twice is harmless: files already on the drive are recognised and skipped.",
         ),
         tr(
-            "The checkbox that deletes files from the origin can be ticked or unticked until the import ends.",
+            "To tidy up old folders of photos, import them with “Move”: on the same disk, it takes no more room.",
         ),
         tr(
             "Verify your drives now and then: every file is read again and compared with its checksum.",
@@ -2900,7 +2900,8 @@ struct TaskWidgets {
     cancel: gtk::Button,
     /// Set to stop the task.
     stop: Arc<AtomicBool>,
-    delete_check: Option<gtk::CheckButton>,
+    /// It is an import from the Import page.
+    imports: bool,
     why: bell::Why,
     /// The page the message about its end opens.
     about: Place,
@@ -3180,7 +3181,7 @@ enum Work {
     Import {
         source: Source,
         batches: Vec<resume::Part>,
-        delete_after: Arc<AtomicBool>,
+        moving: bool,
     },
     Verify {
         albums: Vec<String>,
@@ -3197,6 +3198,9 @@ type SaidOfKeepers = BTreeMap<Keeper, Option<bool>>;
 struct ImportPage {
     page: gtk::Box,
     sources: gtk::DropDown,
+    /// Whether the files stay at the origin, or not.
+    copies: gtk::CheckButton,
+    moves: gtk::CheckButton,
     /// The picture folders of a phone or a camera, each with its box.
     folders: gtk::Box,
     lines: gtk::Box,
@@ -10149,9 +10153,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
 
     let table = tab("import", tr("Import"));
     table.heading(&tr("Import"));
-    let keep = gtk::CheckButton::with_label(&tr("Keep the files on the source drive"));
+    let keep = gtk::CheckButton::with_label(&tr("Copy: the photos stay there"));
     let delete = gtk::CheckButton::with_label(&tr(
-        "Delete the files from the source drive, once each is copied and verified",
+        "Move: they are deleted there, once all are copied and verified",
     ));
     keep.set_tooltip_text(Some(&tr(
         "Safer: the card stays a second copy of your photos until you empty it yourself",
@@ -10161,28 +10165,28 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     )));
     // Two buttons in one group: exactly one of the two is always chosen.
     delete.set_group(Some(&keep));
-    if settings.delete_from_card_default() {
+    if settings.move_from_card_default() {
         delete.set_active(true);
     } else {
         keep.set_active(true);
     }
     let changed = sender.clone();
     delete.connect_toggled(move |delete| {
-        post(&changed, Message::DeleteDefaultChanged(delete.is_active()));
+        post(&changed, Message::MoveDefaultChanged(delete.is_active()));
     });
     let after_import = gtk::Box::new(gtk::Orientation::Vertical, 4);
     after_import.set_tooltip_text(Some(&tr(
-        "Deleting saves you emptying the card yourself. Keeping leaves you a second copy until you empty it",
+        "Moving saves you emptying the card yourself. Copying leaves you a second copy until you empty it",
     )));
     after_import.append(&keep);
     after_import.append(&delete);
-    let after_import_name = left_label(&tr("After an import from a source drive"), None);
+    let after_import_name = left_label(&tr("To import from a card, a phone or a camera"), None);
     after_import_name.set_valign(gtk::Align::Start);
     setting_line(&table, &after_import_name, &after_import);
     setting_span(
         &table,
         &setting_note(&tr(
-            "This is how each import starts: the choice can still be changed while the import runs. Imports from a folder always start by keeping the files.",
+            "This is what the Import page proposes: you can choose otherwise for each import. From a folder, it always proposes to copy.",
         )),
     );
 
@@ -12035,7 +12039,7 @@ fn build_import_page(
     start.add_css_class("suggested-action");
     start.set_valign(gtk::Align::Center);
     start.set_tooltip_text(Some(&tr(
-        "Copy the chosen photos to the import drive and verify each copy",
+        "Copy or move the chosen photos to the import drive, and verify each",
     )));
     let clicked = sender.clone();
     start.connect_clicked(move |_| post(&clicked, Message::StartImport));
@@ -12073,13 +12077,25 @@ fn build_import_page(
     sources.connect_selected_notify(move |_| post(&selected, Message::SourceSelected));
     choices.attach(&sources, 1, 0, 1, 1);
     let choose = text_button(sender, tr("Choose a folder…"), || Message::ChooseSource);
-    let take_in = later_button(&tr("Take in a drive that already holds photos"));
     choose.set_tooltip_text(Some(&tr(
         "Import from a folder of your computer or of another drive",
     )));
     choose.set_halign(gtk::Align::Start);
-    choices.attach(&choose, 2, 0, 1, 1);
-    choices.attach(&take_in, 3, 0, 1, 1);
+    // One of the two is always chosen.
+    let copies = gtk::CheckButton::with_label(&tr("Copy"));
+    copies.set_tooltip_text(Some(&tr(
+        "Safer: the photos also stay where they are, until you delete them yourself",
+    )));
+    copies.set_active(true);
+    let moves = gtk::CheckButton::with_label(&tr("Move"));
+    moves.set_group(Some(&copies));
+    let chosen = sender.clone();
+    moves.connect_toggled(move |_| post(&chosen, Message::MovingChosen));
+    let ways = gtk::Box::new(gtk::Orientation::Horizontal, 16);
+    ways.append(&choose);
+    ways.append(&copies);
+    ways.append(&moves);
+    choices.attach(&ways, 2, 0, 2, 1);
 
     name(tr("What to import"), 1);
     let order =
@@ -12284,6 +12300,8 @@ fn build_import_page(
     ImportPage {
         page,
         sources,
+        copies,
+        moves,
         folders,
         lines,
         brush_name,
@@ -13022,35 +13040,6 @@ impl Ui {
                     self.show_current();
                 }
             }
-            Message::AskDelete { files, answer } => {
-                // Quitting does not wait for an answer: nothing is deleted.
-                if self.state.borrow().stopping {
-                    return;
-                }
-                let (keep, delete) = (tr("Keep them"), tr("Delete them"));
-                let dialog = gtk::AlertDialog::builder()
-                    .message(tr("Delete the imported files from the origin?"))
-                    .detail(format!(
-                        "{files} {} {}",
-                        ngettext(
-                            "file was copied and verified, or was already on the drive.",
-                            "files were copied and verified, or were already on the drive.",
-                            files as u32
-                        ),
-                        tr(
-                            "Each is checked once more before it is deleted from the card, the phone or the camera."
-                        ),
-                    ))
-                    .buttons([keep.as_str(), delete.as_str()])
-                    .cancel_button(0)
-                    .default_button(0)
-                    .modal(true)
-                    .build();
-                dialog.choose(Some(&self.window), gio::Cancellable::NONE, move |chosen| {
-                    // The import that asked may be gone: nothing to tell then.
-                    let _ = answer.send(chosen == Ok(1));
-                });
-            }
             Message::ImportDone {
                 task,
                 albums,
@@ -13583,7 +13572,7 @@ impl Ui {
                 match &set {
                     FaceSet::Person(old) if *old == name => {}
                     FaceSet::Person(old) => self.ask_trash(tasks::TrashJob::People {
-                        task: self.add_task(&people_task_title(None), None, false).0,
+                        task: self.add_task(&people_task_title(None), false).0,
                         open: self.open_roots(),
                         said: tasks::SaidOfPeople::Renamed(old.clone(), name),
                         go: person,
@@ -14593,7 +14582,7 @@ impl Ui {
                     ngettext("photo", "photos", count as u32),
                     online_backup::called(&storage),
                 );
-                let (task, cancel) = self.add_task(&title, None, true);
+                let (task, cancel) = self.add_task(&title, true);
                 self.log_line(&title);
                 self.tell_browser(
                     id,
@@ -14658,7 +14647,7 @@ impl Ui {
                     online_backup::called(&storage),
                     folder_name(&to)
                 );
-                let (task, cancel) = self.add_task(&title, None, true);
+                let (task, cancel) = self.add_task(&title, true);
                 self.log_line(&title);
                 let sender = self.sender.clone();
                 tasks::spawn_restore(sender, task, storage, list, folders, to, cancel);
@@ -15022,7 +15011,7 @@ impl Ui {
                     tr("Restore from the trash"),
                     ngettext("photo", "photos", count as u32)
                 );
-                let (task, _) = self.add_task(&title, None, false);
+                let (task, _) = self.add_task(&title, false);
                 self.ask_trash(tasks::TrashJob::Restore {
                     task,
                     by_folder,
@@ -15216,12 +15205,12 @@ impl Ui {
                 self.undo_button.set_visible(false);
                 match undo {
                     tasks::Undo::Move(moved) => {
-                        let (task, _) = self.add_task(&tr("Put the photos back"), None, false);
+                        let (task, _) = self.add_task(&tr("Put the photos back"), false);
                         tasks::spawn_move_back(self.sender.clone(), task, moved);
                     }
                     tasks::Undo::Script { root, name, done } => {
                         let title = tr("Undo “{}”").replace("{}", &name);
-                        let (task, _) = self.add_task(&title, None, false);
+                        let (task, _) = self.add_task(&title, false);
                         self.ask_trash(tasks::TrashJob::TakeBack { task, root, done });
                     }
                 }
@@ -15591,7 +15580,7 @@ impl Ui {
                 root,
                 source,
                 card,
-                delete_after,
+                moving,
                 batches,
             } => {
                 if batches.is_empty() {
@@ -15609,7 +15598,7 @@ impl Ui {
                             device: None,
                         }),
                         batches,
-                        delete_after,
+                        moving,
                     );
                 }
             }
@@ -15729,8 +15718,9 @@ impl Ui {
                     },
                 );
             }
-            Message::DeleteDefaultChanged(value) => {
-                if let Err(error) = self.settings.set_delete_from_card_default(value) {
+            Message::MovingChosen => self.selection_changed(),
+            Message::MoveDefaultChanged(value) => {
+                if let Err(error) = self.settings.set_move_from_card_default(value) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }
@@ -15884,9 +15874,6 @@ impl Ui {
                     widgets.bar.set_fraction(1.0);
                     widgets.status.set_text(&summary);
                     widgets.cancel.set_sensitive(false);
-                    if let Some(check) = &widgets.delete_check {
-                        check.set_sensitive(false);
-                    }
                 }
                 self.status.set_text(&summary);
                 if let Some((kind, title, about)) = worth_telling {
@@ -16518,7 +16505,7 @@ impl Ui {
                 bytes,
             } => {
                 let title = format!("{} — {}", tr("Empty the drive"), folder_name(&there));
-                let (task, cancel) = self.add_task(&title, None, true);
+                let (task, cancel) = self.add_task(&title, true);
                 self.log_line(&title);
                 tasks::spawn_empty_brought(
                     self.sender.clone(),
@@ -16637,7 +16624,7 @@ impl Ui {
             Message::CamerasWanted { root, albums } => {
                 // The drive may have been left meanwhile.
                 if self.is_open(&root) {
-                    let (task, cancel) = self.add_task(&tr("Camera details"), None, false);
+                    let (task, cancel) = self.add_task(&tr("Camera details"), false);
                     self.by_itself(task);
                     tasks::spawn_cameras(self.sender.clone(), task, root, albums, cancel);
                 }
@@ -16674,7 +16661,7 @@ impl Ui {
                 // The drive may have been left meanwhile.
                 if self.is_open(&root) {
                     let title = format!("{} — {photos} {}", tr("Small pictures"), tr("photos"));
-                    let (task, cancel) = self.add_task(&title, None, false);
+                    let (task, cancel) = self.add_task(&title, false);
                     self.by_itself(task);
                     tasks::spawn_thumbnails(self.sender.clone(), task, albums, photos, cancel);
                 }
@@ -17633,7 +17620,7 @@ impl Ui {
     /// written to the drive; the window follows when it is.
     fn say_of_faces(&self, faces: Vec<FaceKey>, said: SaidOfFace, go: Option<Place>) {
         if !faces.is_empty() {
-            let (task, _) = self.add_task(&people_task_title(Some(faces.len())), None, false);
+            let (task, _) = self.add_task(&people_task_title(Some(faces.len())), false);
             self.ask_trash(tasks::TrashJob::People {
                 task,
                 open: self.open_roots(),
@@ -17660,7 +17647,7 @@ impl Ui {
         match (&set, selected.is_empty()) {
             (FaceSet::Person(old), true) if *old == name => {}
             (FaceSet::Person(old), true) => self.ask_trash(tasks::TrashJob::People {
-                task: self.add_task(&people_task_title(None), None, false).0,
+                task: self.add_task(&people_task_title(None), false).0,
                 open: self.open_roots(),
                 said: tasks::SaidOfPeople::Renamed(old.clone(), name),
                 go: Some(person),
@@ -17709,7 +17696,7 @@ impl Ui {
         if std::mem::replace(&mut self.state.borrow_mut().sorting_keywords, true) {
             return;
         }
-        let (task, cancel) = self.add_task(&tr("Sorting the keywords"), None, false);
+        let (task, cancel) = self.add_task(&tr("Sorting the keywords"), false);
         if !asking {
             self.by_itself(task);
         }
@@ -17741,7 +17728,7 @@ impl Ui {
                 .map_or(0, |(_, photos)| photos);
                 let task = (photos >= ANNOTATING_SHOWN_FROM as u64).then(|| {
                     let title = format!("{} — {word}", tr("Writing the XMP files"));
-                    self.add_task(&title, None, false).0
+                    self.add_task(&title, false).0
                 });
                 self.ask_trash(tasks::TrashJob::KeywordMoved { task, root, word });
             }
@@ -17871,7 +17858,7 @@ impl Ui {
             }
             drop(state);
             let describer = ai.does(Job::Describe).then(|| self.describer());
-            let (task, cancel) = self.add_task(&tr("Analysing photos"), None, false);
+            let (task, cancel) = self.add_task(&tr("Analysing photos"), false);
             tasks::spawn_process(
                 self.sender.clone(),
                 task,
@@ -18997,7 +18984,7 @@ impl Ui {
             tr("Online backup"),
             online_backup::called(&storage)
         );
-        let (task, cancel) = self.add_task(&title, None, true);
+        let (task, cancel) = self.add_task(&title, true);
         self.log_line(&title);
         // Told once, by the last one.
         let is_last = backup.album.is_none() && self.backups_to_do.borrow().is_empty();
@@ -19362,7 +19349,7 @@ impl Ui {
             return;
         }
         let title = format!("{} — {}", tr("Stop sharing"), album.title);
-        let (task, _) = self.add_task(&title, None, false);
+        let (task, _) = self.add_task(&title, false);
         tasks::spawn_stop_sharing(self.sender.clone(), task, root, place, album);
     }
 
@@ -20212,7 +20199,7 @@ impl Ui {
         };
         self.state.borrow_mut().naming_places = true;
         let title = format!("{} — {ATTRIBUTION}", tr("Place names"));
-        let (task, cancel) = self.add_task(&title, None, false);
+        let (task, cancel) = self.add_task(&title, false);
         self.by_itself(task);
         tasks::spawn_name_places(self.sender.clone(), task, root, service, language, cancel);
     }
@@ -20342,7 +20329,7 @@ impl Ui {
             &tr("Testing the speed: 30 seconds at most. The result is then shown here."),
         );
         let title = format!("{} — {}", tr("Speed test"), folder_name(&root));
-        let (task, cancel) = self.add_task(&title, None, true);
+        let (task, cancel) = self.add_task(&title, true);
         let sender = self.sender.clone();
         tasks::spawn_speed_test(sender, task, cancel, root, reports, tested, writes);
     }
@@ -20393,7 +20380,7 @@ impl Ui {
             },
             folder_name(&card)
         );
-        let (task, cancel) = self.add_task(&title, None, true);
+        let (task, cancel) = self.add_task(&title, true);
         tasks::spawn_card_check(self.sender.clone(), task, cancel, card, reports, whole);
     }
 
@@ -20520,7 +20507,7 @@ impl Ui {
             ngettext("photo", "photos", photos.len() as u32)
         );
         self.forget_undo();
-        let (task, cancel) = self.add_task(&title, None, false);
+        let (task, cancel) = self.add_task(&title, false);
         tasks::spawn_move_photos(
             self.sender.clone(),
             task,
@@ -20580,7 +20567,7 @@ impl Ui {
         let name = known.iter().find(|script| script.file == file);
         let name = name.map_or(file, |script| &script.header.name);
         let title = format!("{} — {name}", tr("Script"));
-        let (task, cancel) = self.add_task(&title, None, false);
+        let (task, cancel) = self.add_task(&title, false);
         let script = tasks::ScriptToRun {
             file: scripts::folder().join(file),
             programs: scripts::Chosen::read(&self.settings).may_run_programs(file),
@@ -20692,7 +20679,7 @@ impl Ui {
             Some(_) => proposal.name.clone(),
             None => format!("{} — {}", tr("Script"), proposal.name),
         };
-        let (task, cancel) = self.add_task(&title, None, false);
+        let (task, cancel) = self.add_task(&title, false);
         match proposal.runs_programs() {
             // They may take long: what else is asked does not wait for them.
             true => tasks::spawn_programs(self.sender.clone(), task, cancel, proposal),
@@ -21989,37 +21976,13 @@ impl Ui {
         }
     }
 
-    /// Opens the folder as a drive, after asking when it holds no library yet.
+    /// Opens the folder as a drive, or looks whether it can be made one.
     fn drive_chosen(self: &Rc<Self>, root: PathBuf) {
         if Library::exists(&root) {
             self.handle(Message::OpenLibrary(root));
-            return;
+        } else {
+            tasks::spawn_look_at_drive(self.sender.clone(), root);
         }
-        let mut detail = format!(
-            "{}\n\n{}",
-            root.display(),
-            tr(
-                "rangée will create a hidden .rangee folder in it and put the photos you import in Year/Month/Album folders. Nothing already in the folder is changed."
-            )
-        );
-        if is_remote(&root) {
-            detail = format!("{detail}\n\n{}", remote_warning());
-        }
-        let (cancel, accept) = (tr("Cancel"), tr("Use this folder"));
-        let dialog = gtk::AlertDialog::builder()
-            .message(tr("Keep your new photos in this folder?"))
-            .detail(detail)
-            .buttons([cancel.as_str(), accept.as_str()])
-            .cancel_button(0)
-            .default_button(1)
-            .modal(true)
-            .build();
-        let sender = self.sender.clone();
-        dialog.choose(Some(&self.window), gio::Cancellable::NONE, move |answer| {
-            if matches!(answer, Ok(1)) {
-                post(&sender, Message::ImportTo(root));
-            }
-        });
     }
 
     /// Asks whether to start a new drive in the folder at `root`, or says why
@@ -22223,6 +22186,9 @@ impl Ui {
                 if let Some(instead) = &instead {
                     self.release_drive(instead);
                 }
+                if !self.is_importing_to(root) {
+                    self.put_back_moving(root);
+                }
                 let name = glib::host_name();
                 if let Err(error) = rangee_core::in_use::mark(root, &computer, &name) {
                     self.say(&error.to_string());
@@ -22259,6 +22225,31 @@ impl Ui {
                 self.start_sync(root.to_path_buf(), false);
                 self.resume_unfinished(root);
                 post(&self.sender, Message::CheckHealth);
+            }
+            Err(error) => self.say(&error.to_string()),
+        }
+    }
+
+    fn is_importing_to(&self, root: &Path) -> bool {
+        let tasks = &self.state.borrow().tasks;
+        tasks.values().any(|task| {
+            !task.finished
+                && task.imports
+                && task.plan.as_ref().is_some_and(|plan| plan.root == root)
+        })
+    }
+
+    /// Puts back the photos that were moving to a drive when it was unplugged
+    /// or the power was cut, and tells it.
+    fn put_back_moving(&self, root: &Path) {
+        match rangee_core::moving::put_back(root) {
+            Ok(back) => {
+                for path in &back {
+                    self.log_line(&format!("{} {}", tr("put back:"), path.display()));
+                }
+                if !back.is_empty() {
+                    self.say(&tr("An import was cut short. Photos that were moving are back where they were: {}. Import them again.").replace("{}", &back.len().to_string()));
+                }
             }
             Err(error) => self.say(&error.to_string()),
         }
@@ -22753,7 +22744,7 @@ impl Ui {
         if to_write.is_empty() {
             return;
         }
-        let (task, stop) = self.add_task(&tr("Writing the lines of the memories"), None, false);
+        let (task, stop) = self.add_task(&tr("Writing the lines of the memories"), false);
         self.by_itself(task);
         self.memories_writing.replace(Some(stop.clone()));
         let language = interface_language();
@@ -25395,7 +25386,7 @@ impl Ui {
         let of: usize = by_folder.iter().map(|(_, stems)| stems.len()).sum();
         let task = (of >= ANNOTATING_SHOWN_FROM).then(|| {
             let title = format!("{} — {of} {}", tr("Writing annotations"), tr("photos"));
-            self.add_task(&title, None, false).0
+            self.add_task(&title, false).0
         });
         let mut before = 0;
         for (folder, stems) in by_folder {
@@ -25498,7 +25489,7 @@ impl Ui {
             tr("Move to trash"),
             ngettext("photo", "photos", count)
         );
-        let (task, _) = self.add_task(&title, None, false);
+        let (task, _) = self.add_task(&title, false);
         self.ask_trash(tasks::TrashJob::Trash {
             task,
             by_folder: by_folder(photos),
@@ -25533,7 +25524,7 @@ impl Ui {
         if folders.is_empty() || self.busy_with_a_task() {
             return;
         }
-        let (task, _) = self.add_task(&tr("Empty the trash"), None, false);
+        let (task, _) = self.add_task(&tr("Empty the trash"), false);
         self.ask_trash(tasks::TrashJob::Empty { task, folders });
     }
 
@@ -26143,8 +26134,7 @@ impl Ui {
         let importing = state
             .tasks
             .values()
-            // Only an import has the box that deletes from the origin.
-            .filter(|task| !task.finished && task.delete_check.is_some())
+            .filter(|task| !task.finished && task.imports)
             .map(|task| task.bar.fraction())
             .reduce(f64::min);
         let reading = &state.reading.bar;
@@ -26190,12 +26180,7 @@ impl Ui {
     }
 
     /// Adds a task to the drawer and returns its id and its cancel flag.
-    fn add_task(
-        &self,
-        title: &str,
-        delete_after: Option<Arc<AtomicBool>>,
-        reveal: bool,
-    ) -> (u64, Arc<AtomicBool>) {
+    fn add_task(&self, title: &str, reveal: bool) -> (u64, Arc<AtomicBool>) {
         let cancel = Arc::new(AtomicBool::new(false));
         let row = gtk::Box::new(gtk::Orientation::Vertical, 4);
         let top = gtk::Box::new(gtk::Orientation::Horizontal, 8);
@@ -26218,18 +26203,6 @@ impl Ui {
         row.append(&status);
         let times = left_label("", Some("dim-label"));
         row.append(&times);
-        let delete_check = delete_after.map(|flag| {
-            let check = gtk::CheckButton::with_label(&tr(
-                "Delete files from the origin once copied and verified",
-            ));
-            check.set_tooltip_text(Some(&tr(
-                "Saves you emptying the card yourself. Each file is deleted only once its copy is verified, and you can change your mind until the import ends",
-            )));
-            check.set_active(flag.load(Ordering::Relaxed));
-            check.connect_toggled(move |check| flag.store(check.is_active(), Ordering::Relaxed));
-            row.append(&check);
-            check
-        });
         self.tasks.prepend(&row);
         if reveal {
             self.drawer_stack.set_visible_child_name("tasks");
@@ -26252,7 +26225,7 @@ impl Ui {
                 started: Instant::now(),
                 cancel: cancel_button,
                 stop: cancel.clone(),
-                delete_check,
+                imports: false,
                 why: bell::Why::Asked,
                 about,
                 plan: None,
@@ -26263,7 +26236,7 @@ impl Ui {
 
     /// Adds a task that shares photos: its end is told however short it is.
     fn add_sharing_task(&self, title: &str) -> (u64, Arc<AtomicBool>) {
-        let (task, cancel) = self.add_task(title, None, false);
+        let (task, cancel) = self.add_task(title, false);
         if let Some(widgets) = self.state.borrow_mut().tasks.get_mut(&task) {
             widgets.why = bell::Why::ToShare;
         }
@@ -26279,7 +26252,7 @@ impl Ui {
 
     fn start_sync(&self, root: PathBuf, rebuild: bool) {
         let title = format!("{} — {}", tr("Master database"), root.display());
-        let (task, _cancel) = self.add_task(&title, None, rebuild);
+        let (task, _cancel) = self.add_task(&title, rebuild);
         if !rebuild {
             self.by_itself(task);
         }
@@ -26343,6 +26316,9 @@ impl Ui {
         if !again && source == self.state.borrow().scanned {
             return;
         }
+        if source != self.state.borrow().scanned {
+            self.offer_to_move(source.as_ref());
+        }
         // The previews kept are those of the source shown until now.
         if source != self.state.borrow().scanned
             && let Ok(mut kept) = self.device_previews.lock()
@@ -26377,6 +26353,33 @@ impl Ui {
             )),
         }
         self.selection_changed();
+    }
+
+    /// Whether nothing can be taken away from a source, as from a card whose
+    /// lock switch is on.
+    fn is_protected(&self, source: &Source) -> bool {
+        source.device.is_none() && self.checked(rangee_core::platform::is_read_only(&source.path))
+    }
+
+    /// Sets Copy or Move for a source just chosen. Only a card, a phone or a
+    /// camera may start with Move; a folder never does.
+    fn offer_to_move(&self, source: Option<&Source>) {
+        let protected = source.is_some_and(|source| self.is_protected(source));
+        let from_card = source.is_some_and(|source| source.card || source.device.is_some());
+        let starts = match from_card && !protected && self.settings.move_from_card_default() {
+            true => &self.import.moves,
+            false => &self.import.copies,
+        };
+        starts.set_active(true);
+        self.import.moves.set_sensitive(!protected);
+        self.import.moves.set_tooltip_text(Some(&match protected {
+            true => tr(
+                "Not possible: these files are write-protected. On a card, check the lock switch",
+            ),
+            false => tr(
+                "Saves you deleting the photos yourself. On the same disk it is also faster, and takes no more room. From elsewhere, each file is deleted only once all are copied and verified",
+            ),
+        }));
     }
 
     /// Opens the phones and cameras newly plugged, and forgets those gone.
@@ -27472,8 +27475,17 @@ impl Ui {
             tr("Goes to"),
             root.display(),
         ));
-        // What the drive holds already is not copied again.
-        let to_copy = {
+        // What the drive holds already is not copied again, and what moves on
+        // its disk takes no room.
+        let source = self.state.borrow().scanned.clone();
+        let same_disk = source
+            .filter(|source| source.device.is_none())
+            .is_some_and(|source| {
+                rangee_core::platform::on_same_file_system(&source.path, &root).unwrap_or(false)
+            });
+        let to_copy = if same_disk && self.import.moves.is_active() {
+            0
+        } else {
             let state = self.state.borrow();
             let held: HashSet<&PathBuf> = state
                 .import_lines
@@ -27590,26 +27602,19 @@ impl Ui {
         self.import
             .status
             .set_text(&tr("Import started. Follow it in Tasks, at the bottom."));
-        self.launch_import(
-            root,
-            source,
-            batches,
-            self.settings.delete_from_card_default(),
-        );
+        self.launch_import(root, source, batches, self.import.moves.is_active());
     }
 
-    /// Starts an import as a task. `delete_wanted` is whether its files are
-    /// to be deleted from the origin afterwards, where that is possible.
+    /// Starts an import as a task. With `moving` its files do not stay at the
+    /// origin, unless it is write-protected.
     fn launch_import(
         &self,
         root: PathBuf,
         source: Option<Source>,
         batches: Vec<Batch>,
-        delete_wanted: bool,
+        moving: bool,
     ) {
         let count: usize = batches.iter().map(|batch| batch.files.len()).sum();
-        // Nothing can be deleted from a write-protected source: the choice
-        // is not offered, and says why.
         let plugged = source.as_ref().and_then(|source| source.device.clone());
         let device = match &plugged {
             Some(plugged) => {
@@ -27625,34 +27630,15 @@ impl Ui {
             }
             None => None,
         };
-        let protected = device.is_none()
-            && source.as_ref().is_some_and(|source| {
-                self.checked(rangee_core::platform::is_read_only(&source.path))
-            });
-        // Only a card, a phone or a camera may start with deletion ticked;
-        // a folder never does.
-        let from_card = source
-            .as_ref()
-            .is_some_and(|source| source.card || source.device.is_some());
-        let delete_after = Arc::new(AtomicBool::new(from_card && !protected && delete_wanted));
+        // The lock switch of a card may have been pushed since.
+        let moving = moving
+            && !source
+                .as_ref()
+                .is_some_and(|source| self.is_protected(source));
         let title = format!("{} — {count} {}", tr("Import"), tr("files"));
-        let (task, cancel) = self.add_task(&title, Some(delete_after.clone()), true);
-        if protected
-            && let Some(check) = self
-                .state
-                .borrow()
-                .tasks
-                .get(&task)
-                .and_then(|widgets| widgets.delete_check.as_ref())
-        {
-            check.set_sensitive(false);
-            check.set_label(Some(&format!(
-                "{} — {}",
-                tr("Delete files from the origin once copied and verified"),
-                tr(
-                    "not possible: the origin is write-protected (on a card, check the lock switch)"
-                ),
-            )));
+        let (task, cancel) = self.add_task(&title, true);
+        if let Some(widgets) = self.state.borrow_mut().tasks.get_mut(&task) {
+            widgets.imports = true;
         }
         // What a phone holds is not found again by a path: its import does
         // not start again by itself, and asking for it again skips what
@@ -27675,7 +27661,7 @@ impl Ui {
                             )
                         })
                         .collect(),
-                    delete_after: delete_after.clone(),
+                    moving,
                 },
             });
         }
@@ -27687,10 +27673,7 @@ impl Ui {
             device,
             batches,
             cancel,
-            tasks::Deleting {
-                ticked: delete_after,
-                ask: from_card && !protected,
-            },
+            moving,
         );
     }
 
@@ -27768,7 +27751,7 @@ impl Ui {
             folder_name(&here),
             folder_name(&there)
         );
-        let (task, cancel) = self.add_task(&title, None, true);
+        let (task, cancel) = self.add_task(&title, true);
         self.log_line(&title);
         self.copies.running.borrow_mut().insert(there.clone());
         tasks::spawn_sync_copies(self.sender.clone(), task, here, there, then, cancel);
@@ -27788,7 +27771,7 @@ impl Ui {
             return;
         }
         let title = format!("{} — {}", tr("Check"), folder_name(&copy));
-        let (task, cancel) = self.add_task(&title, None, true);
+        let (task, cancel) = self.add_task(&title, true);
         self.log_line(&title);
         self.copies.checked.borrow_mut().insert(copy.clone());
         self.show_copies_again();
@@ -27869,7 +27852,7 @@ impl Ui {
             folder_name(&there),
             folder_name(&here)
         );
-        let (task, cancel) = self.add_task(&title, None, true);
+        let (task, cancel) = self.add_task(&title, true);
         if let Some(widgets) = self.state.borrow_mut().tasks.get_mut(&task) {
             widgets.plan = Some(Plan {
                 root: here.clone(),
@@ -27901,7 +27884,7 @@ impl Ui {
             albums.len(),
             tr("albums")
         );
-        let (task, cancel) = self.add_task(&title, None, true);
+        let (task, cancel) = self.add_task(&title, true);
         if let Some(widgets) = self.state.borrow_mut().tasks.get_mut(&task) {
             widgets.plan = Some(Plan {
                 root: root.clone(),
@@ -27931,11 +27914,11 @@ impl Ui {
                     Work::Import {
                         source,
                         batches,
-                        delete_after,
+                        moving,
                     } => Unfinished::Import {
                         source: source.path.clone(),
                         card: source.card,
-                        delete_after: delete_after.load(Ordering::Relaxed),
+                        moving: *moving,
                         batches: batches.clone(),
                     },
                     Work::Verify { albums } => Unfinished::Verify {
@@ -27982,7 +27965,7 @@ impl Ui {
                 Unfinished::Import {
                     source,
                     card,
-                    delete_after,
+                    moving,
                     batches,
                 } => {
                     self.say(&format!(
@@ -27995,7 +27978,7 @@ impl Ui {
                         root.to_path_buf(),
                         source,
                         card,
-                        delete_after,
+                        moving,
                         batches,
                         self.settings
                             .borrow_positions()
@@ -28223,7 +28206,7 @@ impl Ui {
             self.say(&error.to_string());
         }
         let title = format!("{} — {}", tr("Mosaic"), mosaic.album);
-        let (task, cancel) = self.add_task(&title, None, false);
+        let (task, cancel) = self.add_task(&title, false);
         tasks::spawn_save_mosaic(self.sender.clone(), task, cancel, drive, mosaic);
     }
 

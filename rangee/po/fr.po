@@ -578,6 +578,9 @@ msgstr "Trier les albums"
 msgid "Sort the dates"
 msgstr "Trier les dates"
 
+msgid "These photos are on another drive of rangée, whose albums would miss them. Choose “Copy” instead of “Move”."
+msgstr "Ces photos sont sur un autre disque de rangée, et manqueraient à ses albums. Choisissez « Copier » plutôt que « Déplacer »."
+
 msgid "“{album}” is already the name of another album, on the drive “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
 msgstr "« {album} » est déjà le nom d'un autre album, sur le disque « {drive} ». Deux albums ne peuvent pas avoir le même nom : choisissez-en un autre, ou renommez d'abord l'autre album."
 
@@ -4472,6 +4475,9 @@ msgstr "Ce dossier n’est pas vide. Choisissez-en un vide, ou créez-en un."
 msgid "This folder is inside a drive of rangée. Choose one that is outside."
 msgstr "Ce dossier est à l’intérieur d’un disque de rangée. Choisissez-en un qui est en dehors."
 
+msgid "This folder is not a drive of rangée, and it is not empty. If it holds your photos, start a new drive in an empty folder, then import them from this one: on the Import page, press “Choose a folder…”."
+msgstr "Ce dossier n’est pas un disque de rangée, et il n’est pas vide. S’il contient vos photos, commencez un nouveau disque dans un dossier vide, puis importez-les depuis celui-ci : sur la page Importer, cliquez sur « Choisir un dossier… »."
+
 msgid "This folder is a drive of rangée already. To put your new photos on it, press “Import here” on its card, on the home page."
 msgstr "Ce dossier est déjà un disque de rangée. Pour y mettre vos nouvelles photos, appuyez sur « Importer ici » sur sa carte, sur la page d’accueil."
 
@@ -4532,6 +4538,12 @@ msgstr "copié et vérifié :"
 msgid "copied and verified UNDER ANOTHER NAME:"
 msgstr "copié et vérifié SOUS UN AUTRE NOM :"
 
+msgid "moved:"
+msgstr "déplacé :"
+
+msgid "moved UNDER ANOTHER NAME:"
+msgstr "déplacé SOUS UN AUTRE NOM :"
+
 msgid "already on the drive:"
 msgstr "déjà sur le disque :"
 
@@ -4549,6 +4561,9 @@ msgstr "il a été rangé sous un autre nom"
 
 msgid "it changed after being read"
 msgstr "il a changé après avoir été lu"
+
+msgid "its photo was already on the drive, where something else may be said of it"
+msgstr "sa photo était déjà sur le disque, où autre chose est peut-être dit d’elle"
 
 msgid "the copy already on the drive is damaged"
 msgstr "la copie déjà sur le disque est endommagée"
@@ -4603,6 +4618,9 @@ msgstr "en échec"
 
 msgid "without a shooting date"
 msgstr "sans date de prise de vue"
+
+msgid "moved"
+msgstr "déplacés"
 
 msgid "Import cancelled"
 msgstr "Import annulé"
@@ -4697,8 +4715,8 @@ msgstr "Un fichier brut et son JPEG sont une seule photo : la liste la montre u
 msgid "Importing the same card twice is harmless: files already on the drive are recognised and skipped."
 msgstr "Importer deux fois la même carte est sans danger : les fichiers déjà sur le disque sont reconnus et ignorés."
 
-msgid "The checkbox that deletes files from the origin can be ticked or unticked until the import ends."
-msgstr "La case qui supprime les fichiers de l’origine peut être cochée ou décochée jusqu’à la fin de l’import."
+msgid "To tidy up old folders of photos, import them with “Move”: on the same disk, it takes no more room."
+msgstr "Pour ranger d’anciens dossiers de photos, importez-les avec « Déplacer » : sur le même disque, cela ne prend pas plus de place."
 
 msgid "Verify your drives now and then: every file is read again and compared with its checksum."
 msgstr "Vérifiez vos disques de temps en temps : chaque fichier est relu et comparé à sa somme de contrôle."
@@ -5708,11 +5726,11 @@ msgstr "Effacer tout ce que rangée garde sur votre ordinateur"
 msgid "rangée closes, and opens again as on the first day. Your photos, your drives and your online backup are not touched."
 msgstr "rangée se ferme, puis s’ouvre à nouveau comme au premier jour. Vos photos, vos disques et votre sauvegarde en ligne ne sont pas touchés."
 
-msgid "Keep the files on the source drive"
-msgstr "Conserver les fichiers sur le disque source"
+msgid "Copy: the photos stay there"
+msgstr "Copier : les photos y restent"
 
-msgid "Delete the files from the source drive, once each is copied and verified"
-msgstr "Supprimer les fichiers du disque source, une fois chacun copié et vérifié"
+msgid "Move: they are deleted there, once all are copied and verified"
+msgstr "Déplacer : elles y sont supprimées, une fois toutes copiées et vérifiées"
 
 msgid "Safer: the card stays a second copy of your photos until you empty it yourself"
 msgstr "Plus sûr : la carte reste une deuxième copie de vos photos jusqu’à ce que vous la vidiez vous-même"
@@ -5720,14 +5738,14 @@ msgstr "Plus sûr : la carte reste une deuxième copie de vos photos jusqu’à
 msgid "Saves you emptying the card yourself before the next photos. A file is deleted only once its copy is verified"
 msgstr "Vous évite de vider la carte vous-même avant les prochaines photos. Un fichier n’est supprimé qu’une fois sa copie vérifiée"
 
-msgid "Deleting saves you emptying the card yourself. Keeping leaves you a second copy until you empty it"
-msgstr "Supprimer vous évite de vider la carte vous-même. Garder vous laisse une deuxième copie jusqu’à ce que vous la vidiez"
+msgid "Moving saves you emptying the card yourself. Copying leaves you a second copy until you empty it"
+msgstr "Déplacer vous évite de vider la carte vous-même. Copier vous laisse une seconde copie jusqu’à ce que vous la vidiez"
 
-msgid "After an import from a source drive"
-msgstr "Après un import depuis un disque source"
+msgid "To import from a card, a phone or a camera"
+msgstr "Pour importer d’une carte, d’un téléphone ou d’un appareil photo"
 
-msgid "This is how each import starts: the choice can still be changed while the import runs. Imports from a folder always start by keeping the files."
-msgstr "C’est ainsi que démarre chaque import : le choix peut encore être changé pendant l’import. Les imports depuis un dossier commencent toujours en conservant les fichiers."
+msgid "This is what the Import page proposes: you can choose otherwise for each import. From a folder, it always proposes to copy."
+msgstr "C’est ce que propose la page Importer : vous pouvez choisir autrement à chaque importation. Depuis un dossier, elle propose toujours de copier."
 
 msgid "Play a sound when an import is done"
 msgstr "Jouer un son quand un import est terminé"
@@ -6206,8 +6224,8 @@ msgstr "Pour trouver une photo par ce qui y est écrit, comme un panneau, un men
 msgid "To find photos by what they show without typing it yourself: a model writes a title, a caption and keywords for photos that have none. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
 msgstr "Pour trouver des photos par ce qu’elles montrent sans le taper vous-même : un modèle écrit un titre, une légende et des mots-clés pour celles qui n’en ont pas. Il a besoin de « Qualité et photos semblables » : il coche cette case et la garde cochée."
 
-msgid "Copy the chosen photos to the import drive and verify each copy"
-msgstr "Copier les photos choisies sur le disque d’importation et vérifier chaque copie"
+msgid "Copy or move the chosen photos to the import drive, and verify each"
+msgstr "Copier ou déplacer les photos choisies vers le disque d’importation, et vérifier chacune"
 
 msgid "From"
 msgstr "Depuis"
@@ -6218,11 +6236,11 @@ msgstr "Pour quand plusieurs cartes, téléphones ou appareils sont branchés :
 msgid "Choose a folder…"
 msgstr "Choisir un dossier…"
 
-msgid "Take in a drive that already holds photos"
-msgstr "Reprendre un disque qui contient déjà des photos"
-
 msgid "Import from a folder of your computer or of another drive"
 msgstr "Importer depuis un dossier de votre ordinateur ou d’un autre disque"
+
+msgid "Safer: the photos also stay where they are, until you delete them yourself"
+msgstr "Plus sûr : les photos restent aussi là où elles sont, jusqu’à ce que vous les supprimiez vous-même"
 
 msgid "What to import"
 msgstr "Quoi importer"
@@ -6433,18 +6451,6 @@ msgstr "Santé du disque"
 
 msgid "The import drive reports a problem"
 msgstr "Le disque d’importation signale un problème"
-
-msgid "Keep them"
-msgstr "Les conserver"
-
-msgid "Delete them"
-msgstr "Les supprimer"
-
-msgid "Delete the imported files from the origin?"
-msgstr "Supprimer de l’origine les fichiers importés ?"
-
-msgid "Each is checked once more before it is deleted from the card, the phone or the camera."
-msgstr "Chacun est contrôlé une fois encore avant d’être supprimé de la carte, du téléphone ou de l’appareil."
 
 msgid "No preview"
 msgstr "Pas d’aperçu"
@@ -7100,15 +7106,6 @@ msgstr "Impossible de jouer un son"
 msgid "connect this folder in Files first"
 msgstr "connectez d’abord ce dossier dans Fichiers"
 
-msgid "rangée will create a hidden .rangee folder in it and put the photos you import in Year/Month/Album folders. Nothing already in the folder is changed."
-msgstr "rangée y créera un dossier caché .rangee et rangera les photos que vous importez dans des dossiers Année/Mois/Album. Rien de ce qui est déjà dans le dossier n’est modifié."
-
-msgid "Use this folder"
-msgstr "Utiliser ce dossier"
-
-msgid "Keep your new photos in this folder?"
-msgstr "Garder vos nouvelles photos dans ce dossier ?"
-
 msgid "No drive can be started here"
 msgstr "Impossible de commencer un disque ici"
 
@@ -7144,6 +7141,12 @@ msgstr "Synchroniser, puis changer"
 
 msgid "marked as in use by another computer; open it from the home page to use it here"
 msgstr "marqué comme utilisé par un autre ordinateur ; ouvrez-le depuis la page d’accueil pour l’utiliser ici"
+
+msgid "put back:"
+msgstr "remis en place :"
+
+msgid "An import was cut short. Photos that were moving are back where they were: {}. Import them again."
+msgstr "Une importation a été interrompue. Photos en cours de déplacement, revenues là où elles étaient : {}. Importez-les à nouveau."
 
 msgid "Could not eject the drive"
 msgstr "Impossible d’éjecter le disque"
@@ -7427,12 +7430,6 @@ msgstr "Retirer cet endroit des favoris"
 msgid "Stop this task; what it has done stays done"
 msgstr "Arrêter cette tâche ; ce qu’elle a fait reste fait"
 
-msgid "Delete files from the origin once copied and verified"
-msgstr "Supprimer les fichiers de l’origine une fois copiés et vérifiés"
-
-msgid "Saves you emptying the card yourself. Each file is deleted only once its copy is verified, and you can change your mind until the import ends"
-msgstr "Vous évite de vider la carte vous-même. Chaque fichier n’est supprimé qu’une fois sa copie vérifiée, et vous pouvez changer d’avis jusqu’à la fin de l’importation"
-
 msgid "Master database"
 msgstr "Base principale"
 
@@ -7441,6 +7438,12 @@ msgstr "Lecture des fichiers…"
 
 msgid "Plug in a source drive, or choose a folder."
 msgstr "Branchez un disque source, ou choisissez un dossier."
+
+msgid "Not possible: these files are write-protected. On a card, check the lock switch"
+msgstr "Impossible : ces fichiers sont protégés en écriture. Sur une carte, vérifiez le verrou"
+
+msgid "Saves you deleting the photos yourself. On the same disk it is also faster, and takes no more room. From elsewhere, each file is deleted only once all are copied and verified"
+msgstr "Vous évite de supprimer les photos vous-même. Sur le même disque, c’est aussi plus rapide, et cela ne prend pas plus de place. Depuis un autre endroit, chaque fichier n’est supprimé qu’une fois tous copiés et vérifiés"
 
 msgid "Reading its picture folders: about half a minute for a phone that holds thousands of photos…"
 msgstr "Lecture de ses dossiers d’images : environ une demi-minute pour un téléphone qui contient des milliers de photos…"
@@ -7510,9 +7513,6 @@ msgstr "Import démarré. Suivez-le dans Tâches, en bas."
 
 msgid "The phone or the camera is no longer plugged."
 msgstr "Le téléphone ou l’appareil n’est plus branché."
-
-msgid "not possible: the origin is write-protected (on a card, check the lock switch)"
-msgstr "impossible : l’origine est protégée en écriture (sur une carte, vérifiez le verrou)"
 
 msgid "Verification started. Follow it in Tasks, at the bottom."
 msgstr "Vérification démarrée. Suivez-la dans Tâches, en bas."
@@ -8070,11 +8070,6 @@ msgid "{} month"
 msgid_plural "{} months"
 msgstr[0] "{} mois"
 msgstr[1] "{} mois"
-
-msgid "file was copied and verified, or was already on the drive."
-msgid_plural "files were copied and verified, or were already on the drive."
-msgstr[0] "fichier a été copié et vérifié, ou était déjà sur le disque."
-msgstr[1] "fichiers ont été copiés et vérifiés, ou étaient déjà sur le disque."
 
 msgid "A task is still running"
 msgid_plural "Tasks are still running"

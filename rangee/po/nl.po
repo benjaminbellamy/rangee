@@ -578,6 +578,9 @@ msgstr "Albums sorteren"
 msgid "Sort the dates"
 msgstr "Datums sorteren"
 
+msgid "These photos are on another drive of rangée, whose albums would miss them. Choose “Copy” instead of “Move”."
+msgstr "Deze foto’s staan op een andere schijf van rangée en zouden in de albums daar ontbreken. Kies “Kopiëren” in plaats van “Verplaatsen”."
+
 msgid "“{album}” is already the name of another album, on the drive “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
 msgstr "“{album}” is al de naam van een ander album, op de schijf “{drive}”. Twee albums kunnen niet dezelfde naam hebben: kies een andere, of hernoem eerst het andere album."
 
@@ -4472,6 +4475,9 @@ msgstr "Deze map is niet leeg. Kies een lege map of maak een nieuwe."
 msgid "This folder is inside a drive of rangée. Choose one that is outside."
 msgstr "Deze map staat op een schijf van rangée. Kies een map daarbuiten."
 
+msgid "This folder is not a drive of rangée, and it is not empty. If it holds your photos, start a new drive in an empty folder, then import them from this one: on the Import page, press “Choose a folder…”."
+msgstr "Deze map is geen schijf van rangée en is niet leeg. Als uw foto’s erin staan, begin dan een nieuwe schijf in een lege map en importeer ze daarna vanuit deze: klik op de pagina Importeren op “Map kiezen…”."
+
 msgid "This folder is a drive of rangée already. To put your new photos on it, press “Import here” on its card, on the home page."
 msgstr "Deze map is al een schijf van rangée. Om uw nieuwe foto’s erop te zetten, drukt u op “Hierheen importeren” op de kaart ervan, op de startpagina."
 
@@ -4532,6 +4538,12 @@ msgstr "gekopieerd en geverifieerd:"
 msgid "copied and verified UNDER ANOTHER NAME:"
 msgstr "gekopieerd en geverifieerd ONDER EEN ANDERE NAAM:"
 
+msgid "moved:"
+msgstr "verplaatst:"
+
+msgid "moved UNDER ANOTHER NAME:"
+msgstr "verplaatst ONDER EEN ANDERE NAAM:"
+
 msgid "already on the drive:"
 msgstr "al op de schijf:"
 
@@ -4549,6 +4561,9 @@ msgstr "het is onder een andere naam opgeslagen"
 
 msgid "it changed after being read"
 msgstr "het is gewijzigd nadat het was gelezen"
+
+msgid "its photo was already on the drive, where something else may be said of it"
+msgstr "de foto stond al op de schijf, waar er misschien iets anders over staat"
 
 msgid "the copy already on the drive is damaged"
 msgstr "de kopie die al op de schijf staat is beschadigd"
@@ -4603,6 +4618,9 @@ msgstr "mislukt"
 
 msgid "without a shooting date"
 msgstr "zonder opnamedatum"
+
+msgid "moved"
+msgstr "verplaatst"
 
 msgid "Import cancelled"
 msgstr "Import geannuleerd"
@@ -4697,8 +4715,8 @@ msgstr "Een raw-bestand en zijn JPEG zijn één foto: de lijst toont die één k
 msgid "Importing the same card twice is harmless: files already on the drive are recognised and skipped."
 msgstr "Dezelfde kaart twee keer importeren kan geen kwaad: bestanden die al op de schijf staan worden herkend en overgeslagen."
 
-msgid "The checkbox that deletes files from the origin can be ticked or unticked until the import ends."
-msgstr "Het selectievakje dat bestanden van de bron verwijdert, kan worden aan- of uitgevinkt totdat de import eindigt."
+msgid "To tidy up old folders of photos, import them with “Move”: on the same disk, it takes no more room."
+msgstr "Om oude fotomappen op te ruimen, importeert u ze met “Verplaatsen”: op dezelfde harde schijf kost dat geen extra ruimte."
 
 msgid "Verify your drives now and then: every file is read again and compared with its checksum."
 msgstr "Verifieer uw schijven af en toe: elk bestand wordt opnieuw gelezen en met zijn controlesom vergeleken."
@@ -5708,11 +5726,11 @@ msgstr "Alles wissen wat rangée op uw computer bewaart"
 msgid "rangée closes, and opens again as on the first day. Your photos, your drives and your online backup are not touched."
 msgstr "rangée sluit, en opent daarna weer zoals op de eerste dag. Uw foto’s, uw schijven en uw online back-up blijven onaangeroerd."
 
-msgid "Keep the files on the source drive"
-msgstr "De bestanden op de bronschijf bewaren"
+msgid "Copy: the photos stay there"
+msgstr "Kopiëren: de foto’s blijven daar"
 
-msgid "Delete the files from the source drive, once each is copied and verified"
-msgstr "De bestanden van de bronschijf verwijderen, zodra elk is gekopieerd en geverifieerd"
+msgid "Move: they are deleted there, once all are copied and verified"
+msgstr "Verplaatsen: ze worden daar verwijderd, zodra alles gekopieerd en geverifieerd is"
 
 msgid "Safer: the card stays a second copy of your photos until you empty it yourself"
 msgstr "Veiliger: de kaart blijft een tweede kopie van uw foto’s tot u haar zelf leegmaakt"
@@ -5720,14 +5738,14 @@ msgstr "Veiliger: de kaart blijft een tweede kopie van uw foto’s tot u haar ze
 msgid "Saves you emptying the card yourself before the next photos. A file is deleted only once its copy is verified"
 msgstr "Bespaart u het zelf leegmaken van de kaart voor de volgende foto’s. Een bestand wordt pas verwijderd als de kopie is gecontroleerd"
 
-msgid "Deleting saves you emptying the card yourself. Keeping leaves you a second copy until you empty it"
-msgstr "Verwijderen bespaart u het zelf leegmaken van de kaart. Houden laat u een tweede kopie tot u haar leegmaakt"
+msgid "Moving saves you emptying the card yourself. Copying leaves you a second copy until you empty it"
+msgstr "Met verplaatsen hoeft u de kaart niet zelf te legen. Met kopiëren houdt u een tweede kopie tot u haar leegt"
 
-msgid "After an import from a source drive"
-msgstr "Na een import vanaf een bronschijf"
+msgid "To import from a card, a phone or a camera"
+msgstr "Bij importeren van een kaart, een telefoon of een camera"
 
-msgid "This is how each import starts: the choice can still be changed while the import runs. Imports from a folder always start by keeping the files."
-msgstr "Zo begint elke import: de keuze kan nog worden gewijzigd terwijl de import loopt. Imports vanuit een map beginnen altijd met het bewaren van de bestanden."
+msgid "This is what the Import page proposes: you can choose otherwise for each import. From a folder, it always proposes to copy."
+msgstr "Dit stelt de pagina Importeren voor: u kunt bij elke import anders kiezen. Vanuit een map stelt ze altijd kopiëren voor."
 
 msgid "Play a sound when an import is done"
 msgstr "Een geluid afspelen wanneer een import klaar is"
@@ -6206,8 +6224,8 @@ msgstr "Om een foto te vinden op wat erop staat, zoals een bord, een menukaart o
 msgid "To find photos by what they show without typing it yourself: a model writes a title, a caption and keywords for photos that have none. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
 msgstr "Om foto’s te vinden op wat ze tonen zonder het zelf te typen: een model schrijft een titel, een bijschrift en trefwoorden voor foto’s die er geen hebben. Het heeft “Kwaliteit en gelijkende foto’s” nodig, vinkt dat vakje aan en houdt het aangevinkt."
 
-msgid "Copy the chosen photos to the import drive and verify each copy"
-msgstr "De gekozen foto’s naar de importschijf kopiëren en elke kopie verifiëren"
+msgid "Copy or move the chosen photos to the import drive, and verify each"
+msgstr "De gekozen foto’s naar de importschijf kopiëren of verplaatsen, en elke foto verifiëren"
 
 msgid "From"
 msgstr "Van"
@@ -6218,11 +6236,11 @@ msgstr "Voor als er meerdere kaarten, telefoons of camera’s zijn aangesloten: 
 msgid "Choose a folder…"
 msgstr "Map kiezen…"
 
-msgid "Take in a drive that already holds photos"
-msgstr "Een schijf overnemen die al foto’s bevat"
-
 msgid "Import from a folder of your computer or of another drive"
 msgstr "Importeren uit een map van uw computer of van een andere schijf"
+
+msgid "Safer: the photos also stay where they are, until you delete them yourself"
+msgstr "Veiliger: de foto’s blijven ook staan waar ze zijn, tot u ze zelf verwijdert"
 
 msgid "What to import"
 msgstr "Wat importeren"
@@ -6433,18 +6451,6 @@ msgstr "Gezondheid van de schijf"
 
 msgid "The import drive reports a problem"
 msgstr "De importschijf meldt een probleem"
-
-msgid "Keep them"
-msgstr "Bewaren"
-
-msgid "Delete them"
-msgstr "Verwijderen"
-
-msgid "Delete the imported files from the origin?"
-msgstr "De geïmporteerde bestanden van de bron verwijderen?"
-
-msgid "Each is checked once more before it is deleted from the card, the phone or the camera."
-msgstr "Elk bestand wordt nog een keer gecontroleerd voordat het van de kaart, de telefoon of de camera wordt verwijderd."
 
 msgid "No preview"
 msgstr "Geen voorbeeld"
@@ -7100,15 +7106,6 @@ msgstr "Kon geen geluid afspelen"
 msgid "connect this folder in Files first"
 msgstr "verbind deze map eerst in Bestanden"
 
-msgid "rangée will create a hidden .rangee folder in it and put the photos you import in Year/Month/Album folders. Nothing already in the folder is changed."
-msgstr "rangée maakt er een verborgen map .rangee in aan en zet de foto’s die u importeert in mappen Jaar/Maand/Album. Wat al in de map staat wordt niet gewijzigd."
-
-msgid "Use this folder"
-msgstr "Deze map gebruiken"
-
-msgid "Keep your new photos in this folder?"
-msgstr "Uw nieuwe foto’s in deze map bewaren?"
-
 msgid "No drive can be started here"
 msgstr "Hier kan geen schijf worden begonnen"
 
@@ -7144,6 +7141,12 @@ msgstr "Synchroniseren, dan wisselen"
 
 msgid "marked as in use by another computer; open it from the home page to use it here"
 msgstr "gemarkeerd als in gebruik door een andere computer; open de schijf vanaf de startpagina om die hier te gebruiken"
+
+msgid "put back:"
+msgstr "teruggezet:"
+
+msgid "An import was cut short. Photos that were moving are back where they were: {}. Import them again."
+msgstr "Een import is onderbroken. Foto’s die werden verplaatst en weer op hun oude plek staan: {}. Importeer ze opnieuw."
 
 msgid "Could not eject the drive"
 msgstr "Kon de schijf niet uitwerpen"
@@ -7427,12 +7430,6 @@ msgstr "De bladwijzer van deze plaats verwijderen"
 msgid "Stop this task; what it has done stays done"
 msgstr "Deze taak stoppen; wat al is gedaan blijft gedaan"
 
-msgid "Delete files from the origin once copied and verified"
-msgstr "Bestanden van de bron verwijderen zodra ze zijn gekopieerd en geverifieerd"
-
-msgid "Saves you emptying the card yourself. Each file is deleted only once its copy is verified, and you can change your mind until the import ends"
-msgstr "Bespaart u het zelf leegmaken van de kaart. Elk bestand wordt pas verwijderd als de kopie is gecontroleerd, en u kunt zich tot het einde van de import bedenken"
-
 msgid "Master database"
 msgstr "Hoofddatabase"
 
@@ -7441,6 +7438,12 @@ msgstr "De bestanden lezen…"
 
 msgid "Plug in a source drive, or choose a folder."
 msgstr "Sluit een bronschijf aan, of kies een map."
+
+msgid "Not possible: these files are write-protected. On a card, check the lock switch"
+msgstr "Niet mogelijk: deze bestanden zijn tegen schrijven beveiligd. Controleer bij een kaart het schuifje"
+
+msgid "Saves you deleting the photos yourself. On the same disk it is also faster, and takes no more room. From elsewhere, each file is deleted only once all are copied and verified"
+msgstr "U hoeft de foto’s niet zelf te verwijderen. Op dezelfde harde schijf gaat het ook sneller en kost het geen extra ruimte. Van elders wordt elk bestand pas verwijderd als alles gekopieerd en geverifieerd is"
 
 msgid "Reading its picture folders: about half a minute for a phone that holds thousands of photos…"
 msgstr "De afbeeldingsmappen lezen: ongeveer een halve minuut voor een telefoon met duizenden foto’s…"
@@ -7510,9 +7513,6 @@ msgstr "Import gestart. Volg die in Taken, onderaan."
 
 msgid "The phone or the camera is no longer plugged."
 msgstr "De telefoon of de camera is niet meer aangesloten."
-
-msgid "not possible: the origin is write-protected (on a card, check the lock switch)"
-msgstr "niet mogelijk: de bron is tegen schrijven beveiligd (controleer bij een kaart het schrijfbeveiligingsschuifje)"
 
 msgid "Verification started. Follow it in Tasks, at the bottom."
 msgstr "Verificatie gestart. Volg die in Taken, onderaan."
@@ -8070,11 +8070,6 @@ msgid "{} month"
 msgid_plural "{} months"
 msgstr[0] "{} maand"
 msgstr[1] "{} maanden"
-
-msgid "file was copied and verified, or was already on the drive."
-msgid_plural "files were copied and verified, or were already on the drive."
-msgstr[0] "bestand is gekopieerd en geverifieerd, of stond al op de schijf."
-msgstr[1] "bestanden zijn gekopieerd en geverifieerd, of stonden al op de schijf."
 
 msgid "A task is still running"
 msgid_plural "Tasks are still running"

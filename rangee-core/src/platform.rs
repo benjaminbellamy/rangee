@@ -37,6 +37,13 @@ pub fn sync_file_system(path: &Path) -> io::Result<()> {
     }
 }
 
+/// Whether a file goes from `a` to `b` by changing its name only. Where this
+/// says yes the system may still refuse, as between two network folders.
+pub fn on_same_file_system(a: &Path, b: &Path) -> io::Result<bool> {
+    use std::os::unix::fs::MetadataExt;
+    Ok(std::fs::metadata(a)?.dev() == std::fs::metadata(b)?.dev())
+}
+
 /// Bytes an unprivileged user can still write on the file system holding `path`.
 pub fn available_space(path: &Path) -> io::Result<u64> {
     let stats = file_system_stats(path)?;

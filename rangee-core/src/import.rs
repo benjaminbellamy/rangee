@@ -1,7 +1,7 @@
 //! Brings files from a card or a folder into a library, filed by day or by
 //! album.
 
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fs;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
@@ -12,10 +12,11 @@ use std::thread;
 use crate::ahead::{Ahead, read_ahead};
 use crate::albums::Change;
 use crate::copy::{
-    CopyError, Partial, make_entries_last, remove_empty_incoming, send_to_drive, waiting_name,
-    write_aside,
+    CopyError, Partial, copy_verified, make_entries_last, remove_empty_incoming, rename_to_free,
+    send_to_drive, waiting_name, write_aside,
 };
 use crate::device::{Device, described};
+use crate::drives::in_no_library;
 use crate::folder_db::{
     FileRecord, FolderDb, PositionOrigin, TAKEN_AT_FORMAT, has_folder_db, how_taken_in,
 };
@@ -23,10 +24,14 @@ use crate::hash::{hash_file, hash_file_from_drive, hash_reader};
 use crate::library_db::{AlbumTarget, KnownFile, Library, unix_seconds};
 use crate::lock;
 use crate::metadata::HowTaken;
-use crate::names::{file_part, in_raw_dir, numbered, split_extension, validate_album_name};
-use crate::platform::{available_space, sync_file_system};
-use crate::scan::{Kind, SourceFile};
+use crate::moving;
+use crate::names::{
+    RAW_DIR, file_part, in_raw_dir, numbered, split_extension, validate_album_name,
+};
+use crate::platform::{available_space, on_same_file_system, sync_file_system};
+use crate::scan::{About, Kind, SourceFile, is_xmp, what_xmp_files_are_about};
 use crate::thumbs::{ThumbStore, make_thumbnail};
+use crate::xmp::sidecar_name;
 use crate::{Error, Result, now_utc};
 
 use chrono::NaiveDate;
@@ -38,6 +43,8 @@ pub enum Outcome {
     Copied {
         destination: PathBuf,
         renamed: bool,
+        /// The file itself was moved: it is no longer where it was.
+        moved: bool,
     },
     /// The library already holds a file with the same content.
     AlreadyInLibrary {
@@ -188,7 +195,25 @@ pub fn import_batches(
     cancel: &AtomicBool,
     on_event: &mut dyn FnMut(ImportEvent<'_>),
 ) -> Result<Vec<ImportReport>> {
-    batches_from(library, None, batches, cancel, on_event)
+    batches_from(library, Origin::Copied, batches, cancel, on_event)
+}
+
+/// [`import_batches`] for files that are not to stay where they are. Those on
+/// the file system of the drive are moved, which writes nothing again: each
+/// is read once, for its checksum. The others are copied, and it is for
+/// [`crate::card_cleanup`] to delete them once the import is over.
+///
+/// Files of another drive of rangée are refused: its albums would miss them.
+pub fn move_batches(
+    library: &mut Library,
+    batches: Vec<Batch>,
+    cancel: &AtomicBool,
+    on_event: &mut dyn FnMut(ImportEvent<'_>),
+) -> Result<Vec<ImportReport>> {
+    for file in batches.iter().flat_map(|batch| &batch.files) {
+        in_no_library(&file.path)?;
+    }
+    batches_from(library, Origin::Moved, batches, cancel, on_event)
 }
 
 /// [`import_batches`] for files of a phone or a camera plugged by USB, as
@@ -200,7 +225,47 @@ pub fn import_batches_from(
     cancel: &AtomicBool,
     on_event: &mut dyn FnMut(ImportEvent<'_>),
 ) -> Result<Vec<ImportReport>> {
-    batches_from(library, Some(device), batches, cancel, on_event)
+    batches_from(library, Origin::Device(device), batches, cancel, on_event)
+}
+
+/// Where the files of an import come from, and what becomes of them there.
+#[derive(Clone, Copy)]
+enum Origin<'a> {
+    /// The computer, where they stay.
+    Copied,
+    /// The computer, where they do not stay if they can be moved.
+    Moved,
+    Device(&'a dyn Device),
+}
+
+impl<'a> Origin<'a> {
+    fn device(self) -> Option<&'a dyn Device> {
+        match self {
+            Origin::Device(device) => Some(device),
+            Origin::Copied | Origin::Moved => None,
+        }
+    }
+
+    /// Whether `file` goes to the drive at `root` by changing its name only.
+    /// One that changed since it was listed is copied, as is one whose state
+    /// cannot be read: copying tells what is wrong. So is one whose path
+    /// cannot be written down exactly.
+    fn moves(self, file: &SourceFile, root: &Path) -> bool {
+        matches!(self, Origin::Moved)
+            && file.path.to_str().is_some()
+            && fs::symlink_metadata(&file.path).is_ok_and(|found| {
+                found.is_file()
+                    && found.len() == file.size
+                    && found.modified().is_ok_and(|at| at == file.modified)
+            })
+            && on_same_file_system(&file.path, root).unwrap_or(false)
+    }
+
+    /// The room the files take on the drive at `root`.
+    fn room(self, files: &[SourceFile], root: &Path) -> u64 {
+        let written = files.iter().filter(|file| !self.moves(file, root));
+        written.map(|file| file.size).sum()
+    }
 }
 
 /// The whole of a file of a device, handed over as it arrives.
@@ -212,12 +277,13 @@ fn arriving<'a>(device: &'a dyn Device, source: &SourceFile) -> io::Result<Box<d
 
 fn batches_from(
     library: &mut Library,
-    device: Option<&dyn Device>,
+    origin: Origin<'_>,
     batches: Vec<Batch>,
     cancel: &AtomicBool,
     on_event: &mut dyn FnMut(ImportEvent<'_>),
 ) -> Result<Vec<ImportReport>> {
     lock::refuse(library.root())?;
+    moving::put_back(library.root())?;
     let batches = one_batch_per_album(batches)?;
     let mut needed = 0;
     for batch in &batches {
@@ -225,10 +291,10 @@ fn batches_from(
             library.can_import_to(name, &batch.files)?;
         }
         // A device is no folder of the computer: it cannot be the drive.
-        if device.is_none() {
+        if origin.device().is_none() {
             refuse_source_inside_drive(&batch.files, library.root())?;
         }
-        needed += batch.files.iter().map(|file| file.size).sum::<u64>();
+        needed += origin.room(&batch.files, library.root());
     }
     let available = available_space(library.root()).map_err(Error::io(library.root()))?;
     ensure_space(needed, available)?;
@@ -262,7 +328,7 @@ fn batches_from(
                     other @ (ImportEvent::Bytes(_) | ImportEvent::NoThumbnail { .. }) => other,
                 })
             };
-            let report = import_from(library, device, files, &target, cancel, numbered, &|_| {})?;
+            let report = import_from(library, origin, files, &target, cancel, numbered, &|_| {})?;
             before += count;
             // Also when the import stopped: what was copied is annotated.
             let copied = copied_photos(&report);
@@ -279,12 +345,14 @@ fn batches_from(
     Ok(reports)
 }
 
-/// The photos a report says were copied, each once whatever its files.
+/// The photos a report says were copied, each once whatever its files. An
+/// XMP file is none.
 fn copied_photos(report: &ImportReport) -> Vec<String> {
     let mut photos: Vec<String> = Vec::new();
     for file in &report.files {
         if let Outcome::Copied { destination, .. } = &file.outcome
             && let Some(name) = destination.file_name().and_then(|name| name.to_str())
+            && !is_xmp(name)
         {
             let photo = split_extension(name).0.to_string();
             if !photos.contains(&photo) {
@@ -394,7 +462,8 @@ fn import_with(
     on_event: &mut dyn FnMut(ImportEvent<'_>),
     after_sync: &dyn Fn(&Path),
 ) -> Result<ImportReport> {
-    import_from(library, None, files, target, cancel, on_event, after_sync)
+    let origin = Origin::Copied;
+    import_from(library, origin, files, target, cancel, on_event, after_sync)
 }
 
 /// How many files are written, and about how many bytes, before they are read
@@ -413,6 +482,34 @@ struct Written {
     name: String,
     renamed: bool,
     partial: Partial,
+}
+
+/// Content being read: each piece is told, and none comes once the import is
+/// cancelled.
+struct Followed<'a> {
+    content: Box<dyn Read + 'a>,
+    cancel: &'a AtomicBool,
+    on_read: &'a mut dyn FnMut(u64),
+}
+
+impl Read for Followed<'_> {
+    fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+        if self.cancel.load(Ordering::Relaxed) {
+            return Err(io::Error::other("cancelled"));
+        }
+        let read = self.content.read(buffer)?;
+        (self.on_read)(read as u64);
+        Ok(read)
+    }
+}
+
+/// A file to move into the album, once what moves is written down.
+struct ToMove {
+    index: usize,
+    source: SourceFile,
+    name: String,
+    renamed: bool,
+    sha256: String,
 }
 
 /// A copy to look at: what took its photo, and its small picture when the
@@ -536,18 +633,42 @@ impl Filling {
         failure.map_or(Ok(()), Err)
     }
 
+    /// Reads the XMP files that came with photos, before anything else is
+    /// said of these. Tells whether there was any. One that cannot be read
+    /// stays, and is told when the drive is next looked at.
+    fn take_what_is_said(
+        &mut self,
+        report: &ImportReport,
+        about: &HashMap<PathBuf, About>,
+    ) -> Result<bool> {
+        let mut any = false;
+        for file in &report.files {
+            let Outcome::Copied { destination, .. } = &file.outcome else {
+                continue;
+            };
+            let of_a_photo = about.get(&file.source.path).is_some_and(|of| !of.one_file);
+            if of_a_photo && let Some(stem) = destination.file_stem().and_then(|stem| stem.to_str())
+            {
+                match self.folder.take_sidecar(stem) {
+                    Ok(()) => any = true,
+                    Err(Error::Sidecar { .. } | Error::NoSuchPhoto { .. }) => {}
+                    Err(error) => return Err(error),
+                }
+            }
+        }
+        Ok(any)
+    }
+
     fn lists(&self, name: &str) -> Result<bool> {
         let waiting = self.unlisted.iter().any(|record| record.name == name);
         Ok(waiting || self.folder.has_name(name)?)
     }
 }
 
-/// The files are those of `device` when there is one, of the computer
-/// otherwise.
 fn import_from(
     library: &mut Library,
-    device: Option<&dyn Device>,
-    files: Vec<SourceFile>,
+    origin: Origin<'_>,
+    mut files: Vec<SourceFile>,
     target: &AlbumTarget,
     cancel: &AtomicBool,
     on_event: &mut dyn FnMut(ImportEvent<'_>),
@@ -556,10 +677,10 @@ fn import_from(
     if let Some(name) = target.name() {
         validate_album_name(name)?;
     }
-    if device.is_none() {
+    if origin.device().is_none() {
         refuse_source_inside_drive(&files, library.root())?;
     }
-    let needed = files.iter().map(|file| file.size).sum();
+    let needed = origin.room(&files, library.root());
     let available = available_space(library.root()).map_err(Error::io(library.root()))?;
     ensure_space(needed, available)?;
 
@@ -578,9 +699,20 @@ fn import_from(
         cancelled: false,
         stopped_by: None,
     };
+    // Each XMP file comes right after its photo, which decides of its name.
+    let about = what_xmp_files_are_about(&files);
+    let ranks: HashMap<PathBuf, usize> = files
+        .iter()
+        .enumerate()
+        .map(|(rank, file)| (file.path.clone(), rank))
+        .collect();
+    files.sort_by_key(|file| match about.get(&file.path) {
+        Some(about) => (ranks[&about.photo], 1),
+        None => (ranks[&file.path], 0),
+    });
     // A phone or a camera answers one question at a time: its files are
     // fetched when they are wanted.
-    let (reader, ahead) = match device {
+    let (reader, ahead) = match origin.device() {
         Some(_) => (None, None),
         None => {
             let paths = files.iter().map(|file| file.path.clone()).collect();
@@ -591,8 +723,9 @@ fn import_from(
     let (copies, to_look_at) = channel();
     let (looked, found) = channel();
     let looker = Looker { copies, found };
-    let library: &Library = library;
-    let (folder, filled) = (&album_dir, &mut report);
+    let mut said = false;
+    let (reading, folder, filled) = (&*library, &album_dir, &mut report);
+    let anything_said = &mut said;
     // Both threads end when what this closure holds is dropped, however it
     // ends.
     thread::scope(move |scope| {
@@ -601,9 +734,11 @@ fn import_from(
         }
         scope.spawn(move || look_at_copies(folder, to_look_at, looked));
         let mut run = Run {
-            library,
-            device,
+            library: reading,
+            origin,
             ahead,
+            about,
+            places: HashMap::new(),
             target,
             cancel,
             on_event,
@@ -611,6 +746,8 @@ fn import_from(
             report: filled,
             files: Vec::new(),
             written: Vec::new(),
+            to_move: Vec::new(),
+            moves_noted: false,
             mismatches_in_a_row: 0,
             album: None,
             looker,
@@ -621,6 +758,7 @@ fn import_from(
         run.files.sort_by_key(|(index, _)| *index);
         let Run {
             album,
+            about,
             files,
             report: filled,
             ..
@@ -628,25 +766,34 @@ fn import_from(
         filled.files = files.into_iter().map(|(_, file)| file).collect();
         went?;
         listed?;
-        let Some(filling) = album else {
+        let Some(mut filling) = album else {
             return Ok(());
         };
+        *anything_said = filling.take_what_is_said(filled, &about)?;
         if filled.stopped_by.is_none() {
             remove_empty_incoming(folder).map_err(Error::io(folder))?;
             let state = filling.folder.write_manifest_and_state()?;
-            library.set_album_state(filling.album_id, &state)?;
+            reading.set_album_state(filling.album_id, &state)?;
         }
         Ok(())
     })?;
+    if said {
+        library.refresh_album(target)?;
+    }
     Ok(report)
 }
 
 /// An import into one folder while it goes on.
 struct Run<'a> {
     library: &'a Library,
-    device: Option<&'a dyn Device>,
+    origin: Origin<'a>,
     /// Gives the content of the files, for those of the computer.
     ahead: Option<Ahead>,
+    /// What the XMP files among the files are about.
+    about: HashMap<PathBuf, About>,
+    /// Where the files looked at are on the drive, or will be, and whether
+    /// this import brings them.
+    places: HashMap<PathBuf, (PathBuf, bool)>,
     target: &'a AlbumTarget,
     cancel: &'a AtomicBool,
     on_event: &'a mut dyn FnMut(ImportEvent<'_>),
@@ -656,6 +803,9 @@ struct Run<'a> {
     /// settled after others that came later.
     files: Vec<(usize, ImportedFile)>,
     written: Vec<Written>,
+    to_move: Vec<ToMove>,
+    /// Files were moved that the databases do not list yet.
+    moves_noted: bool,
     mismatches_in_a_row: u32,
     /// Made when there is something to put in it.
     album: Option<Filling>,
@@ -672,11 +822,13 @@ impl Run<'_> {
         for file in self.written.drain(..) {
             file.partial.discard();
         }
+        self.to_move.clear();
         went
     }
 
     fn write_all(&mut self, files: Vec<SourceFile>) -> Result<()> {
-        for (index, source) in files.into_iter().enumerate() {
+        let mut files = files.into_iter().enumerate().peekable();
+        while let Some((index, source)) = files.next() {
             if self.cancel.load(Ordering::Relaxed) {
                 self.report.cancelled = true;
             }
@@ -689,12 +841,18 @@ impl Run<'_> {
             });
             self.write_one(index, source)?;
             let waiting = self.written.len()
+                + self.to_move.len()
                 + self
                     .album
                     .as_ref()
                     .map_or(0, |filling| filling.unlisted.len());
             let bytes: u64 = self.written.iter().map(|file| file.source.size).sum();
-            if waiting >= FILES_IN_A_GROUP || bytes >= BYTES_IN_A_GROUP {
+            // A photo and its XMP file are of one group: an import that stops
+            // between two groups does not part them.
+            let parts = files
+                .peek()
+                .is_some_and(|(_, next)| self.about.contains_key(&next.path));
+            if !parts && (waiting >= FILES_IN_A_GROUP || bytes >= BYTES_IN_A_GROUP) {
                 self.settle()?;
                 self.list()?;
             }
@@ -732,13 +890,13 @@ impl Run<'_> {
         if let Some(ahead) = &mut self.ahead {
             ahead.next_file();
         }
+        if let Some(about) = self.about.get(&source.path) {
+            let about = about.clone();
+            return self.write_xmp(index, source, &about);
+        }
         // Only a proven copy may pass for one the drive holds: its source
         // may be deleted.
-        if self
-            .written
-            .iter()
-            .any(|file| file.source.size == source.size)
-        {
+        if self.waiting().any(|(_, size)| size == source.size) {
             self.settle()?;
             if self.is_over() {
                 return Ok(());
@@ -758,13 +916,15 @@ impl Run<'_> {
         );
         let mut source_hash = None;
         if !same_size.is_empty() {
-            match hash_source(self.device, &mut self.ahead, &source) {
+            match hash_source(self.origin.device(), &mut self.ahead, &source) {
                 Ok(hash) => {
                     if is_damaged(&source, &hash) {
                         self.finish_failed(index, source, &CopyError::Damaged);
                         return Ok(());
                     }
                     if let Some(known) = same_size.into_iter().find(|k| k.sha256 == hash) {
+                        let place = (known.path.clone(), false);
+                        self.places.insert(source.path.clone(), place);
                         let outcome = Outcome::AlreadyInLibrary {
                             existing: known.path,
                         };
@@ -802,7 +962,8 @@ impl Run<'_> {
             let filling = self.album.as_ref().expect("just set");
             let place = place_for(filling, &album_dir, &wanted, source.size, &mut || {
                 if source_hash.is_none() {
-                    source_hash = Some(hash_source(self.device, &mut self.ahead, &source)?);
+                    source_hash =
+                        Some(hash_source(self.origin.device(), &mut self.ahead, &source)?);
                 }
                 Ok(source_hash.clone().expect("just set"))
             })?;
@@ -818,9 +979,8 @@ impl Run<'_> {
             // such a name is put in the album first.
             let aside = |name: &str| waiting_name(name).to_lowercase();
             if !self
-                .written
-                .iter()
-                .any(|file| aside(&file.name) == aside(&place.name))
+                .waiting()
+                .any(|(name, _)| aside(name) == aside(&place.name))
             {
                 break place;
             }
@@ -834,15 +994,68 @@ impl Run<'_> {
             renamed,
             already_there,
         } = place;
+        let place = (album_dir.join(&name), true);
+        self.places.insert(source.path.clone(), place);
         if let Some(sha256) = already_there {
             if is_damaged(&source, &sha256) {
                 self.finish_failed(index, source, &CopyError::Damaged);
                 return Ok(());
             }
-            return self.accept(index, source, name, renamed, sha256);
+            return self.accept(index, source, name, renamed, false, sha256);
         }
 
-        let content: io::Result<Box<dyn Read + '_>> = match (self.device, &mut self.ahead) {
+        self.bring(index, source, name, renamed, source_hash)
+    }
+
+    /// Writes an XMP file where its photo is, under the name the photo has
+    /// there. It stays at the origin when the photo did not come from there
+    /// now: what is said of a photo of the drive is not replaced.
+    fn write_xmp(&mut self, index: usize, source: SourceFile, about: &About) -> Result<()> {
+        let Some((photo, comes)) = self.places.get(&about.photo).cloned() else {
+            let reason = "its photo was not imported".to_string();
+            self.finish(index, source, None, Outcome::Failed { reason });
+            return Ok(());
+        };
+        let place = xmp_place(&photo, about.one_file);
+        let there = place.is_file();
+        if there || !comes {
+            return match hash_source(self.origin.device(), &mut self.ahead, &source) {
+                Ok(hash) => {
+                    let existing = if there { place } else { photo };
+                    let outcome = Outcome::AlreadyInLibrary { existing };
+                    self.finish(index, source, Some(hash), outcome);
+                    Ok(())
+                }
+                Err(error) => {
+                    self.finish_failed(index, source, &CopyError::Source(error));
+                    Ok(())
+                }
+            };
+        }
+        let name = place
+            .strip_prefix(&self.report.album_dir)
+            .expect("the photo comes to this album")
+            .to_string_lossy()
+            .into_owned();
+        self.bring(index, source, name, false, None)
+    }
+
+    /// Writes one file beside the album under a name that is free, or keeps
+    /// it to be moved there.
+    fn bring(
+        &mut self,
+        index: usize,
+        source: SourceFile,
+        name: String,
+        renamed: bool,
+        source_hash: Option<String>,
+    ) -> Result<()> {
+        if self.origin.moves(&source, self.library.root()) {
+            return self.keep_to_move(index, source, name, renamed, source_hash);
+        }
+        let album_dir = self.report.album_dir.clone();
+        let device = self.origin.device();
+        let content: io::Result<Box<dyn Read + '_>> = match (device, &mut self.ahead) {
             (Some(device), _) => arriving(device, &source).map(|arriving| Box::new(arriving) as _),
             (None, Some(ahead)) if ahead.is_untouched() => Ok(Box::new(ahead)),
             (None, _) => fs::File::open(&source.path).map(|file| Box::new(file) as _),
@@ -850,7 +1063,7 @@ impl Run<'_> {
         let partial = content.map_err(CopyError::Source).and_then(|mut content| {
             write_aside(
                 &mut content,
-                self.device.map(|_| source.size),
+                device.map(|_| source.size),
                 &album_dir,
                 &name,
                 source.modified,
@@ -873,6 +1086,125 @@ impl Run<'_> {
         Ok(())
     }
 
+    /// The names and the sizes of the files that are not in the album yet.
+    fn waiting(&self) -> impl Iterator<Item = (&str, u64)> {
+        let written = self.written.iter().map(|file| (&file.name, &file.source));
+        let to_move = self.to_move.iter().map(|file| (&file.name, &file.source));
+        written
+            .chain(to_move)
+            .map(|(name, source)| (name.as_str(), source.size))
+    }
+
+    /// Reads a file for its checksum, unless `sha256` tells it, and keeps it
+    /// to be moved with its group.
+    fn keep_to_move(
+        &mut self,
+        index: usize,
+        source: SourceFile,
+        name: String,
+        renamed: bool,
+        sha256: Option<String>,
+    ) -> Result<()> {
+        // As much as a copy tells, so that the import adds up.
+        let sha256 = if let Some(sha256) = sha256 {
+            (self.on_event)(ImportEvent::Bytes(2 * source.size));
+            Ok(sha256)
+        } else {
+            let content: io::Result<Box<dyn Read + '_>> = match &mut self.ahead {
+                Some(ahead) if ahead.is_untouched() => Ok(Box::new(ahead)),
+                _ => fs::File::open(&source.path).map(|file| Box::new(file) as _),
+            };
+            content.and_then(|content| {
+                hash_reader(Followed {
+                    content,
+                    cancel: self.cancel,
+                    on_read: &mut |bytes| (self.on_event)(ImportEvent::Bytes(2 * bytes)),
+                })
+            })
+        };
+        let sha256 = match sha256 {
+            Ok(sha256) => sha256,
+            Err(_) if self.cancel.load(Ordering::Relaxed) => {
+                self.report.cancelled = true;
+                return Ok(());
+            }
+            Err(error) => {
+                self.finish_failed(index, source, &CopyError::Source(error));
+                return Ok(());
+            }
+        };
+        if is_damaged(&source, &sha256) {
+            self.finish_failed(index, source, &CopyError::Damaged);
+            return Ok(());
+        }
+        self.to_move.push(ToMove {
+            index,
+            source,
+            name,
+            renamed,
+            sha256,
+        });
+        Ok(())
+    }
+
+    /// Moves the files that wait into the album. They are written down first:
+    /// until the databases list them, nothing else tells where they were.
+    fn move_waiting(&mut self) -> Result<()> {
+        let group = std::mem::take(&mut self.to_move);
+        let Some(last) = group.last().map(|file| file.source.clone()) else {
+            return Ok(());
+        };
+        let album_dir = self.report.album_dir.clone();
+        let root = self.library.root();
+        let moves = group.iter().map(|file| (&*file.source.path, &*file.name));
+        moving::note(root, &album_dir, moves)?;
+        self.moves_noted = true;
+        let mut folders = BTreeSet::new();
+        for file in group {
+            if self.is_over() {
+                break;
+            }
+            let ToMove {
+                index,
+                source,
+                name,
+                renamed,
+                sha256,
+            } = file;
+            let destination = album_dir.join(&name);
+            let folder = destination.parent().unwrap_or(&album_dir).to_path_buf();
+            let moved = fs::create_dir_all(&folder)
+                .and_then(|()| rename_to_free(&source.path, &destination));
+            folders.insert(folder);
+            if moved.is_ok() {
+                self.accept(index, source, name, renamed, true, sha256)?;
+                continue;
+            }
+            // What cannot be renamed can often be copied, as between two
+            // folders of a network; if not, copying tells why.
+            let copied = copy_verified(
+                &source.path,
+                &album_dir,
+                &name,
+                source.modified,
+                self.cancel,
+                &mut |_| {},
+            );
+            match copied {
+                Ok(sha256) => self.accept(index, source, name, renamed, false, sha256)?,
+                Err(CopyError::Cancelled) => self.report.cancelled = true,
+                Err(CopyError::Destination(error)) => self.stop(&source, error),
+                Err(error) => self.finish_failed(index, source, &error),
+            }
+        }
+        for folder in &folders {
+            if let Err(CopyError::Destination(error)) = make_entries_last(folder) {
+                self.stop(&last, error);
+            }
+        }
+        Ok(())
+    }
+
     /// The drive failed: the first failure is the one told.
     fn stop(&mut self, source: &SourceFile, error: io::Error) {
         if self.report.stopped_by.is_none() {
@@ -884,6 +1216,7 @@ impl Run<'_> {
     /// Has the drive finish writing the files that wait, reads each back and
     /// puts those proven in the album.
     fn settle(&mut self) -> Result<()> {
+        self.move_waiting()?;
         let group = std::mem::take(&mut self.written);
         let Some(first) = group.first() else {
             return Ok(());
@@ -940,6 +1273,7 @@ impl Run<'_> {
                         file.source,
                         file.name,
                         file.renamed,
+                        false,
                         file.partial.hash,
                     )?;
                 }
@@ -976,9 +1310,20 @@ impl Run<'_> {
         source: SourceFile,
         name: String,
         renamed: bool,
+        moved: bool,
         sha256: String,
     ) -> Result<()> {
         let destination = self.report.album_dir.join(&name);
+        // It is no photo: what it says is read once all is in place.
+        if self.about.contains_key(&source.path) {
+            let outcome = Outcome::Copied {
+                destination,
+                renamed,
+                moved,
+            };
+            self.finish(index, source, Some(sha256), outcome);
+            return Ok(());
+        }
         // Read from the drive: its file system may keep a coarser time than
         // the card's.
         let modified = fs::metadata(&destination)
@@ -1013,6 +1358,7 @@ impl Run<'_> {
         let outcome = Outcome::Copied {
             destination,
             renamed,
+            moved,
         };
         self.finish(index, source, Some(sha256), outcome);
         Ok(())
@@ -1020,10 +1366,29 @@ impl Run<'_> {
 
     fn list(&mut self) -> Result<()> {
         match &mut self.album {
-            Some(filling) => filling.list(self.library, &self.looker, self.on_event),
-            None => Ok(()),
+            Some(filling) => filling.list(self.library, &self.looker, self.on_event)?,
+            None => return Ok(()),
         }
+        if std::mem::take(&mut self.moves_noted) {
+            moving::forget(self.library.root())?;
+        }
+        Ok(())
     }
+}
+
+/// Where the XMP file about the photo at `photo`, on the drive, goes: beside
+/// the very file it is about, or in the folder of the album.
+fn xmp_place(photo: &Path, one_file: bool) -> PathBuf {
+    let folder = photo.parent().unwrap_or(photo);
+    let name = photo.file_name().unwrap_or_default().to_string_lossy();
+    if one_file {
+        return folder.join(sidecar_name(&name));
+    }
+    let album = match folder.ends_with(RAW_DIR) {
+        true => folder.parent().unwrap_or(folder),
+        false => folder,
+    };
+    album.join(sidecar_name(split_extension(&name).0))
 }
 
 /// Whether a file, read as `sha256`, is not what it is known to be.
@@ -1426,6 +1791,7 @@ mod tests {
                 Outcome::Copied {
                     destination,
                     renamed,
+                    ..
                 } => (
                     file_part(destination.to_str().unwrap()).to_string(),
                     *renamed,

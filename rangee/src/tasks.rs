@@ -28,7 +28,7 @@ use rangee_core::backup::{Albums, Backup, BackupEvent, Day, as_of, can_restore_i
 use rangee_core::billing::ovh::{self, Ovh};
 use rangee_core::billing::{Company, Cost};
 use rangee_core::card_cleanup::{
-    KeepReason, could_be_deleted, delete_verified_from_card, delete_verified_from_device,
+    KeepReason, delete_verified_from_card, delete_verified_from_device,
 };
 use rangee_core::choose::{
     ToHold, albums_to_hold, have_on_both, have_there_only, keep_all, say_by_default, say_of_album,
@@ -42,8 +42,8 @@ use rangee_core::describe::{
 };
 use rangee_core::device::{self, DeviceFile, Plugged, Usb, Who};
 use rangee_core::disk::DiskKind;
-use rangee_core::drives::can_start_in;
 use rangee_core::drives::{FaceKey, Folder, OpenDrives, PhotoKey};
+use rangee_core::drives::{can_start_in, holds_nothing, was_a_drive};
 use rangee_core::elsewhere::{self, FilesElsewhere};
 use rangee_core::folder_db::{FolderDb, SaidOfFace};
 use rangee_core::glance::{COVERS, card_glance, covers_among, drive_glance};
@@ -52,7 +52,7 @@ use rangee_core::identity::Identity;
 use rangee_core::image_copy::{CopyAs, jpeg_of};
 use rangee_core::immich::Immich;
 use rangee_core::import::{
-    Batch, ImportEvent, ImportedFile, Outcome, import_batches, import_batches_from,
+    Batch, ImportEvent, ImportedFile, Outcome, import_batches, import_batches_from, move_batches,
 };
 use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::keyword_tree;
@@ -74,7 +74,9 @@ use rangee_core::quality::{Looking, NotMeasured, erase, fill, fill_among};
 use rangee_core::queue::Job;
 use rangee_core::rights::Rights;
 use rangee_core::s3::{Access, Bucket};
-use rangee_core::scan::{Kind, scan_card, scan_card_watched, scan_folder, scan_folder_watched};
+use rangee_core::scan::{
+    Kind, is_xmp, scan_card, scan_card_watched, scan_folder, scan_folder_watched,
+};
 use rangee_core::script;
 use rangee_core::search::Search;
 use rangee_core::sign_in::Said;
@@ -241,10 +243,7 @@ pub fn spawn_compare(sender: Sender<Message>, here: PathBuf, there: PathBuf, rou
 pub fn spawn_albums_to_hold(sender: Sender<Message>, here: PathBuf, there: PathBuf) {
     thread::spawn(move || {
         let look = || {
-            let mut inside = std::fs::read_dir(&there).map_err(|error| error.to_string())?;
-            if inside.next().is_some() {
-                return Err(rangee_core::Error::NotEmpty(there.clone()).to_string());
-            }
+            holds_nothing(&there).map_err(|error| error.to_string())?;
             albums_to_hold(&here, &there).map_err(|error| error.to_string())
         };
         let result = look();
@@ -3677,6 +3676,31 @@ fn not_there(error: rangee_core::Error) -> String {
     }
 }
 
+/// Looks whether the folder at `folder`, that is no drive yet, can be opened
+/// as one: one that lost its list, or an empty folder.
+pub fn spawn_look_at_drive(sender: Sender<Message>, folder: PathBuf) {
+    thread::spawn(move || {
+        let look = || match was_a_drive(&folder) {
+            Ok(true) => Message::OpenLibrary(folder.clone()),
+            Ok(false) => Message::NewDriveSeen(folder.clone(), room_for_a_drive(&folder, true)),
+            Err(error) => Message::NewDriveSeen(folder.clone(), Err(error.to_string())),
+        };
+        post(&sender, look());
+    });
+}
+
+/// The room in a folder where a new drive can be started, or why none can;
+/// `to_open` when the user took the folder for a drive.
+fn room_for_a_drive(folder: &Path, to_open: bool) -> Result<u64, String> {
+    can_start_in(folder).map_err(|error| match error {
+        rangee_core::Error::NotEmpty(_) if to_open => tr(
+            "This folder is not a drive of rangée, and it is not empty. If it holds your photos, start a new drive in an empty folder, then import them from this one: on the Import page, press “Choose a folder…”.",
+        ),
+        error => not_there(error),
+    })?;
+    rangee_core::platform::available_space(folder).map_err(|error| error.to_string())
+}
+
 /// Looks whether a new drive can be started in a folder.
 pub fn spawn_look_at_new_drive(sender: Sender<Message>, folder: PathBuf) {
     thread::spawn(move || {
@@ -3686,8 +3710,7 @@ pub fn spawn_look_at_new_drive(sender: Sender<Message>, folder: PathBuf) {
                     "This folder is a drive of rangée already. To put your new photos on it, press “Import here” on its card, on the home page.",
                 ));
             }
-            can_start_in(&folder).map_err(not_there)?;
-            rangee_core::platform::available_space(&folder).map_err(|error| error.to_string())
+            room_for_a_drive(&folder, false)
         };
         let seen = look();
         post(&sender, Message::NewDriveSeen(folder, seen));
@@ -4074,7 +4097,7 @@ pub fn spawn_resume_import(
     root: PathBuf,
     source: PathBuf,
     card: bool,
-    delete_after: bool,
+    moving: bool,
     wanted: Vec<crate::resume::Part>,
     borrow: Option<chrono::TimeDelta>,
 ) {
@@ -4112,7 +4135,7 @@ pub fn spawn_resume_import(
                 root,
                 source,
                 card,
-                delete_after,
+                moving,
                 batches,
             },
             Err(error) => Message::Notice(format!(
@@ -4526,15 +4549,6 @@ pub fn spawn_list_device(sender: Sender<Message>, plugged: Plugged, device: Arc<
             .map_err(|error| error.to_string());
         post(&sender, Message::DeviceListed { plugged, result });
     });
-}
-
-/// Whether an import deletes from its origin what it has proven copied.
-pub struct Deleting {
-    /// The box of the import, which may be ticked until the copy ends.
-    pub ticked: Arc<AtomicBool>,
-    /// Whether to ask when the copy ends with the box unticked: for a
-    /// card, a phone or a camera that can be written.
-    pub ask: bool,
 }
 
 /// How many files of a source are read between two words of progress.
@@ -5174,20 +5188,17 @@ fn describe(file: &ImportedFile) -> String {
     match &file.outcome {
         Outcome::Copied {
             destination,
-            renamed: false,
-        } => format!(
-            "{} {name} → {}",
-            tr("copied and verified:"),
-            destination.display()
-        ),
-        Outcome::Copied {
-            destination,
-            renamed: true,
-        } => format!(
-            "{} {name} → {}",
-            tr("copied and verified UNDER ANOTHER NAME:"),
-            destination.display()
-        ),
+            renamed,
+            moved,
+        } => {
+            let done = match (moved, renamed) {
+                (false, false) => tr("copied and verified:"),
+                (false, true) => tr("copied and verified UNDER ANOTHER NAME:"),
+                (true, false) => tr("moved:"),
+                (true, true) => tr("moved UNDER ANOTHER NAME:"),
+            };
+            format!("{done} {name} → {}", destination.display())
+        }
         Outcome::AlreadyInLibrary { existing } => {
             format!(
                 "{} {name} = {}",
@@ -5199,12 +5210,15 @@ fn describe(file: &ImportedFile) -> String {
     }
 }
 
-fn describe_keep(reason: &KeepReason) -> String {
+fn describe_keep(path: &Path, reason: &KeepReason) -> String {
     match reason {
         KeepReason::ImportIncomplete => tr("the import did not finish"),
         KeepReason::CopyFailed => tr("its copy failed"),
         KeepReason::Renamed => tr("it was stored under another name"),
         KeepReason::ChangedOnCard => tr("it changed after being read"),
+        KeepReason::LibraryCopyDiffers if is_xmp(&path.to_string_lossy()) => {
+            tr("its photo was already on the drive, where something else may be said of it")
+        }
         KeepReason::LibraryCopyDiffers => tr("the copy already on the drive is damaged"),
         KeepReason::ReadOnlyCard => {
             tr("the origin is read-only (on a card, check the lock switch)")
@@ -5465,6 +5479,7 @@ fn photos_that_came(root: &Path, reports: &[rangee_core::import::ImportReport]) 
         let album = album.unwrap_or(&report.album_dir).to_string_lossy();
         for file in &report.files {
             if let Outcome::Copied { destination, .. } = &file.outcome
+                && !is_xmp(&file.source.name)
                 && let Some(stem) = destination.file_stem()
             {
                 // Once for a photo that is a JPEG and a raw file.
@@ -6510,10 +6525,10 @@ pub fn spawn_health(sender: Sender<Message>, root: PathBuf) {
 /// The least an import must copy for its speed to be remembered: 100 MB.
 const WORTH_MEASURING: u64 = 100_000_000;
 
-/// Imports `files`, filed by day or into `album` when there is one, then deletes the verified ones from the
-/// origin if `delete_after` is set at that moment. The files are those of
-/// `device` when there is one, and what was taken from it is then kept on
-/// the drive.
+/// Imports the files of `batches`. With `moving` they do not stay at the
+/// origin: those that could only be copied are deleted from it once all are
+/// verified. The files are those of `device` when there is one, and what was
+/// taken from it is then kept on the drive.
 pub fn spawn_import(
     sender: Sender<Message>,
     task: u64,
@@ -6521,7 +6536,7 @@ pub fn spawn_import(
     device: Option<(Arc<Usb>, Who)>,
     batches: Vec<Batch>,
     cancel: Arc<AtomicBool>,
-    deleting: Deleting,
+    moving: bool,
 ) {
     thread::spawn(move || {
         // Each byte is written once and read back once.
@@ -6565,6 +6580,7 @@ pub fn spawn_import(
                     rangee_core::taken::add_imported(&root, who, &reports)?;
                     Ok(reports)
                 }
+                None if moving => move_batches(&mut library, batches, &cancel, on_event),
                 None => import_batches(&mut library, batches, &cancel, on_event),
             }
         });
@@ -6592,8 +6608,8 @@ pub fn spawn_import(
             })
             .collect();
         albums.dedup();
-        // Before the question about deleting: what follows an import, and the
-        // photos on the pages, do not wait for its answer.
+        // Before deleting: what follows an import, and the photos on the
+        // pages, do not wait for it.
         post(&sender, Message::LibraryChanged);
         if all_there {
             let photos = photos_that_came(&root, result.as_deref().unwrap_or_default());
@@ -6607,7 +6623,11 @@ pub fn spawn_import(
             );
             // Each byte passed twice. A few files say little about speed:
             // only a real amount of copying is worth remembering.
-            let copied = pace.done / 2;
+            let copied = match moved_of(result.as_deref().unwrap_or_default()) {
+                0 => pace.done / 2,
+                // Moving writes nothing: it says nothing of the speed.
+                _ => 0,
+            };
             let seconds = begun.elapsed().as_secs_f64();
             if copied >= WORTH_MEASURING
                 && let Err(error) =
@@ -6627,7 +6647,8 @@ pub fn spawn_import(
                 let handled = || reports.iter().flat_map(|report| &report.files);
                 let count_where =
                     |wanted: fn(&Outcome) -> bool| handled().filter(|f| wanted(&f.outcome)).count();
-                let copied = count_where(|o| matches!(o, Outcome::Copied { .. }));
+                let moved = moved_of(&reports);
+                let copied = count_where(|o| matches!(o, Outcome::Copied { moved: false, .. }));
                 let renamed = count_where(|o| matches!(o, Outcome::Copied { renamed: true, .. }));
                 let known = count_where(|o| matches!(o, Outcome::AlreadyInLibrary { .. }));
                 let failed = count_where(|o| matches!(o, Outcome::Failed { .. }));
@@ -6640,6 +6661,9 @@ pub fn spawn_import(
                     tr("failed"),
                     tr("without a shooting date"),
                 );
+                if moved > 0 {
+                    summary = format!("{moved} {}, {summary}", tr("moved"));
+                }
                 // Only the last folder reached can have been cut short.
                 let last = reports.last();
                 if last.is_some_and(|report| report.cancelled) {
@@ -6650,18 +6674,7 @@ pub fn spawn_import(
                     summary = format!("{} — {summary}", tr("Import finished"));
                 }
 
-                // A short import ends before its box can be ticked: the
-                // question is then asked, and waited for.
-                let delete = deleting.ticked.load(Ordering::Relaxed) || {
-                    let files = could_be_deleted(&reports);
-                    deleting.ask && files > 0 && {
-                        let (answer, answered) = std::sync::mpsc::channel();
-                        post(&sender, Message::AskDelete { files, answer });
-                        // No answer, the window being gone, is a no.
-                        answered.recv().unwrap_or(false)
-                    }
-                };
-                if delete {
+                if moving {
                     let cleanup = match &device {
                         Some((device, _)) => delete_verified_from_device(&**device, &reports),
                         None => delete_verified_from_card(&reports),
@@ -6684,13 +6697,13 @@ pub fn spawn_import(
                                 "{} {} ({})",
                                 tr("kept at the origin:"),
                                 path.display(),
-                                describe_keep(reason)
+                                describe_keep(path, reason)
                             )),
                         );
                     }
                     summary = format!(
                         "{summary}. {} {}, {} {}",
-                        cleanup.deleted.len(),
+                        cleanup.deleted.len() - moved,
                         tr("deleted from the origin"),
                         cleanup.kept.len(),
                         tr("kept at the origin"),
@@ -6711,6 +6724,14 @@ pub fn spawn_import(
             },
         );
     });
+}
+
+/// How many files of an import were moved rather than copied.
+fn moved_of(reports: &[rangee_core::import::ImportReport]) -> usize {
+    let files = reports.iter().flat_map(|report| &report.files);
+    files
+        .filter(|file| matches!(file.outcome, Outcome::Copied { moved: true, .. }))
+        .count()
 }
 
 /// Re-reads every file of the given albums and compares it with its hash.

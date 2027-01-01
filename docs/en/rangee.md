@@ -249,6 +249,9 @@ and choose an empty folder on the new one. Your new photos go there from then
 on. The old drive stays open, and nothing is copied: its albums stay where
 they are.
 
+The folder must be empty. It can be a whole disk: what the system puts there by
+itself, such as its trash or `lost+found`, does not count.
+
 An album is on one drive only. To go on with an old one, give the new one
 another name, such as “Family 2027” after “Family 2026”.
 
@@ -921,13 +924,37 @@ Their starting state is set in the settings. Nothing is worked out unless a
 box is ticked; older albums are processed from their menu. See [What *rangée*
 works out of photos](#what-rangée-works-out-of-photos).
 
-### Deleting from the source
+### Copying or moving
 
-The running import shows a box, "Delete files from the origin once copied
-and verified". It can be ticked or unticked until the import ends. A file
-is deleted only if its copy was verified and the original has not changed
-since. Nothing is deleted after an import that was stopped or cancelled,
-and the choice is not offered for a write-protected source.
+At the top of the Import page, choose **Copy** or **Move**:
+
+- **Copy**: the photos also stay where they are. This is the choice at first;
+  for a card, a phone or a camera, you can change that in the settings.
+- **Move** from the same disk: the photos change folder and nothing is written
+  again. It is faster and takes no more room. Each file is read once, for its
+  checksum.
+- **Move** from elsewhere: each photo is copied. Once all are copied and
+  verified, they are deleted from where they were. Nothing is deleted after an
+  import that was stopped or cancelled, nor a file that changed since, nor one
+  that took another name because its own was taken.
+
+**Move** is not offered for a write-protected source. Folders left empty stay
+where they are. If the power is cut while photos move, *rangée* finds them
+again the next time it opens the drive, and puts back those that are not in an
+album yet.
+
+XMP files, such as those of darktable, go with their photo. When the photo is
+already on the drive, its XMP file stays where it was.
+
+### Photos you already have in folders
+
+*rangée* does not work in a folder that already holds photos: a new drive
+starts empty. To put old folders in order:
+
+1. Press **Start a new drive…** and choose an empty folder, on the same disk if
+   you like.
+2. On the Import page, press **Choose a folder…** and choose the old one.
+3. Choose **Move**, then name the albums as for any import.
 
 ## Tasks, and quitting while they run
 

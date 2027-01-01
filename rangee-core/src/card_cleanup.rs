@@ -33,7 +33,8 @@ pub struct CleanupReport {
 
 /// Deletes each file of the origin whose copy is verified. Every other file
 /// stays, with the reason why. Nothing at all is deleted unless every folder
-/// of the import was completed.
+/// of the import was completed. Files the import moved are told among those
+/// deleted.
 pub fn delete_verified_from_card(reports: &[ImportReport]) -> CleanupReport {
     delete_verified(reports, &remove_from_card)
 }
@@ -54,7 +55,10 @@ fn delete_verified(
     let mut cleanup = CleanupReport::default();
     for file in reports.iter().flat_map(|report| &report.files) {
         let path = file.source.path.clone();
-        let decision = if completed {
+        let decision = if matches!(file.outcome, Outcome::Copied { moved: true, .. }) {
+            // The import itself took it from there.
+            Ok(())
+        } else if completed {
             proven_safe(file).and_then(|()| remove(file))
         } else {
             Err(KeepReason::ImportIncomplete)
@@ -65,25 +69,6 @@ fn delete_verified(
         }
     }
     cleanup
-}
-
-/// How many files of an import its origin could lose: those copied under
-/// their own name or already on the drive, when the import went to its end.
-/// Each is still checked when deleted, so fewer may go.
-pub fn could_be_deleted(reports: &[ImportReport]) -> usize {
-    if !reports.iter().all(ImportReport::completed) {
-        return 0;
-    }
-    reports
-        .iter()
-        .flat_map(|report| &report.files)
-        .filter(|file| {
-            matches!(
-                file.outcome,
-                Outcome::Copied { renamed: false, .. } | Outcome::AlreadyInLibrary { .. }
-            )
-        })
-        .count()
 }
 
 /// Whether the copy of a file on the drive is proven the same as the file.

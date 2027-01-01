@@ -20,8 +20,8 @@ pub enum Unfinished {
         source: PathBuf,
         /// A camera card: only its `DCIM` folder is read.
         card: bool,
-        /// Whether its files were to be deleted from the origin afterwards.
-        delete_after: bool,
+        /// Whether its files were not to stay at the origin.
+        moving: bool,
         batches: Vec<Part>,
     },
     Verify {
@@ -53,13 +53,13 @@ pub fn to_text(tasks: &[Unfinished]) -> String {
             Unfinished::Import {
                 source,
                 card,
-                delete_after,
+                moving,
                 batches,
             } => json!({
                 "task": "import",
                 "source": text(source),
                 "card": card,
-                "delete_after": delete_after,
+                "delete_after": moving,
                 "batches": batches
                     .iter()
                     .map(|(album, files, said)| json!({
@@ -99,7 +99,7 @@ pub fn from_text(text: &str) -> Option<Vec<Unfinished>> {
             "import" => Some(Unfinished::Import {
                 source: PathBuf::from(task.get("source")?.as_str()?),
                 card: task.get("card")?.as_bool()?,
-                delete_after: task.get("delete_after")?.as_bool()?,
+                moving: task.get("delete_after")?.as_bool()?,
                 batches: task
                     .get("batches")?
                     .as_array()?
@@ -186,7 +186,7 @@ mod tests {
             Unfinished::Import {
                 source: PathBuf::from("/media/card \"B\""),
                 card: true,
-                delete_after: false,
+                moving: false,
                 batches: vec![
                     (
                         Some("Concert\tParis".to_string()),
@@ -241,7 +241,7 @@ mod tests {
             Some(vec![Unfinished::Import {
                 source: PathBuf::from("/media/card"),
                 card: true,
-                delete_after: false,
+                moving: false,
                 batches: vec![(
                     Some("Tour".to_string()),
                     vec![PathBuf::from("/media/card/DCIM/a.JPG")],

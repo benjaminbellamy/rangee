@@ -239,16 +239,25 @@ impl Partial {
         if let Some(folder) = destination.parent() {
             fs::create_dir_all(folder).map_err(CopyError::Destination)?;
         }
-        // `rename` would silently replace an existing photo.
-        if destination.exists() {
-            self.discard();
-            return Err(CopyError::Destination(io::Error::new(
-                io::ErrorKind::AlreadyExists,
-                format!("{} already exists", destination.display()),
-            )));
-        }
-        fs::rename(&self.path, destination).map_err(CopyError::Destination)
+        rename_to_free(&self.path, destination).map_err(|error| {
+            if error.kind() == io::ErrorKind::AlreadyExists {
+                self.discard();
+            }
+            CopyError::Destination(error)
+        })
     }
+}
+
+/// Renames a file to a name that must be free: `rename` alone would silently
+/// replace an existing photo.
+pub(crate) fn rename_to_free(from: &Path, to: &Path) -> io::Result<()> {
+    if to.exists() {
+        return Err(io::Error::new(
+            io::ErrorKind::AlreadyExists,
+            format!("{} already exists", to.display()),
+        ));
+    }
+    fs::rename(from, to)
 }
 
 /// Removes the waiting area once no copy is in progress, so a finished album

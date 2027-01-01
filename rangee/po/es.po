@@ -578,6 +578,9 @@ msgstr "Ordenar los álbumes"
 msgid "Sort the dates"
 msgstr "Ordenar las fechas"
 
+msgid "These photos are on another drive of rangée, whose albums would miss them. Choose “Copy” instead of “Move”."
+msgstr "Estas fotos están en otra unidad de rangée, y faltarían en sus álbumes. Elige «Copiar» en lugar de «Mover»."
+
 msgid "“{album}” is already the name of another album, on the drive “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
 msgstr "«{album}» ya es el nombre de otro álbum, en la unidad «{drive}». Dos álbumes no pueden tener el mismo nombre: elige otro, o cambia antes el nombre del otro álbum."
 
@@ -4472,6 +4475,9 @@ msgstr "Esta carpeta no está vacía. Elige una vacía o crea una nueva."
 msgid "This folder is inside a drive of rangée. Choose one that is outside."
 msgstr "Esta carpeta está dentro de una unidad de rangée. Elige una que esté fuera."
 
+msgid "This folder is not a drive of rangée, and it is not empty. If it holds your photos, start a new drive in an empty folder, then import them from this one: on the Import page, press “Choose a folder…”."
+msgstr "Esta carpeta no es una unidad de rangée, y no está vacía. Si contiene tus fotos, empieza una unidad nueva en una carpeta vacía y luego impórtalas desde esta: en la página Importar, pulsa «Elegir una carpeta…»."
+
 msgid "This folder is a drive of rangée already. To put your new photos on it, press “Import here” on its card, on the home page."
 msgstr "Esta carpeta ya es una unidad de rangée. Para poner en ella tus fotos nuevas, pulsa «Importar aquí» en su ficha, en la página de inicio."
 
@@ -4532,6 +4538,12 @@ msgstr "copiado y verificado:"
 msgid "copied and verified UNDER ANOTHER NAME:"
 msgstr "copiado y verificado CON OTRO NOMBRE:"
 
+msgid "moved:"
+msgstr "movido:"
+
+msgid "moved UNDER ANOTHER NAME:"
+msgstr "movido CON OTRO NOMBRE:"
+
 msgid "already on the drive:"
 msgstr "ya en la unidad:"
 
@@ -4549,6 +4561,9 @@ msgstr "se guardó con otro nombre"
 
 msgid "it changed after being read"
 msgstr "cambió después de leerse"
+
+msgid "its photo was already on the drive, where something else may be said of it"
+msgstr "su foto ya estaba en la unidad, donde quizá se dice otra cosa de ella"
 
 msgid "the copy already on the drive is damaged"
 msgstr "la copia que ya está en la unidad está dañada"
@@ -4603,6 +4618,9 @@ msgstr "fallidos"
 
 msgid "without a shooting date"
 msgstr "sin fecha de toma"
+
+msgid "moved"
+msgstr "movidos"
 
 msgid "Import cancelled"
 msgstr "Importación cancelada"
@@ -4697,8 +4715,8 @@ msgstr "Un archivo RAW y su JPEG son una sola foto: la lista la muestra una vez,
 msgid "Importing the same card twice is harmless: files already on the drive are recognised and skipped."
 msgstr "Importar dos veces la misma tarjeta no causa ningún daño: los archivos que ya están en la unidad se reconocen y se omiten."
 
-msgid "The checkbox that deletes files from the origin can be ticked or unticked until the import ends."
-msgstr "La casilla que elimina los archivos del origen se puede marcar o desmarcar hasta que termine la importación."
+msgid "To tidy up old folders of photos, import them with “Move”: on the same disk, it takes no more room."
+msgstr "Para ordenar carpetas antiguas de fotos, impórtalas con «Mover»: en el mismo disco, no ocupa más espacio."
 
 msgid "Verify your drives now and then: every file is read again and compared with its checksum."
 msgstr "Verifica tus unidades de vez en cuando: cada archivo se lee de nuevo y se compara con su suma de verificación."
@@ -5708,11 +5726,11 @@ msgstr "Borrar todo lo que rangée guarda en tu equipo"
 msgid "rangée closes, and opens again as on the first day. Your photos, your drives and your online backup are not touched."
 msgstr "rangée se cierra, y vuelve a abrirse como el primer día. Tus fotos, tus unidades y tu copia de seguridad en línea no se tocan."
 
-msgid "Keep the files on the source drive"
-msgstr "Conservar los archivos en la unidad de origen"
+msgid "Copy: the photos stay there"
+msgstr "Copiar: las fotos se quedan allí"
 
-msgid "Delete the files from the source drive, once each is copied and verified"
-msgstr "Eliminar los archivos de la unidad de origen, una vez copiado y verificado cada uno"
+msgid "Move: they are deleted there, once all are copied and verified"
+msgstr "Mover: se borran de allí, una vez copiadas y verificadas todas"
 
 msgid "Safer: the card stays a second copy of your photos until you empty it yourself"
 msgstr "Más seguro: la tarjeta queda como segunda copia de tus fotos hasta que la vacíes tú"
@@ -5720,14 +5738,14 @@ msgstr "Más seguro: la tarjeta queda como segunda copia de tus fotos hasta que 
 msgid "Saves you emptying the card yourself before the next photos. A file is deleted only once its copy is verified"
 msgstr "Te ahorra vaciar la tarjeta tú antes de las próximas fotos. Un archivo solo se elimina cuando su copia está verificada"
 
-msgid "Deleting saves you emptying the card yourself. Keeping leaves you a second copy until you empty it"
-msgstr "Eliminar te ahorra vaciar la tarjeta tú. Conservar te deja una segunda copia hasta que la vacíes"
+msgid "Moving saves you emptying the card yourself. Copying leaves you a second copy until you empty it"
+msgstr "Mover te evita vaciar la tarjeta. Copiar te deja una segunda copia hasta que la vacíes"
 
-msgid "After an import from a source drive"
-msgstr "Después de una importación desde una unidad de origen"
+msgid "To import from a card, a phone or a camera"
+msgstr "Para importar de una tarjeta, un teléfono o una cámara"
 
-msgid "This is how each import starts: the choice can still be changed while the import runs. Imports from a folder always start by keeping the files."
-msgstr "Así empieza cada importación: la elección aún se puede cambiar mientras la importación está en curso. Las importaciones desde una carpeta empiezan siempre conservando los archivos."
+msgid "This is what the Import page proposes: you can choose otherwise for each import. From a folder, it always proposes to copy."
+msgstr "Es lo que propone la página Importar: puedes elegir otra cosa en cada importación. Desde una carpeta, siempre propone copiar."
 
 msgid "Play a sound when an import is done"
 msgstr "Reproducir un sonido cuando termina una importación"
@@ -6206,8 +6224,8 @@ msgstr "Para encontrar una foto por lo que hay escrito en ella, como un letrero,
 msgid "To find photos by what they show without typing it yourself: a model writes a title, a caption and keywords for photos that have none. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
 msgstr "Para encontrar fotos por lo que muestran sin escribirlo tú: un modelo escribe un título, un pie de foto y palabras clave para las que no tienen. Necesita «Calidad y fotos parecidas», así que marca esa casilla y la mantiene marcada."
 
-msgid "Copy the chosen photos to the import drive and verify each copy"
-msgstr "Copiar las fotos elegidas a la unidad de importación y verificar cada copia"
+msgid "Copy or move the chosen photos to the import drive, and verify each"
+msgstr "Copiar o mover las fotos elegidas a la unidad de importación, y verificar cada una"
 
 msgid "From"
 msgstr "Desde"
@@ -6218,11 +6236,11 @@ msgstr "Para cuando hay varias tarjetas, teléfonos o cámaras conectados: elige
 msgid "Choose a folder…"
 msgstr "Elegir una carpeta…"
 
-msgid "Take in a drive that already holds photos"
-msgstr "Incorporar una unidad que ya contiene fotos"
-
 msgid "Import from a folder of your computer or of another drive"
 msgstr "Importar desde una carpeta de tu equipo o de otra unidad"
+
+msgid "Safer: the photos also stay where they are, until you delete them yourself"
+msgstr "Más seguro: las fotos también se quedan donde están, hasta que las borres tú"
 
 msgid "What to import"
 msgstr "Qué importar"
@@ -6433,18 +6451,6 @@ msgstr "Salud de la unidad"
 
 msgid "The import drive reports a problem"
 msgstr "La unidad de importación notifica un problema"
-
-msgid "Keep them"
-msgstr "Conservarlos"
-
-msgid "Delete them"
-msgstr "Eliminarlos"
-
-msgid "Delete the imported files from the origin?"
-msgstr "¿Eliminar del origen los archivos importados?"
-
-msgid "Each is checked once more before it is deleted from the card, the phone or the camera."
-msgstr "Cada uno se comprueba una vez más antes de eliminarlo de la tarjeta, el teléfono o la cámara."
 
 msgid "No preview"
 msgstr "Sin vista previa"
@@ -7100,15 +7106,6 @@ msgstr "No se pudo reproducir un sonido"
 msgid "connect this folder in Files first"
 msgstr "conecta primero esta carpeta en Archivos"
 
-msgid "rangée will create a hidden .rangee folder in it and put the photos you import in Year/Month/Album folders. Nothing already in the folder is changed."
-msgstr "rangée creará en ella una carpeta oculta .rangee y pondrá las fotos que importes en carpetas Año/Mes/Álbum. No se modifica nada de lo que ya hay en la carpeta."
-
-msgid "Use this folder"
-msgstr "Usar esta carpeta"
-
-msgid "Keep your new photos in this folder?"
-msgstr "¿Guardar tus fotos nuevas en esta carpeta?"
-
 msgid "No drive can be started here"
 msgstr "Aquí no se puede empezar una unidad"
 
@@ -7144,6 +7141,12 @@ msgstr "Sincronizar y luego cambiar"
 
 msgid "marked as in use by another computer; open it from the home page to use it here"
 msgstr "marcada como en uso por otro equipo; ábrela desde la página de inicio para usarla aquí"
+
+msgid "put back:"
+msgstr "devuelto a su sitio:"
+
+msgid "An import was cut short. Photos that were moving are back where they were: {}. Import them again."
+msgstr "Una importación se interrumpió. Fotos que se estaban moviendo y han vuelto a su sitio: {}. Impórtalas de nuevo."
 
 msgid "Could not eject the drive"
 msgstr "No se pudo expulsar la unidad"
@@ -7427,12 +7430,6 @@ msgstr "Quitar el marcador de este lugar"
 msgid "Stop this task; what it has done stays done"
 msgstr "Detener esta tarea; lo que ha hecho queda hecho"
 
-msgid "Delete files from the origin once copied and verified"
-msgstr "Eliminar los archivos del origen una vez copiados y verificados"
-
-msgid "Saves you emptying the card yourself. Each file is deleted only once its copy is verified, and you can change your mind until the import ends"
-msgstr "Te ahorra vaciar la tarjeta tú. Cada archivo solo se elimina cuando su copia está verificada, y puedes cambiar de idea hasta que termine la importación"
-
 msgid "Master database"
 msgstr "Base de datos principal"
 
@@ -7441,6 +7438,12 @@ msgstr "Leyendo los archivos…"
 
 msgid "Plug in a source drive, or choose a folder."
 msgstr "Conecta una unidad de origen, o elige una carpeta."
+
+msgid "Not possible: these files are write-protected. On a card, check the lock switch"
+msgstr "No es posible: estos archivos están protegidos contra escritura. En una tarjeta, comprueba el seguro"
+
+msgid "Saves you deleting the photos yourself. On the same disk it is also faster, and takes no more room. From elsewhere, each file is deleted only once all are copied and verified"
+msgstr "Te evita borrar las fotos. En el mismo disco también es más rápido y no ocupa más espacio. Desde otro lugar, cada archivo se borra solo cuando todos están copiados y verificados"
 
 msgid "Reading its picture folders: about half a minute for a phone that holds thousands of photos…"
 msgstr "Leyendo sus carpetas de imágenes: alrededor de medio minuto para un teléfono que contiene miles de fotos…"
@@ -7510,9 +7513,6 @@ msgstr "Importación iniciada. Síguela en Tareas, abajo."
 
 msgid "The phone or the camera is no longer plugged."
 msgstr "El teléfono o la cámara ya no está conectado."
-
-msgid "not possible: the origin is write-protected (on a card, check the lock switch)"
-msgstr "no es posible: el origen está protegido contra escritura (en una tarjeta, comprueba la pestaña de bloqueo)"
 
 msgid "Verification started. Follow it in Tasks, at the bottom."
 msgstr "Verificación iniciada. Síguela en Tareas, abajo."
@@ -8070,11 +8070,6 @@ msgid "{} month"
 msgid_plural "{} months"
 msgstr[0] "{} mes"
 msgstr[1] "{} meses"
-
-msgid "file was copied and verified, or was already on the drive."
-msgid_plural "files were copied and verified, or were already on the drive."
-msgstr[0] "archivo se copió y se verificó, o ya estaba en la unidad."
-msgstr[1] "archivos se copiaron y se verificaron, o ya estaban en la unidad."
 
 msgid "A task is still running"
 msgid_plural "Tasks are still running"

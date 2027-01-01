@@ -268,6 +268,9 @@ disque…** sur la page d’accueil et choisissez un dossier vide sur le nouveau
 Vos nouvelles photos y vont désormais. L’ancien disque reste ouvert et rien
 n’est copié : ses albums restent où ils sont.
 
+Le dossier doit être vide. Ce peut être un disque dur entier : ce que le système
+y met de lui-même, comme sa corbeille ou `lost+found`, ne compte pas.
+
 Un album est sur un seul disque. Pour en continuer un ancien, donnez un autre
 nom au nouveau, comme « Famille 2027 » après « Famille 2026 ».
 
@@ -1012,13 +1015,40 @@ les paramètres. Rien n’est calculé sans qu’une case soit cochée ; les al
 plus anciens se traitent depuis leur menu. Voir [Ce que *rangée* calcule à
 partir des photos](#ce-que-rangée-calcule-à-partir-des-photos).
 
-### Supprimer de la source
+### Copier ou déplacer
 
-L’import en cours montre une case, « Supprimer les fichiers de l’origine une
-fois copiés et vérifiés ». Elle peut être cochée ou décochée jusqu’à la fin de
-l’import. Un fichier n’est supprimé que si sa copie a été vérifiée et que
-l’original n’a pas changé depuis. Rien n’est supprimé après un import arrêté
-ou annulé, et le choix n’est pas proposé pour une source protégée en écriture.
+En haut de la page Importer, choisissez **Copier** ou **Déplacer** :
+
+- **Copier** : les photos restent aussi là où elles sont. C’est le choix de
+  départ ; pour une carte, un téléphone ou un appareil photo, il se change dans
+  les paramètres.
+- **Déplacer** depuis le même disque : les photos changent de dossier et rien
+  n’est réécrit. C’est plus rapide et cela ne prend pas plus de place. Chaque
+  fichier est lu une fois, pour sa somme de contrôle.
+- **Déplacer** depuis un autre endroit : chaque photo est copiée. Une fois
+  toutes copiées et vérifiées, elles sont supprimées de là où elles étaient.
+  Rien n’est supprimé après un import arrêté ou annulé, ni un fichier qui a
+  changé depuis, ni un fichier qui a pris un autre nom parce que le sien était
+  pris.
+
+**Déplacer** n’est pas proposé pour une source protégée en écriture. Les
+dossiers devenus vides restent où ils sont. Si le courant est coupé pendant un
+déplacement, *rangée* retrouve les photos à la prochaine ouverture du disque et
+remet en place celles qui ne sont pas encore dans un album.
+
+Les fichiers XMP, comme ceux de darktable, suivent leur photo. Quand la photo
+est déjà sur le disque, son fichier XMP reste où il était.
+
+### Les photos que vous avez déjà dans des dossiers
+
+*rangée* ne travaille pas dans un dossier qui contient déjà des photos : un
+nouveau disque commence vide. Pour mettre de l’ordre dans d’anciens dossiers :
+
+1. Appuyez sur **Commencer un nouveau disque…** et choisissez un dossier vide,
+   sur le même disque dur si vous voulez.
+2. Sur la page Importer, appuyez sur **Choisir un dossier…** et choisissez
+   l’ancien.
+3. Choisissez **Déplacer**, puis nommez les albums comme pour tout import.
 
 ## Les tâches, et quitter pendant qu’elles tournent
 

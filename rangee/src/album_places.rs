@@ -63,6 +63,11 @@ pub fn refusal(error: &rangee_core::Error) -> String {
     if let rangee_core::Error::DriveLocked(drive) = error {
         return locked_told(drive);
     }
+    if let rangee_core::Error::InALibrary(_) = error {
+        return tr(
+            "These photos are on another drive of rangée, whose albums would miss them. Choose “Copy” instead of “Move”.",
+        );
+    }
     let rangee_core::Error::AlbumNamedElsewhere { name, drive } = error else {
         return error.to_string();
     };

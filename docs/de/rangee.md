@@ -274,6 +274,9 @@ beginnen…** und wählen Sie einen leeren Ordner auf dem neuen. Ihre neuen Foto
 kommen von da an dorthin. Das alte Laufwerk bleibt offen, und nichts wird
 kopiert: Seine Alben bleiben, wo sie sind.
 
+Der Ordner muss leer sein. Es kann eine ganze Festplatte sein: Was das System
+von sich aus dort ablegt, etwa seinen Papierkorb oder `lost+found`, zählt nicht.
+
 Ein Album liegt auf einem einzigen Laufwerk. Um ein altes fortzuführen, geben
 Sie dem neuen einen anderen Namen, etwa „Familie 2027“ nach „Familie 2026“.
 
@@ -1026,14 +1029,39 @@ Nichts wird berechnet, wenn kein Feld angehakt ist; ältere Alben werden über
 ihr Menü verarbeitet. Siehe [Was *rangée* aus Fotos
 berechnet](#was-rangée-aus-fotos-berechnet).
 
-### Von der Quelle löschen
+### Kopieren oder verschieben
 
-Der laufende Import zeigt ein Feld, „Dateien vom Ursprung löschen, sobald
-sie kopiert und überprüft sind“. Es kann an- oder abgehakt werden, bis der
-Import endet. Eine Datei wird nur gelöscht, wenn ihre Kopie überprüft
-wurde und das Original sich seitdem nicht geändert hat. Nach einem
-angehaltenen oder abgebrochenen Import wird nichts gelöscht, und bei einer
-schreibgeschützten Quelle wird die Wahl nicht angeboten.
+Wählen Sie oben auf der Import-Seite **Kopieren** oder **Verschieben**:
+
+- **Kopieren**: Die Fotos bleiben auch dort, wo sie sind. Das ist die Wahl zu
+  Beginn; für eine Karte, ein Handy oder eine Kamera lässt sie sich in den
+  Einstellungen ändern.
+- **Verschieben** von derselben Festplatte: Die Fotos wechseln den Ordner, und
+  nichts wird neu geschrieben. Das geht schneller und braucht keinen
+  zusätzlichen Platz. Jede Datei wird einmal gelesen, für ihre Prüfsumme.
+- **Verschieben** von anderswo: Jedes Foto wird kopiert. Sobald alle kopiert
+  und überprüft sind, werden sie an ihrem alten Platz gelöscht. Nach einem
+  angehaltenen oder abgebrochenen Import wird nichts gelöscht, ebenso keine
+  Datei, die sich seitdem geändert hat, und keine, die einen anderen Namen
+  bekam, weil ihrer vergeben war.
+
+**Verschieben** wird bei einer schreibgeschützten Quelle nicht angeboten. Leer
+gewordene Ordner bleiben, wo sie sind. Fällt beim Verschieben der Strom aus,
+findet *rangée* die Fotos beim nächsten Öffnen des Laufwerks wieder und legt
+die zurück, die noch in keinem Album sind.
+
+XMP-Dateien, etwa die von darktable, gehen mit ihrem Foto. Ist das Foto schon
+auf dem Laufwerk, bleibt seine XMP-Datei, wo sie war.
+
+### Fotos, die Sie schon in Ordnern haben
+
+*rangée* arbeitet nicht in einem Ordner, der schon Fotos enthält: Ein neues
+Laufwerk beginnt leer. So bringen Sie alte Ordner in Ordnung:
+
+1. Drücken Sie **Neues Laufwerk beginnen…** und wählen Sie einen leeren Ordner,
+   wenn Sie möchten auf derselben Festplatte.
+2. Drücken Sie auf der Import-Seite **Ordner wählen…** und wählen Sie den alten.
+3. Wählen Sie **Verschieben** und benennen Sie die Alben wie bei jedem Import.
 
 ## Aufgaben, und Beenden, während sie laufen
 

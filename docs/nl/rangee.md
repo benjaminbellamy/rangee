@@ -262,6 +262,9 @@ beginnen…** en kies een lege map op de nieuwe. Uw nieuwe foto’s gaan voortaa
 daarheen. De oude schijf blijft open en er wordt niets gekopieerd: haar albums
 blijven waar ze zijn.
 
+De map moet leeg zijn. Het mag een hele harde schijf zijn: wat het systeem daar
+zelf neerzet, zoals de prullenbak of `lost+found`, telt niet.
+
 Een album staat op één schijf. Wilt u een oud album voortzetten, geef het
 nieuwe dan een andere naam, zoals “Familie 2027” na “Familie 2026”.
 
@@ -1002,14 +1005,39 @@ wordt niets berekend tenzij een vakje is aangevinkt; oudere albums worden
 via hun menu verwerkt. Zie [Wat *rangée* uit foto’s
 berekent](#wat-rangée-uit-fotos-berekent).
 
-### Van de bron verwijderen
+### Kopiëren of verplaatsen
 
-De lopende import toont een vakje, "Bestanden van de bron verwijderen
-zodra ze zijn gekopieerd en geverifieerd". Het kan worden aan- of
-uitgevinkt totdat de import eindigt. Een bestand wordt alleen verwijderd
-als de kopie is geverifieerd en het origineel sindsdien niet is gewijzigd.
-Na een gestopte of geannuleerde import wordt niets verwijderd, en bij een
-bron die tegen schrijven is beveiligd wordt de keuze niet aangeboden.
+Kies boven aan de pagina Importeren **Kopiëren** of **Verplaatsen**:
+
+- **Kopiëren**: de foto’s blijven ook staan waar ze zijn. Dit is de keuze aan
+  het begin; voor een kaart, een telefoon of een camera wijzigt u die in de
+  instellingen.
+- **Verplaatsen** vanaf dezelfde harde schijf: de foto’s gaan naar een andere
+  map en er wordt niets opnieuw geschreven. Dat gaat sneller en kost geen extra
+  ruimte. Elk bestand wordt één keer gelezen, voor de controlesom.
+- **Verplaatsen** van elders: elke foto wordt gekopieerd. Zodra alles
+  gekopieerd en geverifieerd is, worden ze verwijderd van waar ze stonden. Na
+  een gestopte of geannuleerde import wordt niets verwijderd, net zomin als een
+  bestand dat sindsdien is gewijzigd, of een dat een andere naam kreeg omdat de
+  zijne bezet was.
+
+**Verplaatsen** wordt niet aangeboden bij een bron die tegen schrijven is
+beveiligd. Mappen die leeg raken, blijven staan. Valt de stroom uit tijdens het
+verplaatsen, dan vindt *rangée* de foto’s terug zodra de schijf weer wordt
+geopend, en zet het de foto’s terug die nog niet in een album staan.
+
+XMP-bestanden, zoals die van darktable, gaan met hun foto mee. Staat de foto al
+op de schijf, dan blijft het XMP-bestand waar het was.
+
+### Foto’s die u al in mappen hebt
+
+*rangée* werkt niet in een map waar al foto’s in staan: een nieuwe schijf begint
+leeg. Zo brengt u oude mappen op orde:
+
+1. Druk op **Een nieuwe schijf beginnen…** en kies een lege map, desgewenst op
+   dezelfde harde schijf.
+2. Druk op de pagina Importeren op **Map kiezen…** en kies de oude map.
+3. Kies **Verplaatsen** en geef de albums een naam zoals bij elke import.
 
 ## Taken, en afsluiten terwijl ze lopen
 

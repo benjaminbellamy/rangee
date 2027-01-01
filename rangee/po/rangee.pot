@@ -572,6 +572,9 @@ msgstr ""
 msgid "Sort the dates"
 msgstr ""
 
+msgid "These photos are on another drive of rangée, whose albums would miss them. Choose “Copy” instead of “Move”."
+msgstr ""
+
 msgid "“{album}” is already the name of another album, on the drive “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
 msgstr ""
 
@@ -4466,6 +4469,9 @@ msgstr ""
 msgid "This folder is inside a drive of rangée. Choose one that is outside."
 msgstr ""
 
+msgid "This folder is not a drive of rangée, and it is not empty. If it holds your photos, start a new drive in an empty folder, then import them from this one: on the Import page, press “Choose a folder…”."
+msgstr ""
+
 msgid "This folder is a drive of rangée already. To put your new photos on it, press “Import here” on its card, on the home page."
 msgstr ""
 
@@ -4526,6 +4532,12 @@ msgstr ""
 msgid "copied and verified UNDER ANOTHER NAME:"
 msgstr ""
 
+msgid "moved:"
+msgstr ""
+
+msgid "moved UNDER ANOTHER NAME:"
+msgstr ""
+
 msgid "already on the drive:"
 msgstr ""
 
@@ -4542,6 +4554,9 @@ msgid "it was stored under another name"
 msgstr ""
 
 msgid "it changed after being read"
+msgstr ""
+
+msgid "its photo was already on the drive, where something else may be said of it"
 msgstr ""
 
 msgid "the copy already on the drive is damaged"
@@ -4596,6 +4611,9 @@ msgid "failed"
 msgstr ""
 
 msgid "without a shooting date"
+msgstr ""
+
+msgid "moved"
 msgstr ""
 
 msgid "Import cancelled"
@@ -4691,7 +4709,7 @@ msgstr ""
 msgid "Importing the same card twice is harmless: files already on the drive are recognised and skipped."
 msgstr ""
 
-msgid "The checkbox that deletes files from the origin can be ticked or unticked until the import ends."
+msgid "To tidy up old folders of photos, import them with “Move”: on the same disk, it takes no more room."
 msgstr ""
 
 msgid "Verify your drives now and then: every file is read again and compared with its checksum."
@@ -5702,10 +5720,10 @@ msgstr ""
 msgid "rangée closes, and opens again as on the first day. Your photos, your drives and your online backup are not touched."
 msgstr ""
 
-msgid "Keep the files on the source drive"
+msgid "Copy: the photos stay there"
 msgstr ""
 
-msgid "Delete the files from the source drive, once each is copied and verified"
+msgid "Move: they are deleted there, once all are copied and verified"
 msgstr ""
 
 msgid "Safer: the card stays a second copy of your photos until you empty it yourself"
@@ -5714,13 +5732,13 @@ msgstr ""
 msgid "Saves you emptying the card yourself before the next photos. A file is deleted only once its copy is verified"
 msgstr ""
 
-msgid "Deleting saves you emptying the card yourself. Keeping leaves you a second copy until you empty it"
+msgid "Moving saves you emptying the card yourself. Copying leaves you a second copy until you empty it"
 msgstr ""
 
-msgid "After an import from a source drive"
+msgid "To import from a card, a phone or a camera"
 msgstr ""
 
-msgid "This is how each import starts: the choice can still be changed while the import runs. Imports from a folder always start by keeping the files."
+msgid "This is what the Import page proposes: you can choose otherwise for each import. From a folder, it always proposes to copy."
 msgstr ""
 
 msgid "Play a sound when an import is done"
@@ -6200,7 +6218,7 @@ msgstr ""
 msgid "To find photos by what they show without typing it yourself: a model writes a title, a caption and keywords for photos that have none. It needs “Quality and look-alikes”, so it ticks that box and keeps it ticked."
 msgstr ""
 
-msgid "Copy the chosen photos to the import drive and verify each copy"
+msgid "Copy or move the chosen photos to the import drive, and verify each"
 msgstr ""
 
 msgid "From"
@@ -6212,10 +6230,10 @@ msgstr ""
 msgid "Choose a folder…"
 msgstr ""
 
-msgid "Take in a drive that already holds photos"
+msgid "Import from a folder of your computer or of another drive"
 msgstr ""
 
-msgid "Import from a folder of your computer or of another drive"
+msgid "Safer: the photos also stay where they are, until you delete them yourself"
 msgstr ""
 
 msgid "What to import"
@@ -6426,18 +6444,6 @@ msgid "Drive health"
 msgstr ""
 
 msgid "The import drive reports a problem"
-msgstr ""
-
-msgid "Keep them"
-msgstr ""
-
-msgid "Delete them"
-msgstr ""
-
-msgid "Delete the imported files from the origin?"
-msgstr ""
-
-msgid "Each is checked once more before it is deleted from the card, the phone or the camera."
 msgstr ""
 
 msgid "No preview"
@@ -7094,15 +7100,6 @@ msgstr ""
 msgid "connect this folder in Files first"
 msgstr ""
 
-msgid "rangée will create a hidden .rangee folder in it and put the photos you import in Year/Month/Album folders. Nothing already in the folder is changed."
-msgstr ""
-
-msgid "Use this folder"
-msgstr ""
-
-msgid "Keep your new photos in this folder?"
-msgstr ""
-
 msgid "No drive can be started here"
 msgstr ""
 
@@ -7137,6 +7134,12 @@ msgid "Sync, then switch"
 msgstr ""
 
 msgid "marked as in use by another computer; open it from the home page to use it here"
+msgstr ""
+
+msgid "put back:"
+msgstr ""
+
+msgid "An import was cut short. Photos that were moving are back where they were: {}. Import them again."
 msgstr ""
 
 msgid "Could not eject the drive"
@@ -7421,12 +7424,6 @@ msgstr ""
 msgid "Stop this task; what it has done stays done"
 msgstr ""
 
-msgid "Delete files from the origin once copied and verified"
-msgstr ""
-
-msgid "Saves you emptying the card yourself. Each file is deleted only once its copy is verified, and you can change your mind until the import ends"
-msgstr ""
-
 msgid "Master database"
 msgstr ""
 
@@ -7434,6 +7431,12 @@ msgid "Reading the files…"
 msgstr ""
 
 msgid "Plug in a source drive, or choose a folder."
+msgstr ""
+
+msgid "Not possible: these files are write-protected. On a card, check the lock switch"
+msgstr ""
+
+msgid "Saves you deleting the photos yourself. On the same disk it is also faster, and takes no more room. From elsewhere, each file is deleted only once all are copied and verified"
 msgstr ""
 
 msgid "Reading its picture folders: about half a minute for a phone that holds thousands of photos…"
@@ -7503,9 +7506,6 @@ msgid "Import started. Follow it in Tasks, at the bottom."
 msgstr ""
 
 msgid "The phone or the camera is no longer plugged."
-msgstr ""
-
-msgid "not possible: the origin is write-protected (on a card, check the lock switch)"
 msgstr ""
 
 msgid "Verification started. Follow it in Tasks, at the bottom."
@@ -8062,11 +8062,6 @@ msgstr[1] ""
 
 msgid "{} month"
 msgid_plural "{} months"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "file was copied and verified, or was already on the drive."
-msgid_plural "files were copied and verified, or were already on the drive."
 msgstr[0] ""
 msgstr[1] ""
 

@@ -14,7 +14,7 @@ use rangee_core::Error;
 use rangee_core::album_memory::{DriveAlbums, files_to_show};
 use rangee_core::albums::{Change, OtherSidecarRule, taken_from_other};
 use rangee_core::alike::USUAL_DIFFERENCE;
-use rangee_core::card_cleanup::{KeepReason, could_be_deleted, delete_verified_from_card};
+use rangee_core::card_cleanup::{KeepReason, delete_verified_from_card};
 use rangee_core::describe::Described;
 use rangee_core::faces::{ClearFace, SIGNATURE_LENGTH};
 use rangee_core::folder_db::{FileRecord, FolderDb, KeptFace, PositionOrigin, Said, SaidOfFace};
@@ -275,6 +275,7 @@ fn two_different_files_with_the_same_name_are_both_kept() {
     let Outcome::Copied {
         destination,
         renamed,
+        ..
     } = &report.files[0].outcome
     else {
         panic!("not copied: {:?}", report.files[0].outcome);
@@ -356,7 +357,6 @@ fn card_cleanup_deletes_only_what_is_proven_safe() {
     fs::write(&touched, b"rewritten on the card").unwrap();
 
     // Two copied and one already on the drive: what deleting is offered for.
-    assert_eq!(could_be_deleted(std::slice::from_ref(&report)), 3);
     let cleanup = delete_verified_from_card(std::slice::from_ref(&report));
 
     assert_eq!(

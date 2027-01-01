@@ -259,6 +259,9 @@ página de inicio y elige una carpeta vacía en la nueva. Tus fotos nuevas van
 allí a partir de entonces. La unidad antigua sigue abierta y no se copia nada:
 sus álbumes se quedan donde están.
 
+La carpeta debe estar vacía. Puede ser un disco entero: lo que el sistema pone
+allí por su cuenta, como su papelera o `lost+found`, no cuenta.
+
 Un álbum está en una sola unidad. Para continuar uno antiguo, da otro nombre
 al nuevo, como «Familia 2027» después de «Familia 2026».
 
@@ -986,14 +989,37 @@ configuración. No se calcula nada si no hay una casilla marcada; los álbumes
 más antiguos se procesan desde su menú. Consulta [Lo que *rangée* calcula a
 partir de las fotos](#lo-que-rangée-calcula-a-partir-de-las-fotos).
 
-### Eliminar del origen
+### Copiar o mover
 
-La importación en curso muestra una casilla, «Eliminar los archivos del
-origen una vez copiados y verificados». Se puede marcar o desmarcar hasta
-que termine la importación. Un archivo solo se elimina si su copia se ha
-verificado y el original no ha cambiado desde entonces. No se elimina nada
-después de una importación detenida o cancelada, y la opción no se ofrece
-para un origen protegido contra escritura.
+En la parte superior de la página Importar, elige **Copiar** o **Mover**:
+
+- **Copiar**: las fotos también se quedan donde están. Es la opción inicial;
+  para una tarjeta, un teléfono o una cámara, se cambia en la configuración.
+- **Mover** desde el mismo disco: las fotos cambian de carpeta y no se vuelve a
+  escribir nada. Es más rápido y no ocupa más espacio. Cada archivo se lee una
+  vez, para su suma de verificación.
+- **Mover** desde otro lugar: cada foto se copia. Una vez copiadas y
+  verificadas todas, se borran de donde estaban. No se borra nada después de una
+  importación detenida o cancelada, ni un archivo que haya cambiado desde
+  entonces, ni uno que tomó otro nombre porque el suyo estaba ocupado.
+
+**Mover** no se ofrece para un origen protegido contra escritura. Las carpetas
+que quedan vacías siguen donde están. Si se va la luz mientras se mueven fotos,
+*rangée* las encuentra la próxima vez que abre la unidad y devuelve a su sitio
+las que aún no están en un álbum.
+
+Los archivos XMP, como los de darktable, van con su foto. Cuando la foto ya está
+en la unidad, su archivo XMP se queda donde estaba.
+
+### Las fotos que ya tienes en carpetas
+
+*rangée* no trabaja en una carpeta que ya contiene fotos: una unidad nueva
+empieza vacía. Para poner orden en carpetas antiguas:
+
+1. Pulsa **Empezar una unidad nueva…** y elige una carpeta vacía, en el mismo
+   disco si quieres.
+2. En la página Importar, pulsa **Elegir una carpeta…** y elige la antigua.
+3. Elige **Mover** y da nombre a los álbumes como en cualquier importación.
 
 ## Las tareas, y salir mientras están en curso
 

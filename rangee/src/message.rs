@@ -589,10 +589,13 @@ pub enum Message {
         root: PathBuf,
         source: PathBuf,
         card: bool,
-        delete_after: bool,
+        moving: bool,
         batches: Vec<rangee_core::import::Batch>,
     },
-    DeleteDefaultChanged(bool),
+    /// Whether imports from a card, a phone or a camera start as moves.
+    MoveDefaultChanged(bool),
+    /// Copy or Move was chosen on the Import page.
+    MovingChosen,
     /// The entry chosen in the list of themes, or of languages.
     /// Removes the finished tasks from the drawer.
     ClearTasks,
@@ -1332,13 +1335,6 @@ pub enum Message {
         albums: Vec<String>,
         /// The photos that came, each by its album and its name.
         photos: Vec<rangee_core::drives::PhotoKey>,
-    },
-    /// An import from a card, a phone or a camera ended without its box
-    /// for deleting ticked: whether to delete now is asked, and answered
-    /// through `answer`. The import waits for it.
-    AskDelete {
-        files: usize,
-        answer: std::sync::mpsc::Sender<bool>,
     },
     /// Whether photos without a position borrow one when importing.
     BorrowPositionsChosen(bool),

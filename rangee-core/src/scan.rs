@@ -1,6 +1,6 @@
 //! Lists what a memory card or a folder holds.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
@@ -143,14 +143,81 @@ impl Takes {
             .iter()
             .filter(|file| {
                 own(file).unwrap_or_else(|| {
-                    // `a.xmp` goes with `a.jpg`, `a.jpg.xmp` too.
-                    let short = file.path.with_extension("");
-                    let of = [short.with_extension(""), short];
+                    let of = may_go_with(&file.path);
                     let of = of.iter().filter_map(|path| named.get(path));
                     of.copied().max().unwrap_or(true)
                 })
             })
             .collect()
+    }
+}
+
+/// The paths, without their extension, of the photos or films a file that is
+/// neither goes with: `a.xmp` goes with `a.jpg`, `a.jpg.xmp` too.
+fn may_go_with(path: &Path) -> [PathBuf; 2] {
+    let short = path.with_extension("");
+    [short.with_extension(""), short]
+}
+
+/// Whether `name` is that of an XMP file, which says things of a photo.
+pub fn is_xmp(name: &str) -> bool {
+    let extension = split_extension(name).1;
+    extension.is_some_and(|extension| extension.eq_ignore_ascii_case("xmp"))
+}
+
+/// What an XMP file is about.
+#[derive(Debug, Clone)]
+pub(crate) struct About {
+    /// The path of a file of the photo.
+    pub(crate) photo: PathBuf,
+    /// About that very file, as `1.RAF.xmp`, not about the photo, as `1.xmp`.
+    pub(crate) one_file: bool,
+}
+
+/// What each XMP file among `files` is about, by its path; those about none
+/// of these files are left out.
+pub(crate) fn what_xmp_files_are_about(files: &[SourceFile]) -> HashMap<PathBuf, About> {
+    let mut of_photo: HashMap<PathBuf, &SourceFile> = HashMap::new();
+    let mut paths = HashSet::new();
+    for file in files.iter().filter(|file| is_own(file)) {
+        paths.insert(&file.path);
+        let first = of_photo.entry(file.path.with_extension("")).or_insert(file);
+        if file.kind.rank() < first.kind.rank() {
+            *first = file;
+        }
+    }
+    let about = |file: &SourceFile| {
+        let short = file.path.with_extension("");
+        let one_file = paths.contains(&short);
+        let photo = match one_file {
+            true => short,
+            false => of_photo.get(&short)?.path.clone(),
+        };
+        Some((file.path.clone(), About { photo, one_file }))
+    };
+    let xmp = files.iter().filter(|file| is_xmp(&file.name));
+    xmp.filter_map(about).collect()
+}
+
+/// Whether a file is a photo or a film, not one that goes with it.
+fn is_own(file: &SourceFile) -> bool {
+    file.kind != Kind::Other || is_film(&file.name)
+}
+
+/// Gives the files that are neither photos nor films the date of the one
+/// they go with: an XMP file is often written long after its photo is taken,
+/// and is filed where its photo is.
+fn date_with_their_photo(files: &mut [SourceFile]) {
+    let dates: HashMap<PathBuf, (NaiveDateTime, bool)> = files
+        .iter()
+        .filter(|file| is_own(file))
+        .map(|file| (file.path.with_extension(""), (file.taken_at, file.dated)))
+        .collect();
+    for file in files.iter_mut().filter(|file| !is_own(file)) {
+        let of = may_go_with(&file.path);
+        if let Some(&date) = of.iter().find_map(|path| dates.get(path)) {
+            (file.taken_at, file.dated) = date;
+        }
     }
 }
 
@@ -185,7 +252,7 @@ pub fn scan_folder_watched(
     let mut paths = Vec::new();
     collect_files(root, &mut paths)?;
     paths.sort();
-    paths
+    let mut files = paths
         .iter()
         .enumerate()
         .map(|(done, path)| {
@@ -193,7 +260,9 @@ pub fn scan_folder_watched(
             told(done + 1, paths.len());
             described
         })
-        .collect()
+        .collect::<Result<Vec<_>>>()?;
+    date_with_their_photo(&mut files);
+    Ok(files)
 }
 
 fn collect_files(dir: &Path, into: &mut Vec<PathBuf>) -> Result<()> {

@@ -260,6 +260,9 @@ iniziale e scegliere una cartella vuota su quella nuova. Le foto nuove vanno
 lì da quel momento. La vecchia unità resta aperta e nulla viene copiato: i
 suoi album restano dove sono.
 
+La cartella deve essere vuota. Può essere un intero disco: ciò che il sistema vi
+mette da solo, come il suo cestino o `lost+found`, non conta.
+
 Un album sta su una sola unità. Per continuarne uno vecchio, dare un altro
 nome a quello nuovo, come «Famiglia 2027» dopo «Famiglia 2026».
 
@@ -974,14 +977,38 @@ Nulla viene calcolato se una casella non è spuntata; gli album più vecchi
 vengono elaborati dal loro menù. Vedere [Ciò che *rangée* calcola dalle
 foto](#ciò-che-rangée-calcola-dalle-foto).
 
-### Eliminare dalla sorgente
+### Copiare o spostare
 
-L'importazione in corso mostra una casella, «Eliminare i file dall'origine
-una volta copiati e verificati». Può essere spuntata o deselezionata fino
-al termine dell'importazione. Un file viene eliminato solo se la sua copia
-è stata verificata e l'originale non è cambiato nel frattempo. Nulla viene
-eliminato dopo un'importazione interrotta o annullata, e la scelta non
-viene proposta per una sorgente protetta da scrittura.
+In alto nella pagina Importa, scegliere **Copia** o **Sposta**:
+
+- **Copia**: le foto restano anche dove sono. È la scelta iniziale; per una
+  scheda, un telefono o una fotocamera si cambia nelle impostazioni.
+- **Sposta** dallo stesso disco: le foto cambiano cartella e nulla viene
+  riscritto. È più veloce e non occupa altro spazio. Ogni file viene letto una
+  volta, per la sua somma di controllo.
+- **Sposta** da un altro posto: ogni foto viene copiata. Una volta copiate e
+  verificate tutte, vengono eliminate da dov'erano. Nulla viene eliminato dopo
+  un'importazione interrotta o annullata, né un file cambiato nel frattempo, né
+  uno che ha preso un altro nome perché il suo era occupato.
+
+**Sposta** non viene proposto per una sorgente protetta da scrittura. Le
+cartelle rimaste vuote restano dove sono. Se manca la corrente durante uno
+spostamento, *rangée* ritrova le foto alla successiva apertura dell'unità e
+rimette a posto quelle che non sono ancora in un album.
+
+I file XMP, come quelli di darktable, seguono la loro foto. Quando la foto è già
+sull'unità, il suo file XMP resta dov'era.
+
+### Le foto che si hanno già in cartelle
+
+*rangée* non lavora in una cartella che contiene già foto: una nuova unità
+inizia vuota. Per mettere ordine in vecchie cartelle:
+
+1. Premere **Inizia una nuova unità…** e scegliere una cartella vuota, anche
+   sullo stesso disco.
+2. Nella pagina Importa, premere **Scegli una cartella…** e scegliere quella
+   vecchia.
+3. Scegliere **Sposta**, poi dare un nome agli album come per ogni importazione.
 
 ## Le attività, e uscire mentre sono in corso
 

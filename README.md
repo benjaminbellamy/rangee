@@ -364,7 +364,6 @@ What is planned and not built yet, roughly in this order:
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.
-- **Drives that already hold photos**: taking them in as they are.
 - **The codes on shared photos**, visible or hidden: a simpler way to choose and
   use them.
 - **The main menu**, tidied up or removed: little is left in it.

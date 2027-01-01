@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="448" viewBox="0 0 860 448" font-family="sans-serif">
+<title>Fast, or right? Time and mistakes on photos</title>
+<style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"]{fill:#e8eaed}[stroke="#1f2328"]{stroke:#e8eaed}
+[fill="#57606a"]{fill:#a9b1ba}[stroke="#57606a"]{stroke:#a9b1ba}
+[fill="#d0d7de"]{fill:#3d444d}[stroke="#d0d7de"]{stroke:#3d444d}
+[fill="#257de0"]{fill:#338ced}[stroke="#257de0"]{stroke:#338ced}
+[fill="#f47230"]{fill:#e76624}[stroke="#f47230"]{stroke:#e76624}
+[fill="#00b894"]{fill:#00a888}[stroke="#00b894"]{stroke:#00a888}
+[fill="#7764d8"]{fill:#b0a4f5}[stroke="#7764d8"]{stroke:#b0a4f5}
+[fill="#c4123a"]{fill:#ff7a90}[stroke="#c4123a"]{stroke:#ff7a90}
+[fill="#c9efd2"]{fill:#1c4b2b}[stroke="#c9efd2"]{stroke:#1c4b2b}
+[fill="#fdeeb5"]{fill:#57480c}[stroke="#fdeeb5"]{stroke:#57480c}
+[fill="#fbd0cd"]{fill:#642826}[stroke="#fbd0cd"]{stroke:#642826}
+}
+</style>
+<text x="0" y="22" font-size="18" text-anchor="start" fill="#1f2328" font-weight="bold">Fast, or right? Time and mistakes on photos</text>
+<text x="20" y="58" font-size="12" text-anchor="start" fill="#57606a">Wrong captions, of 80</text>
+<line x1="60" y1="396" x2="820" y2="396" stroke="#57606a" stroke-width="1"/>
+<text x="50" y="401" font-size="12" text-anchor="end" fill="#57606a">0</text>
+<line x1="60" y1="313.5" x2="820" y2="313.5" stroke="#d0d7de" stroke-width="1"/>
+<text x="50" y="318.5" font-size="12" text-anchor="end" fill="#57606a">4</text>
+<line x1="60" y1="231" x2="820" y2="231" stroke="#d0d7de" stroke-width="1"/>
+<text x="50" y="236" font-size="12" text-anchor="end" fill="#57606a">8</text>
+<line x1="60" y1="148.5" x2="820" y2="148.5" stroke="#d0d7de" stroke-width="1"/>
+<text x="50" y="153.5" font-size="12" text-anchor="end" fill="#57606a">12</text>
+<line x1="60" y1="66" x2="820" y2="66" stroke="#d0d7de" stroke-width="1"/>
+<text x="50" y="71" font-size="12" text-anchor="end" fill="#57606a">16</text>
+<text x="60" y="416" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<text x="155" y="416" font-size="12" text-anchor="middle" fill="#57606a">1</text>
+<text x="250" y="416" font-size="12" text-anchor="middle" fill="#57606a">2</text>
+<text x="345" y="416" font-size="12" text-anchor="middle" fill="#57606a">3</text>
+<text x="440" y="416" font-size="12" text-anchor="middle" fill="#57606a">4</text>
+<text x="535" y="416" font-size="12" text-anchor="middle" fill="#57606a">5</text>
+<text x="630" y="416" font-size="12" text-anchor="middle" fill="#57606a">6</text>
+<text x="725" y="416" font-size="12" text-anchor="middle" fill="#57606a">7</text>
+<text x="820" y="416" font-size="12" text-anchor="middle" fill="#57606a">8</text>
+<text x="440" y="438" font-size="12" text-anchor="middle" fill="#57606a">Seconds per photo</text>
+<circle cx="391.6" cy="334.1" r="6" fill="#257de0"/>
+<text x="402.55" y="338.125" font-size="13" text-anchor="start" fill="#1f2328">qwen3.5:4b</text>
+<circle cx="503.6" cy="375.4" r="6" fill="#257de0"/>
+<text x="514.65" y="379.375" font-size="13" text-anchor="start" fill="#1f2328">qwen3.5:9b</text>
+<circle cx="420.1" cy="354.8" r="6" fill="#257de0"/>
+<text x="409.05" y="358.75" font-size="13" text-anchor="end" fill="#1f2328">qwen3-vl:4b-instruct</text>
+<circle cx="358.3" cy="272.2" r="6" fill="#257de0"/>
+<text x="369.3" y="276.25" font-size="13" text-anchor="start" fill="#1f2328">bonsai-2:9b</text>
+<circle cx="285.1" cy="107.2" r="6" fill="#257de0"/>
+<text x="296.15" y="111.25" font-size="13" text-anchor="start" fill="#1f2328">gemma4:e4b-it-qat</text>
+<circle cx="673.7" cy="86.6" r="6" fill="#257de0"/>
+<text x="684.7" y="90.625" font-size="13" text-anchor="start" fill="#1f2328">ministral-3:8b</text>
+<circle cx="693.6" cy="127.9" r="6" fill="#257de0"/>
+<text x="704.65" y="131.875" font-size="13" text-anchor="start" fill="#1f2328">mimo-v2.6:9b</text>
+<circle cx="170.2" cy="251.6" r="6" fill="#257de0"/>
+<text x="181.2" y="255.625" font-size="13" text-anchor="start" fill="#1f2328">lfm3-vl:2b</text>
+</svg>

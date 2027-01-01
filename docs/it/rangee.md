@@ -112,7 +112,7 @@ Linux.
   di 1000 foto consumano circa 80 Wh: 6 per la qualità, le foto simili e i
   volti, 15 per leggere il testo, e circa 61 per l'LLM che le descrive. È
   una lampadina da 10 W accesa per 8 ore. [Come è stato misurato, in
-  inglese](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
+  inglese](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md#all-the-analyses-of-1000-photos)
 
 ### La libertà dell'utente
 

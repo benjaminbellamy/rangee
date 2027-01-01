@@ -100,7 +100,7 @@ any AI model.
   1,000 photos take about 80 Wh: 6 for quality, look-alikes and faces, 15
   for reading text, and about 61 for the LLM that describes them. That is a
   10 W bulb lit for 8 hours. [How it was
-  measured](docs/models.md#all-the-analyses-of-1000-photos)
+  measured](docs/benchmark.md#all-the-analyses-of-1000-photos)
 
 The AI is of two kinds: small models inside *rangée*, and an LLM that runs in
 Ollama. You choose what it may do, among four choices. If you want no AI, one
@@ -451,89 +451,16 @@ extensions for the Flatpak.
 3.3 GB. [AI tools for *rangée*](docs/en/ai.md) tells how to install Ollama, what
 each work asks of a model, and which ones were tried.
 
-Eight of them did all the work *rangée* can ask of an LLM, on 2027-01-01. **This
-is not a comprehensive benchmark:** it is only there to give an idea. New models
-are published very often, so it is probably already outdated.
-
-![What the models can do: maker, size, memory, abilities, languages and licence of the eight models](docs/en/abilities.svg)
+Eight of them did all the work *rangée* can ask of an LLM, on a laptop with an
+AMD Ryzen AI 7 350 processor, 32 GB of memory and an NVIDIA GeForce RTX 5050
+graphics card with 8 GB:
 
 ![How the models did: speed, energy, mistakes and memory of the eight models, the best of each row in green](docs/en/results.svg)
 
-- **The computer:** a laptop with an AMD Ryzen AI 7 350 processor, 32 GB of
-  memory and an NVIDIA GeForce RTX 5050 graphics card with 8 GB, in “balanced”
-  power mode. The energy is that of the graphics card only.
-- **A good start:** `qwen3.5:4b` for everything.
-- **The fastest:** `lfm3-vl:2b`, but for English only.
-- **The best translations:** `ministral-3:8b`.
-
-<details>
-<summary>Photos: all the numbers</summary>
-
-| | `qwen3.5:4b` | `qwen3.5:9b` | `qwen3-vl:4b-instruct` | `bonsai-2:9b` | `gemma4:e4b-it-qat` | `ministral-3:8b` | `mimo-v2.6:9b` | `lfm3-vl:2b` |
-|---|---|---|---|---|---|---|---|---|
-| Seconds per photo | 3.5 | 4.7 | 3.8 | 3.1 | 2.4 | 6.5 | 6.7 | **1.2** |
-| Minutes for 1,000 photos | 58 | 78 | 63 | 52 | 40 | 108 | 111 | **19** |
-| Wh for 1,000 photos, graphics card only | 34 | 47 | 37 | 31 | 23 | 65 | 68 | **11** |
-| Expected things in the keywords, of 152 | 125 | 122 | **135** | 124 | 121 | 110 | 129 | 127 |
-| Expected things in all the texts, of 152 | 135 | 132 | **146** | 140 | 130 | 127 | 142 | 135 |
-| English captions with a mistake, of 40 | **0** | **0** | 1 | 1 | 5 | 6 | 6 | 2 |
-| Captions in the other languages with a mistake, of 40 | 3 | **1** | **1** | 5 | 9 | 9 | 7 | 5 |
-| The same, in bad language, of 40 | 4 | 3 | 4 | 8 | **0** | 2 | **0** | 30 |
-| Pages for Commons with a mistake, of 8 | 1 | **0** | **0** | 2 | 1 | 1 | 6 | 2 |
-| Right answers to a question on a photo, of 30 | **30** | **30** | **30** | **30** | 28 | **30** | **30** | **30** |
-| Same answer when asked again, of 20 | **20** | **20** | 9 | **20** | 13 | 13 | **20** | 12 |
-
-</details>
-
-<details>
-<summary>Writing, scripts and the assistant: all the numbers</summary>
-
-| | `qwen3.5:4b` | `qwen3.5:9b` | `qwen3-vl:4b-instruct` | `bonsai-2:9b` | `gemma4:e4b-it-qat` | `ministral-3:8b` | `mimo-v2.6:9b` | `lfm3-vl:2b` |
-|---|---|---|---|---|---|---|---|---|
-| Translations with a mistake, of 30 | 9 | 7 | 9 | 18 | 6 | **4** | 8 | 17 |
-| – into French, of 6 | **0** | 1 | **0** | 2 | 1 | **0** | 1 | 2 |
-| – into German, of 6 | 2 | **0** | 2 | 5 | 1 | 1 | 1 | 3 |
-| – into Spanish, of 6 | **1** | 3 | **1** | 4 | **1** | **1** | 3 | 4 |
-| – into Italian, of 6 | 3 | **1** | 3 | 3 | **1** | **1** | 2 | 3 |
-| – into Dutch, of 6 | 3 | 2 | 3 | 4 | 2 | **1** | **1** | 5 |
-| Posts with a mistake, of 8 | **0** | 2 | 1 | **0** | 1 | **0** | 1 | 4 |
-| Lines of memories with a mistake, of 8 | 1 | **0** | 2 | **0** | **0** | **0** | 1 | 1 |
-| Keywords in the right branch, of 57 | 52 | 52 | **54** | 51 | 53 | 53 | 52 | 50 |
-| Sentences of the address bar fully understood, of 20 | 14 | **16** | 15 | 8 | 13 | **16** | 12 | 1 |
-| Right answers out of the manual, of 12 | 7 | 5 | 4 | 8 | 7 | 8 | **9** | 4 |
-| Scripts that do what was asked, of 13 | **9** | 8 | 8 | **9** | 8 | 8 | 7 | 3 |
-| Right answers of the assistant, of 10 | 6 | 6 | 5 | 5 | 4 | 6 | **7** | 4 |
-
-| | `qwen3.5:4b` | `qwen3.5:9b` | `qwen3-vl:4b-instruct` | `bonsai-2:9b` | `gemma4:e4b-it-qat` | `ministral-3:8b` | `mimo-v2.6:9b` | `lfm3-vl:2b` |
-|---|---|---|---|---|---|---|---|---|
-| The line of a memory | 0.8 | 1.4 | 0.6 | 0.8 | 0.6 | 1.1 | 1.6 | **0.3** |
-| A translation | 0.8 | 1.4 | 0.7 | 0.7 | 0.7 | 1.2 | 1.5 | **0.3** |
-| A post | 1.3 | 2.0 | 1.2 | 1.2 | 1.1 | 2.0 | 2.0 | **0.8** |
-| A sentence in the address bar | 2.7 | 4.1 | 1.9 | 2.3 | 1.4 | 3.5 | 2.9 | **0.6** |
-| Sorting 10 keywords | 2.7 | 5.0 | 2.3 | 2.4 | 2.5 | 4.3 | 4.0 | **1.1** |
-| An answer out of the manual | 3.1 | 4.8 | 2.7 | 3.4 | 2.0 | 5.2 | 5.7 | **1.1** |
-| A script | 5.0 | 4.7 | **2.4** | 3.6 | 3.0 | 7.8 | 4.9 | 3.2 |
-| An answer of the assistant | 3.1 | 5.9 | 3.4 | 3.4 | 2.1 | 3.7 | 8.3 | **1.7** |
-| A page for Commons, 3 languages | 9.8 | 17.0 | 10.3 | 8.4 | 7.1 | 22.0 | 22.8 | **3.7** |
-| Loading the model | **2.4** | 5.7 | 3.7 | 3.7 | 6.0 | 4.7 | 5.2 | 2.7 |
-| Tokens per second | 44 | 24 | 45 | 56 | 47 | 24 | 24 | **124** |
-
-</details>
-
-<details>
-<summary>Memory: all the numbers</summary>
-
-| | `qwen3.5:4b` | `qwen3.5:9b` | `qwen3-vl:4b-instruct` | `bonsai-2:9b` | `gemma4:e4b-it-qat` | `ministral-3:8b` | `mimo-v2.6:9b` | `lfm3-vl:2b` |
-|---|---|---|---|---|---|---|---|---|
-| It needs, for photos | 3.1 GB | 5.6 GB | 3.4 GB | 2.8 GB | 3.1 GB | 5.6 GB | 5.6 GB | **1.6 GB** |
-| It needs, for the assistant | 3.7 GB | 6.0 GB | 5.7 GB | 3.4 GB | 3.2 GB | 7.0 GB | 6.0 GB | **1.7 GB** |
-| Most in use on the card | 4.5 GB | 7.1 GB | 6.6 GB | 4.3 GB | 4.6 GB | 7.2 GB | 7.1 GB | **2.4 GB** |
-| Memory of the laptop, just loaded | 1.7 GB | 1.7 GB | 1.4 GB | 1.6 GB | 3.7 GB | **1.3 GB** | 1.8 GB | **1.3 GB** |
-| Memory of the laptop, at most | 7.1 GB | 7.0 GB | 7.5 GB | 7.0 GB | 6.2 GB | 9.6 GB | 7.2 GB | **2.1 GB** |
-
-</details>
-
-[The mistakes, how it was measured, and its limits](docs/models.md)
+**This is not a comprehensive benchmark:** it is only there to give an idea. New
+models are published very often, so it is probably already outdated. [The whole
+benchmark](docs/benchmark.md) has all the numbers and graphs, and tells how it
+was measured.
 
 ## 🔨 Build and run
 

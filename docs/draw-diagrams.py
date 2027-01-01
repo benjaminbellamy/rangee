@@ -448,7 +448,7 @@ ROWS = [
     ("Wh for 1,000 photos", lambda model: round(model["wh_per_1000_photos"]), False, None),
     ("Things found, of 152", lambda model: model["found_of_152"], True, 152),
     ("Wrong captions, of 80", captions, False, 80),
-    ("Captions in bad language, of 40", lambda model: model["captions_bad_language_of_40"], False, 40),
+    ("Badly written captions, of 40", lambda model: model["captions_bad_language_of_40"], False, 40),
     ("Wrong translations, of 30", lambda model: model["translations_wrong_of_30"], False, 30),
     ("Address bar understood, of 20", lambda model: model["address_of_20"], True, 20),
     ("Right scripts, of 13", lambda model: model["scripts_of_13"], True, 13),

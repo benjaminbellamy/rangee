@@ -116,7 +116,7 @@ souvent, il est donc sans doute déjà dépassé.
   pris jusqu’à 10 Go après beaucoup de questions.
 
 [Tous les résultats, les erreurs et comment cela a été mesuré, en
-anglais](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md)
+anglais](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md)
 
 ### Installer un modèle
 

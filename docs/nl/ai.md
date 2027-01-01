@@ -114,7 +114,7 @@ verouderd.
   10 GB van in na veel vragen.
 
 [Alle resultaten, de fouten en hoe dit is gemeten, in het
-Engels](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md)
+Engels](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md)
 
 ### Een model installeren
 

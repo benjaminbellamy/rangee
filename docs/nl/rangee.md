@@ -111,7 +111,7 @@ Het berust op een paar keuzes:
   foto’s en gezichten, 15 voor het lezen van tekst, en ongeveer 61 voor het
   LLM dat ze beschrijft. Dat is een lamp van 10 W die 8 uur brandt. [Hoe dit
   is gemeten, in het
-  Engels](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
+  Engels](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md#all-the-analyses-of-1000-photos)
 
 ### Uw vrijheid
 

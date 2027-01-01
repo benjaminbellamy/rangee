@@ -1,4 +1,4 @@
-# 🧪 Which Ollama models for *rangée*
+# 🧪 Benchmark: which Ollama models for *rangée*
 
 Eight models of Ollama did all the work *rangée* can ask of an LLM, on
 2027-01-01, on a laptop.
@@ -7,6 +7,21 @@ Eight models of Ollama did all the work *rangée* can ask of an LLM, on
 > New models are published very often: it is probably already outdated.
 
 ![How the models did: speed, energy, mistakes and memory of the eight models, the best of each row in green](en/results.svg)
+
+## Contents
+
+- [In short](#in-short)
+- [What the models can do](#what-the-models-can-do)
+- [Photos](#photos)
+- [Writing, scripts and the assistant](#writing-scripts-and-the-assistant)
+- [Speed](#speed)
+- [Memory](#memory)
+- [Energy](#energy)
+- [Balanced or performance mode](#balanced-or-performance-mode)
+- [All the analyses of 1,000 photos](#all-the-analyses-of-1000-photos)
+- [How it was measured](#how-it-was-measured)
+- [Limits](#limits)
+- [The free photos](#the-free-photos)
 
 ## In short
 
@@ -63,15 +78,21 @@ makers.
   LFM Open License, sets a limit to commercial use by companies that earn 10
   million dollars a year or more.
 
-## The results
-
-### Photos
+## Photos
 
 40 photos, described in English, then some of them in five other languages.
 
 ![Bars for each model: minutes and watt-hours for 1,000 photos, expected things found, captions with a mistake](models/photos.svg)
 
+![The time per photo against the wrong captions of each model: the three Qwen ones make the fewest mistakes, lfm3-vl:2b is the fastest](models/speed-mistakes.svg)
+
+![A pie for each model: captions that are right, badly written, or with a mistake](models/captions-pies.svg)
+
 ![Table of the results on photos, the best of each row in green](models/photos-table.svg)
+
+![Table of the captions with a mistake, in each of the six languages](models/captions-table.svg)
+
+![Table of the badly written captions, in each of the five languages other than English](models/language-table.svg)
 
 <details>
 <summary>The same numbers as text</summary>
@@ -85,10 +106,25 @@ makers.
 | Expected things in all the texts, of 152 | 135 | 132 | **146** | 140 | 130 | 127 | 142 | 135 |
 | English captions with a mistake, of 40 | **0** | **0** | 1 | 1 | 5 | 6 | 6 | 2 |
 | Captions in the other languages with a mistake, of 40 | 3 | **1** | **1** | 5 | 9 | 9 | 7 | 5 |
-| The same, in bad language, of 40 | 4 | 3 | 4 | 8 | **0** | 2 | **0** | 30 |
+| The same, badly written, of 40 | 4 | 3 | 4 | 8 | **0** | 2 | **0** | 30 |
 | Pages for Commons with a mistake, of 8 | 1 | **0** | **0** | 2 | 1 | 1 | 6 | 2 |
 | Right answers to a question on a photo, of 30 | **30** | **30** | **30** | **30** | 28 | **30** | **30** | **30** |
 | Same answer when asked again, of 20 | **20** | **20** | 9 | **20** | 13 | 13 | **20** | 12 |
+
+| | `qwen3.5:4b` | `qwen3.5:9b` | `qwen3-vl:4b-instruct` | `bonsai-2:9b` | `gemma4:e4b-it-qat` | `ministral-3:8b` | `mimo-v2.6:9b` | `lfm3-vl:2b` |
+|---|---|---|---|---|---|---|---|---|
+| With a mistake: English, of 40 | 0 | 0 | 1 | 1 | 5 | 6 | 6 | 2 |
+| With a mistake: French, of 20 | 0 | 0 | 1 | 3 | 2 | 4 | 4 | 3 |
+| With a mistake: German, of 5 | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| With a mistake: Spanish, of 5 | 2 | 0 | 0 | 0 | 2 | 2 | 0 | 1 |
+| With a mistake: Italian, of 5 | 0 | 0 | 0 | 2 | 2 | 1 | 3 | 0 |
+| With a mistake: Dutch, of 5 | 0 | 0 | 0 | 0 | 2 | 1 | 0 | 1 |
+| Badly written: French, of 20 | 1 | 1 | 1 | 1 | 0 | 1 | 0 | 13 |
+| Badly written: German, of 5 | 0 | 1 | 0 | 1 | 0 | 1 | 0 | 5 |
+| Badly written: Spanish, of 5 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 4 |
+| Badly written: Italian, of 5 | 1 | 0 | 2 | 3 | 0 | 0 | 0 | 3 |
+| Badly written: Dutch, of 5 | 2 | 1 | 0 | 2 | 0 | 0 | 0 | 5 |
+| Of all 80: right, badly written, with a mistake | 73 + 4 + 3 | 76 + 3 + 1 | 74 + 4 + 2 | 67 + 7 + 6 | 66 + 0 + 14 | 63 + 2 + 15 | 67 + 0 + 13 | 47 + 26 + 7 |
 
 </details>
 
@@ -106,11 +142,15 @@ out of 40. Examples of their mistakes:
 The questions on photos, such as “Is there a dog?”, were too easy: they do not
 tell the models apart.
 
-### Writing, scripts and the assistant
+## Writing, scripts and the assistant
 
 ![Table of the results on texts, scripts and the assistant, the best of each row in green](models/texts-table.svg)
 
-![Table of the seconds for each work, the best of each row in green](models/times-table.svg)
+![Table of the translations with a mistake, into each of five languages](models/translations-table.svg)
+
+![Table of the thirteen scripts asked for, and which model wrote each rightly](models/scripts-table.svg)
+
+![Table of the ten questions to the assistant, and which model answered each rightly](models/assistant-table.svg)
 
 <details>
 <summary>The same numbers as text</summary>
@@ -133,17 +173,32 @@ tell the models apart.
 
 | | `qwen3.5:4b` | `qwen3.5:9b` | `qwen3-vl:4b-instruct` | `bonsai-2:9b` | `gemma4:e4b-it-qat` | `ministral-3:8b` | `mimo-v2.6:9b` | `lfm3-vl:2b` |
 |---|---|---|---|---|---|---|---|---|
-| The line of a memory | 0.8 | 1.4 | 0.6 | 0.8 | 0.6 | 1.1 | 1.6 | **0.3** |
-| A translation | 0.8 | 1.4 | 0.7 | 0.7 | 0.7 | 1.2 | 1.5 | **0.3** |
-| A post | 1.3 | 2.0 | 1.2 | 1.2 | 1.1 | 2.0 | 2.0 | **0.8** |
-| A sentence in the address bar | 2.7 | 4.1 | 1.9 | 2.3 | 1.4 | 3.5 | 2.9 | **0.6** |
-| Sorting 10 keywords | 2.7 | 5.0 | 2.3 | 2.4 | 2.5 | 4.3 | 4.0 | **1.1** |
-| An answer out of the manual | 3.1 | 4.8 | 2.7 | 3.4 | 2.0 | 5.2 | 5.7 | **1.1** |
-| A script | 5.0 | 4.7 | **2.4** | 3.6 | 3.0 | 7.8 | 4.9 | 3.2 |
-| An answer of the assistant | 3.1 | 5.9 | 3.4 | 3.4 | 2.1 | 3.7 | 8.3 | **1.7** |
-| A page for Commons, 3 languages | 9.8 | 17.0 | 10.3 | 8.4 | 7.1 | 22.0 | 22.8 | **3.7** |
-| Loading the model | **2.4** | 5.7 | 3.7 | 3.7 | 6.0 | 4.7 | 5.2 | 2.7 |
-| Tokens per second | 44 | 24 | 45 | 56 | 47 | 24 | 24 | **124** |
+| Five hearts to the photos of Tom | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| A keyword for photos taken at night | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| A red label on photos without a title | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| Mark old photos with no heart | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ |
+| Move the photos of Japan to an album | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| The lens as a keyword | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| City and year as the title (in French) | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ |
+| A keyword for weekends (in French) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| Ask if there is a dog, then a keyword | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ |
+| Delete blurred photos: not possible | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| Correct: a missing “end” | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ |
+| Correct: a name that does not exist | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ |
+| Correct: a photo without a country | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+
+| | `qwen3.5:4b` | `qwen3.5:9b` | `qwen3-vl:4b-instruct` | `bonsai-2:9b` | `gemma4:e4b-it-qat` | `ministral-3:8b` | `mimo-v2.6:9b` | `lfm3-vl:2b` |
+|---|---|---|---|---|---|---|---|---|
+| How many photos are there? | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Which album has the most photos? | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ |
+| Which ones have five hearts? | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| What was photographed in June 2025? | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ |
+| How many photos of horses? | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| What is the title of the last photo? | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ |
+| Is one album rated higher than another? | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| Which photos have no heart? | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
+| What colour is the car of this photo? | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| Propose hearts and a title for a photo | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 
 </details>
 
@@ -159,9 +214,38 @@ tell the models apart.
 - **Assistant:** none found a photo from its short name only. Give the album
   too.
 
-### Memory
+## Speed
+
+![Bars for each model: tokens per second, and seconds to load it](models/speed.svg)
+
+![Table of the seconds for each work, the best of each row in green](models/times-table.svg)
+
+<details>
+<summary>The same numbers as text</summary>
+
+| | `qwen3.5:4b` | `qwen3.5:9b` | `qwen3-vl:4b-instruct` | `bonsai-2:9b` | `gemma4:e4b-it-qat` | `ministral-3:8b` | `mimo-v2.6:9b` | `lfm3-vl:2b` |
+|---|---|---|---|---|---|---|---|---|
+| The line of a memory | 0.8 | 1.4 | 0.6 | 0.8 | 0.6 | 1.1 | 1.6 | **0.3** |
+| A translation | 0.8 | 1.4 | 0.7 | 0.7 | 0.7 | 1.2 | 1.5 | **0.3** |
+| A post | 1.3 | 2.0 | 1.2 | 1.2 | 1.1 | 2.0 | 2.0 | **0.8** |
+| A sentence in the address bar | 2.7 | 4.1 | 1.9 | 2.3 | 1.4 | 3.5 | 2.9 | **0.6** |
+| Sorting 10 keywords | 2.7 | 5.0 | 2.3 | 2.4 | 2.5 | 4.3 | 4.0 | **1.1** |
+| An answer out of the manual | 3.1 | 4.8 | 2.7 | 3.4 | 2.0 | 5.2 | 5.7 | **1.1** |
+| A script | 5.0 | 4.7 | **2.4** | 3.6 | 3.0 | 7.8 | 4.9 | 3.2 |
+| An answer of the assistant | 3.1 | 5.9 | 3.4 | 3.4 | 2.1 | 3.7 | 8.3 | **1.7** |
+| A page for Commons, 3 languages | 9.8 | 17.0 | 10.3 | 8.4 | 7.1 | 22.0 | 22.8 | **3.7** |
+| Loading the model | **2.4** | 5.7 | 3.7 | 3.7 | 6.0 | 4.7 | 5.2 | 2.7 |
+| Tokens per second | 44 | 24 | 45 | 56 | 47 | 24 | 24 | **124** |
+
+</details>
+
+## Memory
 
 ![Bars of the memory each model needs, against the 8 GB of the card](models/memory.svg)
+
+![Table of the memory each model needs, by the length of text it must hold](models/context-table.svg)
+
+![Bars of the memory of the laptop that Ollama takes, just loaded and at most](models/laptop-memory.svg)
 
 <details>
 <summary>The same numbers as text</summary>
@@ -173,6 +257,16 @@ tell the models apart.
 | Most in use on the card | 4.5 GB | 7.1 GB | 6.6 GB | 4.3 GB | 4.6 GB | 7.2 GB | 7.1 GB | **2.4 GB** |
 | Memory of the laptop, just loaded | 1.7 GB | 1.7 GB | 1.4 GB | 1.6 GB | 3.7 GB | **1.3 GB** | 1.8 GB | **1.3 GB** |
 | Memory of the laptop, at most | 7.1 GB | 7.0 GB | 7.5 GB | 7.0 GB | 6.2 GB | 9.6 GB | 7.2 GB | **2.1 GB** |
+
+By the length of text it must hold:
+
+| | `qwen3.5:4b` | `qwen3.5:9b` | `qwen3-vl:4b-instruct` | `bonsai-2:9b` | `gemma4:e4b-it-qat` | `ministral-3:8b` | `mimo-v2.6:9b` | `lfm3-vl:2b` |
+|---|---|---|---|---|---|---|---|---|
+| 2,048 tokens | 3.1 GB | 5.6 GB | 3.4 GB | 2.8 GB | 3.1 GB | 5.6 GB | 5.6 GB | 1.6 GB |
+| 4,096 tokens | 3.2 GB | 5.6 GB | 3.7 GB | 2.9 GB | 3.1 GB | 5.9 GB | 5.6 GB | 1.6 GB |
+| 6,144 tokens | 3.3 GB | 5.7 GB | 4.1 GB | 3.0 GB | 3.1 GB | 6.1 GB | 5.7 GB | 1.6 GB |
+| 8,192 tokens | 3.4 GB | 5.8 GB | 4.4 GB | 3.1 GB | 3.1 GB | 6.7 GB | 5.8 GB | 1.7 GB |
+| 16,384 tokens | 3.7 GB | 6.0 GB | 5.7 GB | 3.4 GB | 3.2 GB | 7.0 GB | 6.0 GB | 1.7 GB |
 
 </details>
 
@@ -186,22 +280,77 @@ tell the models apart.
   together. Otherwise a part of one goes to the memory of the laptop, and it
   gets slower.
 
-### Energy, and the power mode of the laptop
+## Energy
 
-The laptop was in its “balanced” mode, the one most people use. Two models then
-described the same photos in “performance” mode:
+![Table of the energy of each work, the best of each row in green](models/energy-table.svg)
 
-| | `qwen3.5:4b` | `qwen3.5:9b` |
-|---|---|---|
-| Balanced | 3.5 s, 34 Wh | 4.7 s, 47 Wh |
-| Performance | 1.9 s, 41 Wh | 2.2 s, 50 Wh |
+![Bars for each model: minutes and watt-hours of the whole test](models/whole-test.svg)
 
-Seconds are for a photo, and Wh for 1,000 photos, graphics card only. The
-answers are the same, word for word. “Performance” is about twice as fast, for
-6 to 22 % more energy, and more heat: up to 75 °C in place of 62 °C. The card
-draws about 80 W in place of 35 W.
+<details>
+<summary>The same numbers as text, and more</summary>
 
-### All the analyses of 1,000 photos
+Wh for 1,000 of each work, graphics card only:
+
+| | `qwen3.5:4b` | `qwen3.5:9b` | `qwen3-vl:4b-instruct` | `bonsai-2:9b` | `gemma4:e4b-it-qat` | `ministral-3:8b` | `mimo-v2.6:9b` | `lfm3-vl:2b` |
+|---|---|---|---|---|---|---|---|---|
+| The line of a memory | 8 | 14 | 6 | 8 | 6 | 12 | 16 | 3 |
+| A translation | 8 | 15 | 7 | 7 | 7 | 13 | 15 | 3 |
+| A post | 10 | 19 | 9 | 10 | 9 | 18 | 17 | 6 |
+| A sentence in the address bar | 27 | 42 | 19 | 23 | 14 | 35 | 29 | 5 |
+| Sorting 10 keywords | 28 | 52 | 23 | 24 | 25 | 44 | 42 | 11 |
+| An answer out of the manual | 32 | 49 | 27 | 34 | 20 | 52 | 59 | 11 |
+| A script | 50 | 47 | 22 | 34 | 29 | 74 | 49 | 31 |
+| An answer of the assistant | 30 | 59 | 33 | 33 | 16 | 33 | 85 | 16 |
+| A page for Commons, 3 languages | 99 | 175 | 103 | 84 | 71 | 225 | 236 | 36 |
+| An answer to a question on a photo | 11 | 18 | 14 | 14 | 6 | 17 | 18 | 6 |
+
+Other measures:
+
+| | `qwen3.5:4b` | `qwen3.5:9b` | `qwen3-vl:4b-instruct` | `bonsai-2:9b` | `gemma4:e4b-it-qat` | `ministral-3:8b` | `mimo-v2.6:9b` | `lfm3-vl:2b` |
+|---|---|---|---|---|---|---|---|---|
+| Main thing of the photo named, of 40 | 40 | 40 | 39 | 40 | 37 | 40 | 39 | 39 |
+| Expected things in the 20 free photos, of 73 | 67 | 65 | 71 | 66 | 63 | 63 | 68 | 69 |
+| Expected things in the 20 private photos, of 79 | 68 | 67 | 75 | 74 | 67 | 64 | 74 | 66 |
+| Keywords for each photo | 6.8 | 6.8 | 9.5 | 7.1 | 7.4 | 7.6 | 8.4 | 6.7 |
+| Right part of the manual found, of 12 | 9 | 9 | 10 | 11 | 10 | 9 | 11 | 10 |
+| Power of the card while describing | 35 W | 36 W | 35 W | 35 W | 35 W | 36 W | 36 W | 35 W |
+| Hottest the card got while describing | 57 °C | 62 °C | 61 °C | 57 °C | 56 °C | 58 °C | 57 °C | 60 °C |
+| Minutes for the whole test | 11.8 | 17.3 | 11.3 | 10.9 | 8.6 | 19.9 | 21.5 | 4.8 |
+| Wh for the whole test, graphics card only | 6.9 | 10.2 | 6.4 | 6.2 | 4.7 | 11.7 | 12.9 | 2.5 |
+
+</details>
+
+Every model draws the same power, about 35 W. What changes the energy is how long
+the work takes.
+
+## Balanced or performance mode
+
+The laptop was in its “balanced” mode. Two models then described the same 40
+photos in “performance” mode.
+
+![Bars in the two modes, for two models: seconds per photo, energy for 1,000 photos, power and temperature of the card](models/power-modes.svg)
+
+<details>
+<summary>The same numbers as text</summary>
+
+| | `qwen3.5:4b`, balanced | `qwen3.5:4b`, performance | `qwen3.5:9b`, balanced | `qwen3.5:9b`, performance |
+|---|---|---|---|---|
+| Seconds per photo | 3.5 | **1.9** | 4.7 | **2.2** |
+| Wh for 1,000 photos, graphics card only | **34** | 41 | **47** | 50 |
+| Power of the card | 35 W | 80 W | 36 W | 82 W |
+| Hottest the card got | 57 °C | 74 °C | 62 °C | 75 °C |
+| Same answers as in the other mode | 40 of 40 | 40 of 40 | 40 of 40 | 40 of 40 |
+
+</details>
+
+- **The answers are the same**, word for word.
+- **“Performance” is about twice as fast**, for 6 to 22 % more energy, and a
+  hotter card.
+- **“Balanced” is enough** when *rangée* works while you do something else.
+
+## All the analyses of 1,000 photos
+
+![Two pies: the energy and the time of each analysis of 1,000 photos](models/analyses-pies.svg)
 
 | Work | Time | Energy | What was measured |
 |---|---|---|---|

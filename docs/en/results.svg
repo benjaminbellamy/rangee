@@ -122,7 +122,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="848.0" y="237" text-anchor="middle" fill="#1f2328" font-size="14">13</text>
   <rect x="895" y="217" width="90" height="30" rx="4" fill="#fdeeb5"/>
   <text x="940.0" y="237" text-anchor="middle" fill="#1f2328" font-size="14">7</text>
-  <text x="12" y="269" text-anchor="start" fill="#1f2328" font-size="14">Captions in bad language, of 40</text>
+  <text x="12" y="269" text-anchor="start" fill="#1f2328" font-size="14">Badly written captions, of 40</text>
   <rect x="251" y="249" width="90" height="30" rx="4" fill="#fdeeb5"/>
   <text x="296.0" y="269" text-anchor="middle" fill="#1f2328" font-size="14">4</text>
   <rect x="343" y="249" width="90" height="30" rx="4" fill="#fdeeb5"/>

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="271" viewBox="0 0 860 271" font-family="sans-serif">
+<title>Writing and starting</title>
+<style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"]{fill:#e8eaed}[stroke="#1f2328"]{stroke:#e8eaed}
+[fill="#57606a"]{fill:#a9b1ba}[stroke="#57606a"]{stroke:#a9b1ba}
+[fill="#d0d7de"]{fill:#3d444d}[stroke="#d0d7de"]{stroke:#3d444d}
+[fill="#257de0"]{fill:#338ced}[stroke="#257de0"]{stroke:#338ced}
+[fill="#f47230"]{fill:#e76624}[stroke="#f47230"]{stroke:#e76624}
+[fill="#00b894"]{fill:#00a888}[stroke="#00b894"]{stroke:#00a888}
+[fill="#7764d8"]{fill:#b0a4f5}[stroke="#7764d8"]{stroke:#b0a4f5}
+[fill="#c4123a"]{fill:#ff7a90}[stroke="#c4123a"]{stroke:#ff7a90}
+[fill="#c9efd2"]{fill:#1c4b2b}[stroke="#c9efd2"]{stroke:#1c4b2b}
+[fill="#fdeeb5"]{fill:#57480c}[stroke="#fdeeb5"]{stroke:#57480c}
+[fill="#fbd0cd"]{fill:#642826}[stroke="#fbd0cd"]{stroke:#642826}
+}
+</style>
+<text x="0" y="22" font-size="18" text-anchor="start" fill="#1f2328" font-weight="bold">Writing and starting</text>
+<text x="0" y="58" font-size="14" text-anchor="start" fill="#1f2328" font-weight="bold">Tokens per second</text>
+<text x="0" y="75" font-size="12" text-anchor="start" fill="#57606a">more is better</text>
+<text x="142" y="100" font-size="12" text-anchor="end" fill="#1f2328">qwen3.5:4b</text>
+<path d="M150 86h68.7419a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-68.7419z" fill="#257de0"/>
+<text x="230.742" y="100" font-size="13" text-anchor="start" fill="#1f2328">44</text>
+<text x="142" y="123" font-size="12" text-anchor="end" fill="#1f2328">qwen3.5:9b</text>
+<path d="M150 109h35.6774a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-35.6774z" fill="#257de0"/>
+<text x="197.677" y="123" font-size="13" text-anchor="start" fill="#1f2328">24</text>
+<text x="142" y="146" font-size="12" text-anchor="end" fill="#1f2328">qwen3-vl:4b-instruct</text>
+<path d="M150 132h70.3952a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-70.3952z" fill="#257de0"/>
+<text x="232.395" y="146" font-size="13" text-anchor="start" fill="#1f2328">45</text>
+<text x="142" y="169" font-size="12" text-anchor="end" fill="#1f2328">bonsai-2:9b</text>
+<path d="M150 155h88.5806a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-88.5806z" fill="#257de0"/>
+<text x="250.581" y="169" font-size="13" text-anchor="start" fill="#1f2328">56</text>
+<text x="142" y="192" font-size="12" text-anchor="end" fill="#1f2328">gemma4:e4b-it-qat</text>
+<path d="M150 178h73.7016a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-73.7016z" fill="#257de0"/>
+<text x="235.702" y="192" font-size="13" text-anchor="start" fill="#1f2328">47</text>
+<text x="142" y="215" font-size="12" text-anchor="end" fill="#1f2328">ministral-3:8b</text>
+<path d="M150 201h35.6774a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-35.6774z" fill="#257de0"/>
+<text x="197.677" y="215" font-size="13" text-anchor="start" fill="#1f2328">24</text>
+<text x="142" y="238" font-size="12" text-anchor="end" fill="#1f2328">mimo-v2.6:9b</text>
+<path d="M150 224h35.6774a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-35.6774z" fill="#257de0"/>
+<text x="197.677" y="238" font-size="13" text-anchor="start" fill="#1f2328">24</text>
+<text x="142" y="261" font-size="12" text-anchor="end" fill="#1f2328">lfm3-vl:2b</text>
+<path d="M150 247h201a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-201z" fill="#257de0"/>
+<text x="363" y="261" font-size="13" text-anchor="start" fill="#1f2328">124</text>
+<line x1="150" y1="84" x2="150" y2="270" stroke="#57606a" stroke-width="1"/>
+<text x="445" y="58" font-size="14" text-anchor="start" fill="#1f2328" font-weight="bold">Seconds to load the model</text>
+<text x="445" y="75" font-size="12" text-anchor="start" fill="#57606a">less is better</text>
+<text x="587" y="100" font-size="12" text-anchor="end" fill="#1f2328">qwen3.5:4b</text>
+<path d="M595 86h78a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-78z" fill="#257de0"/>
+<text x="685" y="100" font-size="13" text-anchor="start" fill="#1f2328">2.4 s</text>
+<text x="587" y="123" font-size="12" text-anchor="end" fill="#1f2328">qwen3.5:9b</text>
+<path d="M595 109h190.75a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-190.75z" fill="#257de0"/>
+<text x="797.75" y="123" font-size="13" text-anchor="start" fill="#1f2328">5.7 s</text>
+<text x="587" y="146" font-size="12" text-anchor="end" fill="#1f2328">qwen3-vl:4b-instruct</text>
+<path d="M595 132h122.417a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-122.417z" fill="#257de0"/>
+<text x="729.417" y="146" font-size="13" text-anchor="start" fill="#1f2328">3.7 s</text>
+<text x="587" y="169" font-size="12" text-anchor="end" fill="#1f2328">bonsai-2:9b</text>
+<path d="M595 155h122.417a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-122.417z" fill="#257de0"/>
+<text x="729.417" y="169" font-size="13" text-anchor="start" fill="#1f2328">3.7 s</text>
+<text x="587" y="192" font-size="12" text-anchor="end" fill="#1f2328">gemma4:e4b-it-qat</text>
+<path d="M595 178h201a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-201z" fill="#257de0"/>
+<text x="808" y="192" font-size="13" text-anchor="start" fill="#1f2328">6.0 s</text>
+<text x="587" y="215" font-size="12" text-anchor="end" fill="#1f2328">ministral-3:8b</text>
+<path d="M595 201h156.583a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-156.583z" fill="#257de0"/>
+<text x="763.583" y="215" font-size="13" text-anchor="start" fill="#1f2328">4.7 s</text>
+<text x="587" y="238" font-size="12" text-anchor="end" fill="#1f2328">mimo-v2.6:9b</text>
+<path d="M595 224h173.667a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-173.667z" fill="#257de0"/>
+<text x="780.667" y="238" font-size="13" text-anchor="start" fill="#1f2328">5.2 s</text>
+<text x="587" y="261" font-size="12" text-anchor="end" fill="#1f2328">lfm3-vl:2b</text>
+<path d="M595 247h88.25a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-88.25z" fill="#257de0"/>
+<text x="695.25" y="261" font-size="13" text-anchor="start" fill="#1f2328">2.7 s</text>
+<line x1="595" y1="84" x2="595" y2="270" stroke="#57606a" stroke-width="1"/>
+</svg>

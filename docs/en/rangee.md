@@ -107,7 +107,7 @@ It rests on a few choices:
   1,000 photos take about 80 Wh: 6 for quality, look-alikes and faces, 15
   for reading text, and about 61 for the LLM that describes them. That is a
   10 W bulb lit for 8 hours. [How it was
-  measured](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
+  measured](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md#all-the-analyses-of-1000-photos)
 
 ### Your freedom
 

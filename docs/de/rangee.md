@@ -117,7 +117,7 @@ getestet.
   Gesichter, 15 für das Lesen von Text und etwa 61 für das LLM, das sie
   beschreibt. Das ist eine 10-W-Lampe, die 8 Stunden brennt. [Wie gemessen
   wurde, auf
-  Englisch](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
+  Englisch](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md#all-the-analyses-of-1000-photos)
 
 ### Ihre Freiheit
 

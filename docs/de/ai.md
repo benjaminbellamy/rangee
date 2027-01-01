@@ -114,7 +114,7 @@ oft, er ist also wahrscheinlich schon überholt.
   zu 10 GB nach vielen Fragen.
 
 [Alle Ergebnisse, die Fehler und wie gemessen wurde, auf
-Englisch](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md)
+Englisch](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md)
 
 ### Ein Modell installieren
 

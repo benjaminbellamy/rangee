@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="271" viewBox="0 0 860 271" font-family="sans-serif">
+<title>Memory of the laptop that Ollama takes</title>
+<style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"]{fill:#e8eaed}[stroke="#1f2328"]{stroke:#e8eaed}
+[fill="#57606a"]{fill:#a9b1ba}[stroke="#57606a"]{stroke:#a9b1ba}
+[fill="#d0d7de"]{fill:#3d444d}[stroke="#d0d7de"]{stroke:#3d444d}
+[fill="#257de0"]{fill:#338ced}[stroke="#257de0"]{stroke:#338ced}
+[fill="#f47230"]{fill:#e76624}[stroke="#f47230"]{stroke:#e76624}
+[fill="#00b894"]{fill:#00a888}[stroke="#00b894"]{stroke:#00a888}
+[fill="#7764d8"]{fill:#b0a4f5}[stroke="#7764d8"]{stroke:#b0a4f5}
+[fill="#c4123a"]{fill:#ff7a90}[stroke="#c4123a"]{stroke:#ff7a90}
+[fill="#c9efd2"]{fill:#1c4b2b}[stroke="#c9efd2"]{stroke:#1c4b2b}
+[fill="#fdeeb5"]{fill:#57480c}[stroke="#fdeeb5"]{stroke:#57480c}
+[fill="#fbd0cd"]{fill:#642826}[stroke="#fbd0cd"]{stroke:#642826}
+}
+</style>
+<text x="0" y="22" font-size="18" text-anchor="start" fill="#1f2328" font-weight="bold">Memory of the laptop that Ollama takes</text>
+<text x="0" y="58" font-size="14" text-anchor="start" fill="#1f2328" font-weight="bold">Just loaded</text>
+<text x="0" y="75" font-size="12" text-anchor="start" fill="#57606a">less is better</text>
+<text x="142" y="100" font-size="12" text-anchor="end" fill="#1f2328">qwen3.5:4b</text>
+<path d="M150 86h90.1892a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-90.1892z" fill="#257de0"/>
+<text x="252.189" y="100" font-size="13" text-anchor="start" fill="#1f2328">1.7 GB</text>
+<text x="142" y="123" font-size="12" text-anchor="end" fill="#1f2328">qwen3.5:9b</text>
+<path d="M150 109h90.1892a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-90.1892z" fill="#257de0"/>
+<text x="252.189" y="123" font-size="13" text-anchor="start" fill="#1f2328">1.7 GB</text>
+<text x="142" y="146" font-size="12" text-anchor="end" fill="#1f2328">qwen3-vl:4b-instruct</text>
+<path d="M150 132h73.5676a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-73.5676z" fill="#257de0"/>
+<text x="235.568" y="146" font-size="13" text-anchor="start" fill="#1f2328">1.4 GB</text>
+<text x="142" y="169" font-size="12" text-anchor="end" fill="#1f2328">bonsai-2:9b</text>
+<path d="M150 155h84.6486a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-84.6486z" fill="#257de0"/>
+<text x="246.649" y="169" font-size="13" text-anchor="start" fill="#1f2328">1.6 GB</text>
+<text x="142" y="192" font-size="12" text-anchor="end" fill="#1f2328">gemma4:e4b-it-qat</text>
+<path d="M150 178h201a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-201z" fill="#257de0"/>
+<text x="363" y="192" font-size="13" text-anchor="start" fill="#1f2328">3.7 GB</text>
+<text x="142" y="215" font-size="12" text-anchor="end" fill="#1f2328">ministral-3:8b</text>
+<path d="M150 201h68.027a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-68.027z" fill="#257de0"/>
+<text x="230.027" y="215" font-size="13" text-anchor="start" fill="#1f2328">1.3 GB</text>
+<text x="142" y="238" font-size="12" text-anchor="end" fill="#1f2328">mimo-v2.6:9b</text>
+<path d="M150 224h95.7297a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-95.7297z" fill="#257de0"/>
+<text x="257.73" y="238" font-size="13" text-anchor="start" fill="#1f2328">1.8 GB</text>
+<text x="142" y="261" font-size="12" text-anchor="end" fill="#1f2328">lfm3-vl:2b</text>
+<path d="M150 247h68.027a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-68.027z" fill="#257de0"/>
+<text x="230.027" y="261" font-size="13" text-anchor="start" fill="#1f2328">1.3 GB</text>
+<line x1="150" y1="84" x2="150" y2="270" stroke="#57606a" stroke-width="1"/>
+<text x="445" y="58" font-size="14" text-anchor="start" fill="#1f2328" font-weight="bold">At most, after many questions</text>
+<text x="445" y="75" font-size="12" text-anchor="start" fill="#57606a">less is better</text>
+<text x="587" y="100" font-size="12" text-anchor="end" fill="#1f2328">qwen3.5:4b</text>
+<path d="M595 86h147.615a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-147.615z" fill="#257de0"/>
+<text x="754.615" y="100" font-size="13" text-anchor="start" fill="#1f2328">7.1 GB</text>
+<text x="587" y="123" font-size="12" text-anchor="end" fill="#1f2328">qwen3.5:9b</text>
+<path d="M595 109h145.479a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-145.479z" fill="#257de0"/>
+<text x="752.479" y="123" font-size="13" text-anchor="start" fill="#1f2328">7.0 GB</text>
+<text x="587" y="146" font-size="12" text-anchor="end" fill="#1f2328">qwen3-vl:4b-instruct</text>
+<path d="M595 132h156.156a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-156.156z" fill="#257de0"/>
+<text x="763.156" y="146" font-size="13" text-anchor="start" fill="#1f2328">7.5 GB</text>
+<text x="587" y="169" font-size="12" text-anchor="end" fill="#1f2328">bonsai-2:9b</text>
+<path d="M595 155h145.479a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-145.479z" fill="#257de0"/>
+<text x="752.479" y="169" font-size="13" text-anchor="start" fill="#1f2328">7.0 GB</text>
+<text x="587" y="192" font-size="12" text-anchor="end" fill="#1f2328">gemma4:e4b-it-qat</text>
+<path d="M595 178h128.396a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-128.396z" fill="#257de0"/>
+<text x="735.396" y="192" font-size="13" text-anchor="start" fill="#1f2328">6.2 GB</text>
+<text x="587" y="215" font-size="12" text-anchor="end" fill="#1f2328">ministral-3:8b</text>
+<path d="M595 201h201a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-201z" fill="#257de0"/>
+<text x="808" y="215" font-size="13" text-anchor="start" fill="#1f2328">9.6 GB</text>
+<text x="587" y="238" font-size="12" text-anchor="end" fill="#1f2328">mimo-v2.6:9b</text>
+<path d="M595 224h149.75a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-149.75z" fill="#257de0"/>
+<text x="756.75" y="238" font-size="13" text-anchor="start" fill="#1f2328">7.2 GB</text>
+<text x="587" y="261" font-size="12" text-anchor="end" fill="#1f2328">lfm3-vl:2b</text>
+<path d="M595 247h40.8438a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-40.8438z" fill="#257de0"/>
+<text x="647.844" y="261" font-size="13" text-anchor="start" fill="#1f2328">2.1 GB</text>
+<line x1="595" y1="84" x2="595" y2="270" stroke="#57606a" stroke-width="1"/>
+</svg>

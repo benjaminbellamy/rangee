@@ -117,7 +117,7 @@ Il repose sur quelques choix :
   qualité, les photos semblables et les visages, 15 pour la lecture du
   texte, et environ 61 pour le LLM qui les décrit. C’est une ampoule de 10 W
   allumée pendant 8 heures. [Comment cela a été mesuré, en
-  anglais](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
+  anglais](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md#all-the-analyses-of-1000-photos)
 
 ### Votre liberté
 

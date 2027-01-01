@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="424" viewBox="0 0 860 424" font-family="sans-serif">
+<title>The 80 captions of each model</title>
+<style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"]{fill:#e8eaed}[stroke="#1f2328"]{stroke:#e8eaed}
+[fill="#57606a"]{fill:#a9b1ba}[stroke="#57606a"]{stroke:#a9b1ba}
+[fill="#d0d7de"]{fill:#3d444d}[stroke="#d0d7de"]{stroke:#3d444d}
+[fill="#257de0"]{fill:#338ced}[stroke="#257de0"]{stroke:#338ced}
+[fill="#f47230"]{fill:#e76624}[stroke="#f47230"]{stroke:#e76624}
+[fill="#00b894"]{fill:#00a888}[stroke="#00b894"]{stroke:#00a888}
+[fill="#7764d8"]{fill:#b0a4f5}[stroke="#7764d8"]{stroke:#b0a4f5}
+[fill="#c4123a"]{fill:#ff7a90}[stroke="#c4123a"]{stroke:#ff7a90}
+[fill="#c9efd2"]{fill:#1c4b2b}[stroke="#c9efd2"]{stroke:#1c4b2b}
+[fill="#fdeeb5"]{fill:#57480c}[stroke="#fdeeb5"]{stroke:#57480c}
+[fill="#fbd0cd"]{fill:#642826}[stroke="#fbd0cd"]{stroke:#642826}
+}
+</style>
+<text x="0" y="22" font-size="18" text-anchor="start" fill="#1f2328" font-weight="bold">The 80 captions of each model</text>
+<rect x="0" y="42" width="12" height="12" rx="3" fill="#00b894"/>
+<text x="18" y="52" font-size="13" text-anchor="start" fill="#1f2328">right</text>
+<rect x="76" y="42" width="12" height="12" rx="3" fill="#f47230"/>
+<text x="94" y="52" font-size="13" text-anchor="start" fill="#1f2328">right, but badly written</text>
+<rect x="304" y="42" width="12" height="12" rx="3" fill="#c4123a"/>
+<text x="322" y="52" font-size="13" text-anchor="start" fill="#1f2328">with a mistake</text>
+<path d="M107.5 130L108.10 75.00A55 55 0 1 1 78.25 83.42z" fill="#00b894"/>
+<path d="M107.5 130L79.28 82.79A55 55 0 0 1 94.08 76.66z" fill="#f47230"/>
+<path d="M107.5 130L95.24 76.38A55 55 0 0 1 106.90 75.00z" fill="#c4123a"/>
+<text x="107.5" y="206" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">qwen3.5:4b</text>
+<text x="107.5" y="224" font-size="12" text-anchor="middle" fill="#57606a">73 + 4 + 3</text>
+<path d="M322.5 130L323.10 75.00A55 55 0 1 1 304.93 77.88z" fill="#00b894"/>
+<path d="M322.5 130L306.08 77.51A55 55 0 0 1 317.59 75.22z" fill="#f47230"/>
+<path d="M322.5 130L318.78 75.13A55 55 0 0 1 321.90 75.00z" fill="#c4123a"/>
+<text x="322.5" y="206" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">qwen3.5:9b</text>
+<text x="322.5" y="224" font-size="12" text-anchor="middle" fill="#57606a">76 + 3 + 1</text>
+<path d="M537.5 130L538.10 75.00A55 55 0 1 1 512.00 81.27z" fill="#00b894"/>
+<path d="M537.5 130L513.07 80.73A55 55 0 0 1 528.30 75.77z" fill="#f47230"/>
+<path d="M537.5 130L529.49 75.59A55 55 0 0 1 536.90 75.00z" fill="#c4123a"/>
+<text x="537.5" y="206" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">qwen3-vl:4b-instruct</text>
+<text x="537.5" y="224" font-size="12" text-anchor="middle" fill="#57606a">74 + 4 + 2</text>
+<path d="M752.5 130L753.10 75.00A55 55 0 1 1 705.29 101.78z" fill="#00b894"/>
+<path d="M752.5 130L705.92 100.75A55 55 0 0 1 727.00 81.27z" fill="#f47230"/>
+<path d="M752.5 130L728.07 80.73A55 55 0 0 1 751.90 75.00z" fill="#c4123a"/>
+<text x="752.5" y="206" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">bonsai-2:9b</text>
+<text x="752.5" y="224" font-size="12" text-anchor="middle" fill="#57606a">67 + 7 + 6</text>
+<path d="M107.5 320L108.10 265.00A55 55 0 1 1 58.23 295.57z" fill="#00b894"/>
+<path d="M107.5 320L58.77 294.50A55 55 0 0 1 106.90 265.00z" fill="#c4123a"/>
+<text x="107.5" y="396" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">gemma4:e4b-it-qat</text>
+<text x="107.5" y="414" font-size="12" text-anchor="middle" fill="#57606a">66 + 0 + 14</text>
+<path d="M322.5 320L323.10 265.00A55 55 0 1 1 268.88 307.74z" fill="#00b894"/>
+<path d="M322.5 320L269.16 306.58A55 55 0 0 1 271.46 299.51z" fill="#f47230"/>
+<path d="M322.5 320L271.92 298.40A55 55 0 0 1 321.90 265.00z" fill="#c4123a"/>
+<text x="322.5" y="396" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">ministral-3:8b</text>
+<text x="322.5" y="414" font-size="12" text-anchor="middle" fill="#57606a">63 + 2 + 15</text>
+<path d="M537.5 320L538.10 265.00A55 55 0 1 1 490.29 291.78z" fill="#00b894"/>
+<path d="M537.5 320L490.92 290.75A55 55 0 0 1 536.90 265.00z" fill="#c4123a"/>
+<text x="537.5" y="396" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">mimo-v2.6:9b</text>
+<text x="537.5" y="414" font-size="12" text-anchor="middle" fill="#57606a">67 + 0 + 13</text>
+<path d="M752.5 320L753.10 265.00A55 55 0 1 1 724.28 367.21z" fill="#00b894"/>
+<path d="M752.5 320L723.25 366.58A55 55 0 0 1 723.25 273.42z" fill="#f47230"/>
+<path d="M752.5 320L724.28 272.79A55 55 0 0 1 751.90 265.00z" fill="#c4123a"/>
+<text x="752.5" y="396" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="bold">lfm3-vl:2b</text>
+<text x="752.5" y="414" font-size="12" text-anchor="middle" fill="#57606a">47 + 26 + 7</text>
+</svg>

@@ -115,7 +115,7 @@ superato.
   fino a 10 GB dopo molte domande.
 
 [Tutti i risultati, gli errori e come è stato misurato, in
-inglese](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md)
+inglese](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md)
 
 ### Installare un modello
 

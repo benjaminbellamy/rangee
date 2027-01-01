@@ -108,7 +108,7 @@ idea. New models are published very often, so it is probably already outdated.
   10 GB of it after many questions.
 
 [All the results, the mistakes and how it was
-measured](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md)
+measured](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md)
 
 ### Installing a model
 

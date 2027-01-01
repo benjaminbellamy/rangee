@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Draws the graphs and the coloured tables of docs/models.md, in
+"""Draws the graphs and the coloured tables of docs/benchmark.md, in
 docs/models, out of docs/models/results.json. They have no background, and
 colours of their own on a dark page.
 """
 import html
+import math
 import pathlib
 import sys
 
@@ -12,10 +13,10 @@ from benchmark import BEST, CLOSE, DARK_GROUNDS, FAR, MODELS, grounds, head
 
 OUT = pathlib.Path(__file__).parent / "models"
 INK, SOFT, GRID = "#1f2328", "#57606a", "#d0d7de"
-BLUE, ORANGE = "#257de0", "#f47230"
+BLUE, ORANGE, GREEN, PURPLE, RED = "#257de0", "#f47230", "#00b894", "#7764d8", "#c4123a"
 DARK = {
     INK: "#e8eaed", SOFT: "#a9b1ba", GRID: "#3d444d",
-    BLUE: "#338ced", ORANGE: "#e76624",
+    BLUE: "#338ced", ORANGE: "#e76624", GREEN: "#00a888", PURPLE: "#b0a4f5", RED: "#ff7a90",
 } | DARK_GROUNDS
 WIDE = 860
 
@@ -45,6 +46,23 @@ class Picture:
     def line(self, x1, y1, x2, y2, color=GRID, wide=1, dashed=False):
         dash = ' stroke-dasharray="6 4"' if dashed else ""
         self.parts.append(f'<line x1="{x1:g}" y1="{y1:g}" x2="{x2:g}" y2="{y2:g}" stroke="{color}" stroke-width="{wide}"{dash}/>')
+
+    def pie(self, x, y, r, slices):
+        """Slices of a number and a colour, from the top and clockwise, with
+        a gap between them that shows the page."""
+        whole, turned = sum(value for value, _ in slices), 0
+        self.tall = max(self.tall, y + r + 4)
+        for value, color in slices:
+            if value == whole:
+                self.parts.append(f'<circle cx="{x:g}" cy="{y:g}" r="{r}" fill="{color}"/>')
+            elif value:
+                gap = 1.2 / r
+                a, b = (2 * math.pi * part / whole for part in (turned, turned + value))
+                a, b = a + gap / 2, max(b - gap / 2, a + 0.02)
+                large = int(b - a > math.pi)
+                ends = [f"{x + r * math.sin(at):.2f} {y - r * math.cos(at):.2f}" for at in (a, b)]
+                self.parts.append(f'<path d="M{x:g} {y:g}L{ends[0]}A{r} {r} 0 {large} 1 {ends[1]}z" fill="{color}"/>')
+            turned += value
 
     def legend(self, x, y, models):
         for name, color in models:
@@ -85,6 +103,37 @@ def table(name, title, rows):
     picture.save(name)
 
 
+def ticks(name, title, rows, key):
+    """Which of the things asked each model did."""
+    picture = Picture(title)
+    first = 300
+    wide = (WIDE - first) / len(MODELS)
+    for at, model in enumerate(MODELS):
+        for row, said in enumerate(head(model["name"])):
+            picture.text(first + (at + 0.5) * wide, 52 + row * 15, said, size=11, bold=row == 0, anchor="middle")
+    for row, (what, asked) in enumerate(rows):
+        y = 78 + row * 28
+        picture.text(0, y + 19, what, size=13)
+        for at, model in enumerate(MODELS):
+            done = asked in model[key]
+            picture.rect(first + at * wide + 1, y + 1, wide - 2, 26, BEST if done else FAR, 4)
+            picture.text(first + (at + 0.5) * wide, y + 19, "✓" if done else "✗", bold=done, anchor="middle")
+    picture.save(name)
+
+
+def bars(picture, x, y, what, better, values, unit="", digits=0, names=None, long=205, left=150, color=BLUE):
+    """A small graph: what is measured, then a bar for each model."""
+    names = names or [model["name"] for model in MODELS]
+    picture.text(x, y, what, bold=True)
+    picture.text(x, y + 17, better, size=12, color=SOFT)
+    for row, (name, value) in enumerate(zip(names, values)):
+        wide = value / max(values) * long
+        picture.text(x + left - 8, y + 42 + row * 23, name, size=12, anchor="end")
+        picture.bar(x + left, y + 28 + row * 23, wide, 19, color)
+        picture.text(x + left + wide + 8, y + 42 + row * 23, f"{value:.{digits}f}{unit}", size=13)
+    picture.line(x + left, y + 26, x + left, y + 28 + len(names) * 23, SOFT)
+
+
 def read(name):
     return lambda model: model[name]
 
@@ -100,7 +149,7 @@ table("photos-table", "Looking at photos", [
     counted("Expected things in all the texts", "found", 152, right=True),
     counted("English captions with a mistake", "captions_wrong_english", 40),
     counted("Other captions with a mistake", "captions_wrong_others", 40),
-    counted("Other captions in bad language", "captions_bad_language", 40),
+    counted("Other captions badly written", "captions_bad_language", 40),
     counted("Pages for Commons with a mistake", "commons_wrong", 8),
     counted("Right answers to a question", "questions", 30, right=True),
     counted("Same answer when asked again", "same_twice", 20, right=True),
@@ -131,25 +180,151 @@ table("times-table", "Seconds for each work", [
     (what, lambda model, name=name: model["seconds"][name], "{:.1f} s", False, None) for what, name in SECONDS
 ])
 
-# One small graph for each thing measured: their units differ.
-picture = Picture("Looking at photos: speed, energy, quality")
-for at, (what, better, unit, values) in enumerate([
-    ("Minutes for 1,000 photos", "less is better", "", [model["seconds_per_photo"] * 1000 / 60 for model in MODELS]),
-    ("Watt-hours for 1,000 photos, graphics card only", "less is better", "", [model["wh_per_1000_photos"] for model in MODELS]),
-    ("Expected things found", "more is better", " %", [model["found_of_152"] / 1.52 for model in MODELS]),
-    ("Captions with a mistake, in six languages", "less is better", " %", [(model["captions_wrong_english_of_40"] + model["captions_wrong_others_of_40"]) / 0.8 for model in MODELS]),
+table("energy-table", "Wh for 1,000 of each work, graphics card only", [
+    (what, lambda model, name=name: model["wh_per_1000"][name], "{:.0f}", False, None) for what, name in SECONDS
+])
+LANGUAGES = ["French", "German", "Spanish", "Italian", "Dutch"]
+table("captions-table", "Captions with a mistake, in each language", [
+    counted("English", "captions_wrong_english", 40)
+] + [
+    (f"{name}, of {out_of}", lambda model, name=name: model["captions_wrong_by_language"][name], "{}", False, out_of)
+    for name, out_of in zip(LANGUAGES, (20, 5, 5, 5, 5))
+])
+table("language-table", "Captions badly written, in each language", [
+    (f"{name}, of {out_of}", lambda model, name=name: model["captions_bad_by_language"][name], "{}", False, out_of)
+    for name, out_of in zip(LANGUAGES, (20, 5, 5, 5, 5))
+])
+table("translations-table", "Translations with a mistake, in each language", [
+    (f"Into {name}, of 6", lambda model, name=name: model["translations_wrong_by_language_of_6"][name], "{}", False, 6)
+    for name in LANGUAGES
+])
+table("context-table", "Memory needed, by the length of text it must hold", [
+    (f"{int(tokens):,} tokens", lambda model, tokens=tokens: model["memory_gb_by_context"][tokens], "{:.1f} GB", False, None)
+    for tokens in MODELS[0]["memory_gb_by_context"]
+])
+ticks("scripts-table", "Scripts that do what was asked, and nothing else", [
+    ("Five hearts to the photos of Tom", "stars-person"),
+    ("A keyword for photos taken at night", "night"),
+    ("A red label on photos without a title", "red"),
+    ("Mark old photos with no heart", "trash"),
+    ("Move the photos of Japan to an album", "album"),
+    ("The lens as a keyword", "lens"),
+    ("City and year as the title (in French)", "title"),
+    ("A keyword for weekends (in French)", "weekend"),
+    ("Ask if there is a dog, then a keyword", "ask"),
+    ("Delete blurred photos: not possible", "impossible"),
+    ("Correct: a missing “end”", "end"),
+    ("Correct: a name that does not exist", "name"),
+    ("Correct: a photo without a country", "nil"),
+], "scripts_right")
+ticks("assistant-table", "Right answers of the assistant", [
+    ("How many photos are there?", "count"),
+    ("Which album has the most photos?", "largest"),
+    ("Which ones have five hearts?", "best"),
+    ("What was photographed in June 2025?", "june"),
+    ("How many photos of horses?", "horses"),
+    ("What is the title of the last photo?", "last"),
+    ("Is one album rated higher than another?", "compare"),
+    ("Which photos have no heart?", "unrated"),
+    ("What colour is the car of this photo?", "colour"),
+    ("Propose hearts and a title for a photo", "propose"),
+], "assistant_right")
+
+
+def captions(model):
+    return model["captions_wrong_english_of_40"] + model["captions_wrong_others_of_40"]
+
+
+def graphs(name, title, charts):
+    """Small graphs, two side by side: the units of their numbers differ."""
+    picture = Picture(title)
+    for at, chart in enumerate(charts):
+        bars(picture, at % 2 * (WIDE / 2 + 15), 58 + at // 2 * 245, *chart)
+    picture.save(name)
+
+
+graphs("photos", "Looking at photos: speed, energy, quality", [
+    ("Minutes for 1,000 photos", "less is better", [model["seconds_per_photo"] * 1000 / 60 for model in MODELS]),
+    ("Watt-hours for 1,000 photos, graphics card only", "less is better", [model["wh_per_1000_photos"] for model in MODELS]),
+    ("Expected things found", "more is better", [model["found_of_152"] / 1.52 for model in MODELS], " %"),
+    ("Captions with a mistake, in six languages", "less is better", [captions(model) / 0.8 for model in MODELS], " %"),
+])
+graphs("speed", "Writing and starting", [
+    ("Tokens per second", "more is better", [model["tokens_per_second"] for model in MODELS]),
+    ("Seconds to load the model", "less is better", [model["seconds_to_load"] for model in MODELS], " s", 1),
+])
+graphs("whole-test", "The whole test, each model alone", [
+    ("Minutes", "less is better", [model["whole_test"]["minutes"] for model in MODELS]),
+    ("Watt-hours, graphics card only", "less is better", [model["whole_test"]["wh"] for model in MODELS], " Wh", 1),
+])
+
+# The closer to the corner at the bottom left, the better.
+picture = Picture("Fast, or right? Time and mistakes on photos")
+LEFT, TOP, LONG, TALL = 60, 66, 760, 330
+picture.text(LEFT - 40, TOP - 8, "Wrong captions, of 80", size=12, color=SOFT)
+for value in range(0, 17, 4):
+    y = TOP + TALL - value / 16 * TALL
+    picture.line(LEFT, y, LEFT + LONG, y, SOFT if value == 0 else GRID)
+    picture.text(LEFT - 10, y + 5, f"{value}", size=12, anchor="end", color=SOFT)
+for value in range(0, 9):
+    picture.text(LEFT + value / 8 * LONG, TOP + TALL + 20, f"{value}", size=12, anchor="middle", color=SOFT)
+picture.text(LEFT + LONG / 2, TOP + TALL + 42, "Seconds per photo", size=12, anchor="middle", color=SOFT)
+for model in MODELS:
+    x, y = LEFT + model["seconds_per_photo"] / 8 * LONG, TOP + TALL - captions(model) / 16 * TALL
+    picture.parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{BLUE}"/>')
+    # Its name would touch the next one on the right.
+    left = model["name"] == "qwen3-vl:4b-instruct"
+    picture.text(x + (-11 if left else 11), y + 4, model["name"], size=13, anchor="end" if left else "start")
+picture.save("speed-mistakes")
+
+picture = Picture("The 80 captions of each model")
+KINDS = [("right", GREEN), ("right, but badly written", ORANGE), ("with a mistake", RED)]
+picture.legend(0, 52, KINDS)
+for at, model in enumerate(MODELS):
+    x, y = WIDE / 8 + at % 4 * WIDE / 4, 130 + at // 4 * 190
+    counts = list(model["captions_of_80"].values())
+    picture.pie(x, y, 55, list(zip(counts, (GREEN, ORANGE, RED))))
+    picture.text(x, y + 76, model["name"], size=13, bold=True, anchor="middle")
+    picture.text(x, y + 94, " + ".join(map(str, counts)), size=12, anchor="middle", color=SOFT)
+picture.save("captions-pies")
+
+picture = Picture("All the analyses of 1,000 photos, with qwen3.5:4b")
+WORKS = [("Quality, look-alikes, faces", BLUE), ("Reading text", GREEN), ("Describing: graphics card", ORANGE), ("Describing: rest of the laptop", PURPLE)]
+picture.legend(0, 52, WORKS)
+for x, what, slices, unit in [
+    (215, "Energy: about 80 Wh", [(6, BLUE), (15, GREEN), (34, ORANGE), (27, PURPLE)], "Wh"),
+    (645, "Time: about 1 h 35", [(10, BLUE), (25, GREEN), (58, ORANGE)], "min"),
+]:
+    y, whole, turned = 226, sum(value for value, _ in slices), 0
+    picture.text(x, 86, what, bold=True, anchor="middle")
+    picture.pie(x, y, 90, slices)
+    for value, _ in slices:
+        middle = 2 * math.pi * (turned + value / 2) / whole
+        picture.text(x + 122 * math.sin(middle), y + 5 - 110 * math.cos(middle), f"{value} {unit}", size=13, anchor="middle")
+        turned += value
+picture.save("analyses-pies")
+
+picture = Picture("Balanced or performance: the same photos, the same answers")
+picture.legend(0, 52, [("balanced", BLUE), ("performance", ORANGE)])
+BOTH = [model for model in MODELS if "performance_mode" in model]
+for at, (what, name, unit, digits) in enumerate([
+    ("Seconds per photo", "seconds_per_photo", " s", 1),
+    ("Energy for 1,000 photos", "wh_per_1000_photos", " Wh", 0),
+    ("Power of the graphics card", "watts", " W", 0),
+    ("Hottest the card got", "hottest_c", " °C", 0),
 ]):
-    x, y = at % 2 * (WIDE / 2 + 15), 58 + at // 2 * 245
+    x, y = at % 2 * (WIDE / 2 + 15), 88 + at // 2 * 155
+    values = [(model["name"], mode[name], color) for model in BOTH for mode, color in ((model, BLUE), (model["performance_mode"], ORANGE))]
     picture.text(x, y, what, bold=True)
-    picture.text(x, y + 17, better, size=12, color=SOFT)
-    left = x + 150
-    for row, (value, model) in enumerate(zip(values, MODELS)):
-        long = value / max(values) * 205
-        picture.text(left - 8, y + 42 + row * 23, model["name"], size=12, anchor="end")
-        picture.bar(left, y + 28 + row * 23, long, 19, BLUE)
-        picture.text(left + long + 8, y + 42 + row * 23, f"{value:.0f}{unit}", size=13)
-    picture.line(left, y + 26, left, y + 212, SOFT)
-picture.save("photos")
+    for row, (model, value, color) in enumerate(values):
+        down = y + 14 + row * 23 + row // 2 * 10
+        if row % 2 == 0:
+            picture.text(x + 92, down + 26, model, size=13, anchor="end")
+        wide = value / max(value for _, value, _ in values) * 255
+        picture.bar(x + 100, down, wide, 21, color)
+        picture.text(x + 108 + wide, down + 15, f"{value:.{digits}f}{unit}", size=13)
+    picture.line(x + 100, y + 12, x + 100, y + 120, SOFT)
+picture.save("power-modes")
 
 picture = Picture("Memory needed on the graphics card")
 picture.legend(0, 52, [("for photos", BLUE), ("more for long texts and the assistant", ORANGE)])
@@ -166,3 +341,8 @@ picture.line(LEFT, 82, LEFT, 328, SOFT)
 picture.line(CARD, 82, CARD, 328, SOFT, 1.5, dashed=True)
 picture.text(CARD, 74, "the card: 8 GB", size=12, anchor="middle", color=SOFT)
 picture.save("memory")
+
+graphs("laptop-memory", "Memory of the laptop that Ollama takes", [
+    ("Just loaded", "less is better", [model["laptop_memory_loaded_gb"] for model in MODELS], " GB", 1),
+    ("At most, after many questions", "less is better", [model["laptop_memory_most_gb"] for model in MODELS], " GB", 1),
+])

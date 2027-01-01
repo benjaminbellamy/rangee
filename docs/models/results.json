@@ -54,7 +54,81 @@
    "manual": 3.1,
    "script": 5.0,
    "assistant": 3.1,
-   "commons": 9.8
+   "commons": 9.8,
+   "question": 1.6
+  },
+  "scripts_right": [
+   "stars-person",
+   "red",
+   "album",
+   "lens",
+   "ask",
+   "impossible",
+   "end",
+   "name",
+   "nil"
+  ],
+  "assistant_right": [
+   "count",
+   "best",
+   "june",
+   "horses",
+   "last",
+   "compare"
+  ],
+  "captions_wrong_by_language": {
+   "French": 0,
+   "German": 1,
+   "Spanish": 2,
+   "Italian": 0,
+   "Dutch": 0
+  },
+  "captions_bad_by_language": {
+   "French": 1,
+   "German": 0,
+   "Spanish": 0,
+   "Italian": 1,
+   "Dutch": 2
+  },
+  "captions_of_80": {
+   "right": 73,
+   "only_bad_language": 4,
+   "wrong": 3
+  },
+  "found_free_of_73": 67,
+  "found_private_of_79": 68,
+  "keywords_each": 6.8,
+  "manual_parts_of_12": 9,
+  "memory_gb_by_context": {
+   "2048": 3.1,
+   "4096": 3.2,
+   "6144": 3.3,
+   "8192": 3.4,
+   "16384": 3.7
+  },
+  "wh_per_1000": {
+   "memory": 7.9,
+   "translate": 8.3,
+   "post": 10.5,
+   "address": 26.6,
+   "sort": 28.1,
+   "manual": 31.5,
+   "script": 49.5,
+   "assistant": 30.4,
+   "commons": 99.1,
+   "question": 11.0
+  },
+  "whole_test": {
+   "minutes": 11.8,
+   "wh": 6.9
+  },
+  "watts": 35,
+  "hottest_c": 57,
+  "performance_mode": {
+   "seconds_per_photo": 1.85,
+   "wh_per_1000_photos": 41.4,
+   "watts": 80,
+   "hottest_c": 74
   }
  },
  {
@@ -112,7 +186,80 @@
    "manual": 4.8,
    "script": 4.7,
    "assistant": 5.9,
-   "commons": 17.0
+   "commons": 17.0,
+   "question": 2.2
+  },
+  "scripts_right": [
+   "stars-person",
+   "night",
+   "red",
+   "album",
+   "lens",
+   "title",
+   "ask",
+   "end"
+  ],
+  "assistant_right": [
+   "count",
+   "largest",
+   "june",
+   "horses",
+   "last",
+   "compare"
+  ],
+  "captions_wrong_by_language": {
+   "French": 0,
+   "German": 1,
+   "Spanish": 0,
+   "Italian": 0,
+   "Dutch": 0
+  },
+  "captions_bad_by_language": {
+   "French": 1,
+   "German": 1,
+   "Spanish": 0,
+   "Italian": 0,
+   "Dutch": 1
+  },
+  "captions_of_80": {
+   "right": 76,
+   "only_bad_language": 3,
+   "wrong": 1
+  },
+  "found_free_of_73": 65,
+  "found_private_of_79": 67,
+  "keywords_each": 6.8,
+  "manual_parts_of_12": 9,
+  "memory_gb_by_context": {
+   "2048": 5.6,
+   "4096": 5.6,
+   "6144": 5.7,
+   "8192": 5.8,
+   "16384": 6.0
+  },
+  "wh_per_1000": {
+   "memory": 14.5,
+   "translate": 14.9,
+   "post": 18.6,
+   "address": 41.8,
+   "sort": 52.0,
+   "manual": 49.2,
+   "script": 47.0,
+   "assistant": 59.4,
+   "commons": 174.7,
+   "question": 17.5
+  },
+  "whole_test": {
+   "minutes": 17.3,
+   "wh": 10.2
+  },
+  "watts": 36,
+  "hottest_c": 62,
+  "performance_mode": {
+   "seconds_per_photo": 2.18,
+   "wh_per_1000_photos": 49.6,
+   "watts": 82,
+   "hottest_c": 75
   }
  },
  {
@@ -170,8 +317,74 @@
    "manual": 2.7,
    "script": 2.4,
    "assistant": 3.4,
-   "commons": 10.3
-  }
+   "commons": 10.3,
+   "question": 1.9
+  },
+  "scripts_right": [
+   "stars-person",
+   "red",
+   "trash",
+   "album",
+   "lens",
+   "ask",
+   "end",
+   "name"
+  ],
+  "assistant_right": [
+   "count",
+   "best",
+   "horses",
+   "compare",
+   "unrated"
+  ],
+  "captions_wrong_by_language": {
+   "French": 1,
+   "German": 0,
+   "Spanish": 0,
+   "Italian": 0,
+   "Dutch": 0
+  },
+  "captions_bad_by_language": {
+   "French": 1,
+   "German": 0,
+   "Spanish": 1,
+   "Italian": 2,
+   "Dutch": 0
+  },
+  "captions_of_80": {
+   "right": 74,
+   "only_bad_language": 4,
+   "wrong": 2
+  },
+  "found_free_of_73": 71,
+  "found_private_of_79": 75,
+  "keywords_each": 9.5,
+  "manual_parts_of_12": 10,
+  "memory_gb_by_context": {
+   "2048": 3.4,
+   "4096": 3.7,
+   "6144": 4.1,
+   "8192": 4.4,
+   "16384": 5.7
+  },
+  "wh_per_1000": {
+   "memory": 6.2,
+   "translate": 7.2,
+   "post": 9.4,
+   "address": 18.8,
+   "sort": 23.3,
+   "manual": 26.7,
+   "script": 22.2,
+   "assistant": 33.1,
+   "commons": 103.2,
+   "question": 14.0
+  },
+  "whole_test": {
+   "minutes": 11.3,
+   "wh": 6.4
+  },
+  "watts": 35,
+  "hottest_c": 61
  },
  {
   "name": "bonsai-2:9b",
@@ -228,8 +441,75 @@
    "manual": 3.4,
    "script": 3.6,
    "assistant": 3.4,
-   "commons": 8.4
-  }
+   "commons": 8.4,
+   "question": 1.9
+  },
+  "scripts_right": [
+   "stars-person",
+   "red",
+   "album",
+   "lens",
+   "title",
+   "ask",
+   "impossible",
+   "end",
+   "name"
+  ],
+  "assistant_right": [
+   "count",
+   "best",
+   "horses",
+   "compare",
+   "unrated"
+  ],
+  "captions_wrong_by_language": {
+   "French": 3,
+   "German": 0,
+   "Spanish": 0,
+   "Italian": 2,
+   "Dutch": 0
+  },
+  "captions_bad_by_language": {
+   "French": 1,
+   "German": 1,
+   "Spanish": 1,
+   "Italian": 3,
+   "Dutch": 2
+  },
+  "captions_of_80": {
+   "right": 67,
+   "only_bad_language": 7,
+   "wrong": 6
+  },
+  "found_free_of_73": 66,
+  "found_private_of_79": 74,
+  "keywords_each": 7.1,
+  "manual_parts_of_12": 11,
+  "memory_gb_by_context": {
+   "2048": 2.8,
+   "4096": 2.9,
+   "6144": 3.0,
+   "8192": 3.1,
+   "16384": 3.4
+  },
+  "wh_per_1000": {
+   "memory": 8.0,
+   "translate": 7.0,
+   "post": 9.9,
+   "address": 22.6,
+   "sort": 24.5,
+   "manual": 34.5,
+   "script": 34.1,
+   "assistant": 33.3,
+   "commons": 84.0,
+   "question": 14.1
+  },
+  "whole_test": {
+   "minutes": 10.9,
+   "wh": 6.2
+  },
+  "watts": 35,
+  "hottest_c": 57
  },
  {
   "name": "gemma4:e4b-it-qat",
@@ -286,8 +566,73 @@
    "manual": 2.0,
    "script": 3.0,
    "assistant": 2.1,
-   "commons": 7.1
-  }
+   "commons": 7.1,
+   "question": 1.2
+  },
+  "scripts_right": [
+   "stars-person",
+   "red",
+   "trash",
+   "album",
+   "lens",
+   "ask",
+   "impossible",
+   "end"
+  ],
+  "assistant_right": [
+   "count",
+   "largest",
+   "best",
+   "june"
+  ],
+  "captions_wrong_by_language": {
+   "French": 2,
+   "German": 1,
+   "Spanish": 2,
+   "Italian": 2,
+   "Dutch": 2
+  },
+  "captions_bad_by_language": {
+   "French": 0,
+   "German": 0,
+   "Spanish": 0,
+   "Italian": 0,
+   "Dutch": 0
+  },
+  "captions_of_80": {
+   "right": 66,
+   "only_bad_language": 0,
+   "wrong": 14
+  },
+  "found_free_of_73": 63,
+  "found_private_of_79": 67,
+  "keywords_each": 7.4,
+  "manual_parts_of_12": 10,
+  "memory_gb_by_context": {
+   "2048": 3.1,
+   "4096": 3.1,
+   "6144": 3.1,
+   "8192": 3.1,
+   "16384": 3.2
+  },
+  "wh_per_1000": {
+   "memory": 6.5,
+   "translate": 7.0,
+   "post": 9.0,
+   "address": 13.9,
+   "sort": 24.7,
+   "manual": 20.3,
+   "script": 29.3,
+   "assistant": 15.9,
+   "commons": 71.0,
+   "question": 6.4
+  },
+  "whole_test": {
+   "minutes": 8.6,
+   "wh": 4.7
+  },
+  "watts": 35,
+  "hottest_c": 56
  },
  {
   "name": "ministral-3:8b",
@@ -344,8 +689,75 @@
    "manual": 5.2,
    "script": 7.8,
    "assistant": 3.7,
-   "commons": 22.0
-  }
+   "commons": 22.0,
+   "question": 2.2
+  },
+  "scripts_right": [
+   "stars-person",
+   "night",
+   "red",
+   "trash",
+   "album",
+   "lens",
+   "impossible",
+   "end"
+  ],
+  "assistant_right": [
+   "count",
+   "best",
+   "horses",
+   "last",
+   "compare",
+   "unrated"
+  ],
+  "captions_wrong_by_language": {
+   "French": 4,
+   "German": 1,
+   "Spanish": 2,
+   "Italian": 1,
+   "Dutch": 1
+  },
+  "captions_bad_by_language": {
+   "French": 1,
+   "German": 1,
+   "Spanish": 0,
+   "Italian": 0,
+   "Dutch": 0
+  },
+  "captions_of_80": {
+   "right": 63,
+   "only_bad_language": 2,
+   "wrong": 15
+  },
+  "found_free_of_73": 63,
+  "found_private_of_79": 64,
+  "keywords_each": 7.6,
+  "manual_parts_of_12": 9,
+  "memory_gb_by_context": {
+   "2048": 5.6,
+   "4096": 5.9,
+   "6144": 6.1,
+   "8192": 6.7,
+   "16384": 7.0
+  },
+  "wh_per_1000": {
+   "memory": 11.7,
+   "translate": 12.6,
+   "post": 18.1,
+   "address": 35.2,
+   "sort": 44.4,
+   "manual": 52.1,
+   "script": 73.8,
+   "assistant": 32.7,
+   "commons": 224.6,
+   "question": 17.1
+  },
+  "whole_test": {
+   "minutes": 19.9,
+   "wh": 11.7
+  },
+  "watts": 36,
+  "hottest_c": 58
  },
  {
   "name": "mimo-v2.6:9b",
@@ -402,8 +814,75 @@
    "manual": 5.7,
    "script": 4.9,
    "assistant": 8.3,
-   "commons": 22.8
-  }
+   "commons": 22.8,
+   "question": 2.3
+  },
+  "scripts_right": [
+   "stars-person",
+   "red",
+   "album",
+   "lens",
+   "ask",
+   "impossible",
+   "name"
+  ],
+  "assistant_right": [
+   "count",
+   "largest",
+   "best",
+   "horses",
+   "last",
+   "compare",
+   "unrated"
+  ],
+  "captions_wrong_by_language": {
+   "French": 4,
+   "German": 0,
+   "Spanish": 0,
+   "Italian": 3,
+   "Dutch": 0
+  },
+  "captions_bad_by_language": {
+   "French": 0,
+   "German": 0,
+   "Spanish": 0,
+   "Italian": 0,
+   "Dutch": 0
+  },
+  "captions_of_80": {
+   "right": 67,
+   "only_bad_language": 0,
+   "wrong": 13
+  },
+  "found_free_of_73": 68,
+  "found_private_of_79": 74,
+  "keywords_each": 8.4,
+  "manual_parts_of_12": 11,
+  "memory_gb_by_context": {
+   "2048": 5.6,
+   "4096": 5.6,
+   "6144": 5.7,
+   "8192": 5.8,
+   "16384": 6.0
+  },
+  "wh_per_1000": {
+   "memory": 16.4,
+   "translate": 15.0,
+   "post": 17.4,
+   "address": 28.6,
+   "sort": 42.2,
+   "manual": 58.7,
+   "script": 48.8,
+   "assistant": 84.7,
+   "commons": 235.6,
+   "question": 18.1
+  },
+  "whole_test": {
+   "minutes": 21.5,
+   "wh": 12.9
+  },
+  "watts": 36,
+  "hottest_c": 57
  },
  {
   "name": "lfm3-vl:2b",
@@ -460,7 +939,67 @@
    "manual": 1.1,
    "script": 3.2,
    "assistant": 1.7,
-   "commons": 3.7
-  }
+   "commons": 3.7,
+   "question": 1.1
+  },
+  "scripts_right": [
+   "ask",
+   "end",
+   "nil"
+  ],
+  "assistant_right": [
+   "count",
+   "largest",
+   "horses",
+   "compare"
+  ],
+  "captions_wrong_by_language": {
+   "French": 3,
+   "German": 0,
+   "Spanish": 1,
+   "Italian": 0,
+   "Dutch": 1
+  },
+  "captions_bad_by_language": {
+   "French": 13,
+   "German": 5,
+   "Spanish": 4,
+   "Italian": 3,
+   "Dutch": 5
+  },
+  "captions_of_80": {
+   "right": 47,
+   "only_bad_language": 26,
+   "wrong": 7
+  },
+  "found_free_of_73": 69,
+  "found_private_of_79": 66,
+  "keywords_each": 6.7,
+  "manual_parts_of_12": 10,
+  "memory_gb_by_context": {
+   "2048": 1.6,
+   "4096": 1.6,
+   "6144": 1.6,
+   "8192": 1.7,
+   "16384": 1.7
+  },
+  "wh_per_1000": {
+   "memory": 2.9,
+   "translate": 2.9,
+   "post": 5.8,
+   "address": 5.1,
+   "sort": 10.6,
+   "manual": 10.8,
+   "script": 30.9,
+   "assistant": 15.6,
+   "commons": 35.8,
+   "question": 6.0
+  },
+  "whole_test": {
+   "minutes": 4.8,
+   "wh": 2.5
+  },
+  "watts": 35,
+  "hottest_c": 60
  }
 ]

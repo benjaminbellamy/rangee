@@ -109,7 +109,7 @@ Linux.
   1000 fotos gastan unos 80 Wh: 6 para la calidad, las fotos parecidas y las
   caras, 15 para leer el texto, y unos 61 para el LLM que las describe. Es
   una bombilla de 10 W encendida durante 8 horas. [Cómo se midió, en
-  inglés](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md#all-the-analyses-of-1000-photos)
+  inglés](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md#all-the-analyses-of-1000-photos)
 
 ### Tu libertad
 

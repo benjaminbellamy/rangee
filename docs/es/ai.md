@@ -113,7 +113,7 @@ anticuada.
   10 GB después de muchas preguntas.
 
 [Todos los resultados, los errores y cómo se midió, en
-inglés](https://github.com/benjaminbellamy/rangee/blob/main/docs/models.md)
+inglés](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md)
 
 ### Instalar un modelo
 

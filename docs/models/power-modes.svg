@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="361" viewBox="0 0 860 361" font-family="sans-serif">
+<title>Balanced or performance: the same photos, the same answers</title>
+<style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"]{fill:#e8eaed}[stroke="#1f2328"]{stroke:#e8eaed}
+[fill="#57606a"]{fill:#a9b1ba}[stroke="#57606a"]{stroke:#a9b1ba}
+[fill="#d0d7de"]{fill:#3d444d}[stroke="#d0d7de"]{stroke:#3d444d}
+[fill="#257de0"]{fill:#338ced}[stroke="#257de0"]{stroke:#338ced}
+[fill="#f47230"]{fill:#e76624}[stroke="#f47230"]{stroke:#e76624}
+[fill="#00b894"]{fill:#00a888}[stroke="#00b894"]{stroke:#00a888}
+[fill="#7764d8"]{fill:#b0a4f5}[stroke="#7764d8"]{stroke:#b0a4f5}
+[fill="#c4123a"]{fill:#ff7a90}[stroke="#c4123a"]{stroke:#ff7a90}
+[fill="#c9efd2"]{fill:#1c4b2b}[stroke="#c9efd2"]{stroke:#1c4b2b}
+[fill="#fdeeb5"]{fill:#57480c}[stroke="#fdeeb5"]{stroke:#57480c}
+[fill="#fbd0cd"]{fill:#642826}[stroke="#fbd0cd"]{stroke:#642826}
+}
+</style>
+<text x="0" y="22" font-size="18" text-anchor="start" fill="#1f2328" font-weight="bold">Balanced or performance: the same photos, the same answers</text>
+<rect x="0" y="42" width="12" height="12" rx="3" fill="#257de0"/>
+<text x="18" y="52" font-size="13" text-anchor="start" fill="#1f2328">balanced</text>
+<rect x="100" y="42" width="12" height="12" rx="3" fill="#f47230"/>
+<text x="118" y="52" font-size="13" text-anchor="start" fill="#1f2328">performance</text>
+<text x="0" y="88" font-size="14" text-anchor="start" fill="#1f2328" font-weight="bold">Seconds per photo</text>
+<text x="92" y="128" font-size="13" text-anchor="end" fill="#1f2328">qwen3.5:4b</text>
+<path d="M100 102h186.567a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-186.567z" fill="#257de0"/>
+<text x="298.567" y="117" font-size="13" text-anchor="start" fill="#1f2328">3.5 s</text>
+<path d="M100 125h97.0171a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-97.0171z" fill="#f47230"/>
+<text x="209.017" y="140" font-size="13" text-anchor="start" fill="#1f2328">1.9 s</text>
+<text x="92" y="184" font-size="13" text-anchor="end" fill="#1f2328">qwen3.5:9b</text>
+<path d="M100 158h251a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-251z" fill="#257de0"/>
+<text x="363" y="173" font-size="13" text-anchor="start" fill="#1f2328">4.7 s</text>
+<path d="M100 181h115.036a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-115.036z" fill="#f47230"/>
+<text x="227.036" y="196" font-size="13" text-anchor="start" fill="#1f2328">2.2 s</text>
+<line x1="100" y1="100" x2="100" y2="208" stroke="#57606a" stroke-width="1"/>
+<text x="445" y="88" font-size="14" text-anchor="start" fill="#1f2328" font-weight="bold">Energy for 1,000 photos</text>
+<text x="537" y="128" font-size="13" text-anchor="end" fill="#1f2328">qwen3.5:4b</text>
+<path d="M545 102h170.798a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-170.798z" fill="#257de0"/>
+<text x="727.798" y="117" font-size="13" text-anchor="start" fill="#1f2328">34 Wh</text>
+<path d="M545 125h208.843a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-208.843z" fill="#f47230"/>
+<text x="765.843" y="140" font-size="13" text-anchor="start" fill="#1f2328">41 Wh</text>
+<text x="537" y="184" font-size="13" text-anchor="end" fill="#1f2328">qwen3.5:9b</text>
+<path d="M545 158h236.091a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-236.091z" fill="#257de0"/>
+<text x="793.091" y="173" font-size="13" text-anchor="start" fill="#1f2328">47 Wh</text>
+<path d="M545 181h251a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-251z" fill="#f47230"/>
+<text x="808" y="196" font-size="13" text-anchor="start" fill="#1f2328">50 Wh</text>
+<line x1="545" y1="100" x2="545" y2="208" stroke="#57606a" stroke-width="1"/>
+<text x="0" y="243" font-size="14" text-anchor="start" fill="#1f2328" font-weight="bold">Power of the graphics card</text>
+<text x="92" y="283" font-size="13" text-anchor="end" fill="#1f2328">qwen3.5:4b</text>
+<path d="M100 257h104.841a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-104.841z" fill="#257de0"/>
+<text x="216.841" y="272" font-size="13" text-anchor="start" fill="#1f2328">35 W</text>
+<path d="M100 280h244.78a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-244.78z" fill="#f47230"/>
+<text x="356.78" y="295" font-size="13" text-anchor="start" fill="#1f2328">80 W</text>
+<text x="92" y="339" font-size="13" text-anchor="end" fill="#1f2328">qwen3.5:9b</text>
+<path d="M100 313h107.951a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-107.951z" fill="#257de0"/>
+<text x="219.951" y="328" font-size="13" text-anchor="start" fill="#1f2328">36 W</text>
+<path d="M100 336h251a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-251z" fill="#f47230"/>
+<text x="363" y="351" font-size="13" text-anchor="start" fill="#1f2328">82 W</text>
+<line x1="100" y1="255" x2="100" y2="363" stroke="#57606a" stroke-width="1"/>
+<text x="445" y="243" font-size="14" text-anchor="start" fill="#1f2328" font-weight="bold">Hottest the card got</text>
+<text x="537" y="283" font-size="13" text-anchor="end" fill="#1f2328">qwen3.5:4b</text>
+<path d="M545 257h189.8a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-189.8z" fill="#257de0"/>
+<text x="746.8" y="272" font-size="13" text-anchor="start" fill="#1f2328">57 °C</text>
+<path d="M545 280h247.6a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-247.6z" fill="#f47230"/>
+<text x="804.6" y="295" font-size="13" text-anchor="start" fill="#1f2328">74 °C</text>
+<text x="537" y="339" font-size="13" text-anchor="end" fill="#1f2328">qwen3.5:9b</text>
+<path d="M545 313h206.8a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-206.8z" fill="#257de0"/>
+<text x="763.8" y="328" font-size="13" text-anchor="start" fill="#1f2328">62 °C</text>
+<path d="M545 336h251a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-251z" fill="#f47230"/>
+<text x="808" y="351" font-size="13" text-anchor="start" fill="#1f2328">75 °C</text>
+<line x1="545" y1="255" x2="545" y2="363" stroke="#57606a" stroke-width="1"/>
+</svg>

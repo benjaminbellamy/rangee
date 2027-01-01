@@ -2576,8 +2576,7 @@ pagina web, ogni foto conserva la sua filigrana.
 ### Controllare una filigrana
 
 Una delle proprie foto compare su un sito, e ci si chiede da dove sia stata
-presa. Premere **Condividi**, poi **Controlla una filigrana…**. È anche nel
-menu in alto a destra.
+presa. Premere **Condividi**, poi **Controlla una filigrana…**.
 
 Dare l'immagine a *rangée*, o una sua schermata:
 
@@ -2597,7 +2596,7 @@ foto, o una copia molto modificata, può non essere riconosciuto.
 
 ### Verificare
 
-**Verifica le raccolte**, nel menù in alto a destra, rilegge ogni file e lo
+**Verifica le raccolte**, nella pagina iniziale, rilegge ogni file e lo
 confronta con la somma di controllo registrata al momento dell'importazione.
 Scegliere tutte le raccolte aperte, una di esse o un album. I file danneggiati,
 mancanti e sconosciuti sono elencati nel Registro. Una raccolta intera richiede

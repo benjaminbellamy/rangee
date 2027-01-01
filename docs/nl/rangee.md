@@ -2623,8 +2623,7 @@ dat als webpagina is gedeeld, houdt elke foto haar watermerk.
 ### Een watermerk controleren
 
 U vindt een van uw foto’s op een website en vraagt u af waar die vandaan is
-gehaald. Klik op **Delen** en dan op **Watermerk controleren…**. Het staat ook
-in het menu rechtsboven.
+gehaald. Klik op **Delen** en dan op **Watermerk controleren…**.
 
 Geef de afbeelding aan *rangée*, of een schermafbeelding ervan:
 
@@ -2645,11 +2644,11 @@ niet herkend.
 
 ### Verifiëren
 
-**De verzamelingen verifiëren**, in het menu rechtsboven, leest elk bestand
-opnieuw en vergelijkt het met de controlesom die bij het importeren is
-vastgelegd. Kies alle open verzamelingen, een ervan of één album. Beschadigde,
-ontbrekende en onbekende bestanden worden in het Logboek vermeld. Een hele
-verzameling duurt uren; een controle kan worden gestopt en hervat.
+**De verzamelingen verifiëren**, op de startpagina, leest elk bestand opnieuw
+en vergelijkt het met de controlesom die bij het importeren is vastgelegd. Kies
+alle open verzamelingen, een ervan of één album. Beschadigde, ontbrekende en
+onbekende bestanden worden in het Logboek vermeld. Een hele verzameling duurt
+uren; een controle kan worden gestopt en hervat.
 
 ### Gezondheid van uw schijf
 

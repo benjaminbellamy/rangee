@@ -5426,17 +5426,14 @@ msgstr "Nessun segnalibro"
 msgid "Bookmarks"
 msgstr "Segnalibri"
 
-msgid "Open a library…"
-msgstr "Apri una raccolta…"
-
 msgid "About rangée"
 msgstr "Informazioni su rangée"
 
 msgid "Quit"
 msgstr "Esci"
 
-msgid "Verify the libraries, documentation, quit"
-msgstr "Verifica le raccolte, documentazione, esci"
+msgid "Documentation, version and licence, quit"
+msgstr "Documentazione, versione e licenza, esci"
 
 msgid "Full screen"
 msgstr "Schermo intero"
@@ -6374,6 +6371,9 @@ msgstr "Impossibile salvare le impostazioni"
 msgid "{} will not be shown again. Settings, Memories brings it back."
 msgstr "{} non apparirà più nei ricordi. Per ripristinare: Impostazioni, Ricordi."
 
+msgid "Open a library…"
+msgstr "Apri una raccolta…"
+
 msgid "Choose an empty folder for the new library"
 msgstr "Scegli una cartella vuota per la nuova raccolta"
 
@@ -7204,6 +7204,9 @@ msgstr "Inizia una nuova raccolta…"
 
 msgid "When your disk is full: your new photos go to another library, and the albums of the first stay where they are"
 msgstr "Quando il tuo disco è pieno: le tue foto nuove vanno in un'altra raccolta, e gli album della prima restano dove sono"
+
+msgid "From time to time: a disk can damage a photo without a word, and you want to know while a good copy is left"
+msgstr "Ogni tanto: un disco può danneggiare una foto senza avvisare, ed è meglio saperlo finché ne resta una copia buona"
 
 msgid "Import here"
 msgstr "Importa qui"

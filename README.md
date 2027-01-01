@@ -368,7 +368,6 @@ What is planned and not built yet, roughly in this order:
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.
-- **The main menu**, tidied up or removed: little is left in it.
 - **Ollama in scripts**: a Lua script asks a model about a photo, and uses the
   answer.
 - **Music for the slideshows**, under Creative Commons licences.

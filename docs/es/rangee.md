@@ -2584,8 +2584,7 @@ compartido como página web, cada foto conserva su marca de agua.
 ### Comprobar una marca de agua
 
 Encuentras una de tus fotos en un sitio web y te preguntas de dónde la tomaron.
-Pulsa **Compartir** y luego **Comprobar una marca de agua…**. También está en
-el menú de arriba a la derecha.
+Pulsa **Compartir** y luego **Comprobar una marca de agua…**.
 
 Dale la imagen a *rangée*, o una captura de pantalla:
 
@@ -2606,11 +2605,11 @@ cambiada.
 
 ### Verificar
 
-**Verificar las fototecas**, en el menú de arriba a la derecha, lee de nuevo
-cada archivo y lo compara con la suma de verificación registrada al importarlo.
-Elige todas las fototecas abiertas, una de ellas o un álbum. Los archivos
-dañados, los que faltan y los desconocidos aparecen en el Registro. Una
-fototeca entera tarda horas; una comprobación se puede detener y reanudar.
+**Verificar las fototecas**, en la página de inicio, lee de nuevo cada archivo
+y lo compara con la suma de verificación registrada al importarlo. Elige todas
+las fototecas abiertas, una de ellas o un álbum. Los archivos dañados, los que
+faltan y los desconocidos aparecen en el Registro. Una fototeca entera tarda
+horas; una comprobación se puede detener y reanudar.
 
 ### Salud de tu disco
 

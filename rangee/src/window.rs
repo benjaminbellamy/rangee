@@ -3129,7 +3129,10 @@ fn fill_share_menu(menu: &gio::Menu, actions: &str, accounts: &[Account]) {
     }
     if actions == "photo" {
         let found = gio::Menu::new();
-        found.append(Some(&tr("Check a watermark…")), Some("menu.copy"));
+        found.append(
+            Some(&tr("Check a watermark…")),
+            Some("photo.check-watermark"),
+        );
         menu.append_section(None, &found);
     }
 }
@@ -8693,39 +8696,24 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         || Message::Go(Place::Settings),
     ));
 
-    let menu_sections: [Vec<MenuEntry>; 2] = [
-        vec![
-            (tr("Open a library…"), "working-drive", || {
-                Message::ChooseDrive
-            }),
-            (tr("Verify the libraries"), "verify", || {
-                Message::Go(Place::Verify)
-            }),
-            (tr("Check a watermark…"), "copy", || Message::AskCopy),
-        ],
-        vec![
-            (tr("Documentation"), "help", || Message::Go(Place::Help)),
-            (tr("About rangée"), "about", || Message::About),
-            (tr("Quit"), "quit", || Message::Quit),
-        ],
+    let menu_entries: [MenuEntry; 3] = [
+        (tr("Documentation"), "help", || Message::Go(Place::Help)),
+        (tr("About rangée"), "about", || Message::About),
+        (tr("Quit"), "quit", || Message::Quit),
     ];
     let menu = gio::Menu::new();
     let menu_actions = gio::SimpleActionGroup::new();
-    for entries in menu_sections {
-        let section = gio::Menu::new();
-        for (label, name, message) in entries {
-            let action = gio::SimpleAction::new(name, None);
-            let sender = sender.clone();
-            action.connect_activate(move |_, _| post(&sender, message()));
-            menu_actions.add_action(&action);
-            section.append(Some(&label), Some(&format!("menu.{name}")));
-        }
-        menu.append_section(None, &section);
+    for (label, name, message) in menu_entries {
+        let action = gio::SimpleAction::new(name, None);
+        let sender = sender.clone();
+        action.connect_activate(move |_, _| post(&sender, message()));
+        menu_actions.add_action(&action);
+        menu.append(Some(&label), Some(&format!("menu.{name}")));
     }
     window.insert_action_group("menu", Some(&menu_actions));
     let menu_button = gtk::MenuButton::new();
     menu_button.set_icon_name("open-menu-symbolic");
-    menu_button.set_tooltip_text(Some(&tr("Verify the libraries, documentation, quit")));
+    menu_button.set_tooltip_text(Some(&tr("Documentation, version and licence, quit")));
     menu_button.add_css_class("flat");
     menu_button.set_menu_model(Some(&menu));
     // F10 opens it, as in other applications.
@@ -8776,7 +8764,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     // The same actions serve the menu of a photo and the line above them.
     let photo_actions = gio::SimpleActionGroup::new();
     let mut actions_need_ai = std::mem::take(&mut sidebar.actions_need_ai);
-    let selection_actions: [(&str, MessageMaker); 13] = [
+    let selection_actions: [(&str, MessageMaker); 14] = [
         ("here", || Message::OpenPhoto(OpenWith::Here)),
         ("full-screen", || Message::ToggleFullScreen),
         ("raw", || Message::OpenPhoto(OpenWith::Raw)),
@@ -8788,6 +8776,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         ("accounts", || {
             Message::ShowSettings(setting_pages::ACCOUNTS)
         }),
+        ("check-watermark", || Message::AskCopy),
         ("copy-image", || Message::CopyImage),
         ("copy-files", || Message::CopyFiles),
         ("move", || Message::MoveToAlbum),
@@ -23064,6 +23053,14 @@ impl Ui {
                 ),
                 || Message::StartDrive,
             ),
+            (
+                "rangee-health-symbolic",
+                tr("Verify the libraries"),
+                tr(
+                    "From time to time: a disk can damage a photo without a word, and you want to know while a good copy is left",
+                ),
+                || Message::Go(Place::Verify),
+            ),
         ] {
             let (button, _) = button_in_full(&self.sender, icon, &label, &tooltip, message);
             // Links, as those at the foot of the page, one under the other.
@@ -29452,7 +29449,7 @@ mod tests {
                 "Web page: photos… photo.link Some(3)",
                 "Immich: Family… photo.publish Some(5)",
                 "Pixelfed: Ada… photo.post Some(2)",
-                ": Check a watermark… menu.copy None",
+                ": Check a watermark… photo.check-watermark None",
             ]
         );
         // A post holds a few photos: a whole album does not go there.
@@ -29461,7 +29458,7 @@ mod tests {
             offered("photo", &accounts[3..4]),
             [
                 "No account to share with yet: Go to Accounts photo.accounts None",
-                ": Check a watermark… menu.copy None",
+                ": Check a watermark… photo.check-watermark None",
             ]
         );
     }

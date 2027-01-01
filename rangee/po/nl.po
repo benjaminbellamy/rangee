@@ -5426,17 +5426,14 @@ msgstr "Geen bladwijzer"
 msgid "Bookmarks"
 msgstr "Bladwijzers"
 
-msgid "Open a library…"
-msgstr "Een verzameling openen…"
-
 msgid "About rangée"
 msgstr "Over rangée"
 
 msgid "Quit"
 msgstr "Afsluiten"
 
-msgid "Verify the libraries, documentation, quit"
-msgstr "De verzamelingen verifiëren, documentatie, afsluiten"
+msgid "Documentation, version and licence, quit"
+msgstr "Documentatie, versie en licentie, afsluiten"
 
 msgid "Full screen"
 msgstr "Volledig scherm"
@@ -6374,6 +6371,9 @@ msgstr "Kon de instellingen niet opslaan"
 msgid "{} will not be shown again. Settings, Memories brings it back."
 msgstr "{} verschijnt niet meer in de terugblikken. Terughalen: Instellingen, Terugblikken."
 
+msgid "Open a library…"
+msgstr "Een verzameling openen…"
+
 msgid "Choose an empty folder for the new library"
 msgstr "Kies een lege map voor de nieuwe verzameling"
 
@@ -7204,6 +7204,9 @@ msgstr "Een nieuwe verzameling beginnen…"
 
 msgid "When your disk is full: your new photos go to another library, and the albums of the first stay where they are"
 msgstr "Als uw schijf vol is: uw nieuwe foto’s gaan naar een andere verzameling, en de albums van de eerste blijven waar ze zijn"
+
+msgid "From time to time: a disk can damage a photo without a word, and you want to know while a good copy is left"
+msgstr "Af en toe: een schijf kan een foto ongemerkt beschadigen, en dat wilt u weten zolang er nog een goede kopie is"
 
 msgid "Import here"
 msgstr "Hierheen importeren"

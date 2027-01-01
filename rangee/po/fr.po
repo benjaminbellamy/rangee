@@ -5426,17 +5426,14 @@ msgstr "Aucun favori"
 msgid "Bookmarks"
 msgstr "Favoris"
 
-msgid "Open a library…"
-msgstr "Ouvrir une photothèque…"
-
 msgid "About rangée"
 msgstr "À propos de rangée"
 
 msgid "Quit"
 msgstr "Quitter"
 
-msgid "Verify the libraries, documentation, quit"
-msgstr "Vérifier les photothèques, documentation, quitter"
+msgid "Documentation, version and licence, quit"
+msgstr "Documentation, version et licence, quitter"
 
 msgid "Full screen"
 msgstr "Plein écran"
@@ -6374,6 +6371,9 @@ msgstr "Impossible d’enregistrer les paramètres"
 msgid "{} will not be shown again. Settings, Memories brings it back."
 msgstr "{} ne sera plus montré dans les souvenirs. Pour changer d’avis : Paramètres, Souvenirs."
 
+msgid "Open a library…"
+msgstr "Ouvrir une photothèque…"
+
 msgid "Choose an empty folder for the new library"
 msgstr "Choisissez un dossier vide pour la nouvelle photothèque"
 
@@ -7204,6 +7204,9 @@ msgstr "Commencer une nouvelle photothèque…"
 
 msgid "When your disk is full: your new photos go to another library, and the albums of the first stay where they are"
 msgstr "Quand votre disque est plein : vos nouvelles photos vont dans une autre photothèque, et les albums de la première restent où ils sont"
+
+msgid "From time to time: a disk can damage a photo without a word, and you want to know while a good copy is left"
+msgstr "De temps en temps : un disque peut abîmer une photo sans rien dire, et il vaut mieux le savoir tant qu’il en reste une bonne copie"
 
 msgid "Import here"
 msgstr "Importer ici"

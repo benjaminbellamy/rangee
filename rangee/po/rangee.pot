@@ -5420,16 +5420,13 @@ msgstr ""
 msgid "Bookmarks"
 msgstr ""
 
-msgid "Open a library…"
-msgstr ""
-
 msgid "About rangée"
 msgstr ""
 
 msgid "Quit"
 msgstr ""
 
-msgid "Verify the libraries, documentation, quit"
+msgid "Documentation, version and licence, quit"
 msgstr ""
 
 msgid "Full screen"
@@ -6368,6 +6365,9 @@ msgstr ""
 msgid "{} will not be shown again. Settings, Memories brings it back."
 msgstr ""
 
+msgid "Open a library…"
+msgstr ""
+
 msgid "Choose an empty folder for the new library"
 msgstr ""
 
@@ -7197,6 +7197,9 @@ msgid "Start a new library…"
 msgstr ""
 
 msgid "When your disk is full: your new photos go to another library, and the albums of the first stay where they are"
+msgstr ""
+
+msgid "From time to time: a disk can damage a photo without a word, and you want to know while a good copy is left"
 msgstr ""
 
 msgid "Import here"

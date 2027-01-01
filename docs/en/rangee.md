@@ -2440,8 +2440,7 @@ its watermark.
 ### Check a watermark
 
 You find one of your photos on a website and wonder where it was taken from.
-Press **Share**, then **Check a watermark…**. It is also in the menu at the top
-right.
+Press **Share**, then **Check a watermark…**.
 
 Give the picture to *rangée*, or a screenshot of it:
 
@@ -2461,11 +2460,10 @@ changed a lot, may not be recognised.
 
 ### Verifying
 
-**Verify the libraries**, in the menu at the top right, reads every file again
-and compares it with the checksum recorded at import. Choose all the open
-libraries, one of them, or one album. Damaged, missing and unknown files are
-listed in the Log. A whole library takes hours; a check can be stopped and
-resumed.
+**Verify the libraries**, on the home page, reads every file again and compares
+it with the checksum recorded at import. Choose all the open libraries, one of
+them, or one album. Damaged, missing and unknown files are listed in the Log. A
+whole library takes hours; a check can be stopped and resumed.
 
 ### Health of your disk
 

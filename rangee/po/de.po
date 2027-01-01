@@ -5426,17 +5426,14 @@ msgstr "Kein Lesezeichen"
 msgid "Bookmarks"
 msgstr "Lesezeichen"
 
-msgid "Open a library…"
-msgstr "Eine Sammlung öffnen…"
-
 msgid "About rangée"
 msgstr "Info zu rangée"
 
 msgid "Quit"
 msgstr "Beenden"
 
-msgid "Verify the libraries, documentation, quit"
-msgstr "Sammlungen überprüfen, Dokumentation, beenden"
+msgid "Documentation, version and licence, quit"
+msgstr "Dokumentation, Version und Lizenz, beenden"
 
 msgid "Full screen"
 msgstr "Vollbild"
@@ -6374,6 +6371,9 @@ msgstr "Einstellungen konnten nicht gespeichert werden"
 msgid "{} will not be shown again. Settings, Memories brings it back."
 msgstr "{} erscheint nicht mehr in den Rückblicken. Zum Zurückholen: Einstellungen, Rückblicke."
 
+msgid "Open a library…"
+msgstr "Eine Sammlung öffnen…"
+
 msgid "Choose an empty folder for the new library"
 msgstr "Wählen Sie einen leeren Ordner für die neue Sammlung"
 
@@ -7204,6 +7204,9 @@ msgstr "Neue Sammlung beginnen…"
 
 msgid "When your disk is full: your new photos go to another library, and the albums of the first stay where they are"
 msgstr "Wenn Ihre Festplatte voll ist: Ihre neuen Fotos kommen in eine andere Sammlung, und die Alben der ersten bleiben, wo sie sind"
+
+msgid "From time to time: a disk can damage a photo without a word, and you want to know while a good copy is left"
+msgstr "Von Zeit zu Zeit: Eine Festplatte kann ein Foto unbemerkt beschädigen, und das sollten Sie wissen, solange es noch eine gute Kopie gibt"
 
 msgid "Import here"
 msgstr "Hierher importieren"

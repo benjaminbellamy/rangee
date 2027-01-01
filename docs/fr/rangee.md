@@ -2670,8 +2670,7 @@ Dans un album partagé en page web, chaque photo garde son filigrane.
 ### Vérifier un filigrane
 
 Vous trouvez une de vos photos sur un site et vous vous demandez d’où elle a
-été prise. Cliquez sur **Partager**, puis sur **Vérifier un filigrane…**. C’est
-aussi dans le menu en haut à droite.
+été prise. Cliquez sur **Partager**, puis sur **Vérifier un filigrane…**.
 
 Donnez l’image à *rangée*, ou une capture d’écran :
 
@@ -2691,11 +2690,11 @@ morceau de photo, ou une copie très modifiée, peut ne pas être reconnu.
 
 ### Vérifier
 
-**Vérifier les photothèques**, dans le menu en haut à droite, relit chaque
-fichier et le compare à la somme de contrôle enregistrée à l’import. Choisissez
-toutes les photothèques ouvertes, l’une d’elles, ou un album. Les fichiers
-endommagés, absents et inconnus sont listés dans le Journal. Une photothèque
-entière prend des heures ; un contrôle peut être arrêté et repris.
+**Vérifier les photothèques**, sur la page d’accueil, relit chaque fichier et
+le compare à la somme de contrôle enregistrée à l’import. Choisissez toutes les
+photothèques ouvertes, l’une d’elles, ou un album. Les fichiers endommagés,
+absents et inconnus sont listés dans le Journal. Une photothèque entière prend
+des heures ; un contrôle peut être arrêté et repris.
 
 ### Santé de votre disque
 

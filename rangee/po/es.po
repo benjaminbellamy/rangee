@@ -5426,17 +5426,14 @@ msgstr "Ningún marcador"
 msgid "Bookmarks"
 msgstr "Marcadores"
 
-msgid "Open a library…"
-msgstr "Abrir una fototeca…"
-
 msgid "About rangée"
 msgstr "Acerca de rangée"
 
 msgid "Quit"
 msgstr "Salir"
 
-msgid "Verify the libraries, documentation, quit"
-msgstr "Verificar las fototecas, documentación, salir"
+msgid "Documentation, version and licence, quit"
+msgstr "Documentación, versión y licencia, salir"
 
 msgid "Full screen"
 msgstr "Pantalla completa"
@@ -6374,6 +6371,9 @@ msgstr "No se pudo guardar la configuración"
 msgid "{} will not be shown again. Settings, Memories brings it back."
 msgstr "{} no volverá a aparecer en los recuerdos. Para recuperarlo: Configuración, Recuerdos."
 
+msgid "Open a library…"
+msgstr "Abrir una fototeca…"
+
 msgid "Choose an empty folder for the new library"
 msgstr "Elige una carpeta vacía para la fototeca nueva"
 
@@ -7204,6 +7204,9 @@ msgstr "Empezar una fototeca nueva…"
 
 msgid "When your disk is full: your new photos go to another library, and the albums of the first stay where they are"
 msgstr "Cuando tu disco está lleno: tus fotos nuevas van a otra fototeca, y los álbumes de la primera se quedan donde están"
+
+msgid "From time to time: a disk can damage a photo without a word, and you want to know while a good copy is left"
+msgstr "De vez en cuando: un disco puede dañar una foto sin avisar, y conviene saberlo mientras quede una copia buena"
 
 msgid "Import here"
 msgstr "Importar aquí"

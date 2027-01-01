@@ -2680,7 +2680,6 @@ Webseite geteilten Album behält jedes Foto sein Wasserzeichen.
 
 Sie finden eines Ihrer Fotos auf einer Website und fragen sich, woher es
 genommen wurde. Klicken Sie auf **Teilen**, dann auf **Wasserzeichen prüfen…**.
-Das steht auch im Menü oben rechts.
 
 Geben Sie *rangée* das Bild oder ein Bildschirmfoto davon:
 
@@ -2701,7 +2700,7 @@ nicht erkannt.
 
 ### Überprüfen
 
-**Sammlungen überprüfen** im Menü oben rechts liest jede Datei erneut und
+**Sammlungen überprüfen** auf der Startseite liest jede Datei erneut und
 vergleicht sie mit der beim Import aufgezeichneten Prüfsumme. Wählen Sie alle
 offenen Sammlungen, eine davon oder ein Album. Beschädigte, fehlende und
 unbekannte Dateien werden im Protokoll aufgeführt. Eine ganze Sammlung dauert

@@ -56,6 +56,12 @@ fn names_in(dir: &Path) -> Vec<String> {
     names
 }
 
+/// One of the portraits kept for these tests.
+fn portrait(name: &str) -> Vec<u8> {
+    let path = format!("{}/tests/faces/{name}", env!("CARGO_MANIFEST_DIR"));
+    fs::read(path).unwrap()
+}
+
 #[test]
 fn import_builds_the_tree_and_a_manifest_sha256sum_accepts() {
     let dir = tempfile::tempdir().unwrap();
@@ -2649,15 +2655,13 @@ fn a_series_ends_when_no_photo_was_taken_for_a_minute() {
 }
 
 #[test]
+#[cfg_attr(not(portraits), ignore = "needs the portraits")]
 fn the_face_of_a_photo_is_measured_and_kept() {
     let dir = tempfile::tempdir().unwrap();
     let card_root = card(
         &dir.path().join("card"),
         &[
-            (
-                "DSCF0001.JPG",
-                include_bytes!("faces/DSCF3822.jpg").to_vec(),
-            ),
+            ("DSCF0001.JPG", portrait("DSCF3822.jpg")),
             ("DSCF0002.JPG", checkers(20)),
         ],
     );
@@ -2753,15 +2757,13 @@ fn photos_keep_their_stars_until_their_grain_is_measured() {
 }
 
 #[test]
+#[cfg_attr(not(portraits), ignore = "needs the portraits")]
 fn measuring_and_looking_for_faces_can_each_be_asked_alone() {
     let dir = tempfile::tempdir().unwrap();
     let card_root = card(
         &dir.path().join("card"),
         &[
-            (
-                "DSCF0001.JPG",
-                include_bytes!("faces/DSCF3851.jpg").to_vec(),
-            ),
+            ("DSCF0001.JPG", portrait("DSCF3851.jpg")),
             ("DSCF0002.JPG", checkers(20)),
         ],
     );
@@ -2820,15 +2822,13 @@ fn measuring_and_looking_for_faces_can_each_be_asked_alone() {
 }
 
 #[test]
+#[cfg_attr(not(portraits), ignore = "needs the portraits")]
 fn erasing_forgets_what_was_worked_out_and_keeps_the_faces_the_user_named() {
     let dir = tempfile::tempdir().unwrap();
     let card_root = card(
         &dir.path().join("card"),
         &[
-            (
-                "DSCF0001.JPG",
-                include_bytes!("faces/DSCF3851.jpg").to_vec(),
-            ),
+            ("DSCF0001.JPG", portrait("DSCF3851.jpg")),
             ("DSCF0002.JPG", checkers(20)),
         ],
     );
@@ -2884,9 +2884,10 @@ fn erasing_forgets_what_was_worked_out_and_keeps_the_faces_the_user_named() {
 }
 
 #[test]
+#[cfg_attr(not(portraits), ignore = "needs the portraits")]
 fn faces_measured_before_where_they_are_was_kept_are_looked_at_once_more() {
     let dir = tempfile::tempdir().unwrap();
-    let portrait = include_bytes!("faces/DSCF3851.jpg").to_vec();
+    let portrait = portrait("DSCF3851.jpg");
     let card_root = card(
         &dir.path().join("card"),
         &[
@@ -2931,15 +2932,13 @@ fn faces_measured_before_where_they_are_was_kept_are_looked_at_once_more() {
 }
 
 #[test]
+#[cfg_attr(not(portraits), ignore = "needs the portraits")]
 fn the_clear_faces_of_a_photo_are_kept_with_its_measures() {
     let dir = tempfile::tempdir().unwrap();
     let card_root = card(
         &dir.path().join("card"),
         &[
-            (
-                "DSCF0001.JPG",
-                include_bytes!("faces/DSCF3851.jpg").to_vec(),
-            ),
+            ("DSCF0001.JPG", portrait("DSCF3851.jpg")),
             ("DSCF0002.JPG", checkers(20)),
         ],
     );
@@ -2979,6 +2978,7 @@ fn the_clear_faces_of_a_photo_are_kept_with_its_measures() {
 }
 
 #[test]
+#[cfg_attr(not(portraits), ignore = "needs the portraits")]
 fn faces_are_grouped_named_and_corrected_across_albums() {
     let dir = tempfile::tempdir().unwrap();
     let mut library = Library::open_or_create(&dir.path().join("drive")).unwrap();
@@ -2986,8 +2986,8 @@ fn faces_are_grouped_named_and_corrected_across_albums() {
     // second album.
     let mut albums = Vec::new();
     for (name, portrait) in [
-        ("Alone", include_bytes!("faces/DSCF3822.jpg").to_vec()),
-        ("Together", include_bytes!("faces/DSCF3851.jpg").to_vec()),
+        ("Alone", portrait("DSCF3822.jpg")),
+        ("Together", portrait("DSCF3851.jpg")),
     ] {
         let card_root = card(&dir.path().join(name), &[("DSCF0001.JPG", portrait)]);
         let album = import_card(&mut library, &card_root, &target(2026, 8, name)).album_dir;

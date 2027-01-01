@@ -898,6 +898,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(portraits), ignore = "needs the portraits")]
     fn the_face_of_a_portrait_is_measured() {
         let finder = FaceFinder::new().unwrap();
         let face = |name: &str| finder.look(&portrait(name)).unwrap().main.expect(name);
@@ -927,6 +928,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(portraits), ignore = "needs the portraits")]
     fn the_eyes_and_the_mouth_measured_are_told_where_they_are() {
         let finder = FaceFinder::new().unwrap();
         let looked = finder.look(&portrait("DSCF3822.jpg")).unwrap();
@@ -955,6 +957,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(portraits), ignore = "needs the portraits")]
     fn the_part_kept_holds_the_eyes_and_the_mouth_of_all() {
         let finder = FaceFinder::new().unwrap();
         // Two women, side by side.
@@ -979,6 +982,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(portraits), ignore = "needs the portraits")]
     fn clear_faces_tell_the_same_person_from_another() {
         let finder = FaceFinder::new().unwrap();
         let clear = |name: &str| finder.look(&portrait(name)).unwrap().clear;
@@ -1005,6 +1009,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(portraits), ignore = "needs the portraits")]
     fn a_blurred_face_is_measured_but_not_clear() {
         let finder = FaceFinder::new().unwrap();
         // Two faces: the larger one moved; the other is sharp.

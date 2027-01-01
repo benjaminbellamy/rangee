@@ -520,8 +520,8 @@ cargo test
 ```
 
 The tests of the face finder need three portraits that are not in the
-repository, because they show real people. Without them the tests of
-`rangee-core` do not build. They go in `rangee-core/tests/faces/`, as JPEG
+repository, because they show real people. Without them these tests are
+ignored, and the others run. They go in `rangee-core/tests/faces/`, as JPEG
 files 1920 pixels wide:
 
 - `DSCF3792.jpg`: two faces, the larger one blurred by movement with the

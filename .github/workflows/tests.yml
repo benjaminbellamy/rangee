@@ -1,0 +1,53 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The version used to write rangée: a newer one may warn of other things.
+  RUST: 1.98.1
+  CARGO_INCREMENTAL: 0
+  # Without them, what is kept for the next time is much smaller.
+  CARGO_PROFILE_DEV_DEBUG: 0
+
+jobs:
+  linux:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            gettext libadwaita-1-dev libclang-common-21-dev libclang1-21 \
+            libgphoto2-dev libgstreamer-plugins-base1.0-dev \
+            libgstreamer1.0-dev libgtk-4-dev libgtksourceview-5-dev \
+            libheif-dev libheif-plugin-jpegdec libheif-plugin-libde265 \
+            libshumate-dev libsqlite3-dev
+      - name: Install Rust
+        run: |
+          rustup toolchain install "$RUST" --profile minimal --component clippy,rustfmt
+          rustup default "$RUST"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: linux-${{ env.RUST }}-${{ hashFiles('Cargo.lock') }}
+      - name: Check the layout of the code
+        run: cargo fmt --all --check
+      - name: Look for mistakes
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Run the tests
+        run: cargo test --locked --no-fail-fast

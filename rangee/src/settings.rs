@@ -313,7 +313,7 @@ impl Sound {
 }
 /// How wide a photo may be shown in the grid, in pixels of the application.
 /// The widest stands for one photo on each row, however wide the window is.
-pub const THUMB_WIDTHS: std::ops::RangeInclusive<i32> = 120..=1284;
+pub const THUMB_WIDTHS: std::ops::RangeInclusive<i32> = 120..=10_000;
 const USUAL_THUMB_WIDTH: i32 = 240;
 /// How narrow the left panel may be made, and how wide it is at first.
 pub const NARROWEST_SIDEBAR: i32 = 160;

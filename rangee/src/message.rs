@@ -498,8 +498,8 @@ pub enum Message {
     },
     /// Quits, whatever is running.
     QuitNow,
-    /// How wide photos are to be shown in the grid.
-    ThumbWidthChosen(i32),
+    /// How many photos each row of the grid is to hold.
+    ColumnsChosen(i32),
     /// A frame of a film was made its small picture, and kept on the drive.
     FilmPicture {
         album: rangee_core::drives::Folder,

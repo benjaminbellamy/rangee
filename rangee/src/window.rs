@@ -275,18 +275,19 @@ fn thumb_rules(width: i32, tall: i32) -> String {
     )
 }
 
-/// How much wider each step of the slider makes the photos of the grid.
-const THUMB_STEP: f64 = 1.2;
-
-/// How far along the slider the width of a photo is, in steps.
-fn thumb_steps(width: i32) -> f64 {
-    (f64::from(width) / f64::from(*THUMB_WIDTHS.start())).log(THUMB_STEP)
+/// The most photos on a row the slider offers in a grid `room` wide: as
+/// many as fit at their narrowest.
+fn most_columns(room: i32) -> i32 {
+    grid_columns(room, *THUMB_WIDTHS.start())
 }
 
-/// How wide photos are asked to be, `steps` along the slider.
-fn thumb_width_at(steps: f64) -> i32 {
-    let width = f64::from(*THUMB_WIDTHS.start()) * THUMB_STEP.powf(steps);
-    (width.round() as i32).clamp(*THUMB_WIDTHS.start(), *THUMB_WIDTHS.end())
+/// How wide photos are asked to be for a grid `room` wide to hold
+/// `columns` of them on each row.
+fn width_for_columns(room: i32, columns: i32) -> i32 {
+    if columns <= 1 {
+        return *THUMB_WIDTHS.end();
+    }
+    (room / columns - CELL_GAP).clamp(*THUMB_WIDTHS.start(), *THUMB_WIDTHS.end() - 1)
 }
 
 /// The longer side the photos of the grid are read at from their files, to
@@ -3902,6 +3903,8 @@ pub struct Ui {
     darktable: std::cell::OnceCell<Option<Vec<String>>>,
     /// The size of the pictures in the photo grid.
     thumb_style: gtk::CssProvider,
+    /// The slider for how many photos a row holds, and what follows its moves.
+    thumb_size: (gtk::Scale, glib::SignalHandlerId),
     photos: gio::ListStore,
     pictures: Rc<RefCell<GridPictures>>,
     /// Counts the fillings of the photo grid, so that small pictures read
@@ -8991,21 +8994,16 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &thumb_style,
         gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
     );
-    let thumb_size = gtk::Scale::with_range(
-        gtk::Orientation::Horizontal,
-        0.0,
-        thumb_steps(*THUMB_WIDTHS.end()),
-        1.0,
-    );
-    thumb_size.set_value(thumb_steps(settings.thumb_width()));
+    // Each of its stops is one photo less on a row, down to one at its end.
+    // Made for the room of the grid once that is known.
+    let thumb_size = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0.0, 1.0, 1.0);
+    thumb_size.set_round_digits(0);
     thumb_size.set_size_request(140, -1);
     thumb_size.set_tooltip_text(Some(&tr("Size of the pictures")));
     let resized = sender.clone();
-    thumb_size.connect_value_changed(move |scale| {
-        post(
-            &resized,
-            Message::ThumbWidthChosen(thumb_width_at(scale.value())),
-        );
+    let thumb_size_moved = thumb_size.connect_value_changed(move |scale| {
+        let columns = scale.adjustment().upper() - scale.value() + 1.0;
+        post(&resized, Message::ColumnsChosen(columns as i32));
     });
     // What each key presses, on the page of photos.
     let mut pressed_by: Vec<KeyOf> = Vec::new();
@@ -11782,6 +11780,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         render_button,
         darktable: std::cell::OnceCell::new(),
         thumb_style,
+        thumb_size: (thumb_size, thumb_size_moved),
         photos,
         pictures,
         photo_round,
@@ -13235,7 +13234,9 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }
-            Message::ThumbWidthChosen(width) => {
+            Message::ColumnsChosen(columns) => {
+                let room = self.state.borrow().grid_room;
+                let width = width_for_columns(room, columns);
                 if let Err(error) = self.settings.set_thumb_width(width) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
@@ -13243,6 +13244,7 @@ impl Ui {
             }
             Message::GridRoom(room) => {
                 self.state.borrow_mut().grid_room = room;
+                self.fit_slider();
                 self.size_thumbs();
                 self.show_day();
             }
@@ -21689,6 +21691,18 @@ impl Ui {
             let title = format!("{} {name}", tr("XMP file:"));
             self.info_lines.append(&info_part(&title, &lines));
         }
+    }
+
+    /// Gives the slider one stop for each number of photos a row can hold,
+    /// and puts it on that of now.
+    fn fit_slider(&self) {
+        let most = f64::from(most_columns(self.state.borrow().grid_room));
+        let (slider, moved) = &self.thumb_size;
+        // Nobody moved it: the width asked for stays what it was.
+        slider.block_signal(moved);
+        slider.set_range(0.0, most - 1.0);
+        slider.set_value(most - f64::from(self.columns()));
+        slider.unblock_signal(moved);
     }
 
     /// Gives the photos of the grid the width asked for in the settings,
@@ -31094,16 +31108,18 @@ mod tests {
     }
 
     #[test]
-    fn the_end_of_the_slider_is_one_photo_on_each_row_however_wide_the_window() {
-        let end = thumb_width_at(thumb_steps(*THUMB_WIDTHS.end()));
-        for room in [400, 1500, 8000] {
-            assert_eq!(grid_columns(room, end), 1);
+    fn each_stop_of_the_slider_is_one_photo_less_on_a_row_however_wide_the_window() {
+        for room in [300, 1060, 1600, 2500, 5000] {
+            let most = most_columns(room);
+            assert!(most > 1);
+            for columns in 1..=most {
+                let width = width_for_columns(room, columns);
+                assert!(THUMB_WIDTHS.contains(&width));
+                assert_eq!(grid_columns(room, width), columns, "{room}");
+            }
         }
-        assert_eq!(thumb_width_at(0.0), *THUMB_WIDTHS.start());
-        // A width that was chosen comes back as it was.
-        assert_eq!(thumb_width_at(thumb_steps(480)), 480);
-        // Two photos on a row come before one.
-        assert!((0..13).any(|step| grid_columns(1500, thumb_width_at(f64::from(step))) == 2));
+        // One photo on a row stays one in a wider window.
+        assert_eq!(grid_columns(8000, width_for_columns(400, 1)), 1);
     }
 
     #[test]

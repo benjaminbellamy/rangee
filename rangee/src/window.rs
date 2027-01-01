@@ -28216,6 +28216,9 @@ impl Ui {
         let Some(drive) = drive else {
             return refused(tr("No drive receives the imports"));
         };
+        if lock::is_locked(&drive) {
+            return refused(album_places::locked_told(&drive));
+        }
         if let Err(error) = self.settings.remember_album(&mosaic.album) {
             self.say(&error.to_string());
         }

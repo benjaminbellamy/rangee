@@ -2537,6 +2537,51 @@ msgstr ""
 msgid "An album keeps the photos of an event together. Type part of its name, or the name of a new one"
 msgstr ""
 
+msgid "Music for the slideshows"
+msgstr ""
+
+msgid "Reading the list on the website…"
+msgstr ""
+
+msgid "I accept the licences of these pieces"
+msgstr ""
+
+msgid "The authors allow you to use their music under these conditions. You may need them if you show your slideshow in public"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "Delete the music"
+msgstr ""
+
+msgid "To make room on your computer, or to have silent slideshows. You can download it again"
+msgstr ""
+
+msgid "These pieces play in random order during your slideshows. They come from the website of rangée. Each one has its own licence: click it to read it."
+msgstr ""
+
+msgid "The music was not deleted"
+msgstr ""
+
+msgid "There is no music yet"
+msgstr ""
+
+msgid "all on your computer"
+msgstr ""
+
+msgid "{} still to download"
+msgstr ""
+
+msgid "The music is there: your next slideshow plays it."
+msgstr ""
+
+msgid "Download stopped. The pieces that came whole are kept."
+msgstr ""
+
+msgid "The music did not come whole:"
+msgstr ""
+
 msgid "This storage is not ready."
 msgstr ""
 
@@ -5690,6 +5735,15 @@ msgstr ""
 msgid "Each photo stays for"
 msgstr ""
 
+msgid "Download music"
+msgstr ""
+
+msgid "A slideshow is livelier with music. Nothing is downloaded before you accept the licences"
+msgstr ""
+
+msgid "Music"
+msgstr ""
+
 msgid "Tell when something went wrong"
 msgstr ""
 
@@ -6549,6 +6603,12 @@ msgid "Asking the server…"
 msgstr ""
 
 msgid "Not connected: the server was told no."
+msgstr ""
+
+msgid "The music is being downloaded: see the Tasks"
+msgstr ""
+
+msgid "Downloading the music of the slideshows"
 msgstr ""
 
 msgid "Choose the photo you found"
@@ -7878,6 +7938,11 @@ msgstr[1] ""
 
 msgid "Move {} photo to an album"
 msgid_plural "Move {} photos to an album"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} piece"
+msgid_plural "{} pieces"
 msgstr[0] ""
 msgstr[1] ""
 

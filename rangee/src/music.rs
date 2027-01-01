@@ -2,75 +2,29 @@
 //! plays them one after the other.
 
 use std::cell::Cell;
-use std::fs;
-use std::io;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use gst::prelude::*;
 use gtk::glib;
-use serde_json::Value;
+use rangee_core::music::Piece;
 
-/// The file that tells of the pieces, beside them.
-const LIST: &str = "music.json";
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct Piece {
-    file: PathBuf,
-    pub title: String,
-    pub artist: String,
-    pub licence: String,
-    /// The page of the licence.
-    pub terms: String,
-}
+/// The list of the pieces on the website: none until they are there.
+pub const ADDRESS: Option<&str> = None;
 
 /// Where the pieces are kept.
-fn folder() -> PathBuf {
+pub fn folder() -> PathBuf {
     glib::user_data_dir().join("rangee").join("music")
 }
 
 /// The pieces that can be played. The first call may take long: it readies
 /// what plays them too.
 pub fn ready() -> Result<Vec<Piece>, String> {
-    let pieces = pieces_in(&folder())?;
+    let pieces = rangee_core::music::kept(&folder()).map_err(|error| error.to_string())?;
     if !pieces.is_empty() {
         gst::init().map_err(|error| error.to_string())?;
     }
     Ok(pieces)
-}
-
-fn pieces_in(folder: &Path) -> Result<Vec<Piece>, String> {
-    let list = folder.join(LIST);
-    let text = match fs::read_to_string(&list) {
-        Ok(text) => text,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(error) => return Err(format!("{}: {error}", list.display())),
-    };
-    let damaged = || format!("{} is damaged", list.display());
-    let told: Value = serde_json::from_str(&text).map_err(|_| damaged())?;
-    let told = told["pieces"].as_array().ok_or_else(damaged)?;
-    let pieces: Option<Vec<Piece>> = told.iter().map(|piece| piece_of(folder, piece)).collect();
-    let pieces = pieces.ok_or_else(damaged)?;
-    Ok(pieces
-        .into_iter()
-        .filter(|piece| piece.file.is_file())
-        .collect())
-}
-
-fn piece_of(folder: &Path, told: &Value) -> Option<Piece> {
-    let word = |name: &str| told[name].as_str().map(str::to_string);
-    let file = word("file")?;
-    // A name alone: nothing outside of the folder is ever played.
-    if Path::new(&file).file_name()? != file.as_str() {
-        return None;
-    }
-    Some(Piece {
-        file: folder.join(file),
-        title: word("title")?,
-        artist: word("artist")?,
-        licence: word("licence")?,
-        terms: word("terms")?,
-    })
 }
 
 /// Puts them in an order drawn at random.
@@ -89,6 +43,8 @@ pub struct Player {
 struct Playing {
     element: gst::Element,
     pieces: Vec<Piece>,
+    /// Where each of them is.
+    addresses: Vec<String>,
     place: Cell<usize>,
     /// Playing or paused, as was last asked for.
     asked: Cell<gst::State>,
@@ -97,25 +53,17 @@ struct Playing {
 }
 
 impl Playing {
-    fn start(&self) -> Result<(), String> {
-        let piece = &self.pieces[self.place.get()];
-        let address =
-            glib::filename_to_uri(&piece.file, None).map_err(|error| error.to_string())?;
-        let started = self
-            .element
-            .set_state(gst::State::Null)
-            .and_then(|_| {
-                self.element.set_property("uri", address.as_str());
-                self.element.set_state(self.asked.get())
-            })
-            .map(|_| ());
-        started.map_err(|error| error.to_string())
+    /// What stops it comes as a message, as any other trouble does.
+    fn start(&self) {
+        let _ = self.element.set_state(gst::State::Null);
+        let address = &self.addresses[self.place.get()];
+        self.element.set_property("uri", address);
+        let _ = self.element.set_state(self.asked.get());
     }
 
     fn next(&self) {
         self.place.set((self.place.get() + 1) % self.pieces.len());
-        // What stops it comes as a message too, which goes on from there.
-        let _ = self.start();
+        self.start();
     }
 }
 
@@ -131,21 +79,28 @@ impl Player {
         let element = gst::ElementFactory::make("playbin")
             .build()
             .map_err(|error| error.to_string())?;
-        Player::on(element, pieces, playing, started, failed)
+        Player::on(element, &folder(), pieces, playing, started, failed)
     }
 
     fn on(
         element: gst::Element,
+        folder: &Path,
         pieces: Vec<Piece>,
         playing: bool,
         started: impl Fn(&Piece) + 'static,
         failed: impl Fn(String) + 'static,
     ) -> Result<Player, String> {
+        let address = |piece: &Piece| {
+            let address = glib::filename_to_uri(folder.join(&piece.file), None);
+            address.map(String::from).map_err(|error| error.to_string())
+        };
+        let addresses = pieces.iter().map(address).collect::<Result<_, _>>()?;
         // A picture inside the file must not open a window.
         element.set_property_from_str("flags", "audio+soft-volume");
         let playing = Rc::new(Playing {
             element,
             pieces,
+            addresses,
             place: Cell::new(0),
             asked: Cell::new(state(playing)),
             failed: Cell::new(0),
@@ -166,8 +121,8 @@ impl Player {
                         playing.next();
                     }
                     gst::MessageView::Error(error) => {
-                        let file = &playing.pieces[playing.place.get()].file;
-                        failed(format!("{}: {}", file.display(), error.error()));
+                        let title = &playing.pieces[playing.place.get()].title;
+                        failed(format!("“{title}”: {}", error.error()));
                         playing.failed.set(playing.failed.get() + 1);
                         if playing.failed.get() < playing.pieces.len() {
                             playing.next();
@@ -181,8 +136,7 @@ impl Player {
                 glib::ControlFlow::Continue
             })
             .map_err(|error| error.to_string())?;
-        // As in `next`.
-        let _ = playing.start();
+        playing.start();
         Ok(Player {
             playing,
             _watch: watch,
@@ -191,7 +145,7 @@ impl Player {
 
     pub fn set_playing(&self, playing: bool) {
         self.playing.asked.set(state(playing));
-        // As in `next`.
+        // As in `start`.
         let _ = self.playing.element.set_state(state(playing));
     }
 }
@@ -213,7 +167,10 @@ fn state(playing: bool) -> gst::State {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rangee_core::music::kept;
+    use serde_json::{Value, json};
     use std::cell::RefCell;
+    use std::fs;
     use std::time::{Duration, Instant};
 
     /// A tenth of a second of silence.
@@ -234,20 +191,18 @@ mod tests {
         wave
     }
 
-    fn told(file: &str) -> Value {
-        serde_json::json!({
-            "file": file, "title": format!("About {file}"), "artist": "Somebody",
-            "licence": "CC BY 4.0", "terms": "https://creativecommons.org/licenses/by/4.0/",
-        })
-    }
-
-    fn folder_with(files: &[(&str, &[u8])], list: &[Value]) -> tempfile::TempDir {
+    fn folder_with(files: &[(&str, &[u8])]) -> tempfile::TempDir {
         let folder = tempfile::tempdir().unwrap();
-        for (name, bytes) in files {
+        let told = files.iter().map(|(name, bytes)| {
             fs::write(folder.path().join(name), bytes).unwrap();
-        }
-        let list = serde_json::json!({ "pieces": list }).to_string();
-        fs::write(folder.path().join(LIST), list).unwrap();
+            json!({
+                "file": name, "title": format!("About {name}"), "artist": "Somebody",
+                "licence": "CC BY 4.0", "terms": "https://creativecommons.org/licenses/by/4.0/",
+                "page": "https://example.org/", "size": bytes.len(), "sha256": "",
+            })
+        });
+        let list = json!({ "pieces": told.collect::<Vec<Value>>() }).to_string();
+        fs::write(folder.path().join("music.json"), list).unwrap();
         folder
     }
 
@@ -267,7 +222,8 @@ mod tests {
                 let (heard, missed) = (titles.clone(), failed.clone());
                 let player = Player::on(
                     element,
-                    pieces_in(folder).unwrap(),
+                    folder,
+                    kept(folder).unwrap(),
                     true,
                     move |piece| heard.borrow_mut().push(piece.title.clone()),
                     move |_| missed.set(missed.get() + 1),
@@ -291,7 +247,7 @@ mod tests {
         let sound = silence();
         let files: [(&str, &[u8]); 3] =
             [("a.wav", &sound), ("b.wav", b"no sound"), ("c.wav", &sound)];
-        let folder = folder_with(&files, &[told("a.wav"), told("b.wav"), told("c.wav")]);
+        let folder = folder_with(&files);
         let (titles, failed) = played(folder.path(), |heard, _| heard < 3);
         assert_eq!(titles, ["About a.wav", "About c.wav", "About a.wav"]);
         assert_eq!(failed, 1);
@@ -300,7 +256,7 @@ mod tests {
     #[test]
     fn it_gives_up_when_no_piece_can_be_played() {
         let files: [(&str, &[u8]); 2] = [("a.wav", b"no sound"), ("b.wav", b"none")];
-        let folder = folder_with(&files, &[told("a.wav"), told("b.wav")]);
+        let folder = folder_with(&files);
         let since = Cell::new(None);
         let (titles, failed) = played(folder.path(), |_, failed| {
             if failed >= 2 && since.get().is_none() {
@@ -315,33 +271,10 @@ mod tests {
     }
 
     #[test]
-    fn only_the_pieces_that_are_there_are_told() {
-        let folder = folder_with(&[("a.wav", b"")], &[told("a.wav"), told("gone.wav")]);
-        let pieces = pieces_in(folder.path()).unwrap();
-        assert_eq!(pieces.len(), 1);
-        assert_eq!(pieces[0].title, "About a.wav");
-    }
-
-    #[test]
-    fn without_a_list_there_is_no_music() {
-        let folder = tempfile::tempdir().unwrap();
-        assert_eq!(pieces_in(folder.path()), Ok(Vec::new()));
-    }
-
-    #[test]
-    fn a_list_that_leads_elsewhere_is_refused() {
-        for file in ["../a.wav", "/etc/passwd", "b/a.wav", ".."] {
-            let folder = folder_with(&[], &[told(file)]);
-            assert!(pieces_in(folder.path()).is_err(), "{file}");
-        }
-    }
-
-    #[test]
     fn shuffling_loses_no_piece() {
         let names: Vec<String> = (0..9).map(|name| format!("{name}.wav")).collect();
         let files: Vec<(&str, &[u8])> = names.iter().map(|name| (&**name, &b""[..])).collect();
-        let list: Vec<Value> = names.iter().map(|name| told(name)).collect();
-        let pieces = pieces_in(folder_with(&files, &list).path()).unwrap();
+        let pieces = kept(folder_with(&files).path()).unwrap();
         let mut mixed = pieces.clone();
         shuffle(&mut mixed);
         mixed.sort_by(|one, other| one.file.cmp(&other.file));

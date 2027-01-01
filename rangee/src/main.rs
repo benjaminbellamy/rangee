@@ -54,6 +54,7 @@ mod mosaic_window;
 mod move_window;
 mod moving;
 mod music;
+mod music_window;
 mod navigation;
 mod news;
 mod online_backup;

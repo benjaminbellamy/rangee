@@ -53,6 +53,7 @@ pub mod memories;
 pub mod metadata;
 pub mod mosaic;
 pub mod moving;
+pub mod music;
 pub mod names;
 pub mod news;
 pub mod other_library;

@@ -131,7 +131,7 @@ use crate::shared_page::{self, SharedPage};
 use crate::shared_places;
 use crate::slideshow::{self, Slideshow};
 use crate::tasks::{self, SaidToCopy};
-use crate::{backup_window, costs_window};
+use crate::{backup_window, costs_window, music_window};
 use rangee_core::album_memory::AlbumAway;
 use rangee_core::memories::{Memory, Subject};
 
@@ -3871,6 +3871,7 @@ pub struct Ui {
     restore_window: RefCell<Weak<RestoreWindow>>,
     /// Whether photos are being brought back from a storage.
     restoring: Cell<bool>,
+    downloading_music: Cell<bool>,
     /// The storages, as they are now, for the menu of the albums and their
     /// page.
     storages: Rc<RefCell<Vec<Storage>>>,
@@ -10017,6 +10018,17 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         &left_label(&tr("Each photo stays for"), None),
         &stays,
     );
+    let music = match settings.music_address() {
+        Some(_) => {
+            let music = text_button(&sender, tr("Download music"), || Message::ShowMusic);
+            music.set_tooltip_text(Some(&tr(
+                "A slideshow is livelier with music. Nothing is downloaded before you accept the licences",
+            )));
+            music
+        }
+        None => later_button(&tr("Download music")),
+    };
+    setting_line(&table, &left_label(&tr("Music"), None), &music);
 
     table.heading(&tr("Messages"));
     for (kind, name, tooltip) in [
@@ -11761,6 +11773,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         backups_waiting: RefCell::default(),
         restore_window: RefCell::default(),
         restoring: Cell::new(false),
+        downloading_music: Cell::new(false),
         storages,
         albums_page,
         memories_page,
@@ -14141,6 +14154,26 @@ impl Ui {
                 self.accounts.point_at(id, &self.settings);
             }
             Message::ReadAccounts => self.accounts.show(&self.settings),
+            Message::ShowMusic => {
+                // Two downloads would write to the same files.
+                if self.downloading_music.get() {
+                    return self.say(&tr("The music is being downloaded: see the Tasks"));
+                }
+                if let Some(address) = self.settings.music_address() {
+                    music_window::open(&self.window, &self.sender, address);
+                }
+            }
+            Message::DownloadMusic(pieces) => {
+                let Some(address) = self.settings.music_address() else {
+                    return;
+                };
+                self.downloading_music.set(true);
+                let title = tr("Downloading the music of the slideshows");
+                let (task, cancel) = self.add_task(&title, true);
+                let sender = self.sender.clone();
+                music_window::spawn_download(sender, task, address, pieces, cancel);
+            }
+            Message::MusicDownloaded => self.downloading_music.set(false),
             Message::ShowCosts => {
                 self.costs.open();
                 self.look_for_costs();

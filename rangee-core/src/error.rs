@@ -141,6 +141,9 @@ pub enum Error {
     #[error("messages from the website: {0}")]
     News(String),
 
+    #[error("the music: {0}")]
+    Music(String),
+
     #[error("the device plugged by USB: {0}")]
     Device(String),
 }

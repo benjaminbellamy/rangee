@@ -12,13 +12,14 @@ use async_channel::Sender;
 use gettextrs::gettext as tr;
 use gtk::{gdk, gio, glib};
 use rangee_core::folder_db::FolderDb;
+use rangee_core::music::Piece;
 
 use crate::button_face::tooltip_with_key;
 use crate::heading::{self, Heading, Title};
 use crate::message::{Message, post};
 use crate::mosaic::{self, Mosaic};
 use crate::moving::{Face, Frame, Move};
-use crate::music::{self, Piece, Player};
+use crate::music::{self, Player};
 use crate::read_ahead::ReadAhead;
 use crate::tasks;
 use crate::window::digit;

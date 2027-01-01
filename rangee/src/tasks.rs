@@ -107,7 +107,7 @@ use crate::settings::{SharedPlace, Storage, WhyUnfinished};
 use crate::shared_places::{self, RoomLeft};
 use crate::window::folder_name;
 
-fn finish(sender: &Sender<Message>, task: u64, summary: String, failed: bool) {
+pub fn finish(sender: &Sender<Message>, task: u64, summary: String, failed: bool) {
     post(sender, Message::Log(summary.clone()));
     post(
         sender,

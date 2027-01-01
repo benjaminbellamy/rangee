@@ -2543,6 +2543,51 @@ msgstr "Het wordt een foto van dat album, met de datum van de nieuwste foto erin
 msgid "An album keeps the photos of an event together. Type part of its name, or the name of a new one"
 msgstr "Een album houdt de foto’s van een gebeurtenis bij elkaar. Typ een deel van de naam, of de naam van een nieuw album"
 
+msgid "Music for the slideshows"
+msgstr "Muziek voor de diavoorstellingen"
+
+msgid "Reading the list on the website…"
+msgstr "De lijst op de website wordt gelezen…"
+
+msgid "I accept the licences of these pieces"
+msgstr "Ik accepteer de licenties van deze stukken"
+
+msgid "The authors allow you to use their music under these conditions. You may need them if you show your slideshow in public"
+msgstr "De makers staan u toe hun muziek onder deze voorwaarden te gebruiken. Ze tellen vooral als u uw diavoorstelling in het openbaar toont"
+
+msgid "Download"
+msgstr "Downloaden"
+
+msgid "Delete the music"
+msgstr "De muziek verwijderen"
+
+msgid "To make room on your computer, or to have silent slideshows. You can download it again"
+msgstr "Om ruimte te maken op uw computer, of voor stille diavoorstellingen. U kunt ze opnieuw downloaden"
+
+msgid "These pieces play in random order during your slideshows. They come from the website of rangée. Each one has its own licence: click it to read it."
+msgstr "Deze stukken worden in willekeurige volgorde gespeeld tijdens uw diavoorstellingen. Ze komen van de website van rangée. Elk stuk heeft een eigen licentie: klik erop om die te lezen."
+
+msgid "The music was not deleted"
+msgstr "De muziek is niet verwijderd"
+
+msgid "There is no music yet"
+msgstr "Er is nog geen muziek"
+
+msgid "all on your computer"
+msgstr "allemaal op uw computer"
+
+msgid "{} still to download"
+msgstr "nog {} te downloaden"
+
+msgid "The music is there: your next slideshow plays it."
+msgstr "De muziek is er: uw volgende diavoorstelling speelt ze."
+
+msgid "Download stopped. The pieces that came whole are kept."
+msgstr "Downloaden gestopt. De stukken die heel zijn aangekomen blijven bewaard."
+
+msgid "The music did not come whole:"
+msgstr "De muziek is niet volledig aangekomen:"
+
 msgid "This storage is not ready."
 msgstr "Deze opslag is niet klaar."
 
@@ -5696,6 +5741,15 @@ msgstr "Langer als u over de foto’s praat terwijl u ze toont, korter als u all
 msgid "Each photo stays for"
 msgstr "Elke foto blijft"
 
+msgid "Download music"
+msgstr "Muziek downloaden"
+
+msgid "A slideshow is livelier with music. Nothing is downloaded before you accept the licences"
+msgstr "Een diavoorstelling is levendiger met muziek. Er wordt niets gedownload voordat u de licenties accepteert"
+
+msgid "Music"
+msgstr "Muziek"
+
 msgid "Tell when something went wrong"
 msgstr "Melden wanneer er iets misging"
 
@@ -6556,6 +6610,12 @@ msgstr "De server wordt gevraagd…"
 
 msgid "Not connected: the server was told no."
 msgstr "Niet verbonden: op de server is geweigerd."
+
+msgid "The music is being downloaded: see the Tasks"
+msgstr "De muziek wordt gedownload: zie de Taken"
+
+msgid "Downloading the music of the slideshows"
+msgstr "De muziek van de diavoorstellingen downloaden"
 
 msgid "Choose the photo you found"
 msgstr "De gevonden foto kiezen"
@@ -7886,6 +7946,11 @@ msgid "Move {} photo to an album"
 msgid_plural "Move {} photos to an album"
 msgstr[0] "{} foto naar een album verplaatsen"
 msgstr[1] "{} foto’s naar een album verplaatsen"
+
+msgid "{} piece"
+msgid_plural "{} pieces"
+msgstr[0] "{} stuk"
+msgstr[1] "{} stukken"
 
 msgid "{} photo is not there yet"
 msgid_plural "{} photos are not there yet"

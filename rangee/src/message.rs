@@ -12,6 +12,7 @@ use rangee_core::filter::Filter;
 use rangee_core::glance::Glance;
 use rangee_core::memories::{Memory, Subject};
 use rangee_core::metadata::Thumbnail;
+use rangee_core::music::Piece;
 use rangee_core::other_library::{Emptying, OtherAlbum};
 use rangee_core::scan::{SourceFile, Takes};
 use rangee_core::tally::{Counts, Tally};
@@ -1023,6 +1024,12 @@ pub enum Message {
     ShowAccount(u32),
     /// Tells again what uses each account.
     ReadAccounts,
+    /// Opens the window of the music of the slideshows.
+    ShowMusic,
+    /// Downloads these pieces, whose licences were accepted.
+    DownloadMusic(Vec<Piece>),
+    /// That is over, whatever came of it.
+    MusicDownloaded,
     /// Opens the window of what the storages cost.
     ShowCosts,
     /// Asks the companies what the storages cost.

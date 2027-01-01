@@ -2543,6 +2543,51 @@ msgstr "Se convierte en una foto de ese álbum, con la fecha de la foto más rec
 msgid "An album keeps the photos of an event together. Type part of its name, or the name of a new one"
 msgstr "Un álbum mantiene juntas las fotos de un evento. Escribe parte de su nombre, o el nombre de uno nuevo"
 
+msgid "Music for the slideshows"
+msgstr "Música para los pases de diapositivas"
+
+msgid "Reading the list on the website…"
+msgstr "Leyendo la lista en el sitio web…"
+
+msgid "I accept the licences of these pieces"
+msgstr "Acepto las licencias de estas piezas"
+
+msgid "The authors allow you to use their music under these conditions. You may need them if you show your slideshow in public"
+msgstr "Los autores te permiten usar su música con estas condiciones. Importan sobre todo si muestras tu pase de diapositivas en público"
+
+msgid "Download"
+msgstr "Descargar"
+
+msgid "Delete the music"
+msgstr "Eliminar la música"
+
+msgid "To make room on your computer, or to have silent slideshows. You can download it again"
+msgstr "Para hacer sitio en tu ordenador, o para tener pases de diapositivas en silencio. Puedes volver a descargarla"
+
+msgid "These pieces play in random order during your slideshows. They come from the website of rangée. Each one has its own licence: click it to read it."
+msgstr "Estas piezas suenan en orden aleatorio durante tus pases de diapositivas. Vienen del sitio web de rangée. Cada una tiene su propia licencia: haz clic en ella para leerla."
+
+msgid "The music was not deleted"
+msgstr "La música no se ha eliminado"
+
+msgid "There is no music yet"
+msgstr "Todavía no hay música"
+
+msgid "all on your computer"
+msgstr "todas en tu ordenador"
+
+msgid "{} still to download"
+msgstr "quedan {} por descargar"
+
+msgid "The music is there: your next slideshow plays it."
+msgstr "La música ya está: sonará en tu próximo pase de diapositivas."
+
+msgid "Download stopped. The pieces that came whole are kept."
+msgstr "Descarga detenida. Las piezas que llegaron enteras se conservan."
+
+msgid "The music did not come whole:"
+msgstr "La música no ha llegado entera:"
+
 msgid "This storage is not ready."
 msgstr "Este almacenamiento no está listo."
 
@@ -5696,6 +5741,15 @@ msgstr "Más si hablas de las fotos mientras las enseñas, menos si solo miras"
 msgid "Each photo stays for"
 msgstr "Cada foto permanece"
 
+msgid "Download music"
+msgstr "Descargar música"
+
+msgid "A slideshow is livelier with music. Nothing is downloaded before you accept the licences"
+msgstr "Un pase de diapositivas es más vivo con música. No se descarga nada antes de que aceptes las licencias"
+
+msgid "Music"
+msgstr "Música"
+
 msgid "Tell when something went wrong"
 msgstr "Avisar cuando algo ha salido mal"
 
@@ -6556,6 +6610,12 @@ msgstr "Preguntando al servidor…"
 
 msgid "Not connected: the server was told no."
 msgstr "No conectado: se rechazó en el servidor."
+
+msgid "The music is being downloaded: see the Tasks"
+msgstr "La música se está descargando: mira las Tareas"
+
+msgid "Downloading the music of the slideshows"
+msgstr "Descarga de la música de los pases de diapositivas"
 
 msgid "Choose the photo you found"
 msgstr "Elegir la foto encontrada"
@@ -7886,6 +7946,11 @@ msgid "Move {} photo to an album"
 msgid_plural "Move {} photos to an album"
 msgstr[0] "Mover {} foto a un álbum"
 msgstr[1] "Mover {} fotos a un álbum"
+
+msgid "{} piece"
+msgid_plural "{} pieces"
+msgstr[0] "{} pieza"
+msgstr[1] "{} piezas"
 
 msgid "{} photo is not there yet"
 msgid_plural "{} photos are not there yet"

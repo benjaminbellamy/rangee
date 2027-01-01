@@ -13,6 +13,7 @@ body { margin: 0; background: var(--page); color: var(--text); font: 18px/1.6 sy
 header, main, footer { padding-inline: max(6vw, 20px); }
 header { display: flex; align-items: center; gap: 14px; padding-block: 20px; font-size: 24px; font-weight: 700; }
 header img { width: 44px; height: 44px; }
+.notice { max-width: none; margin: 0; padding: 12px max(6vw, 20px); background: #ffe08a; color: #2b0b18; }
 .rows { display: block; width: 100%; aspect-ratio: 3; max-height: 400px; background: #c83771; }
 main { max-width: 1100px; padding-block: 40px 56px; }
 h1 { max-width: 20ch; margin: 0 0 20px; font-size: clamp(32px, 5vw, 50px); line-height: 1.1; text-wrap: balance; }
@@ -27,6 +28,7 @@ footer { padding-block: 20px 36px; font-size: 16px; }
 </head>
 <body>
 <header><img src="rangee.svg" alt="">rangée</header>
+<p class="notice"><strong>This website is not done yet.</strong> The real one will come later.</p>
 <svg class="rows" viewBox="0 0 1200 400" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="A heap of photos that ends up in neat rows">
 <rect x="34" y="40" width="92" height="70" rx="7" fill="#7c1740" transform="rotate(41 80 75)"/>
 <rect x="34" y="164" width="92" height="70" rx="7" fill="#ffe9c9" transform="rotate(-30 80 199)"/>

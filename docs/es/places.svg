@@ -106,12 +106,4 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="554" y="170" text-anchor="end" fill="#4b8501">Sincronizar</text>
   <text x="554" y="262" text-anchor="end" fill="#7764d8">Hacer copia</text>
   <text x="554" y="394" text-anchor="end" fill="#c88800">Compartir</text>
-  <rect x="20" y="494" width="400" height="198" rx="12" fill="none" stroke="#57606a" stroke-width="1.2"/>
-  <rect x="36" y="512" width="50" height="24" rx="12" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
-  <text x="61" y="529" text-anchor="middle" fill="#1f2328" font-size="12">Roma</text>
-  <text x="36" y="558" text-anchor="start" fill="#1f2328" font-size="12">Un álbum es una carpeta de fotos, en una sola fototeca.</text>
-  <text x="36" y="576" text-anchor="start" fill="#1f2328" font-size="12">Todas sus copias lo contienen entero.</text>
-  <rect x="36" y="602" width="50" height="24" rx="12" fill="#ffffff" stroke="#57606a" stroke-width="1.5" stroke-dasharray="4 3"/>
-  <text x="61" y="619" text-anchor="middle" fill="#1f2328" font-size="12">Roma</text>
-  <text x="36" y="648" text-anchor="start" fill="#1f2328" font-size="12">Algunas fotos de un álbum, o todas.</text>
 </svg>

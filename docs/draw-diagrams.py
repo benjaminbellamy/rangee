@@ -362,11 +362,6 @@ for y, to, color in [(180, 180, GREEN), (240, 366, PURPLE), (300, 560, YELLOW)]:
     link(420, y, 556, to, color)
 for y, color, label in [(170, GREEN, "Sync"), (262, PURPLE, "Back up"), (394, YELLOW, "Share")]:
     d.text(554, y, [label], anchor="end", color=color)
-d.b.append(f'  <rect x="20" y="494" width="400" height="198" rx="12" fill="none" stroke="{LINE}" stroke-width="1.2"/>')
-chip(36, 512, "Rome", LINE)
-d.text(36, 558, ["An album is a folder of photos, in one library.", "Its copies and its backups hold all of it."], anchor="start", small=True)
-chip(36, 602, "Rome", LINE, part=True)
-d.text(36, 648, ["Some photos of an album, or all of them."], anchor="start", small=True)
 d.save("places")
 
 if language == "texts":

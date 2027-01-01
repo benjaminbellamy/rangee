@@ -1376,17 +1376,17 @@ msgstr "Wie de foto gebruikt, moet de maker noemen: dit is de naam die men dan s
 msgid "Author"
 msgstr "Auteur"
 
-msgid "A hidden code in the photo"
-msgstr "Een verborgen code in de foto"
+msgid "Invisible watermark"
+msgstr "Onzichtbaar watermerk"
 
-msgid "Hidden code"
-msgstr "Verborgen code"
+msgid "Watermark"
+msgstr "Watermerk"
 
 msgid "Commons then gets a JPEG copy, in place of your file as it is."
 msgstr "Commons krijgt dan een JPEG-kopie, in plaats van uw bestand zoals het is."
 
-msgid "Give this licence, this author and this choice of a hidden code to all the photos"
-msgstr "Deze licentie, deze maker en deze keuze voor een verborgen code aan alle foto’s geven"
+msgid "Give this licence, this author and this choice of an invisible watermark to all the photos"
+msgstr "Deze licentie, deze maker en deze keuze voor een onzichtbaar watermerk aan alle foto’s geven"
 
 msgid "Date and place"
 msgstr "Datum en plaats"
@@ -1847,8 +1847,8 @@ msgstr "Voor wie de oude link al heeft: die leidt naar het nieuwe adres"
 msgid "Else the old link shows nothing any more."
 msgstr "Anders toont de oude link niets meer."
 
-msgid "To add photos, or to change the licence, the marks or the size, press Update… while you use the library of these photos."
-msgstr "Om foto’s toe te voegen, of de licentie, de tekens of de grootte te wijzigen, klikt u op Bijwerken… terwijl u de verzameling van deze foto’s gebruikt."
+msgid "To add photos, or to change the licence, the text, the watermark or the size, press Update… while you use the library of these photos."
+msgstr "Om foto’s toe te voegen, of de licentie, de tekst, het watermerk of de grootte te wijzigen, klikt u op “Bijwerken…” terwijl u de verzameling van deze foto’s gebruikt."
 
 msgid "Type a title."
 msgstr "Typ een titel."
@@ -2681,6 +2681,60 @@ msgstr "Grootte op de schijf"
 msgid "Cameras"
 msgstr "Camera’s"
 
+msgid "Top left"
+msgstr "Linksboven"
+
+msgid "Top centre"
+msgstr "Midden boven"
+
+msgid "Top right"
+msgstr "Rechtsboven"
+
+msgid "Bottom left"
+msgstr "Linksonder"
+
+msgid "Bottom centre"
+msgstr "Midden onder"
+
+msgid "Bottom right"
+msgstr "Rechtsonder"
+
+msgid "For what everybody must read, such as “For Anna”, “Draft” or your name: it stays on the picture when it is copied from site to site. Leave it empty to write nothing"
+msgstr "Voor wat iedereen moet lezen, zoals “Voor Anna”, “Concept” of uw naam: het blijft op de foto staan als die van site naar site wordt gekopieerd. Laat leeg om niets te schrijven"
+
+msgid "Choose the place where the text hides nothing important"
+msgstr "Kies de plek waar de tekst niets belangrijks bedekt"
+
+msgid "To give all your photos the same look, such as the one of your website"
+msgstr "Om al uw foto’s dezelfde stijl te geven, bijvoorbeeld die van uw website"
+
+msgid "Larger is easier to read, and harder to cut off. Smaller hides less of the photo"
+msgstr "Groter is beter leesbaar en moeilijker weg te snijden. Kleiner bedekt minder van de foto"
+
+msgid "Lower it to let the photo show through the letters"
+msgstr "Verlaag deze om de foto door de letters te laten schijnen"
+
+msgid "Automatic is light on a dark photo and dark on a light one: it can always be read. Choose a colour to always have the same"
+msgstr "Automatisch is licht op een donkere foto en donker op een lichte: de tekst is altijd leesbaar. Kies een kleur om altijd dezelfde te hebben"
+
+msgid "Chosen"
+msgstr "Gekozen"
+
+msgid "Position"
+msgstr "Positie"
+
+msgid "Font"
+msgstr "Lettertype"
+
+msgid "Size (% of the width)"
+msgstr "Grootte (% van de breedte)"
+
+msgid "Colour"
+msgstr "Kleur"
+
+msgid "Opacity (%)"
+msgstr "Dekking (%)"
+
 msgid "Focal, mm"
 msgstr "Brandp., mm"
 
@@ -3050,9 +3104,6 @@ msgstr "Kunst"
 msgid "Sign"
 msgstr "Bord"
 
-msgid "Colour"
-msgstr "Kleur"
-
 msgid "Lighting"
 msgstr "Licht"
 
@@ -3209,18 +3260,6 @@ msgstr "Sommige bestanden zijn niet teruggekomen"
 msgid "Open this library"
 msgstr "Deze verzameling openen"
 
-msgid "Top left"
-msgstr "Linksboven"
-
-msgid "Top right"
-msgstr "Rechtsboven"
-
-msgid "Bottom left"
-msgstr "Linksonder"
-
-msgid "Bottom right"
-msgstr "Rechtsonder"
-
 msgid "{} pixels"
 msgstr "{} pixels"
 
@@ -3233,23 +3272,11 @@ msgstr "Kleinere foto’s laden sneller, en niemand kan ze groot afdrukken. Houd
 msgid "Lower it when the photos are too heavy to send or slow to load: they weigh less, but show more flaws"
 msgstr "Verlaag haar als de foto’s te zwaar zijn om te versturen of traag laden: ze wegen minder, maar tonen meer fouten"
 
-msgid "Choose the corner where they hide nothing important"
-msgstr "Kies de hoek waar ze niets belangrijks bedekken"
+msgid "When you find a copy of your photo somewhere, it tells where you shared it. Useful when you share the same photo in several places, or with several people"
+msgstr "Als u ergens een kopie van uw foto vindt, vertelt het waar u die hebt gedeeld. Handig als u dezelfde foto op meerdere plekken of met meerdere mensen deelt"
 
-msgid "Copied from site to site, a photo often loses what is written in its file. A name on the picture itself stays: people still know who took it"
-msgstr "Van site naar site gekopieerd verliest een foto vaak wat in het bestand staat. Een naam op de afbeelding zelf blijft: men weet nog wie hem maakte"
-
-msgid "When you find a copy of your photo somewhere, its code tells which share it comes from. Useful when you share the same photo in several places, or with several people"
-msgstr "Als u ergens een kopie van uw foto vindt, zegt de code waar die vandaan komt. Handig als u dezelfde foto op meerdere plaatsen of met meerdere mensen deelt"
-
-msgid "Also tells where a copy of your photo comes from. Choose it when you do not want letters on the picture, or when somebody could cut them off"
-msgstr "Zegt ook waar een kopie van uw foto vandaan komt. Voor als u geen letters op de afbeelding wilt, of als iemand ze kan afsnijden"
-
-msgid "The hidden code changes the photo too little to be seen. rangée finds it again in most copies, even smaller, cut or taken as a screenshot: in the menu, choose “Where does this copy come from?”."
-msgstr "De verborgen code verandert de foto zo weinig dat u het niet ziet. rangée vindt hem terug in de meeste kopieën, ook als ze verkleind of bijgesneden zijn of een schermafdruk zijn: kies in het menu “Waar komt deze kopie vandaan?”."
-
-msgid "The code is a few letters, such as R7K2, never the same twice. It is kept with the photo, beside the place it was shared to: when you find a copy elsewhere, choose “Where does this copy come from?” in the menu and type its code."
-msgstr "De code bestaat uit enkele letters, zoals R7K2, nooit twee keer dezelfde. Hij wordt bij de foto bewaard, naast de plaats waar die gedeeld is: als u elders een kopie vindt, kies dan “Waar komt deze kopie vandaan?” in het menu en typ de code."
+msgid "Nobody sees it. If you find the photo somewhere later, even smaller, cut or as a screenshot, rangée tells where you shared it: in the menu, choose “Where does this copy come from?”."
+msgstr "Niemand ziet het. Als u de foto later ergens vindt, ook kleiner, bijgesneden of als schermafbeelding, vertelt rangée waar u die hebt gedeeld: kies in het menu “Waar komt deze kopie vandaan?”."
 
 msgid "All rights reserved"
 msgstr "Alle rechten voorbehouden"
@@ -3290,12 +3317,6 @@ msgstr "Geen licentie"
 msgid "People who like a photo wonder whether they may use it. A licence tells them; “All rights reserved” tells them to ask you first"
 msgstr "Wie een foto mooi vindt, vraagt zich af of hij die mag gebruiken. Een licentie zegt het; “Alle rechten voorbehouden” zegt dat men het u eerst moet vragen"
 
-msgid "Your name on the photo"
-msgstr "Uw naam op de foto"
-
-msgid "A code on the photo"
-msgstr "Een code op de foto"
-
 msgid "So that whoever took a photo is named for it: the camera or another application wrote this name in the photos"
 msgstr "Zodat wie een foto maakte wordt genoemd: de camera of een ander programma schreef deze naam in de foto’s"
 
@@ -3305,17 +3326,17 @@ msgstr "Zodat men weet van wie de foto’s zijn, en aan wie men het vraagt voord
 msgid "Your name"
 msgstr "Uw naam"
 
-msgid "Corner"
-msgstr "Hoek"
+msgid "Text on the photo"
+msgstr "Tekst op de foto"
 
 msgid "The photo as it will be shared"
 msgstr "De foto zoals ze gedeeld wordt"
 
-msgid "Show the marks on the photo before"
-msgstr "De tekens op de vorige foto tonen"
+msgid "Show the text on the photo before"
+msgstr "De tekst op de vorige foto tonen"
 
-msgid "Show the marks on the next photo"
-msgstr "De tekens op de volgende foto tonen"
+msgid "Show the text on the next photo"
+msgstr "De tekst op de volgende foto tonen"
 
 msgid "Largest size"
 msgstr "Maximale grootte"
@@ -3328,9 +3349,6 @@ msgstr "Deze foto bevat geen beeld om te tonen"
 
 msgid "Looking for the names of the authors in the photos…"
 msgstr "De namen van de makers worden in de foto’s gezocht…"
-
-msgid "Type your name, to write it on the photo."
-msgstr "Typ uw naam, om die op de foto te schrijven."
 
 msgid "Type your name: the licence needs it."
 msgstr "Typ uw naam: de licentie heeft die nodig."
@@ -5036,6 +5054,9 @@ msgstr "Wijzigen in de AI-instellingen"
 msgid "Licence proposed for your photos"
 msgstr "Voorgestelde licentie voor uw foto’s"
 
+msgid "The window that shares starts with this text and this look. You can change them there for each share."
+msgstr "Het deelvenster begint met deze tekst en deze stijl. U kunt ze daar bij elke keer delen wijzigen."
+
 msgid "on"
 msgstr "op"
 
@@ -5344,9 +5365,6 @@ msgstr "Geleend van de foto die er in tijd het dichtst bij ligt"
 
 msgid "Set by hand"
 msgstr "Met de hand ingesteld"
-
-msgid "Position"
-msgstr "Positie"
 
 msgid "Not fired"
 msgstr "Niet geflitst"

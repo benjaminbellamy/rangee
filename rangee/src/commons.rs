@@ -1103,10 +1103,10 @@ impl PageWindow {
         fields
             .0
             .append(&label(&links_to(&account.user), "dim-label"));
-        let hidden_code = gtk::CheckButton::with_label(&tr("A hidden code in the photo"));
+        let hidden_code = gtk::CheckButton::with_label(&tr("Invisible watermark"));
         hidden_code.set_tooltip_text(Some(&hidden_tooltip()));
         fields.put(
-            &tr("Hidden code"),
+            &tr("Watermark"),
             &hidden_code,
             &format!(
                 "{} {}",
@@ -1117,7 +1117,7 @@ impl PageWindow {
         same.push(fields.same(
             Part::Licence,
             &tr(
-                "Give this licence, this author and this choice of a hidden code to all the photos",
+                "Give this licence, this author and this choice of an invisible watermark to all the photos",
             ),
         ));
 

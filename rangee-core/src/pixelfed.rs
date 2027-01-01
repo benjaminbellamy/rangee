@@ -880,7 +880,7 @@ pub fn share(
     }
     let marks = post.marks.as_ref();
     let mut codes = match marks {
-        Some(marks) if marks.coded() => Some(Codes::of(
+        Some(marks) if marks.hidden => Some(Codes::of(
             post.photos.iter().map(|shown| shown.folder.drive()),
         )?),
         _ => None,
@@ -906,7 +906,6 @@ pub fn share(
         let marked = marks.map(|marks| Borne {
             marks,
             code: code.as_deref(),
-            author: author.as_deref(),
         });
         let copy = match files.first() {
             Some(file) => copy_of(&file.path, limits.bytes, post.largest, post.quality, marked)?,

@@ -14,7 +14,7 @@ use common::{card, import_card, jpeg_at, jpeg_taken_with, picture, target};
 use rangee_core::drives::Folder;
 use rangee_core::folder_db::FolderDb;
 use rangee_core::library_db::Library;
-use rangee_core::marks::{CODE_LETTERS, Corner, Drawn, Marks, Names};
+use rangee_core::marks::{Drawn, Marks, Placement, Text};
 use rangee_core::pixelfed::{
     Camera, CameraField, Comments, Connecting, Pixelfed, Post, QuotedBy, Says, SeenBy, Shown,
     TooMuch, share, too_much,
@@ -246,25 +246,26 @@ fn a_copy_is_no_larger_than_asked() {
 }
 
 #[test]
-fn each_photo_of_a_post_has_its_own_code() {
+fn each_photo_of_a_post_has_its_own_watermark() {
     let dir = tempfile::tempdir().unwrap();
     two_photos(dir.path());
     let (address, server) = stand_in();
     let account = Pixelfed::new(&address, "the-key").unwrap();
-    let letter = Drawn {
+    let text = Drawn {
         width: 20,
         height: 20,
         covered: vec![255; 400],
     };
     let asked = Post {
         marks: Some(Marks {
-            corner: Corner::BottomRight,
-            names: Some(Names {
-                typed: Some(letter.clone()),
-                ..Names::default()
+            text: Some(Text {
+                drawn: text,
+                placement: Placement::BottomRight,
+                size: 10,
+                colour: None,
+                opacity: 85,
             }),
-            letters: Some(vec![letter; CODE_LETTERS.len()]),
-            hidden: false,
+            hidden: true,
         }),
         ..post(dir.path(), &["A", "B"], "Hello")
     };
@@ -344,9 +345,7 @@ fn a_part_of_a_shared_copy_tells_which_photo_it_is_and_where_it_was_shared() {
         photo.folder = Folder::new(drive.as_path(), folder.as_str());
     }
     asked.marks = Some(Marks {
-        corner: Corner::BottomRight,
-        names: None,
-        letters: None,
+        text: None,
         hidden: true,
     });
     let never = AtomicBool::new(false);

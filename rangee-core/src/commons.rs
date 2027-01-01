@@ -695,7 +695,6 @@ fn picture_of(
     let marks = code.map(|code| Borne {
         marks: &unseen,
         code: Some(code),
-        author: None,
     });
     Ok(marked_jpeg_of(path, &copy, marks)?.ok_or_else(|| "it holds no picture".to_string()))
 }

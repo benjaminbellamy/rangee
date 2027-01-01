@@ -15,7 +15,7 @@ use rangee_core::drives::Folder;
 use rangee_core::folder_db::FolderDb;
 use rangee_core::immich::{Held, HeldAlbum, Immich};
 use rangee_core::library_db::Library;
-use rangee_core::marks::{CODE_LETTERS, Corner, Drawn, Marks};
+use rangee_core::marks::{Drawn, Marks, Placement, Text};
 use rangee_core::publish::{Destination, Files, NotPublished, Published, Service, publish};
 use rangee_core::rights::{Licence, Rights};
 use serde_json::{Value, json};
@@ -639,10 +639,14 @@ fn marked_copies_go_without_the_raw_files_each_with_a_code_the_drive_keeps() {
     let album = import_card(&mut library, &card_root, &target(2026, 8, "Shoot")).album_dir;
     let (address, server) = stand_in();
     let marked = Immich::new(&address, KEY).marked(Some(Marks {
-        corner: Corner::TopLeft,
-        names: None,
-        letters: Some(vec![covering(); CODE_LETTERS.len()]),
-        hidden: false,
+        text: Some(Text {
+            drawn: covering(),
+            placement: Placement::TopLeft,
+            size: 5,
+            colour: None,
+            opacity: 85,
+        }),
+        hidden: true,
     }));
     let send = || {
         let never = AtomicBool::new(false);
@@ -694,7 +698,7 @@ fn marked_copies_go_without_the_raw_files_each_with_a_code_the_drive_keeps() {
     assert_eq!(seen, [(true, false), (false, true)]);
 }
 
-/// A letter that covers all its square.
+/// A text that covers all its room.
 fn covering() -> Drawn {
     Drawn {
         width: 20,

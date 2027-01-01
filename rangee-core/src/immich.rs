@@ -232,7 +232,6 @@ impl Immich {
                 let borne = self.marks.as_ref().map(|marks| Borne {
                     marks,
                     code: photo.code.as_deref(),
-                    author,
                 });
                 let marked = marked_jpeg_of(file, &copy, borne)?;
                 Some(marked.ok_or_else(|| Error::Picture {
@@ -491,7 +490,7 @@ impl Service for Immich {
     fn sends(&self) -> Sends {
         match (&self.marks, self.largest) {
             (None, None) => Sends::Files,
-            (Some(marks), _) if marks.coded() => Sends::CodedCopies,
+            (Some(marks), _) if marks.hidden => Sends::CodedCopies,
             _ => Sends::Copies,
         }
     }

@@ -1310,7 +1310,7 @@ impl Settings {
         self.save()
     }
 
-    /// Whether a hidden code is proposed for photos on Commons; not at first.
+    /// Whether a watermark is proposed for photos on Commons; not at first.
     pub fn hidden_on_commons(&self) -> bool {
         self.file.boolean(GROUP, HIDDEN_ON_COMMONS).unwrap_or(false)
     }
@@ -1442,7 +1442,7 @@ impl Settings {
     /// first.
     pub fn marks_on(&self, service: &str) -> Asked {
         let kept = self.file.string(GROUP, &marks_key(service)).ok();
-        Asked::parse(kept.as_deref().unwrap_or_default())
+        Asked::parse(kept.as_deref().unwrap_or_default(), &self.author())
     }
 
     pub fn set_marks_on(&self, service: &str, marks: Asked) -> Result<(), glib::Error> {

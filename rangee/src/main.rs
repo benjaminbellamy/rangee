@@ -58,6 +58,7 @@ mod news;
 mod online_backup;
 mod opening;
 mod page_info;
+mod photo_text;
 mod pixelfed;
 mod place;
 mod proposals;

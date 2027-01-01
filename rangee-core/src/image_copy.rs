@@ -65,7 +65,7 @@ fn marked_picture(
     };
     if let Some(borne) = marks {
         (borne.marks)
-            .put_on(&mut picture, borne.code, borne.author)
+            .put_on(&mut picture, borne.code)
             .map_err(|reason| Error::Picture {
                 path: path.to_path_buf(),
                 reason,

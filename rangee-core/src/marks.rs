@@ -1,8 +1,8 @@
-//! What is written on the copies of the photos that are shared: the name of
-//! their author, and a code that tells where a copy was shared. The photos
-//! of the drive are never marked.
+//! What the copies of the photos that are shared bear: a text everyone sees,
+//! and a watermark nobody sees, that tells where a copy was shared. The
+//! photos of the library are never marked.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use fast_image_resize::images::{Image, ImageRef};
@@ -18,45 +18,51 @@ use crate::{Error, Result};
 
 /// The letters a code is made of: none that looks like another, and no vowel,
 /// so that no code is a word.
-pub const CODE_LETTERS: &str = "23456789BCDFGHJKMNPQRSTVWXZ";
+const CODE_LETTERS: &str = "23456789BCDFGHJKMNPQRSTVWXZ";
 const LETTERS_IN_CODE: usize = 4;
 
-/// How tall the letters stand on a photo, next to its shorter side.
-const TALL: f64 = 0.05;
-/// How opaque they are, and the shade that parts them from what is under.
-const LETTERS: f64 = 0.85;
-const SHADE: f64 = 0.4;
+/// Left around the text, next to the shorter side of the photo.
+const MARGIN: f64 = 0.035;
+/// How opaque the shade is that parts the letters from what is under, next
+/// to them.
+const SHADE: f64 = 0.47;
 
-/// Where the marks go on a photo.
+/// Where the text goes on a photo.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Corner {
+pub enum Placement {
     TopLeft,
+    TopCentre,
     TopRight,
     BottomLeft,
+    BottomCentre,
     #[default]
     BottomRight,
 }
 
-impl Corner {
-    pub const ALL: [Corner; 4] = [
-        Corner::TopLeft,
-        Corner::TopRight,
-        Corner::BottomLeft,
-        Corner::BottomRight,
+impl Placement {
+    pub const ALL: [Placement; 6] = [
+        Placement::TopLeft,
+        Placement::TopCentre,
+        Placement::TopRight,
+        Placement::BottomLeft,
+        Placement::BottomCentre,
+        Placement::BottomRight,
     ];
 
     /// The name it is kept under in the settings.
     pub fn code(self) -> &'static str {
         match self {
-            Corner::TopLeft => "top-left",
-            Corner::TopRight => "top-right",
-            Corner::BottomLeft => "bottom-left",
-            Corner::BottomRight => "bottom-right",
+            Placement::TopLeft => "top-left",
+            Placement::TopCentre => "top-centre",
+            Placement::TopRight => "top-right",
+            Placement::BottomLeft => "bottom-left",
+            Placement::BottomCentre => "bottom-centre",
+            Placement::BottomRight => "bottom-right",
         }
     }
 
-    pub fn parse(code: &str) -> Option<Corner> {
-        Corner::ALL.into_iter().find(|corner| corner.code() == code)
+    pub fn parse(code: &str) -> Option<Placement> {
+        Placement::ALL.into_iter().find(|one| one.code() == code)
     }
 }
 
@@ -68,154 +74,107 @@ pub struct Drawn {
     pub covered: Vec<u8>,
 }
 
-impl Drawn {
-    /// Several drawings of the same height, one after the other.
-    fn side_by_side(drawn: &[&Drawn]) -> Drawn {
-        let height = drawn.first().map_or(0, |first| first.height);
-        let mut whole = Drawn {
-            width: drawn.iter().map(|one| one.width).sum(),
-            height,
-            covered: Vec::new(),
-        };
-        for row in 0..height as usize {
-            for one in drawn {
-                let wide = one.width as usize;
-                whole
-                    .covered
-                    .extend_from_slice(&one.covered[row * wide..(row + 1) * wide]);
-            }
-        }
-        whole
-    }
-}
-
-/// The names to write on the copies, each with what parts it from the code
-/// when there is one.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Names {
-    /// Those the photos hold of their authors.
-    pub found: BTreeMap<String, Drawn>,
-    /// The one for the photos that hold none.
-    pub typed: Option<Drawn>,
-}
-
-impl Names {
-    fn of(&self, author: Option<&str>) -> Option<&Drawn> {
-        match author {
-            Some(author) => self.found.get(author),
-            None => self.typed.as_ref(),
-        }
-    }
+/// A text to write on the copies, and how it looks.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Text {
+    pub drawn: Drawn,
+    pub placement: Placement,
+    /// How wide it is, in percent of the width of the photo.
+    pub size: u8,
+    /// `None` for light on dark, and dark on light.
+    pub colour: Option<[u8; 3]>,
+    /// In percent.
+    pub opacity: u8,
 }
 
 /// The marks a copy is to bear.
 #[derive(Clone, Copy)]
 pub(crate) struct Borne<'a> {
     pub marks: &'a Marks,
+    /// What the watermark holds.
     pub code: Option<&'a str>,
-    /// The name the photo holds of its author.
-    pub author: Option<&'a str>,
 }
 
-/// What to write on the copies.
+/// What the copies are to bear.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Marks {
-    pub corner: Corner,
-    /// When each copy is to bear the name of its author.
-    pub names: Option<Names>,
-    /// Each of [`CODE_LETTERS`], as tall as the name, when each copy is to
-    /// have its code.
-    pub letters: Option<Vec<Drawn>>,
-    /// Whether each copy is to have its code hidden in the picture, where no
-    /// one sees it.
+    /// The text to write, when there is one.
+    pub text: Option<Text>,
+    /// Whether each copy is to have a watermark of its own, that no one
+    /// sees.
     pub hidden: bool,
 }
 
 impl Marks {
-    /// Nothing but a code no one sees.
+    /// Nothing but a watermark.
     pub(crate) fn unseen() -> Marks {
         Marks {
-            corner: Corner::default(),
-            names: None,
-            letters: None,
+            text: None,
             hidden: true,
         }
     }
 
-    /// Whether each copy is to have a code.
-    pub(crate) fn coded(&self) -> bool {
-        self.letters.is_some() || self.hidden
-    }
-
-    /// Hides the code in a picture, and writes on it what is to be seen.
+    /// Hides the watermark in a picture, and writes the text on it.
     pub(crate) fn put_on(
         &self,
         picture: &mut Pixels,
         code: Option<&str>,
-        author: Option<&str>,
     ) -> std::result::Result<(), String> {
         if self.hidden {
             hidden::hide(picture, code.ok_or("it was given no code")?);
         }
-        self.write_on(picture, code, author)
+        self.write_on(picture)
     }
 
-    /// Writes what is to be seen, light or dark by what is under it.
-    fn write_on(
-        &self,
-        picture: &mut Pixels,
-        code: Option<&str>,
-        author: Option<&str>,
-    ) -> std::result::Result<(), String> {
-        let mut drawn: Vec<&Drawn> = Vec::new();
-        if let Some(names) = &self.names {
-            // The files were read before, to draw the names.
-            drawn.push(names.of(author).ok_or("the name of its author changed")?);
-        }
-        if let Some(letters) = &self.letters {
-            for letter in code.unwrap_or_default().chars() {
-                let at = CODE_LETTERS.chars().position(|known| known == letter);
-                drawn.push(
-                    at.and_then(|at| letters.get(at))
-                        .ok_or_else(|| format!("{letter} is no letter of a code"))?,
-                );
-            }
-        }
-        let whole = Drawn::side_by_side(&drawn);
+    /// Writes the text.
+    fn write_on(&self, picture: &mut Pixels) -> std::result::Result<(), String> {
+        let Some(text) = &self.text else {
+            return Ok(());
+        };
+        let whole = &text.drawn;
         if whole.width == 0 || whole.height == 0 {
             return Ok(());
         }
         let (wide, tall) = (picture.width as usize, picture.height as usize);
-        let margin = (wide.min(tall) as f64 * TALL * 0.7).round() as usize;
-        // A long name on a narrow photo is written smaller.
-        let height = (wide.min(tall) as f64 * TALL)
-            .min(whole.height as f64 * wide.saturating_sub(2 * margin) as f64 / whole.width as f64);
-        let width = (whole.width as f64 * height / whole.height as f64).round() as usize;
-        let height = height.round() as usize;
+        let margin = (wide.min(tall) as f64 * MARGIN).round() as usize;
+        // A wide text is written smaller than asked when it would not fit.
+        let room = |side: usize| side.saturating_sub(2 * margin) as f64;
+        let times = (wide as f64 * f64::from(text.size) / 100.0)
+            .min(room(wide))
+            .min(room(tall) * f64::from(whole.width) / f64::from(whole.height))
+            / f64::from(whole.width);
+        let width = (f64::from(whole.width) * times).round() as usize;
+        let height = (f64::from(whole.height) * times).round() as usize;
         if width == 0 || height == 0 {
             return Err("the picture is too small to write on".to_string());
         }
-        let covered = resized(&whole, width, height)?;
-        let left = match self.corner {
-            Corner::TopLeft | Corner::BottomLeft => margin,
-            Corner::TopRight | Corner::BottomRight => wide - margin - width,
+        let covered = resized(whole, width, height)?;
+        let left = match text.placement {
+            Placement::TopLeft | Placement::BottomLeft => margin,
+            Placement::TopCentre | Placement::BottomCentre => (wide - width) / 2,
+            Placement::TopRight | Placement::BottomRight => wide - margin - width,
         };
-        let top = match self.corner {
-            Corner::TopLeft | Corner::TopRight => margin,
-            Corner::BottomLeft | Corner::BottomRight => tall - margin - height,
+        let top = match text.placement {
+            Placement::TopLeft | Placement::TopCentre | Placement::TopRight => margin,
+            _ => tall - margin - height,
         };
-        let light = brightness(picture, left, top, width, height) < 0.55;
-        let (ink, shade) = if light { (255.0, 0.0) } else { (0.0, 255.0) };
+        let ink = text.colour.unwrap_or_else(|| {
+            let light = brightness(picture, left, top, width, height) < 0.55;
+            [if light { 255 } else { 0 }; 3]
+        });
+        // The shade is the opposite of the letters, for them to be read.
+        let shade = if light_of(ink) > 127.5 { 0.0 } else { 255.0 };
+        let opacity = f64::from(text.opacity) / 100.0;
         let around = spread(&covered, width, height, (height / 12).max(1));
         for row in 0..height {
             for column in 0..width {
                 let at = row * width + column;
-                let shaded = f64::from(around[at]) / 255.0 * SHADE;
-                let inked = f64::from(covered[at]) / 255.0 * LETTERS;
+                let shaded = f64::from(around[at]) / 255.0 * SHADE * opacity;
+                let inked = f64::from(covered[at]) / 255.0 * opacity;
                 let pixel = ((top + row) * wide + left + column) * 3;
-                for channel in &mut picture.rgb[pixel..pixel + 3] {
+                for (channel, ink) in picture.rgb[pixel..pixel + 3].iter_mut().zip(ink) {
                     let under = f64::from(*channel) * (1.0 - shaded) + shade * shaded;
-                    *channel = (under * (1.0 - inked) + ink * inked).round() as u8;
+                    *channel = (under * (1.0 - inked) + f64::from(ink) * inked).round() as u8;
                 }
             }
         }
@@ -240,14 +199,9 @@ impl Marks {
         }
     }
 
-    /// The same picture with the marks on it.
-    pub fn tried_on(
-        &self,
-        mut picture: Pixels,
-        code: &str,
-        author: Option<&str>,
-    ) -> std::result::Result<Pixels, String> {
-        self.write_on(&mut picture, Some(code), author)?;
+    /// The same picture with the text on it.
+    pub fn tried_on(&self, mut picture: Pixels) -> std::result::Result<Pixels, String> {
+        self.write_on(&mut picture)?;
         Ok(picture)
     }
 }
@@ -262,15 +216,18 @@ fn resized(drawn: &Drawn, width: usize, height: usize) -> std::result::Result<Ve
     Ok(to.into_vec())
 }
 
+/// How bright a colour is, from 0 to 255.
+fn light_of([red, green, blue]: [u8; 3]) -> f64 {
+    0.299 * f64::from(red) + 0.587 * f64::from(green) + 0.114 * f64::from(blue)
+}
+
 /// How bright a part of a picture is, from 0 to 1.
 fn brightness(picture: &Pixels, left: usize, top: usize, width: usize, height: usize) -> f64 {
     let mut sum = 0.0;
     for row in top..top + height {
         let start = (row * picture.width as usize + left) * 3;
         for pixel in picture.rgb[start..start + width * 3].as_chunks::<3>().0 {
-            sum += 0.299 * f64::from(pixel[0])
-                + 0.587 * f64::from(pixel[1])
-                + 0.114 * f64::from(pixel[2]);
+            sum += light_of(*pixel);
         }
     }
     sum / (width * height) as f64 / 255.0
@@ -332,15 +289,6 @@ impl Codes {
 pub(crate) mod tests {
     use super::*;
 
-    /// Letters that cover all of a square.
-    pub(crate) fn square() -> Drawn {
-        Drawn {
-            width: 40,
-            height: 40,
-            covered: vec![255; 1600],
-        }
-    }
-
     fn grey(width: u32, height: u32, value: u8) -> Pixels {
         Pixels {
             width,
@@ -363,105 +311,90 @@ pub(crate) mod tests {
         found
     }
 
-    fn typed(name: Drawn) -> Option<Names> {
-        Some(Names {
-            typed: Some(name),
-            ..Names::default()
-        })
-    }
-
-    fn marks(corner: Corner) -> Marks {
-        Marks {
-            corner,
-            names: typed(square()),
-            letters: Some(vec![square(); CODE_LETTERS.len()]),
-            hidden: false,
+    /// A text that covers all its room, as wide as it is asked to be.
+    fn text(placement: Placement, width: u32) -> Text {
+        Text {
+            drawn: Drawn {
+                width,
+                height: 40,
+                covered: vec![255; (width * 40) as usize],
+            },
+            placement,
+            size: 20,
+            colour: None,
+            opacity: 85,
         }
     }
 
+    fn written(before: &Pixels, text: Option<Text>) -> Pixels {
+        let mut after = before.clone();
+        let marks = Marks {
+            text,
+            hidden: false,
+        };
+        marks.write_on(&mut after).unwrap();
+        after
+    }
+
     #[test]
-    fn the_marks_stay_in_their_corner_and_are_light_on_dark_and_dark_on_light() {
-        for (value, corner) in [
-            (20, Corner::TopLeft),
-            (20, Corner::BottomRight),
-            (230, Corner::TopRight),
-            (230, Corner::BottomLeft),
+    fn the_text_stays_in_its_place_and_is_light_on_dark_and_dark_on_light() {
+        // 300 pixels by 60, 35 from the edges.
+        for (value, placement, [left, top]) in [
+            (20, Placement::TopLeft, [35, 35]),
+            (20, Placement::TopCentre, [600, 35]),
+            (230, Placement::TopRight, [1165, 35]),
+            (230, Placement::BottomLeft, [35, 905]),
+            (230, Placement::BottomCentre, [600, 905]),
+            (20, Placement::BottomRight, [1165, 905]),
         ] {
             let before = grey(1500, 1000, value);
-            let mut after = before.clone();
-            marks(corner)
-                .write_on(&mut after, Some("R7K2"), None)
-                .unwrap();
-            // Five squares of 50 pixels, 35 from the edges.
-            let across = match corner {
-                Corner::TopLeft | Corner::BottomLeft => [35, 284],
-                Corner::TopRight | Corner::BottomRight => [1215, 1464],
-            };
-            let down = match corner {
-                Corner::TopLeft | Corner::TopRight => [35, 84],
-                Corner::BottomLeft | Corner::BottomRight => [915, 964],
-            };
+            let after = written(&before, Some(text(placement, 200)));
             assert_eq!(
                 changed(&before, &after),
-                Some([across[0], across[1], down[0], down[1]])
+                Some([left, left + 299, top, top + 59])
             );
-            let middle = ((down[0] + 16) * 1500 + across[0] + 16) as usize * 3;
+            let middle = ((top + 16) * 1500 + left + 16) as usize * 3;
             assert_eq!(after.rgb[middle] > 128, value < 128);
         }
     }
 
     #[test]
-    fn a_long_name_fits_a_narrow_photo_and_nothing_is_written_when_nothing_is_asked() {
-        let long = Marks {
-            names: typed(Drawn {
-                width: 4000,
-                height: 40,
-                covered: vec![255; 160_000],
-            }),
-            ..marks(Corner::BottomRight)
+    fn the_text_has_the_colour_and_the_opacity_that_were_chosen() {
+        let before = grey(1500, 1000, 100);
+        let middle = (935 * 1500 + 1300) * 3;
+        let coloured = |opacity| {
+            let asked = Text {
+                colour: Some([200, 0, 50]),
+                opacity,
+                ..text(Placement::BottomRight, 200)
+            };
+            written(&before, Some(asked)).rgb[middle..middle + 3].to_vec()
         };
-        let before = grey(300, 1000, 20);
-        let mut after = before.clone();
-        long.write_on(&mut after, None, None).unwrap();
-        let [left, right, ..] = changed(&before, &after).unwrap();
-        assert!(left >= 10 && right <= 289 && right - left > 270);
-
-        let none = Marks {
-            names: None,
-            letters: None,
-            hidden: false,
-            corner: Corner::TopLeft,
-        };
-        let mut same = before.clone();
-        none.write_on(&mut same, None, None).unwrap();
-        assert_eq!(changed(&before, &same), None);
-        assert!(long.write_on(&mut same, Some("O"), None).is_err());
+        assert_eq!(coloured(100), [200, 0, 50]);
+        // Half the letters, over a shade that is as faint.
+        let faint = coloured(50);
+        assert!(faint[0] > 150 && faint[0] < 200 && faint[1] > 50 && faint[1] < 100);
     }
 
     #[test]
-    fn a_photo_bears_the_name_it_holds_and_never_another() {
-        let wide = |width: u32| Drawn {
-            width,
-            height: 40,
-            covered: vec![255; (width * 40) as usize],
+    fn a_text_too_large_is_made_to_fit_and_nothing_is_written_when_nothing_is_asked() {
+        let before = grey(300, 1000, 20);
+        let wide = Text {
+            size: 100,
+            ..text(Placement::BottomRight, 4000)
         };
-        let marks = Marks {
-            names: Some(Names {
-                found: BTreeMap::from([("Grace".to_string(), wide(80))]),
-                typed: Some(wide(40)),
-            }),
-            letters: None,
-            ..marks(Corner::TopLeft)
+        let [left, right, ..] = changed(&before, &written(&before, Some(wide))).unwrap();
+        assert!(left >= 10 && right <= 289 && right - left > 270);
+
+        let before = grey(1000, 300, 20);
+        let tall = Text {
+            size: 90,
+            ..text(Placement::TopLeft, 40)
         };
-        let before = grey(1000, 1000, 20);
-        let written = |author| {
-            let mut after = before.clone();
-            marks.write_on(&mut after, None, author)?;
-            Ok::<_, String>(changed(&before, &after).unwrap()[1])
-        };
-        assert_eq!(written(Some("Grace")), Ok(35 + 100 - 1));
-        assert_eq!(written(None), Ok(35 + 50 - 1));
-        assert!(written(Some("Bob")).is_err());
+        let [.., top, bottom] = changed(&before, &written(&before, Some(tall))).unwrap();
+        assert!(top >= 10 && bottom <= 289 && bottom - top > 270);
+
+        assert_eq!(changed(&before, &written(&before, None)), None);
     }
 
     #[test]

@@ -8,147 +8,78 @@ use std::rc::Rc;
 use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
-use gtk::{cairo, gdk, gio, glib, graphene, pango};
+use gtk::{gio, glib};
 use rangee_core::heif::Pixels;
 use rangee_core::image_copy::LARGEST;
-use rangee_core::marks::{CODE_LETTERS, Corner, Drawn, Marks, Names};
+use rangee_core::marks::{Marks, Placement};
 use rangee_core::rights::{Licence, Rights, authors_of};
 
-use crate::heading;
 use crate::message::{Message, post};
+use crate::photo_text::{TextFields, Written};
 use crate::window::{left_label, setting_note, tell_why, texture_from};
 
-/// The code shown where none is given yet.
-const EXAMPLE: &str = "R7K2";
-/// How large the letters of the marks are drawn, larger than on any photo
-/// but the largest, and what holds them.
-const LETTER_SIZE: f64 = 120.0;
-const LETTER_ROOM: u32 = 150;
-const BASELINE: f64 = 114.0;
-/// Of the photo the marks are tried on.
+/// Of the photo the text is tried on.
 const TRIED_EDGE: u32 = 1200;
 const TRIED_HEIGHT: i32 = 260;
 
+/// Comes first where a watermark is asked, in the settings.
+const HIDDEN: &str = "hidden\t";
+
 /// The marks proposed on a place; none at first.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Asked {
-    pub name: bool,
-    pub code: bool,
-    /// A code no one sees, hidden in the picture.
+    /// For everyone to see.
+    pub written: Written,
+    /// A watermark no one sees.
     pub hidden: bool,
-    pub corner: Corner,
 }
 
 impl Asked {
     /// As the settings keep it.
-    pub fn to_text(self) -> String {
-        let mut said = vec![self.corner.code()];
-        said.extend(self.name.then_some("name"));
-        said.extend(self.code.then_some("code"));
-        said.extend(self.hidden.then_some("hidden"));
-        said.join(" ")
+    pub fn to_text(&self) -> String {
+        let hidden = if self.hidden { HIDDEN } else { "" };
+        format!("{hidden}{}", self.written.to_kept())
     }
 
-    pub fn parse(text: &str) -> Asked {
-        let has = |word: &str| text.split(' ').any(|one| one == word);
+    /// What was kept before a text could be typed says whether the name of
+    /// the `author` is written: it is then the text.
+    pub fn parse(kept: &str, author: &str) -> Asked {
+        let (hidden, rest) = match kept.strip_prefix(HIDDEN) {
+            Some(rest) => (true, rest),
+            None => (false, kept),
+        };
+        if let Some(written) = Written::parse(rest) {
+            return Asked { written, hidden };
+        }
+        let has = |word: &str| kept.split(' ').any(|one| one == word);
+        let named = has("name").then(|| author.to_string());
         Asked {
-            name: has("name"),
-            code: has("code"),
+            written: Written {
+                text: named.unwrap_or_default(),
+                placement: kept
+                    .split(' ')
+                    .find_map(Placement::parse)
+                    .unwrap_or_default(),
+                ..Written::default()
+            },
             hidden: has("hidden"),
-            corner: text.split(' ').find_map(Corner::parse).unwrap_or_default(),
         }
     }
 
-    pub fn any(self) -> bool {
-        self.seen() || self.hidden
+    pub fn any(&self) -> bool {
+        !self.written.text.is_empty() || self.hidden
     }
 
-    /// Whether something is written that everyone sees.
-    pub fn seen(self) -> bool {
-        self.name || self.code
+    /// The marks themselves: `fonts` is any widget.
+    fn drawn(&self, fonts: &impl IsA<gtk::Widget>) -> Result<Option<Marks>, String> {
+        if !self.any() {
+            return Ok(None);
+        }
+        Ok(Some(Marks {
+            text: self.written.drawn(fonts)?,
+            hidden: self.hidden,
+        }))
     }
-}
-
-/// What is asked, drawn: `fonts` is any widget. The names are the one typed,
-/// and those the photos hold.
-fn drawn(
-    fonts: &impl IsA<gtk::Widget>,
-    asked: Asked,
-    typed: &str,
-    found: &[&str],
-) -> Result<Option<Marks>, String> {
-    if !asked.any() {
-        return Ok(None);
-    }
-    heading::add_fonts(fonts)?;
-    let name = |author: &str| match asked.code {
-        true => letters(fonts, &format!("{author} · ")),
-        false => letters(fonts, author),
-    };
-    let typed = Some(typed).filter(|typed| !typed.is_empty());
-    // Nothing is typed yet: the window says that a name is needed.
-    let names = match asked.name && (typed.is_some() || !found.is_empty()) {
-        true => Some(Names {
-            found: (found.iter())
-                .map(|author| Ok((author.to_string(), name(author)?)))
-                .collect::<Result<_, String>>()?,
-            typed: typed.map(name).transpose()?,
-        }),
-        false => None,
-    };
-    let each = || {
-        CODE_LETTERS
-            .chars()
-            .map(|letter| letters(fonts, &letter.to_string()))
-            .collect()
-    };
-    Ok(Some(Marks {
-        corner: asked.corner,
-        names,
-        letters: asked.code.then(each).transpose()?,
-        hidden: asked.hidden,
-    }))
-}
-
-/// Draws letters on a line, for how much of each pixel they cover.
-fn letters(fonts: &impl IsA<gtk::Widget>, text: &str) -> Result<Drawn, String> {
-    let line = fonts.create_pango_layout(Some(text));
-    let mut font = pango::FontDescription::from_string(heading::FONT);
-    font.set_weight(pango::Weight::Semibold);
-    font.set_absolute_size(LETTER_SIZE * f64::from(pango::SCALE));
-    line.set_font_description(Some(&font));
-    line.set_single_paragraph_mode(true);
-    let wide = line.pixel_size().0;
-    let snapshot = gtk::Snapshot::new();
-    let top = BASELINE - f64::from(line.baseline()) / f64::from(pango::SCALE);
-    snapshot.translate(&graphene::Point::new(0.0, top as f32));
-    snapshot.append_layout(&line, &gdk::RGBA::WHITE);
-    let failed = |error: cairo::Error| error.to_string();
-    let mut surface =
-        cairo::ImageSurface::create(cairo::Format::A8, wide, LETTER_ROOM as i32).map_err(failed)?;
-    if let Some(node) = snapshot.to_node() {
-        node.draw(&cairo::Context::new(&surface).map_err(failed)?);
-    }
-    let stride = surface.stride() as usize;
-    let bytes = surface.data().map_err(|error| error.to_string())?;
-    Ok(Drawn {
-        width: wide as u32,
-        height: LETTER_ROOM,
-        covered: bytes
-            .chunks(stride)
-            .flat_map(|row| &row[..wide as usize])
-            .copied()
-            .collect(),
-    })
-}
-
-fn corner_names() -> [String; 4] {
-    Corner::ALL.map(|corner| match corner {
-        Corner::TopLeft => tr("Top left"),
-        Corner::TopRight => tr("Top right"),
-        Corner::BottomLeft => tr("Bottom left"),
-        Corner::BottomRight => tr("Bottom right"),
-    })
 }
 
 /// The numbers of pixels that can be typed, and the one first proposed.
@@ -228,54 +159,16 @@ pub fn quality_field(quality: u8) -> gtk::SpinButton {
     field
 }
 
-/// The list of the corners the marks go in.
-pub fn corner_list(chosen: Corner) -> gtk::DropDown {
-    let names = corner_names();
-    let list = gtk::DropDown::from_strings(&names.each_ref().map(String::as_str));
-    list.set_tooltip_text(Some(&tr(
-        "Choose the corner where they hide nothing important",
-    )));
-    let at = Corner::ALL.iter().position(|corner| *corner == chosen);
-    list.set_selected(at.unwrap_or_default() as u32);
-    list
-}
-
-pub fn corner_in(list: &gtk::DropDown) -> Corner {
-    Corner::ALL
-        .get(list.selected() as usize)
-        .copied()
-        .unwrap_or_default()
-}
-
-pub fn name_tooltip() -> String {
-    tr(
-        "Copied from site to site, a photo often loses what is written in its file. A name on the picture itself stays: people still know who took it",
-    )
-}
-
-pub fn code_tooltip() -> String {
-    tr(
-        "When you find a copy of your photo somewhere, its code tells which share it comes from. Useful when you share the same photo in several places, or with several people",
-    )
-}
-
 pub fn hidden_tooltip() -> String {
     tr(
-        "Also tells where a copy of your photo comes from. Choose it when you do not want letters on the picture, or when somebody could cut them off",
+        "When you find a copy of your photo somewhere, it tells where you shared it. Useful when you share the same photo in several places, or with several people",
     )
 }
 
-/// What the hidden code is for.
+/// What the watermark is for.
 pub fn hidden_note() -> String {
     tr(
-        "The hidden code changes the photo too little to be seen. rangée finds it again in most copies, even smaller, cut or taken as a screenshot: in the menu, choose “Where does this copy come from?”.",
-    )
-}
-
-/// What the code is for.
-pub fn code_note() -> String {
-    tr(
-        "The code is a few letters, such as R7K2, never the same twice. It is kept with the photo, beside the place it was shared to: when you find a copy elsewhere, choose “Where does this copy come from?” in the menu and type its code.",
+        "Nobody sees it. If you find the photo somewhere later, even smaller, cut or as a screenshot, rangée tells where you shared it: in the menu, choose “Where does this copy come from?”.",
     )
 }
 
@@ -414,20 +307,18 @@ pub struct Fields {
     authors: RefCell<Option<Result<Authors, String>>>,
     /// Those to tell when a choice changes, for what is no widget.
     listening: RefCell<Vec<Box<dyn Fn()>>>,
-    name: gtk::CheckButton,
-    code: gtk::CheckButton,
+    text: TextFields,
     hidden: gtk::CheckButton,
-    corner: gtk::DropDown,
     largest: LargestSize,
     quality: gtk::SpinButton,
     /// What is said of the copies, when there is something to say.
     copies: Option<gtk::Label>,
-    /// What is only there with marks.
+    /// What is only there with a text.
     marked: gtk::Box,
     tried: gtk::Picture,
     problem: gtk::Label,
     photos: Vec<(PathBuf, String)>,
-    /// Which of the photos the marks are tried on, and its picture.
+    /// Which of the photos the text is tried on, and its picture.
     shown: Cell<usize>,
     picture: RefCell<Option<Pixels>>,
 }
@@ -467,27 +358,6 @@ impl Fields {
             .sync_create()
             .build();
         root.append(&said);
-        let tick = |words: &str, on: bool, tooltip: &str| {
-            let tick = gtk::CheckButton::with_label(words);
-            tick.set_active(on);
-            tick.set_tooltip_text(Some(tooltip));
-            root.append(&tick);
-            tick
-        };
-        let asked = proposed.marks;
-        let name = tick(&tr("Your name on the photo"), asked.name, &name_tooltip());
-        let code = tick(&tr("A code on the photo"), asked.code, &code_tooltip());
-        let hidden = tick(
-            &tr("A hidden code in the photo"),
-            asked.hidden,
-            &hidden_tooltip(),
-        );
-        let hidden_said = setting_note(&hidden_note());
-        hidden
-            .bind_property("active", &hidden_said, "visible")
-            .sync_create()
-            .build();
-        root.append(&hidden_said);
         let found = left_label("", None);
         found.set_xalign(1.0);
         found.set_tooltip_text(Some(&tr(
@@ -505,9 +375,10 @@ impl Fields {
         let nameless = setting_note("");
         root.append(&nameless);
 
+        let asked = proposed.marks;
+        let text = TextFields::new(&asked.written);
+        root.append(&line(&tr("Text on the photo"), &text.text));
         let marked = gtk::Box::new(gtk::Orientation::Vertical, 6);
-        let corner = corner_list(asked.corner);
-        marked.append(&line(&tr("Corner"), &corner));
         let tried = gtk::Picture::new();
         tried.set_content_fit(gtk::ContentFit::Contain);
         tried.set_size_request(-1, TRIED_HEIGHT);
@@ -516,9 +387,9 @@ impl Fields {
         let room = gtk::Box::new(gtk::Orientation::Horizontal, 4);
         let before = small_button(
             "go-previous-symbolic",
-            &tr("Show the marks on the photo before"),
+            &tr("Show the text on the photo before"),
         );
-        let after = small_button("go-next-symbolic", &tr("Show the marks on the next photo"));
+        let after = small_button("go-next-symbolic", &tr("Show the text on the next photo"));
         for button in [&before, &after] {
             button.set_visible(proposed.photos.len() > 1);
         }
@@ -529,12 +400,21 @@ impl Fields {
         let problem = setting_note("");
         problem.set_visible(false);
         marked.append(&problem);
-        let code_said = setting_note(&code_note());
-        code.bind_property("active", &code_said, "visible")
+        // Under the photo, for it to be seen while they change.
+        for (name, control) in text.look() {
+            marked.append(&line(&name, &control));
+        }
+        root.append(&marked);
+        let hidden = gtk::CheckButton::with_label(&tr("Invisible watermark"));
+        hidden.set_active(asked.hidden);
+        hidden.set_tooltip_text(Some(&hidden_tooltip()));
+        root.append(&hidden);
+        let hidden_said = setting_note(&hidden_note());
+        hidden
+            .bind_property("active", &hidden_said, "visible")
             .sync_create()
             .build();
-        marked.append(&code_said);
-        root.append(&marked);
+        root.append(&hidden_said);
         let largest = LargestSize::new(proposed.largest, &largest_tooltip());
         root.append(&line(&tr("Largest size"), &largest.root));
         let quality = quality_field(proposed.quality);
@@ -554,10 +434,8 @@ impl Fields {
             nameless,
             authors: RefCell::default(),
             listening: RefCell::default(),
-            name,
-            code,
+            text,
             hidden,
-            corner,
             largest,
             quality,
             copies,
@@ -613,7 +491,7 @@ impl Fields {
 
     /// Whether the copies are to say who took the photos.
     fn names_authors(&self) -> bool {
-        self.name.is_active() || licence_in(&self.licence).is_some()
+        licence_in(&self.licence).is_some()
     }
 
     /// Shows the names found in the photos, and asks for one when some hold
@@ -640,10 +518,8 @@ impl Fields {
 
     pub fn asked(&self) -> Asked {
         Asked {
-            name: self.name.is_active(),
-            code: self.code.is_active(),
+            written: self.text.chosen(),
             hidden: self.hidden.is_active(),
-            corner: corner_in(&self.corner),
         }
     }
 
@@ -651,33 +527,24 @@ impl Fields {
         self.author.text().trim().to_string()
     }
 
-    /// Shows the fields there is a use for, and the photo with its marks.
+    /// Shows the fields there is a use for, and the photo with its text.
     fn show(self: &Rc<Self>) {
         let asked = self.asked();
         self.show_names();
-        self.marked.set_visible(asked.seen());
+        self.marked.set_visible(!asked.written.text.is_empty());
         if let Some(copies) = &self.copies {
             copies.set_visible(self.makes_copies());
             // The files themselves go as they are.
             self.quality.set_sensitive(self.makes_copies());
         }
-        if !asked.seen() {
+        if asked.written.text.is_empty() {
             return;
         }
         let Some(picture) = self.picture.borrow().clone() else {
             return self.read_picture();
         };
-        let authors = self.authors.borrow();
-        let known = authors.as_ref().and_then(|authors| authors.as_ref().ok());
-        let author = known.and_then(|known| known.0.get(self.shown.get())?.as_deref());
-        // No name is shown before it is known whose it is.
-        let asked = Asked {
-            name: asked.name && known.is_some(),
-            ..asked
-        };
-        let found: Vec<&str> = author.into_iter().collect();
-        let tried = drawn(&self.root, asked, &self.typed(), &found).and_then(|marks| match marks {
-            Some(marks) => marks.tried_on(picture, EXAMPLE, author),
+        let tried = asked.drawn(&self.root).and_then(|marks| match marks {
+            Some(marks) => marks.tried_on(picture),
             None => Ok(picture),
         });
         self.say(tried.as_ref().err());
@@ -691,7 +558,7 @@ impl Fields {
             .set_text(problem.map_or("", |problem| problem.as_str()));
     }
 
-    /// Reads the photo the marks are tried on, then shows it.
+    /// Reads the photo the text is tried on, then shows it.
     fn read_picture(self: &Rc<Self>) {
         let at = self.shown.get();
         let Some((folder, stem)) = self.photos.get(at).cloned() else {
@@ -723,17 +590,13 @@ impl Fields {
         self.listening.borrow_mut().push(Box::new(changed.clone()));
         let typed = changed.clone();
         self.author.connect_changed(move |_| typed());
-        for tick in [&self.name, &self.code, &self.hidden] {
-            let ticked = changed.clone();
-            tick.connect_toggled(move |_| ticked());
-        }
+        self.text.connect_changed(changed.clone());
+        let ticked = changed.clone();
+        self.hidden.connect_toggled(move |_| ticked());
         self.largest.connect_changed(changed.clone());
         let typed = changed.clone();
         self.quality.connect_value_changed(move |_| typed());
-        for list in [&self.licence, &self.corner] {
-            let chosen = changed.clone();
-            list.connect_selected_notify(move |_| chosen());
-        }
+        self.licence.connect_selected_notify(move |_| changed());
     }
 
     pub fn largest(&self) -> Option<u32> {
@@ -765,18 +628,14 @@ impl Fields {
         })
     }
 
-    /// The marks to write on the photos, once they are to be shared: the
-    /// name is then kept for the next time.
+    /// The marks the photos are to bear, once they are to be shared: the
+    /// name of their author is then kept for the next time.
     pub fn marks(&self, sender: &Sender<Message>) -> Result<Option<Marks>, String> {
         let author = self.typed();
         if self.named.get_visible() && !author.is_empty() {
-            post(sender, Message::AuthorUsed(author.clone()));
+            post(sender, Message::AuthorUsed(author));
         }
-        match &*self.authors.borrow() {
-            Some(Ok(authors)) => drawn(&self.root, self.asked(), &author, &authors.names()),
-            // Only when no name is asked: see `why_not`.
-            _ => drawn(&self.root, self.asked(), &author, &[]),
-        }
+        self.asked().drawn(&self.root)
     }
 
     /// Why the photos cannot be shared as chosen.
@@ -792,9 +651,6 @@ impl Fields {
         }
         if !self.typed().is_empty() {
             return None;
-        }
-        if self.name.is_active() {
-            return Some(tr("Type your name, to write it on the photo."));
         }
         licence_in(&self.licence)
             .filter(|licence| licence.needs_author())
@@ -816,17 +672,33 @@ mod tests {
 
     #[test]
     fn the_marks_asked_are_kept_as_they_were() {
-        assert!(!Asked::parse("").any());
-        for corner in Corner::ALL {
-            for ticked in 0..8 {
+        assert!(!Asked::parse("", "Ada").any());
+        for text in ["", "For Anna", "hidden name"] {
+            for hidden in [false, true] {
                 let asked = Asked {
-                    name: ticked & 1 > 0,
-                    code: ticked & 2 > 0,
-                    hidden: ticked & 4 > 0,
-                    corner,
+                    written: Written {
+                        text: text.to_string(),
+                        ..Written::default()
+                    },
+                    hidden,
                 };
-                assert_eq!(Asked::parse(&asked.to_text()), asked);
+                assert_eq!(Asked::parse(&asked.to_text(), "Ada"), asked);
             }
         }
+    }
+
+    #[test]
+    fn a_name_that_was_written_on_the_photos_becomes_the_text() {
+        let before = Asked::parse("top-left name code hidden", "Ada");
+        let now = Asked {
+            written: Written {
+                text: "Ada".to_string(),
+                placement: Placement::TopLeft,
+                ..Written::default()
+            },
+            hidden: true,
+        };
+        assert_eq!(before, now);
+        assert!(!Asked::parse("top-left code", "Ada").any());
     }
 }

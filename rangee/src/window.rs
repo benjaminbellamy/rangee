@@ -105,6 +105,7 @@ use crate::news::Known;
 use crate::online_backup::{self, Checked};
 use crate::opening::{self, Opening};
 use crate::page_info::{Candidate, Page, Shown, best};
+use crate::photo_text::TextFields;
 use crate::pixelfed;
 use crate::place::{Fold, Place, Section, branch_name, country_label, group_name};
 use crate::proposals::Desk;
@@ -4717,54 +4718,46 @@ fn setting_licence(
     );
     setting_span(table, &note);
     let asked = settings.marks_on(service);
-    let mark = |on: bool, words: &str, tooltip: &str| {
-        let switch = gtk::Switch::new();
-        switch.set_tooltip_text(Some(tooltip));
-        switch.set_halign(gtk::Align::Start);
-        switch.set_valign(gtk::Align::Center);
-        switch.set_active(on);
-        setting_line(table, &left_label(words, None), &switch);
-        switch
-    };
-    let name = mark(
-        asked.name,
-        &tr("Your name on the photo"),
-        &rights::name_tooltip(),
+    let text = TextFields::new(&asked.written);
+    text.text.set_width_chars(30);
+    setting_line(
+        table,
+        &left_label(&tr("Text on the photo"), None),
+        &text.text,
     );
-    let code = mark(
-        asked.code,
-        &tr("A code on the photo"),
-        &rights::code_tooltip(),
+    for (name, control) in text.look() {
+        setting_line(table, &left_label(&name, None), &control);
+    }
+    setting_span(
+        table,
+        &setting_note(&tr(
+            "The window that shares starts with this text and this look. You can change them there for each share.",
+        )),
     );
-    let corner = rights::corner_list(asked.corner);
-    setting_line(table, &left_label(&tr("Corner"), None), &corner);
-    setting_span(table, &setting_note(&rights::code_note()));
-    let hidden = mark(
-        asked.hidden,
-        &tr("A hidden code in the photo"),
-        &rights::hidden_tooltip(),
+    let hidden = gtk::Switch::new();
+    hidden.set_tooltip_text(Some(&rights::hidden_tooltip()));
+    hidden.set_halign(gtk::Align::Start);
+    hidden.set_valign(gtk::Align::Center);
+    hidden.set_active(asked.hidden);
+    setting_line(
+        table,
+        &left_label(&tr("Invisible watermark"), None),
+        &hidden,
     );
     setting_span(table, &setting_note(&rights::hidden_note()));
     let keep = {
-        let (sender, corner) = (sender.clone(), corner.clone());
-        let (name, code, hidden) = (name.clone(), code.clone(), hidden.clone());
+        let (sender, text) = (sender.clone(), text.clone());
+        let hidden = hidden.clone();
         move || {
             let asked = rights::Asked {
-                name: name.is_active(),
-                code: code.is_active(),
+                written: text.chosen(),
                 hidden: hidden.is_active(),
-                corner: rights::corner_in(&corner),
             };
-            corner.set_sensitive(asked.seen());
             post(&sender, Message::MarksOn(service, asked));
         }
     };
-    corner.set_sensitive(asked.seen());
-    for switch in [&name, &code, &hidden] {
-        let keep = keep.clone();
-        switch.connect_active_notify(move |_| keep());
-    }
-    corner.connect_selected_notify(move |_| keep());
+    text.connect_changed(keep.clone());
+    hidden.connect_active_notify(move |_| keep());
     let largest =
         rights::LargestSize::new(settings.largest_on(service), &rights::largest_tooltip());
     let (changed, size) = (sender.clone(), largest.clone());
@@ -7310,7 +7303,7 @@ fn service_called(service: &str) -> String {
 
 /// What the panel says of where a photo was published: the service with
 /// its first letter large, and the day. The hour too when it was sent there
-/// several times that day, among `all` its places, and the code it bears.
+/// several times that day, among `all` its places.
 pub fn published_text(published: &Published, all: &[Published]) -> String {
     let service = service_name(published);
     let day = |place: &Published| place.at.get(..10).unwrap_or(&place.at).to_string();
@@ -7321,13 +7314,7 @@ pub fn published_text(published: &Published, all: &[Published]) -> String {
         .ok()
         .filter(|_| that_day.count() > 1)
         .map(|at| format!(" {}", at.with_timezone(&chrono::Local).format("%H:%M")));
-    let code = published.code.as_ref().map(|code| format!(" — {code}"));
-    format!(
-        "{service} — {}{}{}",
-        day(published),
-        hour.unwrap_or_default(),
-        code.unwrap_or_default()
-    )
+    format!("{service} — {}{}", day(published), hour.unwrap_or_default())
 }
 
 /// What the viewer says of the version it shows of a photo that has
@@ -10401,7 +10388,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     });
     setting_line(
         &table,
-        &left_label(&tr("A hidden code in the photo"), None),
+        &left_label(&tr("Invisible watermark"), None),
         &hidden,
     );
     let ticked = gtk::Switch::new();
@@ -19262,7 +19249,7 @@ impl Ui {
             if let Some(said) = &before.rights {
                 rights.author = said.author.clone();
             }
-            rights.marks = rights::Asked::parse(&before.marks);
+            rights.marks = rights::Asked::parse(&before.marks, &rights.author);
             rights.largest = before.largest;
             rights.quality = before.quality;
         }
@@ -29516,11 +29503,8 @@ mod tests {
             };
             published_text(&shared, &[])
         };
-        assert_eq!(on(true), "Wikimedia Commons — 2026-12-28 — R7K2");
-        assert_eq!(
-            on(false),
-            "Test site of Wikimedia Commons — 2026-12-28 — R7K2"
-        );
+        assert_eq!(on(true), "Wikimedia Commons — 2026-12-28");
+        assert_eq!(on(false), "Test site of Wikimedia Commons — 2026-12-28");
     }
 
     #[test]

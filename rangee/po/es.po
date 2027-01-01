@@ -1376,17 +1376,17 @@ msgstr "Quien use la foto debe nombrar a su autor: este es el nombre que escribi
 msgid "Author"
 msgstr "Autor"
 
-msgid "A hidden code in the photo"
-msgstr "Un código escondido en la foto"
+msgid "Invisible watermark"
+msgstr "Marca de agua invisible"
 
-msgid "Hidden code"
-msgstr "Código escondido"
+msgid "Watermark"
+msgstr "Marca de agua"
 
 msgid "Commons then gets a JPEG copy, in place of your file as it is."
 msgstr "Commons recibe entonces una copia JPEG, en lugar de tu archivo tal cual."
 
-msgid "Give this licence, this author and this choice of a hidden code to all the photos"
-msgstr "Dar esta licencia, este autor y esta elección de código escondido a todas las fotos"
+msgid "Give this licence, this author and this choice of an invisible watermark to all the photos"
+msgstr "Dar esta licencia, este autor y esta elección de marca de agua invisible a todas las fotos"
 
 msgid "Date and place"
 msgstr "Fecha y lugar"
@@ -1847,8 +1847,8 @@ msgstr "Para quienes ya tienen el enlace antiguo: los lleva a la nueva direcció
 msgid "Else the old link shows nothing any more."
 msgstr "Si no, el enlace antiguo ya no muestra nada."
 
-msgid "To add photos, or to change the licence, the marks or the size, press Update… while you use the library of these photos."
-msgstr "Para añadir fotos, o cambiar la licencia, las marcas o el tamaño, pulsa Actualizar… mientras usas la fototeca de estas fotos."
+msgid "To add photos, or to change the licence, the text, the watermark or the size, press Update… while you use the library of these photos."
+msgstr "Para añadir fotos, o cambiar la licencia, el texto, la marca de agua o el tamaño, pulsa «Actualizar…» mientras usas la fototeca de estas fotos."
 
 msgid "Type a title."
 msgstr "Escribe un título."
@@ -2681,6 +2681,60 @@ msgstr "Tamaño en el disco"
 msgid "Cameras"
 msgstr "Cámaras"
 
+msgid "Top left"
+msgstr "Arriba a la izquierda"
+
+msgid "Top centre"
+msgstr "Arriba en el centro"
+
+msgid "Top right"
+msgstr "Arriba a la derecha"
+
+msgid "Bottom left"
+msgstr "Abajo a la izquierda"
+
+msgid "Bottom centre"
+msgstr "Abajo en el centro"
+
+msgid "Bottom right"
+msgstr "Abajo a la derecha"
+
+msgid "For what everybody must read, such as “For Anna”, “Draft” or your name: it stays on the picture when it is copied from site to site. Leave it empty to write nothing"
+msgstr "Para lo que todos deben leer, como «Para Anna», «Borrador» o tu nombre: se queda en la imagen cuando se copia de un sitio a otro. Déjalo vacío para no escribir nada"
+
+msgid "Choose the place where the text hides nothing important"
+msgstr "Elige el lugar donde el texto no tape nada importante"
+
+msgid "To give all your photos the same look, such as the one of your website"
+msgstr "Para dar a todas tus fotos el mismo estilo, por ejemplo el de tu sitio web"
+
+msgid "Larger is easier to read, and harder to cut off. Smaller hides less of the photo"
+msgstr "Más grande se lee mejor y es más difícil de recortar. Más pequeño tapa menos la foto"
+
+msgid "Lower it to let the photo show through the letters"
+msgstr "Redúcela para que la foto se vea a través de las letras"
+
+msgid "Automatic is light on a dark photo and dark on a light one: it can always be read. Choose a colour to always have the same"
+msgstr "Automático es claro sobre una foto oscura y oscuro sobre una clara: siempre se puede leer. Elige un color para tener siempre el mismo"
+
+msgid "Chosen"
+msgstr "Elegido"
+
+msgid "Position"
+msgstr "Posición"
+
+msgid "Font"
+msgstr "Tipo de letra"
+
+msgid "Size (% of the width)"
+msgstr "Tamaño (% del ancho)"
+
+msgid "Colour"
+msgstr "Color"
+
+msgid "Opacity (%)"
+msgstr "Opacidad (%)"
+
 msgid "Focal, mm"
 msgstr "Focal, mm"
 
@@ -3050,9 +3104,6 @@ msgstr "Arte"
 msgid "Sign"
 msgstr "Letrero"
 
-msgid "Colour"
-msgstr "Color"
-
 msgid "Lighting"
 msgstr "Luz"
 
@@ -3209,18 +3260,6 @@ msgstr "Algunos archivos no han vuelto"
 msgid "Open this library"
 msgstr "Abrir esta fototeca"
 
-msgid "Top left"
-msgstr "Arriba a la izquierda"
-
-msgid "Top right"
-msgstr "Arriba a la derecha"
-
-msgid "Bottom left"
-msgstr "Abajo a la izquierda"
-
-msgid "Bottom right"
-msgstr "Abajo a la derecha"
-
 msgid "{} pixels"
 msgstr "{} píxeles"
 
@@ -3233,23 +3272,11 @@ msgstr "Las fotos más pequeñas se cargan antes, y nadie puede imprimirlas en g
 msgid "Lower it when the photos are too heavy to send or slow to load: they weigh less, but show more flaws"
 msgstr "Bájala cuando las fotos pesen demasiado para enviarlas o tarden en cargarse: pesan menos, pero muestran más defectos"
 
-msgid "Choose the corner where they hide nothing important"
-msgstr "Elige la esquina donde no tapen nada importante"
+msgid "When you find a copy of your photo somewhere, it tells where you shared it. Useful when you share the same photo in several places, or with several people"
+msgstr "Cuando encuentras una copia de tu foto en algún sitio, dice dónde la compartiste. Útil cuando compartes la misma foto en varios sitios, o con varias personas"
 
-msgid "Copied from site to site, a photo often loses what is written in its file. A name on the picture itself stays: people still know who took it"
-msgstr "Copiada de sitio en sitio, una foto suele perder lo que está escrito en su archivo. Un nombre en la propia imagen se queda: aún se sabe quién la hizo"
-
-msgid "When you find a copy of your photo somewhere, its code tells which share it comes from. Useful when you share the same photo in several places, or with several people"
-msgstr "Cuando encuentras en algún sitio una copia de tu foto, su código dice de qué vez que la compartiste viene. Útil si compartes la misma foto en varios sitios o con varias personas"
-
-msgid "Also tells where a copy of your photo comes from. Choose it when you do not want letters on the picture, or when somebody could cut them off"
-msgstr "También dice de dónde viene una copia de tu foto. Elígelo cuando no quieras letras en la imagen, o cuando alguien pueda recortarlas"
-
-msgid "The hidden code changes the photo too little to be seen. rangée finds it again in most copies, even smaller, cut or taken as a screenshot: in the menu, choose “Where does this copy come from?”."
-msgstr "El código escondido cambia tan poco la foto que no se ve. rangée lo encuentra en la mayoría de las copias, aunque sean más pequeñas, estén recortadas o sean una captura de pantalla: en el menú, elige «¿De dónde viene esta copia?»."
-
-msgid "The code is a few letters, such as R7K2, never the same twice. It is kept with the photo, beside the place it was shared to: when you find a copy elsewhere, choose “Where does this copy come from?” in the menu and type its code."
-msgstr "El código son unas letras, como R7K2, nunca dos veces las mismas. Se guarda con la foto, junto al lugar donde se compartió: cuando encuentres una copia en otra parte, elige «¿De dónde viene esta copia?» en el menú y escribe su código."
+msgid "Nobody sees it. If you find the photo somewhere later, even smaller, cut or as a screenshot, rangée tells where you shared it: in the menu, choose “Where does this copy come from?”."
+msgstr "Nadie la ve. Si más adelante encuentras la foto en algún sitio, incluso más pequeña, recortada o en una captura de pantalla, rangée dice dónde la compartiste: en el menú, elige «¿De dónde viene esta copia?»."
 
 msgid "All rights reserved"
 msgstr "Todos los derechos reservados"
@@ -3290,12 +3317,6 @@ msgstr "Ninguna licencia"
 msgid "People who like a photo wonder whether they may use it. A licence tells them; “All rights reserved” tells them to ask you first"
 msgstr "A quien le gusta una foto se pregunta si puede usarla. Una licencia se lo dice; «Todos los derechos reservados» le dice que te pregunte antes"
 
-msgid "Your name on the photo"
-msgstr "Tu nombre en la foto"
-
-msgid "A code on the photo"
-msgstr "Un código en la foto"
-
 msgid "So that whoever took a photo is named for it: the camera or another application wrote this name in the photos"
 msgstr "Para que se nombre a quien hizo cada foto: la cámara u otra aplicación escribió este nombre en las fotos"
 
@@ -3305,17 +3326,17 @@ msgstr "Para que la gente sepa de quién son las fotos, y a quién preguntar ant
 msgid "Your name"
 msgstr "Tu nombre"
 
-msgid "Corner"
-msgstr "Esquina"
+msgid "Text on the photo"
+msgstr "Texto en la foto"
 
 msgid "The photo as it will be shared"
 msgstr "La foto tal como se compartirá"
 
-msgid "Show the marks on the photo before"
-msgstr "Mostrar las marcas en la foto anterior"
+msgid "Show the text on the photo before"
+msgstr "Mostrar el texto en la foto anterior"
 
-msgid "Show the marks on the next photo"
-msgstr "Mostrar las marcas en la foto siguiente"
+msgid "Show the text on the next photo"
+msgstr "Mostrar el texto en la foto siguiente"
 
 msgid "Largest size"
 msgstr "Tamaño máximo"
@@ -3328,9 +3349,6 @@ msgstr "Esta foto no contiene ninguna imagen que mostrar"
 
 msgid "Looking for the names of the authors in the photos…"
 msgstr "Buscando los nombres de los autores en las fotos…"
-
-msgid "Type your name, to write it on the photo."
-msgstr "Escribe tu nombre, para ponerlo en la foto."
 
 msgid "Type your name: the licence needs it."
 msgstr "Escribe tu nombre: la licencia lo necesita."
@@ -5036,6 +5054,9 @@ msgstr "Cambiarlo en la configuración de la IA"
 msgid "Licence proposed for your photos"
 msgstr "Licencia propuesta para tus fotos"
 
+msgid "The window that shares starts with this text and this look. You can change them there for each share."
+msgstr "La ventana para compartir empieza con este texto y este estilo. Puedes cambiarlos allí cada vez que compartes."
+
 msgid "on"
 msgstr "el"
 
@@ -5344,9 +5365,6 @@ msgstr "Tomada prestada de la foto más cercana en el tiempo"
 
 msgid "Set by hand"
 msgstr "Fijada a mano"
-
-msgid "Position"
-msgstr "Posición"
 
 msgid "Not fired"
 msgstr "No disparado"

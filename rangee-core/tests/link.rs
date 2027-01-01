@@ -22,7 +22,7 @@ use rangee_core::link::{
     weight,
 };
 use rangee_core::link_change::{Address, edit, rename, small_picture};
-use rangee_core::marks::{Corner, Drawn, Marks, Names};
+use rangee_core::marks::{Drawn, Marks, Placement, Text};
 use rangee_core::places::PlaceName;
 use rangee_core::publish::{Published, shared_together};
 use rangee_core::rights::{Licence, Rights, authors_of};
@@ -401,18 +401,18 @@ fn each_photo_is_signed_with_the_name_it_holds_and_the_page_names_all_authors() 
         }),
         ..an_album(&bucket)
     };
-    let wide = |width: u32| Drawn {
-        width,
-        height: 40,
-        covered: vec![255; (width * 40) as usize],
-    };
     let marks = Marks {
-        corner: Corner::TopLeft,
-        names: Some(Names {
-            found: BTreeMap::from([("Grace".to_string(), wide(400))]),
-            typed: Some(wide(40)),
+        text: Some(Text {
+            drawn: Drawn {
+                width: 400,
+                height: 40,
+                covered: vec![255; 16_000],
+            },
+            placement: Placement::TopLeft,
+            size: 38,
+            colour: None,
+            opacity: 85,
         }),
-        letters: None,
         hidden: false,
     };
     let never = AtomicBool::new(false);
@@ -424,10 +424,10 @@ fn each_photo_is_signed_with_the_name_it_holds_and_the_page_names_all_authors() 
         let server = server.lock().unwrap();
         let (page, copies) = server.page(&album);
         assert!(page.contains("© Grace, Ada, CC BY 4.0"));
-        for (copy, (own, other, long)) in copies.into_iter().zip([
-            ("© Grace, CC BY 4.0", "Ada", true),
-            ("© Grace, CC BY 4.0", "Ada", true),
-            ("© Ada, CC BY 4.0", "Grace", false),
+        for (copy, (own, other)) in copies.into_iter().zip([
+            ("© Grace, CC BY 4.0", "Ada"),
+            ("© Grace, CC BY 4.0", "Ada"),
+            ("© Ada, CC BY 4.0", "Grace"),
         ]) {
             let holds = |text: &str| {
                 copy.body
@@ -435,9 +435,9 @@ fn each_photo_is_signed_with_the_name_it_holds_and_the_page_names_all_authors() 
                     .any(|at| at == text.as_bytes())
             };
             assert!(holds(own) && !holds(other));
-            // The name is written on the photo too: the long one, or the short.
+            // The same text is written on all the photos.
             let rgb = jpeg_decoder::Decoder::new(&copy.body[..]).decode().unwrap();
-            assert_eq!(rgb[(30 * 800 + 200) * 3] > 128, long);
+            assert!(rgb[(30 * 800 + 200) * 3] > 128);
             assert!(rgb[(30 * 800 + 30) * 3] > 128);
         }
     }
@@ -631,9 +631,7 @@ fn an_album_the_line_cut_is_remembered_and_goes_on_with_the_same_codes() {
     let (bucket, server) = stand_in();
     let album = an_album(&bucket);
     let marks = Marks {
-        corner: Corner::default(),
-        names: None,
-        letters: None,
+        text: None,
         hidden: true,
     };
     let never = AtomicBool::new(false);

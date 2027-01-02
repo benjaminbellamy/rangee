@@ -888,7 +888,10 @@ fn a_drive_is_summed_up_by_its_latest_albums_and_its_oldest_photo() {
         .cover_files()
         .unwrap()
         .iter()
-        .map(|path| path.strip_prefix(&root).unwrap().display().to_string())
+        .map(|path| {
+            let way = path.strip_prefix(&root).unwrap().display().to_string();
+            way.replace('\\', "/")
+        })
         .collect();
     assert_eq!(
         covers,

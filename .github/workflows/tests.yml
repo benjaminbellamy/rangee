@@ -109,7 +109,7 @@ jobs:
         run: |
           rustup toolchain install "$RUST-x86_64-pc-windows-gnu" --profile minimal --component clippy
           rustup default "$RUST-x86_64-pc-windows-gnu"
-      - uses: actions/cache@v6
+      - uses: actions/cache/restore@v6
         with:
           path: |
             ~/.cargo/registry
@@ -117,6 +117,15 @@ jobs:
           key: windows-${{ env.RUST }}-${{ hashFiles('Cargo.lock') }}
       - name: Look for mistakes
         run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Build the tests
+        run: cargo test --locked --no-run
+      # Building takes most of the time: it is kept even if a test fails.
+      - uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: windows-${{ env.RUST }}-${{ hashFiles('Cargo.lock') }}
       - name: Run the tests
         run: cargo test --locked --no-fail-fast
       - name: Try the credentials and the sounds of the system

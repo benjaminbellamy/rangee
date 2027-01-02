@@ -125,8 +125,9 @@ mod tests {
             ]
         );
         let after = |option: &str| &told[told.iter().position(|word| word == option).unwrap() + 1];
-        assert_eq!(after("--configdir"), "/cache/rangee/darktable/config");
-        assert_eq!(after("--cachedir"), "/cache/rangee/darktable/cache");
+        let own = |name: &str| Path::new("/cache/rangee/darktable").join(name);
+        assert_eq!(Path::new(after("--configdir")), own("config"));
+        assert_eq!(Path::new(after("--cachedir")), own("cache"));
         assert_eq!(after("--library"), ":memory:");
         assert!(told.iter().position(|word| word == "--core").unwrap() > 2);
     }

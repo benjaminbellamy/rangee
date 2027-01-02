@@ -312,8 +312,9 @@ fn tree(root: &Path) -> BTreeMap<String, (Vec<u8>, std::time::SystemTime)> {
                 walk(root, &path, found);
             } else {
                 let name = path.strip_prefix(root).unwrap().to_str().unwrap();
+                let name = name.replace('\\', "/");
                 let modified = fs::metadata(&path).unwrap().modified().unwrap();
-                found.insert(name.to_string(), (fs::read(&path).unwrap(), modified));
+                found.insert(name, (fs::read(&path).unwrap(), modified));
             }
         }
     }

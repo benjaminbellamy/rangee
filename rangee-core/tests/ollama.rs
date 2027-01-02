@@ -1,7 +1,7 @@
 //! Getting Ollama ready, with stand-ins: no installer and no model is ever
 //! downloaded here.
 
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -16,8 +16,22 @@ fn stand_in(lines: &'static [&'static str]) -> String {
     std::thread::spawn(move || {
         for stream in listener.incoming() {
             let mut stream = stream.unwrap();
-            let mut asked = BufReader::new(stream.try_clone().unwrap()).lines();
-            asked.find(|line| line.as_ref().unwrap().is_empty());
+            let mut asked = BufReader::new(stream.try_clone().unwrap());
+            // All of it: Windows throws an answer away with a question that
+            // was not read whole.
+            let mut length = 0;
+            loop {
+                let mut line = String::new();
+                asked.read_line(&mut line).unwrap();
+                let line = line.trim().to_lowercase();
+                if line.is_empty() {
+                    break;
+                }
+                if let Some(told) = line.strip_prefix("content-length:") {
+                    length = told.trim().parse().unwrap();
+                }
+            }
+            asked.read_exact(&mut vec![0; length]).unwrap();
             let head = "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n";
             // Cut short when nobody reads any more.
             let _ = stream.write_all((head.to_string() + &lines.join("\n")).as_bytes());

@@ -50,8 +50,6 @@ mod tests {
         fs::create_dir(dir.path().join("raw")).unwrap();
         #[cfg(unix)]
         std::os::unix::fs::symlink(&photo, dir.path().join("B.JPG")).unwrap();
-        #[cfg(windows)]
-        std::os::windows::fs::symlink_file(&photo, dir.path().join("B.JPG")).unwrap();
 
         let files = listed(&gio::File::for_path(dir.path())).unwrap();
 

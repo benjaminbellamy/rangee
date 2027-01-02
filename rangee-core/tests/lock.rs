@@ -60,10 +60,11 @@ fn all_files(root: &Path) -> BTreeMap<String, Vec<u8>> {
         for entry in fs::read_dir(&dir).unwrap() {
             let path = entry.unwrap().path();
             let name = path.strip_prefix(root).unwrap().to_str().unwrap();
+            let name = name.replace('\\', "/");
             if path.is_dir() {
                 left.push(path);
             } else if !name.starts_with(".rangee/library.db") && name != ".rangee/LOCKED" {
-                found.insert(name.to_string(), fs::read(&path).unwrap());
+                found.insert(name, fs::read(&path).unwrap());
             }
         }
     }

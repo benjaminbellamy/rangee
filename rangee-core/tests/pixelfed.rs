@@ -225,7 +225,8 @@ fn a_copy_is_no_larger_than_asked() {
     let account = Pixelfed::new(&address, "the-key").unwrap();
     let mut asked = post(dir.path(), &["A"], "Hello");
     let folder = album.strip_prefix(library.root()).unwrap();
-    asked.photos[0].folder = Folder::new(library.root(), folder.to_string_lossy());
+    asked.photos[0].folder =
+        Folder::new(library.root(), folder.to_string_lossy().replace('\\', "/"));
     for largest in [None, Some(1080), Some(4096)] {
         asked.largest = largest;
         let never = AtomicBool::new(false);
@@ -337,7 +338,7 @@ fn a_part_of_a_shared_copy_tells_which_photo_it_is_and_where_it_was_shared() {
     let mut library = Library::open_or_create(&drive).unwrap();
     let album = import_card(&mut library, &from, &target(2026, 8, "Shoot")).album_dir;
     let folder = album.strip_prefix(library.root()).unwrap();
-    let folder = folder.to_string_lossy().into_owned();
+    let folder = folder.to_string_lossy().replace('\\', "/");
     let (address, server) = stand_in();
     let account = Pixelfed::new(&address, "the-key").unwrap();
     let mut asked = post(dir.path(), &["A", "B"], "Hello");

@@ -106,8 +106,9 @@ verouderd.
 - **De assistent:** `mimo-v2.6:9b` gaf de meeste goede antwoorden, maar is het
   langzaamste.
 - **De computer:** een laptop met een processor AMD Ryzen AI 7 350, 32 GB geheugen
-  en een grafische kaart NVIDIA GeForce RTX 5050 met 8 GB. De energie is alleen
-  die van de grafische kaart.
+  en een kleine grafische kaart, een NVIDIA GeForce RTX 5050 met 8 GB. De
+  energie is alleen die van de grafische kaart. Modellen die te groot zijn voor
+  zo’n kaart zijn niet geprobeerd.
 - **De energiestand:** die was “gebalanceerd”. In de stand “prestaties” komen
   dezelfde antwoorden ongeveer twee keer zo snel, voor 6 tot 22 % meer energie.
 - **Het geheugen van de computer:** naast de grafische kaart nam Ollama er tot
@@ -118,7 +119,7 @@ Engels](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md)
 
 ### Een model installeren
 
-Dit downloadt het model waarmee *rangée* begint:
+Dit downloadt `qwen3.5:4b`, dat wordt voorgesteld tot u een ander kiest:
 
 ```
 ollama pull qwen3.5:4b

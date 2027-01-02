@@ -106,8 +106,9 @@ oft, er ist also wahrscheinlich schon überholt.
 - **Der Assistent:** `mimo-v2.6:9b` gab die meisten richtigen Antworten, ist aber
   das langsamste.
 - **Der Rechner:** ein Laptop mit einem Prozessor AMD Ryzen AI 7 350, 32 GB
-  Speicher und einer Grafikkarte NVIDIA GeForce RTX 5050 mit 8 GB. Die Energie
-  ist nur die der Grafikkarte.
+  Speicher und einer kleinen Grafikkarte, einer NVIDIA GeForce RTX 5050 mit
+  8 GB. Die Energie ist nur die der Grafikkarte. Modelle, die für eine solche
+  Karte zu groß sind, wurden nicht ausprobiert.
 - **Der Energiemodus:** Er war „ausgeglichen“. Im Modus „Leistung“ kommen
   dieselben Antworten etwa doppelt so schnell, für 6 bis 22 % mehr Energie.
 - **Der Speicher des Rechners:** Neben der Grafikkarte belegte Ollama davon bis
@@ -118,7 +119,8 @@ Englisch](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md)
 
 ### Ein Modell installieren
 
-Dies lädt das Modell herunter, mit dem *rangée* beginnt:
+Dies lädt `qwen3.5:4b` herunter, das vorgeschlagen wird, bis Sie ein anderes
+wählen:
 
 ```
 ollama pull qwen3.5:4b

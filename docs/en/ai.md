@@ -100,8 +100,9 @@ idea. New models are published very often, so it is probably already outdated.
 - **The assistant:** `mimo-v2.6:9b` gave the most right answers, but it is the
   slowest.
 - **The computer:** a laptop with an AMD Ryzen AI 7 350 processor, 32 GB of
-  memory and an NVIDIA GeForce RTX 5050 graphics card with 8 GB. The energy is
-  that of the graphics card only.
+  memory and a small graphics card, an NVIDIA GeForce RTX 5050 with 8 GB. The
+  energy is that of the graphics card only. Models too large for such a card were
+  not tried.
 - **The power mode:** it was “balanced”. In “performance” mode, the same answers
   come about twice as fast, for 6 to 22 % more energy.
 - **The memory of the computer:** besides the graphics card, Ollama took up to
@@ -112,7 +113,7 @@ measured](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md)
 
 ### Installing a model
 
-This downloads the model *rangée* starts with:
+This downloads `qwen3.5:4b`, which is proposed until you choose another:
 
 ```
 ollama pull qwen3.5:4b

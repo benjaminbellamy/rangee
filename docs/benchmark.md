@@ -27,9 +27,11 @@ Eight models of Ollama did all the work *rangée* can ask of an LLM, on
 
 ## In short
 
-**On a graphics card with 8 GB, `qwen3.5:4b` for everything is a good start**,
-and it is what *rangée* starts with. It made few mistakes on photos, is among
-the first for scripts and the assistant, and needs less than 4 GB.
+**On a small graphics card, with 8 GB, `qwen3.5:4b` for everything is a good
+start**,
+and *rangée* proposes it until you choose another. It made few mistakes on
+photos, is among the first for scripts and the assistant, and needs less than
+4 GB.
 
 - **Fewest mistakes on photos:** `qwen3.5:9b`, `qwen3-vl:4b-instruct` and
   `qwen3.5:4b`, with 1 to 3 wrong captions out of 80. `qwen3-vl:4b-instruct`
@@ -444,8 +446,8 @@ Two models got other sizes too, for the same 40 photos, in English.
 ## How it was measured
 
 - **Computer:** a laptop on mains power, in “balanced” mode, with an AMD Ryzen
-  AI 7 350 processor (8 cores), 32 GB of memory and an NVIDIA GeForce RTX 5050
-  Laptop graphics card (8 GB), on Ubuntu 26.04, with Ollama 0.40.26. Nobody
+  AI 7 350 processor (8 cores), 32 GB of memory and a small graphics card, an NVIDIA
+  GeForce RTX 5050 Laptop with 8 GB, on Ubuntu 26.04, with Ollama 0.40.26. Nobody
   used it meanwhile.
 - **Questions:** those of *rangée*, sent by its own code with its settings:
   pictures of 1024 pixels, no thinking, temperature 0.
@@ -471,6 +473,8 @@ Two models got other sizes too, for the same 40 photos, in English.
 - Forty photos are few. A difference of one or two mistakes means little.
 - The texts were read once, by one reader, who is not a native speaker of every
   language.
+- The graphics card is a small one. Larger cards are faster, and hold larger
+  models, which were not tried.
 - It is one laptop, one version of Ollama, and one version of each model, as
   compressed by Ollama. Others give other numbers.
 - The longest run took ten minutes. Runs of hours were not tried.

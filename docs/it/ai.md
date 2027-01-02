@@ -106,8 +106,9 @@ superato.
 - **L'assistente:** `mimo-v2.6:9b` ha dato più risposte giuste, ma è il più
   lento.
 - **Il computer:** un portatile con un processore AMD Ryzen AI 7 350, 32 GB di
-  memoria e una scheda grafica NVIDIA GeForce RTX 5050 da 8 GB. L'energia è solo
-  quella della scheda grafica.
+  memoria e una scheda grafica piccola, una NVIDIA GeForce RTX 5050 da 8 GB.
+  L'energia è solo quella della scheda grafica. I modelli troppo grandi per una
+  scheda così non sono stati provati.
 - **La modalità energetica:** era «bilanciata». In modalità «prestazioni» le
   stesse risposte arrivano circa due volte più in fretta, con il 6-22 % di
   energia in più.
@@ -119,7 +120,7 @@ inglese](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md)
 
 ### Installare un modello
 
-Questo scarica il modello con cui *rangée* comincia:
+Questo scarica `qwen3.5:4b`, proposto finché non se ne sceglie un altro:
 
 ```
 ollama pull qwen3.5:4b

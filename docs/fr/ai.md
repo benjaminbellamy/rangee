@@ -107,8 +107,9 @@ souvent, il est donc sans doute déjà dépassé.
 - **L’assistant :** `mimo-v2.6:9b` a donné le plus de réponses justes, mais
   c’est le plus lent.
 - **L’ordinateur :** un portable avec un processeur AMD Ryzen AI 7 350, 32 Go de
-  mémoire et une carte graphique NVIDIA GeForce RTX 5050 de 8 Go. L’énergie est
-  celle de la carte graphique seule.
+  mémoire et une petite carte graphique, une NVIDIA GeForce RTX 5050 de 8 Go.
+  L’énergie est celle de la carte graphique seule. Les modèles trop gros pour une
+  telle carte n’ont pas été essayés.
 - **Le mode d’énergie :** il était « équilibré ». En mode « performance », les
   mêmes réponses viennent environ deux fois plus vite, pour 6 à 22 % d’énergie
   en plus.
@@ -120,7 +121,8 @@ anglais](https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md)
 
 ### Installer un modèle
 
-Ceci télécharge le modèle avec lequel *rangée* commence :
+Ceci télécharge `qwen3.5:4b`, proposé tant que vous n’en choisissez pas un
+autre :
 
 ```
 ollama pull qwen3.5:4b

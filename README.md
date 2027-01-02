@@ -45,8 +45,7 @@ lets you sort, annotate, find and share them.
   with its link; Wikimedia Commons is planned. Such a place holds copies to
   show: it is neither a library of yours nor a backup.
 - **Local AI.** Rating, look-alikes, faces and captions are worked out on
-  your computer. No photo is sent to an AI service, unless you let an AI
-  assistant of your own look at them.
+  your computer. *rangée* sends no photo to an AI service.
 
 **Copies and backups work with albums. Sharing works with photos.**
 
@@ -78,9 +77,8 @@ as one: each album has its own choice, for each copy and each backup.
 **The faces of your family, your relatives and your friends are never sent to
 big tech.** Face recognition runs on your computer, and so do all the analyses
 of *rangée*. None of your photos, nor the names you give to faces, leaves your
-laptop unless you decide it: when you share photos, back them up, or let an AI
-assistant of your own look at them. What stays with you cannot be used to feed
-any AI model.
+laptop unless you decide it, for example to share photos or to back them up.
+What stays with you cannot be used to feed any AI model.
 
 - **Your data stays yours, and yours only.** Your photos, the names of the
   people on them and the places you go are on your own disks. No company reads
@@ -104,8 +102,12 @@ any AI model.
 
 The AI is of two kinds: small models inside *rangée*, and an LLM that runs in
 Ollama. You choose what it may do, among four choices. If you want no AI, one
-click in the settings disables all of it. An AI assistant of your own, which
-often runs on the computers of a company, sees your photos only if you let it.
+click in the settings disables all of it.
+
+One option is apart, and off until you turn it on: you can let a chat program
+that you already use, an “AI assistant”, look into *rangée* to answer you. Many
+of them run on the computers of a company, which then receives the photos that
+the assistant looks at.
 
 ![What AI does in rangée, depending on your choice](docs/en/ai.svg)
 
@@ -447,20 +449,23 @@ extensions for the Flatpak.
 
 ### Ollama and its models
 
-*rangée* starts with one model for everything, `qwen3.5:4b`, a download of
-3.3 GB. [AI tools for *rangée*](docs/en/ai.md) tells how to install Ollama, what
-each work asks of a model, and which ones were tried.
+*rangée* comes without a model. You need one, and which one is up to you: choose
+it in the settings, among those you have installed. `qwen3.5:4b`, a download of
+3.3 GB, is only what we suggest to begin with. [AI tools for
+*rangée*](docs/en/ai.md) tells how to install Ollama, what each work asks of a
+model, and which ones were tried.
 
 Eight of them did all the work *rangée* can ask of an LLM, on a laptop with an
-AMD Ryzen AI 7 350 processor, 32 GB of memory and an NVIDIA GeForce RTX 5050
-graphics card with 8 GB:
+AMD Ryzen AI 7 350 processor, 32 GB of memory and a small graphics card, an
+NVIDIA GeForce RTX 5050 with 8 GB. Models too large for such a card were not
+tried:
 
 ![How the models did: speed, energy, mistakes and memory of the eight models, the best of each row in green](docs/en/results.svg)
 
 **This is not a comprehensive benchmark:** it is only there to give an idea. New
-models are published very often, so it is probably already outdated. [The whole
-benchmark](docs/benchmark.md) has all the numbers and graphs, and tells how it
-was measured.
+models are published very often, so it is probably already outdated. [More numbers
+of the same test](docs/benchmark.md), and how they were measured: it is no more
+comprehensive.
 
 ## 🔨 Build and run
 

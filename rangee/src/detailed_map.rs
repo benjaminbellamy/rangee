@@ -16,7 +16,7 @@ use crate::message::{Message, post};
 use crate::music_window::IDENTITY;
 
 /// What the website tells of the map.
-pub const ADDRESS: &str = "https://rangee.benjaminbellamy.fr/map/map.json";
+pub const ADDRESS: &str = "https://rangee.org/assets/map/map.json";
 
 /// Where the map is kept, when it was downloaded.
 pub fn file() -> PathBuf {

@@ -1435,7 +1435,7 @@ cambia más o menos rápido según esa elección.
 Los pases de diapositivas ponen música, en orden aleatorio, una vez que la has
 descargado: en **General**, en la configuración, **Descargar música** muestra
 las piezas, cada una con su autor y su licencia, y espera a que las aceptes.
-Por ahora solo hay dos piezas en silencio, para probar: la música llegará más
+Por ahora hay dos piezas de piano, de dominio público: más música llegará más
 adelante.
 
 El autor de cada pieza aparece un momento cuando empieza. Vuelve a aparecer

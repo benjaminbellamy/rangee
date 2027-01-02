@@ -10,7 +10,7 @@ use gtk::glib;
 use rangee_core::music::Piece;
 
 /// The list of the pieces on the website.
-pub const ADDRESS: &str = "https://rangee.benjaminbellamy.fr/music/music.json";
+pub const ADDRESS: &str = "https://rangee.org/assets/music/music.json";
 
 /// Where the pieces are kept.
 pub fn folder() -> PathBuf {

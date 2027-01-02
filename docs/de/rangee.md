@@ -1485,8 +1485,8 @@ Mosaik wechselt entsprechend schneller oder langsamer.
 Diaschauen spielen Musik in zufälliger Reihenfolge, sobald Sie sie
 heruntergeladen haben: Unter **Allgemein** in den Einstellungen zeigt **Musik
 herunterladen** die Stücke, jedes mit Urheber und Lizenz, und wartet, bis Sie
-diese annehmen. Im Moment gibt es nur zwei stille Stücke zum
-Ausprobieren: Die Musik kommt später.
+diese annehmen. Im Moment gibt es zwei gemeinfreie
+Klavierstücke: Weitere kommen später.
 
 Von wem ein Stück ist, steht kurz da, wenn es beginnt. Es steht wieder da, wenn
 Sie die Maus bewegen. Klicken Sie auf den Titel, den Urheber oder die Lizenz, um

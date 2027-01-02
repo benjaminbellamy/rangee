@@ -1345,7 +1345,7 @@ slower with it.
 Slideshows play music, in random order, once you have downloaded it: under
 **General** in the settings, **Download music** lists the pieces, each with its
 author and its licence, and waits for you to accept them. For now
-there are only two silent pieces, to try it: the music comes later.
+there are two piano pieces, in the public domain: more music comes later.
 
 Whose piece it is shows for a moment when it starts. It shows again when you
 move the mouse. Click the title, the author or the licence to open its page: the

@@ -1482,8 +1482,8 @@ ou moins vite selon ce choix.
 Les diaporamas jouent de la musique, dans un ordre tiré au hasard, une fois que
 vous l’avez téléchargée : sous **Général** dans les paramètres, **Télécharger
 de la musique** liste les morceaux, chacun avec son auteur et sa licence, et
-attend que vous les acceptiez. Pour l’instant, il n’y a que deux
-morceaux silencieux, pour essayer : la musique viendra plus tard.
+attend que vous les acceptiez. Pour l’instant, il y a deux
+morceaux de piano, dans le domaine public : d’autres viendront plus tard.
 
 Le nom de l’auteur s’affiche un moment quand un morceau commence. Il revient
 quand vous bougez la souris. Cliquez sur le titre, l’auteur ou la licence pour

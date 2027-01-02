@@ -10,14 +10,26 @@ $shown = New-Item -ItemType Directory -Force target\shown
 $said = & "$app\bin\rangee.exe" --no-such-word x 2>&1 | Out-String
 if ($said -notmatch 'Usage: rangee') { throw "it does not speak: $said" }
 
-Start-Process "$app\rangee.exe"
-Start-Sleep 25
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-$screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-$picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
-[System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
-$picture.Save("$shown\screen.png")
-$open = Get-Process rangee -ErrorAction SilentlyContinue
-if (-not $open) { throw 'it did not stay open' }
-$open | Format-Table Id, WorkingSet64, MainWindowTitle
-$open | Stop-Process
+function Keep-Screen($name) {
+    Start-Sleep 20
+    $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+    [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+    $picture.Save("$shown\$name.png")
+    $open = Get-Process rangee -ErrorAction SilentlyContinue
+    if (-not $open) { throw "${name}: it did not stay open" }
+    $open | Stop-Process
+    $open | Wait-Process
+}
+
+Start-Process "$app\rangee.exe"
+Keep-Screen 'first-time'
+
+# Again without the small program that starts it, to keep what it writes.
+Start-Process "$app\bin\rangee.exe" '--go settings' -RedirectStandardError "$shown\said.txt"
+Keep-Screen 'settings'
+Get-Content "$shown\said.txt"
+
+# The wrong word above ended with an error, which PowerShell would end with.
+exit 0

@@ -199,7 +199,10 @@ fn outgoing_file(path: PathBuf) -> Result<OutgoingFile> {
         Err(before) => -(before.duration().as_secs() as i64),
     };
     Ok(OutgoingFile {
-        name: file_part(&path.to_string_lossy()).to_string(),
+        name: path
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_default(),
         path,
         mtime,
     })
@@ -387,4 +390,17 @@ pub fn publish(
         report.album = Some(service.gather(into, &ids)?);
     }
     Ok(report)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_file_is_sent_under_its_own_name_and_not_its_folders() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("DSCF0001.JPG");
+        fs::write(&path, "photo").unwrap();
+        assert_eq!(outgoing_file(path).unwrap().name, "DSCF0001.JPG");
+    }
 }

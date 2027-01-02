@@ -1,5 +1,7 @@
 //! Rules for names, so that a library can be copied to any file system.
 
+use std::path::Path;
+
 use crate::{Error, Result};
 
 const FORBIDDEN_CHARS: &[char] = &['\\', '/', ':', '*', '?', '"', '<', '>', '|'];
@@ -69,6 +71,13 @@ pub fn in_raw_dir(name: &str) -> String {
     format!("{RAW_DIR}/{name}")
 }
 
+/// The way to a file from the folder it is told from, as it is recorded:
+/// with `/`, on every system. `None` for a name that is not Unicode.
+pub(crate) fn with_slashes(way: &Path) -> Option<String> {
+    let parts: Option<Vec<&str>> = way.iter().map(|part| part.to_str()).collect();
+    parts.map(|parts| parts.join("/"))
+}
+
 /// The file's own name, out of its recorded place in a photo folder:
 /// `DSCF1234.RAF` for `raw/DSCF1234.RAF`.
 pub fn file_part(name: &str) -> &str {
@@ -94,6 +103,12 @@ pub fn numbered(name: &str, n: u32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_way_is_recorded_with_slashes() {
+        let way: std::path::PathBuf = ["..", "raw", "DSCF1234.RAF"].iter().collect();
+        assert_eq!(with_slashes(&way).unwrap(), "../raw/DSCF1234.RAF");
+    }
 
     #[test]
     fn an_exported_copy_has_the_name_of_its_photo_or_that_name_and_a_number() {

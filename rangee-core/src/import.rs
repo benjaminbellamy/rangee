@@ -26,7 +26,7 @@ use crate::lock;
 use crate::metadata::HowTaken;
 use crate::moving;
 use crate::names::{
-    RAW_DIR, file_part, in_raw_dir, numbered, split_extension, validate_album_name,
+    RAW_DIR, file_part, in_raw_dir, numbered, split_extension, validate_album_name, with_slashes,
 };
 use crate::platform::{available_space, on_same_file_system, sync_file_system};
 use crate::scan::{About, Kind, SourceFile, is_xmp, what_xmp_files_are_about};
@@ -1034,9 +1034,9 @@ impl Run<'_> {
         }
         let name = place
             .strip_prefix(&self.report.album_dir)
-            .expect("the photo comes to this album")
-            .to_string_lossy()
-            .into_owned();
+            .ok()
+            .and_then(with_slashes)
+            .expect("the photo comes to this album, which names it");
         self.bring(index, source, name, false, None)
     }
 
@@ -1793,7 +1793,12 @@ mod tests {
                     renamed,
                     ..
                 } => (
-                    file_part(destination.to_str().unwrap()).to_string(),
+                    destination
+                        .file_name()
+                        .unwrap()
+                        .to_str()
+                        .unwrap()
+                        .to_string(),
                     *renamed,
                 ),
                 other => panic!("{other:?}"),

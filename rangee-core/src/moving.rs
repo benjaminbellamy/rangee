@@ -10,7 +10,7 @@ use std::path::{Component, Path, PathBuf};
 use crate::copy::rename_to_free;
 use crate::folder_db::{FolderDb, RANGEE_DIR, has_folder_db};
 use crate::lock;
-use crate::names::split_extension;
+use crate::names::{split_extension, with_slashes};
 use crate::scan::is_xmp;
 use crate::{Error, Result};
 
@@ -115,8 +115,8 @@ fn from_root(root: &Path, path: &Path) -> Result<String> {
         .count();
     let up = root.components().skip(shared).map(|_| Component::ParentDir);
     let way: PathBuf = up.chain(real_path.components().skip(shared)).collect();
-    let way = way.to_str().map(str::to_string);
-    way.ok_or_else(|| Error::io(path)(io::Error::other("a name that is not Unicode")))
+    with_slashes(&way)
+        .ok_or_else(|| Error::io(path)(io::Error::other("a name that is not Unicode")))
 }
 
 #[cfg(test)]

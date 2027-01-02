@@ -768,11 +768,11 @@ fn run_one(
     let told = |error: std::io::Error| format!("{program}: {error}");
     let mut said = fs::OpenOptions::new()
         .read(true)
-        .append(true)
+        .write(true)
         .create(true)
+        .truncate(true)
         .open(folder.join(SAID))
         .map_err(told)?;
-    said.set_len(0).map_err(told)?;
     let mut running = Command::new(program)
         .args(&words[1..])
         .current_dir(folder)
@@ -1207,6 +1207,11 @@ mod tests {
         assert!(ran(greedy, &[photo("A")]).unwrap_err().contains("memory"));
     }
 
+    /// A path as a script writes it: `\` has a meaning of its own there.
+    fn in_lua(path: &Path) -> String {
+        path.display().to_string().replace('\\', "/")
+    }
+
     /// A photo of a script that may run programs, whose file is `file` of the
     /// drive at `root`.
     fn to_run(root: &Path, file: &str, text: &str) -> Agreed {
@@ -1237,12 +1242,10 @@ mod tests {
         }
         let dir = tempfile::tempdir().unwrap();
         let made = dir.path().join("made");
-        let text = format!("image:run(\"touch\", \"{}\")", made.display());
+        let named = in_lua(&made);
+        let text = format!("image:run(\"touch\", \"{named}\")");
         let asked = to_run(dir.path(), "A.JPG", &text);
-        assert_eq!(
-            asked.wish.programs,
-            [["touch", &made.display().to_string()]]
-        );
+        assert_eq!(asked.wish.programs, [["touch", &named]]);
         assert!(!made.exists());
         let nothing = to_run(dir.path(), "B.JPG", "local seen = image.copy");
         assert!(nothing.wish.is_empty());
@@ -1268,7 +1271,7 @@ mod tests {
         let text = format!(
             r#"image:run("sh", "-c", 'printf changed >> "$1"', "sh", image.copy)
                image:run("cp", image.copy, "{}/" .. image.filename .. ".out")"#,
-            root.display()
+            in_lua(root)
         );
         let agreed = ["A.JPG", "B.JPG"].map(|file| to_run(root, file, &text));
         let mut told = Vec::new();

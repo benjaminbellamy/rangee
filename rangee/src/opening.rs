@@ -1,18 +1,16 @@
 //! The items of the home page fall into place when rangée opens, one after
-//! the other, while the photos of the animated logo do: at their pace, or
-//! faster when there are more items than photos. When the drives take several
+//! the other, and faster when there are many. When the drives take several
 //! lines, those of a line fall together.
 
 use std::path::{Path, PathBuf};
 
-/// When the first photo of the logo starts to fall, after how long the next
+/// When the first item starts to fall, after how long the next
 /// one does, and how long each takes, in milliseconds.
 const FIRST: i64 = 300;
 const NEXT: i64 = 400;
 const FALL: i64 = 550;
 
-/// When the last photo of the logo starts to fall: the last item does too, at
-/// the latest.
+/// When the last item starts to fall, at the latest.
 const LAST: i64 = 1900;
 
 /// An item that comes later than this after the page was first shown is
@@ -94,8 +92,8 @@ pub fn lines(first: usize, count: usize, per_row: usize) -> Vec<usize> {
     (0..count).map(|card| first + card / together).collect()
 }
 
-/// How much of its way an item has gone after a share of its time, as the
-/// photos of the logo go: the curve `0.35 0 0.65 1` of their animation.
+/// How much of its way an item has gone after a share of its time, on the
+/// curve `0.35 0 0.65 1`.
 fn gone(time: f64) -> f64 {
     let curve = |a: f64, b: f64, at: f64| {
         3.0 * a * at * (1.0 - at).powi(2) + 3.0 * b * at.powi(2) * (1.0 - at) + at.powi(3)
@@ -165,7 +163,7 @@ mod tests {
     }
 
     #[test]
-    fn many_items_fall_faster_to_land_with_the_logo() {
+    fn many_items_fall_faster_to_land_in_time() {
         let nine: Vec<(PathBuf, usize)> = (0..9)
             .map(|n| (PathBuf::from(format!("/{n}")), n))
             .collect();

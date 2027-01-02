@@ -147,11 +147,10 @@ const PANEL_FILE: &str = "panel";
 const MAX_SUGGESTIONS: usize = 12;
 /// Built into the program so that it needs no installation.
 const LOGO: &[u8] = include_bytes!("../../rangee.svg");
-/// The same logo with photos dropping into its folder, shown once when the
-/// home page first opens. It ends as the still logo.
+/// The same logo with photos falling in the beak of the bird, without end.
 const LOGO_ANIMATED: &[u8] = include_bytes!("../data/rangee-animated.svg");
-/// The background colour the logo is drawn with in its file.
-const LOGO_BACKGROUND: &str = "#c83771";
+/// The colour of the eye of the bird in the file of the logo.
+const LOGO_COLOUR: &str = "#c83771";
 const LOGO_SIZE: i32 = 96;
 const HOME_WIDTH: i32 = 1720;
 /// Between the cards of the home page.
@@ -944,16 +943,16 @@ pub(crate) fn texture_from(picture: Pixels) -> gdk::Texture {
     .upcast()
 }
 
-/// A drawing of the logo with its background in the theme's main colour.
+/// A drawing of the logo with the eye in the theme's main colour.
 fn recoloured(drawing: &[u8], accent: &gdk::RGBA) -> glib::Bytes {
     let channel = |value: f32| (value * 255.0).round() as u8;
-    let background = format!(
+    let colour = format!(
         "#{:02x}{:02x}{:02x}",
         channel(accent.red()),
         channel(accent.green()),
         channel(accent.blue())
     );
-    let drawing = String::from_utf8_lossy(drawing).replace(LOGO_BACKGROUND, &background);
+    let drawing = String::from_utf8_lossy(drawing).replace(LOGO_COLOUR, &colour);
     glib::Bytes::from_owned(drawing.into_bytes())
 }
 
@@ -23286,11 +23285,11 @@ impl Ui {
         let head = gtk::Box::new(gtk::Orientation::Horizontal, 18);
         let image = gtk::Image::new();
         image.set_pixel_size(LOGO_SIZE);
-        // The logo's background takes the theme's main colour, the one of the
+        // The eye in the logo takes the theme's main colour, the one of the
         // buttons next to it. The theme is only known once the picture is on
         // screen, and it tells that colour through the "logo" style.
         image.add_css_class("logo");
-        // The animated logo plays once, when the home page first opens. The
+        // The animated logo starts when the home page first opens. The
         // page is drawn again whenever a drive has been read, so the logo
         // being played is kept and shown again as it is.
         let shown = self.state.borrow().logo_playing.clone();

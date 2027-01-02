@@ -758,3 +758,24 @@ fn the_line_of_a_memory_is_left_out_when_it_is_cut_short() {
         assert_eq!(line, None, "{says}");
     }
 }
+
+#[test]
+fn a_model_that_is_not_there_is_told_by_its_name() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        let mut stream = listener.accept().unwrap().0;
+        let mut asked = BufReader::new(stream.try_clone().unwrap());
+        let mut line = String::new();
+        while asked.read_line(&mut line).unwrap() > 2 {
+            line.clear();
+        }
+        let head = "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+        stream.write_all(head.as_bytes()).unwrap();
+    });
+    let told = Describer::new(&address, "away:1", "French").translate("Lunch");
+    match told {
+        Err(Error::Describing(why)) => assert_eq!(why, "the model “away:1” is not installed"),
+        other => panic!("{other:?}"),
+    }
+}

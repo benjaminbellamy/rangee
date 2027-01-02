@@ -857,7 +857,12 @@ impl Describer {
             .agent
             .post(format!("{}/api/generate", self.address))
             .send_json(question)
-            .map_err(failed)?;
+            .map_err(|error| match error {
+                ureq::Error::StatusCode(404) => {
+                    broken(format!("the model “{}” is not installed", self.model))
+                }
+                other => failed(other),
+            })?;
         Ok(answer.into_body())
     }
 }

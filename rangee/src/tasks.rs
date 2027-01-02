@@ -1020,8 +1020,6 @@ pub fn spawn_place_names(
     });
 }
 
-/// Asks the service for the names of the places the drive's photos were
-/// taken at that were never asked, and keeps the answers on the drive.
 /// The small pictures of an album are wanted for the `round`-th filling of
 /// the photo grid.
 pub struct PicturesWanted {
@@ -4229,6 +4227,8 @@ pub fn spawn_challenge(sender: Sender<Message>, address: String) {
     });
 }
 
+/// Asks the service for the names of the places the drive's photos were
+/// taken at that were never asked, and keeps the answers on the drive.
 pub fn spawn_name_places(
     sender: Sender<Message>,
     task: u64,

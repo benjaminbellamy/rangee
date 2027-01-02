@@ -16922,7 +16922,6 @@ impl Ui {
         }
     }
 
-    /// Shows a message in the status strip and keeps it in the log.
     /// The locked drive that doing this would change, if there is one. The
     /// drive refuses by itself: this tells before anything is shown as done.
     fn locked_against(&self, message: &Message) -> Option<PathBuf> {
@@ -17053,6 +17052,7 @@ impl Ui {
         changed.find(|root| lock::is_locked(root))
     }
 
+    /// Shows a message in the status strip and keeps it in the log.
     fn say(&self, text: &str) {
         self.status.set_text(text);
         self.log_line(text);

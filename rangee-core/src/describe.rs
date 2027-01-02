@@ -786,8 +786,6 @@ impl Describer {
         self.send(question, false)?.read_json().map_err(failed)
     }
 
-    /// Asks the model for a text, read as it is written: `None` once
-    /// `cancel` is set, which stops the model too.
     /// Asks a question about a photo, given as a JPEG. With `answers`, the
     /// model gives one of them, as it is written there. `None` once `cancel`
     /// is set.
@@ -831,6 +829,8 @@ impl Describer {
         }
     }
 
+    /// Asks the model for a text, read as it is written: `None` once
+    /// `cancel` is set, which stops the model too.
     pub(crate) fn ask_until(&self, question: Value, cancel: &AtomicBool) -> Result<Option<String>> {
         let written = self.send(question, true)?;
         let mut text = String::new();

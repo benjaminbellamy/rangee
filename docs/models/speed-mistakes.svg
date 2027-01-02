@@ -40,7 +40,7 @@
 <text x="470" y="492" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="bold">Seconds per photo: less is better</text>
 <line x1="840" y1="466" x2="112.8" y2="466" stroke="#00b894" stroke-width="4"/>
 <polygon points="100.0,466.0 112.8,458.3 112.8,473.7" fill="#00b894"/>
-<g opacity="0.5">
+<g opacity="0.25">
 <line x1="783.5" y1="174.25" x2="607.229" y2="282.416" stroke="#1d2125" stroke-width="12"/>
 <polygon points="574.5,302.5 595.2,262.8 619.3,302.1" fill="#1d2125"/>
 <g transform="rotate(-31.5 679.0 238.4)">

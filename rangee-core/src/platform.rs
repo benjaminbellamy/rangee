@@ -15,7 +15,7 @@ pub(crate) mod system;
 compile_error!("rangee-core has no platform layer for this system yet");
 
 /// What a file system says of itself, in bytes.
-struct Room {
+pub(crate) struct Room {
     /// What an unprivileged user can still write.
     available: u64,
     total: u64,

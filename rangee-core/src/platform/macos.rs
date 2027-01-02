@@ -36,15 +36,14 @@ pub fn drop_page_cache(file: &File) -> io::Result<()> {
     }
     // SAFETY: `map` is the mapping made above, of this length, and nothing
     // uses it after it is undone.
-    let dropped = unsafe {
+    unsafe {
         let dropped = match libc::msync(map, length, libc::MS_SYNC | libc::MS_INVALIDATE) {
             0 => Ok(()),
             _ => Err(io::Error::last_os_error()),
         };
         libc::munmap(map, length);
         dropped
-    };
-    dropped
+    }
 }
 
 /// Here the system only begins to write, without saying when it is done:

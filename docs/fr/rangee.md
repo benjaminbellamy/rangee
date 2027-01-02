@@ -2885,10 +2885,10 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
   néerlandais), appliquée au prochain démarrage ; que faire de ce que d’autres
   logiciels ont écrit ; ce que fait un double clic et quels programmes ouvrent
   les photos ; comment une image copiée est faite ; combien de temps reste
-  chaque photo d’un diaporama ; quelles photothèques ouvertes gardent tous les
-  albums ; quels messages donne la cloche, ceux du site de *rangée* et le défi
-  photo compris, et si le bureau les montre aussi ; et un bouton qui
-  reconstruit l’index des photothèques ouvertes.
+  chaque photo d’un diaporama, et la musique à télécharger ; quelles
+  photothèques ouvertes gardent tous les albums ; quels messages donne la
+  cloche, ceux du site de *rangée* et le défi photo compris, et si le bureau les
+  montre aussi ; et un bouton qui reconstruit l’index des photothèques ouvertes.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.
@@ -2896,15 +2896,16 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
   SFTP, FTPS, FTP, Immich, Pixelfed et Wikimedia Commons, avec leurs adresses,
   leurs clés et leurs mots de passe, ce qui utilise chacun d’eux et, pour la
   sauvegarde, sa phrase secrète, si tous les albums y vont par défaut et, sur
-  votre S3, la sorte de stockage et son prix.
+  votre S3, la sorte de stockage et son prix ; et un fichier pour les emporter
+  tous sur un autre ordinateur.
 - **Partage** : votre nom d’abord ; puis, sur la même page, tout ce qui se
   règle pour **Page web**, **Immich**, **Pixelfed** et **Wikimedia Commons** :
   la licence, le texte, le filigrane, la taille maximale et la qualité du JPEG
   des photos partagées. Page web a aussi la liste des albums partagés.
-- **Lieux** : si la carte et les noms de lieux viennent d’internet, ce qui est
-  désactivé au départ ; puis le service de noms de lieux, avec un bouton qui
-  remet le service habituel ; si les photos sans position en empruntent une, et
-  dans quelle limite de minutes.
+- **Lieux** : la carte détaillée à télécharger ; si la carte et les noms de
+  lieux viennent d’internet, ce qui est désactivé au départ ; puis le service de
+  noms de lieux, avec un bouton qui remet le service habituel ; si les photos
+  sans position en empruntent une, et dans quelle limite de minutes.
 - **Analyse** : quelles cases sont cochées au départ sur la page Importer ;
   à quel point les photos doivent se ressembler pour aller ensemble ; le
   tableau des objectifs anamorphiques.
@@ -2944,7 +2945,8 @@ Il se ferme ensuite, puis s’ouvre à nouveau comme au premier jour.
 - F11 : la photo sur tout l’écran, et retour.
 - Maj+F11 : faire défiler les photos de la page. Ensuite, Espace : pause, ou
   continuer. Gauche, Droite : photo précédente, suivante. 1, 2, 3 : photos,
-  photos en mouvement, mosaïque. Échap : retour à la page.
+  photos en mouvement, mosaïque. M : la musique, ou non. Échap : retour à la
+  page.
 - Ctrl+Maj+M : réunir les photos de la page en une mosaïque.
 - 0 à 5 : étoiles. F1 à F5 : étiquette de couleur.
 - Suppr ou Retour arrière : marquer pour la corbeille, ou retirer la marque.

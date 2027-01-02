@@ -2780,14 +2780,14 @@ una mappa.
 - **Generale**: tema chiaro o scuro; il colore di accento, quello del sistema o
   uno dei nove; se i pulsanti mostrano un'icona, il testo o entrambi (quelli
   della barra in alto sono sempre icone, quelli della barra in basso e i link
-  della pagina iniziale mostrano sempre entrambi); la lingua (inglese,
-  francese, tedesco, spagnolo, italiano, olandese), applicata al prossimo
-  avvio; che cosa fare di ciò che hanno scritto altri programmi; che cosa fa un
-  doppio clic e quali programmi aprono le foto; come viene fatta un'immagine
-  copiata; quanto resta ogni foto di una presentazione; quali raccolte aperte
-  tengono tutti gli album; quali messaggi dà la campana, compresi quelli del
-  sito di *rangée* e la sfida fotografica, e se anche la scrivania li mostra; e
-  un pulsante che ricostruisce l'indice delle raccolte aperte.
+  della pagina iniziale mostrano sempre entrambi); la lingua (inglese, francese,
+  tedesco, spagnolo, italiano, olandese), applicata al prossimo avvio; che cosa
+  fare di ciò che hanno scritto altri programmi; che cosa fa un doppio clic e
+  quali programmi aprono le foto; come viene fatta un'immagine copiata; quanto
+  resta ogni foto di una presentazione, e la musica da scaricare; quali raccolte
+  aperte tengono tutti gli album; quali messaggi dà la campana, compresi quelli
+  del sito di *rangée* e la sfida fotografica, e se anche la scrivania li
+  mostra; e un pulsante che ricostruisce l'indice delle raccolte aperte.
 - **Importa**: se un'importazione inizia conservando o eliminando i file
   della sorgente; i suoni quando un'importazione è terminata o quando
   un'attività incontra un problema.
@@ -2795,16 +2795,16 @@ una mappa.
   FTPS, FTP, Immich, Pixelfed e Wikimedia Commons, con i loro indirizzi, chiavi
   e password, che cosa usa ognuno di essi e, per il backup, la passphrase, se
   tutti gli album ci vanno per impostazione predefinita e, sul tuo S3, il tipo
-  di spazio e il suo prezzo.
+  di spazio e il suo prezzo; e un file per portarli tutti su un altro computer.
 - **Condivisione**: prima il proprio nome; poi, nella stessa pagina, tutto ciò
   che si imposta per **Pagina web**, **Immich**, **Pixelfed** e **Wikimedia
   Commons**: la licenza, il testo, la filigrana, la dimensione massima e la
   qualità del JPEG delle foto condivise. Pagina web ha anche l'elenco degli
   album condivisi.
-- **Luoghi**: se la mappa e i nomi dei luoghi vengono da internet, all'inizio
-  disattivato; poi il servizio di nomi dei luoghi, con un pulsante che
-  ripristina quello abituale; se le foto senza posizione ne prendono una in
-  prestito, ed entro quanti minuti.
+- **Luoghi**: la mappa dettagliata da scaricare; se la mappa e i nomi dei luoghi
+  vengono da internet, all'inizio disattivato; poi il servizio di nomi dei
+  luoghi, con un pulsante che ripristina quello abituale; se le foto senza
+  posizione ne prendono una in prestito, ed entro quanti minuti.
 - **Analisi**: quali caselle sono inizialmente spuntate nella pagina
   Importa; quanto le foto devono somigliarsi per stare insieme; la tabella
   degli obiettivi anamorfici.
@@ -2842,9 +2842,9 @@ Poi si chiude, e si riapre come il primo giorno.
 - Ctrl+I: il pannello destro.
 - Ctrl+M: i messaggi.
 - F11: la foto a tutto schermo, e ritorno.
-- Maiusc+F11: mostrare in sequenza le foto della pagina. Poi, Spazio: pausa,
-  o continua. Sinistra, Destra: foto precedente, successiva. 1, 2, 3: foto,
-  foto in movimento, mosaico. Esc: ritorno alla pagina.
+- Maiusc+F11: mostrare in sequenza le foto della pagina. Poi, Spazio: pausa, o
+  continua. Sinistra, Destra: foto precedente, successiva. 1, 2, 3: foto, foto
+  in movimento, mosaico. M: la musica, o no. Esc: ritorno alla pagina.
 - Ctrl+Maiusc+M: riunire le foto della pagina in un mosaico.
 - Da 0 a 5: stelle. Da F1 a F5: etichetta colore.
 - Canc o Backspace: contrassegna per il cestino, o toglie il contrassegno.

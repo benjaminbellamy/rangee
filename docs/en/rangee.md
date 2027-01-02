@@ -2627,31 +2627,32 @@ place or draw a map.
 
 ## Settings
 
-- **General**: light or dark theme; the accent colour, that of the system or
-  one of nine; whether buttons show an icon, text or both (those of the top bar
-  are always icons, those of the bottom bar and the links of the home page
-  always both); the language (English, French, German, Spanish, Italian,
-  Dutch), applied at the next start; what to do with what other software wrote;
-  what a double click does and which programs open photos; how a copied image
-  is made; how long each photo of a slideshow stays; which of the open
-  libraries keep all the albums; which messages the bell gives, those of the
-  website of *rangée* and the photo challenge included, and whether the desktop
-  shows them too; and a button that rebuilds the index of the open libraries.
+- **General**: light or dark theme; the accent colour, that of the system or one
+  of nine; whether buttons show an icon, text or both (those of the top bar are
+  always icons, those of the bottom bar and the links of the home page always
+  both); the language (English, French, German, Spanish, Italian, Dutch),
+  applied at the next start; what to do with what other software wrote; what a
+  double click does and which programs open photos; how a copied image is made;
+  how long each photo of a slideshow stays, and the music to download; which of
+  the open libraries keep all the albums; which messages the bell gives, those
+  of the website of *rangée* and the photo challenge included, and whether the
+  desktop shows them too; and a button that rebuilds the index of the open
+  libraries.
 - **Import**: whether an import starts by keeping or deleting the files of
   the source; sounds when an import is done or a task meets a problem.
 - **Accounts**: the places online *rangée* can reach: your S3, SFTP, FTPS, FTP,
   Immich, Pixelfed and Wikimedia Commons, with their addresses, keys and
   passwords, what uses each of them and, for the backup, its passphrase, whether
   all the albums go there by default and, on your S3, the kind of storage and
-  its price.
+  its price; and one file to take them all to another computer.
 - **Sharing**: your name first; then, on the same page, all that is set for
   **Web page**, **Immich**, **Pixelfed** and **Wikimedia Commons**: the
   licence, the text, the watermark, the largest size and the JPEG quality of
   the shared photos. Web page also has the list of the shared albums.
-- **Places**: whether the map and the names of places come from the internet,
-  off at first; then the place-name service, with a button that puts back the
-  usual one; whether photos without a position borrow one, and within how many
-  minutes.
+- **Places**: the detailed map to download; whether the map and the names of
+  places come from the internet, off at first; then the place-name service, with
+  a button that puts back the usual one; whether photos without a position
+  borrow one, and within how many minutes.
 - **Analysis**: which boxes start ticked on the Import page; how alike
   photos must be to go together; the table of anamorphic lenses.
 - **Memories**: whether old photos come back, which kinds, how a memory
@@ -2689,8 +2690,8 @@ opens again as on the first day.
 - Ctrl+M: the messages.
 - F11: the photo on the whole screen, and back.
 - Shift+F11: play the photos of the page. Then Space: pause, or go on. Left,
-  Right: previous, next photo. 1, 2, 3: photos, moving photos, mosaic.
-  Escape: back to the page.
+  Right: previous, next photo. 1, 2, 3: photos, moving photos, mosaic. M: the
+  music, off or on. Escape: back to the page.
 - Ctrl+Shift+M: put the photos of the page together in a mosaic.
 - 0 to 5: stars. F1 to F5: colour label.
 - Delete or Backspace: mark for the trash, or unmark.

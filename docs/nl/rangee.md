@@ -2831,15 +2831,16 @@ tekenen.
 
 - **Algemeen**: licht of donker thema; de accentkleur, die van het systeem of
   een van negen; of knoppen een pictogram, tekst of beide tonen (die van de
-  bovenste balk zijn altijd pictogrammen, die van de onderste en de links van
-  de startpagina tonen altijd beide); de taal (Engels, Frans, Duits, Spaans,
+  bovenste balk zijn altijd pictogrammen, die van de onderste en de links van de
+  startpagina tonen altijd beide); de taal (Engels, Frans, Duits, Spaans,
   Italiaans, Nederlands), toegepast bij de volgende start; wat er gebeurt met
   wat andere software heeft geschreven; wat een dubbelklik doet en welke
   programma’s foto’s openen; hoe een gekopieerde afbeelding wordt gemaakt;
-  hoelang elke foto van een diavoorstelling blijft; welke open verzamelingen
-  alle albums bewaren; welke berichten de bel geeft, ook die van de website van
-  *rangée* en de foto-uitdaging, en of het bureaublad ze ook toont; en een knop
-  die de index van de open verzamelingen opnieuw opbouwt.
+  hoelang elke foto van een diavoorstelling blijft, en de muziek om te
+  downloaden; welke open verzamelingen alle albums bewaren; welke berichten de
+  bel geeft, ook die van de website van *rangée* en de foto-uitdaging, en of het
+  bureaublad ze ook toont; en een knop die de index van de open verzamelingen
+  opnieuw opbouwt.
 - **Importeren**: of een import begint met het bewaren of het verwijderen
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.
@@ -2847,15 +2848,17 @@ tekenen.
   FTP, Immich, Pixelfed en Wikimedia Commons, met hun adressen, sleutels en
   wachtwoorden, waarvoor elk account wordt gebruikt en, voor de back-up, de
   wachtwoordzin, of alle albums er standaard heen gaan en, bij uw S3, het soort
-  opslag en de prijs ervan.
+  opslag en de prijs ervan; en één bestand om ze allemaal mee te nemen naar een
+  andere computer.
 - **Delen**: eerst uw naam; daarna, op dezelfde pagina, alles wat wordt
   ingesteld voor **Webpagina**, **Immich**, **Pixelfed** en **Wikimedia
   Commons**: de licentie, de tekst, het watermerk, de maximale grootte en de
   JPEG-kwaliteit van de gedeelde foto’s. Webpagina heeft ook de lijst van de
   gedeelde albums.
-- **Plaatsen**: of de landkaart en de plaatsnamen van het internet komen, in het
-  begin uit; daarna de plaatsnamendienst, met een knop die de gebruikelijke
-  terugzet; of foto’s zonder positie er een lenen, en binnen hoeveel minuten.
+- **Plaatsen**: de gedetailleerde kaart om te downloaden; of de landkaart en de
+  plaatsnamen van het internet komen, in het begin uit; daarna de
+  plaatsnamendienst, met een knop die de gebruikelijke terugzet; of foto’s
+  zonder positie er een lenen, en binnen hoeveel minuten.
 - **Analyse**: welke vakjes bij het begin zijn aangevinkt op de pagina
   Importeren; hoe sterk foto’s op elkaar moeten lijken om bij elkaar te
   horen; de tabel met anamorfe objectieven.
@@ -2895,7 +2898,7 @@ het, en opent het weer zoals op de eerste dag.
 - F11: de foto op het hele scherm, en terug.
 - Shift+F11: de foto’s van de pagina afspelen. Daarna Spatie: pauze, of
   doorgaan. Links, Rechts: vorige, volgende foto. 1, 2, 3: foto’s, bewegende
-  foto’s, mozaïek. Escape: terug naar de pagina.
+  foto’s, mozaïek. M: de muziek, uit of aan. Escape: terug naar de pagina.
 - Ctrl+Shift+M: de foto’s van de pagina samenbrengen in een mozaïek.
 - 0 tot en met 5: sterren. F1 tot en met F5: kleurlabel.
 - Delete of Backspace: markeren voor de prullenbak, of de markering

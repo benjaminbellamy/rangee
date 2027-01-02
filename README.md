@@ -255,7 +255,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Shows a photo on the whole screen, compares photos side by side, and
   throws away in two steps.
 - Plays photos as a slideshow: one by one, slowly moving towards the faces,
-  or as a sliding mosaic.
+  or as a sliding mosaic, with the names of the places, and with music if you
+  download some.
 - Puts the best photos of an album or a memory, or those you selected, in one
   picture: a mosaic with a title, never cut through eyes or a smile. To print,
   send, or save in an album.
@@ -397,7 +398,7 @@ What is planned and not built yet, roughly in this order:
 - **Sharing on Wikimedia Commons**, with all that Commons asks for: a unique
   title, subjects, captions and descriptions in several languages,
   categories, licence. A subject that Wikidata lacks is created there.
-- **Music for the slideshows**, under Creative Commons licences.
+- **More music for the slideshows**, under Creative Commons licences.
 - **macOS and Windows** versions.
 - **The features YOU need**: this is free software, so [tell
   us](https://github.com/benjaminbellamy/rangee/issues/new), or write them.
@@ -438,7 +439,7 @@ To build:
   Ubuntu, `libclang-common-21-dev` was missing).
 - SQLite (`libsqlite3-dev`), for the databases.
 - GStreamer (`libgstreamer1.0-dev` and `libgstreamer-plugins-base1.0-dev`),
-  to read the first frame of videos.
+  to play videos and music.
 - `msgfmt`, from `gettext`, which compiles the translations, and
   `glib-compile-resources`, which comes with the GTK development files.
 
@@ -448,7 +449,7 @@ To run, besides the libraries above:
   phones make. With `libheif-plugin-jpegdec` too, their small pictures are
   made much faster.
 - GStreamer with `gstreamer1.0-plugins-good` and `gstreamer1.0-libav`, to
-  show and play videos.
+  show and play videos, and to play music.
 
 For some features only:
 
@@ -472,9 +473,11 @@ Rust packages, fetched by Cargo:
 
 - `rangee`: `gtk4`, `libadwaita`, `libshumate`, `gstreamer`,
   `gstreamer-app`, `async-channel`, `chrono`, `flate2`, `gettext-rs`,
-  `oo7`, `serde_json`, `sourceview5`, and `glib-build-tools` to build.
+  `oo7` (on a Mac, `security-framework`), `pango`, `serde_json`, `sourceview5`,
+  and `glib-build-tools` to build.
 - `rangee-core`: `age`, `base64`, `chrono`, `fast_image_resize`,
-  `flate2`, `getrandom`, `gphoto2`, `hmac`, `jpeg-decoder`, `jpeg-encoder`,
+  `flate2`, `getrandom`, `gphoto2`, `hmac`, `icu_normalizer`, `jpeg-decoder`,
+  `jpeg-encoder`,
   `kamadak-exif`, `libc`, `libheif-rs`, `mlua` (it brings Lua 5.4),
   `roxmltree`, `rusqlite`, `russh`, `russh-sftp`, `serde_json`, `sha1`,
   `sha2`, `suppaftp`, `thiserror`, `tokio`, `tract-onnx`, `tract-tflite`,

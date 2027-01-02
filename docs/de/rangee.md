@@ -2887,17 +2887,18 @@ oder eine Karte zu zeichnen.
 
 ## Einstellungen
 
-- **Allgemein**: heller oder dunkler Stil; die Akzentfarbe, die des Systems
-  oder eine von neun; ob Schaltflächen ein Symbol, Text oder beides zeigen (die
-  der oberen Leiste sind immer Symbole, die der unteren und die Links der
-  Startseite zeigen immer beides); die Sprache (Englisch, Französisch, Deutsch,
-  Spanisch, Italienisch, Niederländisch), die ab dem nächsten Start gilt; was
-  mit dem geschieht, was andere Software geschrieben hat; was ein Doppelklick
-  tut und welche Programme Fotos öffnen; wie lange jedes Foto einer Diaschau
-  bleibt; wie ein kopiertes Bild gemacht wird; welche offenen Sammlungen alle
-  Alben behalten; welche Mitteilungen die Glocke gibt, auch die der Website von
-  *rangée* und den Foto-Wettbewerb, und ob der Desktop sie auch zeigt; und eine
-  Schaltfläche, die den Index der offenen Sammlungen neu aufbaut.
+- **Allgemein**: heller oder dunkler Stil; die Akzentfarbe, die des Systems oder
+  eine von neun; ob Schaltflächen ein Symbol, Text oder beides zeigen (die der
+  oberen Leiste sind immer Symbole, die der unteren und die Links der Startseite
+  zeigen immer beides); die Sprache (Englisch, Französisch, Deutsch, Spanisch,
+  Italienisch, Niederländisch), die ab dem nächsten Start gilt; was mit dem
+  geschieht, was andere Software geschrieben hat; was ein Doppelklick tut und
+  welche Programme Fotos öffnen; wie lange jedes Foto einer Diaschau bleibt, und
+  die Musik zum Herunterladen; wie ein kopiertes Bild gemacht wird; welche
+  offenen Sammlungen alle Alben behalten; welche Mitteilungen die Glocke gibt,
+  auch die der Website von *rangée* und den Foto-Wettbewerb, und ob der Desktop
+  sie auch zeigt; und eine Schaltfläche, die den Index der offenen Sammlungen
+  neu aufbaut.
 - **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.
@@ -2905,16 +2906,17 @@ oder eine Karte zu zeichnen.
   FTP, Immich, Pixelfed und Wikimedia Commons, mit ihren Adressen, Schlüsseln
   und Passwörtern, wofür jedes verwendet wird und, für die Sicherung, ihre
   Passphrase, ob standardmäßig alle Alben dorthin gehen und, bei Ihrem S3, die
-  Art des Speichers und sein Preis.
+  Art des Speichers und sein Preis; und eine Datei, um sie alle auf einen
+  anderen Rechner mitzunehmen.
 - **Teilen**: zuerst Ihr Name; dann auf derselben Seite alles, was für
   **Webseite**, **Immich**, **Pixelfed** und **Wikimedia Commons** eingestellt
   wird: die Lizenz, der Text, das Wasserzeichen, die maximale Größe und die
   JPEG-Qualität der geteilten Fotos. Webseite hat auch die Liste der geteilten
   Alben.
-- **Orte**: ob die Karte und die Ortsnamen aus dem Internet kommen, anfangs
-  ausgeschaltet; dann der Ortsnamendienst, mit einer Schaltfläche, die den
-  üblichen wieder einträgt; ob Fotos ohne Position eine übernehmen, und
-  innerhalb von wie vielen Minuten.
+- **Orte**: die detaillierte Karte zum Herunterladen; ob die Karte und die
+  Ortsnamen aus dem Internet kommen, anfangs ausgeschaltet; dann der
+  Ortsnamendienst, mit einer Schaltfläche, die den üblichen wieder einträgt; ob
+  Fotos ohne Position eine übernehmen, und innerhalb von wie vielen Minuten.
 - **Analyse**: welche Felder auf der Seite Importieren von Anfang an
   angehakt sind; wie ähnlich sich Fotos sein müssen, um zusammenzugehören;
   die Tabelle der anamorphotischen Objektive.
@@ -2953,9 +2955,9 @@ sich danach und öffnet sich wieder wie am ersten Tag.
 - Strg+I: die rechte Seitenleiste.
 - Strg+M: die Mitteilungen.
 - F11: das Foto auf dem ganzen Bildschirm, und zurück.
-- Umschalt+F11: die Fotos der Seite abspielen. Danach Leertaste: anhalten
-  oder weiter. Links, Rechts: voriges, nächstes Foto. 1, 2, 3: Fotos,
-  bewegte Fotos, Mosaik. Esc: zurück zur Seite.
+- Umschalt+F11: die Fotos der Seite abspielen. Danach Leertaste: anhalten oder
+  weiter. Links, Rechts: voriges, nächstes Foto. 1, 2, 3: Fotos, bewegte Fotos,
+  Mosaik. M: die Musik, aus oder an. Esc: zurück zur Seite.
 - Strg+Umschalt+M: die Fotos der Seite in einem Mosaik vereinen.
 - 0 bis 5: Sterne. F1 bis F5: Farbmarkierung.
 - Entf oder Rücktaste: für den Papierkorb markieren oder die Markierung

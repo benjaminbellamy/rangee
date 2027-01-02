@@ -2791,12 +2791,12 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
   superior son siempre iconos; los de la barra inferior y los enlaces de la
   página de inicio muestran siempre ambos); el idioma (inglés, francés, alemán,
   español, italiano, neerlandés), que se aplica en el próximo inicio; qué hacer
-  con lo que han escrito otros programas; qué hace un doble clic y qué
-  programas abren las fotos; cómo se hace una imagen copiada; cuánto permanece
-  cada foto de un pase de diapositivas; qué fototecas abiertas guardan todos
-  los álbumes; qué mensajes da la campana, incluidos los del sitio web de
-  *rangée* y el desafío fotográfico, y si el escritorio los muestra también; y
-  un botón que reconstruye el índice de las fototecas abiertas.
+  con lo que han escrito otros programas; qué hace un doble clic y qué programas
+  abren las fotos; cómo se hace una imagen copiada; cuánto permanece cada foto
+  de un pase de diapositivas, y la música para descargar; qué fototecas abiertas
+  guardan todos los álbumes; qué mensajes da la campana, incluidos los del sitio
+  web de *rangée* y el desafío fotográfico, y si el escritorio los muestra
+  también; y un botón que reconstruye el índice de las fototecas abiertas.
 - **Importar**: si una importación empieza conservando o eliminando los
   archivos del origen; sonidos cuando termina una importación o una tarea
   encuentra un problema.
@@ -2804,16 +2804,17 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
   SFTP, FTPS, FTP, Immich, Pixelfed y Wikimedia Commons, con sus direcciones,
   claves y contraseñas, qué usa cada uno y, para la copia de seguridad, su frase
   de contraseña, si todos los álbumes van allí de forma predeterminada y, en tu
-  S3, el tipo de almacenamiento y su precio.
+  S3, el tipo de almacenamiento y su precio; y un archivo para llevarlas todas a
+  otro ordenador.
 - **Compartir**: primero tu nombre; después, en la misma página, todo lo que se
   ajusta para **Página web**, **Immich**, **Pixelfed** y **Wikimedia Commons**:
   la licencia, el texto, la marca de agua, el tamaño máximo y la calidad del
   JPEG de las fotos compartidas. Página web tiene además la lista de los
   álbumes compartidos.
-- **Lugares**: si el mapa y los nombres de lugares vienen de internet,
-  desactivado al principio; luego el servicio de nombres de lugares, con un
-  botón que vuelve a poner el habitual; si las fotos sin posición toman una
-  prestada, y dentro de cuántos minutos.
+- **Lugares**: el mapa detallado para descargar; si el mapa y los nombres de
+  lugares vienen de internet, desactivado al principio; luego el servicio de
+  nombres de lugares, con un botón que vuelve a poner el habitual; si las fotos
+  sin posición toman una prestada, y dentro de cuántos minutos.
 - **Análisis**: qué casillas aparecen marcadas de entrada en la página
   Importar; cuánto deben parecerse las fotos para ir juntas; la tabla de
   objetivos anamórficos.
@@ -2852,8 +2853,8 @@ se cierra, y vuelve a abrirse como el primer día.
 - Ctrl+M: los mensajes.
 - F11: la foto en toda la pantalla, y vuelta.
 - Mayús+F11: reproducir las fotos de la página. Después, Espacio: pausa, o
-  continuar. Izquierda, Derecha: foto anterior, siguiente. 1, 2, 3: fotos,
-  fotos en movimiento, mosaico. Escape: volver a la página.
+  continuar. Izquierda, Derecha: foto anterior, siguiente. 1, 2, 3: fotos, fotos
+  en movimiento, mosaico. M: la música, o no. Escape: volver a la página.
 - Ctrl+Mayús+M: reunir las fotos de la página en un mosaico.
 - 0 a 5: estrellas. F1 a F5: etiqueta de color.
 - Supr o Retroceso: marcar para la papelera, o quitar la marca.

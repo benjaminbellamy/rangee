@@ -1,26 +1,32 @@
-//! Everything that differs per operating system. Only Linux is written so far.
+//! Everything that differs per operating system. Linux and macOS are written
+//! so far.
 
-#[cfg(not(target_os = "linux"))]
-compile_error!("rangee-core has only its Linux platform layer so far");
-
-use std::ffi::CString;
 use std::fs::File;
 use std::io;
-use std::os::fd::AsRawFd;
-use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
+
+#[cfg(target_os = "linux")]
+#[path = "platform/linux.rs"]
+mod system;
+#[cfg(target_os = "macos")]
+#[path = "platform/macos.rs"]
+pub(crate) mod system;
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+compile_error!("rangee-core has no platform layer for this system yet");
+
+/// What a file system says of itself, in bytes.
+struct Room {
+    /// What an unprivileged user can still write.
+    available: u64,
+    total: u64,
+    read_only: bool,
+}
 
 /// Asks the kernel to forget its cached copy of `file`, so that the next read
 /// comes from the drive. The file must have been synced first: dirty pages are
 /// not dropped.
 pub fn drop_page_cache(file: &File) -> io::Result<()> {
-    // SAFETY: the descriptor is valid for the lifetime of `file`.
-    let code = unsafe { libc::posix_fadvise(file.as_raw_fd(), 0, 0, libc::POSIX_FADV_DONTNEED) };
-    if code == 0 {
-        Ok(())
-    } else {
-        Err(io::Error::from_raw_os_error(code))
-    }
+    system::drop_page_cache(file)
 }
 
 /// Has the file system holding `path` write to the drive everything that
@@ -28,13 +34,7 @@ pub fn drop_page_cache(file: &File) -> io::Result<()> {
 /// `File::sync_all` remains to be asked of each file that matters, and costs
 /// next to nothing after this.
 pub fn sync_file_system(path: &Path) -> io::Result<()> {
-    let directory = File::open(path)?;
-    // SAFETY: the descriptor is valid for the lifetime of `directory`.
-    if unsafe { libc::syncfs(directory.as_raw_fd()) } == 0 {
-        Ok(())
-    } else {
-        Err(io::Error::last_os_error())
-    }
+    system::sync_file_system(path)
 }
 
 /// Whether a file goes from `a` to `b` by changing its name only. Where this
@@ -46,33 +46,20 @@ pub fn on_same_file_system(a: &Path, b: &Path) -> io::Result<bool> {
 
 /// Bytes an unprivileged user can still write on the file system holding `path`.
 pub fn available_space(path: &Path) -> io::Result<u64> {
-    let stats = file_system_stats(path)?;
-    Ok(stats.f_bavail * stats.f_frsize)
+    Ok(system::room(path)?.available)
 }
 
 /// Size in bytes of the file system holding `path`.
 pub fn total_space(path: &Path) -> io::Result<u64> {
-    let stats = file_system_stats(path)?;
-    Ok(stats.f_blocks * stats.f_frsize)
+    Ok(system::room(path)?.total)
 }
 
 /// Whether the file system holding `path` is mounted read-only, as a memory
 /// card with its lock switch on is.
 pub fn is_read_only(path: &Path) -> crate::Result<bool> {
-    let stats = file_system_stats(path).map_err(crate::Error::io(path))?;
-    Ok(stats.f_flag & libc::ST_RDONLY != 0)
-}
-
-fn file_system_stats(path: &Path) -> io::Result<libc::statvfs> {
-    let c_path = CString::new(path.as_os_str().as_bytes())
-        .map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
-    let mut stats = std::mem::MaybeUninit::<libc::statvfs>::uninit();
-    // SAFETY: `c_path` is NUL-terminated and `stats` is writable.
-    if unsafe { libc::statvfs(c_path.as_ptr(), stats.as_mut_ptr()) } != 0 {
-        return Err(io::Error::last_os_error());
-    }
-    // SAFETY: statvfs succeeded, so it filled the structure.
-    Ok(unsafe { stats.assume_init() })
+    Ok(system::room(path)
+        .map_err(crate::Error::io(path))?
+        .read_only)
 }
 
 /// True when a read failed because the drive or the file system could not

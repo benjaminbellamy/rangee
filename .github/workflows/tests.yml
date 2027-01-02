@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, macos]
   pull_request:
   workflow_dispatch:
 
@@ -52,3 +52,48 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Run the tests
         run: cargo test --locked --no-fail-fast
+
+  # Only the part without windows so far.
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the libraries
+        run: brew install libgphoto2 libheif pkgconf sqlite
+      - name: Install Rust
+        run: |
+          rustup toolchain install "$RUST" --profile minimal --component clippy
+          rustup default "$RUST"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: macos-${{ env.RUST }}-${{ hashFiles('Cargo.lock') }}
+      - name: Look for mistakes
+        run: |
+          export PKG_CONFIG_PATH="$(brew --prefix sqlite)/lib/pkgconfig"
+          cargo clippy --locked -p rangee-core --all-targets -- -D warnings
+      - name: Run the tests
+        if: ${{ !cancelled() }}
+        run: |
+          export PKG_CONFIG_PATH="$(brew --prefix sqlite)/lib/pkgconfig"
+          cargo test --locked -p rangee-core --no-fail-fast
+
+  mac-disks:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - name: Look at the disks
+        run: |
+          sw_vers; uname -m; mount; df -h
+          for p in / "$HOME" /tmp; do diskutil info -plist "$(df "$p" | tail -1 | cut -d' ' -f1)"; done
+          diskutil list -plist
+          diskutil info -plist disk0
+          hdiutil create -size 40m -fs ExFAT -volname CARD /tmp/card.dmg
+          hdiutil attach /tmp/card.dmg
+          diskutil info -plist /Volumes/CARD
+          diskutil list
+          hdiutil detach /Volumes/CARD
+          which sha256sum shasum; time diskutil info -plist / > /dev/null

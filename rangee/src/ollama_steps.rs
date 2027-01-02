@@ -124,6 +124,11 @@ fn is_here(address: &str) -> bool {
 }
 
 fn is_installed() -> bool {
+    // On Windows it is in a folder of the user, which the system knows.
+    if cfg!(windows) {
+        let path = std::env::var_os("PATH").unwrap_or_default();
+        return std::env::split_paths(&path).any(|folder| folder.join("ollama.exe").exists());
+    }
     PROGRAMS
         .split(':')
         .any(|folder| Path::new(folder).join("ollama").exists())

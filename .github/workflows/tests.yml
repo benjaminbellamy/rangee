@@ -116,6 +116,10 @@ jobs:
             target
           key: windows-${{ env.RUST }}-${{ hashFiles('Cargo.lock') }}
       - name: Look for mistakes
-        run: cargo clippy --locked -p rangee-core --all-targets -- -D warnings
+        run: cargo clippy --locked --all-targets -- -D warnings
       - name: Run the tests
-        run: cargo test --locked --no-fail-fast -p rangee-core
+        run: cargo test --locked --no-fail-fast
+      - name: Try the credentials and the sounds of the system
+        run: |
+          cargo test --locked -p rangee -- --ignored a_key_is_kept_replaced_and_forgotten
+          ls /c/Windows/Media/chimes.wav /c/Windows/Media/chord.wav

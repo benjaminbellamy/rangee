@@ -310,9 +310,12 @@ impl Sound {
     /// The sound of the system that says it.
     pub fn file(self) -> &'static str {
         let macos = cfg!(target_os = "macos");
+        let windows = cfg!(windows);
         match self {
             Sound::ImportDone if macos => "/System/Library/Sounds/Glass.aiff",
             Sound::Error if macos => "/System/Library/Sounds/Basso.aiff",
+            Sound::ImportDone if windows => r"C:\Windows\Media\chimes.wav",
+            Sound::Error if windows => r"C:\Windows\Media\chord.wav",
             Sound::ImportDone => "/usr/share/sounds/freedesktop/stereo/complete.oga",
             Sound::Error => "/usr/share/sounds/freedesktop/stereo/dialog-error.oga",
         }

@@ -8,6 +8,9 @@ mod system;
 #[cfg(target_os = "macos")]
 #[path = "health/macos.rs"]
 mod system;
+#[cfg(windows)]
+#[path = "health/windows.rs"]
+mod system;
 
 pub use system::{card_identity, card_name, full_report, read, read_whole_card};
 
@@ -18,12 +21,12 @@ pub fn sandboxed() -> bool {
 }
 
 /// Whether rangée knows how to ask the system for the administrator
-/// password: not on macOS yet.
+/// password: on Linux only so far.
 pub const ASKS_ADMINISTRATOR: bool = cfg!(target_os = "linux");
 
 /// Why a full report could not be had.
-// On macOS no report is asked for yet.
-#[cfg_attr(target_os = "macos", allow(dead_code))]
+// No report is asked for elsewhere yet.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 #[derive(Debug, PartialEq, Eq)]
 pub enum NoReport {
     /// `root` is not on a disk of this computer.
@@ -60,8 +63,8 @@ fn folder_name(root: &Path) -> String {
 }
 
 /// What reading a whole card gave.
-// On macOS no report is asked for yet.
-#[cfg_attr(target_os = "macos", allow(dead_code))]
+// No report is asked for elsewhere yet.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 #[derive(Debug)]
 pub struct WholeRead {
     pub bytes: u64,

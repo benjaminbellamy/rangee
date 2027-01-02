@@ -19,8 +19,9 @@ pub fn command() -> Option<Vec<String>> {
     if crate::health::sandboxed() {
         return None;
     }
+    let program = format!("{PROGRAM}{}", std::env::consts::EXE_SUFFIX);
     let installed = std::env::var_os("PATH")
-        .is_some_and(|path| std::env::split_paths(&path).any(|dir| dir.join(PROGRAM).is_file()));
+        .is_some_and(|path| std::env::split_paths(&path).any(|dir| dir.join(&program).is_file()));
     if installed {
         return Some(vec![PROGRAM.to_string()]);
     }

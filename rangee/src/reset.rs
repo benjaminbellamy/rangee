@@ -123,7 +123,10 @@ mod tests {
         let photos = dir.path().join("photos");
         fs::create_dir(&photos).unwrap();
         fs::write(photos.join("a.jpg"), b"a photo").unwrap();
+        #[cfg(unix)]
         std::os::unix::fs::symlink(&photos, kept.join("link")).unwrap();
+        #[cfg(windows)]
+        std::os::windows::fs::symlink_dir(&photos, kept.join("link")).unwrap();
 
         assert_eq!(erase(&[kept.clone(), never_made]), Vec::<String>::new());
         assert!(!kept.exists());

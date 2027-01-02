@@ -1840,7 +1840,7 @@ fn with_administrator(
     if crate::health::ASKS_ADMINISTRATOR {
         (label, tells, Some(Box::new(asks)))
     } else {
-        (label, tr("Not possible on macOS yet"), None)
+        (label, tr("Not possible on your system yet"), None)
     }
 }
 

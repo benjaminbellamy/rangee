@@ -3645,6 +3645,7 @@ dependencies = [
  "serde_json",
  "sourceview5",
  "tempfile",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

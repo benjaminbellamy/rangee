@@ -1,14 +1,18 @@
 //! The keys of the accounts photos are published to, kept in the keyring
 //! of the system: the one of the session outside a sandbox, a file of
-//! rangée's own that the system unlocks inside one; on macOS, its keychain.
-//! Never on the drive of the photos. Every call waits for the keyring, which may ask the user to
-//! unlock it: none is to be made from the thread of the window.
+//! rangée's own that the system unlocks inside one; on macOS, its keychain;
+//! on Windows, its credential manager. Never on the drive of the photos.
+//! Every call waits for the keyring, which may ask the user to unlock it:
+//! none is to be made from the thread of the window.
 
 #[cfg(target_os = "linux")]
 #[path = "keyring/linux.rs"]
 mod system;
 #[cfg(target_os = "macos")]
 #[path = "keyring/macos.rs"]
+mod system;
+#[cfg(windows)]
+#[path = "keyring/windows.rs"]
 mod system;
 
 const APPLICATION: &str = "fr.benjaminbellamy.rangee";

@@ -18,7 +18,7 @@ takes photos (JPEG, HEIF and raw) and videos out of a memory card, a folder, a
 phone or a camera, files them in a library of yours, proves every copy, and
 lets you sort, annotate, find and share them.
 
-*rangée* was developed with the help of generative AI.
+*rangée* was developed by humans with the help of generative AI.
 
 ![rangée, what it takes in, where it keeps photos and what it works with](docs/en/overview.svg)
 

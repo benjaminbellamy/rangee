@@ -1999,8 +1999,14 @@ visages sont perdus.
 - Quand une photo dit où elle a été prise, *rangée* la range sous son pays et sa
   ville. Il les trouve tout seul, parmi les 160 000 villes fournies avec lui :
   rien n’est envoyé, et aucune connexion n’est nécessaire.
-- La carte aussi est fournie avec *rangée* : pays, villes, grandes routes et
-  rivières, dans votre langue. Personne n’apprend quels lieux vous regardez.
+- Une carte simple est aussi fournie avec *rangée* : pays, grandes villes,
+  grandes routes et rivières, dans votre langue. Personne n’apprend quels lieux
+  vous regardez.
+- Pour voir plus de villes et de routes, appuyez sur **Télécharger la carte
+  détaillée**, sous **Lieux** dans les paramètres. Elle pèse environ 65 Mo, puis
+  fonctionne aussi sans internet. Beaucoup d’appareils photo n’écrivent pas où
+  une photo a été prise : si c’est le cas du vôtre, vous n’en avez pas besoin.
+  **Supprimer la carte détaillée** vous ramène à la carte simple.
 - Pour voir les rues, et nommer le quartier ou le village, activez **Utiliser la
   carte et les noms de lieux en ligne** dans les paramètres. La carte vient
   alors d’OpenStreetMap, et un service de noms de lieux nomme les lieux. Les

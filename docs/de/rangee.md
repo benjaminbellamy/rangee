@@ -2002,8 +2002,14 @@ wird dort neu durchgesehen, und die Namen seiner Gesichter gehen verloren.
 - Wenn ein Foto angibt, wo es aufgenommen wurde, legt *rangée* es unter seinem
   Land und seiner Stadt ab. Es findet sie selbst unter den 160.000
   mitgelieferten Orten: Nichts wird gesendet, und keine Verbindung ist nötig.
-- Auch die Karte wird mit *rangée* geliefert: Länder, Städte, große Straßen und
-  Flüsse, in Ihrer Sprache. Niemand erfährt, welche Orte Sie ansehen.
+- Auch eine einfache Karte wird mit *rangée* geliefert: Länder, größere Städte,
+  große Straßen und Flüsse, in Ihrer Sprache. Niemand erfährt, welche Orte Sie
+  ansehen.
+- Für mehr Orte und Straßen drücken Sie in den Einstellungen unter **Orte** auf
+  **Detaillierte Karte herunterladen**. Sie ist etwa 65 MB groß und funktioniert
+  dann auch ohne Internet. Viele Kameras schreiben nicht auf, wo ein Foto
+  aufgenommen wurde: Gilt das für Ihre, brauchen Sie die Karte nicht.
+  **Detaillierte Karte löschen** bringt Sie zur einfachen zurück.
 - Um die Straßen zu sehen und den Stadtteil oder das Dorf zu nennen, schalten
   Sie in den Einstellungen **Karte und Ortsnamen aus dem Internet verwenden**
   ein. Die Karte kommt dann von OpenStreetMap, und ein Ortsnamendienst nennt die

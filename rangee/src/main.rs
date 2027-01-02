@@ -27,6 +27,7 @@ mod cost;
 mod costs_window;
 mod darktable;
 mod dashboard;
+mod detailed_map;
 mod edit_window;
 mod empty_window;
 mod face_fields;

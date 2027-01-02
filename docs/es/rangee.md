@@ -1931,8 +1931,13 @@ pierden.
 - Cuando una foto dice dónde se tomó, *rangée* la clasifica por su país y su
   población. Las encuentra por sí mismo, entre las 160 000 poblaciones que trae
   consigo: no se envía nada y no hace falta conexión.
-- El mapa también viene con *rangée*: países, ciudades, carreteras principales y
-  ríos, en tu idioma. Nadie sabe qué lugares miras.
+- Un mapa sencillo también viene con *rangée*: países, ciudades grandes,
+  carreteras principales y ríos, en tu idioma. Nadie sabe qué lugares miras.
+- Para ver más poblaciones y carreteras, pulsa **Descargar el mapa detallado**,
+  en **Lugares**, en la configuración. Pesa unos 65 MB y después también
+  funciona sin internet. Muchas cámaras no escriben dónde se tomó una foto: si
+  es el caso de la tuya, no lo necesitas. **Eliminar el mapa detallado** te
+  devuelve al sencillo.
 - Para ver las calles y dar el nombre del barrio o del pueblo, activa **Usar el
   mapa y los nombres de lugares en línea** en la configuración. El mapa viene
   entonces de OpenStreetMap, y un servicio de nombres de lugares da los nombres.

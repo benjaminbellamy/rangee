@@ -1038,6 +1038,11 @@ pub enum Message {
     DownloadMusic(Vec<Piece>),
     /// That is over, whatever came of it.
     MusicDownloaded,
+    /// Downloads the detailed map, in place of the rough one.
+    DownloadDetailedMap,
+    /// That is over, whatever came of it.
+    DetailedMapDownloaded,
+    DeleteDetailedMap,
     /// Opens the window of what the storages cost.
     ShowCosts,
     /// Asks the companies what the storages cost.

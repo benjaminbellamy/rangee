@@ -17,6 +17,7 @@ use rangee_core::library_db::MapPhoto;
 use rangee_core::places::PlaceName;
 use shumate::prelude::*;
 
+use crate::detailed_map;
 use crate::keywords;
 use crate::message::{Message, post};
 use crate::place::Place;
@@ -39,6 +40,8 @@ const STILL_AFTER: Duration = Duration::from_millis(100);
 /// Closer than this, the map of rangée has little left to show around a
 /// photo. The user can still go closer, to part photos.
 const OFFLINE_ZOOM: f64 = 8.0;
+/// The same for the detailed map.
+const DETAILED_ZOOM: f64 = 11.0;
 
 /// A position on the flat map the tiles draw: both from 0 to 1, from the
 /// west to the east and from the north to the south.
@@ -230,7 +233,7 @@ fn draw_world(map: &shumate::SimpleMap, online: bool, sender: &Sender<Message>) 
     let dark = adw::StyleManager::default().is_dark();
     let source = match online {
         true => Ok(openstreetmap()),
-        false => world_map::source(keywords::language(), dark).map(Cast::upcast),
+        false => offline(dark, sender).map(Cast::upcast),
     };
     match source {
         Ok(source) => map.set_map_source(Some(&source)),
@@ -242,6 +245,30 @@ fn draw_world(map: &shumate::SimpleMap, online: bool, sender: &Sender<Message>) 
         }
     }
     true
+}
+
+/// How close to look at a photo without the internet.
+fn offline_zoom() -> f64 {
+    match detailed_map::file().is_file() {
+        true => DETAILED_ZOOM,
+        false => OFFLINE_ZOOM,
+    }
+}
+
+/// The detailed map when it was downloaded, or the one of rangée.
+fn offline(dark: bool, sender: &Sender<Message>) -> Result<shumate::VectorRenderer, glib::Error> {
+    let (language, file) = (keywords::language(), detailed_map::file());
+    if file.is_file() {
+        match world_map::source(language, dark, Some(&file)) {
+            Ok(source) => return Ok(source),
+            Err(error) => {
+                let failed = tr("The detailed map cannot be read: {}");
+                let failed = failed.replacen("{}", error.message(), 1);
+                post(sender, Message::Log(failed));
+            }
+        }
+    }
+    world_map::source(language, dark, None)
 }
 
 /// The map of OpenStreetMap, asked from its server as it is looked at.
@@ -319,7 +346,7 @@ impl SmallMap {
         }
         let closest = match self.online.get() {
             true => SMALL_MAP_ZOOM,
-            false => OFFLINE_ZOOM,
+            false => offline_zoom(),
         };
         self.viewport.set_zoom_level(zoom.min(closest));
         if let Some(map) = self.map.map() {
@@ -423,7 +450,7 @@ impl MapPage {
             {
                 let closest = match inner.online.get() {
                     true => MAX_ZOOM,
-                    false => OFFLINE_ZOOM,
+                    false => offline_zoom(),
                 };
                 inner.viewport.set_zoom_level(zoom.min(closest));
                 map.center_on(latitude, longitude);

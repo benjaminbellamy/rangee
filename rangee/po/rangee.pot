@@ -1910,6 +1910,27 @@ msgstr ""
 msgid "Free:"
 msgstr ""
 
+msgid "Delete the detailed map"
+msgstr ""
+
+msgid "To make room on your computer. The rough map stays, and you can download the detailed one again"
+msgstr ""
+
+msgid "Download the detailed map"
+msgstr ""
+
+msgid "To see more towns and roads around your photos, without the internet. It is of no use if your photos have no position"
+msgstr ""
+
+msgid "The detailed map is there."
+msgstr ""
+
+msgid "Download stopped. The rough map stays."
+msgstr ""
+
+msgid "The detailed map did not come:"
+msgstr ""
+
 msgid "The pictures cannot be shown:"
 msgstr ""
 
@@ -2454,6 +2475,9 @@ msgid "Documentation"
 msgstr ""
 
 msgid "The map is not available: {}"
+msgstr ""
+
+msgid "The detailed map cannot be read: {}"
 msgstr ""
 
 msgid "Show the photos taken here"
@@ -3342,6 +3366,9 @@ msgid "• the list of your backups, with their passphrases"
 msgstr ""
 
 msgid "• the music you downloaded for the slideshows"
+msgstr ""
+
+msgid "• the detailed map, if you downloaded it"
 msgstr ""
 
 msgid "Export your accounts first: one file keeps them all, with the passphrases of your backups. Without its passphrase, nobody can open your online backup again."
@@ -6173,6 +6200,12 @@ msgstr ""
 msgid "Off: rangée uses the map and the towns that come with it. Nothing is sent, and no connection is needed. On: the map comes from OpenStreetMap, and the positions of the photos, rounded to about a kilometre, are sent to this service, which answers with the name of each place. Places that already have a name keep it. The data is"
 msgstr ""
 
+msgid "Map without the internet"
+msgstr ""
+
+msgid "A rough map comes with rangée: countries, larger towns, main roads. The detailed one, about 65 MB, is downloaded only if you ask for it, and then works without the internet too."
+msgstr ""
+
 msgid "Photos without a position"
 msgstr ""
 
@@ -6774,6 +6807,15 @@ msgid "The music is being downloaded: see the Tasks"
 msgstr ""
 
 msgid "Downloading the music of the slideshows"
+msgstr ""
+
+msgid "Downloading the detailed map"
+msgstr ""
+
+msgid "The detailed map was deleted."
+msgstr ""
+
+msgid "The detailed map was not deleted:"
 msgstr ""
 
 msgid "Choose the photo you found"

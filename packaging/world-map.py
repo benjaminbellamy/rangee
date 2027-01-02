@@ -1,27 +1,32 @@
 #!/usr/bin/env python3
-"""Writes rangee/data/world.map, the map of the world rangée draws without
-the internet. To be run by hand when the map has to be newer or closer:
+"""Writes the maps of the world rangée draws without the internet. To be run
+by hand when they have to be newer:
 
-    packaging/world-map.py <address of a build of Protomaps> <folder>
+    packaging/world-map.py <address of a build of Protomaps> <folder> 5 rangee/data/world.map
+    packaging/world-map.py <address of a build of Protomaps> <folder> 7 <file>
+
+The first map, rough, comes with the program. The second, detailed, is
+downloaded by those who want it: never put it in git. What is printed then
+goes in `map.json`, beside the file on the server.
 
 The builds are listed on https://maps.protomaps.com/builds/. Their data is
 that of OpenStreetMap, under the ODbL. What is downloaded is kept in
 `folder`. Only what rangée draws is kept of it: no building, no shop, and
 the names in the languages of rangée only.
 
-The file: one byte, the closest level; then for each tile, from level 0 and
+A map: one byte, the closest level; then for each tile, from level 0 and
 row by row, where it begins and how long it is, as two numbers of 32 bits,
 little-endian; then the tiles, as Mapbox Vector Tiles packed by gzip. Tiles
 that are the same, such as the open sea, are there once."""
 
 import gzip
+import hashlib
+import json
 import pathlib
 import struct
 import sys
 import urllib.request
 
-CLOSEST = 5
-MAP = pathlib.Path(__file__).parent.parent / "rangee/data/world.map"
 LANGUAGES = ("en", "fr", "de", "es", "it", "nl")
 NAMES = {"name"} | {f"name:{language}" for language in LANGUAGES}
 # What rangée draws: the layers, and what it must know of their shapes.
@@ -162,8 +167,8 @@ def index(tile):
 class Build:
     """A build of Protomaps, in the PMTiles format, version 3."""
 
-    def __init__(self, address, folder):
-        self.address, self.folder = address, pathlib.Path(folder)
+    def __init__(self, address, folder, closest):
+        self.address, self.folder, self.closest = address, pathlib.Path(folder), closest
         header = self.read(0, 127)
         if header[:8] != b"PMTiles\x03" or header[97:100] != b"\x02\x02\x01":
             sys.exit("not vector tiles packed by gzip, in PMTiles 3")
@@ -204,7 +209,7 @@ class Build:
         for step, (gap, row, size, place) in enumerate(zip(*columns)):
             tile += gap
             offset = offset + columns[2][step - 1] if place == 0 and step else place - 1
-            if tile >= first(CLOSEST + 1):
+            if tile >= first(self.closest + 1):
                 return
             if row == 0:
                 yield from self.tiles(self.leaves + offset, size)
@@ -213,10 +218,12 @@ class Build:
 
 
 def main():
-    build = Build(*sys.argv[1:])
+    address, folder, closest, to = sys.argv[1:]
+    closest, to = int(closest), pathlib.Path(to)
+    build = Build(address, folder, closest)
     # The build holds its tiles from the widest level to the closest.
     data = build.read(build.data, max(offset + size for _, _, offset, size in build.entries))
-    places = [(0, 0)] * first(CLOSEST + 1)
+    places = [(0, 0)] * first(closest + 1)
     tiles, same = bytearray(), {}
     for tile, row, offset, size in build.entries:
         packed = gzip.compress(trimmed(gzip.decompress(data[offset : offset + size])), 9, mtime=0)
@@ -226,8 +233,10 @@ def main():
         for one in range(tile, min(tile + row, len(places))):
             places[index(one)] = same[packed]
     table = b"".join(struct.pack("<II", *place) for place in places)
-    MAP.write_bytes(bytes([CLOSEST]) + table + tiles)
-    print(f"{len(places)} tiles, {len(same)} different, {MAP.stat().st_size / 1e6:.1f} MB")
+    world = bytes([closest]) + table + tiles
+    to.write_bytes(world)
+    told = {"file": to.name, "size": len(world), "sha256": hashlib.sha256(world).hexdigest()}
+    print(json.dumps(told))
 
 
 if __name__ == "__main__":

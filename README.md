@@ -479,9 +479,10 @@ Rust packages, fetched by Cargo:
 
 `Cargo.toml` and `Cargo.lock` give their versions. The three models that find
 faces and the three that read text, in `rangee-core/models`, are compiled
-into the program. So are the map of the world, `rangee/data/world.map`, and the
-towns, in `rangee-core/places`; `packaging/world-map.py` and
-`packaging/towns.py` make them.
+into the program. So are the rough map of the world, `rangee/data/world.map`,
+and the towns, in `rangee-core/places`; `packaging/world-map.py` and
+`packaging/towns.py` make them. The detailed map is not in this repository: the
+user may download it from *rangée*.
 
 To make the packages: `python3`, `dpkg-deb` and `dpkg-shlibdeps` for the
 `.deb`; `flatpak-builder`, the GNOME 50 SDK and its Rust and LLVM 21

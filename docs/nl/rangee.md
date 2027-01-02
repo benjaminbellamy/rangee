@@ -1966,8 +1966,15 @@ gaan verloren.
 - Als een foto vermeldt waar ze is gemaakt, bergt *rangée* haar op onder haar
   land en haar plaats. Het vindt die zelf, tussen de 160.000 plaatsen die worden
   meegeleverd: er wordt niets verstuurd en er is geen verbinding nodig.
-- Ook de landkaart wordt met *rangée* meegeleverd: landen, steden, grote wegen
-  en rivieren, in uw taal. Niemand komt te weten welke plaatsen u bekijkt.
+- Ook een eenvoudige kaart wordt met *rangée* meegeleverd: landen, grotere
+  steden, grote wegen en rivieren, in uw taal. Niemand komt te weten welke
+  plaatsen u bekijkt.
+- Wilt u meer plaatsen en wegen zien, druk dan op **De gedetailleerde kaart
+  downloaden**, onder **Plaatsen** in de instellingen. Ze is ongeveer 65 MB
+  groot en werkt daarna ook zonder internet. Veel camera’s schrijven niet op
+  waar een foto is gemaakt: geldt dat voor de uwe, dan hebt u de kaart niet
+  nodig. **De gedetailleerde kaart verwijderen** brengt u terug naar de
+  eenvoudige.
 - Om de straten te zien en de wijk of het dorp te noemen, zet u **De online
   kaart en plaatsnamen gebruiken** aan in de instellingen. De landkaart komt dan
   van OpenStreetMap, en een plaatsnamendienst geeft de namen. Plaatsen die al

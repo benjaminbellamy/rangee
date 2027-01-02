@@ -111,6 +111,7 @@ const STORAGE_LIBRARY: &str = "library";
 /// Where messages are read, when not on the website of rangée; for trials.
 const NEWS_ADDRESS: &str = "news-address";
 const MUSIC_ADDRESS: &str = "music-address";
+const MAP_ADDRESS: &str = "map-address";
 const BILLING_KEY_SAVED: &str = "billing-key-saved";
 const CHALLENGE_ADDRESS: &str = "challenge-address";
 const ON_DESKTOP: &str = "tell-on-desktop";
@@ -2122,6 +2123,14 @@ impl Settings {
     pub fn music_address(&self) -> String {
         let chosen = self.file.string(GROUP, MUSIC_ADDRESS);
         chosen.map_or(crate::music::ADDRESS.to_string(), |address| address.into())
+    }
+
+    /// Where the detailed map is told of.
+    pub fn map_address(&self) -> String {
+        let chosen = self.file.string(GROUP, MAP_ADDRESS);
+        chosen.map_or(crate::detailed_map::ADDRESS.to_string(), |address| {
+            address.into()
+        })
     }
 
     /// Where the photo challenge is read.

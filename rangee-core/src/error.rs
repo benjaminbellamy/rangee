@@ -144,6 +144,9 @@ pub enum Error {
     #[error("messages from the website: {0}")]
     News(String),
 
+    #[error("the detailed map: {0}")]
+    Map(String),
+
     #[error("the music: {0}")]
     Music(String),
 

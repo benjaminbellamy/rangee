@@ -1922,8 +1922,14 @@ volti vanno persi.
 - Quando una foto dice dove è stata scattata, *rangée* la archivia sotto il suo
   paese e la sua città. Li trova da solo, tra le 160.000 località fornite con il
   programma: non viene inviato nulla e non serve alcuna connessione.
-- Anche la mappa è fornita con *rangée*: paesi, città, strade principali e
-  fiumi, nella propria lingua. Nessuno viene a sapere quali luoghi si guardano.
+- Anche una mappa semplice è fornita con *rangée*: paesi, città più grandi,
+  strade principali e fiumi, nella propria lingua. Nessuno viene a sapere quali
+  luoghi si guardano.
+- Per vedere più località e strade, premere **Scarica la mappa dettagliata**,
+  sotto **Luoghi** nelle impostazioni. Pesa circa 65 MB, poi funziona anche
+  senza internet. Molte fotocamere non scrivono dove è stata scattata una foto:
+  in questo caso la mappa dettagliata non serve. **Elimina la mappa
+  dettagliata** riporta a quella semplice.
 - Per vedere le strade e dare il nome del quartiere o del paese, attivare
   **Usare la mappa e i nomi dei luoghi online** nelle impostazioni. La mappa
   viene allora da OpenStreetMap, e un servizio di nomi dei luoghi dà i nomi. I

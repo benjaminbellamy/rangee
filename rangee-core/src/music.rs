@@ -1,21 +1,19 @@
 //! The music of the slideshows: pieces listed on the website of rangée,
 //! downloaded from there, and kept beside the same list.
 
-use std::fs::{self, File};
-use std::io::{self, Read, Write};
+use std::fs;
+use std::io;
 use std::path::Path;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
 
-use crate::hash::to_hex;
+use crate::download::{Site, Told, is_plain};
 use crate::{Error, Result, news};
 
 /// The list, in the folder of the pieces as on the website.
 const LIST: &str = "music.json";
-const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
 /// For one piece, over a slow line.
 const PIECE_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 /// More than any piece needs: a mistake in the list must not hurt ears.
@@ -47,7 +45,7 @@ impl Piece {
         let word = |name: &str| told[name].as_str().map(str::to_string);
         let link = |name: &str| word(name).filter(|link| link.starts_with("https://"));
         Some(Piece {
-            file: word("file").filter(|name| is_plain(name))?,
+            file: word("file").filter(|name| is_plain(name) && name != LIST)?,
             title: word("title")?,
             artist: word("artist")?,
             artist_page: link("artist_page"),
@@ -79,13 +77,6 @@ impl Piece {
             "sha256": self.sha256,
         })
     }
-}
-
-/// Tells whether a name is one of a file beside the list, that an address
-/// can hold as it is: what the website says never leads out of the folder.
-fn is_plain(name: &str) -> bool {
-    let plain = |letter: char| letter.is_ascii_alphanumeric() || "-_.".contains(letter);
-    !name.is_empty() && !name.starts_with('.') && name.chars().all(plain) && name != LIST
 }
 
 fn pieces_of(text: &str) -> Option<Vec<Piece>> {
@@ -153,74 +144,24 @@ pub fn fetch(
     on_bytes: &mut dyn FnMut(u64),
 ) -> Result<bool> {
     fs::create_dir_all(folder).map_err(Error::io(folder))?;
-    let agent: ureq::Agent = ureq::Agent::config_builder()
-        .user_agent(identity)
-        .timeout_connect(Some(CONNECT_TIMEOUT))
-        .timeout_recv_response(Some(CONNECT_TIMEOUT))
-        .timeout_recv_body(Some(PIECE_TIMEOUT))
-        .https_only(address.starts_with("https://"))
-        .build()
-        .into();
-    let beside = address
-        .rsplit_once('/')
-        .map_or(address, |(beside, _)| beside);
+    let site = Site::of(address, identity, PIECE_TIMEOUT);
     let mut kept = kept(folder)?;
     for piece in pieces {
-        let file = folder.join(&piece.file);
-        let part = folder.join(format!("{}.part", piece.file));
-        let from = format!("{beside}/{}", piece.file);
-        let got = fetch_one(&agent, &from, piece, &part, cancel, on_bytes);
-        if !matches!(got, Ok(true)) {
-            // A part of a piece is of no use; that none was written is no
-            // trouble, and another one is told below.
-            let _ = fs::remove_file(&part);
-            return got;
+        let told = Told {
+            file: &piece.file,
+            size: piece.size,
+            sha256: &piece.sha256,
+        };
+        let failed = |why: String| Error::Music(format!("“{}”: {why}", piece.title));
+        let to = folder.join(&piece.file);
+        if !site.fetch(&told, &to, cancel, on_bytes, &failed)? {
+            return Ok(false);
         }
-        fs::rename(&part, &file).map_err(Error::io(&file))?;
         kept.retain(|one| one.file != piece.file);
         kept.push(piece.clone());
         keep_list(folder, &kept)?;
     }
     Ok(true)
-}
-
-/// False when it was cancelled.
-fn fetch_one(
-    agent: &ureq::Agent,
-    from: &str,
-    piece: &Piece,
-    part: &Path,
-    cancel: &AtomicBool,
-    on_bytes: &mut dyn FnMut(u64),
-) -> Result<bool> {
-    let failed = |why: String| Error::Music(format!("“{}”: {why}", piece.title));
-    if cancel.load(Ordering::Relaxed) {
-        return Ok(false);
-    }
-    let answer = agent.get(from).call();
-    let answer = answer.map_err(|error| failed(error.to_string()))?;
-    // One byte more than told is enough to know that it is another file.
-    let mut body = answer.into_body().into_reader().take(piece.size + 1);
-    let mut file = File::create(part).map_err(Error::io(part))?;
-    let (mut hash, mut block) = (Sha256::new(), vec![0; 64 * 1024]);
-    loop {
-        if cancel.load(Ordering::Relaxed) {
-            return Ok(false);
-        }
-        let read = body.read(&mut block);
-        let read = read.map_err(|error| failed(error.to_string()))?;
-        if read == 0 {
-            break;
-        }
-        hash.update(&block[..read]);
-        file.write_all(&block[..read]).map_err(Error::io(part))?;
-        on_bytes(read as u64);
-    }
-    file.sync_all().map_err(Error::io(part))?;
-    match to_hex(&hash.finalize()).eq_ignore_ascii_case(&piece.sha256) {
-        true => Ok(true),
-        false => Err(failed("what came is not the file of the list".to_string())),
-    }
 }
 
 /// Deletes the pieces of this folder, and nothing else there.

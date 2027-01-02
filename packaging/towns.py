@@ -3,13 +3,13 @@
 internet: rangee-core/places/towns.tsv.gz and countries.tsv. To be run by
 hand, after packaging/world-map.py, when they have to be newer:
 
-    packaging/towns.py <cities1000.zip>
+    packaging/towns.py <cities1000.zip> <detailed map>
 
 cities1000.zip, the towns of more than 1,000 people, comes from
 https://download.geonames.org/export/dump/, under CC BY 4.0. The names in
-the languages of rangée are those of OpenStreetMap, read in the map of the
-world. Those of the countries it lacks come from the Unicode CLDR, which
-node carries.
+the languages of rangée are those of OpenStreetMap, read in the detailed map
+of the world. Those of the countries it lacks come from the Unicode CLDR,
+which node carries.
 
 A line of towns: latitude and longitude in ten-thousandths of a degree,
 population, code of the country, then the name in each language; an empty
@@ -55,10 +55,10 @@ def km(one, other):
     return math.hypot(north, east)
 
 
-def named_on_the_map():
+def named_on_the_map(world):
     """The towns of the map, each with its position and its names, and the
     names of the countries."""
-    data = tiles.MAP.read_bytes()
+    data = pathlib.Path(world).read_bytes()
     count = tiles.first(data[0] + 1)
     towns, countries, at = {}, {}, 0
     for level in range(data[0] + 1):
@@ -122,7 +122,7 @@ def main():
             largest[row[8], *row[10:14]] = max(largest[row[8], *row[10:14]], int(row[14]))
     rows = [row for row in rows if not row[13] or int(row[14]) == largest[row[8], *row[10:14]]]
 
-    on_map, countries = named_on_the_map()
+    on_map, countries = named_on_the_map(sys.argv[2])
     near = collections.defaultdict(list)
     for position, said in on_map:
         near[round(position[0]), round(position[1])].append((position, said))

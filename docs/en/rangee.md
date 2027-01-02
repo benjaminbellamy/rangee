@@ -1811,8 +1811,12 @@ album is looked at again there, and the names of its faces are lost.
 - When a photo says where it was taken, *rangée* files it under its country and
   its town. It finds them by itself, among the 160,000 towns that come with it:
   nothing is sent, and no connection is needed.
-- The map comes with *rangée* too: countries, towns, main roads and rivers, in
-  your language. Nobody learns which places you look at.
+- A rough map comes with *rangée* too: countries, larger towns, main roads and
+  rivers, in your language. Nobody learns which places you look at.
+- For more towns and roads, press **Download the detailed map** under **Places**
+  in the settings. It weighs about 65 MB, then works without the internet too.
+  Many cameras do not write where a photo was taken: if yours does not, you do
+  not need it. **Delete the detailed map** takes you back to the rough one.
 - To see the streets, and to name the district or the village, turn on **Use the
   online map and place names** in the settings. The map then comes from
   OpenStreetMap, and a place-name service names the places. Places that already

@@ -133,7 +133,9 @@ use crate::shared_page::{self, SharedPage};
 use crate::shared_places;
 use crate::slideshow::{self, Slideshow};
 use crate::tasks::{self, SaidToCopy};
-use crate::{accounts_file, accounts_file_window, backup_window, costs_window, music_window};
+use crate::{
+    accounts_file, accounts_file_window, backup_window, costs_window, detailed_map, music_window,
+};
 use rangee_core::album_memory::AlbumAway;
 use rangee_core::memories::{Memory, Subject};
 
@@ -4007,6 +4009,7 @@ pub struct Ui {
     info_backups: gtk::Box,
     /// The small map of that panel; `None` when no map can be built.
     info_map: Option<crate::map::SmallMap>,
+    detailed_map: detailed_map::Choice,
     /// The sections of the panel as it is filled now, by their keys: what
     /// folds, and what holds their lines.
     info_sections: RefCell<HashMap<&'static str, (gtk::Expander, gtk::Box)>>,
@@ -10747,6 +10750,18 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
             attribution(""),
         )),
     );
+    let detailed_map = detailed_map::Choice::new(&sender);
+    setting_line(
+        &table,
+        &left_label(&tr("Map without the internet"), None),
+        &detailed_map.button,
+    );
+    setting_span(
+        &table,
+        &setting_note(&tr(
+            "A rough map comes with rangée: countries, larger towns, main roads. The detailed one, about 65 MB, is downloaded only if you ask for it, and then works without the internet too.",
+        )),
+    );
     table.heading(&tr("Photos without a position"));
     let borrow = gtk::Switch::new();
     borrow.set_tooltip_text(Some(&tr(
@@ -11934,6 +11949,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         info_lines,
         info_backups: gtk::Box::new(gtk::Orientation::Vertical, 6),
         info_map,
+        detailed_map,
         info_sections: RefCell::new(HashMap::new()),
         face_fields: RefCell::default(),
         viewer,
@@ -12902,12 +12918,7 @@ impl Ui {
                 if let Err(error) = self.settings.set_online_places(online) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
-                if let Some(map) = &self.map {
-                    map.use_online(online);
-                }
-                if let Some(map) = &self.info_map {
-                    map.use_online(online);
-                }
+                self.draw_maps_again();
             }
             Message::ToldChosen(kind, told) => {
                 if let Err(error) = self.settings.set_tells(kind, told) {
@@ -14278,6 +14289,25 @@ impl Ui {
                 music_window::spawn_download(sender, task, address, pieces, cancel);
             }
             Message::MusicDownloaded => self.downloading_music.set(false),
+            Message::DownloadDetailedMap => {
+                self.set_downloading_map(true);
+                let (task, cancel) = self.add_task(&tr("Downloading the detailed map"), true);
+                let address = self.settings.map_address();
+                detailed_map::spawn_download(self.sender.clone(), task, address, cancel);
+            }
+            Message::DetailedMapDownloaded => {
+                self.set_downloading_map(false);
+                self.draw_maps_again();
+            }
+            Message::DeleteDetailedMap => {
+                let deleted = rangee_core::detailed_map::delete(&detailed_map::file());
+                self.say(&match deleted {
+                    Ok(()) => tr("The detailed map was deleted."),
+                    Err(error) => format!("{} {error}", tr("The detailed map was not deleted:")),
+                });
+                self.detailed_map.show();
+                self.draw_maps_again();
+            }
             Message::ShowCosts => {
                 self.costs.open();
                 self.look_for_costs();
@@ -16953,6 +16983,21 @@ impl Ui {
     fn say(&self, text: &str) {
         self.status.set_text(text);
         self.log_line(text);
+    }
+
+    fn set_downloading_map(&self, downloading: bool) {
+        self.detailed_map.set_downloading(downloading);
+    }
+
+    /// Draws the maps from where they now come.
+    fn draw_maps_again(&self) {
+        let online = self.settings.online_places();
+        if let Some(map) = &self.map {
+            map.use_online(online);
+        }
+        if let Some(map) = &self.info_map {
+            map.use_online(online);
+        }
     }
 
     /// Has the bell tell this, about the active drive.

@@ -1,9 +1,13 @@
-//! The map of the world that comes with rangée: it is drawn without the
-//! internet, so nobody learns which places are looked at.
-//! `packaging/world-map.py` writes it and tells how the file is made.
+//! The maps of the world drawn without the internet, so nobody learns which
+//! places are looked at: the rough one that comes with rangée, and the
+//! detailed one that can be downloaded. `packaging/world-map.py` writes both
+//! and tells how the files are made.
 
+use std::cell::RefCell;
+use std::fs::File;
 use std::future::{Future, ready};
-use std::io::Read;
+use std::io::{self, Cursor, Read, Seek, SeekFrom};
+use std::path::Path;
 use std::pin::Pin;
 
 use flate2::read::GzDecoder;
@@ -16,41 +20,76 @@ static MAP: &[u8] = include_bytes!("../data/world.map");
 /// The name the style gives to the tiles.
 const TILES: &str = "world";
 
-/// The closest level the map has tiles for. Closer, the same tiles are
-/// drawn larger.
-fn closest() -> u32 {
-    u32::from(MAP[0])
-}
-
 /// How many tiles the levels before this one have.
-fn before(level: u32) -> usize {
-    (4_usize.pow(level) - 1) / 3
+fn before(level: u32) -> u64 {
+    (4_u64.pow(level) - 1) / 3
 }
 
-/// The tile of a level, by its column from the west and its row from the
-/// north; `None` when the map has no such tile.
-fn tile(x: u32, y: u32, level: u32) -> Option<Vec<u8>> {
-    let side = 1_u32.checked_shl(level)?;
-    if level > closest() || x >= side || y >= side {
-        return None;
+trait Bytes: Read + Seek {}
+impl<T: Read + Seek> Bytes for T {}
+
+/// A map, read a tile at a time.
+struct World {
+    bytes: Box<dyn Bytes>,
+    /// The closest level it has tiles for. Closer, the same tiles are drawn
+    /// larger.
+    closest: u32,
+}
+
+impl World {
+    fn of(mut bytes: impl Bytes + 'static) -> io::Result<World> {
+        let mut closest = [0];
+        bytes.read_exact(&mut closest)?;
+        let closest = u32::from(closest[0]);
+        Ok(World {
+            bytes: Box::new(bytes),
+            closest,
+        })
     }
-    let number = |at: usize| u32::from_le_bytes(MAP[at..at + 4].try_into().expect("four bytes"));
-    let table = 1;
-    let place = table + 8 * (before(level) + (y * side + x) as usize);
-    let start = table + 8 * before(closest() + 1) + number(place) as usize;
-    let packed = &MAP[start..start + number(place + 4) as usize];
-    let mut tile = Vec::new();
-    GzDecoder::new(packed)
-        .read_to_end(&mut tile)
-        .expect("the map that comes with the program is whole");
-    Some(tile)
+
+    /// The map that comes with the program.
+    fn rough() -> World {
+        World::of(Cursor::new(MAP)).expect("the map that comes with the program is whole")
+    }
+
+    fn read(&mut self, start: u64, length: u64) -> io::Result<Vec<u8>> {
+        self.bytes.seek(SeekFrom::Start(start))?;
+        let mut read = Vec::new();
+        self.bytes.by_ref().take(length).read_to_end(&mut read)?;
+        match read.len() as u64 == length {
+            true => Ok(read),
+            false => Err(io::ErrorKind::UnexpectedEof.into()),
+        }
+    }
+
+    /// The tile of a level, by its column from the west and its row from the
+    /// north.
+    fn tile(&mut self, x: u32, y: u32, level: u32) -> io::Result<Vec<u8>> {
+        if level > self.closest || x >> level != 0 || y >> level != 0 {
+            return Err(io::ErrorKind::NotFound.into());
+        }
+        let table = 1;
+        let place = table + 8 * (before(level) + (u64::from(y) << level) + u64::from(x));
+        let place = self.read(place, 8)?;
+        let number = |at: usize| {
+            let bytes = place[at..at + 4].try_into().expect("four bytes");
+            u64::from(u32::from_le_bytes(bytes))
+        };
+        let start = table + 8 * before(self.closest + 1) + number(0);
+        let packed = self.read(start, number(4))?;
+        let mut tile = Vec::new();
+        GzDecoder::new(&packed[..]).read_to_end(&mut tile)?;
+        Ok(tile)
+    }
 }
 
 mod imp {
     use super::*;
 
     #[derive(Default)]
-    pub struct WorldTiles;
+    pub struct WorldTiles {
+        pub(super) world: RefCell<Option<World>>,
+    }
 
     #[glib::object_subclass]
     impl ObjectSubclass for WorldTiles {
@@ -62,7 +101,7 @@ mod imp {
     impl ObjectImpl for WorldTiles {}
 
     impl DataSourceImpl for WorldTiles {
-        /// The map is in memory: a tile is answered at once.
+        /// The map is in memory or on the disk: a tile is answered at once.
         fn start_request(
             &self,
             x: i32,
@@ -71,7 +110,7 @@ mod imp {
             _cancellable: Option<gio::Cancellable>,
         ) -> Option<shumate::DataSourceRequest> {
             let request = shumate::DataSourceRequest::new(x, y, level);
-            match answer(x, y, level) {
+            match self.answer(x, y, level) {
                 Ok(tile) => request.emit_data(&tile, true),
                 Err(error) => request.emit_error(&error),
             }
@@ -85,14 +124,19 @@ mod imp {
             y: i32,
             level: i32,
         ) -> Pin<Box<dyn Future<Output = Result<glib::Bytes, glib::Error>> + 'static>> {
-            Box::pin(ready(answer(x, y, level)))
+            Box::pin(ready(self.answer(x, y, level)))
         }
     }
 
-    fn answer(x: i32, y: i32, level: i32) -> Result<glib::Bytes, glib::Error> {
-        tile(x as u32, y as u32, level as u32)
-            .map(glib::Bytes::from_owned)
-            .ok_or_else(|| glib::Error::new(gio::IOErrorEnum::NotFound, "no such tile"))
+    impl WorldTiles {
+        fn answer(&self, x: i32, y: i32, level: i32) -> Result<glib::Bytes, glib::Error> {
+            let mut world = self.world.borrow_mut();
+            let world = world.as_mut().expect("`source` gives it its map");
+            world
+                .tile(x as u32, y as u32, level as u32)
+                .map(glib::Bytes::from_owned)
+                .map_err(|error| glib::Error::new(gio::IOErrorEnum::Failed, &error.to_string()))
+        }
     }
 }
 
@@ -225,12 +269,24 @@ fn style(language: &str, dark: bool) -> String {
     .to_string()
 }
 
-/// The map to draw, as light or as dark as the windows.
-pub fn source(language: &str, dark: bool) -> Result<shumate::VectorRenderer, glib::Error> {
+/// The map to draw, as light or as dark as the windows: the one in the file
+/// `detailed`, or without it the rough one.
+pub fn source(
+    language: &str,
+    dark: bool,
+    detailed: Option<&Path>,
+) -> Result<shumate::VectorRenderer, glib::Error> {
+    let world = match detailed {
+        Some(file) => File::open(file)
+            .and_then(World::of)
+            .map_err(|error| glib::Error::new(gio::IOErrorEnum::Failed, &error.to_string()))?,
+        None => World::rough(),
+    };
     let source = shumate::VectorRenderer::new("world", &style(language, dark))?;
     let tiles: WorldTiles = glib::Object::builder()
-        .property("max-zoom-level", closest())
+        .property("max-zoom-level", world.closest)
         .build();
+    tiles.imp().world.replace(Some(world));
     source.set_data_source(TILES, &tiles);
     source.set_license("© OpenStreetMap");
     source.set_license_uri("https://www.openstreetmap.org/copyright");
@@ -247,10 +303,11 @@ mod tests {
 
     #[test]
     fn every_place_of_the_world_has_its_tile() {
-        for level in 0..=closest() {
+        let mut world = World::rough();
+        for level in 0..=world.closest {
             for y in 0..1 << level {
                 for x in 0..1 << level {
-                    let tile = tile(x, y, level).expect("a tile");
+                    let tile = world.tile(x, y, level).expect("a tile");
                     assert!(!tile.is_empty(), "nothing at {level}/{x}/{y}");
                 }
             }
@@ -259,21 +316,36 @@ mod tests {
 
     #[test]
     fn there_is_no_tile_outside_the_map() {
-        assert_eq!(tile(0, 1, 0), None);
-        assert_eq!(tile(32, 0, 5), None);
-        assert_eq!(tile(0, 0, closest() + 1), None);
-        assert_eq!(tile(0, 0, u32::MAX), None);
+        let mut world = World::rough();
+        let closer = world.closest + 1;
+        for (x, y, level) in [(0, 1, 0), (32, 0, 5), (0, 0, closer), (0, 0, u32::MAX)] {
+            assert!(world.tile(x, y, level).is_err(), "{level}/{x}/{y}");
+        }
     }
 
     #[test]
     fn towns_are_where_they_should_be_and_named_in_six_languages() {
+        let mut world = World::rough();
         // The tile of France.
-        let paris = tile(16, 11, 5).expect("a tile");
+        let paris = world.tile(16, 11, 5).expect("a tile");
         for name in ["Paris", "Parijs", "Parigi", "París"] {
             assert!(says(&paris, name), "{name}");
         }
         assert!(!says(&paris, "Sydney"));
-        let sydney = tile(29, 19, 5).expect("a tile");
+        let sydney = world.tile(29, 19, 5).expect("a tile");
         assert!(says(&sydney, "Sydney") && !says(&sydney, "Paris"));
+    }
+
+    #[test]
+    fn a_map_in_a_file_gives_the_same_tiles_and_a_cut_one_an_error() {
+        let folder = tempfile::tempdir().unwrap();
+        let file = folder.path().join("world.map");
+        std::fs::write(&file, MAP).unwrap();
+        let mut whole = World::of(File::open(&file).unwrap()).unwrap();
+        let tile = World::rough().tile(16, 11, 5).unwrap();
+        assert_eq!(whole.tile(16, 11, 5).unwrap(), tile);
+        std::fs::write(&file, &MAP[..20_000]).unwrap();
+        let mut cut = World::of(File::open(&file).unwrap()).unwrap();
+        assert!(cut.tile(16, 11, 5).is_err());
     }
 }

@@ -1916,6 +1916,27 @@ msgstr "Otros archivos:"
 msgid "Free:"
 msgstr "Libre:"
 
+msgid "Delete the detailed map"
+msgstr "Eliminar el mapa detallado"
+
+msgid "To make room on your computer. The rough map stays, and you can download the detailed one again"
+msgstr "Para liberar espacio en tu ordenador. El mapa sencillo se queda, y puedes volver a descargar el detallado"
+
+msgid "Download the detailed map"
+msgstr "Descargar el mapa detallado"
+
+msgid "To see more towns and roads around your photos, without the internet. It is of no use if your photos have no position"
+msgstr "Para ver más poblaciones y carreteras alrededor de tus fotos, sin internet. No sirve de nada si tus fotos no tienen posición"
+
+msgid "The detailed map is there."
+msgstr "El mapa detallado ya está."
+
+msgid "Download stopped. The rough map stays."
+msgstr "Descarga detenida. El mapa sencillo se queda."
+
+msgid "The detailed map did not come:"
+msgstr "El mapa detallado no ha llegado:"
+
 msgid "The pictures cannot be shown:"
 msgstr "Las imágenes no se pueden mostrar:"
 
@@ -2461,6 +2482,9 @@ msgstr "Documentación"
 
 msgid "The map is not available: {}"
 msgstr "El mapa no está disponible: {}"
+
+msgid "The detailed map cannot be read: {}"
+msgstr "No se puede leer el mapa detallado: {}"
 
 msgid "Show the photos taken here"
 msgstr "Mostrar las fotos tomadas aquí"
@@ -3349,6 +3373,9 @@ msgstr "• la lista de tus copias de seguridad, con sus frases de contraseña"
 
 msgid "• the music you downloaded for the slideshows"
 msgstr "• la música descargada para los pases de diapositivas"
+
+msgid "• the detailed map, if you downloaded it"
+msgstr "• el mapa detallado, si lo descargaste"
 
 msgid "Export your accounts first: one file keeps them all, with the passphrases of your backups. Without its passphrase, nobody can open your online backup again."
 msgstr "Exporta primero tus cuentas: un solo archivo las guarda todas, con las frases de contraseña de tus copias de seguridad. Sin su frase de contraseña, nadie podrá volver a abrir tu copia de seguridad en línea."
@@ -6179,6 +6206,12 @@ msgstr "Servicio consultado para los nombres de lugares"
 msgid "Off: rangée uses the map and the towns that come with it. Nothing is sent, and no connection is needed. On: the map comes from OpenStreetMap, and the positions of the photos, rounded to about a kilometre, are sent to this service, which answers with the name of each place. Places that already have a name keep it. The data is"
 msgstr "Desactivado: rangée usa el mapa y las poblaciones que trae consigo. No se envía nada y no hace falta conexión. Activado: el mapa viene de OpenStreetMap, y las posiciones de las fotos, redondeadas a un kilómetro aproximadamente, se envían a este servicio, que responde con el nombre de cada lugar. Los lugares que ya tienen nombre lo conservan. Los datos son"
 
+msgid "Map without the internet"
+msgstr "Mapa sin internet"
+
+msgid "A rough map comes with rangée: countries, larger towns, main roads. The detailed one, about 65 MB, is downloaded only if you ask for it, and then works without the internet too."
+msgstr "Un mapa sencillo viene con rangée: países, ciudades grandes, carreteras principales. El detallado, de unos 65 MB, solo se descarga si lo pides, y después también funciona sin internet."
+
 msgid "Photos without a position"
 msgstr "Fotos sin posición"
 
@@ -6781,6 +6814,15 @@ msgstr "La música se está descargando: mira las Tareas"
 
 msgid "Downloading the music of the slideshows"
 msgstr "Descarga de la música de los pases de diapositivas"
+
+msgid "Downloading the detailed map"
+msgstr "Descarga del mapa detallado"
+
+msgid "The detailed map was deleted."
+msgstr "El mapa detallado se ha eliminado."
+
+msgid "The detailed map was not deleted:"
+msgstr "El mapa detallado no se ha eliminado:"
 
 msgid "Choose the photo you found"
 msgstr "Elegir la foto encontrada"

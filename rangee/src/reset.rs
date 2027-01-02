@@ -54,6 +54,7 @@ pub fn ask(window: &adw::ApplicationWindow, sender: &async_channel::Sender<Messa
         tr("• your accounts, with their keys and passwords"),
         tr("• the list of your backups, with their passphrases"),
         tr("• the music you downloaded for the slideshows"),
+        tr("• the detailed map, if you downloaded it"),
         String::new(),
         tr(
             "Export your accounts first: one file keeps them all, with the passphrases of your backups. Without its passphrase, nobody can open your online backup again.",

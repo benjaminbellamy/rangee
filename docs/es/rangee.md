@@ -51,11 +51,18 @@ tu propio ordenador, sin cuenta ni suscripción.
 
 ![Una nube de las funciones de rangée](features.svg)
 
-La copia de seguridad cifrada va a un almacenamiento compatible con S3 que
-alquilas o gestionas tú, o a un servidor por SFTP, FTPS o FTP, como el de tu
+*rangée* no es un servicio en línea (SaaS), y no hay que instalar ningún
+servidor, absolutamente ninguno. Instálalo en tu ordenador: eso es todo. Solo si
+quieres una copia de seguridad en línea, o compartir un álbum como página web,
+dale las claves de **tu** bucket de S3, o las credenciales de **tu** servidor
+FTP. Los alquilas a la empresa que elijas, o los gestionas tú. Ningún servidor
+de *rangée* contiene tus fotos.
+
+La copia de seguridad cifrada va a tu propio almacenamiento compatible con S3,
+que alquilas o gestionas tú, o a tu servidor por SFTP, FTPS o FTP, como el de tu
 sitio web. Un álbum se puede compartir como página web desde esos mismos
-lugares. Con tu fototeca, una copia sincronizada en un segundo disco o un NAS,
-y esa copia de seguridad en otro lugar, tus fotos siguen la [regla
+lugares. Con tu fototeca, una copia sincronizada en un segundo disco o un NAS, y
+esa copia de seguridad en otro lugar, tus fotos siguen la [regla
 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): tres copias, en
 dos tipos de soporte, una de ellas fuera de casa.
 
@@ -240,8 +247,8 @@ conectados, y el lugar donde se comparte una vez configurado.
   de su original.
 - **Una fototeca no conectada**: sus álbumes siguen en la lista, en gris. Una
   búsqueda dice qué fototeca los tiene.
-- **Una fototeca bloqueada por el usuario**: ves, compartes y copias en línea
-  sus álbumes, pero nada cambia en ella. Consulta [Bloquear una
+- **Una fototeca que has bloqueado**: ves, compartes y copias en línea sus
+  álbumes, pero nada cambia en ella. Consulta [Bloquear una
   fototeca](#bloquear-una-fototeca).
 
 Una copia de seguridad en línea no es una fototeca: nunca se abre, solo se
@@ -280,7 +287,7 @@ Puedes bloquear una fototeca para protegerla: entonces solo se mira, y ningún
 error puede cambiarla. *rangée* nunca bloquea una por su cuenta. Bloquea una
 fototeca antigua que está llena, o una que prestas: marca **Bloquear esta
 fototeca** en el menú **Más** de su ficha, en la página de inicio; desmárcalo
-para desbloquearla. Mientras tanto, la ficha dice **Bloqueada por el usuario**.
+para desbloquearla. Mientras tanto, la ficha dice **Bloqueada por ti**.
 
 - No se puede añadir, mover, renombrar, marcar, enviar a la papelera ni borrar
   nada. Los corazones, los pies de foto, las palabras clave, las personas y los
@@ -525,8 +532,9 @@ fotos.
 Qué álbumes se copian se elige en cada álbum. Lo que acompaña a las fotos que
 compartes se configura en **Compartir**.
 
-- **S3**: almacenamiento que alquilas, en OVH o en otra empresa. Para la
-  copia de seguridad y para los álbumes compartidos como página web.
+- **Tu S3**: tu propio almacenamiento, que alquilas en OVH o en otra empresa, o
+  gestionas tú. Para la copia de seguridad y para los álbumes compartidos como
+  página web.
 - **SFTP**: archivos en un servidor, cifrados por el camino, por SSH.
   También para las dos cosas.
 - **FTPS**: archivos en un servidor, por FTP con cifrado. También para las
@@ -554,9 +562,9 @@ el nombre que quieras.
 guarda nada. Para un servidor con dirección web, también envía una página
 diminuta, la mira como lo haría cualquiera y la quita.
 
-- **S3**: el endpoint, es decir, la dirección que la empresa da para el
-  almacenamiento; el nombre del contenedor, que otros llaman bucket; y las
-  dos claves. Para OVH, la ventana dice qué hacer allí, paso a paso.
+- **Tu S3**: el endpoint, es decir, la dirección que la empresa da para el
+  almacenamiento; el nombre del contenedor, que otros llaman bucket; y las dos
+  claves. Para OVH, la ventana dice qué hacer allí, paso a paso.
 - **SFTP**: el servidor, el usuario, y una contraseña o una clave SSH. Para
   una clave, elige el archivo de la privada, cuyo nombre no termina en
   `.pub`. *rangée* recuerda dónde está el archivo y nunca lo copia. El
@@ -609,14 +617,13 @@ Wikimedia Commons puede pedirte que te conectes de nuevo.
 
 ## Hacer la copia de seguridad en línea
 
-*rangée* puede enviar una copia de los álbumes que elijas, y de lo que dices
-de sus fotos, a un almacenamiento S3 que alquilas, o a un servidor por SFTP,
-FTPS o FTP. Todo se cifra en tu ordenador antes de salir. La empresa que lo
-guarda no ve ni tus fotos ni sus nombres; ve cuántos archivos hay, su tamaño
-y cuándo llegan.
+*rangée* puede enviar una copia de los álbumes que elijas, y de lo que dices de
+sus fotos, a tu propio almacenamiento S3, o a tu servidor por SFTP, FTPS o FTP.
+Todo se cifra en tu ordenador antes de salir. La empresa que lo guarda no ve ni
+tus fotos ni sus nombres; ve cuántos archivos hay, su tamaño y cuándo llegan.
 
-Copiar y restaurar se han probado en OVH, en un almacenamiento S3, con un solo
-álbum de 20 fotos, pero todavía no con una fototeca grande. La copia de
+Copiar y restaurar se han probado en OVH, en el almacenamiento S3 del autor, con
+un solo álbum de 20 fotos, pero todavía no con una fototeca grande. La copia de
 seguridad por SFTP, FTPS y FTP aún no se ha probado con una empresa de
 alojamiento real. Hasta entonces, no la tengas como única copia.
 
@@ -658,7 +665,7 @@ línea, pero *rangée* no puede usarla hasta que escribas de nuevo la frase de
 contraseña.
 
 Un servidor no comprueba lo que recibe. Por eso *rangée* vuelve a leer cada
-archivo después de enviarlo por SFTP, FTPS o FTP: es más lento que un
+archivo después de enviarlo por SFTP, FTPS o FTP: es más lento que tu
 almacenamiento S3.
 
 ### Varias copias de seguridad
@@ -673,13 +680,13 @@ están conectadas, luego las copias de seguridad en línea, una tras otra. Un
 almacenamiento barato puede contenerlo todo, y uno más rápido solo algunos
 álbumes: cada uno tiene su propia frase de contraseña y sus propios álbumes.
 
-**Configuración**, en **Más** de la ficha, abre la ventana de la cuenta,
-donde se puede cambiar todo: la frase de contraseña, si todos los álbumes van
-allí de forma predeterminada y, en S3, el tipo de almacenamiento y su precio.
-**Quitar**, al final de esa ventana, detiene esta copia de seguridad y olvida
-su frase de contraseña. Lo que contiene sigue en línea, y su cuenta sigue en
-Cuentas. En la regla 3-2-1 cuentan las fotos enviadas a cada copia de
-seguridad en línea.
+**Configuración**, en **Más** de la ficha, abre la ventana de la cuenta, donde
+se puede cambiar todo: la frase de contraseña, si todos los álbumes van allí de
+forma predeterminada y, en tu S3, el tipo de almacenamiento y su precio.
+**Quitar**, al final de esa ventana, detiene esta copia de seguridad y olvida su
+frase de contraseña. Lo que contiene sigue en línea, y su cuenta sigue en
+Cuentas. En la regla 3-2-1 cuentan las fotos enviadas a cada copia de seguridad
+en línea.
 
 ### Elegir los álbumes
 
@@ -714,12 +721,12 @@ línea, y se restaura con lo demás. Si una copia se detiene en mitad de un
 
 ### El tipo de almacenamiento
 
-La página de una copia de seguridad en S3 ofrece tres, para las fotos
-enviadas a partir de entonces. **Standard** no tiene condiciones.
-**Infrequent Access** y **Active Archive** son para lo que se lee pocas
-veces: OVH cobra por recuperar las fotos, y al menos 30 o 90 días. No todas
-las regiones los tienen. Compara antes los precios. El tipo más lento, Cold
-Archive, no se ofrece: hay que pedir sus fotos y luego esperarlas.
+La página de una copia de seguridad en tu S3 ofrece tres, para las fotos
+enviadas a partir de entonces. **Standard** no tiene condiciones. **Infrequent
+Access** y **Active Archive** son para lo que se lee pocas veces: OVH cobra por
+recuperar las fotos, y al menos 30 o 90 días. No todas las regiones los tienen.
+Compara antes los precios. El tipo más lento, Cold Archive, no se ofrece: hay
+que pedir sus fotos y luego esperarlas.
 
 ### Enviar las fotos
 
@@ -813,9 +820,9 @@ línea como cualquier otra.
 La empresa puede cobrar por traer las fotos de vuelta, sobre todo desde los
 tipos de almacenamiento pensados para lo que se lee pocas veces.
 
-### Cómo funciona un almacenamiento S3, y qué se factura
+### Cómo funciona tu almacenamiento S3, y qué se factura
 
-![Cómo funciona un almacenamiento S3, y qué se factura](s3.svg)
+![Cómo funciona tu almacenamiento S3, y qué se factura](s3.svg)
 
 S3 es una forma de guardar archivos en los ordenadores de una empresa y de
 pagar lo que se usa. Amazon fue la primera; muchas otras empresas ofrecen hoy
@@ -884,8 +891,8 @@ La estimación es solo un cálculo. Si tus almacenamientos están en OVH,
 conoce ninguna otra empresa.
 
 Las claves de un almacenamiento no pueden leer lo que cuesta: OVH pide otra
-clave. Cuando añades un almacenamiento S3 en OVH, *rangée* ofrece añadir
-también esa clave. También puedes hacerlo más tarde:
+clave. Cuando añades tu almacenamiento S3 en OVH, *rangée* ofrece añadir también
+esa clave. También puedes hacerlo más tarde:
 
 1. En **Configuración**, **Cuentas**, pulsa **Añadir una cuenta** y elige
    **OVH API**.
@@ -2339,20 +2346,19 @@ cuenta ni aplicación.
 
 ### Elegir adónde van los álbumes compartidos
 
-No hay nada que elegir de antemano. **Compartir** muestra todos los sitios
-donde puedes compartir, en Página web, Immich, Pixelfed y Wikimedia Commons:
-eliges uno cada vez. Todas las cuentas S3, SFTP, FTPS y FTP pueden contener
-álbumes compartidos, también la de tu copia de seguridad. Las añades en
-Cuentas.
+No hay nada que elegir de antemano. **Compartir** muestra todos los sitios donde
+puedes compartir, en Página web, Immich, Pixelfed y Wikimedia Commons: eliges
+uno cada vez. Todas tus cuentas S3, SFTP, FTPS y FTP pueden contener álbumes
+compartidos, también la de tu copia de seguridad. Las añades en Cuentas.
 
-- **S3**: los enlaces empiezan por la dirección que da la empresa. Lo mejor
+- **Tu S3**: los enlaces empiezan por la dirección que da la empresa. Lo mejor
   es un contenedor solo para los álbumes compartidos, con Versioning
   desactivado: lo que dejas de compartir se elimina entonces de verdad. Una
-  copia de seguridad necesita Versioning activado: en el mismo contenedor,
-  lo que dejas de compartir ya no se ve, pero se conserva y lo sigues
-  pagando. En OVH, deja que el usuario de tus claves administre el
-  contenedor: sin eso, nadie puede abrir las fotos. El nombre del contenedor
-  se ve en los enlaces: elige uno que no diga nada privado.
+  copia de seguridad necesita Versioning activado: en el mismo contenedor, lo
+  que dejas de compartir ya no se ve, pero se conserva y lo sigues pagando. En
+  OVH, deja que el usuario de tus claves administre el contenedor: sin eso,
+  nadie puede abrir las fotos. El nombre del contenedor se ve en los enlaces:
+  elige uno que no diga nada privado.
 - **SFTP, FTPS y FTP**: los enlaces empiezan por la dirección web de la
   cuenta. Para cambiarla, edita la cuenta.
 
@@ -2726,11 +2732,11 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 - **Importar**: si una importación empieza conservando o eliminando los
   archivos del origen; sonidos cuando termina una importación o una tarea
   encuentra un problema.
-- **Cuentas**: los lugares en línea a los que *rangée* puede llegar: S3, SFTP,
-  FTPS, FTP, Immich, Pixelfed y Wikimedia Commons, con sus direcciones,
-  claves y contraseñas, qué usa cada uno y, para la copia de seguridad, su
-  frase de contraseña, si todos los álbumes van allí de forma predeterminada
-  y, en S3, el tipo de almacenamiento y su precio.
+- **Cuentas**: los lugares en línea a los que *rangée* puede llegar: tu S3,
+  SFTP, FTPS, FTP, Immich, Pixelfed y Wikimedia Commons, con sus direcciones,
+  claves y contraseñas, qué usa cada uno y, para la copia de seguridad, su frase
+  de contraseña, si todos los álbumes van allí de forma predeterminada y, en tu
+  S3, el tipo de almacenamiento y su precio.
 - **Compartir**: primero tu nombre; después, en la misma página, todo lo que se
   ajusta para **Página web**, **Immich**, **Pixelfed** y **Wikimedia Commons**:
   la licencia, el texto, la marca de agua, el tamaño máximo y la calidad del

@@ -55,7 +55,7 @@ FEATURES = {
     # Showing to others.
     GREEN: (["Share"], ["Web page", "Immich", "Pixelfed"], ["Licence", "Text on the photo", "Watermark", "Copy to the clipboard"]),
     # Losing nothing.
-    YELLOW: (["Backup"], ["3-2-1 rule", "Encryption", "Synced copies"], ["S3", "SFTP, FTPS, FTP", "NAS", "Restore", "Real cost", "Messages"]),
+    YELLOW: (["Backup"], ["3-2-1 rule", "Encryption", "Synced copies"], ["Your S3", "SFTP, FTPS, FTP", "NAS", "Restore", "Real cost", "Messages"]),
 }
 SIZES = [("Montserrat Black", 58), ("Montserrat SemiBold", 28), ("Montserrat SemiBold", 17)]
 GAP = 7

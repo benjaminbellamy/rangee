@@ -757,7 +757,7 @@ fn kind_row(kind: Kind, about: &str) -> gtk::ListBoxRow {
     words.set_margin_bottom(10);
     words.set_margin_start(12);
     words.set_margin_end(12);
-    let label = left_label(kind.name(), Some("heading"));
+    let label = left_label(&kind.name(), Some("heading"));
     label.set_width_chars(20);
     words.append(&label);
     let about = left_label(about, None);
@@ -765,7 +765,7 @@ fn kind_row(kind: Kind, about: &str) -> gtk::ListBoxRow {
     words.append(&about);
     let row = gtk::ListBoxRow::new();
     row.set_child(Some(&words));
-    row.update_property(&[gtk::accessible::Property::Label(kind.name())]);
+    row.update_property(&[gtk::accessible::Property::Label(&kind.name())]);
     row
 }
 
@@ -1035,7 +1035,7 @@ impl AccountWindow {
     fn ask_for(&self, kind: Kind) {
         self.kind.set(Some(kind));
         self.quiet();
-        self.title.set_text(kind.name());
+        self.title.set_text(&kind.name());
         self.about.set_text(&kind.about());
         let usual = kind.way().map(|way| way.port().to_string());
         self.fields.port.set_placeholder_text(usual.as_deref());

@@ -422,8 +422,11 @@ msgstr "Om er nog een toe te voegen, meldt u zich eerst in uw browser af bij dit
 msgid "This server shows the key below. If the company that hosts it gives the key of its server, compare them: they must be the same. No password is sent before you accept."
 msgstr "Deze server toont de sleutel hieronder. Geeft het bedrijf dat hem host de sleutel van zijn server op, vergelijk ze dan: ze moeten gelijk zijn. Er wordt geen wachtwoord verstuurd voordat u akkoord gaat."
 
-msgid "Storage you rent, at OVH or elsewhere"
-msgstr "Opslag die u huurt, bij OVH of elders"
+msgid "Your S3"
+msgstr "Uw S3"
+
+msgid "Your own S3 bucket, at OVH or elsewhere: rangée has no storage online"
+msgstr "Uw eigen S3-bucket, bij OVH of elders: rangée heeft geen opslag online"
 
 msgid "Files on a server, encrypted on the way, through SSH"
 msgstr "Bestanden op een server, onderweg versleuteld, via SSH"
@@ -707,8 +710,8 @@ msgstr "Deze foto’s staan in een andere fotoverzameling van rangée en zouden 
 msgid "“{album}” is already the name of another album, in the library “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
 msgstr "“{album}” is al de naam van een ander album, in de fotoverzameling “{drive}”. Twee albums kunnen niet dezelfde naam hebben: kies een andere, of hernoem eerst het andere album."
 
-msgid "The library “{}” was locked by its user, to protect it: nothing in it can be changed. To unlock it, untick “Lock this library” in the More menu of its card, on the home page."
-msgstr "De fotoverzameling “{}” is door de gebruiker vergrendeld, om haar te beschermen: er kan niets in worden gewijzigd. Om haar te ontgrendelen, haalt u het vinkje weg bij “Deze verzameling vergrendelen” in het menu Meer van haar kaart, op de startpagina."
+msgid "You locked the library “{}” to protect it: nothing in it can be changed. To unlock it, untick “Lock this library” in the More menu of its card, on the home page."
+msgstr "U hebt de verzameling “{}” vergrendeld om haar te beschermen: er kan niets in worden gewijzigd. Om haar te ontgrendelen, haalt u het vinkje weg bij “Deze verzameling vergrendelen” in het menu Meer van haar kaart, op de startpagina."
 
 msgid "The libraries “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
 msgstr "De fotoverzamelingen “{first}” en “{second}” hebben elk een album met deze naam, met andere foto’s. Hernoem een van de twee, zodat u weet welk album welk is."
@@ -1136,8 +1139,8 @@ msgstr "Anderen onderweg kunnen het wachtwoord van de server lezen, niet uw foto
 msgid "A new account"
 msgstr "Een nieuw account"
 
-msgid "S3 storage you rent, or a server by SFTP, FTPS or FTP"
-msgstr "S3-opslag die u huurt, of een server via SFTP, FTPS of FTP"
+msgid "Your own S3 storage, or your server by SFTP, FTPS or FTP"
+msgstr "Uw eigen S3-opslag, of uw server via SFTP, FTPS of FTP"
 
 msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
 msgstr "Schrijf hem op papier en bewaar hem niet bij uw computer. Zonder die zin kan niemand de back-up openen, ook u niet: niets kan hem vervangen."
@@ -2738,8 +2741,8 @@ msgstr "Deze container bevat geen back-up. Moet een andere container hem via rep
 msgid "All the albums, and those to come"
 msgstr "Alle albums, ook toekomstige"
 
-msgid "A server does not check what it receives. So rangée reads each file back after sending it: this is slower than an S3 storage."
-msgstr "Een server controleert niet wat hij ontvangt. Daarom leest rangée elk bestand na het verzenden terug: dat is trager dan een S3-opslag."
+msgid "A server does not check what it receives. So rangée reads each file back after sending it: this is slower than your S3 storage."
+msgstr "Een server controleert niet wat hij ontvangt. Daarom leest rangée elk bestand na het verzenden terug: dat is trager dan uw S3-opslag."
 
 msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate”, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, turn off “OVH fills it from another container” for the other: rangée then sends your photos there."
 msgstr "OVH kan uw container vanzelf naar een andere regio kopiëren, wat daar replicatie heet. Staat dat aan, druk dan op “Dupliceren” en geef het endpoint en de naam van die andere container op: al het andere is hetzelfde. Valt de eerste uit, zet dan bij de andere “OVH vult hem vanuit een andere container” uit: rangée stuurt uw foto's dan daarheen."
@@ -7454,8 +7457,8 @@ msgstr "Uit deze lijst verwijderen"
 msgid "Synced copy of “{}”"
 msgstr "Gesynchroniseerde kopie van “{}”"
 
-msgid "Locked by user"
-msgstr "Vergrendeld door gebruiker"
+msgid "Locked by you"
+msgstr "Door u vergrendeld"
 
 msgid "Connected, no rangée photos here"
 msgstr "Verbonden, geen foto’s van rangée"

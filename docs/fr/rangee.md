@@ -54,11 +54,18 @@ qui tourne sur votre propre ordinateur, sans compte ni abonnement.
 
 ![Un nuage des fonctions de rangée](features.svg)
 
-La sauvegarde chiffrée va sur un stockage compatible S3 que vous louez ou
-hébergez vous-même, ou sur un serveur par SFTP, FTPS ou FTP, comme celui de
-votre site web. Un album peut être partagé en page web aux mêmes endroits. Avec
-votre photothèque, une copie synchronisée sur un second disque ou un NAS, et
-cette sauvegarde ailleurs, vos photos suivent la [règle
+*rangée* n’est pas un service en ligne (SaaS), et il n’y a aucun serveur à
+installer, absolument aucun. Installez-le sur votre ordinateur : c’est tout.
+Seulement si vous voulez une sauvegarde en ligne, ou partager un album en page
+web, donnez-lui les clés de **votre** bucket S3, ou les identifiants de
+**votre** serveur FTP. Vous les louez à l’entreprise de votre choix, ou les
+hébergez vous-même. Aucun serveur de *rangée* ne contient vos photos.
+
+La sauvegarde chiffrée va sur votre propre stockage compatible S3, que vous
+louez ou hébergez vous-même, ou sur votre serveur par SFTP, FTPS ou FTP, comme
+celui de votre site web. Un album peut être partagé en page web aux mêmes
+endroits. Avec votre photothèque, une copie synchronisée sur un second disque ou
+un NAS, et cette sauvegarde ailleurs, vos photos suivent la [règle
 3-2-1](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule) : trois copies,
 sur deux sortes de supports, dont une hors de chez vous.
 
@@ -250,7 +257,7 @@ branchées, et le lieu de partage une fois qu’il est réglé.
   l’ouvrir à la place de son original.
 - **Une photothèque non connectée** : ses albums restent dans la liste, en
   gris. Une recherche dit quelle photothèque les contient.
-- **Une photothèque verrouillée volontairement** : vous voyez, partagez et
+- **Une photothèque que vous avez verrouillée** : vous voyez, partagez et
   sauvegardez ses albums, mais rien n’y change. Voir [Verrouiller une
   photothèque](#verrouiller-une-photothèque).
 
@@ -292,8 +299,8 @@ Vous pouvez verrouiller une photothèque pour la protéger : elle se regarde al
 seulement, et aucune erreur ne peut la modifier. *rangée* n’en verrouille jamais
 une de lui-même. Verrouillez une ancienne photothèque qui est pleine, ou une que
 vous prêtez : cochez **Verrouiller cette photothèque** dans le menu **Plus** de
-sa carte, sur la page d’accueil ; décochez-le pour la déverrouiller. Entre-temps,
-la carte dit **Verrouillée volontairement**.
+sa carte, sur la page d’accueil ; décochez-le pour la déverrouiller.
+Entre-temps, la carte dit **Verrouillée par vous**.
 
 - Rien ne peut être ajouté, déplacé, renommé, marqué, mis à la corbeille ni
   supprimé. Les cœurs, les légendes, les mots-clés, les personnes et les lieux
@@ -547,8 +554,9 @@ comptes dans les paramètres, sous **Comptes**. La liste est vide au départ :
 Les albums à sauvegarder se choisissent sur chaque album. Ce qui accompagne
 les photos que vous partagez se règle sous **Partage**.
 
-- **S3** : du stockage que vous louez, chez OVH ou ailleurs. Pour la
-  sauvegarde, et pour les albums partagés en page web.
+- **Votre S3** : votre propre stockage, que vous louez chez OVH ou ailleurs, ou
+  hébergez vous-même. Pour la sauvegarde, et pour les albums partagés en page
+  web.
 - **SFTP** : des fichiers sur un serveur, chiffrés en chemin, par SSH. Pour
   les deux aussi.
 - **FTPS** : des fichiers sur un serveur, par FTP avec chiffrement. Pour les
@@ -577,8 +585,8 @@ la sorte, vous pouvez donner au compte le nom de votre choix.
 n’enregistre rien. Pour un serveur avec une adresse web, il envoie aussi une
 toute petite page, la regarde comme n’importe qui le ferait, puis l’enlève.
 
-- **S3** : l’endpoint, c’est-à-dire l’adresse que l’entreprise donne pour le
-  stockage ; le nom du conteneur, que d’autres appellent bucket ; et les deux
+- **Votre S3** : l’endpoint, c’est-à-dire l’adresse que l’entreprise donne pour
+  le stockage ; le nom du conteneur, que d’autres appellent bucket ; et les deux
   clés. Pour OVH, la fenêtre dit quoi y faire, étape par étape.
 - **SFTP** : le serveur, l’utilisateur, et un mot de passe ou une clé SSH.
   Pour une clé, choisissez le fichier de la clé privée, celui dont le nom ne
@@ -636,14 +644,14 @@ nouveau.
 ## Sauvegarder en ligne
 
 *rangée* peut envoyer une copie des albums que vous choisissez, et de ce que
-vous dites de leurs photos, sur un stockage S3 que vous louez, ou sur un
-serveur par SFTP, FTPS ou FTP. Tout est chiffré sur votre ordinateur avant de
-partir. L’entreprise qui le garde ne voit ni vos photos ni leurs noms ; elle
-voit combien il y a de fichiers, leur taille et quand ils arrivent.
+vous dites de leurs photos, sur votre propre stockage S3, ou sur votre serveur
+par SFTP, FTPS ou FTP. Tout est chiffré sur votre ordinateur avant de partir.
+L’entreprise qui le garde ne voit ni vos photos ni leurs noms ; elle voit
+combien il y a de fichiers, leur taille et quand ils arrivent.
 
-La sauvegarde et la restauration ont toutes deux été essayées chez OVH, sur
-un stockage S3, avec un seul album de 20 photos, mais pas encore avec une
-grande photothèque. La sauvegarde par SFTP, FTPS et FTP n’a pas encore été
+La sauvegarde et la restauration ont toutes deux été essayées chez OVH, sur le
+stockage S3 de l’auteur, avec un seul album de 20 photos, mais pas encore avec
+une grande photothèque. La sauvegarde par SFTP, FTPS et FTP n’a pas encore été
 essayée avec un vrai hébergeur. D’ici là, n’en faites pas votre seule copie.
 
 ### Configurer la sauvegarde
@@ -684,7 +692,7 @@ photothèque. **Oublier** l’en retire. La sauvegarde reste en ligne, mais
 secrète à nouveau.
 
 Un serveur ne vérifie pas ce qu’il reçoit. *rangée* relit donc chaque fichier
-après l’avoir envoyé par SFTP, FTPS ou FTP : c’est plus lent qu’un stockage
+après l’avoir envoyé par SFTP, FTPS ou FTP : c’est plus lent que votre stockage
 S3.
 
 ### Plusieurs sauvegardes
@@ -699,12 +707,12 @@ sauvegardes en ligne, l’une après l’autre. Un stockage qui coûte peu peut 
 contenir, et un plus rapide quelques albums seulement : chacun a sa propre
 phrase secrète et ses propres albums.
 
-**Paramètres**, sous **Plus** sur la carte, ouvre la fenêtre du compte, où
-tout peut être changé : la phrase secrète, si tous les albums y vont par
-défaut et, sur S3, la sorte de stockage et son prix. **Retirer**, à la fin de
-cette fenêtre, arrête cette sauvegarde et oublie sa phrase secrète. Ce
-qu’elle contient reste en ligne, et son compte reste sous Comptes. Dans la
-règle 3-2-1, les photos envoyées à chaque sauvegarde en ligne comptent.
+**Paramètres**, sous **Plus** sur la carte, ouvre la fenêtre du compte, où tout
+peut être changé : la phrase secrète, si tous les albums y vont par défaut et,
+sur votre S3, la sorte de stockage et son prix. **Retirer**, à la fin de cette
+fenêtre, arrête cette sauvegarde et oublie sa phrase secrète. Ce qu’elle
+contient reste en ligne, et son compte reste sous Comptes. Dans la règle 3-2-1,
+les photos envoyées à chaque sauvegarde en ligne comptent.
 
 ### Choisir les albums
 
@@ -742,12 +750,12 @@ est arrêtée au milieu d’un album, la suivante envoie ce qu’il en reste.
 
 ### La sorte de stockage
 
-La page d’une sauvegarde sur S3 en offre trois, pour les photos envoyées à
+La page d’une sauvegarde sur votre S3 en offre trois, pour les photos envoyées à
 partir de là. **Standard** n’a pas de condition. **Infrequent Access** et
 **Active Archive** sont faits pour ce qu’on lit rarement : OVH fait payer la
-récupération des photos, et au moins 30 ou 90 jours. Toutes les régions ne
-les ont pas. Comparez d’abord les prix. La sorte la plus lente, Cold Archive,
-n’est pas offerte : il faut demander ses photos, puis les attendre.
+récupération des photos, et au moins 30 ou 90 jours. Toutes les régions ne les
+ont pas. Comparez d’abord les prix. La sorte la plus lente, Cold Archive, n’est
+pas offerte : il faut demander ses photos, puis les attendre.
 
 ### Envoyer les photos
 
@@ -845,9 +853,9 @@ synchronisée et sauvegardée en ligne comme les autres.
 L’entreprise peut facturer le retour des photos, surtout depuis les sortes
 de stockage prévues pour ce qui est rarement lu.
 
-### Comment marche un stockage S3, et ce qui est facturé
+### Comment marche votre stockage S3, et ce qui est facturé
 
-![Comment marche un stockage S3, et ce qui est facturé](s3.svg)
+![Comment marche votre stockage S3, et ce qui est facturé](s3.svg)
 
 S3 est une façon de garder des fichiers sur les ordinateurs d’une entreprise,
 et de payer ce que l’on utilise. Amazon l’a fait en premier ; beaucoup
@@ -916,7 +924,7 @@ aussi lire ce qu’OVH compte vraiment pour eux. Il ne connaît pas encore
 d’autre entreprise.
 
 Les clés d’un stockage ne peuvent pas lire ce qu’il coûte : OVH demande une
-autre clé. Quand vous ajoutez un stockage S3 chez OVH, *rangée* propose
+autre clé. Quand vous ajoutez votre stockage S3 chez OVH, *rangée* propose
 d’ajouter aussi cette clé. Vous pouvez aussi le faire plus tard :
 
 1. Dans **Paramètres**, **Comptes**, appuyez sur **Ajouter un compte** et
@@ -2420,21 +2428,20 @@ dans un navigateur, sans compte ni application.
 
 ### Choisir où vont les albums partagés
 
-Il n’y a rien à choisir à l’avance. **Partager** liste tous les endroits où
-vous pouvez partager, sous Page web, Immich, Pixelfed et Wikimedia Commons :
-vous en choisissez un à chaque fois. Tous les comptes S3, SFTP, FTPS et FTP
-peuvent contenir des albums partagés, y compris celui de votre sauvegarde.
-Vous les ajoutez sous Comptes.
+Il n’y a rien à choisir à l’avance. **Partager** liste tous les endroits où vous
+pouvez partager, sous Page web, Immich, Pixelfed et Wikimedia Commons : vous en
+choisissez un à chaque fois. Tous vos comptes S3, SFTP, FTPS et FTP peuvent
+contenir des albums partagés, y compris celui de votre sauvegarde. Vous les
+ajoutez sous Comptes.
 
-- **S3** : les liens commencent par l’adresse que donne l’entreprise. Le
+- **Votre S3** : les liens commencent par l’adresse que donne l’entreprise. Le
   mieux est un conteneur réservé aux albums partagés, avec Versioning
   désactivé : ce que vous cessez de partager est alors vraiment supprimé. Une
-  sauvegarde a besoin de Versioning activé : dans le même conteneur, ce que
-  vous cessez de partager ne peut plus être vu, mais il est gardé et vous
-  continuez de le payer. Chez OVH, laissez l’utilisateur de vos clés
-  administrer le conteneur : sans cela, personne ne peut ouvrir les photos.
-  Le nom du conteneur se voit dans les liens : choisissez-en un qui ne dit
-  rien de privé.
+  sauvegarde a besoin de Versioning activé : dans le même conteneur, ce que vous
+  cessez de partager ne peut plus être vu, mais il est gardé et vous continuez
+  de le payer. Chez OVH, laissez l’utilisateur de vos clés administrer le
+  conteneur : sans cela, personne ne peut ouvrir les photos. Le nom du conteneur
+  se voit dans les liens : choisissez-en un qui ne dit rien de privé.
 - **SFTP, FTPS et FTP** : les liens commencent par l’adresse web du compte.
   Pour la changer, modifiez le compte.
 
@@ -2814,11 +2821,11 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 - **Importer** : si un import commence par conserver ou par supprimer les
   fichiers de la source ; des sons quand un import est terminé ou qu’une tâche
   rencontre un problème.
-- **Comptes** : les endroits en ligne que *rangée* peut atteindre : S3, SFTP,
-  FTPS, FTP, Immich, Pixelfed et Wikimedia Commons, avec leurs adresses,
+- **Comptes** : les endroits en ligne que *rangée* peut atteindre : votre S3,
+  SFTP, FTPS, FTP, Immich, Pixelfed et Wikimedia Commons, avec leurs adresses,
   leurs clés et leurs mots de passe, ce qui utilise chacun d’eux et, pour la
   sauvegarde, sa phrase secrète, si tous les albums y vont par défaut et, sur
-  S3, la sorte de stockage et son prix.
+  votre S3, la sorte de stockage et son prix.
 - **Partage** : votre nom d’abord ; puis, sur la même page, tout ce qui se
   règle pour **Page web**, **Immich**, **Pixelfed** et **Wikimedia Commons** :
   la licence, le texte, le filigrane, la taille maximale et la qualité du JPEG

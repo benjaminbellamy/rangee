@@ -303,9 +303,9 @@ for x, words in [(20, ["“Show me my best photos of last summer.”", "The assi
 d.save("mcp")
 
 # 10. What S3 storage is, and what its invoice counts
-d = D(1000, 480, "How S3 storage works, and what is invoiced")
+d = D(1000, 480, "How your S3 storage works, and what is invoiced")
 d.box(30, 60, 210, 100, ["Your computer", "encrypts the photos,", "then sends them"])
-d.box(395, 60, 210, 100, ["Container", "your files, at the company", "you rent the room from"], strong=True)
+d.box(395, 60, 210, 100, ["Your container", "your files, at the company", "you rent the room from"], strong=True)
 d.box(760, 60, 210, 100, ["Your visitors", "open an album you share", "as a web page"])
 link(240, 90, 391, 90, GREEN)
 d.text(317, 80, ["Upload"], color=GREEN)
@@ -359,8 +359,8 @@ def places(x, y, w, color, title, about, rows, dashed=False, part=False):
 places(20, 104, 400, BLUE, "Your libraries", "You see and change the albums of the libraries you open.", [("Laptop", ["Rome"]), ("External hard disk", ["Christmas", "Garden"]), ("NAS", ["Family"])])
 places(20, 350, 400, LINE, "Old libraries", "Full, in a drawer: a search tells which one has the album.", [("External hard disk", ["Childhood"])], dashed=True)
 places(560, 104, 420, GREEN, "Copies", "Whole albums, that any program can read.", [("NAS", ["Christmas", "Garden"]), ("External hard disk", ["Rome"])])
-places(560, 290, 420, PURPLE, "Backups", "Whole albums, encrypted: you restore them.", [("S3", ["Christmas", "Garden"]), ("FTP", ["Rome", "Family"])])
-places(560, 476, 420, YELLOW, "Shared", "Any photos you choose, for others to see.", [("Web page on S3", ["Christmas"]), ("Web page on FTP", ["Rome"]), ("Immich, Pixelfed", ["Garden"])], part=True)
+places(560, 290, 420, PURPLE, "Backups", "Whole albums, encrypted: you restore them.", [("Your S3", ["Christmas", "Garden"]), ("FTP", ["Rome", "Family"])])
+places(560, 476, 420, YELLOW, "Shared", "Any photos you choose, for others to see.", [("Web page on your S3", ["Christmas"]), ("Web page on FTP", ["Rome"]), ("Immich, Pixelfed", ["Garden"])], part=True)
 for y, to, color in [(180, 180, GREEN), (240, 366, PURPLE), (300, 560, YELLOW)]:
     link(420, y, 556, to, color)
 for y, color, label in [(170, GREEN, "Sync"), (262, PURPLE, "Back up"), (394, YELLOW, "Share")]:

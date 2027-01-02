@@ -52,8 +52,14 @@ computer, senza account e senza abbonamento.
 
 ![Una nuvola delle funzioni di rangée](features.svg)
 
-Il backup cifrato va su uno spazio compatibile S3 che affitti o gestisci tu, o
-su un server via SFTP, FTPS o FTP, come quello del tuo sito. Un album si può
+*rangée* non è un servizio online (SaaS), e non c'è nessun server da installare,
+proprio nessuno. Installalo sul tuo computer: è tutto. Solo se vuoi un backup
+online, o condividere un album come pagina web, dagli le chiavi del **tuo**
+bucket S3, o le credenziali del **tuo** server FTP. Li affitti dall'azienda che
+scegli, o li gestisci tu. Nessun server di *rangée* contiene le tue foto.
+
+Il backup cifrato va sul tuo spazio compatibile S3, che affitti o gestisci tu, o
+sul tuo server via SFTP, FTPS o FTP, come quello del tuo sito. Un album si può
 condividere come pagina web tramite gli stessi posti. Con la tua raccolta, una
 copia sincronizzata su un secondo disco o un NAS, e quel backup altrove, le tue
 foto seguono la [regola
@@ -243,8 +249,8 @@ collegate e il luogo di condivisione, una volta impostato.
   posto del suo originale.
 - **Una raccolta non connessa**: i suoi album restano nell'elenco, in grigio.
   Una ricerca dice quale raccolta li contiene.
-- **Una raccolta bloccata dall'utente**: se ne vedono, condividono e copiano
-  online gli album, ma nulla vi cambia. Vedi [Bloccare una
+- **Una raccolta che hai bloccato**: se ne vedono, condividono e copiano online
+  gli album, ma nulla vi cambia. Vedi [Bloccare una
   raccolta](#bloccare-una-raccolta).
 
 Un backup online non è una raccolta: non si apre mai, si può solo
@@ -283,8 +289,8 @@ Si può bloccare una raccolta per proteggerla: allora si guarda soltanto, e
 nessun errore può modificarla. *rangée* non ne blocca mai una da solo. Conviene
 bloccare una vecchia raccolta piena, o una che si presta: spuntare **Blocca
 questa raccolta** nel menu **Altro** della sua scheda, nella pagina iniziale;
-togliere la spunta per sbloccarla. Nel frattempo la scheda dice **Bloccata
-dall'utente**.
+togliere la spunta per sbloccarla. Nel frattempo la scheda dice **Bloccata da
+te**.
 
 - Nulla può essere aggiunto, spostato, rinominato, segnato, messo nel cestino o
   eliminato. Cuori, didascalie, parole chiave, persone e luoghi restano come
@@ -523,8 +529,8 @@ vuoto: *rangée* non ne ha bisogno per importare, ordinare e annotare le foto.
 Di quali album fare il backup si sceglie su ogni album. Che cosa accompagna
 le foto condivise si imposta sotto **Condivisione**.
 
-- **S3**: uno spazio in affitto, da OVH o altrove. Per il backup e per gli
-  album condivisi come pagina web.
+- **Il tuo S3**: uno spazio tuo, in affitto da OVH o altrove, o gestito da te.
+  Per il backup e per gli album condivisi come pagina web.
 - **SFTP**: file su un server, cifrati lungo il percorso, tramite SSH. Anche
   questo per entrambi.
 - **FTPS**: file su un server, tramite FTP con cifratura. Anche questo per
@@ -552,9 +558,9 @@ nome a scelta.
 salva nulla. Per un server con un indirizzo web, invia anche una pagina
 minuscola, la guarda come farebbe chiunque, e la toglie.
 
-- **S3**: l'endpoint, cioè l'indirizzo che l'azienda dà per lo spazio; il
-  nome del contenitore, che altri chiamano bucket; e le due chiavi. Per OVH,
-  la finestra dice che cosa fare lì, passo dopo passo.
+- **Il tuo S3**: l'endpoint, cioè l'indirizzo che l'azienda dà per lo spazio; il
+  nome del contenitore, che altri chiamano bucket; e le due chiavi. Per OVH, la
+  finestra dice che cosa fare lì, passo dopo passo.
 - **SFTP**: il server, l'utente, e una password o una chiave SSH. Per una
   chiave, scegliere il file di quella privata, il cui nome non finisce con
   `.pub`. *rangée* ricorda dove si trova il file e non lo copia mai. Il server
@@ -609,15 +615,15 @@ parte. Wikimedia Commons può chiedere di connettersi di nuovo.
 ## Fare il backup online
 
 *rangée* può inviare una copia degli album scelti, e di ciò che si dice delle
-loro foto, a uno spazio S3 in affitto, o a un server via SFTP, FTPS o FTP.
-Tutto viene cifrato sul computer prima di partire. L'azienda che lo conserva
-non vede né le foto né i loro nomi; vede quanti file ci sono, la loro
-dimensione e quando arrivano.
+loro foto, al tuo spazio S3, o al tuo server via SFTP, FTPS o FTP. Tutto viene
+cifrato sul computer prima di partire. L'azienda che lo conserva non vede né le
+foto né i loro nomi; vede quanti file ci sono, la loro dimensione e quando
+arrivano.
 
-Il backup e il ripristino sono stati provati entrambi da OVH, su uno spazio
-S3, con un solo album di 20 foto, ma non ancora con una grande raccolta. Il
-backup via SFTP, FTPS e FTP non è ancora stato provato con un vero fornitore
-di hosting. Fino ad allora, non considerarlo l'unica copia.
+Il backup e il ripristino sono stati provati entrambi da OVH, sullo spazio S3
+dell'autore, con un solo album di 20 foto, ma non ancora con una grande
+raccolta. Il backup via SFTP, FTPS e FTP non è ancora stato provato con un vero
+fornitore di hosting. Fino ad allora, non considerarlo l'unica copia.
 
 ### Configurare il backup
 
@@ -654,7 +660,7 @@ La passphrase è conservata nel portachiavi del computer, mai nella raccolta.
 usarlo finché la passphrase non viene scritta di nuovo.
 
 Un server non verifica ciò che riceve. Perciò *rangée* rilegge ogni file dopo
-averlo inviato via SFTP, FTPS o FTP: è più lento di uno spazio S3.
+averlo inviato via SFTP, FTPS o FTP: è più lento del tuo spazio S3.
 
 ### Più backup
 
@@ -666,13 +672,12 @@ raccolta, li esegue tutti: prima le copie collegate, poi i backup online, uno
 dopo l'altro. Uno spazio che costa poco può contenere tutto, e uno più veloce
 solo alcuni album: ognuno ha la sua passphrase e i suoi album.
 
-**Impostazioni**, sotto **Altro** sulla scheda, apre la finestra
-dell'account, dove si può cambiare tutto: la passphrase, se tutti gli album
-ci vanno per impostazione predefinita e, su S3, il tipo di spazio e il suo
-prezzo. **Rimuovi**, in fondo a quella finestra, ferma questo backup e ne
-dimentica la passphrase. Ciò che contiene resta online, e il suo account
-resta sotto Account. Nella regola 3-2-1 contano le foto inviate a ogni backup
-online.
+**Impostazioni**, sotto **Altro** sulla scheda, apre la finestra dell'account,
+dove si può cambiare tutto: la passphrase, se tutti gli album ci vanno per
+impostazione predefinita e, sul tuo S3, il tipo di spazio e il suo prezzo.
+**Rimuovi**, in fondo a quella finestra, ferma questo backup e ne dimentica la
+passphrase. Ciò che contiene resta online, e il suo account resta sotto Account.
+Nella regola 3-2-1 contano le foto inviate a ogni backup online.
 
 ### Scegliere gli album
 
@@ -708,12 +713,12 @@ interrotto a metà di un album, il successivo invia ciò che ne manca.
 
 ### Il tipo di spazio
 
-La pagina di un backup su S3 ne offre tre, per le foto inviate da quel
+La pagina di un backup sul tuo S3 ne offre tre, per le foto inviate da quel
 momento. **Standard** non ha condizioni. **Infrequent Access** e **Active
-Archive** sono pensati per ciò che si legge di rado: OVH fa pagare il
-recupero delle foto, e almeno 30 o 90 giorni. Non tutte le regioni li hanno.
-Confrontare prima i prezzi. Il tipo più lento, Cold Archive, non è offerto:
-le sue foto vanno richieste, e poi attese.
+Archive** sono pensati per ciò che si legge di rado: OVH fa pagare il recupero
+delle foto, e almeno 30 o 90 giorni. Non tutte le regioni li hanno. Confrontare
+prima i prezzi. Il tipo più lento, Cold Archive, non è offerto: le sue foto
+vanno richieste, e poi attese.
 
 ### Inviare le foto
 
@@ -805,9 +810,9 @@ può fare il backup online come per le altre.
 L'azienda può far pagare il ritorno delle foto, soprattutto dai tipi di
 spazio pensati per ciò che si legge di rado.
 
-### Come funziona uno spazio S3, e che cosa si paga
+### Come funziona il tuo spazio S3, e che cosa si paga
 
-![Come funziona uno spazio S3, e che cosa si paga](s3.svg)
+![Come funziona il tuo spazio S3, e che cosa si paga](s3.svg)
 
 S3 è un modo di conservare file sui computer di un'azienda e di pagare quello
 che si usa. Amazon è stata la prima; molte altre aziende offrono oggi uno
@@ -875,8 +880,8 @@ La stima è solo un calcolo. Se gli spazi online sono su OVH, *rangée* può
 anche leggere quanto OVH conta davvero per loro. Non conosce ancora altre
 aziende.
 
-Le chiavi di uno spazio non possono leggere quanto costa: OVH chiede
-un'altra chiave. Quando si aggiunge uno spazio S3 su OVH, *rangée* propone di
+Le chiavi di uno spazio non possono leggere quanto costa: OVH chiede un'altra
+chiave. Quando si aggiunge il proprio spazio S3 su OVH, *rangée* propone di
 aggiungere anche quella chiave. Si può fare anche più tardi:
 
 1. In **Impostazioni**, **Account**, premere **Aggiungi un account** e
@@ -2334,20 +2339,18 @@ senza app.
 ### Scegliere dove vanno gli album condivisi
 
 Non c'è nulla da scegliere in anticipo. **Condividi** elenca tutti i posti in
-cui si può condividere, sotto Pagina web, Immich, Pixelfed e Wikimedia
-Commons: se ne sceglie uno ogni volta. Tutti gli account S3, SFTP, FTPS e FTP
-possono contenere album condivisi, anche quello del backup. Si aggiungono
-sotto Account.
+cui si può condividere, sotto Pagina web, Immich, Pixelfed e Wikimedia Commons:
+se ne sceglie uno ogni volta. Tutti i tuoi account S3, SFTP, FTPS e FTP possono
+contenere album condivisi, anche quello del backup. Si aggiungono sotto Account.
 
-- **S3**: i link iniziano con l'indirizzo che dà l'azienda. È meglio un
-  contenitore solo per gli album condivisi, con Versioning disattivato: ciò
-  che si smette di condividere viene allora eliminato davvero. Un backup ha
-  bisogno di Versioning attivato: nello stesso contenitore, ciò che si
-  smette di condividere non si vede più, ma viene conservato e si continua a
-  pagarlo. Su OVH, lasciare che l'utente delle chiavi amministri il
-  contenitore: altrimenti nessuno può aprire le foto. Il nome del
-  contenitore si vede nei link: sceglierne uno che non dica nulla di
-  privato.
+- **Il tuo S3**: i link iniziano con l'indirizzo che dà l'azienda. È meglio un
+  contenitore solo per gli album condivisi, con Versioning disattivato: ciò che
+  si smette di condividere viene allora eliminato davvero. Un backup ha bisogno
+  di Versioning attivato: nello stesso contenitore, ciò che si smette di
+  condividere non si vede più, ma viene conservato e si continua a pagarlo. Su
+  OVH, lasciare che l'utente delle chiavi amministri il contenitore: altrimenti
+  nessuno può aprire le foto. Il nome del contenitore si vede nei link:
+  sceglierne uno che non dica nulla di privato.
 - **SFTP, FTPS e FTP**: i link iniziano con l'indirizzo web dell'account. Per
   cambiarlo, modificare l'account.
 
@@ -2722,11 +2725,11 @@ una mappa.
 - **Importa**: se un'importazione inizia conservando o eliminando i file
   della sorgente; i suoni quando un'importazione è terminata o quando
   un'attività incontra un problema.
-- **Account**: i posti online che *rangée* può raggiungere: S3, SFTP, FTPS,
-  FTP, Immich, Pixelfed e Wikimedia Commons, con i loro indirizzi, chiavi e
-  password, che cosa usa ognuno di essi e, per il backup, la passphrase, se
-  tutti gli album ci vanno per impostazione predefinita e, su S3, il tipo di
-  spazio e il suo prezzo.
+- **Account**: i posti online che *rangée* può raggiungere: il tuo S3, SFTP,
+  FTPS, FTP, Immich, Pixelfed e Wikimedia Commons, con i loro indirizzi, chiavi
+  e password, che cosa usa ognuno di essi e, per il backup, la passphrase, se
+  tutti gli album ci vanno per impostazione predefinita e, sul tuo S3, il tipo
+  di spazio e il suo prezzo.
 - **Condivisione**: prima il proprio nome; poi, nella stessa pagina, tutto ciò
   che si imposta per **Pagina web**, **Immich**, **Pixelfed** e **Wikimedia
   Commons**: la licenza, il testo, la filigrana, la dimensione massima e la

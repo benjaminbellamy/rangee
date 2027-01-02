@@ -58,9 +58,10 @@ impl Kind {
         kinds.find(|kind| kind.code() == code).unwrap_or_default()
     }
 
-    pub fn name(self) -> &'static str {
-        match self {
-            Kind::S3 => "S3",
+    pub fn name(self) -> String {
+        let brand = match self {
+            // Said so that nobody takes it for a storage of rangée's.
+            Kind::S3 => return tr("Your S3"),
             Kind::Sftp => "SFTP",
             Kind::Ftps => "FTPS",
             Kind::Ftp => "FTP",
@@ -68,12 +69,13 @@ impl Kind {
             Kind::Pixelfed => "Pixelfed",
             Kind::Commons => "Wikimedia Commons",
             Kind::Ovh => "OVH API",
-        }
+        };
+        brand.to_string()
     }
 
     pub fn about(self) -> String {
         match self {
-            Kind::S3 => tr("Storage you rent, at OVH or elsewhere"),
+            Kind::S3 => tr("Your own S3 bucket, at OVH or elsewhere: rangée has no storage online"),
             Kind::Sftp => tr("Files on a server, encrypted on the way, through SSH"),
             Kind::Ftps => tr("Files on a server, by FTP with encryption"),
             Kind::Ftp => tr(
@@ -200,7 +202,7 @@ impl Account {
             },
             ("", Kind::Pixelfed) => format!("{} ({address})", self.user),
             ("", Kind::Commons) => self.user.clone(),
-            ("", Kind::Ovh) => self.kind.name().to_string(),
+            ("", Kind::Ovh) => self.kind.name(),
             ("", _) => address.to_string(),
             (name, _) => name.to_string(),
         }
@@ -425,7 +427,7 @@ impl List {
         let name = left_label(&account.called(), Some("heading"));
         name.set_wrap_mode(gtk::pango::WrapMode::WordChar);
         texts.append(&name);
-        let mut told = account.kind.name().to_string();
+        let mut told = account.kind.name();
         if let Some(lacking) = account.lacks() {
             told = format!("{told}. {lacking}");
         }

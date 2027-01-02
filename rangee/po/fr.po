@@ -422,8 +422,11 @@ msgstr "Pour en ajouter un autre, déconnectez-vous d’abord de celui-ci dans v
 msgid "This server shows the key below. If the company that hosts it gives the key of its server, compare them: they must be the same. No password is sent before you accept."
 msgstr "Ce serveur montre la clé ci-dessous. Si l’entreprise qui l’héberge donne la clé de son serveur, comparez-les : elles doivent être identiques. Aucun mot de passe n’est envoyé avant que vous n’acceptiez."
 
-msgid "Storage you rent, at OVH or elsewhere"
-msgstr "Du stockage que vous louez, chez OVH ou ailleurs"
+msgid "Your S3"
+msgstr "Votre S3"
+
+msgid "Your own S3 bucket, at OVH or elsewhere: rangée has no storage online"
+msgstr "Votre propre bucket S3, chez OVH ou ailleurs : rangée n’a aucun stockage en ligne"
 
 msgid "Files on a server, encrypted on the way, through SSH"
 msgstr "Des fichiers sur un serveur, chiffrés en chemin, par SSH"
@@ -707,8 +710,8 @@ msgstr "Ces photos sont dans une autre photothèque de rangée, et manqueraient 
 msgid "“{album}” is already the name of another album, in the library “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
 msgstr "« {album} » est déjà le nom d’un autre album, dans la photothèque « {drive} ». Deux albums ne peuvent pas avoir le même nom : choisissez-en un autre, ou renommez d’abord l’autre album."
 
-msgid "The library “{}” was locked by its user, to protect it: nothing in it can be changed. To unlock it, untick “Lock this library” in the More menu of its card, on the home page."
-msgstr "La photothèque « {} » a été verrouillée volontairement, pour la protéger : rien ne peut y être modifié. Pour la déverrouiller, décochez « Verrouiller cette photothèque » dans le menu Plus de sa carte, sur la page d’accueil."
+msgid "You locked the library “{}” to protect it: nothing in it can be changed. To unlock it, untick “Lock this library” in the More menu of its card, on the home page."
+msgstr "Vous avez verrouillé la photothèque « {} » pour la protéger : rien ne peut y être modifié. Pour la déverrouiller, décochez « Verrouiller cette photothèque » dans le menu Plus de sa carte, sur la page d’accueil."
 
 msgid "The libraries “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
 msgstr "Les photothèques « {first} » et « {second} » ont chacune un album de ce nom, avec d’autres photos. Renommez l’un des deux, pour savoir lequel est lequel."
@@ -1136,8 +1139,8 @@ msgstr "D’autres, en chemin, peuvent lire le mot de passe du serveur, pas vos 
 msgid "A new account"
 msgstr "Un nouveau compte"
 
-msgid "S3 storage you rent, or a server by SFTP, FTPS or FTP"
-msgstr "Un stockage S3 que vous louez, ou un serveur par SFTP, FTPS ou FTP"
+msgid "Your own S3 storage, or your server by SFTP, FTPS or FTP"
+msgstr "Votre propre stockage S3, ou votre serveur par SFTP, FTPS ou FTP"
 
 msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
 msgstr "Écrivez-la sur papier et gardez-la loin de votre ordinateur. Sans elle, personne ne peut ouvrir la sauvegarde, pas même vous : rien ne peut la remplacer."
@@ -2738,8 +2741,8 @@ msgstr "Ce conteneur ne contient aucune sauvegarde. Si un autre conteneur doit l
 msgid "All the albums, and those to come"
 msgstr "Tous les albums, et ceux à venir"
 
-msgid "A server does not check what it receives. So rangée reads each file back after sending it: this is slower than an S3 storage."
-msgstr "Un serveur ne vérifie pas ce qu’il reçoit. rangée relit donc chaque fichier après l’avoir envoyé : c’est plus lent qu’un stockage S3."
+msgid "A server does not check what it receives. So rangée reads each file back after sending it: this is slower than your S3 storage."
+msgstr "Un serveur ne vérifie pas ce qu’il reçoit. rangée relit donc chaque fichier après l’avoir envoyé : c’est plus lent que votre stockage S3."
 
 msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate”, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, turn off “OVH fills it from another container” for the other: rangée then sends your photos there."
 msgstr "OVH peut copier votre conteneur dans une autre région tout seul, ce qu’il appelle réplication. Une fois qu’elle est activée, appuyez sur « Dupliquer », puis donnez l’endpoint et le nom de cet autre conteneur : tout le reste est identique. Si le premier tombe en panne, désactivez « OVH le remplit depuis un autre conteneur » pour l’autre : rangée y envoie alors vos photos."
@@ -7454,8 +7457,8 @@ msgstr "Retirer de cette liste"
 msgid "Synced copy of “{}”"
 msgstr "Copie synchronisée de « {} »"
 
-msgid "Locked by user"
-msgstr "Verrouillée volontairement"
+msgid "Locked by you"
+msgstr "Verrouillée par vous"
 
 msgid "Connected, no rangée photos here"
 msgstr "Connecté, sans photos de rangée"

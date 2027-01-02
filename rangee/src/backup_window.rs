@@ -79,7 +79,7 @@ fn words(goes: &Goes) -> (String, String) {
             tr("A new account"),
             format!(
                 "{}. {}",
-                tr("S3 storage you rent, or a server by SFTP, FTPS or FTP"),
+                tr("Your own S3 storage, or your server by SFTP, FTPS or FTP"),
                 about_encrypted()
             ),
         ),

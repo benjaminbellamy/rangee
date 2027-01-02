@@ -51,9 +51,15 @@ computer, with no account and no subscription.
 
 ![A cloud of the features of rangée](features.svg)
 
-The encrypted backup goes to S3-compatible storage that you rent or run
-yourself, or to a server by SFTP, FTPS or FTP, such as the one of your website.
-An album can be shared as a web page through the same places. With your
+*rangée* is not an online service (SaaS), and there is no server to install,
+none at all. Install it on your computer: that is all. Only if you want an
+online backup, or to share an album as a web page, give it the keys of **your**
+S3 bucket, or the login of **your** FTP server. You rent them from the company
+you choose, or run them yourself. No server of *rangée* ever holds your photos.
+
+The encrypted backup goes to your own S3-compatible storage, that you rent or
+run yourself, or to your server by SFTP, FTPS or FTP, such as the one of your
+website. An album can be shared as a web page through the same places. With your
 library, a synced copy on a second disk or a NAS, and that backup elsewhere,
 your photos follow the [3-2-1
 rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): three copies, on
@@ -231,8 +237,8 @@ the sharing place once one is set.
   original.
 - **A library that is not connected**: its albums stay in the list, in grey. A
   search tells which library has them.
-- **A library locked by its user**: you see, share and back up its albums, but nothing in
-  it changes. See [Locking a library](#locking-a-library).
+- **A library you locked**: you see, share and back up its albums, but nothing
+  in it changes. See [Locking a library](#locking-a-library).
 
 An online backup is not a library: it is never opened, only
 [browsed](#browsing-the-backup) and [restored](#restoring-the-photos), whole or
@@ -268,7 +274,7 @@ ones then go to the trash of the album they leave.
 You can lock a library to protect it: it is then only looked at, and no mistake
 can change it. *rangée* never locks one by itself. Lock an old library that is
 full, or one you lend: tick **Lock this library** in the **More** menu of its
-card, on the home page; untick it to unlock it. The card says **Locked by user**
+card, on the home page; untick it to unlock it. The card says **Locked by you**
 meanwhile.
 
 - Nothing can be added, moved, renamed, marked, moved to the trash or deleted.
@@ -494,8 +500,8 @@ none to import, sort and annotate your photos.
 Which albums are backed up is chosen on each album. What goes with the photos
 you share is set under **Sharing**.
 
-- **S3**: storage you rent, at OVH or elsewhere. For the backup, and for
-  albums shared as a web page.
+- **Your S3**: your own storage, that you rent at OVH or elsewhere, or run
+  yourself. For the backup, and for albums shared as a web page.
 - **SFTP**: files on a server, encrypted on the way, through SSH. For both
   too.
 - **FTPS**: files on a server, by FTP with encryption. For both too.
@@ -521,7 +527,7 @@ Every kind can be given a name of your choice.
 For a server with a web address, it also sends a tiny page, looks at it in
 the way anyone would, and takes it away.
 
-- **S3**: the endpoint, which is the address the company gives for the
+- **Your S3**: the endpoint, which is the address the company gives for the
   storage; the name of the container, which others call a bucket; and the two
   keys. For OVH, the window says what to do there, step by step.
 - **SFTP**: the server, the user, and a password or an SSH key. For a key,
@@ -572,16 +578,16 @@ Wikimedia Commons may ask you to connect again.
 
 ## Backing up online
 
-*rangée* can send a copy of the albums you choose, and of what you say of
-their photos, to an S3 storage you rent, or to a server by SFTP, FTPS or
-FTP. Everything is encrypted on your computer before it leaves. The company
-that keeps it sees neither your photos nor their names; it sees how many
-files there are, their size and when they arrive.
+*rangée* can send a copy of the albums you choose, and of what you say of their
+photos, to your own S3 storage, or to your server by SFTP, FTPS or FTP.
+Everything is encrypted on your computer before it leaves. The company that
+keeps it sees neither your photos nor their names; it sees how many files there
+are, their size and when they arrive.
 
-Backing up and restoring were both tried at OVH, on an S3 storage, with a
-single album of 20 photos, but not yet with a large library. The backup by
-SFTP, FTPS and FTP was not tried yet with a real hosting company. Until
-then, do not make it your only copy.
+Backing up and restoring were both tried at OVH, on the S3 storage of the
+author, with a single album of 20 photos, but not yet with a large library. The
+backup by SFTP, FTPS and FTP was not tried yet with a real hosting company.
+Until then, do not make it your only copy.
 
 ### Setting up the backup
 
@@ -615,8 +621,8 @@ The passphrase is kept in the keyring of the computer, never in the library.
 **Forget** takes it out. The backup stays online, but *rangée* cannot use it
 until you type the passphrase again.
 
-A server does not check what it receives. So *rangée* reads each file back
-after sending it by SFTP, FTPS or FTP: this is slower than an S3 storage.
+A server does not check what it receives. So *rangée* reads each file back after
+sending it by SFTP, FTPS or FTP: this is slower than your S3 storage.
 
 ### Several backups
 
@@ -629,12 +635,12 @@ runs them all: the copies that are connected first, then the online backups,
 one after the other. A storage that costs little can hold everything, and a
 faster one only a few albums: each has its own passphrase and its own albums.
 
-**Settings**, under **More** on the card, opens the window of the account,
-where all of it can be changed: the passphrase, whether all the albums go
-there by default and, on S3, the kind of storage and its price. **Remove**,
-at the end of that window, stops this backup and forgets its passphrase. What
-it holds stays online, and its account stays under Accounts. In the 3-2-1
-rule, the photos sent to each online backup count.
+**Settings**, under **More** on the card, opens the window of the account, where
+all of it can be changed: the passphrase, whether all the albums go there by
+default and, on your S3, the kind of storage and its price. **Remove**, at the
+end of that window, stops this backup and forgets its passphrase. What it holds
+stays online, and its account stays under Accounts. In the 3-2-1 rule, the
+photos sent to each online backup count.
 
 ### Choosing the albums
 
@@ -668,12 +674,11 @@ middle of an album, the next one sends what is left of it.
 
 ### The kind of storage
 
-The page of a backup on S3 offers three kinds, for the photos sent from then
-on.
-**Standard** has no conditions. **Infrequent Access** and **Active Archive**
-are meant for what is seldom read: OVH charges for getting photos back, and
-for at least 30 or 90 days. Not every region has them. Compare the prices
-first. The slowest kind, Cold Archive, is not offered: its photos must be
+The page of a backup on your S3 offers three kinds, for the photos sent from
+then on. **Standard** has no conditions. **Infrequent Access** and **Active
+Archive** are meant for what is seldom read: OVH charges for getting photos
+back, and for at least 30 or 90 days. Not every region has them. Compare the
+prices first. The slowest kind, Cold Archive, is not offered: its photos must be
 asked for, then waited for.
 
 ### Sending the photos
@@ -762,9 +767,9 @@ that holds only those. It can be synced and backed up online like any other.
 The company may charge for getting photos back, mostly from the kinds of
 storage meant for what is seldom read.
 
-### How S3 storage works, and what is invoiced
+### How your S3 storage works, and what is invoiced
 
-![How S3 storage works, and what is invoiced](s3.svg)
+![How your S3 storage works, and what is invoiced](s3.svg)
 
 S3 is a way to keep files on the computers of a company, and to pay for what
 you use. Amazon made it first; many other companies now offer storage that
@@ -826,9 +831,9 @@ right.
 The estimate is only a calculation. If your storages are at OVH, *rangée* can
 also read what OVH really counts for them. It knows no other company yet.
 
-The keys of a storage cannot read what it costs: OVH asks for another key.
-When you add an S3 storage at OVH, *rangée* offers to add that key too. You
-can also do it later:
+The keys of a storage cannot read what it costs: OVH asks for another key. When
+you add your S3 storage at OVH, *rangée* offers to add that key too. You can
+also do it later:
 
 1. In **Settings**, **Accounts**, press **Add an account** and choose **OVH
    API**.
@@ -2206,18 +2211,18 @@ account and no app.
 
 ### Choosing where shared albums go
 
-There is nothing to choose in advance. **Share** lists all the places where
-you can share, under Web page, Immich, Pixelfed and Wikimedia Commons: you
-choose one each time. Every S3, SFTP, FTPS and FTP account can hold shared
+There is nothing to choose in advance. **Share** lists all the places where you
+can share, under Web page, Immich, Pixelfed and Wikimedia Commons: you choose
+one each time. Every account of yours, S3, SFTP, FTPS or FTP, can hold shared
 albums, also the one of your backup. You add them under Accounts.
 
-- **S3**: the links begin with the address the company gives. Best is a
-  container only for shared albums, with Versioning off: what you stop
-  sharing is then really deleted. A backup needs Versioning on: in the same
-  container, what you stop sharing can no longer be seen, but it is kept and
-  you go on paying for it. At OVH, let the user of your keys administer the
-  container: without that, nobody can open the photos. The name of the
-  container shows in the links: choose one that says nothing private.
+- **Your S3**: the links begin with the address the company gives. Best is a
+  container only for shared albums, with Versioning off: what you stop sharing
+  is then really deleted. A backup needs Versioning on: in the same container,
+  what you stop sharing can no longer be seen, but it is kept and you go on
+  paying for it. At OVH, let the user of your keys administer the container:
+  without that, nobody can open the photos. The name of the container shows in
+  the links: choose one that says nothing private.
 - **SFTP, FTPS and FTP**: the links begin with the web address of the
   account. To change it, edit the account.
 
@@ -2571,11 +2576,11 @@ place or draw a map.
   shows them too; and a button that rebuilds the index of the open libraries.
 - **Import**: whether an import starts by keeping or deleting the files of
   the source; sounds when an import is done or a task meets a problem.
-- **Accounts**: the places online *rangée* can reach: S3, SFTP, FTPS, FTP,
+- **Accounts**: the places online *rangée* can reach: your S3, SFTP, FTPS, FTP,
   Immich, Pixelfed and Wikimedia Commons, with their addresses, keys and
-  passwords, what uses each of them and, for the backup, its passphrase,
-  whether all the albums go there by default and, on S3, the kind of storage
-  and its price.
+  passwords, what uses each of them and, for the backup, its passphrase, whether
+  all the albums go there by default and, on your S3, the kind of storage and
+  its price.
 - **Sharing**: your name first; then, on the same page, all that is set for
   **Web page**, **Immich**, **Pixelfed** and **Wikimedia Commons**: the
   licence, the text, the watermark, the largest size and the JPEG quality of

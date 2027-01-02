@@ -51,11 +51,18 @@ computer draait, zonder account en zonder abonnement.
 
 ![Een wolk van de functies van rangée](features.svg)
 
-De versleutelde back-up gaat naar S3-compatibele opslag die u huurt of zelf
-beheert, of naar een server via SFTP, FTPS of FTP, zoals die van uw website.
+*rangée* is geen onlinedienst (SaaS), en er hoeft geen server te worden
+geïnstalleerd, helemaal geen. Installeer het op uw computer: dat is alles.
+Alleen als u een online back-up wilt, of een album als webpagina wilt delen,
+geeft u de sleutels van **uw** S3-bucket op, of de inloggegevens van **uw**
+FTP-server. U huurt die bij het bedrijf van uw keuze, of beheert ze zelf. Geen
+enkele server van *rangée* bevat uw foto’s.
+
+De versleutelde back-up gaat naar uw eigen S3-compatibele opslag, die u huurt of
+zelf beheert, of naar uw server via SFTP, FTPS of FTP, zoals die van uw website.
 Een album kan via dezelfde plaatsen als webpagina worden gedeeld. Met uw
-fotoverzameling, een gesynchroniseerde kopie op een tweede schijf of een NAS,
-en die back-up elders, volgen uw foto’s de
+fotoverzameling, een gesynchroniseerde kopie op een tweede schijf of een NAS, en
+die back-up elders, volgen uw foto’s de
 [3-2-1-regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drie
 kopieën, op twee soorten opslag, waarvan één buitenshuis.
 
@@ -244,8 +251,8 @@ bronnen, en de plaats om te delen zodra er een is ingesteld.
   openen in plaats van haar origineel.
 - **Een verzameling die niet verbonden is**: haar albums blijven in de lijst,
   in grijs. Een zoekopdracht zegt in welke verzameling ze staan.
-- **Een verzameling die de gebruiker heeft vergrendeld**: u bekijkt en deelt haar
-  albums en maakt er een back-up van, maar er verandert niets in. Zie [Een verzameling
+- **Een verzameling die u hebt vergrendeld**: u bekijkt en deelt haar albums en
+  maakt er een back-up van, maar er verandert niets in. Zie [Een verzameling
   vergrendelen](#een-verzameling-vergrendelen).
 
 Een online back-up is geen verzameling: hij wordt nooit geopend. U kunt er
@@ -286,7 +293,7 @@ bekeken, en geen vergissing kan haar wijzigen. *rangée* vergrendelt er nooit ee
 uit zichzelf. Vergrendel een oude verzameling die vol is, of een verzameling die
 u uitleent: zet een vinkje bij **Deze verzameling vergrendelen** in het menu
 **Meer** van haar kaart, op de startpagina; haal het weg om haar te
-ontgrendelen. Zolang staat op de kaart **Vergrendeld door gebruiker**.
+ontgrendelen. Zolang staat op de kaart **Door u vergrendeld**.
 
 - Niets kan worden toegevoegd, verplaatst, hernoemd, gemarkeerd, in de
   prullenbak gelegd of verwijderd. Hartjes, bijschriften, trefwoorden, personen
@@ -538,8 +545,8 @@ beschrijven.
 Van welke albums een back-up wordt gemaakt, kiest u bij elk album. Wat er met
 de foto’s meegaat die u deelt, stelt u in onder **Delen**.
 
-- **S3**: opslag die u huurt, bij OVH of elders. Voor de back-up, en voor
-  albums die u als webpagina deelt.
+- **Uw S3**: uw eigen opslag, die u huurt bij OVH of elders, of zelf beheert.
+  Voor de back-up, en voor albums die u als webpagina deelt.
 - **SFTP**: bestanden op een server, onderweg versleuteld, via SSH. Ook voor
   allebei.
 - **FTPS**: bestanden op een server, via FTP met versleuteling. Ook voor
@@ -567,7 +574,7 @@ geven.
 niets op. Bij een server met een webadres verstuurt het ook een heel kleine
 pagina, bekijkt die zoals iedereen dat zou doen, en haalt ze weer weg.
 
-- **S3**: het endpoint, dat is het adres dat het bedrijf voor de opslag
+- **Uw S3**: het endpoint, dat is het adres dat het bedrijf voor de opslag
   geeft; de naam van de container, die anderen een bucket noemen; en de twee
   sleutels. Voor OVH zegt het venster stap voor stap wat u daar moet doen.
 - **SFTP**: de server, de gebruiker, en een wachtwoord of een SSH-sleutel.
@@ -624,15 +631,15 @@ kopieer ze zelf. Wikimedia Commons kan u vragen opnieuw te verbinden.
 ## Online een back-up maken
 
 *rangée* kan een kopie van de albums die u kiest, en van wat u over de foto’s
-ervan zegt, naar S3-opslag sturen die u huurt, of naar een server via SFTP,
-FTPS of FTP. Alles wordt op uw computer versleuteld voordat het vertrekt.
-Het bedrijf dat het bewaart, ziet uw foto’s niet en hun namen ook niet; het
-ziet hoeveel bestanden er zijn, hoe groot ze zijn en wanneer ze aankomen.
+ervan zegt, naar uw eigen S3-opslag sturen, of naar uw server via SFTP, FTPS of
+FTP. Alles wordt op uw computer versleuteld voordat het vertrekt. Het bedrijf
+dat het bewaart, ziet uw foto’s niet en hun namen ook niet; het ziet hoeveel
+bestanden er zijn, hoe groot ze zijn en wanneer ze aankomen.
 
-Back-uppen en terugzetten zijn allebei bij OVH geprobeerd, op S3-opslag, met
-één album van 20 foto’s, maar nog niet met een grote verzameling. De back-up
-via SFTP, FTPS en FTP is nog niet met een echt hostingbedrijf geprobeerd. Reken
-er tot dan niet op als uw enige kopie.
+Back-uppen en terugzetten zijn allebei bij OVH geprobeerd, op de S3-opslag van
+de auteur, met één album van 20 foto’s, maar nog niet met een grote verzameling.
+De back-up via SFTP, FTPS en FTP is nog niet met een echt hostingbedrijf
+geprobeerd. Reken er tot dan niet op als uw enige kopie.
 
 ### De back-up instellen
 
@@ -670,9 +677,9 @@ De wachtwoordzin staat in de sleutelbos van de computer, nooit in de
 verzameling. **Vergeten** haalt hem eruit. De back-up blijft online, maar
 *rangée* kan hem pas weer gebruiken als u de wachtwoordzin opnieuw typt.
 
-Een server controleert niet wat hij ontvangt. Daarom leest *rangée* elk
-bestand terug nadat het via SFTP, FTPS of FTP is verstuurd: dat is trager
-dan S3-opslag.
+Een server controleert niet wat hij ontvangt. Daarom leest *rangée* elk bestand
+terug nadat het via SFTP, FTPS of FTP is verstuurd: dat is trager dan uw
+S3-opslag.
 
 ### Meerdere back-ups
 
@@ -685,13 +692,12 @@ start ze allemaal: eerst de kopieën die verbonden zijn, dan de online back-ups,
 de ene na de andere. Een goedkope opslag kan alles bevatten, en een snellere
 maar enkele albums: elke opslag heeft een eigen wachtwoordzin en eigen albums.
 
-**Instellingen**, onder **Meer** op de kaart, opent het venster van het
-account, waar u alles kunt wijzigen: de wachtwoordzin, of alle albums er
-standaard heen gaan en, bij S3, het soort opslag en de prijs ervan.
-**Verwijderen**, onderaan dat venster, stopt deze back-up en vergeet de
-wachtwoordzin. Wat erin staat, blijft online, en het account blijft onder
-Accounts staan. In de 3-2-1-regel tellen de foto’s mee die naar elke online
-back-up zijn verstuurd.
+**Instellingen**, onder **Meer** op de kaart, opent het venster van het account,
+waar u alles kunt wijzigen: de wachtwoordzin, of alle albums er standaard heen
+gaan en, bij uw S3, het soort opslag en de prijs ervan. **Verwijderen**,
+onderaan dat venster, stopt deze back-up en vergeet de wachtwoordzin. Wat erin
+staat, blijft online, en het account blijft onder Accounts staan. In de
+3-2-1-regel tellen de foto’s mee die naar elke online back-up zijn verstuurd.
 
 ### De albums kiezen
 
@@ -731,13 +737,12 @@ ontbreekt.
 
 ### Het soort opslag
 
-De pagina van een back-up op S3 biedt er drie aan, voor de foto’s die vanaf
-dan worden verstuurd. **Standard** heeft geen voorwaarden. **Infrequent
-Access** en **Active Archive** zijn bedoeld voor wat zelden wordt gelezen:
-OVH rekent kosten voor het terughalen van foto’s, en minstens 30 of 90
-dagen. Niet elke regio heeft ze. Vergelijk eerst de prijzen. Het traagste
-soort, Cold Archive, wordt niet aangeboden: die foto’s moet u opvragen, en
-er dan op wachten.
+De pagina van een back-up op uw S3 biedt er drie aan, voor de foto’s die vanaf
+dan worden verstuurd. **Standard** heeft geen voorwaarden. **Infrequent Access**
+en **Active Archive** zijn bedoeld voor wat zelden wordt gelezen: OVH rekent
+kosten voor het terughalen van foto’s, en minstens 30 of 90 dagen. Niet elke
+regio heeft ze. Vergelijk eerst de prijzen. Het traagste soort, Cold Archive,
+wordt niet aangeboden: die foto’s moet u opvragen, en er dan op wachten.
 
 ### De foto’s versturen
 
@@ -834,9 +839,9 @@ gemaakt.
 Het bedrijf kan geld vragen voor het terughalen van foto’s, vooral uit de
 soorten opslag voor wat zelden wordt gelezen.
 
-### Hoe S3-opslag werkt, en wat er wordt gefactureerd
+### Hoe uw S3-opslag werkt, en wat er wordt gefactureerd
 
-![Hoe S3-opslag werkt, en wat er wordt gefactureerd](s3.svg)
+![Hoe uw S3-opslag werkt, en wat er wordt gefactureerd](s3.svg)
 
 S3 is een manier om bestanden op de computers van een bedrijf te bewaren en te
 betalen voor wat u gebruikt. Amazon was de eerste; veel andere bedrijven
@@ -903,9 +908,9 @@ de juiste.
 De schatting is maar een berekening. Staat uw opslag bij OVH, dan kan *rangée*
 ook lezen wat OVH er echt voor telt. Een ander bedrijf kent het nog niet.
 
-De sleutels van een opslag kunnen niet lezen wat die kost: OVH vraagt een
-andere sleutel. Voegt u een S3-opslag bij OVH toe, dan stelt *rangée* voor om
-ook die sleutel toe te voegen. Het kan ook later:
+De sleutels van een opslag kunnen niet lezen wat die kost: OVH vraagt een andere
+sleutel. Voegt u uw S3-opslag bij OVH toe, dan stelt *rangée* voor om ook die
+sleutel toe te voegen. Het kan ook later:
 
 1. Druk in **Instellingen**, **Accounts** op **Account toevoegen** en kies
    **OVH API**.
@@ -2379,19 +2384,18 @@ browser, zonder account en zonder app.
 
 ### Kiezen waar gedeelde albums heen gaan
 
-Vooraf hoeft u niets te kiezen. **Delen** toont alle plaatsen waar u kunt
-delen, onder Webpagina, Immich, Pixelfed en Wikimedia Commons: u kiest er
-elke keer een. Elk S3-, SFTP-, FTPS- en FTP-account kan gedeelde albums
-bevatten, ook dat van uw back-up. U voegt ze toe onder Accounts.
+Vooraf hoeft u niets te kiezen. **Delen** toont alle plaatsen waar u kunt delen,
+onder Webpagina, Immich, Pixelfed en Wikimedia Commons: u kiest er elke keer
+een. Elk van uw accounts, S3, SFTP, FTPS of FTP, kan gedeelde albums bevatten,
+ook dat van uw back-up. U voegt ze toe onder Accounts.
 
-- **S3**: de links beginnen met het adres dat het bedrijf geeft. Het best is
-  een container alleen voor gedeelde albums, met Versioning uit: wat u niet
-  meer deelt, wordt dan echt verwijderd. Een back-up heeft Versioning juist
-  nodig: in dezelfde container is wat u niet meer deelt niet meer te zien,
-  maar het wordt bewaard en u blijft ervoor betalen. Laat bij OVH de
-  gebruiker van uw sleutels de container beheren: anders kan niemand de
-  foto’s openen. De naam van de container staat in de links: kies er een die
-  niets persoonlijks zegt.
+- **Uw S3**: de links beginnen met het adres dat het bedrijf geeft. Het best is
+  een container alleen voor gedeelde albums, met Versioning uit: wat u niet meer
+  deelt, wordt dan echt verwijderd. Een back-up heeft Versioning juist nodig: in
+  dezelfde container is wat u niet meer deelt niet meer te zien, maar het wordt
+  bewaard en u blijft ervoor betalen. Laat bij OVH de gebruiker van uw sleutels
+  de container beheren: anders kan niemand de foto’s openen. De naam van de
+  container staat in de links: kies er een die niets persoonlijks zegt.
 - **SFTP, FTPS en FTP**: de links beginnen met het webadres van het account.
   Bewerk het account om het te wijzigen.
 
@@ -2770,10 +2774,10 @@ tekenen.
 - **Importeren**: of een import begint met het bewaren of het verwijderen
   van de bestanden van de bron; geluiden wanneer een import klaar is of een
   taak op een probleem stuit.
-- **Accounts**: de plaatsen online die *rangée* kan bereiken: S3, SFTP, FTPS,
+- **Accounts**: de plaatsen online die *rangée* kan bereiken: uw S3, SFTP, FTPS,
   FTP, Immich, Pixelfed en Wikimedia Commons, met hun adressen, sleutels en
   wachtwoorden, waarvoor elk account wordt gebruikt en, voor de back-up, de
-  wachtwoordzin, of alle albums er standaard heen gaan en, bij S3, het soort
+  wachtwoordzin, of alle albums er standaard heen gaan en, bij uw S3, het soort
   opslag en de prijs ervan.
 - **Delen**: eerst uw naam; daarna, op dezelfde pagina, alles wat wordt
   ingesteld voor **Webpagina**, **Immich**, **Pixelfed** en **Wikimedia

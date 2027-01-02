@@ -140,7 +140,7 @@ pub fn sends_told(sends: &Albums) -> String {
 /// Why a backup on a server is slow.
 pub fn read_back() -> String {
     tr(
-        "A server does not check what it receives. So rangée reads each file back after sending it: this is slower than an S3 storage.",
+        "A server does not check what it receives. So rangée reads each file back after sending it: this is slower than your S3 storage.",
     )
 }
 

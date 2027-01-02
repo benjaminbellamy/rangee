@@ -71,7 +71,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text font-weight="bold" font-size="16" x="576" y="316" text-anchor="start" fill="#7764d8">Sicherungen</text>
   <text x="576" y="336" text-anchor="start" fill="#1f2328" font-size="12">Ganze Alben, verschlüsselt: zum Wiederherstellen.</text>
   <rect x="572" y="350" width="396" height="42" rx="8" fill="#7764d8" fill-opacity="0.12"/>
-  <text x="586" y="376" text-anchor="start" fill="#1f2328">S3</text>
+  <text x="586" y="376" text-anchor="start" fill="#1f2328">Ihr S3</text>
   <rect x="740" y="359" width="104" height="24" rx="12" fill="#ffffff" stroke="#7764d8" stroke-width="1.5"/>
   <text x="792" y="376" text-anchor="middle" fill="#1f2328" font-size="12">Weihnachten</text>
   <rect x="852" y="359" width="66" height="24" rx="12" fill="#ffffff" stroke="#7764d8" stroke-width="1.5"/>
@@ -86,7 +86,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text font-weight="bold" font-size="16" x="576" y="502" text-anchor="start" fill="#c88800">Geteilt</text>
   <text x="576" y="522" text-anchor="start" fill="#1f2328" font-size="12">Beliebige Fotos, für andere zu sehen.</text>
   <rect x="572" y="536" width="396" height="42" rx="8" fill="#c88800" fill-opacity="0.12"/>
-  <text x="586" y="562" text-anchor="start" fill="#1f2328">Webseite auf S3</text>
+  <text x="586" y="562" text-anchor="start" fill="#1f2328">Webseite: Ihr S3</text>
   <rect x="740" y="545" width="104" height="24" rx="12" fill="#ffffff" stroke="#c88800" stroke-width="1.5" stroke-dasharray="4 3"/>
   <text x="792" y="562" text-anchor="middle" fill="#1f2328" font-size="12">Weihnachten</text>
   <rect x="572" y="586" width="396" height="42" rx="8" fill="#c88800" fill-opacity="0.12"/>

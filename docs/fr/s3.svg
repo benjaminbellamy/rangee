@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="480" viewBox="0 0 1000 480" font-family="sans-serif" font-size="14">
-  <title>Comment marche un stockage S3, et ce qui est facturé</title>
+  <title>Comment marche votre stockage S3, et ce qui est facturé</title>
   <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
   <style>
 @media (prefers-color-scheme: dark) {
@@ -32,7 +32,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="135.0" y="115.0" text-anchor="middle" fill="#1f2328" font-size="12">chiffre les photos,</text>
   <text x="135.0" y="133.0" text-anchor="middle" fill="#1f2328" font-size="12">puis les envoie</text>
   <rect x="395" y="60" width="210" height="100" rx="8" fill="#f3f4f6" stroke="#c2410c" stroke-width="2"/>
-  <text x="500.0" y="97.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Conteneur</text>
+  <text x="500.0" y="97.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Votre conteneur</text>
   <text x="500.0" y="115.0" text-anchor="middle" fill="#1f2328" font-size="12">vos fichiers, chez l’entreprise</text>
   <text x="500.0" y="133.0" text-anchor="middle" fill="#1f2328" font-size="12">qui vous loue la place</text>
   <rect x="760" y="60" width="210" height="100" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>

@@ -416,7 +416,10 @@ msgstr ""
 msgid "This server shows the key below. If the company that hosts it gives the key of its server, compare them: they must be the same. No password is sent before you accept."
 msgstr ""
 
-msgid "Storage you rent, at OVH or elsewhere"
+msgid "Your S3"
+msgstr ""
+
+msgid "Your own S3 bucket, at OVH or elsewhere: rangée has no storage online"
 msgstr ""
 
 msgid "Files on a server, encrypted on the way, through SSH"
@@ -701,7 +704,7 @@ msgstr ""
 msgid "“{album}” is already the name of another album, in the library “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
 msgstr ""
 
-msgid "The library “{}” was locked by its user, to protect it: nothing in it can be changed. To unlock it, untick “Lock this library” in the More menu of its card, on the home page."
+msgid "You locked the library “{}” to protect it: nothing in it can be changed. To unlock it, untick “Lock this library” in the More menu of its card, on the home page."
 msgstr ""
 
 msgid "The libraries “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
@@ -1130,7 +1133,7 @@ msgstr ""
 msgid "A new account"
 msgstr ""
 
-msgid "S3 storage you rent, or a server by SFTP, FTPS or FTP"
+msgid "Your own S3 storage, or your server by SFTP, FTPS or FTP"
 msgstr ""
 
 msgid "Write it on paper and keep it away from your computer. Without it nobody can open the backup, not even you: nothing can replace it."
@@ -2732,7 +2735,7 @@ msgstr ""
 msgid "All the albums, and those to come"
 msgstr ""
 
-msgid "A server does not check what it receives. So rangée reads each file back after sending it: this is slower than an S3 storage."
+msgid "A server does not check what it receives. So rangée reads each file back after sending it: this is slower than your S3 storage."
 msgstr ""
 
 msgid "OVH can copy your container to another region by itself, which it calls replication. Once it is on, press “Duplicate”, then give the endpoint and the name of that other container: everything else is the same. Should the first one fail, turn off “OVH fills it from another container” for the other: rangée then sends your photos there."
@@ -7448,7 +7451,7 @@ msgstr ""
 msgid "Synced copy of “{}”"
 msgstr ""
 
-msgid "Locked by user"
+msgid "Locked by you"
 msgstr ""
 
 msgid "Connected, no rangée photos here"

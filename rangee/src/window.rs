@@ -23282,7 +23282,7 @@ impl Ui {
                 icon: drive_icon(kind),
                 title: drive_title(kind),
                 status: match locked {
-                    true => format!("{status} — {}", tr("Locked by user")),
+                    true => format!("{status} — {}", tr("Locked by you")),
                     false => status,
                 },
                 hint: (!connected).then(|| away_hint(kind)),
@@ -24108,7 +24108,7 @@ impl Ui {
         let address = card_line(address, Some("caption"));
         address.add_css_class("dim-label");
         identity.append(&address);
-        identity.append(&card_line(account.kind.name(), None));
+        identity.append(&card_line(&account.kind.name(), None));
         name.append(&identity);
         words.append(&name);
         if read && !albums.is_empty() {
@@ -24168,7 +24168,7 @@ impl Ui {
         let key_saved = account.secret_saved;
         let service = account.kind.name();
         let name = match account.name.as_str() {
-            "" => service.to_string(),
+            "" => service.clone(),
             name => format!("{service} — {name}"),
         };
         let words = gtk::Box::new(gtk::Orientation::Vertical, 2);

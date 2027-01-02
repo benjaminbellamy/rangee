@@ -51,10 +51,17 @@ eigenen Rechner läuft, ohne Konto und ohne Abonnement.
 
 ![Eine Wolke der Funktionen von rangée](features.svg)
 
-Die verschlüsselte Sicherung geht an S3-kompatiblen Speicher, den Sie mieten
-oder selbst betreiben, oder über SFTP, FTPS oder FTP an einen Server, etwa den
-Ihrer Website. Ein Album lässt sich über dieselben Orte als Webseite teilen.
-Mit Ihrer Fotosammlung, einer synchronisierten Kopie auf einer zweiten
+*rangée* ist kein Onlinedienst (SaaS), und es ist kein Server zu installieren,
+überhaupt keiner. Installieren Sie es auf Ihrem Rechner: Das ist alles. Nur wenn
+Sie eine Online-Sicherung möchten oder ein Album als Webseite teilen wollen,
+geben Sie ihm die Schlüssel **Ihres** S3-Buckets oder die Zugangsdaten **Ihres**
+FTP-Servers. Sie mieten sie bei der Firma Ihrer Wahl oder betreiben sie selbst.
+Kein Server von *rangée* enthält Ihre Fotos.
+
+Die verschlüsselte Sicherung geht an Ihren eigenen S3-kompatiblen Speicher, den
+Sie mieten oder selbst betreiben, oder über SFTP, FTPS oder FTP an Ihren Server,
+etwa den Ihrer Website. Ein Album lässt sich über dieselben Orte als Webseite
+teilen. Mit Ihrer Fotosammlung, einer synchronisierten Kopie auf einer zweiten
 Festplatte oder einem NAS und dieser Sicherung anderswo folgen Ihre Fotos der
 [3-2-1-Regel](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): drei
 Kopien, auf zwei Arten von Speicher, eine davon außer Haus.
@@ -252,7 +259,7 @@ angeschlossenen Quellen und den Ort zum Teilen, sobald einer eingerichtet ist.
   anstelle ihres Originals öffnen.
 - **Eine nicht verbundene Sammlung**: Deren Alben bleiben in der Liste, in
   Grau. Eine Suche sagt, welche Sammlung sie hat.
-- **Eine vom Benutzer gesperrte Sammlung**: Sie sehen, teilen und sichern ihre
+- **Eine von Ihnen gesperrte Sammlung**: Sie sehen, teilen und sichern ihre
   Alben, aber nichts darin ändert sich. Siehe [Eine Sammlung
   sperren](#eine-sammlung-sperren).
 
@@ -293,7 +300,7 @@ angesehen, und kein Versehen kann sie ändern. *rangée* sperrt nie von selbst
 eine Sammlung. Sperren Sie eine alte Sammlung, die voll ist, oder eine, die Sie
 verleihen: Setzen Sie im Menü **Mehr** ihrer Karte auf der Startseite das
 Häkchen bei **Diese Sammlung sperren**; entfernen Sie es, um sie zu entsperren.
-Solange steht auf der Karte **Vom Benutzer gesperrt**.
+Solange steht auf der Karte **Von Ihnen gesperrt**.
 
 - Nichts kann hinzugefügt, verschoben, umbenannt, markiert, in den Papierkorb
   gelegt oder gelöscht werden. Herzen, Bildunterschriften, Stichwörter,
@@ -539,8 +546,9 @@ leer: Um Ihre Fotos zu importieren, zu sortieren und zu beschreiben, braucht
 Welche Alben gesichert werden, wählen Sie bei jedem Album. Was die Fotos
 begleitet, die Sie teilen, stellen Sie unter **Teilen** ein.
 
-- **S3**: Speicher, den Sie mieten, bei OVH oder anderswo. Für die Sicherung
-  und für Alben, die als Webseite geteilt werden.
+- **Ihr S3**: Ihr eigener Speicher, den Sie bei OVH oder anderswo mieten oder
+  selbst betreiben. Für die Sicherung und für Alben, die als Webseite geteilt
+  werden.
 - **SFTP**: Dateien auf einem Server, unterwegs verschlüsselt, über SSH.
   Ebenfalls für beides.
 - **FTPS**: Dateien auf einem Server, über FTP mit Verschlüsselung.
@@ -569,10 +577,10 @@ korrigieren. Jeder Art können Sie einen Namen Ihrer Wahl geben.
 speichert nichts. Bei einem Server mit Webadresse sendet es auch eine winzige
 Seite, sieht sie an wie jeder andere und nimmt sie wieder weg.
 
-- **S3**: der Endpoint, also die Adresse, die das Unternehmen für den
-  Speicher angibt; der Name des Containers, den andere Bucket nennen; und
-  die beiden Schlüssel. Für OVH sagt das Fenster Schritt für Schritt, was
-  dort zu tun ist.
+- **Ihr S3**: der Endpoint, also die Adresse, die das Unternehmen für den
+  Speicher angibt; der Name des Containers, den andere Bucket nennen; und die
+  beiden Schlüssel. Für OVH sagt das Fenster Schritt für Schritt, was dort zu
+  tun ist.
 - **SFTP**: der Server, der Benutzer und ein Passwort oder ein
   SSH-Schlüssel. Wählen Sie für einen Schlüssel die Datei des privaten,
   deren Name nicht auf `.pub` endet. *rangée* merkt sich, wo die Datei liegt,
@@ -629,17 +637,16 @@ dass Sie sich neu verbinden.
 ## Online sichern
 
 *rangée* kann eine Kopie der Alben, die Sie wählen, und dessen, was Sie über
-ihre Fotos sagen, an einen S3-Speicher senden, den Sie mieten, oder über
-SFTP, FTPS oder FTP an einen Server. Alles wird auf Ihrem Rechner
-verschlüsselt, bevor es ihn verlässt. Die Firma, die es aufbewahrt, sieht
-weder Ihre Fotos noch deren Namen; sie sieht, wie viele Dateien es sind, wie
-groß sie sind und wann sie ankommen.
+ihre Fotos sagen, an Ihren eigenen S3-Speicher senden, oder über SFTP, FTPS oder
+FTP an Ihren Server. Alles wird auf Ihrem Rechner verschlüsselt, bevor es ihn
+verlässt. Die Firma, die es aufbewahrt, sieht weder Ihre Fotos noch deren Namen;
+sie sieht, wie viele Dateien es sind, wie groß sie sind und wann sie ankommen.
 
-Sichern und Wiederherstellen wurden beide bei OVH erprobt, auf einem
-S3-Speicher, mit einem einzigen Album von 20 Fotos, aber noch nicht mit
-einer großen Sammlung. Die Sicherung über SFTP, FTPS und FTP wurde noch
-nicht mit einem echten Hosting-Anbieter erprobt. Verlassen Sie sich bis
-dahin nicht auf sie als einzige Kopie.
+Sichern und Wiederherstellen wurden beide bei OVH erprobt, auf dem S3-Speicher
+des Autors, mit einem einzigen Album von 20 Fotos, aber noch nicht mit einer
+großen Sammlung. Die Sicherung über SFTP, FTPS und FTP wurde noch nicht mit
+einem echten Hosting-Anbieter erprobt. Verlassen Sie sich bis dahin nicht auf
+sie als einzige Kopie.
 
 ### Die Sicherung einrichten
 
@@ -679,8 +686,8 @@ Die Passphrase liegt im Schlüsselbund des Rechners, nie in der Sammlung.
 sie erst wieder nutzen, wenn Sie die Passphrase neu eingeben.
 
 Ein Server prüft nicht, was er empfängt. Deshalb liest *rangée* jede Datei
-zurück, nachdem es sie über SFTP, FTPS oder FTP gesendet hat: Das dauert
-länger als bei einem S3-Speicher.
+zurück, nachdem es sie über SFTP, FTPS oder FTP gesendet hat: Das dauert länger
+als bei Ihrem S3-Speicher.
 
 ### Mehrere Sicherungen
 
@@ -694,13 +701,13 @@ Online-Sicherungen, eine nach der anderen. Ein günstiger Speicher kann alles
 enthalten und ein schnellerer nur einige Alben: Jeder hat eine eigene
 Passphrase und eigene Alben.
 
-**Einstellungen**, unter **Mehr** auf der Karte, öffnet das Fenster des
-Kontos, in dem sich alles ändern lässt: die Passphrase, ob standardmäßig alle
-Alben dorthin gehen und, bei S3, die Art des Speichers und sein Preis.
-**Entfernen** am Ende dieses Fensters beendet diese Sicherung und vergisst
-ihre Passphrase. Was sie enthält, bleibt online, und ihr Konto bleibt unter
-Konten. In der 3-2-1-Regel zählen die Fotos, die an jede Online-Sicherung
-gesendet wurden.
+**Einstellungen**, unter **Mehr** auf der Karte, öffnet das Fenster des Kontos,
+in dem sich alles ändern lässt: die Passphrase, ob standardmäßig alle Alben
+dorthin gehen und, bei Ihrem S3, die Art des Speichers und sein Preis.
+**Entfernen** am Ende dieses Fensters beendet diese Sicherung und vergisst ihre
+Passphrase. Was sie enthält, bleibt online, und ihr Konto bleibt unter Konten.
+In der 3-2-1-Regel zählen die Fotos, die an jede Online-Sicherung gesendet
+wurden.
 
 ### Die Alben auswählen
 
@@ -739,13 +746,12 @@ davon fehlt.
 
 ### Die Speicherart
 
-Die Seite einer Sicherung auf S3 bietet drei an, für die ab dann gesendeten
-Fotos. **Standard** hat keine Bedingungen. **Infrequent Access** und
-**Active Archive** sind für das gedacht, was selten gelesen wird: OVH
-berechnet das Zurückholen der Fotos und mindestens 30 oder 90 Tage. Nicht
-jede Region hat sie. Vergleichen Sie zuerst die Preise. Die langsamste Art,
-Cold Archive, wird nicht angeboten: Ihre Fotos muss man anfordern und dann
-abwarten.
+Die Seite einer Sicherung auf Ihrem S3 bietet drei an, für die ab dann
+gesendeten Fotos. **Standard** hat keine Bedingungen. **Infrequent Access** und
+**Active Archive** sind für das gedacht, was selten gelesen wird: OVH berechnet
+das Zurückholen der Fotos und mindestens 30 oder 90 Tage. Nicht jede Region hat
+sie. Vergleichen Sie zuerst die Preise. Die langsamste Art, Cold Archive, wird
+nicht angeboten: Ihre Fotos muss man anfordern und dann abwarten.
 
 ### Die Fotos senden
 
@@ -845,9 +851,9 @@ jede andere synchronisieren und online sichern.
 Die Firma kann das Zurückholen der Fotos berechnen, vor allem bei den
 Speicherarten für selten Gelesenes.
 
-### Wie S3-Speicher funktioniert, und was berechnet wird
+### Wie Ihr S3-Speicher funktioniert, und was berechnet wird
 
-![Wie S3-Speicher funktioniert, und was berechnet wird](s3.svg)
+![Wie Ihr S3-Speicher funktioniert, und was berechnet wird](s3.svg)
 
 S3 ist eine Art, Dateien auf den Rechnern einer Firma aufzubewahren und zu
 bezahlen, was man nutzt. Amazon war damit zuerst da; viele andere Firmen
@@ -915,10 +921,9 @@ Die Schätzung ist nur eine Berechnung. Liegen Ihre Speicher bei OVH, kann
 *rangée* auch lesen, was OVH wirklich dafür berechnet. Ein anderes Unternehmen
 kennt es noch nicht.
 
-Die Schlüssel eines Speichers können nicht lesen, was er kostet: OVH
-verlangt einen anderen Schlüssel. Wenn Sie einen S3-Speicher bei OVH
-hinzufügen, bietet *rangée* an, auch diesen Schlüssel hinzuzufügen. Sie können
-es auch später tun:
+Die Schlüssel eines Speichers können nicht lesen, was er kostet: OVH verlangt
+einen anderen Schlüssel. Wenn Sie Ihren S3-Speicher bei OVH hinzufügen, bietet
+*rangée* an, auch diesen Schlüssel hinzuzufügen. Sie können es auch später tun:
 
 1. Drücken Sie unter **Einstellungen**, **Konten** auf **Konto hinzufügen**
    und wählen Sie **OVH API**.
@@ -2434,18 +2439,18 @@ in einem Browser, ohne Konto und ohne App.
 
 Im Voraus ist nichts zu wählen. **Teilen** listet alle Orte auf, an denen Sie
 teilen können, unter Webseite, Immich, Pixelfed und Wikimedia Commons: Sie
-wählen jedes Mal einen. Jedes S3-, SFTP-, FTPS- und FTP-Konto kann geteilte
-Alben aufnehmen, auch das Ihrer Sicherung. Sie fügen sie unter Konten hinzu.
+wählen jedes Mal einen. Jedes Ihrer Konten, S3, SFTP, FTPS oder FTP, kann
+geteilte Alben aufnehmen, auch das Ihrer Sicherung. Sie fügen sie unter Konten
+hinzu.
 
-- **S3**: Die Links beginnen mit der Adresse, die das Unternehmen gibt. Am
+- **Ihr S3**: Die Links beginnen mit der Adresse, die das Unternehmen gibt. Am
   besten ist ein Container nur für geteilte Alben, mit ausgeschaltetem
   Versioning: Was Sie nicht mehr teilen, wird dann wirklich gelöscht. Eine
-  Sicherung braucht eingeschaltetes Versioning: Im selben Container ist
-  nicht mehr zu sehen, was Sie nicht mehr teilen, aber es wird aufbewahrt,
-  und Sie bezahlen weiter dafür. Lassen Sie bei OVH den Benutzer Ihrer
-  Schlüssel den Container verwalten: Sonst kann niemand die Fotos öffnen.
-  Der Name des Containers steht in den Links: Wählen Sie einen, der nichts
-  Privates verrät.
+  Sicherung braucht eingeschaltetes Versioning: Im selben Container ist nicht
+  mehr zu sehen, was Sie nicht mehr teilen, aber es wird aufbewahrt, und Sie
+  bezahlen weiter dafür. Lassen Sie bei OVH den Benutzer Ihrer Schlüssel den
+  Container verwalten: Sonst kann niemand die Fotos öffnen. Der Name des
+  Containers steht in den Links: Wählen Sie einen, der nichts Privates verrät.
 - **SFTP, FTPS und FTP**: Die Links beginnen mit der Webadresse des Kontos.
   Um sie zu ändern, bearbeiten Sie das Konto.
 
@@ -2824,11 +2829,11 @@ oder eine Karte zu zeichnen.
 - **Importieren**: ob ein Import damit beginnt, die Dateien der Quelle zu
   behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine
   Aufgabe auf ein Problem stößt.
-- **Konten**: die Orte online, die *rangée* erreichen kann: S3, SFTP, FTPS,
+- **Konten**: die Orte online, die *rangée* erreichen kann: Ihr S3, SFTP, FTPS,
   FTP, Immich, Pixelfed und Wikimedia Commons, mit ihren Adressen, Schlüsseln
   und Passwörtern, wofür jedes verwendet wird und, für die Sicherung, ihre
-  Passphrase, ob standardmäßig alle Alben dorthin gehen und, bei S3, die Art
-  des Speichers und sein Preis.
+  Passphrase, ob standardmäßig alle Alben dorthin gehen und, bei Ihrem S3, die
+  Art des Speichers und sein Preis.
 - **Teilen**: zuerst Ihr Name; dann auf derselben Seite alles, was für
   **Webseite**, **Immich**, **Pixelfed** und **Wikimedia Commons** eingestellt
   wird: die Lizenz, der Text, das Wasserzeichen, die maximale Größe und die

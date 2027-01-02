@@ -31,15 +31,21 @@ lets you sort, annotate, find and share them.
 - **Local first.** Your photos live on a disk of yours. *rangée* needs no
   account, no subscription and no server to file, browse, sort and annotate
   them.
+- **Not an online service (SaaS), and no server to install.** None at all.
+  Install *rangée* on your computer: that is all. Only if you want an online
+  backup, or to share an album as a web page, give it the keys of **your** S3
+  bucket, or the login of **your** FTP server. You rent them from the company
+  you choose, or run them yourself. No server of *rangée* ever holds your
+  photos.
 - **Three copies, two kinds of storage, one elsewhere.** The [3-2-1
-  rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): your library,
-  a readable copy of it on another disk or a NAS, and an encrypted backup on
-  S3-compatible storage that you rent or run yourself, or on a server by SFTP,
-  FTPS or FTP, such as the one of your website. You say of each album whether
-  it goes to each copy and each backup; an album goes whole or not at all. The
-  copies and the backups are brought up to date when you ask. A backup is
-  restored to an empty folder, all of it or some albums, each file checked. You
-  can also browse it, and bring back only the photos you miss.
+  rule](https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule): your library, a
+  readable copy of it on another disk or a NAS, and an encrypted backup on your
+  own S3-compatible storage, that you rent or run yourself, or on your server by
+  SFTP, FTPS or FTP, such as the one of your website. You say of each album
+  whether it goes to each copy and each backup; an album goes whole or not at
+  all. The copies and the backups are brought up to date when you ask. A backup
+  is restored to an empty folder, all of it or some albums, each file checked.
+  You can also browse it, and bring back only the photos you miss.
 - **Sharing is apart from storage.** Chosen photos are sent to places where
   others see them: an Immich server, Pixelfed, or a web page anyone can open
   with its link; Wikimedia Commons is planned. Such a place holds copies to
@@ -54,7 +60,7 @@ lets you sort, annotate, find and share them.
 | | What you can send |
 |---|---|
 | **Copy** in another library, by Sync | Whole albums only |
-| **Backup** on S3 or FTP | Whole albums only |
+| **Backup** on your S3 or FTP | Whole albums only |
 | **Sharing** on Immich, Pixelfed or a web page | Any photos: one, several, or a whole album |
 
 **An album is in one library, and on its copies. You can open several libraries
@@ -65,7 +71,7 @@ at once.**
 | **Import library**, only one | Yes | Yes |
 | **Open library**, as many as you want | No | Yes |
 | **Synced copy** of a library | No: Sync fills it | Once you open it in place of its original |
-| Library **locked by its user** | No | You see and share them, nothing changes |
+| Library **you locked** | No | You see and share them, nothing changes |
 | Library **not connected** | No | No, but a search tells what it holds |
 | **Online backup** | No: Back up now fills it | No: you browse it, or restore it |
 
@@ -237,7 +243,7 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Shares chosen photos on an Immich server, or in a post on Pixelfed, at the
   size and the JPEG quality you choose.
 - Shares an album as a web page, which opens in any browser without an account,
-  until you stop it. The photos go to an S3 storage, or to the server of your
+  until you stop it. The photos go to your S3 storage, or to the server of your
   own website by SFTP, FTPS or FTP.
 - Changes an album already shared as a web page, its title, its address or its
   photos, even while the library that holds them is away.
@@ -260,17 +266,17 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Copies an album to another library, and deletes one from a single library,
   once its photos were checked in another, or from everywhere.
 - Backs up the albums you choose, encrypted, to one or more S3-compatible
-  storages or servers (SFTP, FTPS, FTP). One storage holds the backups of all
-  your libraries. Each album has its own choice for each backup, and an icon
-  shows how its backup stands.
+  storages or servers (SFTP, FTPS, FTP) of yours. One storage holds the backups
+  of all your libraries. Each album has its own choice for each backup, and an
+  icon shows how its backup stands.
 - Shows the photos of a backup without restoring it, as they were on the day
   you choose, and brings back to their album those deleted by mistake.
 - Keeps all your accounts online on one page, several of the same kind if you
-  want: S3, SFTP, FTPS, FTP, Immich, Pixelfed. Each is tried before it is
+  want: your S3, SFTP, FTPS, FTP, Immich, Pixelfed. Each is tried before it is
   added, and one storage can serve both to back up and to share.
-- Estimates what each S3 storage, and each album on it, costs in a month. For
-  storages at OVH, it also reads what they really cost, and shows it on the
-  home page.
+- Estimates what each of your S3 storages, and each album on it, costs in a
+  month. For storages at OVH, it also reads what they really cost, and shows it
+  on the home page.
 - Sorts the albums of the left panel by date, by name, by number of photos
   or by the average of your hearts, up or down.
 - Shows all the albums in one table, with their dates, their size, their
@@ -421,8 +427,8 @@ For some features only:
   you share on.
 - An [Immich](https://immich.app) server or a
   [Pixelfed](https://pixelfed.org) account, to share photos.
-- An S3-compatible storage, or a server by SFTP, FTPS or FTP, to back up online
-  and to share albums as a web page.
+- An S3-compatible storage of yours, or your server by SFTP, FTPS or FTP, to
+  back up online and to share albums as a web page.
 - The network, for the map (OpenStreetMap tiles) and the names of places
   (Nominatim). The documentation lists all that goes over the network.
 

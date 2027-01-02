@@ -3,7 +3,6 @@
 mod common;
 
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::process::Command;
 use std::sync::atomic::AtomicBool;
@@ -60,6 +59,24 @@ fn names_in(dir: &Path) -> Vec<String> {
 fn portrait(name: &str) -> Vec<u8> {
     let path = format!("{}/tests/faces/{name}", env!("CARGO_MANIFEST_DIR"));
     fs::read(path).unwrap()
+}
+
+/// Keeps the file from being read, for as long as what is given back lasts.
+#[cfg(unix)]
+fn closed(file: &Path) -> fs::File {
+    use std::os::unix::fs::PermissionsExt;
+    let open = fs::File::open(file).unwrap();
+    open.set_permissions(fs::Permissions::from_mode(0o000))
+        .unwrap();
+    open
+}
+
+/// Keeps the file from being read, for as long as what is given back lasts.
+#[cfg(windows)]
+fn closed(file: &Path) -> fs::File {
+    use std::os::windows::fs::OpenOptionsExt;
+    let mut alone = fs::OpenOptions::new();
+    alone.read(true).share_mode(0).open(file).unwrap()
 }
 
 #[test]
@@ -356,7 +373,7 @@ fn card_cleanup_deletes_only_what_is_proven_safe() {
     );
     let files = scan_card(&card_root).unwrap();
     let unreadable = on_card(&card_root, "DSCF0004.JPG");
-    fs::set_permissions(&unreadable, fs::Permissions::from_mode(0o000)).unwrap();
+    let _closed = closed(&unreadable);
     let report = import(&mut library, files, &album_target, &never(), &mut |_| {}).unwrap();
     assert!(report.completed());
     let touched = on_card(&card_root, "DSCF0003.JPG");

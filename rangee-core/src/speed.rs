@@ -9,7 +9,7 @@ use std::time::{Duration, Instant, SystemTime};
 
 use crate::folder_db::RANGEE_DIR;
 use crate::lock;
-use crate::platform::{available_space, drop_page_cache};
+use crate::platform::{available_space, open_from_drive};
 use crate::reports::list_folder;
 use crate::{Error, Result};
 
@@ -189,8 +189,7 @@ fn write_then_read(
     written.seconds = begun.elapsed().as_secs_f64();
     drop(file);
 
-    let mut file = File::open(path)?;
-    drop_page_cache(&file)?;
+    let mut file = open_from_drive(path)?;
     let mut read = Rate::default();
     let begun = Instant::now();
     loop {
@@ -237,8 +236,7 @@ pub fn read_card(
     let mut read = Rate::default();
     let begun = Instant::now();
     for (path, _) in &files {
-        let mut file = File::open(path).map_err(Error::io(path))?;
-        drop_page_cache(&file).map_err(Error::io(path))?;
+        let mut file = open_from_drive(path).map_err(Error::io(path))?;
         loop {
             if cancel.load(Ordering::Relaxed) {
                 return Ok(None);
@@ -459,11 +457,18 @@ mod tests {
         fs::write(dir.path().join("DCIM/DSCF0002.JPG"), vec![2; 1_000]).unwrap();
         fs::write(dir.path().join("notes.txt"), vec![3; 1_000]).unwrap();
         // A card with its lock switch on is no trouble.
-        use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(dir.path(), fs::Permissions::from_mode(0o555)).unwrap();
+        #[cfg(unix)]
+        let writable = |writable| {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = if writable { 0o755 } else { 0o555 };
+            fs::set_permissions(dir.path(), fs::Permissions::from_mode(mode)).unwrap();
+        };
+        #[cfg(unix)]
+        writable(false);
         let mut told = Vec::new();
         let speed = read_card(dir.path(), time, &never, &mut |done| told.push(done));
-        fs::set_permissions(dir.path(), fs::Permissions::from_mode(0o755)).unwrap();
+        #[cfg(unix)]
+        writable(true);
         let speed = speed.unwrap().unwrap();
         assert_eq!((speed.written, speed.read.bytes), (None, 5_001_000));
         assert_eq!(told.last(), Some(&1.0));

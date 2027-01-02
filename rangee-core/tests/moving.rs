@@ -5,7 +5,6 @@
 mod common;
 
 use std::fs;
-use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -18,6 +17,7 @@ use rangee_core::import::{
     Batch, ImportEvent, ImportReport, Outcome, import_batches, move_batches,
 };
 use rangee_core::library_db::Library;
+use rangee_core::platform::on_same_file_system;
 use rangee_core::scan::scan_folder;
 use rangee_core::verify::verify_album;
 use rangee_core::xmp::{Annotations, read_sidecar, to_xmp};
@@ -53,6 +53,59 @@ fn moved(report: &ImportReport) -> Vec<bool> {
         .collect()
 }
 
+/// What tells a file from a copy of it.
+#[cfg(unix)]
+fn identity(file: &Path) -> u64 {
+    std::os::unix::fs::MetadataExt::ino(&fs::metadata(file).unwrap())
+}
+
+/// What tells a file from a copy of it: a copy is made later.
+#[cfg(windows)]
+fn identity(file: &Path) -> u64 {
+    std::os::windows::fs::MetadataExt::creation_time(&fs::metadata(file).unwrap())
+}
+
+/// A file that can be read and cannot leave its folder.
+#[cfg(unix)]
+struct Held(PathBuf);
+
+#[cfg(unix)]
+impl Held {
+    fn there(file: &Path) -> Held {
+        use std::os::unix::fs::PermissionsExt;
+        let folder = file.parent().unwrap().to_path_buf();
+        fs::set_permissions(&folder, fs::Permissions::from_mode(0o555)).unwrap();
+        Held(folder)
+    }
+}
+
+#[cfg(unix)]
+impl Drop for Held {
+    fn drop(&mut self) {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&self.0, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+}
+
+/// A file that can be read and cannot leave its folder.
+#[cfg(windows)]
+struct Held {
+    _open: fs::File,
+}
+
+#[cfg(windows)]
+impl Held {
+    fn there(file: &Path) -> Held {
+        use std::os::windows::fs::OpenOptionsExt;
+        const OTHERS_MAY_READ: u32 = 1;
+        let mut open = fs::OpenOptions::new();
+        let open = open.read(true).share_mode(OTHERS_MAY_READ).open(file);
+        Held {
+            _open: open.unwrap(),
+        }
+    }
+}
+
 #[test]
 fn photos_of_the_same_disk_are_moved_and_not_written_again() {
     let dir = tempfile::tempdir().unwrap();
@@ -64,7 +117,7 @@ fn photos_of_the_same_disk_are_moved_and_not_written_again() {
             ("2.JPG", jpeg(DAY, b"two")),
         ],
     );
-    let file = fs::metadata(old.join("1.JPG")).unwrap().ino();
+    let file = identity(&old.join("1.JPG"));
     let root = folder(&dir.path().join("new"), &[]);
     let mut library = Library::open_or_create(&root).unwrap();
     let mut bytes = 0;
@@ -84,7 +137,7 @@ fn photos_of_the_same_disk_are_moved_and_not_written_again() {
     assert_eq!(fs::read_dir(&old).unwrap().count(), 0);
     let album = &reports[0].album_dir;
     // The very same file, not a copy of it.
-    assert_eq!(fs::metadata(album.join("1.JPG")).unwrap().ino(), file);
+    assert_eq!(identity(&album.join("1.JPG")), file);
     assert_eq!(fs::read(album.join("1.xmp")).unwrap(), b"said of one");
     let size: u64 = reports[0].files.iter().map(|file| file.source.size).sum();
     assert_eq!(bytes, 2 * size);
@@ -154,12 +207,11 @@ fn what_cannot_be_moved_is_copied_and_stays() {
     let old = folder(&dir.path().join("a"), &[("1.JPG", jpeg(DAY, b"one"))]);
     let root = folder(&dir.path().join("new"), &[]);
     let mut library = Library::open_or_create(&root).unwrap();
-    // Nothing can leave a folder that cannot be written.
-    fs::set_permissions(&old, fs::Permissions::from_mode(0o555)).unwrap();
+    let held = Held::there(&old.join("1.JPG"));
 
     let reports = move_all(&mut library, &old);
     let cleanup = delete_verified_from_card(&reports);
-    fs::set_permissions(&old, fs::Permissions::from_mode(0o755)).unwrap();
+    drop(held);
 
     assert_eq!(moved(&reports[0]), [false]);
     assert!(reports[0].album_dir.join("1.JPG").exists());
@@ -174,7 +226,7 @@ fn from_another_disk_photos_are_copied_then_deleted() {
         return;
     };
     let dir = tempfile::tempdir().unwrap();
-    if fs::metadata(other.path()).unwrap().dev() == fs::metadata(dir.path()).unwrap().dev() {
+    if on_same_file_system(other.path(), dir.path()).unwrap() {
         return;
     }
     let old = folder(&other.path().join("a"), &[("1.JPG", jpeg(DAY, b"one"))]);

@@ -3,11 +3,34 @@ use std::fs::File;
 use std::io;
 use std::os::fd::AsRawFd;
 use std::os::unix::ffi::OsStrExt;
+use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
 use super::Room;
 
-pub fn drop_page_cache(file: &File) -> io::Result<()> {
+pub fn open_from_drive(path: &Path) -> io::Result<File> {
+    let file = File::open(path)?;
+    drop_page_cache(&file)?;
+    Ok(file)
+}
+
+pub fn sync_file(path: &Path) -> io::Result<()> {
+    File::open(path)?.sync_all()
+}
+
+pub fn sync_folder(path: &Path) -> io::Result<()> {
+    File::open(path)?.sync_all()
+}
+
+pub fn file_system_number(path: &Path) -> io::Result<u64> {
+    Ok(std::fs::metadata(path)?.dev())
+}
+
+/// What a read answers when the drive or the file system could not return
+/// the data.
+pub const DEVICE_READ_ERRORS: [i32; 1] = [libc::EIO];
+
+fn drop_page_cache(file: &File) -> io::Result<()> {
     // What is read from here on is not kept either.
     // SAFETY: the descriptor is valid for the lifetime of `file`.
     if unsafe { libc::fcntl(file.as_raw_fd(), libc::F_NOCACHE, 1) } == -1 {

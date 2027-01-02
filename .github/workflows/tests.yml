@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    branches: [main, macos]
+    branches: [main, macos, windows]
   pull_request:
   workflow_dispatch:
 
@@ -82,3 +82,40 @@ jobs:
         run: |
           cargo test --locked -p rangee -- --ignored a_key_is_kept_replaced_and_forgotten
           ls /System/Library/Sounds/Glass.aiff /System/Library/Sounds/Basso.aiff
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      # The pictures, scripts and sums of the tests are compared byte for byte.
+      - name: Keep the ends of lines
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - name: Install the libraries
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          path-type: inherit
+          pacboy: >-
+            adwaita-icon-theme:p clang:p cmake:p gcc:p gettext-tools:p
+            gst-plugins-base:p gst-plugins-good:p gstreamer:p gtk4:p
+            gtksourceview5:p libadwaita:p libheif:p libshumate:p nasm:p
+            pkgconf:p sqlite3:p
+      - name: Install Rust
+        run: |
+          rustup toolchain install "$RUST-x86_64-pc-windows-gnu" --profile minimal --component clippy
+          rustup default "$RUST-x86_64-pc-windows-gnu"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: windows-${{ env.RUST }}-${{ hashFiles('Cargo.lock') }}
+      - name: Look for mistakes
+        run: cargo clippy --locked -p rangee-core --all-targets -- -D warnings
+      - name: Run the tests
+        run: cargo test --locked --no-fail-fast -p rangee-core

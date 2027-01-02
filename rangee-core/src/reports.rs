@@ -2,14 +2,14 @@
 //! that they can be compared over time, and the reading of every file of a
 //! card, which is the check a memory card allows: it gives no health data.
 
-use std::fs::{self, File};
+use std::fs;
 use std::io::{ErrorKind, Read};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
 use crate::folder_db::RANGEE_DIR;
-use crate::platform::drop_page_cache;
+use crate::platform::open_from_drive;
 use crate::{Error, Result};
 
 const REPORTS_DIR: &str = "health-reports";
@@ -146,8 +146,7 @@ pub fn read_all_files(
             break;
         }
         let mut whole = |read: &mut FilesRead| -> std::io::Result<bool> {
-            let mut file = File::open(path)?;
-            drop_page_cache(&file)?;
+            let mut file = open_from_drive(path)?;
             loop {
                 if cancel.load(Ordering::Relaxed) {
                     return Ok(false);
@@ -254,6 +253,7 @@ mod tests {
         assert_eq!(told.last(), Some(&(12_010, 12_010)));
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_file_that_cannot_be_read_is_told_and_the_others_still_are() {
         let dir = tempfile::tempdir().unwrap();

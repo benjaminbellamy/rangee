@@ -10,7 +10,7 @@ use sha2::{Digest, Sha256};
 
 use crate::folder_db::RANGEE_DIR;
 use crate::hash::{CHUNK_SIZE, to_hex};
-use crate::platform::drop_page_cache;
+use crate::platform::{open_from_drive, sync_file, sync_folder};
 
 /// Files being copied wait here until they are verified, so an album never
 /// shows a file that has not been proven identical to its source.
@@ -172,22 +172,14 @@ pub(crate) fn write_aside(
     }
 }
 
-/// Waits until the drive holds the file, and forgets what memory holds of
-/// it, so that it is then read from the drive.
+/// Waits until the drive holds the file, so that it can be read from there.
 pub(crate) fn send_to_drive(partial: &Path) -> Result<(), CopyError> {
-    File::open(partial)
-        .and_then(|file| {
-            file.sync_all()?;
-            drop_page_cache(&file)
-        })
-        .map_err(CopyError::Destination)
+    sync_file(partial).map_err(CopyError::Destination)
 }
 
 /// Waits until the drive holds the names of the files put in `folder`.
 pub(crate) fn make_entries_last(folder: &Path) -> Result<(), CopyError> {
-    File::open(folder)
-        .and_then(|dir| dir.sync_all())
-        .map_err(CopyError::Destination)
+    sync_folder(folder).map_err(CopyError::Destination)
 }
 
 impl Partial {
@@ -214,7 +206,7 @@ impl Partial {
         cancel: &AtomicBool,
         on_bytes: &mut dyn FnMut(u64),
     ) -> Result<(), CopyError> {
-        let mut copy = File::open(&self.path).map_err(CopyError::Destination)?;
+        let mut copy = open_from_drive(&self.path).map_err(CopyError::Destination)?;
         let mut buffer = vec![0u8; CHUNK_SIZE];
         let mut hasher = Sha256::new();
         loop {

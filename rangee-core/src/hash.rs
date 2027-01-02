@@ -34,7 +34,5 @@ pub fn hash_file(path: &Path) -> io::Result<String> {
 
 /// Hashes `path` as stored on the drive, not as remembered by the kernel.
 pub fn hash_file_from_drive(path: &Path) -> io::Result<String> {
-    let file = File::open(path)?;
-    crate::platform::drop_page_cache(&file)?;
-    hash_reader(file)
+    hash_reader(crate::platform::open_from_drive(path)?)
 }

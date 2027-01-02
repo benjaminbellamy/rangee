@@ -10,6 +10,9 @@ mod system;
 #[cfg(target_os = "macos")]
 #[path = "disk/macos.rs"]
 mod system;
+#[cfg(windows)]
+#[path = "disk/windows.rs"]
+mod system;
 
 /// What kind of disk it is, for what may happen to it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

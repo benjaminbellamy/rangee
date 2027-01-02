@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 use std::fs;
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -164,7 +164,6 @@ impl Server {
 
     /// Writes what was received where it goes in a file.
     fn receive(&self, path: &Path, at: u64, body: &[u8]) -> std::io::Result<()> {
-        use std::os::unix::fs::FileExt;
         if self.is_full.load(Ordering::SeqCst) {
             return Err(std::io::Error::other("no room left"));
         }
@@ -175,8 +174,9 @@ impl Server {
             body[0] ^= 1;
         }
         let mut how = fs::OpenOptions::new();
-        let file = how.write(true).create(true).truncate(false).open(path)?;
-        file.write_all_at(&body, at)
+        let mut file = how.write(true).create(true).truncate(false).open(path)?;
+        file.seek(SeekFrom::Start(at))?;
+        file.write_all(&body)
     }
 
     /// The names a folder holds.
@@ -586,10 +586,10 @@ impl russh_sftp::server::Handler for Files {
         offset: u64,
         most: u32,
     ) -> std::result::Result<Data, StatusCode> {
-        use std::os::unix::fs::FileExt;
-        let file = fs::File::open(self.of(&handle)).unwrap();
+        let mut file = fs::File::open(self.of(&handle)).unwrap();
+        file.seek(SeekFrom::Start(offset)).unwrap();
         let mut data = vec![0; most as usize];
-        match file.read_at(&mut data, offset).unwrap() {
+        match file.read(&mut data).unwrap() {
             0 => Err(StatusCode::Eof),
             read => {
                 self.told(id, Ok(())).await?;

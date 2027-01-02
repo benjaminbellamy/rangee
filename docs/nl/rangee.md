@@ -88,6 +88,13 @@ Het berust op een paar keuzes:
   aan en alles is er.
 - **Originelen worden nooit gewijzigd.** Wat u over een foto zegt, komt in
   een klein standaardbestand ernaast.
+- **Het werkt zonder internet.** In een trein, in een vliegtuig of midden in de
+  natuur: *rangée* importeert, controleert, bladert, zoekt, sorteert, vindt
+  gezichten, schrijft bijschriften en kopieert naar een andere schijf, zonder
+  enige verbinding. Alleen de online back-up en online delen hebben er
+  natuurlijk een nodig. Zonder verbinding wordt de kaart niet getekend, krijgen
+  nieuwe plaatsen geen naam en wacht het nieuws van *rangée*. Een LLM wordt één
+  keer gedownload en werkt daarna offline.
 - **Niets verlaat de computer tenzij u erom vraagt.** Gezichten, kwaliteit
   en beschrijvingen worden op uw computer berekend. De uitzonderingen staan
   onder [Privacy en het netwerk](#privacy-en-het-netwerk).

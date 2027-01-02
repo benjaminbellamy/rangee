@@ -88,6 +88,12 @@ Si basa su poche scelte:
   ritrova tutto.
 - **Gli originali non vengono mai modificati.** Ciò che si dice di una foto
   va in un piccolo file standard accanto a essa.
+- **Funziona senza internet.** In treno, in aereo o in mezzo al nulla, *rangée*
+  importa, verifica, sfoglia, cerca, ordina, trova i volti, scrive le didascalie
+  e copia su un altro disco, senza nessuna connessione. Ne hanno bisogno solo il
+  backup online e la condivisione online, naturalmente. Senza, la mappa non
+  viene disegnata, i nuovi luoghi restano senza nome e le novità di *rangée*
+  aspettano. Un LLM si scarica una volta, poi funziona offline.
 - **Nulla esce dal computer se non su richiesta.** Volti, qualità e
   descrizioni vengono calcolati sul proprio computer. Le eccezioni sono
   indicate in [La riservatezza e la rete](#la-riservatezza-e-la-rete).

@@ -89,6 +89,13 @@ Es beruht auf einigen Grundsätzen:
   Rechner an, und alles ist da.
 - **Originale werden nie verändert.** Was Sie über ein Foto sagen, kommt in
   eine kleine Standarddatei daneben.
+- **Es arbeitet ohne Internet.** Im Zug, im Flugzeug oder mitten im Nirgendwo:
+  *rangée* importiert, prüft, durchsucht, sortiert, findet Gesichter, schreibt
+  Bildunterschriften und kopiert auf eine andere Festplatte, ganz ohne
+  Verbindung. Nur die Online-Sicherung und das Teilen im Internet brauchen
+  natürlich eine. Ohne sie wird die Karte nicht gezeichnet, neue Orte bekommen
+  keinen Namen, und die Neuigkeiten von *rangée* warten. Ein LLM wird einmal
+  heruntergeladen und arbeitet dann offline.
 - **Nichts verlässt den Rechner, wenn Sie es nicht verlangen.** Gesichter,
   Qualität und Beschreibungen werden auf Ihrem Rechner berechnet. Die
   Ausnahmen stehen unter [Privatsphäre und das

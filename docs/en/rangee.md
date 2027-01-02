@@ -85,6 +85,12 @@ It rests on a few choices:
   your libraries. Plug its disk into another computer and everything is there.
 - **Originals are never changed.** What you say of a photo goes in a small
   standard file beside it.
+- **It works without the internet.** On a train, on a plane or in the middle of
+  nowhere, *rangée* imports, checks, browses, searches, sorts, finds faces,
+  writes captions and copies to another disk, with no connection at all. Only
+  online backup and online sharing need one, of course. Without one, the map is
+  not drawn, new places get no name and the news of *rangée* waits. An LLM is
+  downloaded once, then works offline.
 - **Nothing leaves the computer unless you ask.** Faces, quality and
   descriptions are worked out on your computer. The exceptions are named
   under [Privacy and the network](#privacy-and-the-network).

@@ -87,6 +87,13 @@ Se apoya en unas pocas decisiones:
   números de tus fototecas. Conecta su disco a otro equipo y todo está ahí.
 - **Los originales no se modifican nunca.** Lo que dices de una foto va en
   un pequeño archivo estándar junto a ella.
+- **Funciona sin internet.** En un tren, en un avión o en medio de la nada,
+  *rangée* importa, comprueba, explora, busca, clasifica, encuentra las caras,
+  escribe los pies de foto y copia en otro disco, sin ninguna conexión. Solo la
+  copia de seguridad en línea y compartir en línea necesitan una, por supuesto.
+  Sin ella, el mapa no se dibuja, los lugares nuevos no tienen nombre y las
+  novedades de *rangée* esperan. Un LLM se descarga una vez y luego funciona sin
+  conexión.
 - **Nada sale del equipo si no lo pides.** Las caras, la calidad y las
   descripciones se calculan en tu equipo. Las excepciones se indican en [La
   privacidad y la red](#la-privacidad-y-la-red).

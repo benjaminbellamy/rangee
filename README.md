@@ -151,6 +151,13 @@ you write.
   company. Control: a service can change, close or lock an account, while
   plain folders stay. Cost and size: raw files and videos are large.
   Workflow: raw files, darktable and sharing elsewhere do not fit there.
+- **Why it works without the internet.** So that your photos never depend on a
+  connection, nor on a company: on a train, on a plane or in the middle of
+  nowhere, *rangée* imports, checks, browses, searches, sorts, finds faces,
+  writes captions and copies to another disk, with no connection at all. Only
+  online backup and online sharing need one, of course. Without one, the map is
+  not drawn, new places get no name and the news of *rangée* waits. An LLM is
+  downloaded once, then works offline.
 - **Why every copy is read back and compared.** A bad copy or a dying disk
   loses photos without a word. A card is erased only of what is proven
   copied, and a file that changes years later is found.

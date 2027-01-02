@@ -91,6 +91,13 @@ Il repose sur quelques choix :
   ordinateur et tout y est.
 - **Les originaux ne sont jamais modifiés.** Ce que vous dites d’une photo va
   dans un petit fichier standard à côté d’elle.
+- **Il marche sans internet.** Dans un train, dans un avion ou au milieu de
+  nulle part, *rangée* importe, vérifie, parcourt, cherche, trie, trouve les
+  visages, écrit les légendes et copie sur un autre disque, sans aucune
+  connexion. Seuls la sauvegarde en ligne et le partage en ligne en demandent
+  une, bien sûr. Sans elle, la carte n’est pas dessinée, les nouveaux lieux
+  n’ont pas de nom et les nouvelles de *rangée* attendent. Un LLM se télécharge
+  une fois, puis marche hors ligne.
 - **Rien ne quitte l’ordinateur sans que vous le demandiez.** Les visages,
   la qualité et les descriptions sont calculés sur votre ordinateur. Les
   exceptions sont nommées dans [La vie privée et le

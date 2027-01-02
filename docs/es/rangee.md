@@ -2771,16 +2771,21 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
 
 ### Empezar de cero
 
-**Restablecer *rangée*…**, al final de **General**, borra todo lo que *rangée*
-guarda en tu equipo: tus ajustes, tus mensajes, la lista de tus fototecas, tus
-copias de seguridad con sus frases de contraseña, y tus cuentas con sus claves
-y contraseñas. Pregunta dos veces, y la segunda vez hay que escribir `RESET`.
-*rangée* se cierra después, y vuelve a abrirse como el primer día.
+**Restablecer la configuración…**, al final de **General**, **nunca borra tus
+fotos**. Tus fototecas, con sus álbumes, corazones, palabras clave y nombres, no
+se tocan, ni tampoco tu copia de seguridad en línea ni lo que has compartido.
 
-No se toca ninguna fototeca: tus fotos, álbumes, corazones, palabras clave y
-nombres se quedan. Tu copia de seguridad en línea y lo que has compartido
-también se quedan. Anota antes tus claves y tus frases de contraseña: sin
-ellas, nadie podrá volver a abrir la copia de seguridad en línea.
+Borra lo que *rangée* guarda en tu equipo: tu configuración, tus mensajes, la
+lista de tus fototecas, tus copias de seguridad con sus frases de contraseña, y
+tus cuentas con sus claves y contraseñas.
+
+**Exporta primero tus cuentas**, con **Exportar las cuentas…**: la ventana que
+pregunta tiene un botón para ello. El archivo contiene tus cuentas y las frases
+de contraseña de tus copias de seguridad, y puedes importarlo después. Sin su
+frase de contraseña, nadie podrá volver a abrir tu copia de seguridad en línea.
+
+*rangée* pregunta dos veces, y la segunda vez hay que escribir `RESET`. Después
+se cierra, y vuelve a abrirse como el primer día.
 
 ## Teclado
 

@@ -43,6 +43,11 @@ pub fn erase(folders: &[PathBuf]) -> Vec<String> {
 /// Asks twice: says what is erased and what stays, then has a word typed.
 pub fn ask(window: &adw::ApplicationWindow, sender: &async_channel::Sender<Message>) {
     let body = [
+        tr("Not one photo is erased. What stays:"),
+        tr("• your photos, albums, hearts, keywords and names, in all your libraries"),
+        tr("• your online backup"),
+        tr("• what you shared"),
+        String::new(),
         tr("Erased from your computer:"),
         tr("• all your settings"),
         tr("• the list of your libraries"),
@@ -50,17 +55,12 @@ pub fn ask(window: &adw::ApplicationWindow, sender: &async_channel::Sender<Messa
         tr("• the list of your backups, with their passphrases"),
         tr("• the music you downloaded for the slideshows"),
         String::new(),
-        tr("Not touched:"),
-        tr("• your photos, albums, hearts, keywords and names, in all your libraries"),
-        tr("• your online backup"),
-        tr("• what you shared"),
-        String::new(),
         tr(
-            "Write down your keys and your passphrases first: without them, nobody can open your online backup again.",
+            "Export your accounts first: one file keeps them all, with the passphrases of your backups. Without its passphrase, nobody can open your online backup again.",
         ),
     ]
     .join("\n");
-    let first = adw::AlertDialog::new(Some(&tr("Reset rangée?")), None);
+    let first = adw::AlertDialog::new(Some(&tr("Reset the settings of rangée?")), None);
     // The text of such a window is centred: a list is not read well so.
     let said = gtk::Label::new(Some(&body));
     said.set_xalign(0.0);
@@ -68,17 +68,23 @@ pub fn ask(window: &adw::ApplicationWindow, sender: &async_channel::Sender<Messa
     first.set_extra_child(Some(&said));
     first.add_response("cancel", &tr("Cancel"));
     first.add_response("go on", &tr("Continue…"));
+    first.add_response("export", &tr("Export the accounts…"));
+    first.set_response_appearance("export", adw::ResponseAppearance::Suggested);
     first.set_default_response(Some("cancel"));
     first.set_close_response("cancel");
     let (over, to) = (window.clone(), sender.clone());
-    first.connect_response(Some("go on"), move |_, _| ask_again(&over, &to));
+    first.connect_response(None, move |_, response| match response {
+        "go on" => ask_again(&over, &to),
+        "export" => post(&to, Message::ExportAccounts),
+        _ => {}
+    });
     first.present(Some(window));
 }
 
 fn ask_again(window: &adw::ApplicationWindow, sender: &async_channel::Sender<Message>) {
     let second = adw::AlertDialog::new(
         Some(&tr("Are you sure?")),
-        Some(&tr("Type {} to erase it all. rangée then closes.").replace("{}", WORD)),
+        Some(&tr("Type {} to erase your settings and your accounts. Your photos stay. rangée then closes.").replace("{}", WORD)),
     );
     let typed = gtk::Entry::new();
     typed.set_tooltip_text(Some(&tr(
@@ -86,7 +92,7 @@ fn ask_again(window: &adw::ApplicationWindow, sender: &async_channel::Sender<Mes
     )));
     second.set_extra_child(Some(&typed));
     second.add_response("cancel", &tr("Cancel"));
-    second.add_response("reset", &tr("Reset rangée"));
+    second.add_response("reset", &tr("Reset the settings"));
     second.set_response_appearance("reset", adw::ResponseAppearance::Destructive);
     second.set_response_enabled("reset", false);
     second.set_default_response(Some("cancel"));

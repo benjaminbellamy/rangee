@@ -2861,17 +2861,21 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
 
 ### Repartir de zéro
 
-**Réinitialiser *rangée*…**, en bas de **Général**, efface tout ce que *rangée*
-garde sur votre ordinateur : vos réglages, vos messages, la liste de vos
-photothèques, vos sauvegardes avec leurs phrases secrètes, et vos comptes avec
-leurs clés et leurs mots de passe. La question est posée deux fois, et la
-seconde fois il faut taper `RESET`. *rangée* se ferme ensuite, puis s’ouvre à
-nouveau comme au premier jour.
+**Réinitialiser les paramètres…**, en bas de **Général**, **n’efface jamais vos
+photos**. Vos photothèques, avec leurs albums, cœurs, mots-clés et noms, ne sont
+pas touchées, ni votre sauvegarde en ligne, ni ce que vous avez partagé.
 
-Aucune photothèque n’est touchée : vos photos, albums, cœurs, mots-clés et noms
-restent. Votre sauvegarde en ligne et ce que vous avez partagé restent aussi.
-Notez d’abord vos clés et vos phrases secrètes : sans elles, personne ne pourra
-rouvrir la sauvegarde en ligne.
+Cela efface ce que *rangée* garde sur votre ordinateur : vos paramètres, vos
+messages, la liste de vos photothèques, vos sauvegardes avec leurs phrases
+secrètes, et vos comptes avec leurs clés et leurs mots de passe.
+
+**Exportez d’abord vos comptes**, avec **Exporter les comptes…** : la fenêtre
+qui pose la question a un bouton pour cela. Le fichier contient vos comptes et
+les phrases secrètes de vos sauvegardes, et vous pouvez l’importer ensuite. Sans
+sa phrase secrète, plus personne ne peut ouvrir votre sauvegarde en ligne.
+
+*rangée* pose la question deux fois, et la seconde fois il faut taper `RESET`.
+Il se ferme ensuite, puis s’ouvre à nouveau comme au premier jour.
 
 ## Clavier
 

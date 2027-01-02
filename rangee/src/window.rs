@@ -10205,21 +10205,24 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         )),
     );
 
-    table.heading(&tr("Reset"));
-    let reset = text_button(&sender, tr("Reset rangée…"), || Message::AskReset);
+    table.heading(&tr("Reset the settings"));
+    let reset = text_button(&sender, tr("Reset the settings…"), || Message::AskReset);
     reset.add_css_class("destructive-action");
     reset.set_tooltip_text(Some(&tr(
-        "For when you give your computer away, or want to start again as on the first day. You are told what would be erased, and asked twice",
+        "For when you give your computer away, or want to start again as on the first day. Your photos are not erased. You are told what would be, and asked twice",
     )));
     setting_line(
         &table,
-        &left_label(&tr("Erase all that rangée keeps on your computer"), None),
+        &left_label(
+            &tr("Erase the settings and the accounts, never the photos"),
+            None,
+        ),
         &reset,
     );
     setting_span(
         &table,
         &setting_note(&tr(
-            "rangée closes, and opens again as on the first day. Your photos, your libraries and your online backup are not touched.",
+            "rangée closes, and opens again as on the first day. Your photos, your libraries and your online backup are not touched. Export your accounts first, in the Accounts tab: you can then import them again.",
         )),
     );
 

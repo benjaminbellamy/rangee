@@ -2868,17 +2868,22 @@ oder eine Karte zu zeichnen.
 
 ### Ganz von vorn anfangen
 
-***rangée* zurücksetzen…**, unten in **Allgemein**, löscht alles, was *rangée*
-auf Ihrem Rechner aufbewahrt: Ihre Einstellungen, Ihre Mitteilungen, die Liste
-Ihrer Sammlungen, Ihre Sicherungen mit ihren Passphrasen und Ihre Konten mit
-ihren Schlüsseln und Passwörtern. Es wird zweimal gefragt, und beim zweiten Mal
-tippen Sie `RESET`. *rangée* schließt sich danach und öffnet sich wieder wie am
-ersten Tag.
+**Einstellungen zurücksetzen…**, unten in **Allgemein**, **löscht niemals Ihre
+Fotos**. Ihre Sammlungen mit ihren Alben, Herzen, Stichwörtern und Namen werden
+nicht angerührt, ebenso wenig Ihre Online-Sicherung und was Sie geteilt haben.
 
-Keine Sammlung wird angerührt: Ihre Fotos, Alben, Herzen, Stichwörter und Namen
-bleiben. Ihre Online-Sicherung und was Sie geteilt haben, bleiben ebenfalls.
-Schreiben Sie zuerst Ihre Schlüssel und Passphrasen auf: Ohne sie kann niemand
-die Online-Sicherung wieder öffnen.
+Gelöscht wird, was *rangée* auf Ihrem Rechner aufbewahrt: Ihre Einstellungen,
+Ihre Mitteilungen, die Liste Ihrer Sammlungen, Ihre Sicherungen mit ihren
+Passphrasen und Ihre Konten mit ihren Schlüsseln und Passwörtern.
+
+**Exportieren Sie zuerst Ihre Konten**, mit **Konten exportieren…**: Das
+Fenster, das nachfragt, hat eine Schaltfläche dafür. Die Datei enthält Ihre
+Konten und die Passphrasen Ihrer Sicherungen, und Sie können sie danach
+importieren. Ohne ihre Passphrase kann niemand Ihre Online-Sicherung wieder
+öffnen.
+
+*rangée* fragt zweimal, und beim zweiten Mal tippen Sie `RESET`. Es schließt
+sich danach und öffnet sich wieder wie am ersten Tag.
 
 ## Tastatur
 

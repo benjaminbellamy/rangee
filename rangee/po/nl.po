@@ -3320,6 +3320,18 @@ msgstr "Nog niet geanalyseerd. Klik om de kwaliteit, gelijkende foto’s, person
 msgid "The automatic rating, among the photos of the album"
 msgstr "De automatische waardering, tussen de foto’s van het album"
 
+msgid "Not one photo is erased. What stays:"
+msgstr "Er wordt geen enkele foto gewist. Wat blijft:"
+
+msgid "• your photos, albums, hearts, keywords and names, in all your libraries"
+msgstr "• uw foto’s, albums, hartjes, trefwoorden en namen, in al uw verzamelingen"
+
+msgid "• your online backup"
+msgstr "• uw online back-up"
+
+msgid "• what you shared"
+msgstr "• wat u hebt gedeeld"
+
 msgid "Erased from your computer:"
 msgstr "Van uw computer gewist:"
 
@@ -3338,23 +3350,11 @@ msgstr "• de lijst van uw back-ups, met hun wachtwoordzinnen"
 msgid "• the music you downloaded for the slideshows"
 msgstr "• de muziek die u voor de diavoorstellingen hebt gedownload"
 
-msgid "Not touched:"
-msgstr "Blijft onaangeroerd:"
+msgid "Export your accounts first: one file keeps them all, with the passphrases of your backups. Without its passphrase, nobody can open your online backup again."
+msgstr "Exporteer eerst uw accounts: één bestand bewaart ze allemaal, met de wachtwoordzinnen van uw back-ups. Zonder de bijbehorende wachtwoordzin kan niemand uw online back-up nog openen."
 
-msgid "• your photos, albums, hearts, keywords and names, in all your libraries"
-msgstr "• uw foto’s, albums, hartjes, trefwoorden en namen, in al uw verzamelingen"
-
-msgid "• your online backup"
-msgstr "• uw online back-up"
-
-msgid "• what you shared"
-msgstr "• wat u hebt gedeeld"
-
-msgid "Write down your keys and your passphrases first: without them, nobody can open your online backup again."
-msgstr "Schrijf eerst uw sleutels en wachtwoordzinnen op: zonder die kan niemand uw online back-up nog openen."
-
-msgid "Reset rangée?"
-msgstr "rangée opnieuw instellen?"
+msgid "Reset the settings of rangée?"
+msgstr "De instellingen van rangée terugzetten?"
 
 msgid "Continue…"
 msgstr "Doorgaan…"
@@ -3362,14 +3362,14 @@ msgstr "Doorgaan…"
 msgid "Are you sure?"
 msgstr "Weet u het zeker?"
 
-msgid "Type {} to erase it all. rangée then closes."
-msgstr "Typ {} om alles te wissen. Daarna sluit rangée."
+msgid "Type {} to erase your settings and your accounts. Your photos stay. rangée then closes."
+msgstr "Typ {} om uw instellingen en uw accounts te wissen. Uw foto’s blijven. Daarna sluit rangée."
 
 msgid "A click can be a mistake, a word typed in capital letters cannot"
 msgstr "Een klik kan een vergissing zijn, een woord in hoofdletters niet"
 
-msgid "Reset rangée"
-msgstr "rangée opnieuw instellen"
+msgid "Reset the settings"
+msgstr "De instellingen terugzetten"
 
 msgid "The restore stopped in this folder was of other albums, or of another backup. Choose another folder."
 msgstr "Het terugzetten dat in deze map is gestopt, betrof andere albums of een andere back-up. Kies een andere map."
@@ -5972,20 +5972,17 @@ msgstr "Problemen, lange taken en belangrijke berichten ook op het bureaublad to
 msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; deleted before that, it comes back after the same time."
 msgstr "Berichten staan in de bel rechtsboven in het venster. Een herinnering verdwijnt vanzelf zodra de back-up of de synchronisatie is gedaan; eerder verwijderd komt ze na dezelfde tijd terug."
 
-msgid "Reset"
-msgstr "Opnieuw instellen"
+msgid "Reset the settings…"
+msgstr "De instellingen terugzetten…"
 
-msgid "Reset rangée…"
-msgstr "rangée opnieuw instellen…"
+msgid "For when you give your computer away, or want to start again as on the first day. Your photos are not erased. You are told what would be, and asked twice"
+msgstr "Voor als u uw computer weggeeft, of opnieuw wilt beginnen zoals op de eerste dag. Uw foto’s worden niet gewist. U krijgt te zien wat wel, en het wordt twee keer gevraagd"
 
-msgid "For when you give your computer away, or want to start again as on the first day. You are told what would be erased, and asked twice"
-msgstr "Voor als u uw computer weggeeft, of opnieuw wilt beginnen zoals op de eerste dag. U krijgt te horen wat gewist zou worden, en het wordt twee keer gevraagd"
+msgid "Erase the settings and the accounts, never the photos"
+msgstr "Wist de instellingen en de accounts, nooit de foto’s"
 
-msgid "Erase all that rangée keeps on your computer"
-msgstr "Alles wissen wat rangée op uw computer bewaart"
-
-msgid "rangée closes, and opens again as on the first day. Your photos, your libraries and your online backup are not touched."
-msgstr "rangée sluit, en opent daarna weer zoals op de eerste dag. Uw foto’s, uw verzamelingen en uw online back-up blijven onaangeroerd."
+msgid "rangée closes, and opens again as on the first day. Your photos, your libraries and your online backup are not touched. Export your accounts first, in the Accounts tab: you can then import them again."
+msgstr "rangée sluit, en opent weer zoals op de eerste dag. Uw foto’s, uw verzamelingen en uw online back-up worden niet aangeraakt. Exporteer eerst uw accounts, op het tabblad Accounts: daarna kunt u ze weer importeren."
 
 msgid "Copy: the photos stay there"
 msgstr "Kopiëren: de foto’s blijven daar"

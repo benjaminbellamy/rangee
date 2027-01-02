@@ -3314,6 +3314,18 @@ msgstr ""
 msgid "The automatic rating, among the photos of the album"
 msgstr ""
 
+msgid "Not one photo is erased. What stays:"
+msgstr ""
+
+msgid "• your photos, albums, hearts, keywords and names, in all your libraries"
+msgstr ""
+
+msgid "• your online backup"
+msgstr ""
+
+msgid "• what you shared"
+msgstr ""
+
 msgid "Erased from your computer:"
 msgstr ""
 
@@ -3332,22 +3344,10 @@ msgstr ""
 msgid "• the music you downloaded for the slideshows"
 msgstr ""
 
-msgid "Not touched:"
+msgid "Export your accounts first: one file keeps them all, with the passphrases of your backups. Without its passphrase, nobody can open your online backup again."
 msgstr ""
 
-msgid "• your photos, albums, hearts, keywords and names, in all your libraries"
-msgstr ""
-
-msgid "• your online backup"
-msgstr ""
-
-msgid "• what you shared"
-msgstr ""
-
-msgid "Write down your keys and your passphrases first: without them, nobody can open your online backup again."
-msgstr ""
-
-msgid "Reset rangée?"
+msgid "Reset the settings of rangée?"
 msgstr ""
 
 msgid "Continue…"
@@ -3356,13 +3356,13 @@ msgstr ""
 msgid "Are you sure?"
 msgstr ""
 
-msgid "Type {} to erase it all. rangée then closes."
+msgid "Type {} to erase your settings and your accounts. Your photos stay. rangée then closes."
 msgstr ""
 
 msgid "A click can be a mistake, a word typed in capital letters cannot"
 msgstr ""
 
-msgid "Reset rangée"
+msgid "Reset the settings"
 msgstr ""
 
 msgid "The restore stopped in this folder was of other albums, or of another backup. Choose another folder."
@@ -5966,19 +5966,16 @@ msgstr ""
 msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; deleted before that, it comes back after the same time."
 msgstr ""
 
-msgid "Reset"
+msgid "Reset the settings…"
 msgstr ""
 
-msgid "Reset rangée…"
+msgid "For when you give your computer away, or want to start again as on the first day. Your photos are not erased. You are told what would be, and asked twice"
 msgstr ""
 
-msgid "For when you give your computer away, or want to start again as on the first day. You are told what would be erased, and asked twice"
+msgid "Erase the settings and the accounts, never the photos"
 msgstr ""
 
-msgid "Erase all that rangée keeps on your computer"
-msgstr ""
-
-msgid "rangée closes, and opens again as on the first day. Your photos, your libraries and your online backup are not touched."
+msgid "rangée closes, and opens again as on the first day. Your photos, your libraries and your online backup are not touched. Export your accounts first, in the Accounts tab: you can then import them again."
 msgstr ""
 
 msgid "Copy: the photos stay there"

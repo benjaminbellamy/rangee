@@ -3320,6 +3320,18 @@ msgstr "Pas encore analysée. Cliquez pour trouver sa qualité, ses photos sembl
 msgid "The automatic rating, among the photos of the album"
 msgstr "La note automatique, parmi les photos de l’album"
 
+msgid "Not one photo is erased. What stays:"
+msgstr "Aucune photo n’est effacée. Ce qui reste :"
+
+msgid "• your photos, albums, hearts, keywords and names, in all your libraries"
+msgstr "• vos photos, albums, cœurs, mots-clés et noms, dans toutes vos photothèques"
+
+msgid "• your online backup"
+msgstr "• votre sauvegarde en ligne"
+
+msgid "• what you shared"
+msgstr "• ce que vous avez partagé"
+
 msgid "Erased from your computer:"
 msgstr "Effacé de votre ordinateur :"
 
@@ -3338,23 +3350,11 @@ msgstr "• la liste de vos sauvegardes, avec leurs phrases secrètes"
 msgid "• the music you downloaded for the slideshows"
 msgstr "• la musique téléchargée pour les diaporamas"
 
-msgid "Not touched:"
-msgstr "Conservé :"
+msgid "Export your accounts first: one file keeps them all, with the passphrases of your backups. Without its passphrase, nobody can open your online backup again."
+msgstr "Exportez d’abord vos comptes : un seul fichier les garde tous, avec les phrases secrètes de vos sauvegardes. Sans sa phrase secrète, plus personne ne peut ouvrir votre sauvegarde en ligne."
 
-msgid "• your photos, albums, hearts, keywords and names, in all your libraries"
-msgstr "• vos photos, albums, cœurs, mots-clés et noms, dans toutes vos photothèques"
-
-msgid "• your online backup"
-msgstr "• votre sauvegarde en ligne"
-
-msgid "• what you shared"
-msgstr "• ce que vous avez partagé"
-
-msgid "Write down your keys and your passphrases first: without them, nobody can open your online backup again."
-msgstr "Notez d’abord vos clés et vos phrases secrètes : sans elles, personne ne pourra rouvrir votre sauvegarde en ligne."
-
-msgid "Reset rangée?"
-msgstr "Réinitialiser rangée ?"
+msgid "Reset the settings of rangée?"
+msgstr "Réinitialiser les paramètres de rangée ?"
 
 msgid "Continue…"
 msgstr "Continuer…"
@@ -3362,14 +3362,14 @@ msgstr "Continuer…"
 msgid "Are you sure?"
 msgstr "Vous confirmez ?"
 
-msgid "Type {} to erase it all. rangée then closes."
-msgstr "Tapez {} pour tout effacer. rangée se ferme ensuite."
+msgid "Type {} to erase your settings and your accounts. Your photos stay. rangée then closes."
+msgstr "Tapez {} pour effacer vos paramètres et vos comptes. Vos photos restent. rangée se ferme ensuite."
 
 msgid "A click can be a mistake, a word typed in capital letters cannot"
 msgstr "Un clic peut être une erreur, un mot tapé en majuscules non"
 
-msgid "Reset rangée"
-msgstr "Réinitialiser rangée"
+msgid "Reset the settings"
+msgstr "Réinitialiser les paramètres"
 
 msgid "The restore stopped in this folder was of other albums, or of another backup. Choose another folder."
 msgstr "La restauration arrêtée dans ce dossier portait sur d’autres albums, ou sur une autre sauvegarde. Choisissez un autre dossier."
@@ -5972,20 +5972,17 @@ msgstr "Montrer aussi les problèmes, les longues tâches et les messages import
 msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; deleted before that, it comes back after the same time."
 msgstr "Les messages sont dans la cloche en haut à droite de la fenêtre. Un rappel disparaît de lui-même une fois la sauvegarde ou la synchronisation faite ; supprimé avant, il revient après la même durée."
 
-msgid "Reset"
-msgstr "Réinitialisation"
+msgid "Reset the settings…"
+msgstr "Réinitialiser les paramètres…"
 
-msgid "Reset rangée…"
-msgstr "Réinitialiser rangée…"
+msgid "For when you give your computer away, or want to start again as on the first day. Your photos are not erased. You are told what would be, and asked twice"
+msgstr "Pour quand vous donnez votre ordinateur, ou voulez repartir comme au premier jour. Vos photos ne sont pas effacées. Ce qui le serait vous est dit, et la question est posée deux fois"
 
-msgid "For when you give your computer away, or want to start again as on the first day. You are told what would be erased, and asked twice"
-msgstr "Pour quand vous donnez votre ordinateur, ou voulez repartir comme au premier jour. On vous dit ce qui serait effacé, et on vous demande deux fois"
+msgid "Erase the settings and the accounts, never the photos"
+msgstr "Efface les paramètres et les comptes, jamais les photos"
 
-msgid "Erase all that rangée keeps on your computer"
-msgstr "Effacer tout ce que rangée garde sur votre ordinateur"
-
-msgid "rangée closes, and opens again as on the first day. Your photos, your libraries and your online backup are not touched."
-msgstr "rangée se ferme, puis s’ouvre à nouveau comme au premier jour. Vos photos, vos photothèques et votre sauvegarde en ligne ne sont pas touchées."
+msgid "rangée closes, and opens again as on the first day. Your photos, your libraries and your online backup are not touched. Export your accounts first, in the Accounts tab: you can then import them again."
+msgstr "rangée se ferme, puis s’ouvre à nouveau comme au premier jour. Vos photos, vos photothèques et votre sauvegarde en ligne ne sont pas touchées. Exportez d’abord vos comptes, dans l’onglet Comptes : vous pourrez ensuite les importer à nouveau."
 
 msgid "Copy: the photos stay there"
 msgstr "Copier : les photos y restent"

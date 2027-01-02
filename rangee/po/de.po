@@ -3320,6 +3320,18 @@ msgstr "Noch nicht analysiert. Klicken Sie, um Qualität, ähnliche Fotos, Perso
 msgid "The automatic rating, among the photos of the album"
 msgstr "Die automatische Bewertung, unter den Fotos des Albums"
 
+msgid "Not one photo is erased. What stays:"
+msgstr "Kein einziges Foto wird gelöscht. Was bleibt:"
+
+msgid "• your photos, albums, hearts, keywords and names, in all your libraries"
+msgstr "• Ihre Fotos, Alben, Herzen, Stichwörter und Namen in allen Ihren Sammlungen"
+
+msgid "• your online backup"
+msgstr "• Ihre Online-Sicherung"
+
+msgid "• what you shared"
+msgstr "• was Sie geteilt haben"
+
 msgid "Erased from your computer:"
 msgstr "Von Ihrem Rechner gelöscht:"
 
@@ -3338,23 +3350,11 @@ msgstr "• die Liste Ihrer Sicherungen, mit ihren Passphrasen"
 msgid "• the music you downloaded for the slideshows"
 msgstr "• die für die Diaschauen heruntergeladene Musik"
 
-msgid "Not touched:"
-msgstr "Bleibt unberührt:"
+msgid "Export your accounts first: one file keeps them all, with the passphrases of your backups. Without its passphrase, nobody can open your online backup again."
+msgstr "Exportieren Sie zuerst Ihre Konten: Eine Datei bewahrt sie alle auf, mit den Passphrasen Ihrer Sicherungen. Ohne ihre Passphrase kann niemand Ihre Online-Sicherung wieder öffnen."
 
-msgid "• your photos, albums, hearts, keywords and names, in all your libraries"
-msgstr "• Ihre Fotos, Alben, Herzen, Stichwörter und Namen in allen Ihren Sammlungen"
-
-msgid "• your online backup"
-msgstr "• Ihre Online-Sicherung"
-
-msgid "• what you shared"
-msgstr "• was Sie geteilt haben"
-
-msgid "Write down your keys and your passphrases first: without them, nobody can open your online backup again."
-msgstr "Schreiben Sie zuerst Ihre Schlüssel und Passphrasen auf: Ohne sie kann niemand Ihre Online-Sicherung wieder öffnen."
-
-msgid "Reset rangée?"
-msgstr "rangée zurücksetzen?"
+msgid "Reset the settings of rangée?"
+msgstr "Die Einstellungen von rangée zurücksetzen?"
 
 msgid "Continue…"
 msgstr "Weiter…"
@@ -3362,14 +3362,14 @@ msgstr "Weiter…"
 msgid "Are you sure?"
 msgstr "Sind Sie sicher?"
 
-msgid "Type {} to erase it all. rangée then closes."
-msgstr "Tippen Sie {}, um alles zu löschen. rangée schließt sich danach."
+msgid "Type {} to erase your settings and your accounts. Your photos stay. rangée then closes."
+msgstr "Tippen Sie {}, um Ihre Einstellungen und Ihre Konten zu löschen. Ihre Fotos bleiben. rangée schließt sich danach."
 
 msgid "A click can be a mistake, a word typed in capital letters cannot"
 msgstr "Ein Klick kann ein Versehen sein, ein in Großbuchstaben getipptes Wort nicht"
 
-msgid "Reset rangée"
-msgstr "rangée zurücksetzen"
+msgid "Reset the settings"
+msgstr "Einstellungen zurücksetzen"
 
 msgid "The restore stopped in this folder was of other albums, or of another backup. Choose another folder."
 msgstr "Die in diesem Ordner angehaltene Wiederherstellung betraf andere Alben oder eine andere Sicherung. Wählen Sie einen anderen Ordner."
@@ -5972,20 +5972,17 @@ msgstr "Probleme, lange Aufgaben und wichtige Mitteilungen auch auf dem Desktop 
 msgid "Messages are in the bell at the top right of the window. A reminder goes by itself once the backup or the sync is done; deleted before that, it comes back after the same time."
 msgstr "Mitteilungen stehen in der Glocke oben rechts im Fenster. Eine Erinnerung verschwindet von selbst, sobald die Sicherung oder Synchronisierung erledigt ist; vorher gelöscht, kommt sie nach derselben Zeit wieder."
 
-msgid "Reset"
-msgstr "Zurücksetzen"
+msgid "Reset the settings…"
+msgstr "Einstellungen zurücksetzen…"
 
-msgid "Reset rangée…"
-msgstr "rangée zurücksetzen…"
+msgid "For when you give your computer away, or want to start again as on the first day. Your photos are not erased. You are told what would be, and asked twice"
+msgstr "Für den Fall, dass Sie Ihren Rechner weggeben oder wie am ersten Tag neu anfangen wollen. Ihre Fotos werden nicht gelöscht. Es wird Ihnen gesagt, was gelöscht würde, und zweimal gefragt"
 
-msgid "For when you give your computer away, or want to start again as on the first day. You are told what would be erased, and asked twice"
-msgstr "Falls Sie Ihren Rechner weggeben oder wie am ersten Tag neu anfangen wollen. Ihnen wird gesagt, was gelöscht würde, und Sie werden zweimal gefragt"
+msgid "Erase the settings and the accounts, never the photos"
+msgstr "Löscht die Einstellungen und die Konten, niemals die Fotos"
 
-msgid "Erase all that rangée keeps on your computer"
-msgstr "Alles löschen, was rangée auf Ihrem Rechner aufbewahrt"
-
-msgid "rangée closes, and opens again as on the first day. Your photos, your libraries and your online backup are not touched."
-msgstr "rangée schließt sich und öffnet sich danach wieder wie am ersten Tag. Ihre Fotos, Ihre Sammlungen und Ihre Online-Sicherung bleiben unberührt."
+msgid "rangée closes, and opens again as on the first day. Your photos, your libraries and your online backup are not touched. Export your accounts first, in the Accounts tab: you can then import them again."
+msgstr "rangée schließt sich und öffnet sich wieder wie am ersten Tag. Ihre Fotos, Ihre Sammlungen und Ihre Online-Sicherung werden nicht angerührt. Exportieren Sie zuerst Ihre Konten, im Reiter Konten: Danach können Sie sie wieder importieren."
 
 msgid "Copy: the photos stay there"
 msgstr "Kopieren: Die Fotos bleiben dort"

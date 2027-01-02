@@ -2764,16 +2764,21 @@ una mappa.
 
 ### Ricominciare da zero
 
-**Reimposta *rangée*…**, in fondo a **Generale**, cancella tutto ciò che
-*rangée* conserva sul proprio computer: le impostazioni, i messaggi, l'elenco
-delle raccolte, i backup con le loro passphrase, e gli account con le loro
-chiavi e password. La domanda viene posta due volte, e la seconda volta bisogna
-scrivere `RESET`. Poi *rangée* si chiude, e si riapre come il primo giorno.
+**Reimposta le impostazioni…**, in fondo a **Generale**, **non cancella mai le
+foto**. Le raccolte, con i loro album, cuori, parole chiave e nomi, non vengono
+toccate, e nemmeno il backup online e ciò che è stato condiviso.
 
-Nessuna raccolta viene toccata: le foto, gli album, i cuori, le parole chiave e
-i nomi restano. Restano anche il backup online e ciò che è stato condiviso.
-Annotare prima le chiavi e le passphrase: senza di esse, nessuno potrà riaprire
-il backup online.
+Cancella ciò che *rangée* conserva sul proprio computer: le impostazioni, i
+messaggi, l'elenco delle raccolte, i backup con le loro passphrase, e gli
+account con le loro chiavi e password.
+
+**Esportare prima gli account**, con **Esporta gli account…**: la finestra che
+pone la domanda ha un pulsante per farlo. Il file contiene gli account e le
+passphrase dei backup, e si può importare in seguito. Senza la sua passphrase,
+nessuno potrà riaprire il backup online.
+
+*rangée* pone la domanda due volte, e la seconda volta bisogna scrivere `RESET`.
+Poi si chiude, e si riapre come il primo giorno.
 
 ## Tastiera
 

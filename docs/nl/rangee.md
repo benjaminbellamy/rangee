@@ -2812,16 +2812,21 @@ tekenen.
 
 ### Helemaal opnieuw beginnen
 
-***rangée* opnieuw instellen…**, onderaan bij **Algemeen**, wist alles wat
-*rangée* op uw computer bewaart: uw instellingen, uw berichten, de lijst van uw
-verzamelingen, uw back-ups met hun wachtwoordzinnen, en uw accounts met hun
-sleutels en wachtwoorden. Het wordt twee keer gevraagd, en de tweede keer typt
-u `RESET`. Daarna sluit *rangée*, en opent het weer zoals op de eerste dag.
+**De instellingen terugzetten…**, onderaan bij **Algemeen**, **wist nooit uw
+foto’s**. Uw verzamelingen, met hun albums, hartjes, trefwoorden en namen,
+worden niet aangeraakt, en uw online back-up en wat u hebt gedeeld evenmin.
 
-Geen enkele verzameling wordt aangeraakt: uw foto’s, albums, hartjes,
-trefwoorden en namen blijven. Uw online back-up en wat u hebt gedeeld, blijven
-ook. Schrijf eerst uw sleutels en wachtwoordzinnen op: zonder die kan niemand
-de online back-up nog openen.
+Gewist wordt wat *rangée* op uw computer bewaart: uw instellingen, uw berichten,
+de lijst van uw verzamelingen, uw back-ups met hun wachtwoordzinnen, en uw
+accounts met hun sleutels en wachtwoorden.
+
+**Exporteer eerst uw accounts**, met **De accounts exporteren…**: het venster
+dat de vraag stelt, heeft er een knop voor. Het bestand bevat uw accounts en de
+wachtwoordzinnen van uw back-ups, en u kunt het daarna importeren. Zonder de
+bijbehorende wachtwoordzin kan niemand uw online back-up nog openen.
+
+*rangée* vraagt het twee keer, en de tweede keer typt u `RESET`. Daarna sluit
+het, en opent het weer zoals op de eerste dag.
 
 ## Toetsenbord
 

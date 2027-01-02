@@ -2614,15 +2614,21 @@ place or draw a map.
 
 ### Starting again from nothing
 
-**Reset *rangée*…**, at the bottom of **General**, erases all that *rangée*
-keeps on your computer: your settings, your messages, the list of your
-libraries, your backups with their passphrases, and your accounts with their
-keys and passwords. It asks twice, and the second time you type `RESET`.
-*rangée* then closes, and opens again as on the first day.
+**Reset the settings…**, at the bottom of **General**, **never erases your
+photos**. Your libraries, with their albums, hearts, keywords and names, are not
+touched, nor are your online backup and what you shared.
 
-No library is touched: your photos, albums, hearts, keywords and names stay.
-Your online backup and what you shared stay too. Write down your keys and
-passphrases first: without them, nobody can open the online backup again.
+It erases what *rangée* keeps on your computer: your settings, your messages,
+the list of your libraries, your backups with their passphrases, and your
+accounts with their keys and passwords.
+
+**Export your accounts first**, with **Export the accounts…**: the window that
+asks has a button for it. The file holds your accounts and the passphrases of
+your backups, and you can import it afterwards. Without its passphrase, nobody
+can open your online backup again.
+
+*rangée* asks twice, and the second time you type `RESET`. It then closes, and
+opens again as on the first day.
 
 ## Keyboard
 

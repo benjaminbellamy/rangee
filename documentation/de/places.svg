@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="716" viewBox="0 0 1000 716" font-family="sans-serif" font-size="14">
+  <title>Wo Ihre Alben sind: Sammlungen, Kopien, Sicherungen und geteilte Fotos</title>
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+  <style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"] { fill: #e8eaed; }
+[stroke="#1f2328"] { stroke: #e8eaed; }
+[fill="#57606a"] { fill: #a9b1ba; }
+[stroke="#57606a"] { stroke: #a9b1ba; }
+[fill="#f3f4f6"] { fill: #35383d; }
+[stroke="#f3f4f6"] { stroke: #35383d; }
+[fill="#c2410c"] { fill: #f0793a; }
+[stroke="#c2410c"] { stroke: #f0793a; }
+[fill="#0073e5"] { fill: #62a0ea; }
+[stroke="#0073e5"] { stroke: #62a0ea; }
+[fill="#308280"] { fill: #5fb8b5; }
+[stroke="#308280"] { stroke: #5fb8b5; }
+[fill="#4b8501"] { fill: #8fc74a; }
+[stroke="#4b8501"] { stroke: #8fc74a; }
+[fill="#7764d8"] { fill: #b0a4f5; }
+[stroke="#7764d8"] { stroke: #b0a4f5; }
+[fill="#c88800"] { fill: #e5b040; }
+[stroke="#c88800"] { stroke: #e5b040; }
+[fill="#c4123a"] { fill: #ff7a90; }
+[stroke="#c4123a"] { stroke: #ff7a90; }
+rect[fill="#ffffff"] { fill: #1f2125; }
+}
+  </style>
+  <rect x="20" y="20" width="960" height="60" rx="14" fill="#da3450"/>
+  <text x="500" y="45" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="20">rangée</text>
+  <text x="500" y="67" text-anchor="middle" fill="#ffffff" font-size="12">auf Ihrem Rechner: weiß, was jeder Ort enthält, auch wenn eine Sammlung nicht verbunden ist</text>
+  <rect x="20" y="104" width="400" height="216" rx="12" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
+  <text font-weight="bold" font-size="16" x="36" y="130" text-anchor="start" fill="#0073e5">Ihre Sammlungen</text>
+  <text x="36" y="150" text-anchor="start" fill="#1f2328" font-size="12">Sie sehen und ändern die Alben der offenen Sammlungen.</text>
+  <rect x="32" y="164" width="376" height="42" rx="8" fill="#0073e5" fill-opacity="0.12"/>
+  <text x="46" y="190" text-anchor="start" fill="#1f2328">Laptop</text>
+  <rect x="200" y="173" width="43" height="24" rx="12" fill="#ffffff" stroke="#0073e5" stroke-width="1.5"/>
+  <text x="221" y="190" text-anchor="middle" fill="#1f2328" font-size="12">Rom</text>
+  <rect x="32" y="214" width="376" height="42" rx="8" fill="#0073e5" fill-opacity="0.12"/>
+  <text x="46" y="240" text-anchor="start" fill="#1f2328">Externe Festplatte</text>
+  <rect x="200" y="223" width="104" height="24" rx="12" fill="#ffffff" stroke="#0073e5" stroke-width="1.5"/>
+  <text x="252" y="240" text-anchor="middle" fill="#1f2328" font-size="12">Weihnachten</text>
+  <rect x="312" y="223" width="66" height="24" rx="12" fill="#ffffff" stroke="#0073e5" stroke-width="1.5"/>
+  <text x="345" y="240" text-anchor="middle" fill="#1f2328" font-size="12">Garten</text>
+  <rect x="32" y="264" width="376" height="42" rx="8" fill="#0073e5" fill-opacity="0.12"/>
+  <text x="46" y="290" text-anchor="start" fill="#1f2328">NAS</text>
+  <rect x="200" y="273" width="73" height="24" rx="12" fill="#ffffff" stroke="#0073e5" stroke-width="1.5"/>
+  <text x="237" y="290" text-anchor="middle" fill="#1f2328" font-size="12">Familie</text>
+  <rect x="20" y="350" width="400" height="116" rx="12" fill="#57606a" fill-opacity="0.04" stroke="#57606a" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text font-weight="bold" font-size="16" x="36" y="376" text-anchor="start" fill="#57606a">Alte Sammlungen</text>
+  <text x="36" y="396" text-anchor="start" fill="#1f2328" font-size="12">Voll, in der Schublade: Die Suche nennt die richtige.</text>
+  <rect x="32" y="410" width="376" height="42" rx="8" fill="#57606a" fill-opacity="0.12"/>
+  <text x="46" y="436" text-anchor="start" fill="#1f2328">Externe Festplatte</text>
+  <rect x="200" y="419" width="81" height="24" rx="12" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+  <text x="240" y="436" text-anchor="middle" fill="#1f2328" font-size="12">Kindheit</text>
+  <rect x="560" y="104" width="420" height="166" rx="12" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
+  <text font-weight="bold" font-size="16" x="576" y="130" text-anchor="start" fill="#4b8501">Kopien</text>
+  <text x="576" y="150" text-anchor="start" fill="#1f2328" font-size="12">Ganze Alben, für jedes Programm lesbar.</text>
+  <rect x="572" y="164" width="396" height="42" rx="8" fill="#4b8501" fill-opacity="0.12"/>
+  <text x="586" y="190" text-anchor="start" fill="#1f2328">NAS</text>
+  <rect x="740" y="173" width="104" height="24" rx="12" fill="#ffffff" stroke="#4b8501" stroke-width="1.5"/>
+  <text x="792" y="190" text-anchor="middle" fill="#1f2328" font-size="12">Weihnachten</text>
+  <rect x="852" y="173" width="66" height="24" rx="12" fill="#ffffff" stroke="#4b8501" stroke-width="1.5"/>
+  <text x="885" y="190" text-anchor="middle" fill="#1f2328" font-size="12">Garten</text>
+  <rect x="572" y="214" width="396" height="42" rx="8" fill="#4b8501" fill-opacity="0.12"/>
+  <text x="586" y="240" text-anchor="start" fill="#1f2328">Externe Festplatte</text>
+  <rect x="740" y="223" width="43" height="24" rx="12" fill="#ffffff" stroke="#4b8501" stroke-width="1.5"/>
+  <text x="761" y="240" text-anchor="middle" fill="#1f2328" font-size="12">Rom</text>
+  <rect x="560" y="290" width="420" height="166" rx="12" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
+  <text font-weight="bold" font-size="16" x="576" y="316" text-anchor="start" fill="#7764d8">Sicherungen</text>
+  <text x="576" y="336" text-anchor="start" fill="#1f2328" font-size="12">Ganze Alben, verschlüsselt: zum Wiederherstellen.</text>
+  <rect x="572" y="350" width="396" height="42" rx="8" fill="#7764d8" fill-opacity="0.12"/>
+  <text x="586" y="376" text-anchor="start" fill="#1f2328">Ihr S3</text>
+  <rect x="740" y="359" width="104" height="24" rx="12" fill="#ffffff" stroke="#7764d8" stroke-width="1.5"/>
+  <text x="792" y="376" text-anchor="middle" fill="#1f2328" font-size="12">Weihnachten</text>
+  <rect x="852" y="359" width="66" height="24" rx="12" fill="#ffffff" stroke="#7764d8" stroke-width="1.5"/>
+  <text x="885" y="376" text-anchor="middle" fill="#1f2328" font-size="12">Garten</text>
+  <rect x="572" y="400" width="396" height="42" rx="8" fill="#7764d8" fill-opacity="0.12"/>
+  <text x="586" y="426" text-anchor="start" fill="#1f2328">FTP</text>
+  <rect x="740" y="409" width="43" height="24" rx="12" fill="#ffffff" stroke="#7764d8" stroke-width="1.5"/>
+  <text x="761" y="426" text-anchor="middle" fill="#1f2328" font-size="12">Rom</text>
+  <rect x="791" y="409" width="73" height="24" rx="12" fill="#ffffff" stroke="#7764d8" stroke-width="1.5"/>
+  <text x="828" y="426" text-anchor="middle" fill="#1f2328" font-size="12">Familie</text>
+  <rect x="560" y="476" width="420" height="216" rx="12" fill="#c88800" fill-opacity="0.12" stroke="#c88800" stroke-width="1.5"/>
+  <text font-weight="bold" font-size="16" x="576" y="502" text-anchor="start" fill="#c88800">Geteilt</text>
+  <text x="576" y="522" text-anchor="start" fill="#1f2328" font-size="12">Beliebige Fotos, für andere zu sehen.</text>
+  <rect x="572" y="536" width="396" height="42" rx="8" fill="#c88800" fill-opacity="0.12"/>
+  <text x="586" y="562" text-anchor="start" fill="#1f2328">Webseite: Ihr S3</text>
+  <rect x="740" y="545" width="104" height="24" rx="12" fill="#ffffff" stroke="#c88800" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="792" y="562" text-anchor="middle" fill="#1f2328" font-size="12">Weihnachten</text>
+  <rect x="572" y="586" width="396" height="42" rx="8" fill="#c88800" fill-opacity="0.12"/>
+  <text x="586" y="612" text-anchor="start" fill="#1f2328">Webseite per FTP</text>
+  <rect x="740" y="595" width="43" height="24" rx="12" fill="#ffffff" stroke="#c88800" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="761" y="612" text-anchor="middle" fill="#1f2328" font-size="12">Rom</text>
+  <rect x="572" y="636" width="396" height="42" rx="8" fill="#c88800" fill-opacity="0.12"/>
+  <text x="586" y="662" text-anchor="start" fill="#1f2328">Immich, Pixelfed</text>
+  <rect x="740" y="645" width="66" height="24" rx="12" fill="#ffffff" stroke="#c88800" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="773" y="662" text-anchor="middle" fill="#1f2328" font-size="12">Garten</text>
+  <defs><marker id="tip4b8501" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b8501"/></marker></defs>
+  <line x1="420" y1="180" x2="556" y2="180" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)"/>
+  <defs><marker id="tip7764d8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7764d8"/></marker></defs>
+  <line x1="420" y1="240" x2="556" y2="366" stroke="#7764d8" stroke-width="1.5" marker-end="url(#tip7764d8)"/>
+  <defs><marker id="tipc88800" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c88800"/></marker></defs>
+  <line x1="420" y1="300" x2="556" y2="560" stroke="#c88800" stroke-width="1.5" marker-end="url(#tipc88800)"/>
+  <text x="554" y="170" text-anchor="end" fill="#4b8501">Synchronisieren</text>
+  <text x="554" y="262" text-anchor="end" fill="#7764d8">Sichern</text>
+  <text x="554" y="394" text-anchor="end" fill="#c88800">Teilen</text>
+</svg>

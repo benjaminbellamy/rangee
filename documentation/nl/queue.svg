@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="400" viewBox="0 0 860 400" font-family="sans-serif" font-size="14">
+  <title>De wachtrij van te verwerken albums</title>
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+  <style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"] { fill: #e8eaed; }
+[stroke="#1f2328"] { stroke: #e8eaed; }
+[fill="#57606a"] { fill: #a9b1ba; }
+[stroke="#57606a"] { stroke: #a9b1ba; }
+[fill="#f3f4f6"] { fill: #35383d; }
+[stroke="#f3f4f6"] { stroke: #35383d; }
+[fill="#c2410c"] { fill: #f0793a; }
+[stroke="#c2410c"] { stroke: #f0793a; }
+[fill="#0073e5"] { fill: #62a0ea; }
+[stroke="#0073e5"] { stroke: #62a0ea; }
+[fill="#308280"] { fill: #5fb8b5; }
+[stroke="#308280"] { stroke: #5fb8b5; }
+[fill="#4b8501"] { fill: #8fc74a; }
+[stroke="#4b8501"] { stroke: #8fc74a; }
+[fill="#7764d8"] { fill: #b0a4f5; }
+[stroke="#7764d8"] { stroke: #b0a4f5; }
+[fill="#c88800"] { fill: #e5b040; }
+[stroke="#c88800"] { stroke: #e5b040; }
+rect[fill="#ffffff"] { fill: #1f2125; }
+}
+  </style>
+  <rect x="30" y="40" width="225" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="142.5" y="71.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Pagina Importeren</text>
+  <text x="142.5" y="89.0" text-anchor="middle" fill="#1f2328" font-size="12">vier vakjes</text>
+  <rect x="30" y="140" width="225" height="70" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="142.5" y="171.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Menu van een album</text>
+  <text x="142.5" y="189.0" text-anchor="middle" fill="#1f2328" font-size="12">Analyseren</text>
+  <rect x="290" y="70" width="200" height="110" rx="8" fill="#f3f4f6" stroke="#c2410c" stroke-width="2"/>
+  <text x="390" y="96" text-anchor="middle" fill="#1f2328" font-weight="bold">Wachtrij</text>
+  <text x="390" y="120" text-anchor="middle" fill="#1f2328" font-size="12">één regel per album,</text>
+  <text x="390" y="138" text-anchor="middle" fill="#1f2328" font-size="12">in de verzameling,</text>
+  <text x="390" y="156" text-anchor="middle" fill="#1f2328" font-size="12">herschikt of gepauzeerd</text>
+  <line x1="255" y1="85" x2="287" y2="105" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <line x1="255" y1="165" x2="287" y2="145" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="580" y="20" width="250" height="65" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="705.0" y="48.5" text-anchor="middle" fill="#1f2328" font-weight="bold">1. Kwaliteit en gelijkende foto’s</text>
+  <text x="705.0" y="66.5" text-anchor="middle" fill="#1f2328" font-size="12">fonkelingen, groepen</text>
+  <line x1="490" y1="125" x2="577" y2="52" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="580" y="102" width="250" height="65" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="705.0" y="130.5" text-anchor="middle" fill="#1f2328" font-weight="bold">2. Personen zoeken</text>
+  <text x="705.0" y="148.5" text-anchor="middle" fill="#1f2328" font-size="12">gezichten, per persoon</text>
+  <line x1="490" y1="125" x2="577" y2="134" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="580" y="184" width="250" height="65" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="705.0" y="212.5" text-anchor="middle" fill="#1f2328" font-weight="bold">3. Tekst lezen</text>
+  <text x="705.0" y="230.5" text-anchor="middle" fill="#1f2328" font-size="12">borden, menukaarten, affiches</text>
+  <line x1="490" y1="125" x2="577" y2="216" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="580" y="266" width="250" height="65" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="705.0" y="294.5" text-anchor="middle" fill="#1f2328" font-weight="bold">4. Foto’s beschrijven</text>
+  <text x="705.0" y="312.5" text-anchor="middle" fill="#1f2328" font-size="12">bijschrift, trefwoorden, door Ollama</text>
+  <line x1="490" y1="125" x2="577" y2="298" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <text x="30" y="360" text-anchor="start" fill="#57606a" font-size="12">Er wordt niets berekend tenzij erom is gevraagd.</text>
+  <text x="30" y="378" text-anchor="start" fill="#57606a" font-size="12">Beschrijven vereist kwaliteit en gelijkende foto’s: bijna identieke foto’s delen één beschrijving.</text>
+</svg>

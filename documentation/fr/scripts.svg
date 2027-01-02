@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="sans-serif" font-size="14">
+  <title>Ce qu’un script peut faire dans rangée, et comment</title>
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+  <style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"] { fill: #e8eaed; }
+[stroke="#1f2328"] { stroke: #e8eaed; }
+[fill="#57606a"] { fill: #a9b1ba; }
+[stroke="#57606a"] { stroke: #a9b1ba; }
+[fill="#f3f4f6"] { fill: #35383d; }
+[stroke="#f3f4f6"] { stroke: #35383d; }
+[fill="#c2410c"] { fill: #f0793a; }
+[stroke="#c2410c"] { stroke: #f0793a; }
+[fill="#0073e5"] { fill: #62a0ea; }
+[stroke="#0073e5"] { stroke: #62a0ea; }
+[fill="#308280"] { fill: #5fb8b5; }
+[stroke="#308280"] { stroke: #5fb8b5; }
+[fill="#4b8501"] { fill: #8fc74a; }
+[stroke="#4b8501"] { stroke: #8fc74a; }
+[fill="#7764d8"] { fill: #b0a4f5; }
+[stroke="#7764d8"] { stroke: #b0a4f5; }
+[fill="#c88800"] { fill: #e5b040; }
+[stroke="#c88800"] { stroke: #e5b040; }
+rect[fill="#ffffff"] { fill: #1f2125; }
+}
+  </style>
+  <rect x="20" y="30" width="219" height="86" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="129.5" y="60.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Vous le lancez</text>
+  <text x="129.5" y="78.0" text-anchor="middle" fill="#1f2328" font-size="12">sur les photos sélectionnées</text>
+  <text x="129.5" y="96.0" text-anchor="middle" fill="#1f2328" font-size="12">ou après chaque import</text>
+  <rect x="267" y="30" width="219" height="86" rx="8" fill="#f3f4f6" stroke="#c2410c" stroke-width="2"/>
+  <text x="376.5" y="60.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Le script s’exécute</text>
+  <text x="376.5" y="78.0" text-anchor="middle" fill="#1f2328" font-size="12">une fois par photo,</text>
+  <text x="376.5" y="96.0" text-anchor="middle" fill="#1f2328" font-size="12">qu’il appelle « image »</text>
+  <line x1="239" y1="73" x2="264" y2="73" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="514" y="30" width="219" height="86" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="623.5" y="60.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Vous voyez la liste</text>
+  <text x="623.5" y="78.0" text-anchor="middle" fill="#1f2328" font-size="12">de ce qui changerait :</text>
+  <text x="623.5" y="96.0" text-anchor="middle" fill="#1f2328" font-size="12">rien n’est encore écrit</text>
+  <line x1="486" y1="73" x2="511" y2="73" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="761" y="30" width="219" height="86" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="870.5" y="60.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Vous acceptez</text>
+  <text x="870.5" y="78.0" text-anchor="middle" fill="#1f2328" font-size="12">les photos changent,</text>
+  <text x="870.5" y="96.0" text-anchor="middle" fill="#1f2328" font-size="12">et vous pouvez l’annuler</text>
+  <line x1="733" y1="73" x2="758" y2="73" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <line x1="376" y1="116" x2="376" y2="147" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="20" y="150" width="960" height="390" rx="14" fill="none" stroke="#c2410c" stroke-width="2"/>
+  <text font-weight="bold" x="40" y="178" text-anchor="start" fill="#c2410c">Ce qu’on écrit dans un script, en langage Lua</text>
+  <rect x="40" y="196" width="221" height="196" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
+  <text font-weight="bold" x="56" y="222" text-anchor="start" fill="#0073e5">Il peut lire</text>
+  <text x="56" y="250" text-anchor="start" fill="#1f2328" font-size="12">nom du fichier et date</text>
+  <text x="56" y="268" text-anchor="start" fill="#1f2328" font-size="12">appareil et objectif</text>
+  <text x="56" y="286" text-anchor="start" fill="#1f2328" font-size="12">lieu, ville, pays</text>
+  <text x="56" y="304" text-anchor="start" fill="#1f2328" font-size="12">album et personnes</text>
+  <text x="56" y="322" text-anchor="start" fill="#1f2328" font-size="12">cœurs et étiquette</text>
+  <text x="56" y="340" text-anchor="start" fill="#1f2328" font-size="12">titre et légende</text>
+  <text x="56" y="358" text-anchor="start" fill="#1f2328" font-size="12">mots-clés</text>
+  <rect x="273" y="196" width="221" height="196" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
+  <text font-weight="bold" x="289" y="222" text-anchor="start" fill="#4b8501">Il peut changer</text>
+  <text x="289" y="250" text-anchor="start" fill="#1f2328" font-size="12">vos cœurs</text>
+  <text x="289" y="268" text-anchor="start" fill="#1f2328" font-size="12">l’étiquette</text>
+  <text x="289" y="286" text-anchor="start" fill="#1f2328" font-size="12">le titre</text>
+  <text x="289" y="304" text-anchor="start" fill="#1f2328" font-size="12">la légende</text>
+  <text x="289" y="322" text-anchor="start" fill="#1f2328" font-size="12">les mots-clés</text>
+  <text x="289" y="340" text-anchor="start" fill="#1f2328" font-size="12">l’album</text>
+  <text x="289" y="358" text-anchor="start" fill="#1f2328" font-size="12">la marque pour la corbeille</text>
+  <rect x="506" y="196" width="221" height="196" rx="10" fill="#7764d8" fill-opacity="0.04" stroke="#7764d8" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text font-weight="bold" x="522" y="222" text-anchor="start" fill="#7764d8">Si vous le permettez</text>
+  <text x="522" y="250" text-anchor="start" fill="#1f2328" font-size="12">interroger le LLM sur une photo,</text>
+  <text x="522" y="268" text-anchor="start" fill="#1f2328" font-size="12">lancer un autre programme,</text>
+  <text x="522" y="286" text-anchor="start" fill="#1f2328" font-size="12">qui reçoit une copie</text>
+  <text x="522" y="304" text-anchor="start" fill="#1f2328" font-size="12">de la photo,</text>
+  <text x="522" y="322" text-anchor="start" fill="#1f2328" font-size="12">jamais la photo elle-même</text>
+  <rect x="739" y="196" width="221" height="196" rx="10" fill="#57606a" fill-opacity="0.12" stroke="#57606a" stroke-width="1.5"/>
+  <text font-weight="bold" x="755" y="222" text-anchor="start" fill="#57606a">Jamais par lui-même</text>
+  <text x="755" y="250" text-anchor="start" fill="#1f2328" font-size="12">supprimer une photo</text>
+  <text x="755" y="268" text-anchor="start" fill="#1f2328" font-size="12">modifier le fichier d’une photo</text>
+  <text x="755" y="286" text-anchor="start" fill="#1f2328" font-size="12">lire vos autres fichiers</text>
+  <text x="755" y="304" text-anchor="start" fill="#1f2328" font-size="12">utiliser le réseau</text>
+  <rect x="40" y="408" width="454" height="114" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="60" y="438" xml:space="preserve" font-family="monospace" fill="#1f2328">if image.rating == 5 then</text>
+  <text x="60" y="460" xml:space="preserve" font-family="monospace" fill="#1f2328">    image.green = true</text>
+  <text x="60" y="482" xml:space="preserve" font-family="monospace" fill="#1f2328">    image:move_to(&quot;Best photos&quot;)</text>
+  <text x="60" y="504" xml:space="preserve" font-family="monospace" fill="#1f2328">end</text>
+  <text x="518" y="447" text-anchor="start" fill="#1f2328" font-weight="bold">Par exemple :</text>
+  <text x="518" y="465" text-anchor="start" fill="#1f2328" font-size="12">les photos à cinq cœurs reçoivent l’étiquette verte,</text>
+  <text x="518" y="483" text-anchor="start" fill="#1f2328" font-size="12">et vont dans l’album « Best photos ».</text>
+</svg>

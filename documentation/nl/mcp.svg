@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="514" viewBox="0 0 1000 514" font-family="sans-serif" font-size="14">
+  <title>Hoe uw AI-assistent met rangée werkt, via MCP</title>
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+  <style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"] { fill: #e8eaed; }
+[stroke="#1f2328"] { stroke: #e8eaed; }
+[fill="#57606a"] { fill: #a9b1ba; }
+[stroke="#57606a"] { stroke: #a9b1ba; }
+[fill="#f3f4f6"] { fill: #35383d; }
+[stroke="#f3f4f6"] { stroke: #35383d; }
+[fill="#c2410c"] { fill: #f0793a; }
+[stroke="#c2410c"] { stroke: #f0793a; }
+[fill="#0073e5"] { fill: #62a0ea; }
+[stroke="#0073e5"] { stroke: #62a0ea; }
+[fill="#308280"] { fill: #5fb8b5; }
+[stroke="#308280"] { stroke: #5fb8b5; }
+[fill="#4b8501"] { fill: #8fc74a; }
+[stroke="#4b8501"] { stroke: #8fc74a; }
+[fill="#7764d8"] { fill: #b0a4f5; }
+[stroke="#7764d8"] { stroke: #b0a4f5; }
+[fill="#c88800"] { fill: #e5b040; }
+[stroke="#c88800"] { stroke: #e5b040; }
+[fill="#c4123a"] { fill: #ff7a90; }
+[stroke="#c4123a"] { stroke: #ff7a90; }
+rect[fill="#ffffff"] { fill: #1f2125; }
+}
+  </style>
+  <rect x="20" y="30" width="189" height="86" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="114.5" y="60.0" text-anchor="middle" fill="#1f2328" font-weight="bold">U</text>
+  <text x="114.5" y="78.0" text-anchor="middle" fill="#1f2328" font-size="12">vraagt in uw eigen woorden</text>
+  <text x="114.5" y="96.0" text-anchor="middle" fill="#1f2328" font-size="12">en leest het antwoord</text>
+  <rect x="277" y="30" width="189" height="86" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="371.5" y="60.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Uw AI-assistent</text>
+  <text x="371.5" y="78.0" text-anchor="middle" fill="#1f2328" font-size="12">begrijpt u</text>
+  <text x="371.5" y="96.0" text-anchor="middle" fill="#1f2328" font-size="12">en vraagt het rangée</text>
+  <line x1="212" y1="73" x2="274" y2="73" stroke="#57606a" stroke-width="1.5" marker-start="url(#tip)" marker-end="url(#tip)"/>
+  <rect x="534" y="30" width="189" height="86" rx="8" fill="#f3f4f6" stroke="#c2410c" stroke-width="2"/>
+  <text x="628.5" y="60.0" text-anchor="middle" fill="#1f2328" font-weight="bold">rangée</text>
+  <text x="628.5" y="78.0" text-anchor="middle" fill="#1f2328" font-size="12">zoekt, en toont hem alleen</text>
+  <text x="628.5" y="96.0" text-anchor="middle" fill="#1f2328" font-size="12">wat u toestaat</text>
+  <line x1="469" y1="73" x2="531" y2="73" stroke="#57606a" stroke-width="1.5" marker-start="url(#tip)" marker-end="url(#tip)"/>
+  <text x="500.0" y="67.0" text-anchor="middle" fill="#57606a" font-size="12">MCP</text>
+  <rect x="791" y="30" width="189" height="86" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="885.5" y="60.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Uw foto’s</text>
+  <text x="885.5" y="78.0" text-anchor="middle" fill="#1f2328" font-size="12">in uw importverzameling,</text>
+  <text x="885.5" y="96.0" text-anchor="middle" fill="#1f2328" font-size="12">hun bestanden wijzigen nooit</text>
+  <line x1="726" y1="73" x2="788" y2="73" stroke="#57606a" stroke-width="1.5" marker-start="url(#tip)" marker-end="url(#tip)"/>
+  <text x="371.5" y="138" text-anchor="middle" fill="#c2410c" font-size="12">vaak op de computers van een bedrijf</text>
+  <text x="757" y="138" text-anchor="middle" fill="#4b8501" font-size="12">altijd op uw computer</text>
+  <rect x="20" y="160" width="960" height="220" rx="14" fill="none" stroke="#c2410c" stroke-width="2"/>
+  <text font-weight="bold" x="40" y="188" text-anchor="start" fill="#c2410c">MCP staat standaard uit: u zet het aan en kiest wat hij mag doen</text>
+  <rect x="40" y="204" width="221" height="158" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
+  <text font-weight="bold" x="56" y="230" text-anchor="start" fill="#0073e5">Als hij mag kijken</text>
+  <text x="56" y="258" text-anchor="start" fill="#1f2328" font-size="12">albums en datums</text>
+  <text x="56" y="276" text-anchor="start" fill="#1f2328" font-size="12">hartjes en labels</text>
+  <text x="56" y="294" text-anchor="start" fill="#1f2328" font-size="12">titels en bijschriften</text>
+  <text x="56" y="312" text-anchor="start" fill="#1f2328" font-size="12">trefwoorden</text>
+  <text x="56" y="330" text-anchor="start" fill="#1f2328" font-size="12">camera’s en lenzen</text>
+  <rect x="273" y="204" width="221" height="158" rx="10" fill="#7764d8" fill-opacity="0.04" stroke="#7764d8" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text font-weight="bold" x="289" y="230" text-anchor="start" fill="#7764d8">Elk als u het toestaat</text>
+  <text x="289" y="258" text-anchor="start" fill="#1f2328" font-size="12">wie er op de foto’s staan</text>
+  <text x="289" y="276" text-anchor="start" fill="#1f2328" font-size="12">waar ze zijn gemaakt</text>
+  <text x="289" y="294" text-anchor="start" fill="#1f2328" font-size="12">de tekst die erop is gelezen</text>
+  <text x="289" y="312" text-anchor="start" fill="#1f2328" font-size="12">de foto’s, als kleine kopieën</text>
+  <rect x="506" y="204" width="221" height="158" rx="10" fill="#4b8501" fill-opacity="0.04" stroke="#4b8501" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text font-weight="bold" x="522" y="230" text-anchor="start" fill="#4b8501">Hij stelt voor, u beslist</text>
+  <text x="522" y="258" text-anchor="start" fill="#1f2328" font-size="12">hartjes en labels</text>
+  <text x="522" y="276" text-anchor="start" fill="#1f2328" font-size="12">titels en bijschriften</text>
+  <text x="522" y="294" text-anchor="start" fill="#1f2328" font-size="12">trefwoorden</text>
+  <text x="522" y="312" text-anchor="start" fill="#1f2328" font-size="12">een ander album</text>
+  <text x="522" y="330" text-anchor="start" fill="#1f2328" font-size="12">markering voor prullenbak</text>
+  <rect x="739" y="204" width="221" height="158" rx="10" fill="#57606a" fill-opacity="0.12" stroke="#57606a" stroke-width="1.5"/>
+  <text font-weight="bold" x="755" y="230" text-anchor="start" fill="#57606a">Nooit</text>
+  <text x="755" y="258" text-anchor="start" fill="#1f2328" font-size="12">een foto verwijderen</text>
+  <text x="755" y="276" text-anchor="start" fill="#1f2328" font-size="12">naar de prullenbak verplaatsen</text>
+  <text x="755" y="294" text-anchor="start" fill="#1f2328" font-size="12">het bestand van een foto wijzigen</text>
+  <text x="755" y="312" text-anchor="start" fill="#1f2328" font-size="12">schrijven zonder uw akkoord</text>
+  <rect x="20" y="400" width="474" height="94" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="40" y="433" text-anchor="start" fill="#1f2328" font-weight="bold">“Toon me mijn beste foto’s van afgelopen zomer.”</text>
+  <text x="40" y="451" text-anchor="start" fill="#1f2328" font-size="12">De assistent vraagt rangée om de foto’s van die maanden</text>
+  <text x="40" y="469" text-anchor="start" fill="#1f2328" font-size="12">met de meeste hartjes, en zegt u welke dat zijn.</text>
+  <rect x="506" y="400" width="474" height="94" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="526" y="433" text-anchor="start" fill="#1f2328" font-weight="bold">“Geef deze foto’s een titel.”</text>
+  <text x="526" y="451" text-anchor="start" fill="#1f2328" font-size="12">rangée toont u de lijst van de titels.</text>
+  <text x="526" y="469" text-anchor="start" fill="#1f2328" font-size="12">Ze worden pas geschreven als u akkoord gaat.</text>
+</svg>

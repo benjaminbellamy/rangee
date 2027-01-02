@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="480" viewBox="0 0 1000 480" font-family="sans-serif" font-size="14">
+  <title>Cómo funciona tu almacenamiento S3, y qué se factura</title>
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+  <style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"] { fill: #e8eaed; }
+[stroke="#1f2328"] { stroke: #e8eaed; }
+[fill="#57606a"] { fill: #a9b1ba; }
+[stroke="#57606a"] { stroke: #a9b1ba; }
+[fill="#f3f4f6"] { fill: #35383d; }
+[stroke="#f3f4f6"] { stroke: #35383d; }
+[fill="#c2410c"] { fill: #f0793a; }
+[stroke="#c2410c"] { stroke: #f0793a; }
+[fill="#0073e5"] { fill: #62a0ea; }
+[stroke="#0073e5"] { stroke: #62a0ea; }
+[fill="#308280"] { fill: #5fb8b5; }
+[stroke="#308280"] { stroke: #5fb8b5; }
+[fill="#4b8501"] { fill: #8fc74a; }
+[stroke="#4b8501"] { stroke: #8fc74a; }
+[fill="#7764d8"] { fill: #b0a4f5; }
+[stroke="#7764d8"] { stroke: #b0a4f5; }
+[fill="#c88800"] { fill: #e5b040; }
+[stroke="#c88800"] { stroke: #e5b040; }
+[fill="#c4123a"] { fill: #ff7a90; }
+[stroke="#c4123a"] { stroke: #ff7a90; }
+rect[fill="#ffffff"] { fill: #1f2125; }
+}
+  </style>
+  <rect x="30" y="60" width="210" height="100" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="135.0" y="97.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Tu equipo</text>
+  <text x="135.0" y="115.0" text-anchor="middle" fill="#1f2328" font-size="12">cifra las fotos,</text>
+  <text x="135.0" y="133.0" text-anchor="middle" fill="#1f2328" font-size="12">y luego las envía</text>
+  <rect x="395" y="60" width="210" height="100" rx="8" fill="#f3f4f6" stroke="#c2410c" stroke-width="2"/>
+  <text x="500.0" y="97.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Tu contenedor</text>
+  <text x="500.0" y="115.0" text-anchor="middle" fill="#1f2328" font-size="12">tus archivos, en la empresa</text>
+  <text x="500.0" y="133.0" text-anchor="middle" fill="#1f2328" font-size="12">que te alquila el espacio</text>
+  <rect x="760" y="60" width="210" height="100" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="865.0" y="97.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Tus visitantes</text>
+  <text x="865.0" y="115.0" text-anchor="middle" fill="#1f2328" font-size="12">abren un álbum que compartes</text>
+  <text x="865.0" y="133.0" text-anchor="middle" fill="#1f2328" font-size="12">como página web</text>
+  <defs><marker id="tip4b8501" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b8501"/></marker></defs>
+  <line x1="240" y1="90" x2="391" y2="90" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)"/>
+  <text x="317" y="80" text-anchor="middle" fill="#4b8501">Subida</text>
+  <defs><marker id="tipc88800" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c88800"/></marker></defs>
+  <line x1="395" y1="135" x2="244" y2="135" stroke="#c88800" stroke-width="1.5" marker-end="url(#tipc88800)"/>
+  <text x="317" y="158" text-anchor="middle" fill="#c88800">Descarga</text>
+  <defs><marker id="tipc88800" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c88800"/></marker></defs>
+  <line x1="605" y1="110" x2="756" y2="110" stroke="#c88800" stroke-width="1.5" marker-end="url(#tipc88800)"/>
+  <text x="681" y="100" text-anchor="middle" fill="#c88800">Descarga</text>
+  <text font-weight="bold" x="500" y="215" text-anchor="middle" fill="#1f2328">Lo que suma la factura</text>
+  <rect x="30" y="240" width="176" height="150" rx="10" fill="#c2410c" fill-opacity="0.12" stroke="#c2410c" stroke-width="1.5"/>
+  <text font-weight="bold" x="118" y="268" text-anchor="middle" fill="#c2410c">Almacenamiento</text>
+  <text x="118" y="296" text-anchor="middle" fill="#1f2328" font-size="12">lo que guardas,</text>
+  <text x="118" y="314" text-anchor="middle" fill="#1f2328" font-size="12">durante el tiempo</text>
+  <text x="118" y="332" text-anchor="middle" fill="#1f2328" font-size="12">que lo guardas</text>
+  <text x="118" y="372" text-anchor="middle" fill="#c2410c">siempre</text>
+  <rect x="221" y="240" width="176" height="150" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
+  <text font-weight="bold" x="309" y="268" text-anchor="middle" fill="#4b8501">Subida</text>
+  <text x="309" y="296" text-anchor="middle" fill="#1f2328" font-size="12">lo que envías</text>
+  <text x="309" y="314" text-anchor="middle" fill="#1f2328" font-size="12">al contenedor</text>
+  <text x="309" y="332" text-anchor="middle" fill="#1f2328" font-size="12">(«ingress»)</text>
+  <text x="309" y="372" text-anchor="middle" fill="#4b8501">casi siempre gratis</text>
+  <rect x="412" y="240" width="176" height="150" rx="10" fill="#c88800" fill-opacity="0.12" stroke="#c88800" stroke-width="1.5"/>
+  <text font-weight="bold" x="500" y="268" text-anchor="middle" fill="#c88800">Descarga</text>
+  <text x="500" y="296" text-anchor="middle" fill="#1f2328" font-size="12">todo lo que sale</text>
+  <text x="500" y="314" text-anchor="middle" fill="#1f2328" font-size="12">del contenedor</text>
+  <text x="500" y="332" text-anchor="middle" fill="#1f2328" font-size="12">(«egress»)</text>
+  <text x="500" y="372" text-anchor="middle" fill="#c88800">gratis o no</text>
+  <rect x="603" y="240" width="176" height="150" rx="10" fill="#c88800" fill-opacity="0.12" stroke="#c88800" stroke-width="1.5"/>
+  <text font-weight="bold" x="691" y="268" text-anchor="middle" fill="#c88800">Peticiones</text>
+  <text x="691" y="296" text-anchor="middle" fill="#1f2328" font-size="12">cada archivo enviado,</text>
+  <text x="691" y="314" text-anchor="middle" fill="#1f2328" font-size="12">leído</text>
+  <text x="691" y="332" text-anchor="middle" fill="#1f2328" font-size="12">o listado</text>
+  <text x="691" y="372" text-anchor="middle" fill="#c88800">gratis o no</text>
+  <rect x="794" y="240" width="176" height="150" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
+  <text font-weight="bold" x="882" y="268" text-anchor="middle" fill="#7764d8">Almacenamiento frío</text>
+  <text x="882" y="296" text-anchor="middle" fill="#1f2328" font-size="12">un precio por leer,</text>
+  <text x="882" y="314" text-anchor="middle" fill="#1f2328" font-size="12">y un número de días</text>
+  <text x="882" y="332" text-anchor="middle" fill="#1f2328" font-size="12">que se pagan como mínimo</text>
+  <text x="882" y="372" text-anchor="middle" fill="#7764d8">si lo eliges</text>
+  <text x="500" y="430" text-anchor="middle" fill="#57606a" font-size="12">Cada empresa tiene sus propios precios.</text>
+  <text x="500" y="448" text-anchor="middle" fill="#57606a" font-size="12">En OVH, con el tipo Standard, solo se paga el almacenamiento.</text>
+</svg>

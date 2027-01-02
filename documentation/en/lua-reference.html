@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lua reference · rangée</title>
+<link rel="icon" href="../../rangee.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../en/lua-reference.html">
+<link rel="alternate" hreflang="fr" href="../fr/lua-reference.html">
+<link rel="alternate" hreflang="de" href="../de/lua-reference.html">
+<link rel="alternate" hreflang="es" href="../es/lua-reference.html">
+<link rel="alternate" hreflang="it" href="../it/lua-reference.html">
+<link rel="alternate" hreflang="nl" href="../nl/lua-reference.html">
+<link rel="stylesheet" href="../documentation.css">
+<script src="../documentation.js" defer></script>
+</head>
+<body>
+<header>
+<div>
+<button id="open-index" type="button" title="Contents" aria-label="Contents"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+<div class="field" role="search"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 6.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zM10 10l4 4"/></svg><input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search the documentation" aria-label="Search the documentation" title="Finds the texts that hold all these words (Ctrl+F). Enter goes to the next one, Shift+Enter to the one before"></div>
+<button id="before" type="button" disabled title="The one before (Shift+Enter)" aria-label="The one before (Shift+Enter)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 11l6-6 6 6"/></svg></button>
+<button id="next" type="button" disabled title="The next one (Enter)" aria-label="The next one (Enter)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6"/></svg></button>
+<span id="told" role="status" data-none="Not found"></span>
+</div>
+<nav aria-label="Documentation">
+<a href="./" title="When you want to know how to do something in rangée">Manual</a>
+<a href="lua-reference.html" title="When you write a script: every word it can use, with an example" aria-current="page">Lua reference</a>
+<a href="ai.html" title="When you want to install Ollama and its models, or let an AI assistant in">AI tools</a>
+</nav>
+<div class="end" title="For when you would rather read the documentation in another language">
+<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.250 0.500h1.500V2H9.500v1.500H8C7.600 4.900 6.900 6.100 6 7.100L7.200 8 6.500 9.400 4.950 8.200C3.900 9.100 2.700 9.800 1.300 10.300L0.700 8.900C1.900 8.500 2.950 7.900 3.850 7.200 3.100 6.300 2.500 5.300 2.100 4.200H3.700C4 4.900 4.400 5.500 4.900 6.100 5.600 5.300 6.100 4.500 6.400 3.500H0.500V2H4.250z"/><path fill-rule="evenodd" d="M10.300 6.500h1.400L15.500 15.500H13.850L12.950 13.300H9.050L8.150 15.500H6.500zM11 8.600L9.650 11.850h2.700z"/></svg>
+<select id="language" aria-label="For when you would rather read the documentation in another language">
+<option value="../en/lua-reference.html" lang="en" selected>English</option>
+<option value="../fr/lua-reference.html" lang="fr">Français</option>
+<option value="../de/lua-reference.html" lang="de">Deutsch</option>
+<option value="../es/lua-reference.html" lang="es">Español</option>
+<option value="../it/lua-reference.html" lang="it">Italiano</option>
+<option value="../nl/lua-reference.html" lang="nl">Nederlands</option>
+</select>
+<a href="../../" title="rangée"><img src="../../rangee.svg" alt="rangée" width="28" height="28" style="margin:0"></a>
+</div>
+</header>
+<nav id="index" aria-label="Contents">
+<a href="#lua-reference" class="level1">Lua reference</a>
+<a href="#the-photo--to-read" class="level2">The photo › To read</a>
+<a href="#imagefilename" class="level3"><code>image.filename</code></a>
+<a href="#imageexifdatetimetaken" class="level3"><code>image.exif_datetime_taken</code></a>
+<a href="#imageexifmodel" class="level3"><code>image.exif_model</code></a>
+<a href="#imageexiflens" class="level3"><code>image.exif_lens</code></a>
+<a href="#imagelatitude" class="level3"><code>image.latitude</code></a>
+<a href="#imagelongitude" class="level3"><code>image.longitude</code></a>
+<a href="#imagecountry" class="level3"><code>image.country</code></a>
+<a href="#imagecity" class="level3"><code>image.city</code></a>
+<a href="#imagealbum" class="level3"><code>image.album</code></a>
+<a href="#imagepeople" class="level3"><code>image.people</code></a>
+<a href="#imagemarked" class="level3"><code>image.marked</code></a>
+<a href="#the-photo--to-read-and-change" class="level2">The photo › To read and change</a>
+<a href="#imagerating" class="level3"><code>image.rating</code></a>
+<a href="#imagetitle" class="level3"><code>image.title</code></a>
+<a href="#imagedescription" class="level3"><code>image.description</code></a>
+<a href="#imagered" class="level3"><code>image.red</code></a>
+<a href="#imageyellow" class="level3"><code>image.yellow</code></a>
+<a href="#imagegreen" class="level3"><code>image.green</code></a>
+<a href="#imageblue" class="level3"><code>image.blue</code></a>
+<a href="#imagepurple" class="level3"><code>image.purple</code></a>
+<a href="#the-photo--keywords" class="level2">The photo › Keywords</a>
+<a href="#imagehastag" class="level3"><code>image:has_tag()</code></a>
+<a href="#imagegettags" class="level3"><code>image:get_tags()</code></a>
+<a href="#imageattachtag" class="level3"><code>image:attach_tag()</code></a>
+<a href="#imagedetachtag" class="level3"><code>image:detach_tag()</code></a>
+<a href="#the-photo--album-and-trash" class="level2">The photo › Album and trash</a>
+<a href="#imagemoveto" class="level3"><code>image:move_to()</code></a>
+<a href="#imagemark" class="level3"><code>image:mark()</code></a>
+<a href="#imageunmark" class="level3"><code>image:unmark()</code></a>
+<a href="#the-photo--the-model-that-looks-at-photos" class="level2">The photo › The model that looks at photos</a>
+<a href="#imageask" class="level3"><code>image:ask()</code></a>
+<a href="#the-photo--other-programs" class="level2">The photo › Other programs</a>
+<a href="#imagerun" class="level3"><code>image:run()</code></a>
+<a href="#imagecopy" class="level3"><code>image.copy</code></a>
+<a href="#to-show-a-line" class="level2">To show a line</a>
+<a href="#print" class="level3"><code>print()</code></a>
+<a href="#the-lua-language--to-build-a-script" class="level2">The Lua language › To build a script</a>
+<a href="#--" class="level3"><code>--</code></a>
+<a href="#if--then--end" class="level3"><code>if … then … end</code></a>
+<a href="#-----" class="level3"><code>== ~= &lt; &gt; &lt;= &gt;=</code></a>
+<a href="#and-or-not" class="level3"><code>and, or, not</code></a>
+<a href="#part-43" class="level3"><code>..</code></a>
+<a href="#-------" class="level3"><code>+ - * / // % ^</code></a>
+<a href="#part-45" class="level3"><code>#</code></a>
+<a href="#local" class="level3"><code>local</code></a>
+<a href="#for--in-ipairs-do--end" class="level3"><code>for … in ipairs() do … end</code></a>
+<a href="#for---1-5-do--end" class="level3"><code>for … = 1, 5 do … end</code></a>
+<a href="#while--do--end" class="level3"><code>while … do … end</code></a>
+<a href="#break" class="level3"><code>break</code></a>
+<a href="#function--end" class="level3"><code>function … end</code></a>
+<a href="#return" class="level3"><code>return</code></a>
+<a href="#-" class="level3"><code>{ }</code></a>
+<a href="#the-lua-language--lists-and-errors" class="level2">The Lua language › Lists and errors</a>
+<a href="#ipairs" class="level3"><code>ipairs()</code></a>
+<a href="#pairs" class="level3"><code>pairs()</code></a>
+<a href="#next" class="level3"><code>next()</code></a>
+<a href="#select" class="level3"><code>select()</code></a>
+<a href="#type" class="level3"><code>type()</code></a>
+<a href="#tostring" class="level3"><code>tostring()</code></a>
+<a href="#tonumber" class="level3"><code>tonumber()</code></a>
+<a href="#assert" class="level3"><code>assert()</code></a>
+<a href="#error" class="level3"><code>error()</code></a>
+<a href="#pcall" class="level3"><code>pcall()</code></a>
+<a href="#the-lua-language--texts-string" class="level2">The Lua language › Texts: string</a>
+<a href="#stringlen" class="level3"><code>string.len()</code></a>
+<a href="#stringlower" class="level3"><code>string.lower()</code></a>
+<a href="#stringupper" class="level3"><code>string.upper()</code></a>
+<a href="#stringsub" class="level3"><code>string.sub()</code></a>
+<a href="#stringfind" class="level3"><code>string.find()</code></a>
+<a href="#stringmatch" class="level3"><code>string.match()</code></a>
+<a href="#stringgmatch" class="level3"><code>string.gmatch()</code></a>
+<a href="#stringgsub" class="level3"><code>string.gsub()</code></a>
+<a href="#stringformat" class="level3"><code>string.format()</code></a>
+<a href="#stringrep" class="level3"><code>string.rep()</code></a>
+<a href="#stringreverse" class="level3"><code>string.reverse()</code></a>
+<a href="#stringbyte" class="level3"><code>string.byte()</code></a>
+<a href="#stringchar" class="level3"><code>string.char()</code></a>
+<a href="#the-lua-language--lists-table" class="level2">The Lua language › Lists: table</a>
+<a href="#tableconcat" class="level3"><code>table.concat()</code></a>
+<a href="#tableinsert" class="level3"><code>table.insert()</code></a>
+<a href="#tableremove" class="level3"><code>table.remove()</code></a>
+<a href="#tablesort" class="level3"><code>table.sort()</code></a>
+<a href="#tableunpack" class="level3"><code>table.unpack()</code></a>
+<a href="#tablepack" class="level3"><code>table.pack()</code></a>
+<a href="#tablemove" class="level3"><code>table.move()</code></a>
+<a href="#the-lua-language--numbers-math" class="level2">The Lua language › Numbers: math</a>
+<a href="#mathfloor" class="level3"><code>math.floor()</code></a>
+<a href="#mathceil" class="level3"><code>math.ceil()</code></a>
+<a href="#mathmin" class="level3"><code>math.min()</code></a>
+<a href="#mathmax" class="level3"><code>math.max()</code></a>
+<a href="#mathabs" class="level3"><code>math.abs()</code></a>
+<a href="#mathrandom" class="level3"><code>math.random()</code></a>
+<a href="#mathrandomseed" class="level3"><code>math.randomseed()</code></a>
+<a href="#mathsqrt" class="level3"><code>math.sqrt()</code></a>
+<a href="#mathexp" class="level3"><code>math.exp()</code></a>
+<a href="#mathlog" class="level3"><code>math.log()</code></a>
+<a href="#mathfmod" class="level3"><code>math.fmod()</code></a>
+<a href="#mathmodf" class="level3"><code>math.modf()</code></a>
+<a href="#mathtype" class="level3"><code>math.type()</code></a>
+<a href="#mathtointeger" class="level3"><code>math.tointeger()</code></a>
+<a href="#mathpi" class="level3"><code>math.pi</code></a>
+<a href="#mathhuge" class="level3"><code>math.huge</code></a>
+<a href="#mathmaxinteger" class="level3"><code>math.maxinteger</code></a>
+<a href="#mathmininteger" class="level3"><code>math.mininteger</code></a>
+<a href="#mathrad" class="level3"><code>math.rad()</code></a>
+<a href="#mathdeg" class="level3"><code>math.deg()</code></a>
+<a href="#mathsin" class="level3"><code>math.sin()</code></a>
+<a href="#mathcos" class="level3"><code>math.cos()</code></a>
+<a href="#mathtan" class="level3"><code>math.tan()</code></a>
+<a href="#mathasin" class="level3"><code>math.asin()</code></a>
+<a href="#mathacos" class="level3"><code>math.acos()</code></a>
+<a href="#mathatan" class="level3"><code>math.atan()</code></a>
+<a href="#the-lua-language--letters-with-accents-utf8" class="level2">The Lua language › Letters with accents: utf8</a>
+<a href="#utf8len" class="level3"><code>utf8.len()</code></a>
+<a href="#utf8char" class="level3"><code>utf8.char()</code></a>
+<a href="#utf8codepoint" class="level3"><code>utf8.codepoint()</code></a>
+<a href="#utf8codes" class="level3"><code>utf8.codes()</code></a>
+<a href="#utf8offset" class="level3"><code>utf8.offset()</code></a>
+<a href="#utf8charpattern" class="level3"><code>utf8.charpattern</code></a>
+</nav>
+<div id="divider" role="separator" aria-orientation="vertical" aria-controls="index" aria-valuenow="25" tabindex="0"></div>
+<main tabindex="-1"><article>
+<h1 id="lua-reference">Lua reference</h1>
+<p>All that a script can use in <em>rangée</em>, each with an example. How to write a script and run it is told in <a href="index.html#scripts">the documentation</a>.</p>
+<p>What follows <code>--&gt;</code> in an example is what it prints.</p>
+<img src="../bowerbird.svg" alt="The mascot of rangée" width="150" height="115">
+<h2 id="the-photo--to-read">The photo › To read</h2>
+<h3 id="imagefilename"><code>image.filename</code></h3>
+<p>The name of the file of the photo.</p>
+<pre tabindex="0"><code><span class="function">print</span>(image.filename)</code></pre>
+<h3 id="imageexifdatetimetaken"><code>image.exif_datetime_taken</code></h3>
+<p>When the photo was taken: year, month, day, hours, minutes and seconds.</p>
+<pre tabindex="0"><code><span class="function">print</span>(image.exif_datetime_taken)</code></pre>
+<h3 id="imageexifmodel"><code>image.exif_model</code></h3>
+<p>The camera, or nil when it is not known.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.exif_model <span class="word">then</span>
+    image:attach_tag(image.exif_model)
+<span class="word">end</span></code></pre>
+<h3 id="imageexiflens"><code>image.exif_lens</code></h3>
+<p>The lens, or nil when it is not known.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.exif_lens <span class="word">then</span>
+    <span class="function">print</span>(image.exif_lens)
+<span class="word">end</span></code></pre>
+<h3 id="imagelatitude"><code>image.latitude</code></h3>
+<p>The latitude in degrees, or nil when the place is not known.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.latitude <span class="word">and</span> image.latitude &lt; 0 <span class="word">then</span>
+    <span class="function">print</span>(<span class="text">"South of the equator"</span>)
+<span class="word">end</span></code></pre>
+<h3 id="imagelongitude"><code>image.longitude</code></h3>
+<p>The longitude in degrees, or nil when the place is not known.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.longitude <span class="word">and</span> image.longitude &lt; 0 <span class="word">then</span>
+    <span class="function">print</span>(<span class="text">"West of Greenwich"</span>)
+<span class="word">end</span></code></pre>
+<h3 id="imagecountry"><code>image.country</code></h3>
+<p>The country, or nil when it is not known.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.country <span class="word">then</span>
+    image:attach_tag(image.country)
+<span class="word">end</span></code></pre>
+<h3 id="imagecity"><code>image.city</code></h3>
+<p>The city, or nil when it is not known.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.city <span class="word">and</span> image.title == <span class="text">""</span> <span class="word">then</span>
+    image.title = image.city
+<span class="word">end</span></code></pre>
+<h3 id="imagealbum"><code>image.album</code></h3>
+<p>The name of the album, or nil for a photo in no album.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.title == <span class="text">""</span> <span class="word">and</span> image.album <span class="word">then</span>
+    image.title = image.album
+<span class="word">end</span></code></pre>
+<h3 id="imagepeople"><code>image.people</code></h3>
+<p>The list of the people named on the photo.</p>
+<pre tabindex="0"><code><span class="word">for</span> _, name <span class="word">in</span> <span class="function">ipairs</span>(image.people) <span class="word">do</span>
+    <span class="function">print</span>(name)
+<span class="word">end</span></code></pre>
+<h3 id="imagemarked"><code>image.marked</code></h3>
+<p>Whether the photo is marked for the trash: true or false.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.marked <span class="word">then</span>
+    <span class="function">print</span>(image.filename)
+<span class="word">end</span></code></pre>
+<h2 id="the-photo--to-read-and-change">The photo › To read and change</h2>
+<h3 id="imagerating"><code>image.rating</code></h3>
+<p>Your hearts, from 0 to 5.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.rating == 0 <span class="word">then</span>
+    image.rating = 3
+<span class="word">end</span></code></pre>
+<h3 id="imagetitle"><code>image.title</code></h3>
+<p>The title. It is "" when there is none.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.title == <span class="text">""</span> <span class="word">then</span>
+    image.title = <span class="text">"On stage"</span>
+<span class="word">end</span></code></pre>
+<h3 id="imagedescription"><code>image.description</code></h3>
+<p>The caption. It is "" when there is none.</p>
+<pre tabindex="0"><code>image.description = <span class="text">"The band plays its last song"</span></code></pre>
+<h3 id="imagered"><code>image.red</code></h3>
+<p>The red label: true or false. A photo has one label at most.</p>
+<pre tabindex="0"><code>image.red = <span class="value">true</span></code></pre>
+<h3 id="imageyellow"><code>image.yellow</code></h3>
+<p>The yellow label: true or false. A photo has one label at most.</p>
+<pre tabindex="0"><code>image.yellow = image.rating == 3</code></pre>
+<h3 id="imagegreen"><code>image.green</code></h3>
+<p>The green label: true or false. A photo has one label at most.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.rating == 5 <span class="word">then</span>
+    image.green = <span class="value">true</span>
+<span class="word">end</span></code></pre>
+<h3 id="imageblue"><code>image.blue</code></h3>
+<p>The blue label: true or false. A photo has one label at most.</p>
+<pre tabindex="0"><code>image.blue = image.album == <span class="value">nil</span></code></pre>
+<h3 id="imagepurple"><code>image.purple</code></h3>
+<p>The purple label: true or false. A photo has one label at most.</p>
+<pre tabindex="0"><code>image.purple = <span class="value">false</span></code></pre>
+<h2 id="the-photo--keywords">The photo › Keywords</h2>
+<h3 id="imagehastag"><code>image:has_tag()</code></h3>
+<p>Whether the photo has this keyword: true or false.</p>
+<pre tabindex="0"><code><span class="word">if</span> image:has_tag(<span class="text">"concert"</span>) <span class="word">then</span>
+    image.rating = 3
+<span class="word">end</span></code></pre>
+<h3 id="imagegettags"><code>image:get_tags()</code></h3>
+<p>The list of the keywords of the photo.</p>
+<pre tabindex="0"><code><span class="word">for</span> _, word <span class="word">in</span> <span class="function">ipairs</span>(image:get_tags()) <span class="word">do</span>
+    <span class="function">print</span>(word)
+<span class="word">end</span></code></pre>
+<h3 id="imageattachtag"><code>image:attach_tag()</code></h3>
+<p>Adds a keyword.</p>
+<pre tabindex="0"><code>image:attach_tag(<span class="text">"concert"</span>)</code></pre>
+<h3 id="imagedetachtag"><code>image:detach_tag()</code></h3>
+<p>Takes a keyword away.</p>
+<pre tabindex="0"><code>image:detach_tag(<span class="text">"concert"</span>)</code></pre>
+<h2 id="the-photo--album-and-trash">The photo › Album and trash</h2>
+<h3 id="imagemoveto"><code>image:move_to()</code></h3>
+<p>Moves the photo to this album, which is made if it does not exist.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.rating == 5 <span class="word">then</span>
+    image:move_to(<span class="text">"Best photos"</span>)
+<span class="word">end</span></code></pre>
+<h3 id="imagemark"><code>image:mark()</code></h3>
+<p>Marks the photo for the trash.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.rating == 1 <span class="word">then</span>
+    image:mark()
+<span class="word">end</span></code></pre>
+<h3 id="imageunmark"><code>image:unmark()</code></h3>
+<p>Takes the mark for the trash away.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.rating &gt; 3 <span class="word">then</span>
+    image:unmark()
+<span class="word">end</span></code></pre>
+<h2 id="the-photo--the-model-that-looks-at-photos">The photo › The model that looks at photos</h2>
+<h3 id="imageask"><code>image:ask()</code></h3>
+<p>Asks the LLM about the photo, and gives its answer. With a list, the answer is one of the list; without one, it is a text. Each question takes a few seconds.</p>
+<pre tabindex="0"><code><span class="word">if</span> image:ask(<span class="text">"Is there a dog?"</span>, {<span class="text">"yes"</span>, <span class="text">"no"</span>}) == <span class="text">"yes"</span> <span class="word">then</span>
+    image:attach_tag(<span class="text">"dog"</span>)
+<span class="word">end</span></code></pre>
+<h2 id="the-photo--other-programs">The photo › Other programs</h2>
+<h3 id="imagerun"><code>image:run()</code></h3>
+<p>Runs another program, with the words it needs. Only once you allowed it in the settings, under Scripts.</p>
+<pre tabindex="0"><code>image:run(<span class="text">"cp"</span>, image.copy, <span class="text">"/home/me/website/"</span> .. image.filename)</code></pre>
+<h3 id="imagecopy"><code>image.copy</code></h3>
+<p>Where to find the copy of the photo made for the other programs. It is deleted when they end.</p>
+<pre tabindex="0"><code>image:run(<span class="text">"cp"</span>, image.copy, <span class="text">"/home/me/website/"</span> .. image.filename)</code></pre>
+<h2 id="to-show-a-line">To show a line</h2>
+<h3 id="print"><code>print()</code></h3>
+<p>Shows a line: under the script when you try it, in the Log when you run it.</p>
+<pre tabindex="0"><code><span class="function">print</span>(image.filename, image.rating)</code></pre>
+<h2 id="the-lua-language--to-build-a-script">The Lua language › To build a script</h2>
+<h3 id="--"><code>--</code></h3>
+<p>A note for yourself: the rest of the line does nothing.</p>
+<pre tabindex="0"><code><span class="remark">-- Only the best photos</span>
+<span class="function">print</span>(image.filename)</code></pre>
+<h3 id="if--then--end"><code>if … then … end</code></h3>
+<p>Does something only when a condition is true.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.rating == 5 <span class="word">then</span>
+    image.green = <span class="value">true</span>
+<span class="word">elseif</span> image.rating == 4 <span class="word">then</span>
+    image.blue = <span class="value">true</span>
+<span class="word">else</span>
+    <span class="function">print</span>(image.filename)
+<span class="word">end</span></code></pre>
+<h3 id="-----"><code>== ~= &lt; &gt; &lt;= &gt;=</code></h3>
+<p>Compares: equal, different, less, more, less or equal, more or equal.</p>
+<pre tabindex="0"><code><span class="function">print</span>(image.rating &gt;= 4)</code></pre>
+<h3 id="and-or-not"><code>and, or, not</code></h3>
+<p>Joins conditions.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.rating == 5 <span class="word">and</span> <span class="word">not</span> image.marked <span class="word">then</span>
+    image.green = <span class="value">true</span>
+<span class="word">end</span></code></pre>
+<h3 id="part-43"><code>..</code></h3>
+<p>Joins two texts.</p>
+<pre tabindex="0"><code>image.title = <span class="text">"Photo "</span> .. image.filename</code></pre>
+<h3 id="-------"><code>+ - * / // % ^</code></h3>
+<p>Counts. // divides without decimals, % gives what is left, ^ is the power.</p>
+<pre tabindex="0"><code><span class="function">print</span>(7 // 2, 7 % 2, 2 ^ 3)  <span class="remark">--&gt; 3 1 8.0</span></code></pre>
+<h3 id="part-45"><code>#</code></h3>
+<p>The length of a text or of a list.</p>
+<pre tabindex="0"><code><span class="word">if</span> #image:get_tags() == 0 <span class="word">then</span>
+    <span class="function">print</span>(image.filename)
+<span class="word">end</span></code></pre>
+<h3 id="local"><code>local</code></h3>
+<p>Gives a name to something, to use it further down.</p>
+<pre tabindex="0"><code><span class="word">local</span> word = <span class="text">"concert"</span>
+<span class="word">if</span> image:has_tag(word) <span class="word">then</span>
+    image.title = word
+<span class="word">end</span></code></pre>
+<h3 id="for--in-ipairs-do--end"><code>for … in ipairs() do … end</code></h3>
+<p>Does the same with each item of a list.</p>
+<pre tabindex="0"><code><span class="word">for</span> _, name <span class="word">in</span> <span class="function">ipairs</span>(image.people) <span class="word">do</span>
+    image:attach_tag(name)
+<span class="word">end</span></code></pre>
+<h3 id="for---1-5-do--end"><code>for … = 1, 5 do … end</code></h3>
+<p>Does the same several times, counting.</p>
+<pre tabindex="0"><code><span class="word">for</span> number = 1, 3 <span class="word">do</span>
+    <span class="function">print</span>(number)
+<span class="word">end</span></code></pre>
+<h3 id="while--do--end"><code>while … do … end</code></h3>
+<p>Does the same as long as a condition is true.</p>
+<pre tabindex="0"><code><span class="word">local</span> left = 3
+<span class="word">while</span> left &gt; 0 <span class="word">do</span>
+    left = left - 1
+<span class="word">end</span>
+<span class="function">print</span>(left)  <span class="remark">--&gt; 0</span></code></pre>
+<h3 id="break"><code>break</code></h3>
+<p>Leaves a loop before its end.</p>
+<pre tabindex="0"><code><span class="word">for</span> _, word <span class="word">in</span> <span class="function">ipairs</span>(image:get_tags()) <span class="word">do</span>
+    <span class="word">if</span> word == <span class="text">"concert"</span> <span class="word">then</span>
+        image.rating = 5
+        <span class="word">break</span>
+    <span class="word">end</span>
+<span class="word">end</span></code></pre>
+<h3 id="function--end"><code>function … end</code></h3>
+<p>Gives a name to several lines, to use them more than once.</p>
+<pre tabindex="0"><code><span class="word">local</span> <span class="word">function</span> twice(number)
+    <span class="word">return</span> number * 2
+<span class="word">end</span>
+<span class="function">print</span>(twice(4))  <span class="remark">--&gt; 8</span></code></pre>
+<h3 id="return"><code>return</code></h3>
+<p>Ends the script for this photo, or gives the result of a function.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.rating &lt; 3 <span class="word">then</span>
+    <span class="word">return</span>
+<span class="word">end</span>
+image.green = <span class="value">true</span></code></pre>
+<h3 id="-"><code>{ }</code></h3>
+<p>A list, or a table of names and values.</p>
+<pre tabindex="0"><code><span class="word">local</span> short = { Paris = <span class="text">"PAR"</span>, Tokyo = <span class="text">"TYO"</span> }
+<span class="function">print</span>(short[<span class="text">"Tokyo"</span>])  <span class="remark">--&gt; TYO</span></code></pre>
+<h2 id="the-lua-language--lists-and-errors">The Lua language › Lists and errors</h2>
+<h3 id="ipairs"><code>ipairs()</code></h3>
+<p>Goes through a list in its order, with the number of each item.</p>
+<pre tabindex="0"><code><span class="word">for</span> number, name <span class="word">in</span> <span class="function">ipairs</span>(image.people) <span class="word">do</span>
+    <span class="function">print</span>(number, name)
+<span class="word">end</span></code></pre>
+<h3 id="pairs"><code>pairs()</code></h3>
+<p>Goes through a table of names and values, in no order.</p>
+<pre tabindex="0"><code><span class="word">for</span> city, code <span class="word">in</span> <span class="function">pairs</span>({ Paris = <span class="text">"PAR"</span> }) <span class="word">do</span>
+    <span class="function">print</span>(city, code)
+<span class="word">end</span></code></pre>
+<h3 id="next"><code>next()</code></h3>
+<p>The first item of a table, or nil when it is empty.</p>
+<pre tabindex="0"><code><span class="word">if</span> <span class="function">next</span>(image.people) == <span class="value">nil</span> <span class="word">then</span>
+    <span class="function">print</span>(<span class="text">"Nobody"</span>)
+<span class="word">end</span></code></pre>
+<h3 id="select"><code>select()</code></h3>
+<p>The values from this number on.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">select</span>(2, <span class="text">"a"</span>, <span class="text">"b"</span>, <span class="text">"c"</span>))  <span class="remark">--&gt; b c</span></code></pre>
+<h3 id="type"><code>type()</code></h3>
+<p>What a value is: "string", "number", "boolean", "table", "function" or "nil".</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">type</span>(<span class="text">"Paris"</span>))  <span class="remark">--&gt; string</span></code></pre>
+<h3 id="tostring"><code>tostring()</code></h3>
+<p>Turns a value into a text.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">tostring</span>(12) .. <span class="text">" photos"</span>)  <span class="remark">--&gt; 12 photos</span></code></pre>
+<h3 id="tonumber"><code>tonumber()</code></h3>
+<p>Turns a text into a number, or gives nil when it is none.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">tonumber</span>(<span class="text">"12"</span>) + 1)  <span class="remark">--&gt; 13</span></code></pre>
+<h3 id="assert"><code>assert()</code></h3>
+<p>Stops the script with this message when the value is false or nil.</p>
+<pre tabindex="0"><code><span class="function">assert</span>(#image.filename &gt; 0, <span class="text">"a file has a name"</span>)</code></pre>
+<h3 id="error"><code>error()</code></h3>
+<p>Stops the script with this message.</p>
+<pre tabindex="0"><code><span class="word">if</span> image.rating &gt; 5 <span class="word">then</span>
+    <span class="function">error</span>(<span class="text">"this cannot be"</span>)
+<span class="word">end</span></code></pre>
+<h3 id="pcall"><code>pcall()</code></h3>
+<p>Runs a function and goes on if it fails: gives false and the error.</p>
+<pre tabindex="0"><code><span class="word">local</span> well = <span class="function">pcall</span>(<span class="word">function</span>() image.rating = 9 <span class="word">end</span>)
+<span class="function">print</span>(well)  <span class="remark">--&gt; false</span></code></pre>
+<h2 id="the-lua-language--texts-string">The Lua language › Texts: string</h2>
+<h3 id="stringlen"><code>string.len()</code></h3>
+<p>The length of a text, in bytes: a letter with an accent counts for two or more.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">string.len</span>(<span class="text">"Tour"</span>))  <span class="remark">--&gt; 4</span></code></pre>
+<h3 id="stringlower"><code>string.lower()</code></h3>
+<p>In small letters. Letters with accents stay as they are.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">string.lower</span>(<span class="text">"Paris"</span>))  <span class="remark">--&gt; paris</span></code></pre>
+<h3 id="stringupper"><code>string.upper()</code></h3>
+<p>In capitals. Letters with accents stay as they are.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">string.upper</span>(<span class="text">"Paris"</span>))  <span class="remark">--&gt; PARIS</span></code></pre>
+<h3 id="stringsub"><code>string.sub()</code></h3>
+<p>A part of a text, from one place to another.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">string.sub</span>(<span class="text">"DSCF0001"</span>, 1, 4))  <span class="remark">--&gt; DSCF</span></code></pre>
+<h3 id="stringfind"><code>string.find()</code></h3>
+<p>Where a text is found in another one, or nil.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">string.find</span>(<span class="text">"DSCF0001"</span>, <span class="text">"0001"</span>))  <span class="remark">--&gt; 5 8</span></code></pre>
+<h3 id="stringmatch"><code>string.match()</code></h3>
+<p>The part of a text that has this pattern, or nil. %d is a figure, %a a letter, + means several.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">string.match</span>(<span class="text">"DSCF0001"</span>, <span class="text">"%d+"</span>))  <span class="remark">--&gt; 0001</span></code></pre>
+<h3 id="stringgmatch"><code>string.gmatch()</code></h3>
+<p>Goes through all the parts that have this pattern.</p>
+<pre tabindex="0"><code><span class="word">for</span> word <span class="word">in</span> <span class="function">string.gmatch</span>(<span class="text">"On stage"</span>, <span class="text">"%a+"</span>) <span class="word">do</span>
+    <span class="function">print</span>(word)
+<span class="word">end</span></code></pre>
+<h3 id="stringgsub"><code>string.gsub()</code></h3>
+<p>Replaces a text by another one, and tells how many times.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">string.gsub</span>(<span class="text">"on_the_stage"</span>, <span class="text">"_"</span>, <span class="text">" "</span>))  <span class="remark">--&gt; on the stage 2</span></code></pre>
+<h3 id="stringformat"><code>string.format()</code></h3>
+<p>Writes values in a given form: %03d is a number with three figures, %.1f one decimal, %s a text.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">string.format</span>(<span class="text">"%03d"</span>, 7))  <span class="remark">--&gt; 007</span></code></pre>
+<h3 id="stringrep"><code>string.rep()</code></h3>
+<p>The same text several times.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">string.rep</span>(<span class="text">"-"</span>, 5))  <span class="remark">--&gt; -----</span></code></pre>
+<h3 id="stringreverse"><code>string.reverse()</code></h3>
+<p>The text from its end to its beginning.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">string.reverse</span>(<span class="text">"abc"</span>))  <span class="remark">--&gt; cba</span></code></pre>
+<h3 id="stringbyte"><code>string.byte()</code></h3>
+<p>The code of a letter.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">string.byte</span>(<span class="text">"A"</span>))  <span class="remark">--&gt; 65</span></code></pre>
+<h3 id="stringchar"><code>string.char()</code></h3>
+<p>The letter of a code.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">string.char</span>(65))  <span class="remark">--&gt; A</span></code></pre>
+<h2 id="the-lua-language--lists-table">The Lua language › Lists: table</h2>
+<h3 id="tableconcat"><code>table.concat()</code></h3>
+<p>Joins the items of a list into one text.</p>
+<pre tabindex="0"><code>image.description = <span class="function">table.concat</span>(image:get_tags(), <span class="text">", "</span>)</code></pre>
+<h3 id="tableinsert"><code>table.insert()</code></h3>
+<p>Adds an item to a list.</p>
+<pre tabindex="0"><code><span class="word">local</span> words = { <span class="text">"stage"</span> }
+<span class="function">table.insert</span>(words, <span class="text">"concert"</span>)
+<span class="function">print</span>(#words)  <span class="remark">--&gt; 2</span></code></pre>
+<h3 id="tableremove"><code>table.remove()</code></h3>
+<p>Takes an item away from a list, by its number.</p>
+<pre tabindex="0"><code><span class="word">local</span> words = { <span class="text">"stage"</span>, <span class="text">"concert"</span> }
+<span class="function">table.remove</span>(words, 1)
+<span class="function">print</span>(words[1])  <span class="remark">--&gt; concert</span></code></pre>
+<h3 id="tablesort"><code>table.sort()</code></h3>
+<p>Puts a list in order.</p>
+<pre tabindex="0"><code><span class="word">local</span> words = { <span class="text">"stage"</span>, <span class="text">"concert"</span> }
+<span class="function">table.sort</span>(words)
+<span class="function">print</span>(words[1])  <span class="remark">--&gt; concert</span></code></pre>
+<h3 id="tableunpack"><code>table.unpack()</code></h3>
+<p>The items of a list, one by one.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">table.unpack</span>({ 1, 2, 3 }))  <span class="remark">--&gt; 1 2 3</span></code></pre>
+<h3 id="tablepack"><code>table.pack()</code></h3>
+<p>Makes a list of values, with their number in n.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">table.pack</span>(<span class="text">"a"</span>, <span class="text">"b"</span>).n)  <span class="remark">--&gt; 2</span></code></pre>
+<h3 id="tablemove"><code>table.move()</code></h3>
+<p>Copies items of a list to another place of it.</p>
+<pre tabindex="0"><code><span class="word">local</span> words = { <span class="text">"a"</span>, <span class="text">"b"</span> }
+<span class="function">table.move</span>(words, 1, 2, 3)
+<span class="function">print</span>(<span class="function">table.concat</span>(words))  <span class="remark">--&gt; abab</span></code></pre>
+<h2 id="the-lua-language--numbers-math">The Lua language › Numbers: math</h2>
+<h3 id="mathfloor"><code>math.floor()</code></h3>
+<p>The whole number below.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.floor</span>(2.7))  <span class="remark">--&gt; 2</span></code></pre>
+<h3 id="mathceil"><code>math.ceil()</code></h3>
+<p>The whole number above.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.ceil</span>(2.1))  <span class="remark">--&gt; 3</span></code></pre>
+<h3 id="mathmin"><code>math.min()</code></h3>
+<p>The smallest of the numbers.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.min</span>(3, 8))  <span class="remark">--&gt; 3</span></code></pre>
+<h3 id="mathmax"><code>math.max()</code></h3>
+<p>The largest of the numbers.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.max</span>(3, 8))  <span class="remark">--&gt; 8</span></code></pre>
+<h3 id="mathabs"><code>math.abs()</code></h3>
+<p>The number without its minus sign.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.abs</span>(-3))  <span class="remark">--&gt; 3</span></code></pre>
+<h3 id="mathrandom"><code>math.random()</code></h3>
+<p>A whole number at random, between two others.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.random</span>(1, 6))</code></pre>
+<h3 id="mathrandomseed"><code>math.randomseed()</code></h3>
+<p>Makes math.random() give the same numbers each time.</p>
+<pre tabindex="0"><code><span class="function">math.randomseed</span>(42)
+<span class="function">print</span>(<span class="function">math.random</span>(1, 6))</code></pre>
+<h3 id="mathsqrt"><code>math.sqrt()</code></h3>
+<p>The square root.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.sqrt</span>(9))  <span class="remark">--&gt; 3.0</span></code></pre>
+<h3 id="mathexp"><code>math.exp()</code></h3>
+<p>The number e to this power.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.exp</span>(0))  <span class="remark">--&gt; 1.0</span></code></pre>
+<h3 id="mathlog"><code>math.log()</code></h3>
+<p>The logarithm, in the base you give.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.log</span>(8, 2))  <span class="remark">--&gt; 3.0</span></code></pre>
+<h3 id="mathfmod"><code>math.fmod()</code></h3>
+<p>What is left of a division.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.fmod</span>(7, 2))  <span class="remark">--&gt; 1</span></code></pre>
+<h3 id="mathmodf"><code>math.modf()</code></h3>
+<p>The whole part of a number, and its decimals.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.modf</span>(2.5))  <span class="remark">--&gt; 2 0.5</span></code></pre>
+<h3 id="mathtype"><code>math.type()</code></h3>
+<p>Whether a number is whole ("integer") or has decimals ("float").</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.type</span>(3))  <span class="remark">--&gt; integer</span></code></pre>
+<h3 id="mathtointeger"><code>math.tointeger()</code></h3>
+<p>The number without decimals, or nil when it has some.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.tointeger</span>(3.0))  <span class="remark">--&gt; 3</span></code></pre>
+<h3 id="mathpi"><code>math.pi</code></h3>
+<p>The number pi.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.floor</span>(<span class="function">math.pi</span> * 100))  <span class="remark">--&gt; 314</span></code></pre>
+<h3 id="mathhuge"><code>math.huge</code></h3>
+<p>More than any number.</p>
+<pre tabindex="0"><code><span class="function">print</span>(1 &lt; <span class="function">math.huge</span>)  <span class="remark">--&gt; true</span></code></pre>
+<h3 id="mathmaxinteger"><code>math.maxinteger</code></h3>
+<p>The largest whole number.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.maxinteger</span>)</code></pre>
+<h3 id="mathmininteger"><code>math.mininteger</code></h3>
+<p>The smallest whole number.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.mininteger</span>)</code></pre>
+<h3 id="mathrad"><code>math.rad()</code></h3>
+<p>Turns degrees into radians.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.rad</span>(180) == <span class="function">math.pi</span>)  <span class="remark">--&gt; true</span></code></pre>
+<h3 id="mathdeg"><code>math.deg()</code></h3>
+<p>Turns radians into degrees.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.deg</span>(<span class="function">math.pi</span>))  <span class="remark">--&gt; 180.0</span></code></pre>
+<h3 id="mathsin"><code>math.sin()</code></h3>
+<p>The sine of an angle in radians.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.sin</span>(0))  <span class="remark">--&gt; 0.0</span></code></pre>
+<h3 id="mathcos"><code>math.cos()</code></h3>
+<p>The cosine of an angle in radians.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.cos</span>(0))  <span class="remark">--&gt; 1.0</span></code></pre>
+<h3 id="mathtan"><code>math.tan()</code></h3>
+<p>The tangent of an angle in radians.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.tan</span>(0))  <span class="remark">--&gt; 0.0</span></code></pre>
+<h3 id="mathasin"><code>math.asin()</code></h3>
+<p>The angle that has this sine, in radians.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.asin</span>(0))  <span class="remark">--&gt; 0.0</span></code></pre>
+<h3 id="mathacos"><code>math.acos()</code></h3>
+<p>The angle that has this cosine, in radians.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.acos</span>(1))  <span class="remark">--&gt; 0.0</span></code></pre>
+<h3 id="mathatan"><code>math.atan()</code></h3>
+<p>The angle that has this tangent, in radians.</p>
+<pre tabindex="0"><code><span class="function">print</span>(<span class="function">math.atan</span>(0))  <span class="remark">--&gt; 0.0</span></code></pre>
+<h2 id="the-lua-language--letters-with-accents-utf8">The Lua language › Letters with accents: utf8</h2>
+<h3 id="utf8len"><code>utf8.len()</code></h3>
+<p>How many letters a text has, those with accents too.</p>
+<pre tabindex="0"><code><span class="function">print</span>(utf8.len(<span class="text">"rangée"</span>))  <span class="remark">--&gt; 6</span></code></pre>
+<h3 id="utf8char"><code>utf8.char()</code></h3>
+<p>The letter of a Unicode number.</p>
+<pre tabindex="0"><code><span class="function">print</span>(utf8.char(233))  <span class="remark">--&gt; é</span></code></pre>
+<h3 id="utf8codepoint"><code>utf8.codepoint()</code></h3>
+<p>The Unicode number of a letter.</p>
+<pre tabindex="0"><code><span class="function">print</span>(utf8.codepoint(<span class="text">"é"</span>))  <span class="remark">--&gt; 233</span></code></pre>
+<h3 id="utf8codes"><code>utf8.codes()</code></h3>
+<p>Goes through the letters of a text, with their place and Unicode number.</p>
+<pre tabindex="0"><code><span class="word">for</span> place, number <span class="word">in</span> utf8.codes(<span class="text">"é"</span>) <span class="word">do</span>
+    <span class="function">print</span>(place, number)
+<span class="word">end</span></code></pre>
+<h3 id="utf8offset"><code>utf8.offset()</code></h3>
+<p>The byte where a letter begins, by its number.</p>
+<pre tabindex="0"><code><span class="function">print</span>(utf8.offset(<span class="text">"rangée"</span>, 6))  <span class="remark">--&gt; 7</span></code></pre>
+<h3 id="utf8charpattern"><code>utf8.charpattern</code></h3>
+<p>The pattern of one letter, for string.gmatch().</p>
+<pre tabindex="0"><code><span class="word">for</span> letter <span class="word">in</span> <span class="function">string.gmatch</span>(<span class="text">"né"</span>, utf8.charpattern) <span class="word">do</span>
+    <span class="function">print</span>(letter)
+<span class="word">end</span></code></pre>
+</article></main>
+</body>
+</html>

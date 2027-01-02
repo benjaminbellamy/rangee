@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manuel · rangée</title>
+<link rel="icon" href="../../rangee.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../en/">
+<link rel="alternate" hreflang="fr" href="../fr/">
+<link rel="alternate" hreflang="de" href="../de/">
+<link rel="alternate" hreflang="es" href="../es/">
+<link rel="alternate" hreflang="it" href="../it/">
+<link rel="alternate" hreflang="nl" href="../nl/">
+<link rel="stylesheet" href="../documentation.css">
+<script src="../documentation.js" defer></script>
+</head>
+<body>
+<header>
+<div>
+<button id="open-index" type="button" title="Sommaire" aria-label="Sommaire"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+<div class="field" role="search"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 6.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zM10 10l4 4"/></svg><input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Chercher dans la documentation" aria-label="Chercher dans la documentation" title="Trouve les textes qui contiennent tous ces mots (Ctrl+F). Entrée va au suivant, Maj+Entrée au précédent"></div>
+<button id="before" type="button" disabled title="Le précédent (Maj+Entrée)" aria-label="Le précédent (Maj+Entrée)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 11l6-6 6 6"/></svg></button>
+<button id="next" type="button" disabled title="Le suivant (Entrée)" aria-label="Le suivant (Entrée)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6"/></svg></button>
+<span id="told" role="status" data-none="Introuvable"></span>
+</div>
+<nav aria-label="Documentation">
+<a href="./" title="Quand vous voulez savoir comment faire quelque chose dans rangée" aria-current="page">Manuel</a>
+<a href="lua-reference.html" title="Quand vous écrivez un script : chaque mot qu’il peut utiliser, avec un exemple">Référence Lua</a>
+<a href="ai.html" title="Quand vous voulez installer Ollama et ses modèles, ou laisser entrer un assistant IA">Outils d’IA</a>
+</nav>
+<div class="end" title="Pour quand vous préférez lire la documentation dans une autre langue">
+<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.250 0.500h1.500V2H9.500v1.500H8C7.600 4.900 6.900 6.100 6 7.100L7.200 8 6.500 9.400 4.950 8.200C3.900 9.100 2.700 9.800 1.300 10.300L0.700 8.900C1.900 8.500 2.950 7.900 3.850 7.200 3.100 6.300 2.500 5.300 2.100 4.200H3.700C4 4.900 4.400 5.500 4.900 6.100 5.600 5.300 6.100 4.500 6.400 3.500H0.500V2H4.250z"/><path fill-rule="evenodd" d="M10.300 6.500h1.400L15.500 15.500H13.850L12.950 13.300H9.050L8.150 15.500H6.500zM11 8.600L9.650 11.850h2.700z"/></svg>
+<select id="language" aria-label="Pour quand vous préférez lire la documentation dans une autre langue">
+<option value="../en/" lang="en">English</option>
+<option value="../fr/" lang="fr" selected>Français</option>
+<option value="../de/" lang="de">Deutsch</option>
+<option value="../es/" lang="es">Español</option>
+<option value="../it/" lang="it">Italiano</option>
+<option value="../nl/" lang="nl">Nederlands</option>
+</select>
+<a href="../../" title="rangée"><img src="../../rangee.svg" alt="rangée" width="28" height="28" style="margin:0"></a>
+</div>
+</header>
+<nav id="index" aria-label="Sommaire">
+<a href="#rangée" class="level1"><em>rangée</em></a>
+<a href="#à-quoi-sert-rangée" class="level2">À quoi sert <em>rangée</em></a>
+<a href="#pourquoi-il-est-important-que-tout-soit-local" class="level3">Pourquoi il est important que tout soit local</a>
+<a href="#votre-liberté" class="level3">Votre liberté</a>
+<a href="#les-mots-employés-ici" class="level2">Les mots employés ici</a>
+<a href="#les-copies-et-les-sauvegardes-prennent-des-albums-le-partage-prend-des-photos" class="level3">Les copies et les sauvegardes prennent des albums, le partage prend des photos</a>
+<a href="#premiers-pas" class="level2">Premiers pas</a>
+<a href="#un-déroulement-type" class="level2">Un déroulement type</a>
+<a href="#vos-photothèques" class="level2">Vos photothèques</a>
+<a href="#ce-que-chaque-photothèque-permet" class="level3">Ce que chaque photothèque permet</a>
+<a href="#commencer-une-nouvelle-photothèque" class="level3">Commencer une nouvelle photothèque</a>
+<a href="#déplacer-des-photos-dans-une-autre-photothèque" class="level3">Déplacer des photos dans une autre photothèque</a>
+<a href="#verrouiller-une-photothèque" class="level3">Verrouiller une photothèque</a>
+<a href="#les-chiffres-de-la-page-daccueil" class="level3">Les chiffres de la page d’accueil</a>
+<a href="#copies-dune-photothèque" class="level2">Copies d’une photothèque</a>
+<a href="#choisir-les-albums-dune-copie" class="level3">Choisir les albums d’une copie</a>
+<a href="#rapporter-chez-soi-les-photos-dun-voyage" class="level2">Rapporter chez soi les photos d’un voyage</a>
+<a href="#vider-le-portable-pour-le-prochain-voyage" class="level3">Vider le portable pour le prochain voyage</a>
+<a href="#comptes" class="level2">Comptes</a>
+<a href="#ajouter-un-compte" class="level3">Ajouter un compte</a>
+<a href="#modifier-ou-retirer-un-compte" class="level3">Modifier ou retirer un compte</a>
+<a href="#emporter-vos-comptes-sur-un-autre-ordinateur" class="level3">Emporter vos comptes sur un autre ordinateur</a>
+<a href="#sauvegarder-en-ligne" class="level2">Sauvegarder en ligne</a>
+<a href="#configurer-la-sauvegarde" class="level3">Configurer la sauvegarde</a>
+<a href="#plusieurs-sauvegardes" class="level3">Plusieurs sauvegardes</a>
+<a href="#choisir-les-albums" class="level3">Choisir les albums</a>
+<a href="#la-sorte-de-stockage" class="level3">La sorte de stockage</a>
+<a href="#envoyer-les-photos" class="level3">Envoyer les photos</a>
+<a href="#parcourir-la-sauvegarde" class="level3">Parcourir la sauvegarde</a>
+<a href="#restaurer-les-photos" class="level3">Restaurer les photos</a>
+<a href="#comment-marche-votre-stockage-s3-et-ce-qui-est-facturé" class="level3">Comment marche votre stockage S3, et ce qui est facturé</a>
+<a href="#ce-que-cela-coûte" class="level3">Ce que cela coûte</a>
+<a href="#ce-que-cela-coûte-vraiment" class="level3">Ce que cela coûte vraiment</a>
+<a href="#un-conteneur-quovh-copie-dans-une-autre-région" class="level3">Un conteneur qu’OVH copie dans une autre région</a>
+<a href="#changer-la-phrase-secrète" class="level3">Changer la phrase secrète</a>
+<a href="#importer" class="level2">Importer</a>
+<a href="#depuis-une-carte-ou-un-dossier" class="level3">Depuis une carte ou un dossier</a>
+<a href="#depuis-un-téléphone-ou-un-appareil-photo-en-usb" class="level3">Depuis un téléphone ou un appareil photo en USB</a>
+<a href="#choisir-quoi-importer" class="level3">Choisir quoi importer</a>
+<a href="#après-limport" class="level3">Après l’import</a>
+<a href="#copier-ou-déplacer" class="level3">Copier ou déplacer</a>
+<a href="#les-photos-que-vous-avez-déjà-dans-des-dossiers" class="level3">Les photos que vous avez déjà dans des dossiers</a>
+<a href="#les-tâches-et-quitter-pendant-quelles-tournent" class="level2">Les tâches, et quitter pendant qu’elles tournent</a>
+<a href="#messages" class="level2">Messages</a>
+<a href="#les-rappels" class="level3">Les rappels</a>
+<a href="#sur-le-bureau" class="level3">Sur le bureau</a>
+<a href="#souvenirs" class="level2">Souvenirs</a>
+<a href="#ce-qui-revient" class="level3">Ce qui revient</a>
+<a href="#cacher-un-souvenir-ou-une-personne" class="level3">Cacher un souvenir ou une personne</a>
+<a href="#la-petite-ligne-sous-le-titre" class="level3">La petite ligne sous le titre</a>
+<a href="#parcourir" class="level2">Parcourir</a>
+<a href="#le-panneau-de-gauche" class="level3">Le panneau de gauche</a>
+<a href="#le-champ-demplacement" class="level3">Le champ d’emplacement</a>
+<a href="#la-chronologie" class="level3">La Chronologie</a>
+<a href="#la-règle" class="level3">La règle</a>
+<a href="#la-page-des-albums" class="level3">La page des albums</a>
+<a href="#la-liste-des-photos" class="level3">La liste des photos</a>
+<a href="#filtrer-une-page" class="level3">Filtrer une page</a>
+<a href="#une-photo" class="level3">Une photo</a>
+<a href="#diaporama" class="level3">Diaporama</a>
+<a href="#musique" class="level4">Musique</a>
+<a href="#mosaïque" class="level3">Mosaïque</a>
+<a href="#le-panneau-de-droite" class="level3">Le panneau de droite</a>
+<a href="#objectifs-anamorphiques" class="level3">Objectifs anamorphiques</a>
+<a href="#les-photos-qui-indiquent-le-mauvais-objectif" class="level3">Les photos qui indiquent le mauvais objectif</a>
+<a href="#copier-une-photo" class="level3">Copier une photo</a>
+<a href="#trier-les-photos" class="level2">Trier les photos</a>
+<a href="#cœurs-et-étiquettes-de-couleur" class="level3">Cœurs et étiquettes de couleur</a>
+<a href="#titre-légende-et-mots-clés" class="level3">Titre, légende et mots-clés</a>
+<a href="#les-mots-clés-en-arbre" class="level3">Les mots-clés en arbre</a>
+<a href="#comparer-côte-à-côte" class="level3">Comparer côte à côte</a>
+<a href="#jeter-en-deux-temps" class="level3">Jeter, en deux temps</a>
+<a href="#albums" class="level3">Albums</a>
+<a href="#les-albums-et-les-autres-photothèques" class="level3">Les albums et les autres photothèques</a>
+<a href="#ce-que-rangée-calcule-à-partir-des-photos" class="level2">Ce que <em>rangée</em> calcule à partir des photos</a>
+<a href="#qualité-et-photos-semblables" class="level3">Qualité et photos semblables</a>
+<a href="#trouver-les-personnes" class="level3">Trouver les personnes</a>
+<a href="#lire-le-texte" class="level3">Lire le texte</a>
+<a href="#décrire-les-photos" class="level3">Décrire les photos</a>
+<a href="#choisir-ce-que-fait-lia" class="level3">Choisir ce que fait l’IA</a>
+<a href="#demander-refaire-effacer" class="level3">Demander, refaire, effacer</a>
+<a href="#personnes" class="level2">Personnes</a>
+<a href="#les-lieux-et-la-carte" class="level2">Les lieux et la carte</a>
+<a href="#appareils" class="level2">Appareils</a>
+<a href="#rechercher" class="level2">Rechercher</a>
+<a href="#taper-une-phrase" class="level3">Taper une phrase</a>
+<a href="#autres-logiciels" class="level2">Autres logiciels</a>
+<a href="#ouvrir-une-photo-ailleurs" class="level3">Ouvrir une photo ailleurs</a>
+<a href="#fichiers-xmp" class="level3">Fichiers XMP</a>
+<a href="#copies-retouchées" class="level3">Copies retouchées</a>
+<a href="#rendre-avec-darktable" class="level3">Rendre avec darktable</a>
+<a href="#scripts" class="level2">Scripts</a>
+<a href="#utiliser-un-script" class="level3">Utiliser un script</a>
+<a href="#écrire-un-script" class="level3">Écrire un script</a>
+<a href="#léditeur-de-scripts" class="level3">L’éditeur de scripts</a>
+<a href="#interroger-le-llm-sur-une-photo" class="level3">Interroger le LLM sur une photo</a>
+<a href="#lancer-dautres-programmes" class="level3">Lancer d’autres programmes</a>
+<a href="#depuis-un-terminal" class="level3">Depuis un terminal</a>
+<a href="#laisser-entrer-un-assistant-ia" class="level2">Laisser entrer un assistant IA</a>
+<a href="#partager-sur-immich" class="level2">Partager sur Immich</a>
+<a href="#la-mise-en-place" class="level3">La mise en place</a>
+<a href="#partager-des-photos" class="level3">Partager des photos</a>
+<a href="#partager-sur-pixelfed" class="level2">Partager sur Pixelfed</a>
+<a href="#connecter-votre-compte" class="level3">Connecter votre compte</a>
+<a href="#partager-des-photos-dans-une-publication" class="level3">Partager des photos dans une publication</a>
+<a href="#partager-un-album-en-page-web" class="level2">Partager un album en page web</a>
+<a href="#choisir-où-vont-les-albums-partagés" class="level3">Choisir où vont les albums partagés</a>
+<a href="#partager-un-album-ou-des-photos" class="level3">Partager un album ou des photos</a>
+<a href="#mettre-à-jour-un-album-et-arrêter" class="level3">Mettre à jour un album, et arrêter</a>
+<a href="#licence-texte-et-filigrane-sur-les-photos-partagées" class="level2">Licence, texte et filigrane sur les photos partagées</a>
+<a href="#vérifier-un-filigrane" class="level3">Vérifier un filigrane</a>
+<a href="#vérifier-et-la-santé-des-disques" class="level2">Vérifier, et la santé des disques</a>
+<a href="#vérifier" class="level3">Vérifier</a>
+<a href="#santé-de-votre-disque" class="level3">Santé de votre disque</a>
+<a href="#rapports-de-santé" class="level3">Rapports de santé</a>
+<a href="#test-de-vitesse" class="level3">Test de vitesse</a>
+<a href="#comment-les-photos-sont-rangées-dans-la-photothèque" class="level2">Comment les photos sont rangées dans la photothèque</a>
+<a href="#sans-rangée" class="level3">Sans <em>rangée</em></a>
+<a href="#la-vie-privée-et-le-réseau" class="level2">La vie privée et le réseau</a>
+<a href="#paramètres" class="level2">Paramètres</a>
+<a href="#repartir-de-zéro" class="level3">Repartir de zéro</a>
+<a href="#clavier" class="level2">Clavier</a>
+<a href="#ce-qui-fonctionne-et-où" class="level2">Ce qui fonctionne, et où</a>
+<a href="#pas-encore-là" class="level2">Pas encore là</a>
+<a href="#votre-avis" class="level2">Votre avis</a>
+<a href="#noms-et-marques" class="level2">Noms et marques</a>
+</nav>
+<div id="divider" role="separator" aria-orientation="vertical" aria-controls="index" aria-valuenow="25" tabindex="0"></div>
+<main tabindex="-1"><article>
+<h1 id="rangée"><em>rangée</em></h1>
+<p>Votre propre logiciel photo pour importer, trier, partager, sauvegarder. Il tourne sur votre ordinateur seulement.</p>
+<img src="../bowerbird.svg" alt="La mascotte de rangée" width="150" height="115">
+<h2 id="à-quoi-sert-rangée">À quoi sert <em>rangée</em></h2>
+<img src="overview.svg" alt="rangée : d’où viennent les photos, où elles sont gardées et avec quoi il travaille" width="1000" height="640">
+<p><em>rangée</em> est fait pour remplacer les services de photos en ligne par quelque chose qui vous appartient : un seul programme qui importe, trie, partage et sauvegarde, et qui tourne sur votre propre ordinateur, sans compte ni abonnement.</p>
+<img src="features.svg" alt="Un nuage des fonctions de rangée" width="1022" height="496">
+<p><em>rangée</em> n’est pas un service en ligne (SaaS), et il n’y a aucun serveur à installer, absolument aucun. Installez-le sur votre ordinateur : c’est tout. Seulement si vous voulez une sauvegarde en ligne, ou partager un album en page web, donnez-lui les clés de <strong>votre</strong> bucket S3, ou les identifiants de <strong>votre</strong> serveur FTP. Vous les louez à l’entreprise de votre choix, ou les hébergez vous-même. Aucun serveur de <em>rangée</em> ne contient vos photos.</p>
+<p>La sauvegarde chiffrée va sur votre propre stockage compatible S3, que vous louez ou hébergez vous-même, ou sur votre serveur par SFTP, FTPS ou FTP, comme celui de votre site web. Un album peut être partagé en page web aux mêmes endroits. Avec votre photothèque, une copie synchronisée sur un second disque ou un NAS, et cette sauvegarde ailleurs, vos photos suivent la <a href="https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule">règle 3-2-1</a> : trois copies, sur deux sortes de supports, dont une hors de chez vous.</p>
+<p><em>rangée</em> sort les photos d’une carte mémoire, d’un téléphone ou d’un appareil photo, les met dans une photothèque qui vous appartient, prouve que chaque copie est identique à son original, puis vous aide à les retrouver, à les trier et à les partager. Un téléphone ou un appareil photo qui apparaît comme un disque ordinaire est lu comme une carte mémoire. Sinon, il est lu par <a href="https://en.wikipedia.org/wiki/Picture_Transfer_Protocol">PTP</a>.</p>
+<p>Il repose sur quelques choix :</p>
+<ul>
+<li><strong>Vos photos restent les vôtres, et restent lisibles.</strong> Ce sont des fichiers ordinaires dans des dossiers ordinaires, nommés par date et par album. Rien n’a besoin de <em>rangée</em> pour être ouvert, déplacé ou contrôlé.</li>
+<li><strong>Une copie ne compte qu’une fois prouvée.</strong> Chaque fichier est relu depuis la photothèque et comparé à son original avant que <em>rangée</em> le dise importé, et avant que quoi que ce soit soit supprimé de la carte.</li>
+<li><strong>La photothèque se suffit à elle-même.</strong> Tout ce que <em>rangée</em> sait de vos photos est conservé dans la photothèque, à côté d’elles. L’ordinateur ne garde que des préférences et, pour la page d’accueil, quelques petites images et les chiffres de vos photothèques. Branchez son disque sur un autre ordinateur et tout y est.</li>
+<li><strong>Les originaux ne sont jamais modifiés.</strong> Ce que vous dites d’une photo va dans un petit fichier standard à côté d’elle.</li>
+<li><strong>Il marche sans internet.</strong> Dans un train, dans un avion ou au milieu de nulle part, <em>rangée</em> importe, vérifie, parcourt, cherche, trie, trouve les visages, écrit les légendes et copie sur un autre disque, sans aucune connexion. Seuls la sauvegarde en ligne et le partage en ligne en demandent une, bien sûr. Même la carte du monde et les noms des villes sont fournis avec <em>rangée</em>. Un LLM se télécharge une fois, puis marche hors ligne.</li>
+<li><strong>Rien ne quitte l’ordinateur sans que vous le demandiez.</strong> Les visages, la qualité et les descriptions sont calculés sur votre ordinateur. Les exceptions sont nommées dans <a href="#la-vie-privée-et-le-réseau">La vie privée et le réseau</a>.</li>
+<li><strong>Rien n’est supprimé dans votre dos.</strong> Les photos vont dans une corbeille d’où vous pouvez les reprendre ; la vider est la seule façon dont <em>rangée</em> supprime une photo.</li>
+</ul>
+<p><em>rangée</em> en est à ses débuts : version 0.1.0, développée et testée sous Linux.</p>
+<h3 id="pourquoi-il-est-important-que-tout-soit-local">Pourquoi il est important que tout soit local</h3>
+<ul>
+<li><strong>Vos données restent à vous, et à vous seulement.</strong> Vos photos, les visages de votre famille et de vos amis et les endroits où vous allez sont sur vos propres disques. Aucune entreprise ne les lit, ne les vend ni n’entraîne une IA avec.</li>
+<li><strong>Pas de fuite de données chez <em>rangée</em>.</strong> <em>rangée</em> n’a ni compte, ni serveur qui garde vos photos : il n’y a rien à y voler. Le peu qui passe par le réseau est dit dans <a href="#la-vie-privée-et-le-réseau">La vie privée et le réseau</a>.</li>
+<li><strong>Vous avez quand même des sauvegardes.</strong> Local ne veut pas dire une seule copie : avec la règle 3-2-1, une copie est hors de chez vous. La sauvegarde en ligne est chiffrée avant de partir, et qui la stocke ne peut pas la lire.</li>
+<li><strong>De petits modèles d’IA, pas d’énormes.</strong> Ceux qui trouvent les visages et lisent le texte pèsent environ 70 Mo. Un LLM, si vous en voulez un, pèse quelques gigaoctets. Ils tournent sur votre ordinateur, pas dans un centre de données, marchent sans réseau, et rien n’est payé par photo.</li>
+<li><strong>Peu d’électricité.</strong> Sur l’ordinateur portable que nous avons mesuré, toutes les analyses de 1 000 photos consomment environ 80 Wh : 6 pour la qualité, les photos semblables et les visages, 15 pour la lecture du texte, et environ 61 pour le LLM qui les décrit. C’est une ampoule de 10 W allumée pendant 8 heures. <a href="https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md#all-the-analyses-of-1000-photos">Comment cela a été mesuré, en anglais</a></li>
+</ul>
+<h3 id="votre-liberté">Votre liberté</h3>
+<p><em>rangée</em> est un logiciel libre, sous licence GNU GPL, version 3 ou ultérieure. Vous avez le droit de :</p>
+<ul>
+<li><strong>l’utiliser</strong>, gratuitement, autant que vous voulez et pour tout usage ;</li>
+<li><strong>l’étudier</strong> : tout son code source est public ;</li>
+<li><strong>le modifier</strong> comme vous voulez ;</li>
+<li><strong>le distribuer</strong>, ainsi que vos versions modifiées, à condition de donner le code source et de respecter la GPL. Ceux qui le reçoivent ont alors les mêmes droits que vous.</li>
+</ul>
+<h2 id="les-mots-employés-ici">Les mots employés ici</h2>
+<ul>
+<li><strong>Photothèque</strong> : le dossier qui contient vos photos. Il peut être sur votre ordinateur, sur un disque externe ou sur le réseau.</li>
+<li><strong>Photothèque ouverte</strong> : une photothèque dont vous voyez et modifiez les albums. Plusieurs peuvent être ouvertes à la fois.</li>
+<li><strong>Photothèque d’importation</strong> : la photothèque ouverte où vont vos nouvelles photos. Il n’y en a qu’une.</li>
+<li><strong>Copie synchronisée</strong> : une photothèque qui contient les albums d’une autre. <strong>Synchronisation</strong> la met à jour.</li>
+<li><strong>Source</strong> : d’où viennent les photos : une carte mémoire, un téléphone ou un appareil photo branché en USB, ou n’importe quel dossier.</li>
+<li><strong>Album</strong> : un groupe de photos qui porte un nom, et qui est un dossier dans la photothèque. Les photos sans album sont rangées par jour.</li>
+<li><strong>Photo</strong> : une image avec tous ses fichiers. Un fichier brut et le JPEG du même nom sont une seule photo.</li>
+<li><strong>Somme de contrôle</strong> : une empreinte du contenu d’un fichier. Deux fichiers qui ont la même somme de contrôle sont identiques.</li>
+<li><strong>Corbeille</strong> : un dossier caché où les photos retirées attendent que vous le vidiez.</li>
+<li><strong>Tâches</strong> : le panneau, en bas de la fenêtre, qui montre ce que <em>rangée</em> fait, a fait, et ce qui attend.</li>
+</ul>
+<h3 id="les-copies-et-les-sauvegardes-prennent-des-albums-le-partage-prend-des-photos">Les copies et les sauvegardes prennent des albums, le partage prend des photos</h3>
+<img src="places.svg" alt="Où sont vos albums : photothèques, copies, sauvegardes et photos partagées" width="1000" height="716">
+<ul>
+<li><strong>Une copie dans une autre photothèque prend des albums.</strong> Toutes les photos d’un album y vont, ou aucune.</li>
+<li><strong>Une sauvegarde en ligne prend des albums.</strong> Toutes les photos d’un album y vont, ou aucune.</li>
+<li><strong>Le partage prend les photos que vous voulez.</strong> Une photo, plusieurs, ou un album entier.</li>
+</ul>
+<p>Vous choisissez album par album. Il n’existe pas de groupe d’albums à copier ou à sauvegarder d’un bloc : chaque album a son propre choix, pour chaque copie et chaque sauvegarde. Pour tenir une photo à l’écart d’une copie ou d’une sauvegarde, déplacez-la dans un autre album.</p>
+<p>Un nom, c’est un seul album sur l’ensemble de vos photothèques. <em>rangée</em> refuse de créer un album qui porte le nom d’un autre, même si sa photothèque n’est pas connectée : il dit quelle photothèque le contient. Quand deux photothèques qui ne se sont jamais rencontrées ont chacune un album du même nom, avec d’autres photos, un message vous demande d’en renommer un.</p>
+<h2 id="premiers-pas">Premiers pas</h2>
+<p>À sa première ouverture, <em>rangée</em> montre <strong>Premiers pas</strong> : neuf étapes qui vous aident à commencer. Vous pouvez en sauter, partir à tout moment, et les rouvrir depuis le menu en haut à droite ou depuis la page d’accueil.</p>
+<p>Les étapes, dans l’ordre :</p>
+<ol>
+<li value="1"><strong>Bienvenue</strong> : ce que fait <em>rangée</em>.</li>
+<li value="2"><strong>Ollama</strong> : il ne sert qu’à écrire à votre place des titres, des légendes, des mots-clés, des publications et des scripts. L’étape dit s’il est là, et peut l’installer. Voir <a href="ai.html#installer-ollama">Installer Ollama</a>.</li>
+<li value="3"><strong>Un modèle</strong> : huit au choix, avec leur taille et ce que chacun fait bien. Un seul suffit.</li>
+<li value="4"><strong>La carte détaillée</strong> : une carte simple est déjà là. La détaillée ne sert que si vos photos contiennent leur position. Voir <a href="#les-lieux-et-la-carte">Les lieux et la carte</a>.</li>
+<li value="5"><strong>La musique</strong> des diaporamas.</li>
+<li value="6"><strong>Votre photothèque</strong> : commencez-en une, puis importez vos premières photos.</li>
+<li value="7"><strong>Ce que <em>rangée</em> fait ensuite de lui-même</strong> : qualité, photos semblables, visages.</li>
+<li value="8"><strong>Copies et sauvegarde</strong>, pour ne jamais perdre une photo.</li>
+<li value="9"><strong>Le partage</strong>, si vous le voulez.</li>
+</ol>
+<p>Rien n’est téléchargé tant que vous n’appuyez pas sur un bouton. Un téléchargement continue pendant que vous lisez les étapes suivantes : il est montré dans le panneau Tâches, où vous pouvez l’arrêter. Seule l’installation d’Ollama ne peut pas être arrêtée.</p>
+<h2 id="un-déroulement-type">Un déroulement type</h2>
+<img src="workflow.svg" alt="Un déroulement type" width="860" height="300">
+<ol>
+<li value="1">Branchez la carte mémoire, et le disque de la photothèque d’importation.</li>
+<li value="2">Sur la page Importer, cochez les jours à importer et donnez un nom d’album à ceux qui vont ensemble.</li>
+<li value="3">Appuyez sur Importer. Chaque fichier est copié et vérifié ; puis, si vous l’avez demandé, la carte est vidée de ce qui a été vérifié.</li>
+<li value="4"><em>rangée</em> calcule la qualité des photos, regroupe celles qui se ressemblent, trouve les visages, et peut écrire des légendes, selon ce qui est coché sur la page Importer.</li>
+<li value="5">Ouvrez l’album. Les photos semblables sont ensemble dans un cadre : cliquez sur son étiquette pour les sélectionner, comparez-les côte à côte, et marquez les mauvaises pour la corbeille.</li>
+<li value="6">Donnez des cœurs, des étiquettes de couleur, un titre, une légende et des mots-clés. Nommez les personnes.</li>
+<li value="7">Développez les fichiers bruts dans darktable ou un autre programme ; <em>rangée</em> affiche la copie retouchée.</li>
+<li value="8">Partagez les photos choisies sur votre serveur Immich, sur Pixelfed, ou en page web.</li>
+<li value="9">De temps en temps, vérifiez les photothèques : chaque fichier est relu et comparé à sa somme de contrôle.</li>
+</ol>
+<h2 id="vos-photothèques">Vos photothèques</h2>
+<p>La page d’accueil liste les photothèques que <em>rangée</em> connaît, les sources branchées, et le lieu de partage une fois qu’il est réglé.</p>
+<ul>
+<li><strong>Ouvrir une photothèque…</strong> demande un dossier. Si c’est une photothèque de <em>rangée</em>, elle est ouverte. Sinon, <em>rangée</em> demande s’il faut y garder vos nouvelles photos : il y crée alors un dossier caché <code>.rangee</code>, ne change rien d’autre à ce qui s’y trouve déjà, et cette photothèque devient la photothèque d’importation.</li>
+<li>La carte d’une photothèque dit d’abord ce qu’elle est : <strong>Cet ordinateur</strong>, <strong>Disque externe</strong> ou <strong>NAS</strong> ; puis son état : photothèque d’importation, photothèque ouverte, copie synchronisée, connectée mais pas ouverte, non branchée, non connectée ; et si elle est verrouillée. Elle le dit aussi quand la photothèque est absente, avec ce qu’il faut faire pour voir ses photos. <strong>Connecté, sans photos de <em>rangée</em></strong> veut dire que le disque est là, mais ne contient pas de photothèque.</li>
+<li>L’interrupteur de la carte d’une photothèque l’ouvre, à côté de celles qui le sont déjà : vous voyez alors ensemble les albums, les dates, les lieux et les personnes de toutes. L’éteindre ferme la photothèque. Cela n’y change rien et n’éjecte pas son disque.</li>
+<li><strong>Importer ici</strong>, sur la carte d’une photothèque ouverte, y envoie désormais vos nouvelles photos. Si vous fermez la photothèque d’importation ou débranchez son disque, aucune autre ne prend sa place : <em>rangée</em> ne choisit jamais pour vous.</li>
+<li>La carte d’une photothèque montre la taille et la place libre de son disque, ses dernières photos et sa santé. En bas, <strong>Ouvrir</strong>, <strong>Importer</strong> ou <strong>Importer ici</strong> font les choses habituelles. <strong>Plus</strong> contient le reste : ses rapports de santé, <strong>Fermer cette photothèque</strong>, ou la retirer de la liste (rien n’est supprimé dans la photothèque). Les photos restent sur la carte, en gris, quand la photothèque n’est pas connectée.</li>
+<li>Un dossier réseau doit d’abord être connecté dans le gestionnaire de fichiers ; <em>rangée</em> peut ensuite le reconnecter d’un clic. Il est plus lent, et ses bases de données peuvent être endommagées si la connexion tombe pendant que <em>rangée</em> écrit.</li>
+<li>Pendant que <em>rangée</em> travaille dans une photothèque, il y laisse une marque qui nomme l’ordinateur. Une photothèque marquée par un autre ordinateur n’est pas ouverte d’office : <em>rangée</em> dit quel ordinateur et depuis quand, et demande avant de l’utiliser quand même. Cela empêche deux ordinateurs de travailler en même temps dans le même dossier réseau.</li>
+</ul>
+<h3 id="ce-que-chaque-photothèque-permet">Ce que chaque photothèque permet</h3>
+<ul>
+<li><strong>Photothèque d’importation</strong> : vous voyez, modifiez, partagez et sauvegardez ses albums, et vos nouvelles photos y vont.</li>
+<li><strong>Photothèque ouverte</strong> : la même chose, sans les nouvelles photos.</li>
+<li><strong>Copie synchronisée</strong> : <strong>Synchronisation</strong> la remplit. Vous pouvez l’ouvrir à la place de son original.</li>
+<li><strong>Une photothèque non connectée</strong> : ses albums restent dans la liste, en gris. Une recherche dit quelle photothèque les contient.</li>
+<li><strong>Une photothèque que vous avez verrouillée</strong> : vous voyez, partagez et sauvegardez ses albums, mais rien n’y change. Voir <a href="#verrouiller-une-photothèque">Verrouiller une photothèque</a>.</li>
+</ul>
+<p>Une sauvegarde en ligne n’est pas une photothèque : on ne l’ouvre jamais, on peut seulement la <a href="#parcourir-la-sauvegarde">parcourir</a> et la <a href="#restaurer-les-photos">restaurer</a>, en entier ou en partie.</p>
+<p>Les souvenirs et votre assistant IA ne regardent que la photothèque d’importation.</p>
+<p>Chaque photothèque porte aussi la liste des albums de vos autres photothèques, avec quatre petites images de chacun, mais jamais vos clés ni vos mots de passe. Sur un nouvel ordinateur, ouvrez la dernière photothèque utilisée : <em>rangée</em> les connaît alors toutes.</p>
+<h3 id="commencer-une-nouvelle-photothèque">Commencer une nouvelle photothèque</h3>
+<p>Quand votre disque est presque plein, appuyez sur <strong>Commencer une nouvelle photothèque…</strong> sur la page d’accueil et choisissez un dossier vide sur le nouveau. Vos nouvelles photos y vont désormais. L’ancienne photothèque reste ouverte et rien n’est copié : ses albums restent où ils sont.</p>
+<p>Le dossier doit être vide. Ce peut être un disque dur entier : ce que le système y met de lui-même, comme sa corbeille ou <code>lost+found</code>, ne compte pas.</p>
+<p>Un album est dans une seule photothèque. Pour en continuer un ancien, donnez un autre nom au nouveau, comme « Famille 2027 » après « Famille 2026 ».</p>
+<h3 id="déplacer-des-photos-dans-une-autre-photothèque">Déplacer des photos dans une autre photothèque</h3>
+<p>Quand les deux photothèques sont ouvertes, sélectionnez les photos, appuyez sur <strong>Déplacer</strong> et choisissez un album de l’autre photothèque. Les photos y sont copiées et vérifiées. Les premières vont ensuite à la corbeille de l’album qu’elles quittent.</p>
+<h3 id="verrouiller-une-photothèque">Verrouiller une photothèque</h3>
+<p>Vous pouvez verrouiller une photothèque pour la protéger : elle se regarde alors seulement, et aucune erreur ne peut la modifier. <em>rangée</em> n’en verrouille jamais une de lui-même. Verrouillez une ancienne photothèque qui est pleine, ou une que vous prêtez : cochez <strong>Verrouiller cette photothèque</strong> dans le menu <strong>Plus</strong> de sa carte, sur la page d’accueil ; décochez-le pour la déverrouiller. Entre-temps, la carte dit <strong>Verrouillée par vous</strong>.</p>
+<ul>
+<li>Rien ne peut être ajouté, déplacé, renommé, marqué, mis à la corbeille ni supprimé. Les cœurs, les légendes, les mots-clés, les personnes et les lieux restent tels quels. <em>rangée</em> dit que la photothèque est verrouillée quand vous essayez.</li>
+<li>Vous pouvez toujours regarder les photos, chercher, vérifier les fichiers, sauvegarder et partager. D’une photo partagée, seul son lien est écrit dans la photothèque.</li>
+<li>La synchronisation est refusée quand l’une des deux photothèques est verrouillée.</li>
+<li>Les photos à analyser attendent que la photothèque soit déverrouillée.</li>
+<li>Le verrou est gardé dans la photothèque : il vaut sur tout ordinateur. Il n’arrête ni les autres logiciels, ni le gestionnaire de fichiers.</li>
+</ul>
+<h3 id="les-chiffres-de-la-page-daccueil">Les chiffres de la page d’accueil</h3>
+<p>Les tuiles en haut de la page d’accueil disent où en sont vos photos. Appuyez sur l’une d’elles pour en savoir plus.</p>
+<ul>
+<li><strong>3 copies, 2 sortes de disques, 1 ailleurs</strong> sont les trois parties de la règle 3-2-1. Vert : toutes vos photos la suivent. Rouge : aucune ne la suit. Jaune : certaines la suivent, et <em>rangée</em> dit combien d’albums la suivent en entier, comme <strong>1 album sur 3</strong> ; ou combien de photos ne la suivent pas, quand elles ne sont dans aucun album ou pas dans les photothèques ouvertes. Deux dossiers du même disque comptent pour une seule copie, et un lieu de partage n’en est pas une.</li>
+<li>La sauvegarde chiffrée en ligne compte pour une copie gardée ailleurs, sur une sorte de disque à part. Des photos pas encore envoyées font passer la règle au jaune.</li>
+<li><em>rangée</em> ne peut pas savoir où un disque est gardé. Pour le dire, cochez <strong>Gardée ailleurs</strong> dans le menu <strong>Plus</strong> de sa carte.</li>
+<li><strong>Photos</strong> compte les photos des photothèques ouvertes ; puis celles qui sont accessibles maintenant, dans toutes les photothèques connectées ; puis toutes celles que <em>rangée</em> connaît, y compris dans les photothèques absentes. Chaque photo compte une seule fois, quel que soit son nombre de copies.</li>
+<li><strong>Libres</strong> est la place qui reste sur tous vos disques, avec ce que prennent vos photos et les autres fichiers.</li>
+<li><strong>stockage en ligne</strong> est ce que coûtent vraiment vos stockages chez OVH, ce mois-ci jusqu’à présent et le mois précédent. La tuile n’est là qu’une fois que <em>rangée</em> a pu le lire : voir <a href="#ce-que-cela-coûte-vraiment">Ce que cela coûte vraiment</a>.</li>
+<li>Les albums, appareils, objectifs, pays, visages et mots-clés sont ceux des photothèques ouvertes.</li>
+<li>Appuyer sur la tuile 3-2-1 dit à combien de photos il manque une copie, et sur <strong>Libres</strong> donne la place en détail. <strong>Photos</strong> ouvre la Chronologie, les visages ouvrent la page des personnes, et les autres montrent leur partie du panneau de gauche.</li>
+<li>Une carte <strong>Corbeille</strong>, à côté de la première photothèque, montre quatre des photos des photothèques ouvertes, marquées pour la corbeille ou déjà dans la corbeille de leur album. Elle dit combien il y en a, combien d’albums ont des photos dans la corbeille, et la place qu’elles prennent, ou que la corbeille est vide. Son bouton est l’étape suivante : <strong>Tout mettre à la corbeille</strong>, puis <strong>Vider la corbeille…</strong>, qui demande d’abord. <strong>Tout démarquer</strong> et <strong>Tout restaurer</strong> sont sous <strong>Plus</strong>. Un clic sur la carte montre toutes les photos de la corbeille.</li>
+<li>Un clic sur une photothèque ouverte ouvre le dernier album que vous y avez regardé.</li>
+<li>Une carte <strong>Albums partagés</strong> représente chaque compte d’où vous partagez des albums en page web. Elle montre quatre de leurs photos, et dit combien d’albums et de photos s’y trouvent. Un clic dessus en donne la liste.</li>
+<li>Un endroit qui ne contient rien le dit. Un point d’interrogation signifie que <em>rangée</em> ne connaît pas ses photos, et la carte dit pourquoi.</li>
+</ul>
+<p>Pour les photothèques qui ne sont pas connectées, les chiffres sont ceux de la dernière fois qu’elles l’étaient. <em>rangée</em> les garde sur votre ordinateur, et les supprime quand vous retirez la photothèque de la liste.</p>
+<h2 id="copies-dune-photothèque">Copies d’une photothèque</h2>
+<p>Une copie est une seconde photothèque, ou un dossier sur un NAS, qui contient les mêmes albums que l’une de vos photothèques, son original : les mêmes dossiers, lisibles sans <em>rangée</em> comme les premiers. Rien ne passe de l’un à l’autre tout seul : vous demandez chaque synchronisation.</p>
+<ul>
+<li><strong>Faire une copie synchronisée…</strong>, sur la page d’accueil, demande un dossier vide. Si plusieurs photothèques sont ouvertes, <em>rangée</em> demande d’abord laquelle copier : une copie est celle d’une seule photothèque. <strong>Tout copier</strong> copie aussitôt tous les albums et, à chaque synchronisation, ceux que vous ferez plus tard. <strong>Choisir les albums</strong> ne copie encore rien : vous dites d’abord lesquels.</li>
+<li>La carte d’une copie porte la mention <strong>Copie synchronisée</strong>. Elle dit ce qu’une synchronisation ferait : fichiers à apporter, fichiers à mettre à la corbeille, choses dites des photos à reporter ; ou qu’elle est identique à son original.</li>
+<li><strong>Synchronisation</strong>, sur cette carte, lance une synchronisation. Elle tourne comme une tâche, montre son avancement et peut être arrêtée ; le reste est fait la fois suivante. <strong>Tout sauvegarder maintenant</strong>, sous <strong>Plus</strong> sur la carte de la première photothèque, synchronise l’une après l’autre toutes les copies connectées, puis envoie les sauvegardes en ligne.</li>
+<li><strong>Vérifier</strong>, sous <strong>Plus</strong> sur cette carte, relit chaque photo de la copie et la compare à sa somme de contrôle. Les fichiers abîmés ou manquants sont listés dans le Journal. Cela peut prendre des heures et peut être arrêté ; la vérification suivante repart alors du début.</li>
+<li>Pour ouvrir une copie à la place de son original, activez l’interrupteur de sa carte, ou choisissez <strong>Ouvrir cette copie</strong> sous <strong>Plus</strong>. Quand les deux sont identiques, c’est fait aussitôt. Sinon, <em>rangée</em> vous demande, en disant ce qui manque à chacune : <strong>Synchroniser, puis changer</strong>, <strong>Changer maintenant</strong> ou <strong>Annuler</strong>. Une synchronisation arrêtée ou qui échoue laisse la photothèque ouverte telle quelle.</li>
+<li>Quand la photothèque que vous quittez est absente, les deux ne peuvent pas être comparées : le changement est fait, et la carte le dit. La carte d’une copie dit quand elle a été synchronisée pour la dernière fois.</li>
+<li>Une copie qui ne contient que certains albums peut être ouverte aussi : sa carte dit combien elle en contient. Ce que vous y importez va, à la prochaine synchronisation, dans une photothèque qui garde tous les albums.</li>
+</ul>
+<p>Ce que fait une synchronisation :</p>
+<ul>
+<li>Elle apporte à chaque copie les fichiers que l’autre a en plus. Chaque fichier est relu et comparé à sa somme de contrôle.</li>
+<li>Une photo jetée sur une copie va dans la corbeille de l’autre, d’où elle peut être reprise.</li>
+<li>Ce qui est dit d’une photo passe à l’autre copie : cœurs, étiquette, textes et mots-clés ; sa marque ; sa position ; les noms des visages. Quand les deux copies ont changé la même sorte de chose, la plus récente reste ; deux sortes différentes sont gardées toutes les deux.</li>
+<li>Ce qui a été calculé (qualité, visages, légendes) et les endroits où les photos ont été partagées sont reportés aussi.</li>
+<li>Une copie marquée comme utilisée par un autre ordinateur n’est pas synchronisée.</li>
+</ul>
+<h3 id="choisir-les-albums-dune-copie">Choisir les albums d’une copie</h3>
+<p>Une copie peut ne contenir que certains albums, pour un disque plus petit ou un NAS. <strong>Un album est copié en entier ou pas du tout</strong>, jamais seulement quelques-unes de ses photos.</p>
+<p>Aucune photothèque n’est au-dessus des autres : chacune contient tous les albums, ou seulement certains. Dans les paramètres, sous Général, <strong>Chaque synchronisation apporte aussi les albums manquants à</strong> a un interrupteur pour chaque photothèque ouverte. Activez celui de la photothèque qui doit tout contenir, comme celle de votre grand disque : chaque synchronisation y copie les albums que seules ses copies contiennent. C’est activé au départ. Une fois désactivé, la photothèque garde les albums qu’elle contient, et ne reçoit que ceux que vous choisissez.</p>
+<p>Chaque album a un état pour chaque copie, comme pour chaque sauvegarde en ligne :</p>
+<ul>
+<li><strong>Par défaut</strong> : il fait ce que dit la copie. <strong>Copier tous les albums par défaut</strong>, dans les paramètres de la copie, est oui ou non, et vaut aussi pour les albums que vous ferez plus tard.</li>
+<li><strong>Copier</strong> : il y va, quel que soit le choix par défaut.</li>
+<li><strong>Ne pas copier</strong> : il n’y est pas gardé, quel que soit le choix par défaut.</li>
+</ul>
+<p>L’état se choisit aux mêmes endroits que celui de la sauvegarde en ligne : sur la page des albums ; dans le menu de l’album, sous <strong>Copies locales</strong> ; dans le panneau de droite, quand l’album est ouvert et qu’aucune photo n’est sélectionnée ; et sur la page Importer, pour un nouvel album. Il peut se choisir depuis n’importe laquelle de vos photothèques. Rien n’est copié ni supprimé avant la prochaine synchronisation.</p>
+<p><strong>« Ne pas copier » supprime l’album de la copie.</strong> La sauvegarde en ligne est différente : un album que vous ne sauvegardez plus y reste.</p>
+<ul>
+<li>Une question vous est d’abord posée. À la prochaine synchronisation, l’album est synchronisé, puis chaque photo est relue dans la photothèque d’origine et comparée. Une photo qui y manque ou y est abîmée reste sur la copie, et <em>rangée</em> vous dit laquelle.</li>
+<li>Un album reste entier sur la copie, et <em>rangée</em> vous dit pourquoi, quand sa corbeille y contient encore des photos, ou quand il contient des fichiers que la photothèque d’origine n’a pas, comme ceux de darktable.</li>
+<li>Quand vous désactivez <strong>Copier tous les albums par défaut</strong>, <em>rangée</em> demande si les albums déjà sur la copie sont gardés ou supprimés.</li>
+<li>Un album fait sur la copie va dans la photothèque d’origine si celle-ci garde tous les albums, et reste sur la copie.</li>
+<li>Un album qui doit quitter les deux photothèques reste dans l’une d’elles.</li>
+</ul>
+<p><strong>Paramètres</strong>, sous <strong>Plus</strong> sur la carte d’une copie, ouvre une fenêtre avec son dossier, sa place, ce que fera la prochaine synchronisation, et si tous les albums y vont par défaut. Une synchronisation ne commence pas s’il n’y a pas assez de place. <strong>Retirer de cette liste</strong>, sous <strong>Plus</strong> aussi, ôte une copie de la page d’accueil, et ce qu’elle contient reste sur son disque. Quand une copie est absente, les albums montrent ce qui y a été vu en dernier, avec la date, et rien ne peut être choisi pour elle.</p>
+<p>Pas encore reporté : le contenu de la corbeille, les fichiers que d’autres logiciels écrivent à côté des photos, et les copies retouchées.</p>
+<h2 id="rapporter-chez-soi-les-photos-dun-voyage">Rapporter chez soi les photos d’un voyage</h2>
+<p>En voyage, vous pouvez travailler dans une photothèque du portable, puis rapporter ses photos dans la photothèque que vous utilisez chez vous. Les deux sont séparées, ce ne sont pas des copies l’une de l’autre.</p>
+<ol>
+<li value="1">Connectez la photothèque de la maison. Si ce n’est pas la photothèque d’importation, appuyez sur <strong>Importer ici</strong> sur sa carte.</li>
+<li value="2">Sur la carte de la photothèque du portable, ouvrez <strong>Plus</strong>, puis <strong>Rapporter ses photos dans la photothèque d’importation…</strong>.</li>
+<li value="3">Cochez les albums à rapporter. Chacun dit combien de ses photos sont nouvelles.</li>
+<li value="4">Suivez l’avancement dans <strong>Tâches</strong>. On peut arrêter ; refaites la même chose pour rapporter le reste.</li>
+<li value="5">À la fin, choisissez de laisser les photos sur le portable ou de les mettre dans sa corbeille.</li>
+</ol>
+<p>Ce qui est rapporté, et comment :</p>
+<ul>
+<li>Une photo est reconnue à son contenu. Celle que la photothèque de la maison contient déjà, même dans un autre album ou sous un autre nom, n’est pas copiée de nouveau. Celle qui est dans sa corbeille est laissée de côté.</li>
+<li>Chaque fichier est relu et comparé. Un fichier abîmé sur le portable n’est pas copié, et le <strong>Journal</strong> le nomme.</li>
+<li>Quand les deux photothèques ont un album du même nom, avec d’autres photos, une fenêtre vous demande : <strong>Renommer</strong> celui du portable, ou <strong>Fusionner</strong> les deux. La fusion copie les photos du portable dans l’album de la maison. Vous choisissez ensuite ce qui se passe sur le portable : ne rien changer, mettre ses photos dans sa corbeille, ou y copier celles qui lui manquent.</li>
+<li>Une photo différente qui porte le même nom reçoit un numéro, avec son fichier raw.</li>
+<li>Ce qui est dit d’une photo et ce qui a été calculé viennent avec elle. Quand les deux photothèques disent la même sorte de chose, la plus récente reste.</li>
+<li>Les retouches de darktable et les copies exportées viennent aussi. Quand elles diffèrent d’une photothèque à l’autre, celles de la photothèque de la maison restent telles quelles.</li>
+<li>Rien ne change sur le portable pendant la copie. Seules les photos qui sont dans la photothèque de la maison avec tout ce qui les accompagne peuvent aller dans la corbeille du portable, d’où elles peuvent être remises en place.</li>
+</ul>
+<h3 id="vider-le-portable-pour-le-prochain-voyage">Vider le portable pour le prochain voyage</h3>
+<p>Une fois les photos dans la photothèque de la maison et dans la corbeille du portable, le portable peut être vidé d’un coup. La photothèque de la maison doit être connectée et être la photothèque d’importation : les photos y sont d’abord vérifiées.</p>
+<ul>
+<li>Sur la carte de la photothèque du portable, ouvrez <strong>Plus</strong>, puis <strong>Vider cette photothèque pour le prochain voyage…</strong>. Une fenêtre dit combien de photos partiraient et quelle place cela libère, et demande d’abord.</li>
+<li>Seules les photos de la corbeille sont supprimées, et seulement après que chaque fichier de leur copie dans la photothèque de la maison a été relu et trouvé identique. Celle dont la copie manque ou est abîmée reste, comme celle qui a été modifiée depuis sur le portable. Le <strong>Journal</strong> les nomme.</li>
+<li>Les photos que vous avez jetées en voyage ne sont jamais allées dans la photothèque de la maison. Une case, non cochée au départ, les supprime aussi.</li>
+<li>Un album qui n’a plus de photo va dans la corbeille de la photothèque.</li>
+<li>Le portable se souvient des photos supprimées ainsi. Si elles sont encore sur la carte au prochain voyage, la page Importer les montre comme déjà importées.</li>
+</ul>
+<p>La carte de la photothèque du portable dit combien de ses photos ne sont pas dans la photothèque d’importation.</p>
+<h2 id="comptes">Comptes</h2>
+<p>Un compte est un endroit en ligne que <em>rangée</em> peut atteindre. Vous ajoutez vos comptes dans les paramètres, sous <strong>Comptes</strong>. La liste est vide au départ : <em>rangée</em> n’en a pas besoin pour importer, trier et annoter vos photos.</p>
+<p>Les albums à sauvegarder se choisissent sur chaque album. Ce qui accompagne les photos que vous partagez se règle sous <strong>Partage</strong>.</p>
+<ul>
+<li><strong>Votre S3</strong> : votre propre stockage, que vous louez chez OVH ou ailleurs, ou hébergez vous-même. Pour la sauvegarde, et pour les albums partagés en page web.</li>
+<li><strong>SFTP</strong> : des fichiers sur un serveur, chiffrés en chemin, par SSH. Pour les deux aussi.</li>
+<li><strong>FTPS</strong> : des fichiers sur un serveur, par FTP avec chiffrement. Pour les deux aussi.</li>
+<li><strong>FTP</strong> : des fichiers sur un serveur, sans chiffrement. Pour les deux aussi.</li>
+<li><strong>Immich</strong> : votre propre serveur de photos. Pour le partage.</li>
+<li><strong>Pixelfed</strong> : un réseau social de photos. Pour le partage.</li>
+<li><strong>Wikimedia Commons</strong> : des photos libres, pour Wikipédia. Pour le partage, pas encore terminé.</li>
+<li><strong>OVH API</strong> : la clé qui lit ce que coûtent vraiment vos stockages chez OVH. Ni pour la sauvegarde, ni pour le partage. Voir <a href="#ce-que-cela-coûte-vraiment">Ce que cela coûte vraiment</a>.</li>
+</ul>
+<p>Vous pouvez avoir plusieurs comptes de chaque sorte, et un même compte peut servir à la fois pour la sauvegarde et pour les albums partagés.</p>
+<h3 id="ajouter-un-compte">Ajouter un compte</h3>
+<p>Appuyez sur <strong>Ajouter un compte</strong>, choisissez la sorte, puis remplissez ce qu’elle demande. <em>rangée</em> essaie le compte avant de l’ajouter, et dit pourquoi quand cela ne marche pas. Vous pouvez corriger ce que vous avez tapé, ou appuyer sur <strong>Garder quand même</strong> pour le corriger plus tard. Quelle que soit la sorte, vous pouvez donner au compte le nom de votre choix. <strong>Tester</strong> essaie le compte à tout moment, tel qu’il est saisi, et n’enregistre rien. Pour un serveur avec une adresse web, il envoie aussi une toute petite page, la regarde comme n’importe qui le ferait, puis l’enlève.</p>
+<ul>
+<li><strong>Votre S3</strong> : l’endpoint, c’est-à-dire l’adresse que l’entreprise donne pour le stockage ; le nom du conteneur, que d’autres appellent bucket ; et les deux clés. Pour OVH, la fenêtre dit quoi y faire, étape par étape.</li>
+<li><strong>SFTP</strong> : le serveur, l’utilisateur, et un mot de passe ou une clé SSH. Pour une clé, choisissez le fichier de la clé privée, celui dont le nom ne finit pas par <code>.pub</code>. <em>rangée</em> retient où est ce fichier et ne le copie jamais. Le serveur montre d’abord sa propre clé, et aucun mot de passe n’est envoyé avant que vous l’acceptiez.</li>
+<li><strong>FTPS</strong> et <strong>FTP</strong> : le serveur, l’utilisateur et le mot de passe. L’entreprise qui héberge votre site web donne les trois, souvent sous « Accès FTP ». <strong>Avec FTP, d’autres, en chemin, peuvent lire votre mot de passe et vos fichiers.</strong> Préférez SFTP ou FTPS quand le serveur propose l’un des deux.</li>
+<li><strong>Le port</strong>, pour SFTP, FTPS et FTP : laissez-le vide pour le port habituel, 22 pour SFTP, 21 pour FTPS et FTP. Tapez-en un autre si l’entreprise le donne. Un serveur qui n’accepte FTPS que sur le port 990 ne fonctionne pas avec <em>rangée</em>.</li>
+<li><strong>L’adresse web et les deux dossiers</strong>, pour SFTP, FTPS et FTP : un serveur a souvent une adresse pour envoyer les fichiers et une autre pour les voir dans un navigateur. Tapez les deux, chacune avec son dossier. Les deux dossiers sont le même endroit : souvent, le dossier <code>www/photos</code> de <code>ftp.example.org</code> se voit à <code>https://www.example.org/photos</code>. Seuls les albums partagés en page web en ont besoin : une sauvegarde s’en passe.</li>
+<li><strong>Immich</strong> : voir <a href="#la-mise-en-place">La mise en place</a>.</li>
+<li><strong>Pixelfed</strong> : voir <a href="#connecter-votre-compte">Connecter votre compte</a>.</li>
+</ul>
+<p>Les mots de passe et les clés sont gardés dans le trousseau de l’ordinateur, jamais dans la photothèque.</p>
+<h3 id="modifier-ou-retirer-un-compte">Modifier ou retirer un compte</h3>
+<p>La liste dit de chaque compte ce qui l’utilise, avec un lien pour y aller. <strong>Modifier</strong> change son adresse, ses clés ou son mot de passe. <strong>Retirer</strong> vous dit d’abord ce qui utilise le compte, et demande confirmation. Ce qu’il contient en ligne y reste.</p>
+<h3 id="emporter-vos-comptes-sur-un-autre-ordinateur">Emporter vos comptes sur un autre ordinateur</h3>
+<p>Les ajouter à la main sur un nouvel ordinateur portable est long. Dans <strong>Paramètres</strong>, <strong>Comptes</strong> :</p>
+<ul>
+<li><strong>Exporter les comptes…</strong> fait un seul fichier avec tous : leurs clés, leurs mots de passe, et vos sauvegardes avec leurs phrases secrètes. Vous choisissez un mot de passe maître, qui chiffre le fichier.</li>
+<li><strong>Importer des comptes…</strong>, sur l’autre ordinateur, demande ce fichier et son mot de passe. Les comptes qui n’y sont pas encore sont ajoutés.</li>
+<li><strong>Quand un compte est des deux côtés mais diffère</strong>, <em>rangée</em> dit ce qui diffère et demande lequel garder : celui de votre ordinateur, ou celui du fichier.</li>
+</ul>
+<p>Si vous oubliez le mot de passe maître, personne ne peut ouvrir le fichier. Qui a les deux peut utiliser vos comptes : gardez-les séparés, et supprimez le fichier une fois importé. Les fichiers de vos clés SSH n’y sont pas : copiez-les vous-même. Wikimedia Commons peut vous demander de vous connecter de nouveau.</p>
+<h2 id="sauvegarder-en-ligne">Sauvegarder en ligne</h2>
+<p><em>rangée</em> peut envoyer une copie des albums que vous choisissez, et de ce que vous dites de leurs photos, sur votre propre stockage S3, ou sur votre serveur par SFTP, FTPS ou FTP. Tout est chiffré sur votre ordinateur avant de partir. L’entreprise qui le garde ne voit ni vos photos ni leurs noms ; elle voit combien il y a de fichiers, leur taille et quand ils arrivent.</p>
+<p>La sauvegarde et la restauration ont toutes deux été essayées chez OVH, sur le stockage S3 de l’auteur, avec un seul album de 20 photos, mais pas encore avec une grande photothèque. La sauvegarde par SFTP, FTPS et FTP n’a pas encore été essayée avec un vrai hébergeur. D’ici là, n’en faites pas votre seule copie.</p>
+<h3 id="configurer-la-sauvegarde">Configurer la sauvegarde</h3>
+<p>Dans les paramètres, sous Comptes, <a href="#ajouter-un-compte">ajoutez le compte</a> s’il n’y est pas. Appuyez ensuite sur <strong>Modifier</strong> à côté de lui, puis sur <strong>Sauvegarder sur ce compte…</strong>. Une fenêtre demande :</p>
+<ol>
+<li value="1">Pour un serveur, le dossier où va la sauvegarde. Le mieux est un dossier qu’aucun site web ne montre. <em>rangée</em> le crée s’il n’existe pas.</li>
+<li value="2">La phrase secrète, de 12 caractères ou plus, tapée deux fois. Ou appuyez sur <strong>Générer</strong> : <em>rangée</em> tire six mots anglais au hasard et les montre. Si le compte contient déjà une sauvegarde de ces photos, tapez la phrase secrète de celle-là.</li>
+</ol>
+<p>Appuyez sur <strong>Ajouter cette sauvegarde</strong>. La fenêtre du compte s’ouvre à nouveau, avec sa sauvegarde : choisissez-y <a href="#choisir-les-albums">quels albums</a> y vont. Aucune photo n’est encore envoyée : pour cela, appuyez sur <strong>Sauvegarder</strong>.</p>
+<p>Un conteneur, ou un dossier d’un serveur, contient la sauvegarde de toutes vos photothèques, avec une seule phrase secrète. Ce que deux photothèques contiennent toutes les deux n’est envoyé qu’une fois.</p>
+<p>Écrivez la phrase secrète sur papier et gardez-la loin de l’ordinateur. Personne ne peut ouvrir la sauvegarde sans elle, pas même vous, et rien ne peut la remplacer.</p>
+<p><strong>Copier</strong> et <strong>Enregistrer en texte…</strong> emportent la phrase secrète ailleurs : dans un gestionnaire de mots de passe, à l’imprimante, sur une clé USB. Ils sont à côté d’elle dans cette fenêtre et dans celle du compte, tant que le trousseau la garde. N’importe qui peut lire le fichier texte : ne le laissez pas sur l’ordinateur.</p>
+<p>La phrase secrète est gardée dans le trousseau de l’ordinateur, jamais dans la photothèque. <strong>Oublier</strong> l’en retire. La sauvegarde reste en ligne, mais <em>rangée</em> ne peut plus s’en servir tant que vous n’avez pas tapé la phrase secrète à nouveau.</p>
+<p>Un serveur ne vérifie pas ce qu’il reçoit. <em>rangée</em> relit donc chaque fichier après l’avoir envoyé par SFTP, FTPS ou FTP : c’est plus lent que votre stockage S3.</p>
+<h3 id="plusieurs-sauvegardes">Plusieurs sauvegardes</h3>
+<p>Chaque sauvegarde en ligne a sa carte sur la page d’accueil, à côté de celles de vos copies : elle dit de quelle sorte de stockage il s’agit, combien d’albums elle contient et où elle en est.</p>
+<p><strong>Tout sauvegarder maintenant</strong>, sous <strong>Plus</strong> sur la carte de la première photothèque, les lance toutes : d’abord les copies connectées, puis les sauvegardes en ligne, l’une après l’autre. Un stockage qui coûte peu peut tout contenir, et un plus rapide quelques albums seulement : chacun a sa propre phrase secrète et ses propres albums.</p>
+<p><strong>Paramètres</strong>, sous <strong>Plus</strong> sur la carte, ouvre la fenêtre du compte, où tout peut être changé : la phrase secrète, si tous les albums y vont par défaut et, sur votre S3, la sorte de stockage et son prix. <strong>Retirer</strong>, à la fin de cette fenêtre, arrête cette sauvegarde et oublie sa phrase secrète. Ce qu’elle contient reste en ligne, et son compte reste sous Comptes. Dans la règle 3-2-1, les photos envoyées à chaque sauvegarde en ligne comptent.</p>
+<h3 id="choisir-les-albums">Choisir les albums</h3>
+<p><strong>Un album est sauvegardé en entier ou pas du tout.</strong> Toutes ses photos et ses vidéos partent, avec ce que vous en dites. Il est impossible de sauvegarder seulement une partie des photos d’un album : pour en laisser de côté, déplacez-les dans un autre album.</p>
+<p>Chaque album a un statut pour chaque stockage. Un stockage rempli par un autre conteneur n’est pas montré avec les albums : il contient ce que l’autre lui envoie.</p>
+<ul>
+<li><strong>Par défaut</strong> : il fait comme le stockage le dit. <strong>Sauvegarder tous les albums par défaut</strong>, dans la fenêtre de son compte, est oui ou non, et vaut aussi pour les albums que vous créerez plus tard. C’est non au départ.</li>
+<li><strong>Sauvegarder</strong> : il y va, quel que soit le choix par défaut.</li>
+<li><strong>Ne pas sauvegarder</strong> : il n’y va pas, quel que soit le choix par défaut.</li>
+</ul>
+<p>Le statut se règle à trois endroits : sur la page des albums, qu’un clic sur <strong>Albums</strong> dans le panneau de gauche ouvre et qui dit de chaque album où en est sa sauvegarde ; dans le menu de l’album, sous <strong>Sauvegarde en ligne</strong> ; et dans le panneau de droite, quand l’album est ouvert et qu’aucune photo n’est sélectionnée.</p>
+<p>Quand des photos sont importées dans un nouvel album, la page Importer le demande aussi, sous le nom de l’album, pour chaque copie et chaque stockage.</p>
+<p><strong>Sauvegarder cet album maintenant</strong>, dans le même menu, envoie cet album sans les autres. S’il ne devait pas y être sauvegardé, son statut devient <strong>Sauvegarder</strong>.</p>
+<p>Un album que vous ne sauvegardez plus n’est plus envoyé. Ce qui en a été envoyé reste en ligne, et est restauré avec le reste. Quand une sauvegarde est arrêtée au milieu d’un album, la suivante envoie ce qu’il en reste.</p>
+<h3 id="la-sorte-de-stockage">La sorte de stockage</h3>
+<p>La page d’une sauvegarde sur votre S3 en offre trois, pour les photos envoyées à partir de là. <strong>Standard</strong> n’a pas de condition. <strong>Infrequent Access</strong> et <strong>Active Archive</strong> sont faits pour ce qu’on lit rarement : OVH fait payer la récupération des photos, et au moins 30 ou 90 jours. Toutes les régions ne les ont pas. Comparez d’abord les prix. La sorte la plus lente, Cold Archive, n’est pas offerte : il faut demander ses photos, puis les attendre.</p>
+<h3 id="envoyer-les-photos">Envoyer les photos</h3>
+<p>Appuyez sur <strong>Sauvegarder</strong>, sur la page d’accueil ou dans les paramètres. Seul ce que la sauvegarde n’a pas encore est envoyé. Les Tâches montrent combien de fichiers et quelle quantité sont envoyés, et le temps restant. Vous pouvez arrêter à tout moment : la sauvegarde suivante reprend de là. Un fichier qui n’a pas pu être envoyé est nommé dans le Journal, et envoyé la fois suivante.</p>
+<p>La page d’accueil a une carte <strong>Sauvegarde en ligne</strong> pour chaque stockage. Elle dit combien de photos restent à envoyer, quand la dernière sauvegarde a été faite et ce que le stockage coûte par mois. <em>rangée</em> ne sauvegarde jamais de lui-même : appuyez sur le bouton après chaque import. La carte montre quatre des photos que contient le stockage, à partir des petites images gardées sur votre ordinateur.</p>
+<p>Une sauvegarde envoie les albums de toutes les photothèques ouvertes, une photothèque après l’autre. Une photothèque qui n’est pas connectée est nommée à la fin : ses albums restent en ligne tels qu’ils ont été envoyés la dernière fois. Si plusieurs photothèques sont ouvertes, la date sur la carte est celle de la photothèque sauvegardée depuis le plus longtemps.</p>
+<p>Si vous avez modifié un album sur une copie d’une photothèque et l’avez sauvegardé depuis cette copie, <em>rangée</em> vous demande de synchroniser d’abord les deux. Sinon, les titres et les cœurs plus anciens de cette photothèque remplaceraient en ligne les plus récents.</p>
+<p>Une icône montre où en est chaque sauvegarde : sauvegardé, attend la prochaine sauvegarde, en cours d’envoi, interrompue, échec, pas sauvegardé, ou plus sauvegardé mais encore en ligne. Le pointeur posé dessus le dit.</p>
+<h3 id="parcourir-la-sauvegarde">Parcourir la sauvegarde</h3>
+<p>Pour retrouver une photo, pas besoin de restaurer un album. Dans le menu <strong>Plus</strong> de la carte de la sauvegarde, appuyez sur <strong>Parcourir…</strong>. Une fenêtre montre les albums qui sont en ligne, avec leurs petites images et leurs textes.</p>
+<ul>
+<li><strong>Quelle sauvegarde</strong> revient à un jour plus ancien, pour retrouver une photo ou un album supprimés depuis.</li>
+<li>Un double-clic ouvre une photo en taille réelle. Gauche et Droite passent à la précédente et à la suivante, Échap revient à la liste.</li>
+<li>Pour récupérer des photos, cochez-les et appuyez sur <strong>Ramener</strong>. Elles sont copiées dans leur album, dans la photothèque d’où elles viennent si elle est ouverte, sinon dans la photothèque d’importation. Leurs fichiers bruts, vos textes et vos cœurs viennent aussi, et chaque fichier est vérifié. Un album disparu est recréé.</li>
+</ul>
+<p>Une photo qui est encore dans la photothèque n’est pas copiée deux fois, et une photo qui est dans la corbeille de son album en sort. Quand une autre photo de l’album porte le même nom, rien n’est remplacé, et le <strong>Journal</strong> le dit. Un fichier qui est dans la photothèque mais abîmé n’est pas réparé : restaurez plutôt son album dans un dossier vide.</p>
+<p>Les petites images et les textes sont gardés sur votre ordinateur, pour que l’album s’ouvre tout de suite la fois suivante, même sans réseau. <strong>Supprimer les petites images</strong> les efface. Les photos vues en taille réelle sont supprimées à la fermeture de la fenêtre. La sauvegarde elle-même ne change jamais.</p>
+<p>Chez OVH, avec <strong>Infrequent Access</strong> et <strong>Active Archive</strong>, ouvrir une photo ou la ramener est facturé. Regarder les albums et les petites images ne l’est pas. Cette fenêtre n’a été essayée que sur un stockage de test, pas encore chez OVH.</p>
+<h3 id="restaurer-les-photos">Restaurer les photos</h3>
+<p>Appuyez sur <strong>Restaurer…</strong> sur la carte de la sauvegarde, sur la page d’accueil. Une fenêtre demande :</p>
+<ul>
+<li><strong>Quelle photothèque</strong>, quand le stockage contient la sauvegarde de plusieurs : une restauration ramène les albums de l’une d’elles. Pour une autre, restaurez encore, dans un autre dossier.</li>
+<li><strong>Quelle sauvegarde</strong> : la dernière, ou une plus ancienne, par sa date.</li>
+<li><strong>Quels albums</strong> : tous, ou ceux que vous cochez. Chacun montre son nombre de photos et sa taille.</li>
+<li><strong>Vers quel endroit</strong> : un dossier vide, ou un disque vide.</li>
+</ul>
+<p>La fenêtre dit combien il y a à restaurer et combien de place est libre. Rien ne commence si la place manque. Les photos sont téléchargées, déchiffrées et comparées à leur somme de contrôle une par une. Rien ne change dans vos photothèques, ni en ligne.</p>
+<p>Les Tâches montrent l’avancement, et vous pouvez arrêter. Pour continuer, restaurez de nouveau les mêmes albums dans le même dossier : ce qui y est déjà n’est pas téléchargé deux fois. À la fin, <em>rangée</em> dit combien de photos sont revenues, et nomme chaque fichier qui n’est pas revenu, avec la raison.</p>
+<p>Le dossier est alors une photothèque de <em>rangée</em> comme une autre : appuyez sur <strong>Ouvrir cette photothèque</strong> pour voir ses albums. Si vous n’avez restauré que certains albums, c’est une copie qui ne contient que ceux-là. Elle peut être synchronisée et sauvegardée en ligne comme les autres.</p>
+<p>L’entreprise peut facturer le retour des photos, surtout depuis les sortes de stockage prévues pour ce qui est rarement lu.</p>
+<h3 id="comment-marche-votre-stockage-s3-et-ce-qui-est-facturé">Comment marche votre stockage S3, et ce qui est facturé</h3>
+<img src="s3.svg" alt="Comment marche votre stockage S3, et ce qui est facturé" width="1000" height="480">
+<p>S3 est une façon de garder des fichiers sur les ordinateurs d’une entreprise, et de payer ce que l’on utilise. Amazon l’a fait en premier ; beaucoup d’autres entreprises proposent aujourd’hui un stockage qui marche de la même façon, dont OVH. Vos fichiers sont dans un <strong>conteneur</strong>, aussi appelé « bucket ». Il n’y a pas de taille à choisir : il grandit avec ce que vous y mettez. Deux clés l’ouvrent, et son endpoint dit où il se trouve.</p>
+<p>Il n’y a pas un prix unique. La facture additionne plusieurs choses, et chaque entreprise a ses propres prix :</p>
+<ul>
+<li><strong>Stockage</strong> : ce que vous gardez, aussi longtemps que vous le gardez. Le prix est celui de 1 Go pendant un mois : 100 Go gardés un demi-mois coûtent autant que 50 Go gardés un mois entier. Si le <strong>Versioning</strong> est activé, les anciennes versions que garde un conteneur comptent aussi.</li>
+<li><strong>Envoi</strong>, aussi appelé « ingress » ou trafic entrant : ce que vous envoyez. La plupart des entreprises ne le font pas payer.</li>
+<li><strong>Téléchargement</strong>, aussi appelé « egress » ou trafic sortant : tout ce qui quitte le conteneur vers internet. C’est ce que vous lisez quand vous parcourez ou restaurez une sauvegarde, et aussi chaque photo vue par ceux qui ouvrent un album que vous partagez en page web. Certaines entreprises font payer chaque Go, et cela peut coûter plus que de garder ce Go pendant un mois. C’est la surprise habituelle d’une facture.</li>
+<li><strong>Requêtes</strong> : chaque fichier envoyé, lu ou listé est une requête. Certaines entreprises les font payer, par milliers.</li>
+<li><strong>Stockage froid</strong> : les sortes de stockage prévues pour ce qui est rarement lu coûtent moins cher à garder. Mais chaque Go relu a un prix, en plus du téléchargement, et un fichier supprimé trop tôt est facturé comme s’il était resté un certain nombre de jours.</li>
+</ul>
+<p>Chez OVH, avec la sorte <strong>Standard</strong>, seul le stockage se paie : l’envoi, le téléchargement et les requêtes sont gratuits. <strong>Infrequent Access</strong> et <strong>Active Archive</strong> ajoutent le prix de la relecture, et au moins 30 ou 90 jours. C’est ce que disait <a href="https://www.ovhcloud.com/en-ie/public-cloud/object-storage/classes/">la page d’OVH</a> en décembre 2026. Amazon, par exemple, fait aussi payer <a href="https://aws.amazon.com/s3/pricing/">le téléchargement et les requêtes</a>. Regardez les prix de votre entreprise avant de choisir.</p>
+<p>Un exemple, avec des prix inventés : à 0,01 € pour 1 Go par mois, une sauvegarde de 500 Go coûte 5 € chaque mois. Si le téléchargement coûte 0,05 € pour 1 Go, la restaurer en entier coûte 25 €, une fois. Là où le téléchargement est gratuit, cela ne coûte rien de plus.</p>
+<h3 id="ce-que-cela-coûte">Ce que cela coûte</h3>
+<p><em>rangée</em> estime ce que chaque stockage coûte par mois : pour chaque album sur la page des albums et dans le panneau de droite, et pour chaque stockage sur la page d’accueil. Pour un album qui ne va pas vers un stockage, la page dit ce qu’il y coûterait.</p>
+<p>L’estimation compte tout ce qui doit s’y trouver une fois la sauvegarde complète. Pour OVH, <em>rangée</em> utilise ses prix publics de décembre 2026, hors taxes. Pour une autre entreprise, tapez le prix de 1 Gio pendant un mois dans la fenêtre de son compte ; ce que vous y tapez remplace aussi le prix d’OVH. Rien n’est estimé pour un serveur par SFTP, FTPS ou FTP.</p>
+<p>Récupérer des photos, les anciennes versions qu’un conteneur garde et la durée minimale facturée par OVH ne sont pas comptés. C’est la facture de l’entreprise qui fait foi.</p>
+<h3 id="ce-que-cela-coûte-vraiment">Ce que cela coûte vraiment</h3>
+<p>L’estimation n’est qu’un calcul. Si vos stockages sont chez OVH, <em>rangée</em> peut aussi lire ce qu’OVH compte vraiment pour eux. Il ne connaît pas encore d’autre entreprise.</p>
+<p>Les clés d’un stockage ne peuvent pas lire ce qu’il coûte : OVH demande une autre clé. Quand vous ajoutez votre stockage S3 chez OVH, <em>rangée</em> propose d’ajouter aussi cette clé. Vous pouvez aussi le faire plus tard :</p>
+<ol>
+<li value="1">Dans <strong>Paramètres</strong>, <strong>Comptes</strong>, appuyez sur <strong>Ajouter un compte</strong> et choisissez <strong>OVH API</strong>.</li>
+<li value="2">Appuyez sur <strong>Ouvrir la page d’OVH</strong>, et connectez-vous avec le compte qui contient vos conteneurs.</li>
+<li value="3">Donnez un nom à la clé, et choisissez sa durée de validité. Laissez telles quelles les deux lignes qui commencent par GET : avec elles, la clé ne peut que lire vos projets et leur utilisation. Elle ne peut rien commander, ni modifier, ni supprimer.</li>
+<li value="4">Si l’adresse Internet de votre domicile ne change jamais, vous pouvez n’autoriser que cette adresse. La clé ne sert alors à personne ailleurs, mais <em>rangée</em> ne peut pas non plus lire les coûts en voyage.</li>
+<li value="5">Appuyez sur <strong>Create keys</strong> chez OVH, et copiez les trois codes dans <em>rangée</em>. OVH ne les montre qu’une fois. Ils sont gardés dans le trousseau de votre ordinateur.</li>
+</ol>
+<p>Une tuile de la page d’accueil montre ensuite le total de ce mois-ci jusqu’à présent, et celui du mois précédent. Appuyez dessus pour voir chaque conteneur, mois par mois. Seuls les conteneurs que <em>rangée</em> utilise sont comptés, pas les autres que vous pouvez avoir là-bas.</p>
+<p><em>rangée</em> interroge OVH une fois par jour. <strong>Lire les coûts</strong>, dans cette fenêtre, l’interroge à nouveau tout de suite.</p>
+<p>Les montants sont ceux qu’OVH compte. Ils peuvent différer de votre facture, par exemple à cause des taxes.</p>
+<h3 id="un-conteneur-quovh-copie-dans-une-autre-région">Un conteneur qu’OVH copie dans une autre région</h3>
+<p>OVH peut copier un conteneur dans une autre région tout seul, ce qu’il appelle réplication. Vous l’activez chez OVH. Dans la fenêtre du compte, appuyez sur <strong>Dupliquer</strong>, puis tapez l’endpoint et le nom de l’autre conteneur. Il devient un compte de plus. Tout le reste est copié ; les clés doivent pouvoir lire l’autre conteneur.</p>
+<p>Le double est un stockage comme les autres, mais <strong>OVH le remplit depuis un autre conteneur</strong> est activé : <em>rangée</em> n’y envoie rien. Après chaque sauvegarde, <em>rangée</em> regarde quelles photos y sont arrivées, et regarde à nouveau toutes les cinq minutes pendant une heure jusqu’à ce qu’elles y soient toutes. <strong>Vérifier</strong> regarde tout de suite. Une photo y compte, comme une copie de plus dans la règle 3-2-1, quand tous ses fichiers sont arrivés. Les deux conteneurs dépendent toujours de votre seul compte chez OVH.</p>
+<p>Si le premier conteneur est perdu, ouvrez la fenêtre du compte du double et désactivez <strong>OVH le remplit depuis un autre conteneur</strong> : les sauvegardes continuent là. Le premier n’est pas nécessaire pour cela.</p>
+<p>OVH ne copie pas tout seul ce qui a été envoyé avant l’activation de la réplication : demandez-lui là-bas de répliquer les objets existants. Quand vous changez la phrase secrète du premier conteneur, tapez aussi la nouvelle dans le double.</p>
+<h3 id="changer-la-phrase-secrète">Changer la phrase secrète</h3>
+<p>Tapez ou générez une autre phrase secrète et appuyez sur <strong>Changer la phrase secrète</strong>. Les photos ne sont pas envoyées à nouveau. Un conteneur qui garde les versions a encore son ancienne clé, que l’ancienne phrase secrète ouvre : si quelqu’un a vu cette phrase, recommencez dans un nouveau conteneur.</p>
+<h2 id="importer">Importer</h2>
+<h3 id="depuis-une-carte-ou-un-dossier">Depuis une carte ou un dossier</h3>
+<p>Une source est un volume qui a un dossier <code>DCIM</code>, ou n’importe quel dossier que vous choisissez, sous-dossiers compris. Chaque fichier est copié, relu depuis la photothèque et comparé par somme de contrôle SHA-256 avant de compter comme importé. Un import s’arrête dès que le disque refuse un fichier, ou quand trois copies de suite reviennent différentes de leur source.</p>
+<img src="import.svg" alt="Ce qu’un import fait d’un fichier" width="860" height="330">
+<h3 id="depuis-un-téléphone-ou-un-appareil-photo-en-usb">Depuis un téléphone ou un appareil photo en USB</h3>
+<p>L’appareil apparaît sur la page d’accueil et parmi les sources de la page Importer. Un téléphone doit être déverrouillé, avec « Transfert d’images » (PTP) choisi comme usage de l’USB. Ses dossiers d’images sont listés, chacun avec une case : le dossier de l’appareil photo d’un téléphone est coché au départ. Ce qui a été pris sur un appareil est retenu dans la photothèque d’importation, si bien que seul ce qui est nouveau est montré la fois suivante. Les fichiers sont copiés, vérifiés et supprimés selon les règles d’une carte mémoire.</p>
+<p>Pas encore : les films d’un appareil ne montrent pas d’aperçu avant d’être importés, et un import depuis un appareil qui a été arrêté ne reprend pas de lui-même.</p>
+<h3 id="choisir-quoi-importer">Choisir quoi importer</h3>
+<ul>
+<li>La source est montrée avec <strong>une ligne par évènement</strong>, et quelques-unes de ses photos. Un évènement est ce qui a été pris au même endroit sans pause de plus d’un jour : une soirée qui dépasse minuit reste sur une seule ligne. Les photos qui ne disent pas où elles ont été prises sont coupées après six heures sans photo. La liste peut être ordonnée par date puis lieu, ou par lieu puis date.</li>
+<li>Les cases <strong>JPEG/HEIF</strong>, <strong>Raw</strong> et <strong>Vidéos</strong> choisissent les fichiers à importer ; <em>rangée</em> s’en souvient. Une photo qui n’a qu’un JPEG est laissée de côté quand JPEG/HEIF n’est pas coché, et la page dit combien le sont. Ce qui est laissé de côté reste sur la carte et n’est jamais supprimé. Vous pouvez l’importer plus tard : un fichier raw rejoint alors sa photo.</li>
+<li>Cochez les lignes à importer en cliquant ou en faisant glisser sur elles.</li>
+<li>Tapez un <strong>nom d’album</strong>, puis cliquez sur les lignes qui y vont. Les lignes qui reçoivent le même nom partagent l’album ; les lignes sans album sont rangées par jour.</li>
+<li>Sous le nom de l’album, trois champs facultatifs reçoivent <strong>un titre, une légende et des mots-clés</strong>. Ils sont écrits sur chaque photo importée dans cet album. Les photos déjà dans la photothèque sont laissées telles quelles.</li>
+<li>Les lignes <strong>déjà importées</strong> le disent, et quand. Un fichier dont le contenu est déjà dans la photothèque n’est pas copié à nouveau : importer deux fois la même carte est donc sans danger. Une photo dans la corbeille d’un album compte comme importée jusqu’à ce que cette corbeille soit vidée.</li>
+<li>Quand une autre de vos photothèques contient les photos, la ligne le dit et n’est pas cochée au départ, même si cette photothèque n’est pas connectée. Cochez-la pour les avoir aussi dans cette photothèque-ci.</li>
+</ul>
+<h3 id="après-limport">Après l’import</h3>
+<p>Quatre cases, en haut de la page Importer, disent ce qui est calculé à partir des photos une fois qu’elles sont importées : <strong>Qualité et photos semblables</strong>, <strong>Décrire les photos</strong>, <strong>Trouver les personnes</strong>, <strong>Lire le texte</strong>. Décrire a besoin de la première. Leur état de départ se règle dans les paramètres. Rien n’est calculé sans qu’une case soit cochée ; les albums plus anciens se traitent depuis leur menu. Voir <a href="#ce-que-rangée-calcule-à-partir-des-photos">Ce que <em>rangée</em> calcule à partir des photos</a>.</p>
+<h3 id="copier-ou-déplacer">Copier ou déplacer</h3>
+<p>En haut de la page Importer, choisissez <strong>Copier</strong> ou <strong>Déplacer</strong> :</p>
+<ul>
+<li><strong>Copier</strong> : les photos restent aussi là où elles sont. C’est le choix de départ ; pour une carte, un téléphone ou un appareil photo, il se change dans les paramètres.</li>
+<li><strong>Déplacer</strong> depuis le même disque : les photos changent de dossier et rien n’est réécrit. C’est plus rapide et cela ne prend pas plus de place. Chaque fichier est lu une fois, pour sa somme de contrôle.</li>
+<li><strong>Déplacer</strong> depuis un autre endroit : chaque photo est copiée. Une fois toutes copiées et vérifiées, elles sont supprimées de là où elles étaient. Rien n’est supprimé après un import arrêté ou annulé, ni un fichier qui a changé depuis, ni un fichier qui a pris un autre nom parce que le sien était pris.</li>
+</ul>
+<p><strong>Déplacer</strong> n’est pas proposé pour une source protégée en écriture. Les dossiers devenus vides restent où ils sont. Si le courant est coupé pendant un déplacement, <em>rangée</em> retrouve les photos à la prochaine ouverture de la photothèque et remet en place celles qui ne sont pas encore dans un album.</p>
+<p>Les fichiers XMP, comme ceux de darktable, suivent leur photo. Quand la photo est déjà dans la photothèque, son fichier XMP reste où il était.</p>
+<h3 id="les-photos-que-vous-avez-déjà-dans-des-dossiers">Les photos que vous avez déjà dans des dossiers</h3>
+<p><em>rangée</em> ne travaille pas dans un dossier qui contient déjà des photos : une nouvelle photothèque commence vide. Pour mettre de l’ordre dans d’anciens dossiers :</p>
+<ol>
+<li value="1">Appuyez sur <strong>Commencer une nouvelle photothèque…</strong> et choisissez un dossier vide, sur le même disque si vous voulez.</li>
+<li value="2">Sur la page Importer, appuyez sur <strong>Choisir un dossier…</strong> et choisissez l’ancien.</li>
+<li value="3">Choisissez <strong>Déplacer</strong>, puis nommez les albums comme pour tout import.</li>
+</ol>
+<h2 id="les-tâches-et-quitter-pendant-quelles-tournent">Les tâches, et quitter pendant qu’elles tournent</h2>
+<p>Le panneau Tâches, en bas de la fenêtre, montre chaque travail avec sa progression, le temps écoulé, le temps restant et l’heure à laquelle il devrait finir. Une tâche peut être arrêtée ; ce qu’elle a fait reste fait. Le Journal, à côté, liste ce qui s’est passé fichier par fichier. Pendant qu’une tâche tourne, un cercle autour de l’icône du bouton <strong>Tâches</strong> montre où elle en est.</p>
+<p>Les albums qui attendent d’être traités forment une file d’attente dans le même panneau, une ligne par album. Des flèches font passer un album plus tôt ou plus tard, un bouton le met en pause, et un autre arrête ce qui reste à faire pour lui. La file d’attente est conservée dans la photothèque.</p>
+<img src="queue.svg" alt="La file d’attente des albums à traiter" width="860" height="400">
+<p>Quitter pendant qu’un travail tourne pose d’abord la question :</p>
+<ul>
+<li><strong>Ne pas quitter.</strong></li>
+<li><strong>Quitter et arrêter les tâches</strong> : rien ne continue la fois suivante, et la file d’attente des albums est vidée.</li>
+<li><strong>Quitter et reprendre au prochain lancement</strong> : un import, une vérification et les albums qui attendent reprennent là où ils se sont arrêtés, la prochaine fois que leur photothèque est ouverte.</li>
+</ul>
+<h2 id="messages">Messages</h2>
+<p>La cloche, en haut à droite de la fenêtre juste à gauche du menu, garde ce qu’il faut savoir. Un point sur elle dit qu’il y a un message non lu. Un clic dessus, ou Ctrl+M, ouvre la liste, groupée par nature :</p>
+<ul>
+<li><strong>Problèmes</strong> : une tâche a échoué, ou des fichiers sont à regarder. C’est dit même quand la tâche était courte.</li>
+<li><strong>De la part de <em>rangée</em></strong> : une nouvelle version, ou un message important, écrits sur le site de <em>rangée</em>. Ils sont lus une fois par jour. Rien n’est envoyé sur vous ni sur vos photos ; le site voit votre adresse internet, comme pour toute page. Un interrupteur dans <strong>Paramètres</strong>, <strong>Général</strong>, arrête cela.</li>
+<li><strong>Copies et sauvegardes en retard</strong> : des photos attendent depuis plus d’un mois de partir vers l’une de vos copies ou de vos sauvegardes en ligne.</li>
+<li><strong>Disques presque pleins</strong> : il reste moins de 5 % de libre sur le disque de la photothèque d’importation ou sur une copie branchée.</li>
+<li><strong>Albums toujours partagés</strong> : un album a été partagé en page web, ou mis à jour, il y a plus de 6 mois, et toute personne qui a le lien le voit encore. Un clic ouvre la liste où vous pouvez cesser de le partager.</li>
+<li><strong>Tâches terminées</strong> : des photos que vous partagez sont arrivées, ou une autre tâche que vous avez lancée a pris plus d’une minute, et elle est finie.</li>
+<li><strong>Défi photo</strong> : les thèmes que Wikimedia Commons, la photothèque de Wikipédia, propose chaque mois. Tout le monde peut participer, avec des photos qui n’y sont pas encore. Un message par mois ; un clic ouvre la page du défi dans votre navigateur. Un interrupteur, dans <strong>Paramètres</strong>, <strong>Général</strong>, l’arrête.</li>
+<li><strong>Souvenirs</strong> : vos souvenirs du jour. Un message par jour, qui prend la place de celui de la veille.</li>
+</ul>
+<p>Un clic sur un problème ouvre le Journal ; un clic sur un autre message ouvre la page dont il parle. Un message reste nouveau jusqu’à ce que vous l’ouvriez ou le marquiez comme lu ; il est alors montré en gris, et son premier bouton le marque de nouveau comme non lu. Les deux boutons à côté d’un message le marquent comme lu et le suppriment ; <strong>Tout marquer comme lu</strong> et <strong>Tout supprimer</strong> le font pour toute la liste. Une notification du bureau a les deux mêmes boutons. Les messages restent jusqu’à ce que vous les supprimiez, même si <em>rangée</em> a été fermé entre-temps. Ils sont gardés sur votre ordinateur, pas dans vos photothèques. Une tâche que vous arrêtez vous-même ne donne pas de message.</p>
+<h3 id="les-rappels">Les rappels</h3>
+<p>Le mois part de la dernière sauvegarde ou synchronisation, ou du dernier jour où rien n’attendait : une photo importée aujourd’hui n’est jamais en retard aujourd’hui. Une copie qui n’est pas branchée est rappelée aussi. Un stockage rempli par un autre conteneur ne donne pas de rappel : il n’y a rien à faire de votre côté.</p>
+<p>Un rappel disparaît de lui-même une fois la sauvegarde ou la synchronisation faite, ou quand le disque a de nouveau de la place. Si vous le retirez avant, il revient après un mois. Le rappel d’un album partagé en page web disparaît quand vous mettez l’album à jour ou cessez de le partager. Retiré avant, il revient après 6 mois.</p>
+<h3 id="sur-le-bureau">Sur le bureau</h3>
+<p>Pendant que vous utilisez un autre programme, les problèmes et les tâches terminées apparaissent aussi dans une notification du bureau. Un clic dessus ramène <em>rangée</em> et ouvre ce dont elle parle. <em>rangée</em> doit être ouvert : une fois fermé, il ne dit rien.</p>
+<p>Dans les paramètres, sous <strong>Général</strong>, vous choisissez quels messages vous voulez, si le bureau les montre aussi, et quand une copie ou une sauvegarde est en retard : après 1, 3 ou 6 mois.</p>
+<h2 id="souvenirs">Souvenirs</h2>
+<p>Chaque jour, <em>rangée</em> fait revenir quelques-unes de vos anciennes photos, jusqu’à quatre souvenirs. Ce sont des cartes sur la page d’accueil, et des lignes sous <strong>Souvenirs</strong> dans le panneau de gauche. Un clic fait défiler les photos d’un souvenir, quinze au plus, en mosaïque glissante (voir <a href="#diaporama">Diaporama</a>). Échap montre ensuite sa page, comme les autres : vous pouvez noter les photos, les partager ou les voir en plein écran. Les paramètres, sous <strong>Souvenirs</strong>, permettent de choisir un autre diaporama, ou la page seulement.</p>
+<p>Aucune IA ne les choisit. <em>rangée</em> se fie à ce qu’il sait déjà : les dates, les lieux, les personnes, les albums, vos cœurs, puis sa propre note. Avec un peu de hasard, chaque jour est différent, mais le choix reste le même toute la journée.</p>
+<p>Seules les meilleures photos reviennent : celles qui ont quatre ou cinq cœurs, ou celles à qui <em>rangée</em> a donné quatre ou cinq étincelles quand vous n’avez donné aucun cœur. Avec trois cœurs, il faut aussi quatre étincelles, si la photo a été analysée. Quand un album n’a pas été analysé, <em>rangée</em> ne peut pas en connaître les meilleures photos et choisit au hasard : analysez-le pour de meilleurs souvenirs.</p>
+<h3 id="ce-qui-revient">Ce qui revient</h3>
+<ul>
+<li><strong>À la même date</strong> : des photos prises vers la même date, il y a un an ou plus. Trois photos suffisent ; pour tous les autres souvenirs, l’album, le lieu ou la période doit en compter huit.</li>
+<li><strong>Les personnes au fil des années</strong> : une personne que vous avez nommée, sur au moins deux années différentes.</li>
+<li><strong>Les personnes souvent ensemble</strong> : au moins deux personnes que vous avez nommées, sur les mêmes photos au moins trois jours différents. Celles qui sont ensemble depuis le plus d’années passent en premier.</li>
+<li><strong>Voyages et albums</strong> : un album, ou quelques jours dans une même ville, vieux d’au moins six mois.</li>
+<li><strong>Années et saisons</strong> : une année ou une saison terminée. L’année qui s’achève compte à partir du 26 décembre.</li>
+</ul>
+<p>Un souvenir déjà montré se repose trois mois, tant qu’il y en a d’autres. Quand il n’y a rien à montrer, il n’y a pas de carte. Les vidéos, les photos qui ne disent pas quand elles ont été prises et les photos marquées pour la corbeille ne reviennent jamais. Un souvenir ne contient jamais deux photos qui montrent presque la même chose, ni deux photos prises en moins d’une minute : il vaut mieux qu’il soit court. S’il reste moins de trois photos, il n’y a pas de souvenir.</p>
+<h3 id="cacher-un-souvenir-ou-une-personne">Cacher un souvenir ou une personne</h3>
+<p>Il vaut mieux laisser certaines photos en paix. Le bouton à trois points d’une carte propose <strong>Ne plus montrer ce souvenir</strong> et, pour une personne, de ne plus la montrer. Les photos d’une personne cachée ne reviennent dans aucun souvenir, mais elles restent dans leurs albums. Les paramètres, sous <strong>Souvenirs</strong>, listent ce que vous avez caché ; <strong>Montrer à nouveau</strong> le fait revenir. Vous y choisissez aussi quelles sortes de souvenirs vous voulez, ou vous les désactivez tous.</p>
+<p>Ce qui a été montré et ce que vous avez caché sont gardés sur votre ordinateur, pas dans vos photothèques.</p>
+<h3 id="la-petite-ligne-sous-le-titre">La petite ligne sous le titre</h3>
+<p>Elle donne les dates ou le nombre de photos. Si vous préférez, un modèle peut l’écrire, pour rappeler ce que montrent les photos : activez <strong>Faire écrire la petite ligne par le LLM</strong> dans les paramètres, sous <strong>Souvenirs</strong>. C’est désactivé au départ, et il faut Ollama. Le modèle des publications écrit la ligne d’après les légendes, jamais d’après les photos. Un souvenir qui a moins de trois légendes différentes garde sa ligne simple. Passez la souris sur une carte pour voir quel modèle a écrit sa ligne. Comme tout ce qu’écrit un modèle, elle peut être fausse.</p>
+<h2 id="parcourir">Parcourir</h2>
+<h3 id="le-panneau-de-gauche">Le panneau de gauche</h3>
+<p>Il liste la photothèque par albums, dates, souvenirs, lieux, personnes, mots-clés et appareils. Un clic sur <strong>Albums</strong> ouvre la page des albums, un clic sur <strong>Dates</strong> la Chronologie, un clic sur <strong>Souvenirs</strong> les cartes du jour, un clic sur <strong>Lieux</strong> la carte, et un clic sur <strong>Mots-clés</strong> le nuage de mots-clés.</p>
+<p><strong>Albums</strong> montre les albums par année, la plus récente en premier. Celle-ci est ouverte au départ, les autres sont repliées : la flèche les ouvre. Un clic sur une année montre toutes ses photos. Un album sur plusieurs années est au-dessus des années. Les photos sans album sont à la fin de leur année, par jour. Un album qui a plusieurs dossiers est un arbre : l’album, puis ses années, ses mois et ses jours.</p>
+<p>Le petit bouton à droite d’<strong>Albums</strong> les trie : par date, par nom, par nombre de photos, ou selon la moyenne des cœurs que vous avez donnés, dans un sens ou dans l’autre. Pour tout autre tri que la date, les années disparaissent : les albums forment une seule liste, et les photos sans album sont ensemble à la fin, sous <strong>Aucun album</strong>. Les majuscules et les accents d’un nom ne comptent pas. Un album dont aucune photo n’a de cœur vient en dernier ; laissez le pointeur sur un album pour lire sa moyenne. La note automatique n’est pas proposée : elle compare entre elles les photos d’un même album, si bien que tous les albums ont à peu près la même moyenne.</p>
+<p><strong>Dates</strong> montre les années, leurs mois, puis les jours de chaque mois. Le bouton à sa droite met en premier les plus anciennes ou les plus récentes.</p>
+<h3 id="le-champ-demplacement">Le champ d’emplacement</h3>
+<p>En haut de la fenêtre. Tapez une partie d’un nom d’album, une date comme <code>2026-08</code>, une recherche, ou une commande comme <code>import</code>, puis appuyez sur Entrée. Précédent et suivant fonctionnent comme dans un navigateur web, et n’importe quelle page peut être ajoutée aux favoris. <strong>Accueil</strong> et <strong>Historique</strong> sont à sa gauche, après Précédent et Suivant. À sa droite se trouvent <strong>Favoris</strong>, <strong>Importer</strong>, <strong>Paramètres</strong>, la cloche et le menu. Ce qui est prévu et pas encore construit est affiché en gris, à sa future place.</p>
+<p><strong>Documentation</strong>, dans le menu et sur la page d’accueil, ouvre ce texte dans une fenêtre à part, qui reste au-dessus de celle de <em>rangée</em>. Son sommaire est à gauche. La liste en haut change sa langue : <strong>Automatique</strong> est celle de <em>rangée</em>.</p>
+<p>Le champ en haut à gauche, ou Ctrl+F, cherche dans le texte. Il trouve les textes qui contiennent tous les mots tapés ; le début d’un mot suffit, et les accents et les majuscules ne comptent pas. Entrée va au suivant, Maj+Entrée au précédent. Le sommaire ne garde que les parties où quelque chose a été trouvé.</p>
+<h3 id="la-chronologie">La Chronologie</h3>
+<p>Toutes les photos de la photothèque sur une seule page, les plus anciennes d’abord, ou les plus récentes : le bouton à droite de <strong>Dates</strong> le choisit. La première photo de chaque jour porte sa date. Les vignettes sont lues à mesure que la page arrive à elles, si bien qu’une photothèque de dizaines de milliers de photos s’ouvre aussi vite qu’une petite.</p>
+<h3 id="la-règle">La règle</h3>
+<p>Dans la Chronologie, et sur la page d’une année, d’un mois ou d’un jour, une règle entre les photos et la barre de défilement montre le temps, de la première photo de la page à la dernière.</p>
+<ul>
+<li>La date et l’heure de la première photo et de la dernière sont toujours écrites, à ses deux bouts. La plus ancienne est en haut quand les photos les plus anciennes viennent d’abord.</li>
+<li>Un repère dit la date des photos que vous regardez, et avance quand vous faites défiler. Autour de lui le temps est étiré, pour qu’on lise les jours et les heures. Partout ailleurs il est régulier : une année prend autant de place qu’une autre, avec ou sans photos.</li>
+<li>Les barres grises disent quand vous avez pris des photos : une barre par jour, plus longue quand il y a plus de photos. Pas de barre : pas de photo ce jour-là. Sur une page de quelques jours, il y a une barre par heure.</li>
+<li>Cliquez sur une date, ou glissez le long de la règle, pour y aller.</li>
+</ul>
+<h3 id="la-page-des-albums">La page des albums</h3>
+<p>Un tableau de tous les albums : leurs dates, leurs photos, leur taille, combien de photos sont analysées et combien sont marquées pour la corbeille. Pour chaque copie, une colonne dit si l’album y est ; pour chaque stockage, une colonne dit où en est sa sauvegarde et ce qu’elle coûte. Les deux permettent de choisir si l’album y va. Un clic sur un album l’ouvre ; un clic sur le titre d’une des premières colonnes trie le tableau. La colonne <strong>Règle 3-2-1</strong> dit si chaque album la suit.</p>
+<h3 id="la-liste-des-photos">La liste des photos</h3>
+<ul>
+<li>Les photos sont montrées en grille d’images ; un curseur, en bas à droite, règle leur taille. Tout à droite, chaque ligne contient une seule photo.</li>
+<li>Gauche et Droite réduisent ou agrandissent les photos. Haut et Bas montent ou descendent d’une ligne. Page préc. et Page suiv. vont à la photo d’avant ou d’après, une par une.</li>
+<li>Au-dessus, la première ligne change ce qui est vu : photos, vidéos ou les deux, photos semblables ensemble ou séparées, avec ou sans la qualité. Chaque choix est une case à cocher ; photos et vidéos ne peuvent pas être décochées toutes les deux. La seconde agit sur les photos sélectionnées : note, étiquette, <strong>Comparer</strong>, <strong>Analyser</strong>, <strong>Partager</strong>, <strong>Copier</strong>, <strong>Déplacer</strong>, <strong>Ouvrir avec</strong> et la corbeille. Un clic droit sur une photo propose la même chose.</li>
+<li>Pointer une photo indique sa taille, sa date, son album et quand elle a été vérifiée pour la dernière fois.</li>
+<li>La coche en bas à droite d’une photo la sélectionne en plus de celles déjà sélectionnées. Une fois plusieurs photos sélectionnées, un clic sur une autre l’ajoute et un clic sur une photo sélectionnée la retire. Maj et un clic sélectionnent toutes les photos, de la dernière sélectionnée à celle-ci. Échap les désélectionne toutes.</li>
+<li>Un double clic ouvre la photo : dans <em>rangée</em>, ou dans le programme choisi dans les paramètres.</li>
+</ul>
+<h3 id="filtrer-une-page">Filtrer une page</h3>
+<p><strong>Filtrer</strong>, sur la première ligne au-dessus des photos, ne montre que certaines photos de la page : par votre note (tant de cœurs ou plus, ou aucune), par la note automatique (tant d’étincelles), par étiquette de couleur, appareil, objectif, mot-clé et personne. Ce qui est proposé est ce qu’ont les photos de la page.</p>
+<ul>
+<li>Une photo doit répondre à chaque sorte de chose demandée. De plusieurs étiquettes, appareils, objectifs, mots-clés ou personnes, un seul suffit.</li>
+<li>Les mots-clés forment un arbre, comme dans le panneau de gauche. Une flèche ouvre une branche ou un groupe ; sa case coche tous les mots-clés qui sont dessous, et montre un tiret quand certains seulement sont cochés.</li>
+<li>Au-delà de dix, les personnes sont en groupes de dix au plus, par ordre alphabétique. Un groupe porte les premières lettres de sa première personne et de sa dernière, comme <strong>BEN…CHL</strong>. Il s’ouvre et se coche comme un groupe de mots-clés.</li>
+<li>Le titre dit combien de photos sont affichées, comme « 12 sur 340 photos ». <strong>Enlever le filtre</strong> les montre toutes de nouveau ; aller à une autre page aussi.</li>
+<li>Une photo que vous notez ou étiquetez pendant que le filtre est en place reste là jusqu’à ce que vous changiez le filtre ou la page.</li>
+<li>Ce qui agit sur toute la page, comme <strong>Analyser</strong> sans sélection ou la corbeille, n’agit que sur les photos affichées.</li>
+</ul>
+<h3 id="une-photo">Une photo</h3>
+<p>La visionneuse montre la photo aussi grande que la fenêtre. Les flèches vont à la photo précédente et à la suivante ; Ctrl et la molette, ou deux doigts sur un pavé tactile, l’agrandissent. Une vidéo s’ouvre de la même façon, avec un bouton de lecture et une barre de temps : Espace lance la lecture ou la met en pause.</p>
+<p>Le bouton d’écran, ou F11, montre la photo seule sur tout l’écran ; depuis la liste, F11 ouvre ainsi la photo sélectionnée, de même que l’icône d’écran en haut à droite de la photo sous le pointeur. Les flèches et les touches 0 à 5 y fonctionnent ; dès que vous appuyez sur l’une de ces touches, les cœurs et les étincelles s’affichent jusqu’à ce que vous quittiez le plein écran. F11 ou Échap revient à la fenêtre.</p>
+<h3 id="diaporama">Diaporama</h3>
+<p><strong>Diaporama</strong>, dans la barre du bas à côté du curseur de la taille des images, fait défiler les photos de la page sur tout l’écran. Si plusieurs sont sélectionnées, seules celles-là défilent ; si une seule l’est, il commence par elle. Les vidéos sont laissées de côté. Après la dernière photo il recommence, et l’écran ne se met pas en veille.</p>
+<p>La petite flèche à côté du bouton propose trois modes ; <em>rangée</em> retient le dernier utilisé :</p>
+<ul>
+<li><strong>Photos</strong> : chaque photo est montrée entière et ne bouge pas.</li>
+<li><strong>Photos en mouvement</strong> : chaque photo remplit l’écran et se rapproche, s’éloigne ou glisse, vers les visages si <em>rangée</em> en a trouvé. Ses bords peuvent sortir de l’écran.</li>
+<li><strong>Mosaïque glissante</strong> : des photos de tailles différentes remplissent une grille de trois cases sur trois. D’autres glissent à leur place, le plus souvent une par une, ici ou là. Avec moins de dix photos, la grille est plus petite, pour qu’aucune ne se voie deux fois. Les bords d’une photo peuvent être coupés ; les visages restent visibles quand <em>rangée</em> les a trouvés.</li>
+</ul>
+<p>Le titre de la page ou du souvenir s’affiche sur la première photo, dans les trois modes. Dessous, on lit quand les photos ont été prises, ou combien il y en a quand le titre est une date.</p>
+<p>Le nom du lieu où une photo a été prise s’affiche en bas à droite, quand la photo contient sa position. La mosaïque ne le montre pas : elle a plusieurs photos à la fois.</p>
+<p>Espace met en pause. Les flèches gauche et droite vont à la photo précédente et suivante, ou font venir ou partir une photo de la mosaïque. 1, 2 et 3 changent de mode, et Échap revient à la page. Bouger la souris montre une barre avec les mêmes choix.</p>
+<p>La durée de chaque photo, de 1 à 12 secondes, se règle dans les paramètres, sous <strong>Général</strong>. Elle est de 3 secondes au départ. La mosaïque change plus ou moins vite selon ce choix.</p>
+<h4 id="musique">Musique</h4>
+<p>Les diaporamas jouent de la musique, dans un ordre tiré au hasard, une fois que vous l’avez téléchargée : sous <strong>Général</strong> dans les paramètres, <strong>Télécharger de la musique</strong> liste les morceaux, chacun avec son auteur et sa licence, et attend que vous les acceptiez. Pour l’instant, il y a deux morceaux de piano, dans le domaine public : d’autres viendront plus tard.</p>
+<p>Le nom de l’auteur s’affiche un moment quand un morceau commence. Il revient quand vous bougez la souris. Cliquez sur le titre, l’auteur ou la licence pour ouvrir sa page : le diaporama se met alors en pause. Le haut-parleur de la barre, ou M, coupe et remet la musique ; mettre le diaporama en pause la met aussi en pause. La liste complète, avec ses liens, est dans <strong>À propos de rangée</strong>, sous <strong>Mentions légales</strong>. Pour retrouver des diaporamas muets, cliquez sur <strong>Supprimer la musique</strong> dans la fenêtre où vous l’avez téléchargée.</p>
+<h3 id="mosaïque">Mosaïque</h3>
+<p><strong>Mosaïque</strong>, à côté de <strong>Diaporama</strong>, réunit plusieurs photos en une seule image, pour l’imprimer, l’envoyer ou la garder. Si deux photos ou plus sont sélectionnées, elle prend celles-là ; sinon les 30 meilleures de la page, d’après vos cœurs, puis d’après la note automatique, et une seule de celles qui se ressemblent. Vous pouvez en demander moins, ou plus, jusqu’à 200 ; si plus de photos sont sélectionnées, elle prend les 200 meilleures. Elle marche aussi pour un souvenir. Les vidéos et les photos marquées pour la corbeille sont laissées de côté.</p>
+<p>Toutes les cases de la grille sont égales. Une photo en prend une, ou deux côte à côte ou l’une au-dessus de l’autre. Elle est coupée pour les remplir, mais jamais à travers les yeux ou la bouche de quelqu’un : une photo qui ne peut pas être coupée autant garde une bande vide de deux côtés. Avec <strong>Désactiver toute IA</strong>, <em>rangée</em> ne sait pas où sont les visages, et chaque photo est montrée entière.</p>
+<p>Le titre va dans une bande sous les photos, dans une case parmi elles, ou nulle part. Vous pouvez le changer, comme la légende qui le suit. La légende donne les dates ; avec <strong>Activer les LLM pour tout</strong>, un modèle en propose une autre si assez de photos ont leur propre légende. Il ne voit aucune photo, et ce que vous écrivez reste.</p>
+<p><strong>Fond</strong> est noir ou blanc, entre les photos et autour d’elles. Le blanc convient à une image à imprimer, et demande moins d’encre.</p>
+<p><strong>Autre disposition</strong> place les mêmes photos autrement. Ensuite :</p>
+<ul>
+<li><strong>Enregistrer dans un album…</strong> : la mosaïque devient une photo de l’album que vous choisissez ; elle est donc affichée, partagée, copiée et sauvegardée avec lui. Elle prend la date de sa photo la plus récente. <em>rangée</em> ne met jamais une de ses mosaïques dans une autre, ni dans un souvenir.</li>
+<li><strong>Copier</strong> : pour la coller dans un message ou un document.</li>
+<li><strong>Exporter…</strong> : un fichier JPEG dans le dossier de votre choix.</li>
+</ul>
+<p>Vos photos ne sont pas modifiées.</p>
+<h3 id="le-panneau-de-droite">Le panneau de droite</h3>
+<p>Ctrl+I montre ce que l’on sait des photos sélectionnées : nom, formats, taille, dates, album, position avec une petite carte et le nom du lieu, ce que l’appareil a écrit (appareil, objectif, exposition), ce que <em>rangée</em> a calculé, et les champs que vous pouvez remplir.</p>
+<p>Quand aucune photo n’est sélectionnée, le panneau parle de toute la page : combien de photos, quand elles ont été prises, leur taille, combien vous et <em>rangée</em> en avez noté, leurs albums, leurs appareils et les personnes qui y sont nommées. Avec un filtre, il parle des photos affichées. Une carte montre où elles ont été prises. À la fin, de très petites images montrent les meilleures photos d’abord : par votre note, puis par celle de <em>rangée</em>. Celles qui ressemblent à une meilleure viennent en dernier. Un clic sur l’une va à cette photo.</p>
+<p>Pour un album, le panneau dit aussi, pour chaque copie, si l’album y est et, pour chaque stockage, où en est sa sauvegarde et ce qu’elle coûte. Les deux permettent de choisir si l’album y va.</p>
+<p>Le panneau a neuf sections : Annotations, Qualité, Personnes, Texte dans la photo, Partage et description, Fichier, Appareil, Autres champs EXIF et Lieu. Un clic sur un titre replie ou ouvre sa section, et chacune reste comme vous l’avez laissée. Une section qui n’a rien à dire n’est pas affichée. Sans photo sélectionnée, les sections sont Détails, Lieux, Partage, Copies et sauvegardes, Wikimedia Commons et Meilleures photos.</p>
+<h3 id="objectifs-anamorphiques">Objectifs anamorphiques</h3>
+<p>Un tel objectif comprime l’image dans sa longueur. Sous <strong>Analyse</strong>, les paramètres ont un tableau de ces objectifs avec leur rapport ; <em>rangée</em> montre alors leurs photos comme elles doivent être, petites images comprises. Avec 1,6, 7728×5152 devient 7728×3220. <strong>Ajouter un objectif…</strong> propose les autres objectifs des photos que vous avez importées, et la corbeille retire un objectif du tableau. Un objectif dont le nom dit « anamorphic » et un nombre est ajouté tout seul.</p>
+<p>Les fichiers ne sont jamais modifiés. Les rapports sont gardés dans la photothèque, dans <code>.rangee/LENSES</code>. Immich reçoit une copie corrigée, un JPEG qui garde la date, l’appareil et la position ; les fichiers bruts sont envoyés tels quels. Les autres logiciels montrent toujours l’image comprimée. Une image déjà plus de deux fois plus longue que large est considérée comme corrigée ailleurs.</p>
+<h3 id="les-photos-qui-indiquent-le-mauvais-objectif">Les photos qui indiquent le mauvais objectif</h3>
+<p>Un objectif sans contacts ne dit rien à l’appareil : celui-ci écrit le dernier objectif choisi dans son menu, qui n’est pas forcément celui utilisé. <em>rangée</em> regarde les photos qui n’indiquent pas d’ouverture, et seulement celles-là. Quand leurs visages sont analysés, il les juge avec les photos prises en même temps :</p>
+<ul>
+<li>des visages comprimés ou non distinguent un objectif anamorphique des autres ;</li>
+<li>un visage qui remplit l’image vient rarement d’un très grand angle ;</li>
+<li>des photos prises à quelques secondes d’écart ont le même objectif.</li>
+</ul>
+<p>La photo elle-même demande alors <strong>Mauvais objectif ?</strong>, avec l’objectif qu’elle indique. En dessous, <strong>Ignorer</strong> garde cet objectif et lève le doute, le bouton suivant accepte celui que c’était probablement. <strong>Autre</strong> propose vos autres objectifs sans contacts, puis <strong>Aucun objectif</strong>, pour une photo qui ne doit en nommer aucun, et <strong>En ajouter un nouveau…</strong>. Un objectif ajouté peut aussitôt être choisi pour les autres photos. Une réponse peut régler les photos prises en même temps.</p>
+<p>Le panneau de droite indique aussi <strong>Sans doute le mauvais objectif</strong>, pourquoi, et offre les mêmes choix, pour une photo ou toutes celles sélectionnées. Sur une photo sans doute, <strong>Choisir l’objectif</strong> les propose tous, y compris celui écrit par l’appareil. Le filtre n’affiche que les photos douteuses avec <strong>Sans doute le mauvais objectif</strong>.</p>
+<p>Les fichiers des photos ne sont pas modifiés. L’objectif choisi est écrit dans le fichier XMP (<code>exifEX:LensModel</code> et <code>exif:FocalLength</code>) et utilisé partout : listes, recherche, filtre, et rapport d’un objectif anamorphique. Rien n’est dit des photos sans visage ni voisine pour les juger, et <em>rangée</em> peut se tromper : rien ne change tant que vous n’acceptez pas.</p>
+<h3 id="copier-une-photo">Copier une photo</h3>
+<p><strong>Copier</strong>, au-dessus des photos ou dans le menu d’une photo, propose deux copies :</p>
+<ul>
+<li><strong>Image dans le presse-papiers</strong> fait un JPEG de la photo, quel que soit son format, à coller dans un message ou un document. Sous <strong>Général</strong>, les paramètres disent comment : sa taille maximale (2048 pixels au départ ; les choix sont ceux des photos partagées), sa qualité (85 %), et les métadonnées qu’elle emporte : toutes, toutes sauf le lieu, ou aucune, ce qui est le choix habituel. Ils disent aussi ce que pèse une telle image, d’après quelques photos de la photothèque.</li>
+<li><strong>Fichiers dans le presse-papiers</strong> copie les fichiers d’origine des photos sélectionnées, tels quels, à coller dans un gestionnaire de fichiers.</li>
+</ul>
+<h2 id="trier-les-photos">Trier les photos</h2>
+<h3 id="cœurs-et-étiquettes-de-couleur">Cœurs et étiquettes de couleur</h3>
+<p>Cliquez sur l’un des cinq cœurs d’une photo pour lui en donner autant, sans la sélectionner d’abord ; un clic sur le même les enlève. La ligne au-dessus des photos et le panneau de droite le font, ainsi que les étiquettes, pour toutes les photos sélectionnées. Les touches 0 à 5 donnent ce nombre de cœurs aux photos sélectionnées. F1 à F5 donnent une étiquette de couleur (rouge, jaune, vert, bleu, violet) ; la même touche l’enlève. Les deux fonctionnent dans la liste, dans la visionneuse et pendant une comparaison.</p>
+<h3 id="titre-légende-et-mots-clés">Titre, légende et mots-clés</h3>
+<p>Le panneau de droite a un champ pour chacun, enregistré quand on appuie sur Entrée ou qu’on quitte le champ, pour une photo ou pour plusieurs à la fois. Les mots-clés se tapent séparés par des virgules. Le panneau de gauche liste tous les mots-clés utilisés. <em>rangée</em> connaît environ 11 000 mots courants : il les montre dans votre langue et les écrit en anglais dans les fichiers, pour qu’une chose n’ait qu’un mot, quel que soit son auteur. « ceinture », tapé en français, est écrit « belt ». Un mot qu’il ne connaît pas, comme un nom, est écrit tel que vous l’avez tapé.</p>
+<h3 id="les-mots-clés-en-arbre">Les mots-clés en arbre</h3>
+<p>Les mots-clés sont rangés dans dix branches : Personnes, Activité et événement, Lieu et cadre, Nature, Objet, Bâtiment et art, Marque et texte, Aspect, Ambiance, et Non rangés. Toutes sauf la dernière ont des groupes ; un mot-clé est donc au troisième niveau : Objet, puis Mobilier, puis <code>chaise</code>. Un clic sur une branche ou un groupe montre ses photos ; sa flèche l’ouvre.</p>
+<p>Un clic sur <strong>Mots-clés</strong>, dans le panneau de gauche, les montre tous dans un seul nuage, par ordre alphabétique. Plus un mot-clé a de photos, plus il est grand, et sa couleur est celle de sa branche. Les branches et les groupes y sont aussi : les branches en lettres très grasses, les groupes en gras, les mots-clés en lettres fines. Un clic sur un mot montre ses photos, et le panneau de gauche s’ouvre à la place de ce mot dans l’arbre.</p>
+<ul>
+<li><em>rangée</em> connaît la place des 11 000 mots qu’il peut donner, et les range de lui-même, sans modèle. Les autres mots-clés, comme les noms que vous tapez, sont rangés par le modèle qui écrit les textes, à partir des seuls mots ; sans modèle, ils restent dans Non rangés.</li>
+<li>Pour déplacer un mot-clé, faites-le glisser sur une branche ou un groupe, ou faites un clic droit dessus et choisissez <strong>Déplacer vers…</strong>, où vous pouvez aussi créer un groupe. Le modèle ne le déplace plus jamais.</li>
+<li>L’arbre est gardé une seule fois dans la photothèque, dans <code>.rangee/KEYWORDS</code>. Les fichiers XMP contiennent les mots-clés simples comme avant, et à côté ceux qui sont rangés avec leurs parents (<code>Object|Furniture|chair</code>), pour les logiciels qui montrent un arbre. Les noms des branches y sont toujours en anglais.</li>
+</ul>
+<h3 id="comparer-côte-à-côte">Comparer côte à côte</h3>
+<p>Avec 2 à 16 photos sélectionnées, la touche C ou le bouton Comparer les montre ensemble.</p>
+<ul>
+<li>La molette, les touches <code>+</code> et <code>-</code>, ou les boutons du haut agrandissent et réduisent ; <code>*</code> montre à nouveau les photos entières. Faire glisser déplace.</li>
+<li>Quand <strong>Agrandir et déplacer ensemble</strong> est activé, toutes les photos suivent celle sur laquelle vous agissez. Désactivez-le pour en manier une seule.</li>
+<li>Un clic choisit une photo, signalée par son cadre : les cœurs, les étiquettes et Suppr agissent sur elle.</li>
+<li>Le bouton d’écran en haut à droite de la photo sous le pointeur montre cette photo seule sur tout l’écran. Les flèches y parcourent les photos comparées ; F11 ou Échap revient à la comparaison.</li>
+<li>Échap revient à la liste.</li>
+</ul>
+<h3 id="jeter-en-deux-temps">Jeter, en deux temps</h3>
+<p><strong>Pourquoi marquer d’abord ?</strong> Pour trier vite une grosse séance. Quand il y a des centaines de photos à passer en revue, vous marquez celles dont vous ne voulez pas, sans vous arrêter pour hésiter sur chacune. Puis vous y repensez : les photos marquées sont toujours là, à côté des autres, et une touche enlève la marque. Vous les mettez à la corbeille toutes ensemble, une fois votre choix fait.</p>
+<ol>
+<li value="1">Suppr ou Retour arrière <strong>marque</strong> les photos sélectionnées : un cadre rouge en tirets et une icône de corbeille. La même touche enlève la marque. Le bouton <strong>Marquer pour la corbeille</strong> le fait aussi, et dit <strong>Démarquer</strong> pour des photos déjà marquées. Elles restent à leur place, grisées.</li>
+<li value="2"><strong>Mettre à la corbeille</strong> déplace toutes les photos marquées, chacune avec tous ses fichiers, dans la corbeille de leur album. <strong>Tout démarquer</strong> enlève au contraire toutes les marques.</li>
+</ol>
+<p><strong>Corbeille de cet album…</strong>, au-dessus des photos d’un album, liste ce que contient sa corbeille, remet les photos comme elles étaient, et la vide. Vider la corbeille est la seule façon dont <em>rangée</em> supprime une photo de la photothèque.</p>
+<p>Les trois boutons ont trois icônes : une corbeille fermée pour marquer, une flèche qui entre dans une corbeille pour déplacer, et une flèche qui sort d’une corbeille pour ouvrir la corbeille.</p>
+<h3 id="albums">Albums</h3>
+<p>Un clic droit dans la liste des albums crée un nouvel album, en renomme un, ou en supprime un après avoir demandé. Voir plus bas ce que font la copie et la suppression. Les photos que l’on fait glisser de la liste sur un album y sont déplacées avec tous leurs fichiers ; les fichiers d’images que l’on fait glisser d’ailleurs sur un album y sont importés.</p>
+<p><strong>Déplacer</strong>, au-dessus des photos ou dans leur menu, demande vers quel album vont les photos sélectionnées : tapez une partie de son nom, ou le nom d’un nouvel album. <strong>Aucun album</strong> les remet dans les dossiers par jour. Une photo n’est que dans un seul album : elle quitte donc celui où elle était. Ce que vous et <em>rangée</em> savez d’elle la suit. Une photo reste où elle est quand l’album en contient déjà une du même nom.</p>
+<p><strong>Annuler l’action</strong>, en bas de la fenêtre, remet les photos à leur place, celles que l’on a fait glisser aussi. Le bouton reste là tant que <em>rangée</em> n’a rien d’autre à dire. Un album créé pour elles, désormais vide, va dans la corbeille de la photothèque.</p>
+<h3 id="les-albums-et-les-autres-photothèques">Les albums et les autres photothèques</h3>
+<p><em>rangée</em> se souvient des albums de chaque photothèque qu’il a ouverte, avec quatre petites images de chacun. Ceux qu’aucune photothèque ouverte ne contient sont en gris, dans le panneau de gauche et sur la page des albums. L’œil, à côté de <strong>Albums</strong>, les montre ou les cache.</p>
+<p>Un clic sur un album en gris ouvre une page à son sujet : ses images, les photothèques et les sauvegardes en ligne qui le contiennent, et s’il suit la règle 3-2-1. Si l’une de ces photothèques est connectée, <strong>Ouvrir cette photothèque et l’album</strong> le montre ; vos nouvelles photos vont toujours dans la photothèque d’importation. Le panneau de droite dit où en est la règle 3-2-1 pour les albums des photothèques ouvertes.</p>
+<p>Dans le menu d’un album, avec un clic droit :</p>
+<ul>
+<li><strong>Copier dans une autre photothèque</strong> le copie sur une copie connectée de la photothèque. Sur un album en gris, <strong>Copier dans cette photothèque</strong> l’apporte ici.</li>
+<li><strong>Supprimer cet album…</strong> demande d’où. <strong>Supprimer de cette photothèque seulement</strong> relit chaque photo dans une autre photothèque connectée qui contient l’album, puis la supprime ici définitivement. Une photo qui y manque ou y est abîmée reste ici. <strong>Supprimer de partout</strong> met l’album dans la corbeille de cette photothèque et des copies connectées. Il ne peut alors être repris qu’à la main. Les copies débranchées suivent à leur prochaine synchronisation, et les sauvegardes en ligne le gardent.</li>
+<li><strong>Oublier les photothèques déconnectées qui le contiennent…</strong> fait que <em>rangée</em> ne compte plus ces copies. Sur un album en gris, <strong>Oublier cet album…</strong> le retire de la liste. Aucune photo n’est supprimée, et ce qui a été oublié revient quand la photothèque est reconnectée.</li>
+</ul>
+<p>Copier un album, ou le supprimer de cette photothèque seulement, synchronise les deux photothèques en entier, pas seulement cet album. <strong>Supprimer de cette photothèque seulement</strong> est en gris dans une photothèque qui garde tous les albums, et quand aucune autre photothèque qui contient l’album n’est connectée.</p>
+<h2 id="ce-que-rangée-calcule-à-partir-des-photos">Ce que <em>rangée</em> calcule à partir des photos</h2>
+<p>Quatre travaux peuvent tourner sur un album. Chacun se demande sur la page Importer, ou plus tard depuis le menu d’un album.</p>
+<h3 id="qualité-et-photos-semblables">Qualité et photos semblables</h3>
+<p>C’est une aide pour trier quand il y a beaucoup de photos. Après une rafale, ou une journée de plusieurs centaines de photos, dix images peuvent se ressembler, et trouver celle qui est nette et où personne ne cligne des yeux oblige à les ouvrir une par une. <em>rangée</em> les regarde toutes d’abord : il regroupe celles qui se ressemblent, met la meilleure en premier, et montre lesquelles sont floues, trop sombres ou avec les yeux fermés. Ce n’est qu’une aide. Il ne jette rien : c’est vous qui choisissez, et une photo floue est peut-être celle que vous aimez.</p>
+<p>Chaque photo est mesurée sur une image réduite : sa netteté, la part de l’image qui est trop claire ou trop sombre, et, quand un visage est trouvé, la netteté de ses yeux et la largeur de son sourire. Les photos d’un album sont ensuite comparées entre elles et reçoivent de 1 à 5 étincelles, la meilleure toujours 5.</p>
+<ul>
+<li>Les étincelles sont dessinées par une rangée de cinq, pleines puis creuses. Les cœurs que vous donnez sont une rangée de cinq, au-dessus. Ils sont creux si vous n’en avez donné aucun.</li>
+<li>Les photos d’un même album prises à moins d’une minute l’une de l’autre, et dont les images concordent à un petit déplacement près, forment un groupe de <strong>photos semblables</strong>, et chacune indique combien elles sont (<code>≈ 7</code>).</li>
+<li><strong>Groupe</strong>, au-dessus des photos, met les photos d’un groupe côte à côte, chacune dans un cadre de la même couleur. La première dit combien elles sont. La meilleure vient en premier. Aucune autre photo n’est sur leur ligne. Rien n’est caché : vous les voyez toutes et vous choisissez. Un clic sur l’étiquette sélectionne tout le groupe, puis C le compare. Case décochée, chaque photo reste à son heure.</li>
+<li>Les paramètres ont un curseur pour régler à quel point les photos doivent se ressembler.</li>
+</ul>
+<p>Ce qui a été mesuré se voit à deux endroits :</p>
+<ul>
+<li>La section <strong>Qualité</strong> du panneau de droite a une toile d’araignée et onze barres, puis un histogramme des couleurs. Trois des barres concernent le visage, quand il y en a un : la netteté des yeux, leur ouverture, et le sourire. Dans un groupe, ce sont les yeux les plus fermés qui comptent : une seule personne qui baisse les yeux suffit.</li>
+<li><strong>Qualité</strong>, au-dessus des photos, pose la même chose sur chaque photo de la liste, avec ses couleurs dessous. Chaque clic, ou Q, passe de rien à la toile, puis aux barres, puis de nouveau à rien ; sa case montre lequel. Sur une photo ouverte seule, en plein écran aussi, c’est en bas à gauche.</li>
+</ul>
+<p>Chaque barre compare la photo à son seul album. La moins bonne de l’album a une toute petite barre rouge, la meilleure une barre verte et pleine. Entre les deux, la barre s’allonge et passe du rouge au jaune, puis au vert. Une barre n’est pas une note : dans un album de photos nettes, la moins nette a quand même une barre rouge.</p>
+<p>Avec la toile ou les barres, de petits carrés montrent sur la photo ce qui a été mesuré : un autour de chaque œil, et un autour de la bouche du visage principal. Leur couleur est celle de la barre : rouge pour les yeux les plus fermés ou le plus petit sourire de l’album, puis jaune, et vert pour les meilleurs. Sur une photo de groupe, les yeux de chaque visage assez net ont leurs carrés. Pour les photos analysées avant que <em>rangée</em> dessine ces carrés, choisissez une fois <strong>Analyser</strong>, puis <strong>Ce qui manque</strong>.</p>
+<p>Deux autres barres viennent de la photo en taille réelle et de l’appareil. <strong>Peu de grain</strong> regarde les parties lisses de l’image. Elle ne dit rien quand l’appareil devait ajouter du grain, comme sur une pellicule. <strong>Droite</strong> dit de combien de degrés l’appareil penchait. Seuls certains appareils l’écrivent, comme le Fujifilm X-T6. Elle est seulement montrée, et ne compte jamais dans les étincelles.</p>
+<p>Le pourcentage sur la photo, aussi dans le panneau de droite, est sa <strong>note moyenne</strong> : toutes ses mesures prises ensemble, la netteté du sujet et les yeux comptant le plus. Les étincelles en découlent.</p>
+<p>Une photo qui a des semblables montre aussi son rang parmi elles : <code>#2/5 · 73 %</code> est la deuxième sur cinq. Le pourcentage dit ce qu’elle vaut à côté de ces cinq-là seulement, toutes mesures réunies.</p>
+<h3 id="trouver-les-personnes">Trouver les personnes</h3>
+<p>Les visages sont cherchés dans chaque photo, et conservés pour les regrouper par personne. Voir <a href="#personnes">Personnes</a>.</p>
+<h3 id="lire-le-texte">Lire le texte</h3>
+<p><em>rangée</em> lit ce qui est écrit sur vos photos : panneaux, menus, affiches, billets. Vous retrouvez ensuite une photo par un mot que vous y avez vu. Voir <a href="#rechercher">Rechercher</a>.</p>
+<ul>
+<li>Le panneau de droite montre ce qui a été lu, sous <strong>Texte dans la photo</strong>, avec un bouton pour le copier.</li>
+<li>Ce texte est gardé à part. Il ne va jamais dans vos titres, vos légendes ou vos mots-clés, ni dans les fichiers XMP.</li>
+<li><em>rangée</em> lit les langues écrites en lettres latines, le chinois et le japonais. Il ne lit pas les autres écritures, comme le coréen, l’arabe ou le russe.</li>
+<li>Il fait des erreurs : une lettre fausse, un mot coupé en deux, un texte petit ou flou oublié. La recherche accepte quelques lettres fausses.</li>
+<li>Il faut environ 2 secondes par photo. C’est pourquoi sa case, sur la page Importer, n’est pas cochée au départ. Les vidéos ne sont pas lues.</li>
+<li>Ce qui est écrit sur la photo d’un passeport ou d’une lettre devient cherchable aussi. Cela reste dans vos photothèques et dans vos copies.</li>
+<li>La lecture est faite par un petit modèle contenu dans <em>rangée</em>, PP-OCRv5, pas par un LLM. Dans nos essais, les LLM écrivaient parfois des mots qui n’étaient pas sur la photo.</li>
+</ul>
+<h3 id="décrire-les-photos">Décrire les photos</h3>
+<p>Un modèle qui voit les images écrit un titre (quelques mots), une légende (une phrase factuelle) et jusqu’à douze mots-clés pour chaque photo. <em>rangée</em> ne contient pas de tel modèle : il s’adresse à <a href="https://ollama.com">Ollama</a>, un programme distinct qui fait tourner des modèles sur votre ordinateur. Les paramètres listent les modèles que détient Ollama et qui peuvent regarder une image. <a href="ai.html#installer-ollama">Comment l’installer</a>.</p>
+<ul>
+<li>Seuls un titre vide, une légende vide et des mots-clés vides sont remplis : ce que vous avez tapé n’est jamais remplacé. Les photos décrites avant que <em>rangée</em> écrive des titres en reçoivent un quand vous choisissez <strong>Analyser › Ce qui manque</strong>.</li>
+<li>Les photos dont l’image est presque la même reçoivent une seule description, écrite pour la plus nette. C’est plus strict que pour les photos semblables.</li>
+<li>Le modèle ne peut employer que des mots de la liste d’Open Images : « belts » devient « belt », et un mot absent de la liste est écarté. Un mot sans traduction est montré en anglais.</li>
+<li>Le panneau de droite nomme le modèle qui a écrit un texte. Un texte que vous avez modifié est désormais le vôtre.</li>
+</ul>
+<h3 id="choisir-ce-que-fait-lia">Choisir ce que fait l’IA</h3>
+<p>L’IA fait quatre choses dans <em>rangée</em>. Vous choisissez lesquelles.</p>
+<ul>
+<li><strong>Reconnaître les visages</strong> : elle trouve les visages dans vos photos, regroupe les photos d’une même personne, et voit les sourires et les yeux ouverts. Cela fait partie de <em>rangée</em> : il n’y a rien à installer.</li>
+<li><strong>Lire</strong> : elle lit ce qui est écrit sur vos photos, comme un panneau ou un menu, pour que vous les retrouviez par ce texte. Cela aussi fait partie de <em>rangée</em>.</li>
+<li><strong>Comprendre</strong> : elle regarde une photo et trouve ses mots-clés, range les mots-clés que vous avez tapés, comprend les phrases que vous tapez dans la barre d’adresse, vous aide à écrire des scripts, et répond aux questions de vos scripts.</li>
+<li><strong>Écrire des textes</strong> : elle écrit des légendes, des titres et le texte de vos publications, les traduit, et peut écrire une ligne sur vos souvenirs. Une IA qui comprend et écrit s’appelle un LLM. Elle tourne dans Ollama, un programme à part que vous installez.</li>
+</ul>
+<p>Les paramètres, sous IA, offrent quatre choix :</p>
+<ul>
+<li><strong>Désactiver toute IA</strong> : l’IA ne reconnaît pas les visages, ne lit pas le texte des photos et n’écrit rien. Vous écrivez vous-même légendes, mots-clés et publications.</li>
+<li><strong>Désactiver les LLM</strong> : l’IA reconnaît les visages et lit le texte des photos, mais n’écrit rien. Vous écrivez vous-même légendes, mots-clés et publications. Ollama ne sert pas.</li>
+<li><strong>Activer les LLM, mais pas pour écrire des textes</strong> : L’IA reconnaît les visages et lit le texte des photos. Le LLM trouve et range les mots-clés, comprend ce que vous tapez dans la barre d’adresse, et aide pour les scripts. Vous écrivez vous-même légendes, titres et publications. Ollama doit être installé.</li>
+<li><strong>Activer les LLM pour tout</strong> : La même chose, et le LLM écrit aussi des textes : légendes, titres, publications et lignes des souvenirs. Ollama doit être installé.</li>
+</ul>
+<img src="ai.svg" alt="Ce que l’IA fait dans rangée, selon votre choix" width="1000" height="976">
+<p>La netteté, la lumière, la note automatique et les photos semblables marchent dans les quatre cas : elles sont calculées, sans IA. Désactiver l’IA n’efface rien : les noms, les légendes et les mots-clés restent.</p>
+<p>Ce qui a besoin de l’IA que vous avez désactivée s’arrête aussi. Un petit texte en dessous dit pourquoi, avec un lien vers ce choix. Quand vous réactivez l’IA, tout revient comme vous l’aviez réglé, et les albums qui attendaient continuent.</p>
+<p>Dans les quatre cas, l’IA tourne sur votre ordinateur seulement. Aucune photo et aucun texte n’est envoyé à une IA en ligne. Cela ne change que si vous tapez l’adresse d’un autre ordinateur sous Ollama. La seule autre exception est <a href="#laisser-entrer-un-assistant-ia">un assistant IA à vous</a>, si vous le laissez regarder vos photos.</p>
+<p><a href="ai.html">Outils d’IA pour <em>rangée</em></a> explique comment installer Ollama, parmi quels modèles choisir, quelles langues ils écrivent et ce qu’est la température.</p>
+<h3 id="demander-refaire-effacer">Demander, refaire, effacer</h3>
+<ul>
+<li><strong>Analyser</strong>, puis <strong>Ce qui manque</strong>, au-dessus des photos, ou la touche A, lance les quatre travaux sur les photos sélectionnées, ou sur toutes celles affichées si aucune ne l’est. Seul ce qui manque est calculé.</li>
+<li>Une photo pas encore analysée montre cinq étincelles grises : un clic dessus analyse cette photo. Une fois sa qualité connue, elles prennent la couleur d’accentuation, et une à cinq sont pleines.</li>
+<li>Un album entier attend dans la file du panneau Tâches ; quelques photos sont traitées tout de suite.</li>
+<li><strong>Analyser</strong> est aussi dans le menu d’un album et d’une photo. <strong>Tout refaire</strong> et <strong>Effacer les résultats</strong> demandent lequel des quatre travaux est concerné. <strong>Tout refaire</strong> prend toutes les photos affichées quand aucune n’est sélectionnée ; <strong>Effacer les résultats</strong> n’agit que sur des photos sélectionnées.</li>
+<li><strong>Les quatre</strong>, sous <strong>Tout refaire</strong>, refait les quatre travaux d’un coup. Ceux qui demandent une IA que vous avez désactivée sont laissés de côté.</li>
+<li><strong>Effacer les résultats</strong> enlève ce que <em>rangée</em> a calculé et garde ce que vous avez dit : vos cœurs, les textes que vous avez tapés, les visages que vous avez nommés.</li>
+<li>Le panneau de droite a une ligne pour chaque travail : son résultat, « Non analysé », « En attente d’analyse », « En pause », ou « En cours d’analyse » avec l’heure à laquelle il devrait finir. Un clic droit sur une ligne en attente propose <strong>Analyser cet album d’abord</strong>.</li>
+</ul>
+<h2 id="personnes">Personnes</h2>
+<p>Le panneau de gauche a une section Personnes : les personnes que vous avez nommées, puis les groupes de visages qui ressemblent à une même personne et que nul n’a encore nommés, puis les visages sans semblable, puis ceux que vous avez écartés.</p>
+<p>Une ligne ouvre une page avec les visages :</p>
+<ul>
+<li><strong>Enregistrer le nom</strong> donne le nom tapé aux visages sélectionnés, ou à tous les visages de la page quand aucun n’est sélectionné. Donner le nom de quelqu’un d’autre fait des deux une seule personne.</li>
+<li>Les visages qui ressemblent à quelqu’un que vous avez nommé sont montrés sur la page de cette personne avec un « ? ». Rien n’est nommé sans vous : <strong>Oui, c’est elle</strong> les nomme, <strong>Non, ce n’est pas elle</strong> les renvoie pour de bon.</li>
+<li><strong>Écarter</strong> sert pour ce qui n’est pas un visage, ou pour les personnes que vous ne voulez pas nommer ; <strong>Reprendre</strong> l’annule.</li>
+<li><strong>Photos</strong> montre les photos de la personne.</li>
+<li>Un clic droit sur un visage propose la même chose, plus <strong>Afficher la photo</strong> et <strong>Marquer la photo pour la corbeille</strong>.</li>
+<li>Un clic droit sur une ligne de la section Personnes propose <strong>Renommer…</strong>, <strong>Fusionner avec…</strong> et le reste pour tous ses visages.</li>
+</ul>
+<p>La partie Personnes du panneau de droite le fait aussi, pour la photo sélectionnée : à côté de chaque visage trouvé, tapez le nom et appuyez sur Entrée. Les noms déjà utilisés sont proposés pendant que vous tapez ; un nom vide le retire. Quand <em>rangée</em> pense connaître le visage, il pose la question.</p>
+<p>Ce que vous dites sert tout de suite :</p>
+<ul>
+<li>Chaque visage nommé ou confirmé aide <em>rangée</em> à connaître cette personne. À partir de cinq visages, il demande aux autres de ressembler aux siens autant que les siens se ressemblent entre eux.</li>
+<li>Un visage refusé éloigne aussi les visages qui lui ressemblent plus qu’à cette personne.</li>
+</ul>
+<p>Limites : deux personnes qui se ressemblent peuvent être mises dans un même groupe ; un visage lointain, caché ou vu de dos n’est pas trouvé ; une photo déplacée dans un autre album y est examinée à nouveau, et les noms de ses visages sont perdus.</p>
+<h2 id="les-lieux-et-la-carte">Les lieux et la carte</h2>
+<ul>
+<li>Quand une photo dit où elle a été prise, <em>rangée</em> la range sous son pays et sa ville. Il les trouve tout seul, parmi les 160 000 villes fournies avec lui : rien n’est envoyé, et aucune connexion n’est nécessaire.</li>
+<li>Une carte simple est aussi fournie avec <em>rangée</em> : pays, grandes villes, grandes routes et rivières, dans votre langue. Personne n’apprend quels lieux vous regardez.</li>
+<li>Pour voir plus de villes et de routes, appuyez sur <strong>Télécharger la carte détaillée</strong>, sous <strong>Lieux</strong> dans les paramètres. Elle pèse environ 65 Mo, puis fonctionne aussi sans internet. Beaucoup d’appareils photo n’écrivent pas où une photo a été prise : si c’est le cas du vôtre, vous n’en avez pas besoin. <strong>Supprimer la carte détaillée</strong> vous ramène à la carte simple.</li>
+<li>Pour voir les rues, et nommer le quartier ou le village, activez <strong>Utiliser la carte et les noms de lieux en ligne</strong> dans les paramètres. La carte vient alors d’OpenStreetMap, et un service de noms de lieux nomme les lieux. Les lieux qui ont déjà un nom le gardent.</li>
+<li>La <strong>Carte</strong> montre les photos là où elles ont été prises. Les photos proches les unes des autres partagent un cercle qui indique combien elles sont ; un clic ouvre le lieu.</li>
+<li>Une photo <strong>sans position</strong> prend, à l’import, la position de la photo la plus proche dans le temps (une heure au plus par défaut), et est marquée comme l’ayant empruntée. Pourquoi : beaucoup d’appareils photo reçoivent leur position de votre téléphone, en Bluetooth. Cette connexion se coupe parfois un moment : quelques photos n’ont alors pas de position, alors que celles prises juste avant et juste après ont la bonne. L’emprunt comble ces trous.</li>
+<li>Les photos déjà dans la photothèque qui pourraient en emprunter une sont listées sous <strong>Peuvent emprunter</strong> : acceptez pour toutes ou une par une, refusez, ou donnez la position en tapant des coordonnées ou un nom de lieu.</li>
+<li>Les positions sont écrites dans les fichiers propres à <em>rangée</em>, jamais dans les photos.</li>
+</ul>
+<h2 id="appareils">Appareils</h2>
+<p>À l’import, <em>rangée</em> conserve ce que chaque photo dit de l’appareil, de l’objectif, de la focale, de l’ouverture, du temps de pose, de l’ISO et du flash. Le panneau de gauche a une section Appareils : chaque appareil avec ses photos, ce qui permet de distinguer les photos d’un téléphone de celles d’un appareil photo. Sous chaque appareil viennent ses objectifs. Les albums importés avant que cela soit conservé sont lus une fois, à l’ouverture de leur photothèque.</p>
+<h2 id="rechercher">Rechercher</h2>
+<p>Tapez dans le champ d’emplacement. Plusieurs termes resserrent le résultat : une photo doit correspondre à tous.</p>
+<ul>
+<li><code>hearts:4</code> (exactement 4), <code>hearts:4+</code> (4 ou plus), <code>hearts:0</code> (aucun).</li>
+<li><code>label:red</code>, ou <code>yellow</code>, <code>green</code>, <code>blue</code>, <code>purple</code>, <code>none</code>.</li>
+<li><code>person:Lou</code>, ou <code>person:"Sarah B."</code>.</li>
+<li><code>camera:x-t4</code>, <code>camera:none</code>, <code>lens:23mm</code>, <code>lens:none</code>.</li>
+<li><code>iso:400</code>, <code>iso:3200+</code>, <code>iso:100-400</code>.</li>
+<li><code>focal:23-35</code>, <code>aperture:2.8</code>, <code>exposure:1/250</code>, <code>flash:yes</code>.</li>
+<li><code>date:2024</code>, <code>date:2024-07</code>, <code>date:2024-07-14</code>, ou de l’une à l’autre : <code>date:2023-2024</code>, <code>date:2024-06..2024-08</code>.</li>
+<li><code>place:Paris</code> : le pays, la ville ou le quartier, ou une partie de son nom.</li>
+<li><code>text:miyako</code> : seulement ce qui est écrit sur la photo elle-même. Les majuscules et les accents ne comptent pas. Un mot de 6 lettres ou plus peut avoir une lettre mal lue, et à partir de 9 lettres deux. Les guillemets gardent plusieurs mots ensemble : <code>text:"mon cher Watson"</code>.</li>
+<li><code>kind:video</code> pour les vidéos seulement, <code>kind:photo</code> pour tout le reste.</li>
+<li>Les mots simples trouvent les photos qui ont ce mot comme mot-clé, ou dans leur titre, leur légende, le nom de quelqu’un qu’elles montrent ou le texte écrit dessus. Les guillemets gardent plusieurs mots ensemble. Un mot-clé se trouve dans votre langue et en anglais.</li>
+</ul>
+<p>Les majuscules et les accents ne comptent pas : <code>heloise</code> trouve les photos d’Héloïse, et <code>foret</code> celles d’une forêt. Si une Zoe et une Zoé sont toutes deux nommées, <code>person:</code> les distingue.</p>
+<p>Une recherche est une page comme une autre : elle peut être ajoutée aux favoris.</p>
+<h3 id="taper-une-phrase">Taper une phrase</h3>
+<p>Quand les LLM sont activés, la barre d’adresse lit aussi des phrases : quatre mots ou plus, ou une question qui finit par un point d’interrogation. <strong>Demander à l’IA</strong> vient alors en premier dans la liste, et Entrée le choisit. Un interrupteur dans les paramètres, sous IA, désactive cela.</p>
+<p>« photos d’Amélie à Paris en 2024 » devient la recherche <code>person:Amélie date:2024 place:Paris</code>. La barre d’adresse la montre : vous voyez ce qui a été compris et pouvez le corriger. Les mots qu’aucune photo n’a sont laissés de côté, et la barre du bas les nomme.</p>
+<p>« comment créer une sauvegarde ? » reçoit une courte réponse, écrite d’après cette documentation, avec un bouton qui ouvre la bonne page de <em>rangée</em> et un autre qui ouvre la documentation au bon endroit. Le modèle fait des erreurs : dans le doute, lisez la documentation.</p>
+<p>C’est le modèle des publications qui lit la phrase. Il tourne sur votre ordinateur, comme toute l’IA de <em>rangée</em>.</p>
+<h2 id="autres-logiciels">Autres logiciels</h2>
+<h3 id="ouvrir-une-photo-ailleurs">Ouvrir une photo ailleurs</h3>
+<p>Les paramètres choisissent ce que fait un double clic, et quel programme installé développe un fichier brut, retouche une photo, ou l’affiche.</p>
+<h3 id="fichiers-xmp">Fichiers XMP</h3>
+<p>Ce que vous dites d’une photo (cœurs, étiquette de couleur, titre, légende, mots-clés, noms des personnes) est conservé dans un fichier XMP standard à côté d’elle, que d’autres logiciels lisent. Quand un autre programme tient son propre fichier XMP pour une photo, le panneau de droite montre ce qu’il dit, et un paramètre décide de ce que <em>rangée</em> en fait : compléter ce que la photo n’a pas, laisser le fichier le plus récent l’emporter, ou afficher seulement. <em>rangée</em> n’écrit jamais dans le fichier de l’autre programme.</p>
+<h3 id="copies-retouchées">Copies retouchées</h3>
+<p>Une copie exportée par un autre programme est regroupée avec sa photo quand elle se trouve dans <code>exported/</code> ou <code>darktable_exported/</code> à l’intérieur du dossier de la photo et qu’elle porte le nom de la photo. La visionneuse montre d’abord la copie retouchée ; la touche E passe à la version suivante, la photo de l’appareil étant la dernière.</p>
+<h3 id="rendre-avec-darktable">Rendre avec darktable</h3>
+<p>Quand darktable conserve des retouches pour une photo et qu’aucune copie n’a été exportée, la visionneuse a un bouton qui demande à darktable un JPEG en taille réelle avec ces retouches. Votre darktable, ses réglages et ses fichiers restent intacts.</p>
+<h2 id="scripts">Scripts</h2>
+<p>Un script est un petit programme que vous écrivez, dans le langage Lua, pour faire la même chose à beaucoup de photos. Il peut changer leurs cœurs, leur étiquette, leur titre, leur légende, leurs mots-clés et leur album, et les marquer pour la corbeille. Il ne supprime jamais de photo et ne modifie jamais le fichier d’une photo.</p>
+<img src="scripts.svg" alt="Ce qu’un script peut faire dans rangée, et comment" width="1000" height="560">
+<h3 id="utiliser-un-script">Utiliser un script</h3>
+<p><strong>Paramètres</strong>, <strong>Scripts</strong> donne la liste de vos scripts. Trois exemples y sont pour commencer. <strong>Nouveau script</strong> en crée un, et <strong>Modifier</strong> l’ouvre : voir <a href="#léditeur-de-scripts">L’éditeur de scripts</a>.</p>
+<ul>
+<li>Activez un script, puis sélectionnez des photos, faites un clic droit, et choisissez-le sous <strong>Scripts</strong>.</li>
+<li><strong>Touche</strong> lui donne une touche : F7, F9 ou F12, seule ou avec Maj ou Ctrl.</li>
+<li><strong>Après chaque import</strong> le lance sur les photos qui viennent d’être importées.</li>
+</ul>
+<p><em>rangée</em> montre d’abord la liste de ce qui changerait. Rien n’est écrit tant que vous n’avez pas choisi <strong>Modifier les photos</strong>. <strong>Annuler</strong>, dans la barre du bas, remet tout comme avant, jusqu’à ce que vous changiez autre chose.</p>
+<p>Un script trop long peut être arrêté dans le panneau Tâches. Ses erreurs vont dans le Journal et à la cloche.</p>
+<h3 id="écrire-un-script">Écrire un script</h3>
+<p>Un script est lancé une fois pour chaque photo, qui s’appelle <code>image</code> :</p>
+<pre tabindex="0"><code><span class="word">if</span> image.rating == 5 <span class="word">then</span>
+    image.green = <span class="value">true</span>
+    image:attach_tag(<span class="text">"best"</span>)
+<span class="word">end</span></code></pre>
+<p>Les noms sont ceux de darktable partout où darktable a la même chose. Un script fait pour darktable ne marche pas ici tel quel.</p>
+<p>La <a href="lua-reference.html">référence Lua</a> explique chaque mot qu’un script peut utiliser, avec un exemple. Dans l’application, elle est à côté de ce manuel, en haut de la fenêtre.</p>
+<ul>
+<li>À lire et à écrire : <code>image.rating</code>, <code>image.title</code>, <code>image.description</code> (la légende), et les étiquettes <code>image.red</code>, <code>image.yellow</code>, <code>image.green</code>, <code>image.blue</code>, <code>image.purple</code>.</li>
+<li>À lire seulement : <code>image.filename</code>, <code>image.album</code>, <code>image.people</code>, <code>image.country</code>, <code>image.city</code>, <code>image.latitude</code>, <code>image.longitude</code>, <code>image.exif_datetime_taken</code>, <code>image.exif_model</code>, <code>image.exif_lens</code>, <code>image.marked</code>.</li>
+<li>Mots-clés : <code>image:attach_tag("…")</code>, <code>image:detach_tag("…")</code>, <code>image:has_tag("…")</code>, <code>image:get_tags()</code>.</li>
+<li>Album et corbeille : <code>image:move_to("…")</code>, <code>image:mark()</code>, <code>image:unmark()</code>.</li>
+<li>Une question au LLM : <code>image:ask("…", {"…", "…"})</code>.</li>
+<li><code>print("…")</code> écrit une ligne dans le Journal.</li>
+</ul>
+<h3 id="léditeur-de-scripts">L’éditeur de scripts</h3>
+<p><strong>Nouveau script</strong> et <strong>Modifier</strong> ouvrent le script dans une fenêtre à part.</p>
+<ul>
+<li>D’un côté, tout ce qu’un script peut utiliser est présenté en arbre : la photo, ses mots-clés, son album, et le langage Lua. Un clic sur un mot l’explique, avec un exemple. Un double clic l’écrit dans le script.</li>
+<li><strong>Essayer</strong> donne la liste de ce que le script changerait aux photos sélectionnées dans <em>rangée</em>. Rien n’est écrit, et aucun autre programme n’est lancé. Une erreur est montrée avec sa ligne.</li>
+<li><strong>Enregistrer</strong> garde le script. Aucune photo ne change.</li>
+<li><strong>Annuler l’action</strong>, <strong>Rétablir</strong> et une recherche sont là aussi. <strong>Ouvrir dans un autre éditeur</strong> ouvre le script dans l’éditeur de texte de votre ordinateur.</li>
+</ul>
+<p>Un LLM peut aider, si vous l’avez <a href="#choisir-ce-que-fait-lia">activé</a> :</p>
+<ul>
+<li><strong>Demander</strong> : dites avec vos mots ce que le script doit faire, ou ce qu’il faut y changer.</li>
+<li><strong>Corriger</strong> : il corrige l’erreur du dernier essai.</li>
+<li><strong>Expliquer</strong> : il dit en mots simples ce que fait le script.</li>
+</ul>
+<p>Vous voyez ce qu’il changerait dans le script, puis vous appuyez sur <strong>Accepter</strong> ou <strong>Refuser</strong>. Il ne lance et n’enregistre jamais de script, et il ne voit jamais vos photos. Il fait des erreurs : après avoir accepté, essayez le script. Un modèle plus grand écrit souvent de meilleurs scripts : choisissez-le sous <strong>Paramètres</strong>, <strong>IA</strong>, <strong>Modèle pour les scripts</strong>.</p>
+<h3 id="interroger-le-llm-sur-une-photo">Interroger le LLM sur une photo</h3>
+<p>Un script peut poser une question sur une photo, et se servir de la réponse :</p>
+<pre tabindex="0"><code><span class="word">if</span> image:ask(<span class="text">"Is there a dog?"</span>, {<span class="text">"yes"</span>, <span class="text">"no"</span>}) == <span class="text">"yes"</span> <span class="word">then</span>
+    image:attach_tag(<span class="text">"dog"</span>)
+<span class="word">end</span>
+image.description = image:ask(<span class="text">"Describe this photo in one sentence."</span>) <span class="word">or</span> image.description</code></pre>
+<ul>
+<li><strong>Avec une liste de réponses</strong>, la réponse est toujours l’une de la liste. Donnez des réponses dont une seule peut être vraie : pour une maison dans un champ, « bâtiment » et « paysage » le sont toutes les deux.</li>
+<li><strong>Sans liste</strong>, la réponse est un texte, dans la langue de la question.</li>
+<li><strong>Pour une vidéo</strong>, la réponse est <code>nil</code>, c’est-à-dire rien : il n’y a pas d’image à montrer. Dans l’exemple, <code>or image.description</code> garde alors la légende telle quelle.</li>
+</ul>
+<p>Le LLM doit être <a href="#choisir-ce-que-fait-lia">activé</a>. Avec <strong>Activer les LLM, mais pas pour écrire des textes</strong>, seules les questions avec une liste obtiennent une réponse.</p>
+<p>C’est le modèle qui regarde les photos qui répond. Il reçoit une petite copie de la photo. Chaque question prend quelques secondes : pour 1 000 photos, une demi-heure ou plus. Vous pouvez arrêter le script à tout moment dans le panneau Tâches. Si Ollama ne répond plus, le script s’arrête, et rien n’est écrit.</p>
+<p>Un LLM fait des erreurs : lisez la liste des changements avant d’accepter.</p>
+<h3 id="lancer-dautres-programmes">Lancer d’autres programmes</h3>
+<p>Un script peut demander de lancer un autre programme, une fois que vous avez activé <strong>Le laisser lancer d’autres programmes</strong> pour ce script :</p>
+<pre tabindex="0"><code>image:run(<span class="text">"cp"</span>, image.copy, <span class="text">"/home/me/website/"</span> .. image.filename)</code></pre>
+<p>Le programme reçoit une copie de la photo, jamais la photo elle-même, et la copie est supprimée ensuite. <em>rangée</em> ne peut ni empêcher ni annuler ce qu’un programme fait ailleurs sur l’ordinateur : ne le permettez qu’à un script de confiance. Dans le Flatpak, un script ne trouve que les programmes qui sont à l’intérieur.</p>
+<h3 id="depuis-un-terminal">Depuis un terminal</h3>
+<p>Un script peut aussi être lancé sans la fenêtre :</p>
+<pre tabindex="0"><code>rangee --run green-label --on "date:2026 hearts:5"</code></pre>
+<p>On désigne un script par son fichier ou par son nom. Après <code>--on</code> vient une recherche, comme dans <a href="#rechercher">Rechercher</a>. <code>--library FOLDER</code> prend une autre photothèque que la photothèque d’importation. Les changements sont listés, et une question est posée avant de faire quoi que ce soit. <em>rangée</em> doit être fermé, et ces changements ne peuvent pas être annulés dans <em>rangée</em>.</p>
+<h2 id="laisser-entrer-un-assistant-ia">Laisser entrer un assistant IA</h2>
+<p>Un assistant IA est un programme à vous, avec lequel vous discutez. Il peut regarder dans <em>rangée</em> pour vous répondre : « montre-moi mes meilleures photos de l’été dernier ». Il doit connaître MCP, le langage commun entre les assistants et les autres programmes.</p>
+<p><strong>MCP est désactivé par défaut.</strong> Vous devez d’abord l’activer, dans <strong>Paramètres</strong>, <strong>IA</strong> : d’ici là, aucun assistant ne voit rien.</p>
+<p><a href="ai.html#mettre-en-place-mcp">Outils d’IA pour <em>rangée</em></a> explique comment activer MCP, ce que l’assistant peut voir et changer, que lui demander, et comment en utiliser un qui reste sur votre ordinateur.</p>
+<h2 id="partager-sur-immich">Partager sur Immich</h2>
+<p><em>rangée</em> peut envoyer des photos à un serveur <a href="https://immich.app/">Immich</a> qui vous appartient. Rien n’est envoyé sans que vous appuyiez sur Partager et que vous confirmiez.</p>
+<p>Le partage est à part du stockage. Un lieu où des photos sont partagées garde des copies à montrer : ce n’est ni l’une de vos photothèques ni une sauvegarde, et <em>rangée</em> n’y reprend jamais vos photos.</p>
+<h3 id="la-mise-en-place">La mise en place</h3>
+<p>Dans les paramètres, sous Comptes, appuyez sur <strong>Ajouter un compte</strong> et choisissez Immich. Donnez l’adresse du serveur et une clé créée dans Immich, dans les paramètres de votre compte. Donnez à la clé ces permissions et aucune autre :</p>
+<ul>
+<li><code>asset.upload</code> : demande au serveur quels fichiers il détient déjà, et envoie les autres.</li>
+<li><code>album.read</code> : trouve l’album que vous avez nommé.</li>
+<li><code>album.create</code> : crée cet album quand aucun ne porte ce nom.</li>
+<li><code>albumAsset.create</code> : met dans l’album les photos envoyées.</li>
+<li><code>stack.create</code> : empile le fichier brut sous son image.</li>
+<li><code>asset.read</code>, <code>asset.view</code>, <code>asset.statistics</code> : facultatives, pour que la page d’accueil montre les dernières photos du serveur et les compte.</li>
+</ul>
+<p><em>rangée</em> demande au serveur s’il accepte la clé, puis la met dans le trousseau de l’ordinateur, jamais dans la photothèque des photos.</p>
+<p>Vous pouvez ajouter plusieurs comptes, sur plusieurs serveurs ou sur le même. Deux comptes du même serveur doivent avoir des noms différents, et <em>rangée</em> ne peut pas savoir lequel des deux a reçu une photo. La page d’accueil a une carte pour chaque compte. Ce qui est proposé quand vous partagez se règle sous Partage, à <strong>Immich</strong>.</p>
+<h3 id="partager-des-photos">Partager des photos</h3>
+<p>Sélectionnez des photos, appuyez sur <strong>Partager</strong> et choisissez le compte sous Immich. Ou faites de même depuis <strong>Partager</strong> dans le menu d’un album. Sans photo sélectionnée, le partage sur Immich prend toutes les photos affichées. La fenêtre liste les albums d’Immich, le dernier créé en premier : choisissez-en un, tapez le nom d’un nouveau, ou « Aucun album » pour la chronologie seule. Elle demande aussi s’il faut envoyer les fichiers bruts : les paramètres, sous Partage, disent si cette case est cochée au départ. Avec chaque fichier part ce que vous avez dit de la photo : la légende, les cœurs, les mots-clés et les noms des personnes.</p>
+<p>Les photos marquées pour la corbeille, ou qui y sont, ne sont jamais partagées.</p>
+<p>Un fichier que le serveur détient déjà n’est pas envoyé à nouveau. Avec un filigrane, chaque partage envoie de nouvelles copies. Si vous avez retouché une photo depuis son partage, la nouvelle version est empilée sur l’ancienne, et rien n’est supprimé sur le serveur. Une photo partagée porte un « ↑ », et le panneau de droite donne un lien vers elle sur le serveur. Chaque lien est gardé. Une photo partagée à plusieurs endroits, ou plusieurs fois au même, les montre tous dans le panneau de droite, le plus récent en premier.</p>
+<p>Limites : les vidéos ne sont pas envoyées ; la légende, les cœurs, les mots-clés et les noms que vous changez après l’envoi d’une photo ne sont pas envoyés à nouveau ; une photo retirée d’un côté n’est pas retirée de l’autre.</p>
+<h2 id="partager-sur-pixelfed">Partager sur Pixelfed</h2>
+<p><em>rangée</em> peut partager quelques photos dans une publication sur <a href="https://pixelfed.org/">Pixelfed</a>, où chacun suit les photos des autres. Ni photo ni texte n’est envoyé tant que vous n’avez pas appuyé sur Partager et confirmé. Seul le nom de la ville part à l’ouverture de la fenêtre, pour le chercher sur votre serveur.</p>
+<h3 id="connecter-votre-compte">Connecter votre compte</h3>
+<p>Dans les paramètres, sous Comptes, appuyez sur <strong>Ajouter un compte</strong> et choisissez Pixelfed. Tapez l’adresse de votre serveur Pixelfed, comme <code>https://pixelfed.social</code>, et appuyez sur <strong>Connecter</strong>. Votre navigateur s’ouvre sur ce serveur. Acceptez : <em>rangée</em> se connecte alors tout seul. <em>rangée</em> ne voit jamais votre mot de passe. La clé que donne le serveur est gardée dans le trousseau de l’ordinateur. <strong>Retirer</strong>, sous Comptes, l’en retire.</p>
+<p>Vous pouvez ajouter plusieurs comptes. Pour un second sur le même serveur, déconnectez-vous d’abord du premier dans votre navigateur : sinon, le serveur redonne le même compte, et <em>rangée</em> le dit.</p>
+<h3 id="partager-des-photos-dans-une-publication">Partager des photos dans une publication</h3>
+<p>Sélectionnez des photos, puis appuyez sur <strong>Partager</strong> et choisissez le compte sous Pixelfed. Une fenêtre demande :</p>
+<ul>
+<li>Le texte. Un modèle en écrit un court à partir des légendes des photos et du nom de leur album. Sans modèle, ce sont leurs titres et leurs légendes. Vos mots-clés suivent en hashtags : décochez ceux dont vous ne voulez pas.</li>
+<li>Une description de chaque photo, pour les personnes aveugles. Elle commence par la légende. Les flèches changent l’ordre des photos.</li>
+<li>Ce qui a pris chaque photo : appareil, objectif, focale, ouverture, vitesse, ISO, exposition, flash et logiciel de retouche. C’est rempli d’après le fichier. Changez ou videz ce que vous voulez, ou décochez <strong>Dire l’appareil et ses réglages</strong>.</li>
+<li>Le lieu. Quand les photos disent où elles ont été prises, et que <em>rangée</em> connaît le nom de la ville, il est cherché sur votre serveur et rempli. Choisissez <strong>Aucun lieu</strong> pour ne rien dire.</li>
+<li>Qui peut voir la publication : tout le monde, toute personne ayant le lien, ou vos abonnés seulement. Une publication pour toute personne ayant le lien n’est pas privée : elle se voit sans compte.</li>
+<li>Si la publication reste seulement sur votre serveur, sa langue, qui peut la citer, si elle est sensible, et si les commentaires sont autorisés ou protégés. Les commentaires protégés ne sont montrés qu’une fois acceptés par vous.</li>
+</ul>
+<p>Le modèle écrit le texte à l’ouverture de la fenêtre. La <strong>flèche dans le sens des aiguilles d’une montre</strong> lui en fait écrire un autre, autant de fois que vous voulez. La <strong>flèche en sens inverse</strong> revient au texte d’avant, sans limite. Ensuite, la flèche dans le sens des aiguilles d’une montre repasse d’abord par les textes déjà écrits, et n’en demande un nouveau qu’après le dernier. Le <strong>carré</strong> arrête l’attente et laisse les textes tels quels. Relisez et corrigez ce qu’un modèle a écrit avant de partager.</p>
+<p>Les paramètres, sous Partage, ont une <strong>Langue de vos publications</strong>. Si ce n’est pas celle de vos légendes, le modèle traduit aussi les descriptions. Choisissez une autre langue dans la fenêtre et les textes y sont réécrits. Si le modèle ne répond pas, les textes restent tels quels et la fenêtre dit pourquoi. Vos photos gardent leurs légendes.</p>
+<p>Le serveur reçoit une copie JPEG de chaque photo, réduite quand elle est trop lourde pour lui. La copie elle-même ne dit ni où, ni quand, ni qui, ni quel appareil : seul ce que vous voyez dans la fenêtre est envoyé, et votre nom si vous le demandez. Un serveur plus ancien n’a pas tous ces choix : ils sont grisés. Vos fichiers ne sont pas modifiés.</p>
+<p>Chaque serveur dit combien de photos et de caractères il accepte par publication : la fenêtre vous le dit avant tout envoi. Une publication est faite avec toutes ses photos ou pas du tout.</p>
+<p>Une photo partagée porte un « ↑ », et le panneau de droite mène à la publication. Chaque lien est gardé. Une photo partagée à plusieurs endroits, ou plusieurs fois au même, les montre tous dans le panneau de droite, le plus récent en premier.</p>
+<p>Limites : les vidéos ne sont pas envoyées ; <em>rangée</em> ne modifie ni ne supprime une publication. Cela n’a été essayé pour l’instant que sur un seul vrai serveur Pixelfed.</p>
+<h2 id="partager-un-album-en-page-web">Partager un album en page web</h2>
+<p><em>rangée</em> peut faire une page web d’un album, ou de photos que vous choisissez, et vous donner un lien à envoyer. Toute personne qui l’ouvre voit les photos dans un navigateur, sans compte ni application.</p>
+<ul>
+<li><strong>Toute personne qui a le lien voit les photos.</strong> Il n’y a pas de mot de passe. Le lien ne peut pas être deviné, sauf si vous enlevez ses lettres au hasard. Mais toute personne qui l’a peut le transmettre, et enregistrer les photos.</li>
+<li><strong>Ces photos ne sont pas chiffrées</strong>, contrairement à la sauvegarde : l’entreprise qui les garde pourrait les regarder.</li>
+<li><strong>Le lien marche jusqu’à ce que vous l’arrêtiez.</strong> L’arrêter supprime les copies que <em>rangée</em> a mises en ligne, pas celles que d’autres ont enregistrées.</li>
+</ul>
+<h3 id="choisir-où-vont-les-albums-partagés">Choisir où vont les albums partagés</h3>
+<p>Il n’y a rien à choisir à l’avance. <strong>Partager</strong> liste tous les endroits où vous pouvez partager, sous Page web, Immich, Pixelfed et Wikimedia Commons : vous en choisissez un à chaque fois. Tous vos comptes S3, SFTP, FTPS et FTP peuvent contenir des albums partagés, y compris celui de votre sauvegarde. Vous les ajoutez sous Comptes.</p>
+<ul>
+<li><strong>Votre S3</strong> : les liens commencent par l’adresse que donne l’entreprise. Le mieux est un conteneur réservé aux albums partagés, avec Versioning désactivé : ce que vous cessez de partager est alors vraiment supprimé. Une sauvegarde a besoin de Versioning activé : dans le même conteneur, ce que vous cessez de partager ne peut plus être vu, mais il est gardé et vous continuez de le payer. Chez OVH, laissez l’utilisateur de vos clés administrer le conteneur : sans cela, personne ne peut ouvrir les photos. Le nom du conteneur se voit dans les liens : choisissez-en un qui ne dit rien de privé.</li>
+<li><strong>SFTP, FTPS et FTP</strong> : les liens commencent par l’adresse web du compte. Pour la changer, modifiez le compte.</li>
+</ul>
+<p>Pour essayer un compte sur un serveur, modifiez-le et appuyez sur <strong>Tester</strong> : <em>rangée</em> envoie une toute petite page, la regarde comme n’importe qui le ferait, puis l’enlève. Un serveur ne dit pas ce que permet votre abonnement : écrivez-le sous <strong>Place que permet votre abonnement</strong>, par exemple 100 Mo. <em>rangée</em> en retire ce qu’il y a mis lui-même, dit ce qui reste, et prévient avant une sauvegarde ou un album partagé qui ne tiendrait pas. Il ne compte pas les autres fichiers de votre site.</p>
+<h3 id="partager-un-album-ou-des-photos">Partager un album ou des photos</h3>
+<p>Dans le menu d’un album, ouvrez <strong>Partager</strong> et choisissez le compte sous Page web. Ou sélectionnez des photos et faites de même avec le bouton <strong>Partager</strong> : si aucune photo n’est sélectionnée, toutes les photos affichées sont prises. Une fenêtre demande :</p>
+<ul>
+<li>Le titre de la page, et une ligne de texte si vous voulez.</li>
+<li>L’adresse de la page : les mots dont le lien est fait. <strong>Ajouter des lettres au hasard</strong> met dix lettres à la suite, et est coché au départ. Sans ces lettres, n’importe qui peut deviner le lien et voir les photos.</li>
+<li>Ce que montre la page : les dates, les titres et légendes, et les lieux. Tout est coché au départ. Les lieux peuvent montrer où vous habitez : décochez-les si vous préférez.</li>
+<li><strong>Ajouter une carte</strong>, pour que l’on voie d’un coup d’œil où vous étiez. Elle vient après les photos, avec une épingle par ville, et le nom des villes dessous. Ce n’est pas coché au départ. Si la case est grise, aucune photo ne dit où elle a été prise, ou aucune ville n’est proche. La fenêtre montre la carte avant que vous la partagiez.</li>
+<li>Si la page a des boutons pour télécharger une photo, ou toutes dans un fichier ZIP. Ce fichier est fait par le navigateur de la personne : il ne prend pas de place sur le site. Ce n’est pas coché au départ.</li>
+<li>La licence, le texte, le filigrane, la taille maximale et la qualité du JPEG : voir <a href="#licence-texte-et-filigrane-sur-les-photos-partagées">Licence, texte et filigrane sur les photos partagées</a>. La licence est aussi montrée en bas de la page.</li>
+</ul>
+<p>La fenêtre dit combien pèsent les copies, et combien de place il reste quand vous avez écrit ce que permet votre abonnement, avant que vous appuyiez sur <strong>Partager</strong>. <em>rangée</em> les envoie ensuite, et montre le lien, avec un bouton pour le copier et un autre pour l’ouvrir. Seules des copies JPEG sont envoyées. Les fichiers ne disent ni où ni quand ils ont été pris, ni avec quel appareil : seule la page le dit, si vous le demandez.</p>
+<p>Sur la page, on peut ouvrir une photo en grand et lancer un diaporama. Le titre, la légende, la date et le lieu d’une photo sont cachés au départ : le bouton <strong>i</strong>, sur la photo en grand, les montre, au survol ou d’un clic. La page est dans la langue de la personne qui la regarde si c’est l’une des six de <em>rangée</em>, en anglais sinon. Elle ne charge rien d’autres sites et ne compte pas ses visites. Elle demande aux moteurs de recherche de ne pas la référencer. En bas, un lien mène au site de <em>rangée</em>.</p>
+<p>La page ne dit jamais le lieu exact d’une photo : seulement le nom de la ville, ou du pays si aucune ville n’est proche. Les épingles de la carte sont au centre des villes. <em>rangée</em> dessine la carte lui-même, comme une image gardée à côté des photos : rien ne vient d’un autre site. Un clic sur la carte, ou sur le nom d’une ville, ouvre OpenStreetMap. Dans les paramètres, sous <strong>Lieux</strong>, vous pouvez télécharger une carte détaillée : l’image montre alors plus de routes et de villes.</p>
+<p>Limites : les vidéos et les fichiers bruts ne sont pas envoyés. Les photos marquées pour la corbeille, ou dedans, ne sont jamais partagées.</p>
+<h3 id="mettre-à-jour-un-album-et-arrêter">Mettre à jour un album, et arrêter</h3>
+<p>Vous retrouvez vos albums partagés à trois endroits :</p>
+<ul>
+<li>Sur la page d’accueil, chaque compte qui contient des albums partagés a une carte, avec quatre de ses photos. Un clic dessus donne la liste de tous les albums qui y sont partagés, quelle que soit la photothèque qui contient leurs photos.</li>
+<li>Le panneau de droite d’un album dit où il est partagé, même quand sa photothèque est absente.</li>
+<li>Les paramètres, sous Partage, à <strong>Page web</strong>, donnent la liste des albums partagés depuis les photothèques ouvertes.</li>
+</ul>
+<p>Un autre ordinateur connaît ces albums une fois qu’il a lu une photothèque où ils sont notés. Il y a trois boutons :</p>
+<ul>
+<li><strong>Modifier…</strong> change le titre, le texte, l’adresse et ce que la page montre, ou retire des photos. La photothèque des photos n’est pas nécessaire. Après un changement d’adresse, l’ancien lien ne montre plus rien, sauf si vous cochez <strong>Envoyer l’ancien lien vers le nouveau</strong>.</li>
+<li><strong>Mettre à jour…</strong> envoie ce qui a changé depuis, comme de nouvelles photos, et permet de changer la licence, le texte, le filigrane et la taille. Il faut la photothèque des photos. Le lien reste le même. Rien ne se met à jour tout seul.</li>
+<li><strong>Cesser de partager…</strong> supprime la page et les copies en ligne. Le lien ne montre alors plus rien.</li>
+</ul>
+<p>Pour les trois, <em>rangée</em> doit pouvoir joindre le compte où est l’album. Si vous avez perdu vos clés ou votre mot de passe, supprimez vous-même les photos là-bas, sur le site de l’entreprise.</p>
+<h2 id="licence-texte-et-filigrane-sur-les-photos-partagées">Licence, texte et filigrane sur les photos partagées</h2>
+<p>Les photos que vous partagez sur Immich, sur Pixelfed ou en page web peuvent dire qui les a prises, ce que les autres ont le droit d’en faire, et où chaque copie a été partagée. Les paramètres, sous Partage, ont ces choix pour chaque endroit. La licence, le texte et le filigrane sont désactivés au départ. Les photos gardent leur taille, sauf dans les albums partagés en page web : 2048 pixels. La fenêtre de partage les reprend, vous laisse les changer pour cette fois, et montre la photo telle qu’elle sera partagée. Les photos de votre photothèque ne sont jamais marquées.</p>
+<ul>
+<li><strong>Licence</strong> : tous droits réservés, CC0, ou l’une des six licences Creative Commons, avec le nom de l’auteur. Elle est écrite dans les fichiers JPEG envoyés et, sur Pixelfed, à la fin du texte aussi. Les sites retirent souvent ce qui est écrit dans les fichiers. Vous ne pouvez pas retirer une licence aux copies déjà partagées.</li>
+<li><strong>Texte sur la photo</strong> : ce que vous tapez, comme « Pour Anna », « Brouillon » ou votre nom. Laissez vide pour ne rien écrire. Toutes les photos partagées ensemble reçoivent le même texte.</li>
+<li><strong>Position, police, taille, couleur et opacité</strong> du texte. Il y a six positions, en haut ou en bas. La police est une de celles de votre ordinateur. La taille est la largeur du texte, en pour cent de la largeur de la photo. La couleur est automatique au départ : claire sur une photo sombre, sombre sur une photo claire. La photo de la fenêtre de partage montre chaque changement.</li>
+<li><strong>Filigrane invisible</strong> : personne ne le voit, et il indique où une copie a été partagée. Il est encore là dans la plupart des copies réduites, coupées ou prises en capture d’écran. Chaque photo en reçoit un nouveau à chaque partage.</li>
+<li><strong>Taille maximale</strong> : le nombre maximal de pixels du plus grand côté. Choisissez dans la liste, ou <strong>Autre</strong> pour taper le vôtre. Une photo plus petite n’est jamais agrandie.</li>
+<li><strong>Qualité du JPEG</strong>, en pour cent : une qualité plus basse pèse moins et montre plus de défauts. Au départ, elle est de 95 sur Immich, de 90 sur Pixelfed et de 88 pour une page web. Sur Immich, elle ne compte que quand des copies sont envoyées à la place de vos fichiers. Après un changement, la prochaine mise à jour d’un album partagé renvoie toutes ses photos.</li>
+</ul>
+<p>Le nom qui accompagne la licence est celui que votre appareil ou une autre application a écrit dans chaque photo. Une photo qui n’en contient aucun reçoit le nom tapé dans les paramètres, ou dans la fenêtre de partage. Quand des photos partagées ensemble ont plusieurs auteurs, la page web ou le texte de la publication les nomme tous. Sur Wikimedia Commons, vous tapez l’auteur vous-même.</p>
+<p>Avec un texte, un filigrane ou une taille réduite, Immich reçoit des copies JPEG à la place de vos fichiers, sans les fichiers bruts. Avec un filigrane, une photo partagée à nouveau est envoyée à nouveau, comme une nouvelle copie. Dans un album partagé en page web, chaque photo garde son filigrane.</p>
+<h3 id="vérifier-un-filigrane">Vérifier un filigrane</h3>
+<p>Vous trouvez une de vos photos sur un site et vous vous demandez d’où elle a été prise. Cliquez sur <strong>Partager</strong>, puis sur <strong>Vérifier un filigrane…</strong>.</p>
+<p>Donnez l’image à <em>rangée</em>, ou une capture d’écran :</p>
+<ul>
+<li>déposez-la dans la fenêtre ;</li>
+<li>ou copiez-la ailleurs, puis cliquez sur <strong>Coller</strong> ;</li>
+<li>ou enregistrez-la, puis cliquez sur <strong>Choisir une image…</strong>.</li>
+</ul>
+<p><em>rangée</em> montre de quelle photo il s’agit, où vous avez partagé cette copie, et quand. Tout se passe sur votre ordinateur.</p>
+<p>Limites : seules les photos partagées depuis les photothèques ouvertes sont comparées. Une copie sans filigrane est reconnue aussi, mais <em>rangée</em> ne peut alors donner que tous les endroits où vous avez partagé la photo. Un très petit morceau de photo, ou une copie très modifiée, peut ne pas être reconnu.</p>
+<h2 id="vérifier-et-la-santé-des-disques">Vérifier, et la santé des disques</h2>
+<h3 id="vérifier">Vérifier</h3>
+<p><strong>Vérifier les photothèques</strong>, sur la page d’accueil, relit chaque fichier et le compare à la somme de contrôle enregistrée à l’import. Choisissez toutes les photothèques ouvertes, l’une d’elles, ou un album. Les fichiers endommagés, absents et inconnus sont listés dans le Journal. Une photothèque entière prend des heures ; un contrôle peut être arrêté et repris.</p>
+<h3 id="santé-de-votre-disque">Santé de votre disque</h3>
+<p>À l’ouverture d’une photothèque, puis toutes les heures, <em>rangée</em> lit ce que son disque dit de lui-même et le montre sur la carte de la photothèque. Il avertit quand le disque dit qu’il est en train de lâcher, quand il a plus de zones endommagées qu’avant, ou quand son dernier autotest a trouvé un défaut, et à nouveau avant un import dans cette photothèque.</p>
+<h3 id="rapports-de-santé">Rapports de santé</h3>
+<p><strong>Rapports de santé…</strong>, sous <strong>Plus</strong> sur la carte d’une photothèque, ouvre ses rapports et en fait un nouveau. Pour une photothèque, c’est le rapport complet du disque (le système demande le mot de passe administrateur). Une carte mémoire ne donne aucune donnée de santé, elle est donc lue à la place : tous ses fichiers, ou la carte entière. Le rapport indique ce qui n’a pas pu être lu et la vitesse de lecture. Rien n’est écrit sur la carte.</p>
+<h3 id="test-de-vitesse">Test de vitesse</h3>
+<p><strong>Test de vitesse</strong>, sous <strong>Plus</strong> sur la carte d’une photothèque ou d’une carte mémoire, mesure sa vitesse. Chaque résultat est gardé avec les rapports de santé, et dit combien de temps prendraient 64 Go de photos. Quand la vitesse a baissé de moitié depuis le premier test, le rapport le dit : le disque ou la carte s’use peut-être.</p>
+<ul>
+<li><strong>Une photothèque</strong> : <em>rangée</em> écrit un fichier temporaire de 1 Go au plus, le relit et le supprime, en 30 secondes au plus. Vos photos ne sont pas touchées. Il faut 5 Go de place libre. Sur un NAS, le réseau compte aussi.</li>
+<li><strong>Une carte mémoire</strong> : <em>rangée</em> lit seulement des photos, pendant 15 secondes au plus. Le lecteur de la carte compte aussi : comparez des tests faits avec le même.</li>
+<li><strong>Écrire sur une carte mémoire</strong> : <strong>Tester aussi l’écriture…</strong>, dans les rapports de santé de la carte, pose d’abord une question, puis écrit un fichier temporaire et le supprime. Ne le faites pas si vous avez supprimé des photos par erreur et espérez encore les récupérer. Le bouton est gris quand la carte est verrouillée ou trop pleine.</li>
+</ul>
+<p>Certaines cartes n’ont pas de numéro qui permette de les reconnaître. Leurs rapports sont rangés avec ceux d’autres cartes du même genre et de la même taille.</p>
+<h2 id="comment-les-photos-sont-rangées-dans-la-photothèque">Comment les photos sont rangées dans la photothèque</h2>
+<img src="drive.svg" alt="Comment une photothèque est organisée" width="860" height="400">
+<p>Les photos sont rangées selon la date à laquelle elles ont été prises :</p>
+<ul>
+<li>Sans album : <code>2026/2026-06/2026-06-22/</code></li>
+<li>Album pris en un jour : <code>2026/2026-06 Concert Paris/</code></li>
+<li>Album sur plusieurs jours d’un même mois : <code>2026/2026-06 Concert Paris/2026-06-22/</code></li>
+<li>Album sur plusieurs mois d’une même année : <code>2026/Concert Paris/2026-06/2026-06-22/</code></li>
+<li>Album sur plusieurs années : <code>Concert Paris/2026/2026-06/2026-06-22/</code></li>
+</ul>
+<p>Un nom, c’est un seul album sur l’ensemble de vos photothèques. Un album qui gagne un jour, un mois ou une année change de dossier de lui-même. Les noms de fichiers de l’appareil sont conservés.</p>
+<p>Dans chaque dossier, les fichiers bruts vont dans un sous-dossier <code>raw/</code>, pour que le dossier lui-même montre les JPEG quand on le parcourt sans <em>rangée</em> :</p>
+<pre tabindex="0"><code>2026/2026-06 Concert Paris/
+    DSCF1234.JPG
+    DSCF1234.xmp
+    raw/
+        DSCF1234.RAF
+    .rangee/
+        SHA256SUMS</code></pre>
+<h3 id="sans-rangée">Sans <em>rangée</em></h3>
+<p>Chaque dossier de photos porte un dossier caché <code>.rangee</code> avec sa propre base de données et un fichier <code>SHA256SUMS</code>. Un dossier peut être contrôlé sans aucun autre outil :</p>
+<pre tabindex="0"><code>cd "2026/2026-06 Concert Paris/.rangee"
+sha256sum -c SHA256SUMS</code></pre>
+<p>Chaque dossier se lit avec des outils courants. Toutes les commandes ci-dessous se lancent depuis le dossier de photos ; aucune n’écrit quoi que ce soit.</p>
+<p>Lister les fichiers avec leur taille, leur somme de contrôle et la date de leur import. La base est un fichier SQLite :</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT name, size, sha256, imported_at FROM files ORDER BY name"</code></pre>
+<p>Lister les photos par date de prise de vue, avec le lieu :</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT stem, taken_at, latitude, longitude FROM photos ORDER BY taken_at"</code></pre>
+<p>Cœurs, étiquette de couleur, titre et légende des photos de quatre cœurs ou plus, puis les mots-clés de chaque photo :</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT p.stem, a.stars, a.label, a.title, a.caption FROM annotations a JOIN photos p ON p.id = a.photo_id WHERE a.stars &gt;= 4"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, group_concat(k.word, ', ') FROM keywords k JOIN photos p ON p.id = k.photo_id GROUP BY p.stem"</code></pre>
+<p>Appareil, objectif et réglages de chaque photo :</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT p.stem, h.camera, h.lens, h.focal_length, h.aperture, h.exposure_time, h.iso FROM how_taken h JOIN photos p ON p.id = h.photo_id"</code></pre>
+<p>Qui est sur chaque photo, et ce qu’un modèle en a écrit :</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT DISTINCT p.stem, f.person FROM faces f JOIN photos p ON p.id = f.photo_id WHERE f.person &lt;&gt; ''"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.title, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"</code></pre>
+<p>Netteté et zones brûlées ou bouchées, la moins nette d’abord :</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT p.stem, m.sharpness, m.blown, m.crushed FROM measures m JOIN photos p ON p.id = m.photo_id ORDER BY m.sharpness"</code></pre>
+<p>Où chaque photo a été partagée :</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT p.stem, s.service, s.at, s.link FROM published s JOIN photos p ON p.id = s.photo_id"</code></pre>
+<p>Ce que contient la corbeille du dossier, et depuis quand. Les fichiers eux-mêmes sont dans <code>.rangee/trash/</code> :</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT name, trashed_at FROM trashed ORDER BY name"
+ls .rangee/trash</code></pre>
+<p>Écrire la petite image de chaque photo en fichiers JPEG dans <code>/tmp/small</code> :</p>
+<pre tabindex="0"><code>mkdir -p /tmp/small
+sqlite3 -readonly .rangee/thumbs.db "SELECT writefile('/tmp/small/' || stem || '.jpg', jpeg) FROM thumbs"</code></pre>
+<p>Ce qui est dit d’une photo est aussi dans son fichier XMP, que tout logiciel lisant le XMP affiche. Avec ExifTool :</p>
+<pre tabindex="0"><code>exiftool -Rating -Label -Title -Description -Subject -PersonInImage *.xmp</code></pre>
+<p>Ce que disent les photos elles-mêmes, pour tout un dossier :</p>
+<pre tabindex="0"><code>exiftool -T -FileName -Model -LensModel -DateTimeOriginal .</code></pre>
+<p>Ne modifiez pas <code>folder.db</code> à la main pendant que <em>rangée</em> tourne. <em>rangée</em> y note ce qu’il sait ; les photos et les fichiers XMP n’en dépendent jamais.</p>
+<p>Le dossier <code>.rangee</code> à la racine de la photothèque contient un index de tous les dossiers. Ce n’est qu’une copie : <em>rangée</em> le reconstruit à partir des dossiers quand ils diffèrent.</p>
+<h2 id="la-vie-privée-et-le-réseau">La vie privée et le réseau</h2>
+<p><em>rangée</em> fonctionne sans réseau, à ces exceptions près :</p>
+<ul>
+<li><strong>La carte et les noms de lieux en ligne</strong>, seulement si vous les activez. Les positions des photos, arrondies à un kilomètre environ, sont alors envoyées à un service de noms de lieux (OpenStreetMap Nominatim par défaut), qui répond par le nom de chaque lieu. Chaque lieu n’est demandé qu’une fois. Les images de la carte sont téléchargées depuis le serveur de tuiles d’OpenStreetMap, qui apprend ainsi quelles zones sont regardées.</li>
+<li><strong>Ce que vous téléchargez vous-même</strong>, en appuyant sur son bouton : la carte détaillée et la musique, depuis le site de <em>rangée</em> ; Ollama et ses modèles, depuis Ollama. Chacun voit votre adresse internet. Rien n’est envoyé sur vos photos.</li>
+<li><strong>Les messages de <em>rangée</em>.</strong> Une fois par jour, un fichier est lu sur le site de <em>rangée</em>, qui voit votre adresse internet. Rien n’est envoyé. Un interrupteur dans les paramètres arrête cela.</li>
+<li><strong>Le défi photo.</strong> Une fois par jour, une page est lue sur Wikimedia Commons, qui voit votre adresse internet. Rien n’est envoyé. Un interrupteur dans les paramètres arrête cela.</li>
+<li><strong>Le partage</strong>, quand vous le demandez.</li>
+<li><strong>La sauvegarde</strong>, quand vous la demandez : tout est chiffré avant d’être envoyé.</li>
+<li><strong>Les coûts chez OVH</strong>, seulement si vous avez ajouté un compte pour cela : une fois par jour, <em>rangée</em> demande à OVH ce que coûtent vos stockages. Rien n’est envoyé sur vos photos.</li>
+<li><strong>La description</strong>, seulement si vous réglez l’adresse d’Ollama sur un autre ordinateur : les photos y sont alors envoyées, réduites.</li>
+<li><strong>Un assistant IA</strong>, seulement si vous en laissez entrer un : ce qu’il voit va là où il tourne, souvent les ordinateurs d’une entreprise. Voir <a href="#laisser-entrer-un-assistant-ia">Laisser entrer un assistant IA</a>.</li>
+</ul>
+<p>Les visages sont trouvés, et le texte est lu, par des modèles compilés dans <em>rangée</em> : rien n’est envoyé nulle part et rien n’est téléchargé. Aucune photo n’est jamais envoyée pour nommer un lieu ou dessiner une carte.</p>
+<h2 id="paramètres">Paramètres</h2>
+<ul>
+<li><strong>Général</strong> : thème clair ou sombre ; la couleur d’accentuation, celle du système ou l’une des neuf proposées ; si les boutons montrent une icône, du texte ou les deux (ceux de la barre du haut sont toujours des icônes, ceux de la barre du bas et les liens de la page d’accueil montrent toujours les deux) ; la langue (anglais, français, allemand, espagnol, italien, néerlandais), appliquée au prochain démarrage ; que faire de ce que d’autres logiciels ont écrit ; ce que fait un double clic et quels programmes ouvrent les photos ; comment une image copiée est faite ; combien de temps reste chaque photo d’un diaporama, et la musique à télécharger ; quelles photothèques ouvertes gardent tous les albums ; quels messages donne la cloche, ceux du site de <em>rangée</em> et le défi photo compris, et si le bureau les montre aussi ; et un bouton qui reconstruit l’index des photothèques ouvertes.</li>
+<li><strong>Importer</strong> : si un import commence par conserver ou par supprimer les fichiers de la source ; des sons quand un import est terminé ou qu’une tâche rencontre un problème.</li>
+<li><strong>Comptes</strong> : les endroits en ligne que <em>rangée</em> peut atteindre : votre S3, SFTP, FTPS, FTP, Immich, Pixelfed et Wikimedia Commons, avec leurs adresses, leurs clés et leurs mots de passe, ce qui utilise chacun d’eux et, pour la sauvegarde, sa phrase secrète, si tous les albums y vont par défaut et, sur votre S3, la sorte de stockage et son prix ; et un fichier pour les emporter tous sur un autre ordinateur.</li>
+<li><strong>Partage</strong> : votre nom d’abord ; puis, sur la même page, tout ce qui se règle pour <strong>Page web</strong>, <strong>Immich</strong>, <strong>Pixelfed</strong> et <strong>Wikimedia Commons</strong> : la licence, le texte, le filigrane, la taille maximale et la qualité du JPEG des photos partagées. Page web a aussi la liste des albums partagés.</li>
+<li><strong>Lieux</strong> : la carte détaillée à télécharger ; si la carte et les noms de lieux viennent d’internet, ce qui est désactivé au départ ; puis le service de noms de lieux, avec un bouton qui remet le service habituel ; si les photos sans position en empruntent une, et dans quelle limite de minutes.</li>
+<li><strong>Analyse</strong> : quelles cases sont cochées au départ sur la page Importer ; à quel point les photos doivent se ressembler pour aller ensemble ; le tableau des objectifs anamorphiques.</li>
+<li><strong>Souvenirs</strong> : si d’anciennes photos reviennent, de quelles sortes, comment un souvenir s’ouvre, et si la cloche les annonce ; si un modèle écrit leur petite ligne ; ce que vous avez caché.</li>
+<li><strong>Scripts</strong> : vos scripts, et leur éditeur ; pour chacun, s’il est lancé après chaque import, sa touche, et s’il peut lancer d’autres programmes.</li>
+<li><strong>IA</strong> : ce que l’IA peut faire ; l’adresse d’Ollama, ses trois modèles, la langue des légendes, la température, et ce qu’un assistant IA peut voir et proposer.</li>
+</ul>
+<h3 id="repartir-de-zéro">Repartir de zéro</h3>
+<p><strong>Réinitialiser les paramètres…</strong>, en bas de <strong>Général</strong>, <strong>n’efface jamais vos photos</strong>. Vos photothèques, avec leurs albums, cœurs, mots-clés et noms, ne sont pas touchées, ni votre sauvegarde en ligne, ni ce que vous avez partagé.</p>
+<p>Cela efface ce que <em>rangée</em> garde sur votre ordinateur : vos paramètres, vos messages, la liste de vos photothèques, vos sauvegardes avec leurs phrases secrètes, et vos comptes avec leurs clés et leurs mots de passe.</p>
+<p><strong>Exportez d’abord vos comptes</strong>, avec <strong>Exporter les comptes…</strong> : la fenêtre qui pose la question a un bouton pour cela. Le fichier contient vos comptes et les phrases secrètes de vos sauvegardes, et vous pouvez l’importer ensuite. Sans sa phrase secrète, plus personne ne peut ouvrir votre sauvegarde en ligne.</p>
+<p><em>rangée</em> pose la question deux fois, et la seconde fois il faut taper <code>RESET</code>. Il se ferme ensuite, puis s’ouvre à nouveau comme au premier jour.</p>
+<h2 id="clavier">Clavier</h2>
+<ul>
+<li>Ctrl+L : champ d’emplacement.</li>
+<li>Alt+Gauche, Alt+Droite : précédent et suivant.</li>
+<li>Ctrl+I : le panneau de droite.</li>
+<li>Ctrl+M : les messages.</li>
+<li>F11 : la photo sur tout l’écran, et retour.</li>
+<li>Maj+F11 : faire défiler les photos de la page. Ensuite, Espace : pause, ou continuer. Gauche, Droite : photo précédente, suivante. 1, 2, 3 : photos, photos en mouvement, mosaïque. M : la musique, ou non. Échap : retour à la page.</li>
+<li>Ctrl+Maj+M : réunir les photos de la page en une mosaïque.</li>
+<li>0 à 5 : cœurs. F1 à F5 : étiquette de couleur.</li>
+<li>Suppr ou Retour arrière : marquer pour la corbeille, ou retirer la marque.</li>
+<li>P : photos ou non. V : vidéos ou non. G : photos semblables ensemble ou séparées. Q : qualité en toile, en barres, ou non. F : le filtre. Maj+F : l’effacer.</li>
+<li>C : comparer. A : analyser. E : version suivante d’une photo retouchée.</li>
+<li>Ctrl+D : développer le fichier brut de la photo sélectionnée.</li>
+<li>F7, F9, F12 : les scripts à qui vous avez donné ces touches.</li>
+<li>Parmi les photos : Gauche, Droite : plus petit, plus grand. Haut, Bas : une ligne plus haut, plus bas. Page préc., Page suiv. : photo précédente, suivante.</li>
+<li>Une photo ouverte : Gauche, Droite : photo précédente et suivante.</li>
+<li>Échap : retour à la liste, ou tout désélectionner.</li>
+<li>Pendant une comparaison : <code>+</code>, <code>-</code> et <code>*</code>.</li>
+</ul>
+<h2 id="ce-qui-fonctionne-et-où">Ce qui fonctionne, et où</h2>
+<p><em>rangée</em> ne tourne aujourd’hui que sous Linux. Ce qu’il peut faire dépend de la façon dont il est installé.</p>
+<ul>
+<li><strong>Compilé depuis les sources ou installé depuis le <code>.deb</code></strong> : tout ce qui est décrit ici, pourvu que le système ait ce sur quoi s’appuie chaque fonction : libgphoto2 pour les téléphones et les appareils photo, un service de trousseau pour le partage, <code>smartmontools</code> et <code>pkexec</code> pour les rapports de santé complets, darktable pour le rendu, des greffons GStreamer pour les vidéos.</li>
+<li><strong>Flatpak</strong> : il démarre et ouvre une photothèque. Il ne peut pas importer depuis un téléphone ou un appareil photo, faire des rapports de santé complets, lire une carte mémoire entière, lister les programmes de l’ordinateur, ni faire un rendu avec darktable. Le reste n’a pas encore été essayé de cette façon.</li>
+<li><strong>macOS et Windows</strong> : pas encore de version. Un portage est prévu.</li>
+</ul>
+<h2 id="pas-encore-là">Pas encore là</h2>
+<img src="copies.svg" alt="Vos photothèques, leurs copies et les lieux où les photos sont partagées" width="860" height="330">
+<p>Ceci est prévu et pas encore construit :</p>
+<ul>
+<li>Le partage sur Wikimedia Commons.</li>
+</ul>
+<h2 id="votre-avis">Votre avis</h2>
+<p>Votre avis compte : l’open source, c’est avant tout ce qu’en disent ses utilisateurs et utilisatrices. Mais ce projet est fait gratuitement, et personne ne le finance. Gardez-le à l’esprit en écrivant.</p>
+<p><a href="https://github.com/benjaminbellamy/rangee/issues/new">Écrire votre message sur GitHub</a></p>
+<ul>
+<li>Toutes les idées sont les bienvenues : aucune n’est mauvaise.</li>
+<li>N’hésitez pas à proposer une pull request.</li>
+<li>Les messages agressifs sont supprimés sans aucun avertissement.</li>
+<li>Les messages générés par une IA sur un problème de sécurité sont ignorés, sauf s’ils viennent avec un correctif complet, vérifié par un être humain.</li>
+</ul>
+<h2 id="noms-et-marques">Noms et marques</h2>
+<p><em>rangée</em> est un projet indépendant. Il n’a aucun lien avec les entreprises, les projets et les marques cités dans sa documentation. Aucun ne l’a fait, ne le paie, ne l’approuve ni n’en répond. Leurs noms et leurs marques appartiennent à leurs propriétaires, et ne sont cités que pour dire avec quoi <em>rangée</em> fonctionne, ce qu’il utilise ou sur quoi il a été essayé :</p>
+<ul>
+<li><strong>Services en ligne</strong> : <a href="https://www.ovhcloud.com">OVHcloud</a>, <a href="https://aws.amazon.com/s3/">Amazon S3</a>, <a href="https://immich.app">Immich</a>, <a href="https://pixelfed.org">Pixelfed</a>, <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, <a href="https://www.wikidata.org">Wikidata</a>, <a href="https://www.wikipedia.org">Wikipedia</a>, <a href="https://wikiportraits.org">WikiPortraits</a>, <a href="https://www.openstreetmap.org">OpenStreetMap</a>, <a href="https://nominatim.org">Nominatim</a>, <a href="https://protomaps.com">Protomaps</a>, <a href="https://www.geonames.org">GeoNames</a>, <a href="https://home.unicode.org">Unicode</a>, <a href="https://github.com">GitHub</a>, <a href="https://creativecommons.org">Creative Commons</a>.</li>
+<li><strong>IA</strong> : <a href="https://ollama.com">Ollama</a>, <a href="https://opencode.ai">OpenCode</a>, <a href="https://modelcontextprotocol.io">Model Context Protocol</a>, <a href="https://qwen.ai">Qwen</a>, <a href="https://deepmind.google/models/gemma/">Gemma</a>, <a href="https://mistral.ai">Mistral AI</a>, <a href="https://prismml.com">Prism ML</a>, <a href="https://mimo.xiaomi.com">Xiaomi MiMo</a>, <a href="https://www.liquid.ai">Liquid AI</a>, <a href="https://github.com/PaddlePaddle/PaddleOCR">PaddleOCR</a>, <a href="https://opencv.org">OpenCV</a>, <a href="https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker">MediaPipe</a>, <a href="https://storage.googleapis.com/openimages/web/index.html">Open Images</a>, <a href="https://about.google">Google</a>.</li>
+<li><strong>Logiciels</strong> : <a href="https://www.darktable.org">darktable</a>, <a href="https://www.gimp.org">GIMP</a>, <a href="https://exiftool.org">ExifTool</a>, <a href="https://www.lua.org">Lua</a>, <a href="https://www.sqlite.org">SQLite</a>, <a href="https://www.gnome.org">GNOME</a>, <a href="https://www.gtk.org">GTK</a>, <a href="https://gstreamer.freedesktop.org">GStreamer</a>, <a href="https://flatpak.org">Flatpak</a>, <a href="https://flathub.org">Flathub</a>.</li>
+<li><strong>Ordinateurs et appareils photo</strong> : <a href="https://www.kernel.org">Linux</a>, <a href="https://ubuntu.com">Ubuntu</a>, <a href="https://www.debian.org">Debian</a>, <a href="https://www.microsoft.com/windows">Windows</a>, <a href="https://www.apple.com/macos">macOS</a>, <a href="https://www.nvidia.com">NVIDIA</a>, <a href="https://www.amd.com">AMD</a>, <a href="https://www.fujifilm.com">Fujifilm</a>, <a href="https://www.bluetooth.com">Bluetooth</a>.</li>
+</ul>
+<p><em>rangée</em> utilise aussi des ressources faites par d’autres. Merci à leurs auteurs :</p>
+<ul>
+<li><strong>Police</strong> : <a href="https://github.com/JulietaUla/Montserrat">Montserrat</a>, pour les titres des diaporamas, les mosaïques et le nuage de mots-clés (<a href="https://openfontlicense.org">SIL Open Font License 1.1</a>).</li>
+<li><strong>Mots-clés</strong> : les mots d’<a href="https://storage.googleapis.com/openimages/web/index.html">Open Images</a>, de Google (Apache 2.0 et <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), et leurs traductions venant de <a href="https://www.wikidata.org">Wikidata</a> (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>).</li>
+<li><strong>Modèles qui trouvent les visages</strong> : <a href="https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker">MediaPipe</a>, de Google, et SFace, d’<a href="https://opencv.org">OpenCV</a> (Apache 2.0).</li>
+<li><strong>Modèles qui lisent le texte</strong> : PP-OCRv5, de <a href="https://github.com/PaddlePaddle/PaddleOCR">PaddleOCR</a> (Apache 2.0).</li>
+<li><strong>Cartes et noms de lieux</strong> : © les contributeurs d’<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (<a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>), en tuiles de <a href="https://protomaps.com">Protomaps</a>. La liste des villes est celle de <a href="https://www.geonames.org">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), et quelques noms de pays sont ceux du <a href="https://cldr.unicode.org">CLDR d’Unicode</a>.</li>
+<li><strong>Mots des phrases secrètes</strong> : la liste anglaise de <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki">BIP 39</a>.</li>
+</ul>
+</article></main>
+</body>
+</html>

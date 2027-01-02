@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="514" viewBox="0 0 1000 514" font-family="sans-serif" font-size="14">
+  <title>Come il proprio assistente IA lavora con rangée, tramite MCP</title>
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+  <style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"] { fill: #e8eaed; }
+[stroke="#1f2328"] { stroke: #e8eaed; }
+[fill="#57606a"] { fill: #a9b1ba; }
+[stroke="#57606a"] { stroke: #a9b1ba; }
+[fill="#f3f4f6"] { fill: #35383d; }
+[stroke="#f3f4f6"] { stroke: #35383d; }
+[fill="#c2410c"] { fill: #f0793a; }
+[stroke="#c2410c"] { stroke: #f0793a; }
+[fill="#0073e5"] { fill: #62a0ea; }
+[stroke="#0073e5"] { stroke: #62a0ea; }
+[fill="#308280"] { fill: #5fb8b5; }
+[stroke="#308280"] { stroke: #5fb8b5; }
+[fill="#4b8501"] { fill: #8fc74a; }
+[stroke="#4b8501"] { stroke: #8fc74a; }
+[fill="#7764d8"] { fill: #b0a4f5; }
+[stroke="#7764d8"] { stroke: #b0a4f5; }
+[fill="#c88800"] { fill: #e5b040; }
+[stroke="#c88800"] { stroke: #e5b040; }
+[fill="#c4123a"] { fill: #ff7a90; }
+[stroke="#c4123a"] { stroke: #ff7a90; }
+rect[fill="#ffffff"] { fill: #1f2125; }
+}
+  </style>
+  <rect x="20" y="30" width="189" height="86" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="114.5" y="60.0" text-anchor="middle" fill="#1f2328" font-weight="bold">L&#x27;utente</text>
+  <text x="114.5" y="78.0" text-anchor="middle" fill="#1f2328" font-size="12">chiede a parole sue</text>
+  <text x="114.5" y="96.0" text-anchor="middle" fill="#1f2328" font-size="12">e legge la risposta</text>
+  <rect x="277" y="30" width="189" height="86" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="371.5" y="60.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Il tuo assistente IA</text>
+  <text x="371.5" y="78.0" text-anchor="middle" fill="#1f2328" font-size="12">capisce la domanda</text>
+  <text x="371.5" y="96.0" text-anchor="middle" fill="#1f2328" font-size="12">e interroga rangée</text>
+  <line x1="212" y1="73" x2="274" y2="73" stroke="#57606a" stroke-width="1.5" marker-start="url(#tip)" marker-end="url(#tip)"/>
+  <rect x="534" y="30" width="189" height="86" rx="8" fill="#f3f4f6" stroke="#c2410c" stroke-width="2"/>
+  <text x="628.5" y="60.0" text-anchor="middle" fill="#1f2328" font-weight="bold">rangée</text>
+  <text x="628.5" y="78.0" text-anchor="middle" fill="#1f2328" font-size="12">cerca, e gli mostra solo</text>
+  <text x="628.5" y="96.0" text-anchor="middle" fill="#1f2328" font-size="12">ciò che è consentito</text>
+  <line x1="469" y1="73" x2="531" y2="73" stroke="#57606a" stroke-width="1.5" marker-start="url(#tip)" marker-end="url(#tip)"/>
+  <text x="500.0" y="67.0" text-anchor="middle" fill="#57606a" font-size="12">MCP</text>
+  <rect x="791" y="30" width="189" height="86" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="885.5" y="60.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Le foto</text>
+  <text x="885.5" y="78.0" text-anchor="middle" fill="#1f2328" font-size="12">raccolta di importazione,</text>
+  <text x="885.5" y="96.0" text-anchor="middle" fill="#1f2328" font-size="12">i file non cambiano mai</text>
+  <line x1="726" y1="73" x2="788" y2="73" stroke="#57606a" stroke-width="1.5" marker-start="url(#tip)" marker-end="url(#tip)"/>
+  <text x="371.5" y="138" text-anchor="middle" fill="#c2410c" font-size="12">spesso sui computer di un&#x27;azienda</text>
+  <text x="757" y="138" text-anchor="middle" fill="#4b8501" font-size="12">sempre sul proprio computer</text>
+  <rect x="20" y="160" width="960" height="220" rx="14" fill="none" stroke="#c2410c" stroke-width="2"/>
+  <text font-weight="bold" x="40" y="188" text-anchor="start" fill="#c2410c">MCP è disattivato all&#x27;inizio: lo si attiva e si sceglie che cosa può fare</text>
+  <rect x="40" y="204" width="221" height="158" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
+  <text font-weight="bold" x="56" y="230" text-anchor="start" fill="#0073e5">Se può guardare</text>
+  <text x="56" y="258" text-anchor="start" fill="#1f2328" font-size="12">album e date</text>
+  <text x="56" y="276" text-anchor="start" fill="#1f2328" font-size="12">cuori ed etichette</text>
+  <text x="56" y="294" text-anchor="start" fill="#1f2328" font-size="12">titoli e didascalie</text>
+  <text x="56" y="312" text-anchor="start" fill="#1f2328" font-size="12">parole chiave</text>
+  <text x="56" y="330" text-anchor="start" fill="#1f2328" font-size="12">fotocamere e obiettivi</text>
+  <rect x="273" y="204" width="221" height="158" rx="10" fill="#7764d8" fill-opacity="0.04" stroke="#7764d8" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text font-weight="bold" x="289" y="230" text-anchor="start" fill="#7764d8">Ognuna se consentita</text>
+  <text x="289" y="258" text-anchor="start" fill="#1f2328" font-size="12">chi c&#x27;è nelle foto</text>
+  <text x="289" y="276" text-anchor="start" fill="#1f2328" font-size="12">dove sono state scattate</text>
+  <text x="289" y="294" text-anchor="start" fill="#1f2328" font-size="12">il testo letto</text>
+  <text x="289" y="312" text-anchor="start" fill="#1f2328" font-size="12">le foto, in piccole copie</text>
+  <rect x="506" y="204" width="221" height="158" rx="10" fill="#4b8501" fill-opacity="0.04" stroke="#4b8501" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text font-weight="bold" x="522" y="230" text-anchor="start" fill="#4b8501">Propone, e si accetta</text>
+  <text x="522" y="258" text-anchor="start" fill="#1f2328" font-size="12">cuori ed etichette</text>
+  <text x="522" y="276" text-anchor="start" fill="#1f2328" font-size="12">titoli e didascalie</text>
+  <text x="522" y="294" text-anchor="start" fill="#1f2328" font-size="12">parole chiave</text>
+  <text x="522" y="312" text-anchor="start" fill="#1f2328" font-size="12">un altro album</text>
+  <text x="522" y="330" text-anchor="start" fill="#1f2328" font-size="12">un segno per il cestino</text>
+  <rect x="739" y="204" width="221" height="158" rx="10" fill="#57606a" fill-opacity="0.12" stroke="#57606a" stroke-width="1.5"/>
+  <text font-weight="bold" x="755" y="230" text-anchor="start" fill="#57606a">Mai</text>
+  <text x="755" y="258" text-anchor="start" fill="#1f2328" font-size="12">eliminare una foto</text>
+  <text x="755" y="276" text-anchor="start" fill="#1f2328" font-size="12">spostarla nel cestino</text>
+  <text x="755" y="294" text-anchor="start" fill="#1f2328" font-size="12">cambiare il file di una foto</text>
+  <text x="755" y="312" text-anchor="start" fill="#1f2328" font-size="12">scrivere senza consenso</text>
+  <rect x="20" y="400" width="474" height="94" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="40" y="433" text-anchor="start" fill="#1f2328" font-weight="bold">«Mostrami le mie foto migliori dell&#x27;estate scorsa».</text>
+  <text x="40" y="451" text-anchor="start" fill="#1f2328" font-size="12">L&#x27;assistente chiede a rangée le foto di quei mesi</text>
+  <text x="40" y="469" text-anchor="start" fill="#1f2328" font-size="12">con più cuori, e dice quali sono.</text>
+  <rect x="506" y="400" width="474" height="94" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="526" y="433" text-anchor="start" fill="#1f2328" font-weight="bold">«Dai un titolo a queste foto».</text>
+  <text x="526" y="451" text-anchor="start" fill="#1f2328" font-size="12">rangée mostra l&#x27;elenco dei titoli.</text>
+  <text x="526" y="469" text-anchor="start" fill="#1f2328" font-size="12">Vengono scritti solo dopo il consenso.</text>
+</svg>

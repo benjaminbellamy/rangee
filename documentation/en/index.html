@@ -1,0 +1,1206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual · rangée</title>
+<link rel="icon" href="../../rangee.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../en/">
+<link rel="alternate" hreflang="fr" href="../fr/">
+<link rel="alternate" hreflang="de" href="../de/">
+<link rel="alternate" hreflang="es" href="../es/">
+<link rel="alternate" hreflang="it" href="../it/">
+<link rel="alternate" hreflang="nl" href="../nl/">
+<link rel="stylesheet" href="../documentation.css">
+<script src="../documentation.js" defer></script>
+</head>
+<body>
+<header>
+<div>
+<button id="open-index" type="button" title="Contents" aria-label="Contents"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+<div class="field" role="search"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 6.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zM10 10l4 4"/></svg><input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search the documentation" aria-label="Search the documentation" title="Finds the texts that hold all these words (Ctrl+F). Enter goes to the next one, Shift+Enter to the one before"></div>
+<button id="before" type="button" disabled title="The one before (Shift+Enter)" aria-label="The one before (Shift+Enter)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 11l6-6 6 6"/></svg></button>
+<button id="next" type="button" disabled title="The next one (Enter)" aria-label="The next one (Enter)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6"/></svg></button>
+<span id="told" role="status" data-none="Not found"></span>
+</div>
+<nav aria-label="Documentation">
+<a href="./" title="When you want to know how to do something in rangée" aria-current="page">Manual</a>
+<a href="lua-reference.html" title="When you write a script: every word it can use, with an example">Lua reference</a>
+<a href="ai.html" title="When you want to install Ollama and its models, or let an AI assistant in">AI tools</a>
+</nav>
+<div class="end" title="For when you would rather read the documentation in another language">
+<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.250 0.500h1.500V2H9.500v1.500H8C7.600 4.900 6.900 6.100 6 7.100L7.200 8 6.500 9.400 4.950 8.200C3.900 9.100 2.700 9.800 1.300 10.300L0.700 8.900C1.900 8.500 2.950 7.900 3.850 7.200 3.100 6.300 2.500 5.300 2.100 4.200H3.700C4 4.900 4.400 5.500 4.900 6.100 5.600 5.300 6.100 4.500 6.400 3.500H0.500V2H4.250z"/><path fill-rule="evenodd" d="M10.300 6.500h1.400L15.500 15.500H13.850L12.950 13.300H9.050L8.150 15.500H6.500zM11 8.600L9.650 11.850h2.700z"/></svg>
+<select id="language" aria-label="For when you would rather read the documentation in another language">
+<option value="../en/" lang="en" selected>English</option>
+<option value="../fr/" lang="fr">Français</option>
+<option value="../de/" lang="de">Deutsch</option>
+<option value="../es/" lang="es">Español</option>
+<option value="../it/" lang="it">Italiano</option>
+<option value="../nl/" lang="nl">Nederlands</option>
+</select>
+<a href="../../" title="rangée"><img src="../../rangee.svg" alt="rangée" width="28" height="28" style="margin:0"></a>
+</div>
+</header>
+<nav id="index" aria-label="Contents">
+<a href="#rangée" class="level1"><em>rangée</em></a>
+<a href="#what-rangée-is-for" class="level2">What <em>rangée</em> is for</a>
+<a href="#why-it-matters-that-all-is-local" class="level3">Why it matters that all is local</a>
+<a href="#your-freedom" class="level3">Your freedom</a>
+<a href="#words-used-here" class="level2">Words used here</a>
+<a href="#copies-and-backups-take-albums-sharing-takes-photos" class="level3">Copies and backups take albums, sharing takes photos</a>
+<a href="#getting-started" class="level2">Getting started</a>
+<a href="#a-typical-workflow" class="level2">A typical workflow</a>
+<a href="#your-libraries" class="level2">Your libraries</a>
+<a href="#what-each-library-can-do" class="level3">What each library can do</a>
+<a href="#starting-a-new-library" class="level3">Starting a new library</a>
+<a href="#moving-photos-to-another-library" class="level3">Moving photos to another library</a>
+<a href="#locking-a-library" class="level3">Locking a library</a>
+<a href="#the-numbers-of-the-home-page" class="level3">The numbers of the home page</a>
+<a href="#copies-of-a-library" class="level2">Copies of a library</a>
+<a href="#choosing-the-albums-of-a-copy" class="level3">Choosing the albums of a copy</a>
+<a href="#bringing-home-the-photos-of-a-trip" class="level2">Bringing home the photos of a trip</a>
+<a href="#emptying-the-laptop-for-the-next-trip" class="level3">Emptying the laptop for the next trip</a>
+<a href="#accounts" class="level2">Accounts</a>
+<a href="#adding-an-account" class="level3">Adding an account</a>
+<a href="#changing-or-removing-an-account" class="level3">Changing or removing an account</a>
+<a href="#taking-your-accounts-to-another-computer" class="level3">Taking your accounts to another computer</a>
+<a href="#backing-up-online" class="level2">Backing up online</a>
+<a href="#setting-up-the-backup" class="level3">Setting up the backup</a>
+<a href="#several-backups" class="level3">Several backups</a>
+<a href="#choosing-the-albums" class="level3">Choosing the albums</a>
+<a href="#the-kind-of-storage" class="level3">The kind of storage</a>
+<a href="#sending-the-photos" class="level3">Sending the photos</a>
+<a href="#browsing-the-backup" class="level3">Browsing the backup</a>
+<a href="#restoring-the-photos" class="level3">Restoring the photos</a>
+<a href="#how-your-s3-storage-works-and-what-is-invoiced" class="level3">How your S3 storage works, and what is invoiced</a>
+<a href="#what-it-costs" class="level3">What it costs</a>
+<a href="#what-it-really-costs" class="level3">What it really costs</a>
+<a href="#a-container-ovh-copies-to-another-region" class="level3">A container OVH copies to another region</a>
+<a href="#changing-the-passphrase" class="level3">Changing the passphrase</a>
+<a href="#importing" class="level2">Importing</a>
+<a href="#from-a-card-or-a-folder" class="level3">From a card or a folder</a>
+<a href="#from-a-phone-or-a-camera-by-usb" class="level3">From a phone or a camera by USB</a>
+<a href="#choosing-what-to-import" class="level3">Choosing what to import</a>
+<a href="#after-the-import" class="level3">After the import</a>
+<a href="#copying-or-moving" class="level3">Copying or moving</a>
+<a href="#photos-you-already-have-in-folders" class="level3">Photos you already have in folders</a>
+<a href="#tasks-and-quitting-while-they-run" class="level2">Tasks, and quitting while they run</a>
+<a href="#messages" class="level2">Messages</a>
+<a href="#reminders" class="level3">Reminders</a>
+<a href="#on-the-desktop" class="level3">On the desktop</a>
+<a href="#memories" class="level2">Memories</a>
+<a href="#what-comes-back" class="level3">What comes back</a>
+<a href="#hiding-a-memory-or-a-person" class="level3">Hiding a memory or a person</a>
+<a href="#the-small-line-under-the-title" class="level3">The small line under the title</a>
+<a href="#browsing" class="level2">Browsing</a>
+<a href="#the-left-panel" class="level3">The left panel</a>
+<a href="#the-location-field" class="level3">The location field</a>
+<a href="#the-timeline" class="level3">The Timeline</a>
+<a href="#the-ruler" class="level3">The ruler</a>
+<a href="#the-page-of-the-albums" class="level3">The page of the albums</a>
+<a href="#the-list-of-photos" class="level3">The list of photos</a>
+<a href="#filtering-a-page" class="level3">Filtering a page</a>
+<a href="#one-photo" class="level3">One photo</a>
+<a href="#slideshow" class="level3">Slideshow</a>
+<a href="#music" class="level4">Music</a>
+<a href="#mosaic" class="level3">Mosaic</a>
+<a href="#the-right-panel" class="level3">The right panel</a>
+<a href="#anamorphic-lenses" class="level3">Anamorphic lenses</a>
+<a href="#photos-that-name-the-wrong-lens" class="level3">Photos that name the wrong lens</a>
+<a href="#copying-a-photo" class="level3">Copying a photo</a>
+<a href="#sorting-photos" class="level2">Sorting photos</a>
+<a href="#hearts-and-colour-labels" class="level3">Hearts and colour labels</a>
+<a href="#title-caption-and-keywords" class="level3">Title, caption and keywords</a>
+<a href="#keywords-in-a-tree" class="level3">Keywords in a tree</a>
+<a href="#comparing-side-by-side" class="level3">Comparing side by side</a>
+<a href="#throwing-away-in-two-steps" class="level3">Throwing away, in two steps</a>
+<a href="#albums" class="level3">Albums</a>
+<a href="#albums-and-the-other-libraries" class="level3">Albums and the other libraries</a>
+<a href="#what-rangée-works-out-of-photos" class="level2">What <em>rangée</em> works out of photos</a>
+<a href="#quality-and-look-alikes" class="level3">Quality and look-alikes</a>
+<a href="#find-people" class="level3">Find people</a>
+<a href="#read-text" class="level3">Read text</a>
+<a href="#describe-photos" class="level3">Describe photos</a>
+<a href="#choosing-what-ai-does" class="level3">Choosing what AI does</a>
+<a href="#asking-redoing-erasing" class="level3">Asking, redoing, erasing</a>
+<a href="#people" class="level2">People</a>
+<a href="#places-and-the-map" class="level2">Places and the map</a>
+<a href="#cameras" class="level2">Cameras</a>
+<a href="#searching" class="level2">Searching</a>
+<a href="#typing-a-sentence" class="level3">Typing a sentence</a>
+<a href="#other-software" class="level2">Other software</a>
+<a href="#opening-a-photo-elsewhere" class="level3">Opening a photo elsewhere</a>
+<a href="#xmp-files" class="level3">XMP files</a>
+<a href="#edited-copies" class="level3">Edited copies</a>
+<a href="#render-with-darktable" class="level3">Render with darktable</a>
+<a href="#scripts" class="level2">Scripts</a>
+<a href="#using-a-script" class="level3">Using a script</a>
+<a href="#writing-a-script" class="level3">Writing a script</a>
+<a href="#the-script-editor" class="level3">The script editor</a>
+<a href="#asking-the-llm-about-a-photo" class="level3">Asking the LLM about a photo</a>
+<a href="#running-other-programs" class="level3">Running other programs</a>
+<a href="#from-a-terminal" class="level3">From a terminal</a>
+<a href="#letting-an-ai-assistant-in" class="level2">Letting an AI assistant in</a>
+<a href="#sharing-on-immich" class="level2">Sharing on Immich</a>
+<a href="#setting-it-up" class="level3">Setting it up</a>
+<a href="#sharing-photos" class="level3">Sharing photos</a>
+<a href="#sharing-on-pixelfed" class="level2">Sharing on Pixelfed</a>
+<a href="#connecting-your-account" class="level3">Connecting your account</a>
+<a href="#sharing-photos-in-a-post" class="level3">Sharing photos in a post</a>
+<a href="#sharing-an-album-as-a-web-page" class="level2">Sharing an album as a web page</a>
+<a href="#choosing-where-shared-albums-go" class="level3">Choosing where shared albums go</a>
+<a href="#sharing-an-album-or-some-photos" class="level3">Sharing an album or some photos</a>
+<a href="#updating-an-album-and-stopping" class="level3">Updating an album, and stopping</a>
+<a href="#licence-text-and-watermark-on-shared-photos" class="level2">Licence, text and watermark on shared photos</a>
+<a href="#check-a-watermark" class="level3">Check a watermark</a>
+<a href="#verifying-and-the-health-of-disks" class="level2">Verifying, and the health of disks</a>
+<a href="#verifying" class="level3">Verifying</a>
+<a href="#health-of-your-disk" class="level3">Health of your disk</a>
+<a href="#health-reports" class="level3">Health reports</a>
+<a href="#speed-test" class="level3">Speed test</a>
+<a href="#how-photos-are-filed-in-the-library" class="level2">How photos are filed in the library</a>
+<a href="#without-rangée" class="level3">Without <em>rangée</em></a>
+<a href="#privacy-and-the-network" class="level2">Privacy and the network</a>
+<a href="#settings" class="level2">Settings</a>
+<a href="#starting-again-from-nothing" class="level3">Starting again from nothing</a>
+<a href="#keyboard" class="level2">Keyboard</a>
+<a href="#what-works-where" class="level2">What works where</a>
+<a href="#not-there-yet" class="level2">Not there yet</a>
+<a href="#your-feedback" class="level2">Your feedback</a>
+<a href="#names-and-brands" class="level2">Names and brands</a>
+</nav>
+<div id="divider" role="separator" aria-orientation="vertical" aria-controls="index" aria-valuenow="25" tabindex="0"></div>
+<main tabindex="-1"><article>
+<h1 id="rangée"><em>rangée</em></h1>
+<p>Your own photo software to import, sort, share, back up. Running on your computer only.</p>
+<img src="../bowerbird.svg" alt="The mascot of rangée" width="150" height="115">
+<h2 id="what-rangée-is-for">What <em>rangée</em> is for</h2>
+<img src="overview.svg" alt="rangée, what it takes in, where it keeps photos and what it works with" width="1000" height="640">
+<p><em>rangée</em> is meant to replace online photo services with something you own: one program that imports, sorts, shares and backs up, and that runs on your own computer, with no account and no subscription.</p>
+<img src="features.svg" alt="A cloud of the features of rangée" width="973" height="428">
+<p><em>rangée</em> is not an online service (SaaS), and there is no server to install, none at all. Install it on your computer: that is all. Only if you want an online backup, or to share an album as a web page, give it the keys of <strong>your</strong> S3 bucket, or the login of <strong>your</strong> FTP server. You rent them from the company you choose, or run them yourself. No server of <em>rangée</em> ever holds your photos.</p>
+<p>The encrypted backup goes to your own S3-compatible storage, that you rent or run yourself, or to your server by SFTP, FTPS or FTP, such as the one of your website. An album can be shared as a web page through the same places. With your library, a synced copy on a second disk or a NAS, and that backup elsewhere, your photos follow the <a href="https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule">3-2-1 rule</a>: three copies, on two kinds of storage, one of them away from home.</p>
+<p><em>rangée</em> takes the photos out of a memory card, a phone or a camera, puts them in a library of yours, proves that each copy is the same as its original, and then helps you find, sort and share them. A phone or a camera that shows up as a regular disk is read like a memory card. One that does not is read through <a href="https://en.wikipedia.org/wiki/Picture_Transfer_Protocol">PTP</a>.</p>
+<p>It rests on a few choices:</p>
+<ul>
+<li><strong>Your photos stay yours, and stay readable.</strong> They are ordinary files in ordinary folders, named by date and album. Nothing needs <em>rangée</em> to be opened, moved or checked.</li>
+<li><strong>A copy counts only once it is proven.</strong> Each file is read back from the library and compared with its original before <em>rangée</em> says it is imported, and before anything is deleted from the card.</li>
+<li><strong>The library is complete on its own.</strong> Everything <em>rangée</em> knows about your photos is kept in the library, beside them. The computer keeps only preferences and, for the home page, a few small pictures and the numbers of your libraries. Plug its disk into another computer and everything is there.</li>
+<li><strong>Originals are never changed.</strong> What you say of a photo goes in a small standard file beside it.</li>
+<li><strong>It works without the internet.</strong> On a train, on a plane or in the middle of nowhere, <em>rangée</em> imports, checks, browses, searches, sorts, finds faces, writes captions and copies to another disk, with no connection at all. Only online backup and online sharing need one, of course. Even the map of the world and the names of towns come with <em>rangée</em>. An LLM is downloaded once, then works offline.</li>
+<li><strong>Nothing leaves the computer unless you ask.</strong> Faces, quality and descriptions are worked out on your computer. The exceptions are named under <a href="#privacy-and-the-network">Privacy and the network</a>.</li>
+<li><strong>Nothing is deleted behind your back.</strong> Photos go to a trash you can take them back from; emptying it is the only way <em>rangée</em> deletes a photo.</li>
+</ul>
+<p><em>rangée</em> is at an early stage: version 0.1.0, developed and tested on Linux.</p>
+<h3 id="why-it-matters-that-all-is-local">Why it matters that all is local</h3>
+<ul>
+<li><strong>Your data stays yours, and yours only.</strong> Your photos, the faces of your family and friends and the places you go are on your own disks. No company reads them, sells them or trains an AI on them.</li>
+<li><strong>No data breach at <em>rangée</em>.</strong> <em>rangée</em> has no account and no server that holds your photos: there is nothing there to steal. The little that goes over the network is told under <a href="#privacy-and-the-network">Privacy and the network</a>.</li>
+<li><strong>You still have backups.</strong> Local does not mean a single copy: with the 3-2-1 rule, one copy is away from home. The online backup is encrypted before it leaves, and who stores it cannot read it.</li>
+<li><strong>Small AI models, not huge ones.</strong> Those that find faces and read text weigh about 70 MB. An LLM, if you want one, weighs a few gigabytes. They run on your computer, not in a data centre, work without a network, and nothing is paid per photo.</li>
+<li><strong>Little electricity.</strong> On the laptop we measured, all the analyses of 1,000 photos take about 80 Wh: 6 for quality, look-alikes and faces, 15 for reading text, and about 61 for the LLM that describes them. That is a 10 W bulb lit for 8 hours. <a href="https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md#all-the-analyses-of-1000-photos">How it was measured</a></li>
+</ul>
+<h3 id="your-freedom">Your freedom</h3>
+<p><em>rangée</em> is free software, under the GNU GPL, version 3 or later. You have the right to:</p>
+<ul>
+<li><strong>use it</strong>, free of charge, as much as you want and for anything;</li>
+<li><strong>study it</strong>: all its source code is public;</li>
+<li><strong>modify it</strong> as you want;</li>
+<li><strong>distribute it</strong>, and your modified versions too, as long as you give the source code and respect the GPL. Those who receive it then have the same rights as you.</li>
+</ul>
+<h2 id="words-used-here">Words used here</h2>
+<ul>
+<li><strong>Library</strong>: the folder that holds your photos. It can be on your computer, on an external disk or on the network.</li>
+<li><strong>Open library</strong>: a library whose albums you see and change. Several can be open at once.</li>
+<li><strong>Import library</strong>: the open library your new photos go to. There is only one.</li>
+<li><strong>Synced copy</strong>: a library that holds the albums of another one. <strong>Sync</strong> brings it up to date.</li>
+<li><strong>Source</strong>: where photos come from: a memory card, a phone or a camera plugged by USB, or any folder.</li>
+<li><strong>Album</strong>: a named group of photos, which is a folder in the library. Photos without an album are filed by day.</li>
+<li><strong>Photo</strong>: a picture with all its files. A raw file and the JPEG of the same name are one photo.</li>
+<li><strong>Checksum</strong>: a fingerprint of a file's content. Two files with the same checksum are the same.</li>
+<li><strong>Trash</strong>: a hidden folder where removed photos wait until you empty it.</li>
+<li><strong>Tasks</strong>: the panel at the bottom of the window that shows what <em>rangée</em> is doing, did, and has waiting.</li>
+</ul>
+<h3 id="copies-and-backups-take-albums-sharing-takes-photos">Copies and backups take albums, sharing takes photos</h3>
+<img src="places.svg" alt="Where your albums are: libraries, copies, backups and shared photos" width="1000" height="716">
+<ul>
+<li><strong>A copy in another library takes albums.</strong> All the photos of an album go there, or none of them.</li>
+<li><strong>An online backup takes albums.</strong> All the photos of an album go there, or none of them.</li>
+<li><strong>Sharing takes any photos.</strong> One photo, several, or a whole album.</li>
+</ul>
+<p>You choose album by album. There is no group of albums to copy or to back up as one: each album has its own choice, for each copy and each backup. To keep a photo out of a copy or of a backup, move it to another album.</p>
+<p>One name is one album over all your libraries. <em>rangée</em> refuses to make an album with the name of another one, even when its library is not connected: it tells which library has it. When two libraries that never met each have an album of one name, with other photos, a message asks you to rename one of them.</p>
+<h2 id="getting-started">Getting started</h2>
+<p>The first time it opens, <em>rangée</em> shows <strong>Getting started</strong>: nine steps that help you begin. You can skip any of them, leave at any moment, and open it again from the menu at the top right or from the home page.</p>
+<p>The steps, in order:</p>
+<ol>
+<li value="1"><strong>Welcome</strong>: what <em>rangée</em> does.</li>
+<li value="2"><strong>Ollama</strong>: it is needed only for titles, captions, keywords, posts and scripts written for you. The step says whether it is there, and can install it. See <a href="ai.html#installing-ollama">Installing Ollama</a>.</li>
+<li value="3"><strong>A model</strong>: eight to choose from, with their size and what each is good at. One is enough.</li>
+<li value="4"><strong>The detailed map</strong>: a rough map is already there. The detailed one is of use only if your photos hold their position. See <a href="#places-and-the-map">Places and the map</a>.</li>
+<li value="5"><strong>Music</strong> for the slideshows.</li>
+<li value="6"><strong>Your library</strong>: start one, then import your first photos.</li>
+<li value="7"><strong>What <em>rangée</em> then does by itself</strong>: quality, look-alikes, faces.</li>
+<li value="8"><strong>Copies and backup</strong>, so that no photo is ever lost.</li>
+<li value="9"><strong>Sharing</strong>, if you want to.</li>
+</ol>
+<p>Nothing is downloaded until you press a button. A download goes on while you read the next steps: it is shown in the Tasks panel, where you can stop it. Only the installation of Ollama cannot be stopped.</p>
+<h2 id="a-typical-workflow">A typical workflow</h2>
+<img src="workflow.svg" alt="A typical workflow" width="860" height="300">
+<ol>
+<li value="1">Plug in the memory card, and the disk of the import library.</li>
+<li value="2">On the Import page, tick the days to import and name an album for the ones that go together.</li>
+<li value="3">Press Import. Each file is copied and verified; then, if you asked, the card is emptied of what was verified.</li>
+<li value="4"><em>rangée</em> works out the quality of the photos, groups those that look alike, finds faces, and can write captions, as ticked on the Import page.</li>
+<li value="5">Open the album. The look-alikes stand together in a frame: click its mark to select them, compare them side by side, and mark the bad ones for the trash.</li>
+<li value="6">Give hearts, colour labels, a title, a caption and keywords. Name the people.</li>
+<li value="7">Develop the raw files in darktable or another program; <em>rangée</em> shows the edited copy.</li>
+<li value="8">Share the chosen photos on your Immich server, on Pixelfed, or as a web page.</li>
+<li value="9">Now and then, verify the libraries: every file is read again and compared with its checksum.</li>
+</ol>
+<h2 id="your-libraries">Your libraries</h2>
+<p>The home page lists the libraries <em>rangée</em> knows, the sources plugged in, and the sharing place once one is set.</p>
+<ul>
+<li><strong>Open a library…</strong> asks for a folder. If it is a library of <em>rangée</em>, it is opened. If not, <em>rangée</em> asks whether to keep your new photos there: it then creates a hidden <code>.rangee</code> folder in it, changes nothing else that is already there, and this library becomes the import library.</li>
+<li>A library's card says first what it is: <strong>This computer</strong>, <strong>External disk</strong> or <strong>NAS</strong>; then its state: import library, open library, synced copy, connected but not open, not plugged in, not connected; and whether it is locked. It says so when the library is away too, with what to do to see its photos. <strong>Connected, no <em>rangée</em> photos here</strong> means that the disk is there, but holds no library.</li>
+<li>The switch on a library's card opens it, beside those already open: you then see the albums, dates, places and people of all of them together. Turning it off closes the library. This changes nothing in it and does not eject its disk.</li>
+<li><strong>Import here</strong>, on the card of an open library, sends your new photos there from then on. If you close the import library or unplug its disk, no other takes its place: <em>rangée</em> never chooses for you.</li>
+<li>The card of a library shows the size and the free room of its disk, its latest photos, and its health. Under it, <strong>Open</strong>, <strong>Import</strong> or <strong>Import here</strong> do the usual things. <strong>More</strong> holds the rest: its health reports, <strong>Close this library</strong>, or removing it from the list (nothing in the library is deleted). The pictures stay on the card, in grey, while the library is not connected.</li>
+<li>A network folder must first be connected in the file manager; <em>rangée</em> can then connect it again with a click. It is slower, and its databases can be damaged if the connection drops while <em>rangée</em> writes.</li>
+<li>While <em>rangée</em> works in a library it leaves a mark there that names the computer. A library marked by another computer is not opened by itself: <em>rangée</em> tells which computer and since when, and asks before using it anyway. This keeps two computers from working on the same network folder at once.</li>
+</ul>
+<h3 id="what-each-library-can-do">What each library can do</h3>
+<ul>
+<li><strong>Import library</strong>: you see, change, share and back up its albums, and your new photos go there.</li>
+<li><strong>Open library</strong>: the same, without the new photos.</li>
+<li><strong>Synced copy</strong>: <strong>Sync</strong> fills it. You can open it in place of its original.</li>
+<li><strong>A library that is not connected</strong>: its albums stay in the list, in grey. A search tells which library has them.</li>
+<li><strong>A library you locked</strong>: you see, share and back up its albums, but nothing in it changes. See <a href="#locking-a-library">Locking a library</a>.</li>
+</ul>
+<p>An online backup is not a library: it is never opened, only <a href="#browsing-the-backup">browsed</a> and <a href="#restoring-the-photos">restored</a>, whole or in part.</p>
+<p>The memories and your AI assistant look at the import library only.</p>
+<p>Each library also carries the list of the albums of your other libraries, with four small pictures of each, but never your keys nor your passwords. On a new computer, open the library you used last: <em>rangée</em> then knows them all.</p>
+<h3 id="starting-a-new-library">Starting a new library</h3>
+<p>When your disk is nearly full, press <strong>Start a new library…</strong> on the home page and choose an empty folder on the new one. Your new photos go there from then on. The old library stays open, and nothing is copied: its albums stay where they are.</p>
+<p>The folder must be empty. It can be a whole disk: what the system puts there by itself, such as its trash or <code>lost+found</code>, does not count.</p>
+<p>An album is in one library only. To go on with an old one, give the new one another name, such as “Family 2027” after “Family 2026”.</p>
+<h3 id="moving-photos-to-another-library">Moving photos to another library</h3>
+<p>When both libraries are open, select the photos, press <strong>Move</strong>, and choose an album of the other library. The photos are copied there and checked. The first ones then go to the trash of the album they leave.</p>
+<h3 id="locking-a-library">Locking a library</h3>
+<p>You can lock a library to protect it: it is then only looked at, and no mistake can change it. <em>rangée</em> never locks one by itself. Lock an old library that is full, or one you lend: tick <strong>Lock this library</strong> in the <strong>More</strong> menu of its card, on the home page; untick it to unlock it. The card says <strong>Locked by you</strong> meanwhile.</p>
+<ul>
+<li>Nothing can be added, moved, renamed, marked, moved to the trash or deleted. Hearts, captions, keywords, people and places stay as they are. <em>rangée</em> says that the library is locked when you try.</li>
+<li>You can still look at the photos, search, verify the files, back up and share. Of a shared photo, its link alone is written in the library.</li>
+<li>Sync is refused when one of the two libraries is locked.</li>
+<li>Photos waiting to be analysed wait until the library is unlocked.</li>
+<li>The lock is kept in the library: it holds on any computer. It does not stop other programs, nor the file manager.</li>
+</ul>
+<h3 id="the-numbers-of-the-home-page">The numbers of the home page</h3>
+<p>The tiles at the top of the home page tell where your photos stand. Press one to see more.</p>
+<ul>
+<li><strong>3 copies, 2 kinds of disk, 1 somewhere else</strong> are the three parts of the 3-2-1 rule. Green: all your photos follow it. Red: none does. Yellow: some do, and <em>rangée</em> tells how many albums follow it whole, such as <strong>1 of 3 albums</strong>; or how many photos do not, when they are in no album or not in the open libraries. Two folders of the same disk count as one copy, and a sharing place is not one.</li>
+<li>The encrypted backup online counts as a copy kept somewhere else, on a kind of disk of its own. Photos not sent yet turn the rule yellow.</li>
+<li><em>rangée</em> cannot know where a disk is kept. To say it, tick <strong>Kept somewhere else</strong> in the <strong>More</strong> menu of its card.</li>
+<li><strong>Photos</strong> counts the photos of the open libraries; then those you can reach now, in all the libraries that are connected; then all those <em>rangée</em> knows, also in the libraries that are away. Each photo counts once, however many copies it has.</li>
+<li><strong>Free</strong> is the room left on all your disks, with what your photos take and what other files do.</li>
+<li><strong>online storage</strong> is what your storages at OVH really cost, this month so far and the month before. The tile is there only once <em>rangée</em> could read it: see <a href="#what-it-really-costs">What it really costs</a>.</li>
+<li>Albums, cameras, lenses, countries, faces and keywords are those of the open libraries.</li>
+<li>A press on the 3-2-1 tile tells how many photos lack a copy, and one on <strong>Free</strong> gives the room in detail. <strong>Photos</strong> opens the Timeline, faces open the People page, and the others show their section of the left panel.</li>
+<li>A card <strong>Trash</strong> beside the first library shows four of the photos of the open libraries that are marked for the trash or in the trash of their album. It tells how many there are, how many albums have photos in the trash, and what room they take, or that the trash is empty. Its button is the next step: <strong>Move all to trash</strong>, then <strong>Empty the trash…</strong>, which asks first. <strong>Unmark all</strong> and <strong>Restore all</strong> are under <strong>More</strong>. A press on the card shows all the photos in the trash.</li>
+<li>A press on an open library opens the album you last looked at there.</li>
+<li>A card <strong>Shared albums</strong> stands for each account you share albums from as a web page. It shows four of their photos, and tells how many albums and photos are there. A press on it lists them.</li>
+<li>A place that holds nothing says so. A question mark means that <em>rangée</em> does not know its photos, and the card tells why.</li>
+</ul>
+<p>For the libraries that are not connected, the numbers are those of the last time they were. <em>rangée</em> keeps them on your computer, and removes them when you remove the library from the list.</p>
+<h2 id="copies-of-a-library">Copies of a library</h2>
+<p>A copy is a second library, or a folder on a NAS, that holds the same albums as one of your libraries, its original: the same folders, readable without <em>rangée</em> like the first. Nothing moves between the two by itself: you ask for each sync.</p>
+<ul>
+<li><strong>Make a synced copy…</strong>, on the home page, asks for an empty folder. With several libraries open, it first asks which one to copy: a copy is that of one library only. <strong>Copy everything</strong> copies all the albums at once, and at each sync those you make later. <strong>Choose the albums</strong> copies nothing yet: you say first which ones.</li>
+<li>The card of a copy says <strong>Synced copy</strong>. It tells what a sync would do: files to bring, files to move to the trash, things said of photos to carry; or that it is the same as its original.</li>
+<li><strong>Sync</strong>, on that card, starts a sync. It runs as a task, shows its progress and can be stopped; what is left is done the next time. <strong>Back up everything now</strong>, under <strong>More</strong> on the card of the first library, syncs every copy that is connected, one after the other, then sends the online backups.</li>
+<li><strong>Check</strong>, under <strong>More</strong> on that card, reads every photo of the copy again and compares it with its checksum. Damaged and missing files are listed in the Log. It can take hours, and can be stopped; the next check then starts from the beginning.</li>
+<li>To open a copy in place of its original, turn on the switch of its card, or choose <strong>Open this copy</strong> under <strong>More</strong>. When the two are the same, it is done at once. Otherwise you are asked, and told what each lacks: <strong>Sync, then switch</strong>, <strong>Switch now</strong> or <strong>Cancel</strong>. A sync that is stopped or fails leaves the open library as it is.</li>
+<li>When the library you leave is away, the two cannot be compared: the switch is done, and the card says so. The card of a copy tells when it was last synced.</li>
+<li>A copy that holds only some albums can be opened too: its card tells how many it holds. What you import there goes, at the next sync, to a library that keeps all the albums.</li>
+</ul>
+<p>What a sync does:</p>
+<ul>
+<li>It brings to each copy the files the other has more. Every file is read back and compared with its checksum.</li>
+<li>A photo thrown away on one copy goes to the trash of the other, from where it can be taken back.</li>
+<li>What is said of a photo goes to the other copy: hearts, label, texts and keywords; its mark; its position; the names of faces. When both copies changed the same kind of thing, the later one stays; two different kinds are both kept.</li>
+<li>What was worked out (quality, faces, captions) and where photos were shared is carried too.</li>
+<li>A copy marked as in use by another computer is not synced.</li>
+</ul>
+<h3 id="choosing-the-albums-of-a-copy">Choosing the albums of a copy</h3>
+<p>A copy can hold only some albums, for a smaller disk or a NAS. <strong>An album is copied whole or not at all</strong>, never only some of its photos.</p>
+<p>No library is above the others: each holds all the albums, or only some. In the settings, under General, <strong>Each sync also brings the missing albums into</strong> has a switch for each open library. Turn it on for the library that is to hold everything, such as the one on your big disk: each sync copies into it the albums that only its copies hold. It is on at first. Turned off, the library keeps the albums it holds, and gets only those you choose.</p>
+<p>Each album has a status for each copy, as it has for each online backup:</p>
+<ul>
+<li><strong>Default</strong>: it does as the copy says. <strong>Copy all the albums by default</strong>, in the settings of the copy, is yes or no, and holds for the albums you make later too.</li>
+<li><strong>Copy</strong>: it goes there, whatever the default is.</li>
+<li><strong>Do not copy</strong>: it is not kept there, whatever the default is.</li>
+</ul>
+<p>The status is set at the same places as the one of the online backup: on the page of the albums; in the menu of the album, under <strong>Local copies</strong>; in the right panel, when the album is open and no photo is selected; and on the Import page, for a new album. It can be set from any of your libraries. Nothing is copied nor deleted before the next sync.</p>
+<p><strong>“Do not copy” deletes the album from the copy.</strong> The online backup is different: there, an album you no longer back up stays online.</p>
+<ul>
+<li>You are asked first. At the next sync the album is synced, then each photo is read again in the original library and compared. A photo that is missing or damaged there stays on the copy, and you are told which.</li>
+<li>An album stays whole on the copy, and you are told why, when its trash there still holds photos, or when it holds files the original library lacks, such as those of darktable.</li>
+<li>Turning off <strong>Copy all the albums by default</strong> asks whether the albums already on the copy are kept or deleted.</li>
+<li>An album made on the copy goes to the original library if that one keeps all the albums, and stays on the copy.</li>
+<li>An album that is to leave both libraries stays in one of them.</li>
+</ul>
+<p><strong>Settings</strong>, under <strong>More</strong> on the card of a copy, opens a window with its folder, its room, what the next sync does, and whether all the albums go there by default. A sync does not start when there is not enough room. <strong>Remove from this list</strong>, under <strong>More</strong> too, takes a copy off the home page, and what it holds stays on its disk. While a copy is away, the albums show what was last seen on it, with the date, and nothing can be chosen for it.</p>
+<p>Not carried yet: what is in the trash, the files other software writes beside the photos, and edited copies.</p>
+<h2 id="bringing-home-the-photos-of-a-trip">Bringing home the photos of a trip</h2>
+<p>On a trip, you can work in a library of the laptop, then bring its photos to the library you use at home. The two are separate, not copies of each other.</p>
+<ol>
+<li value="1">Connect the library at home. If it is not the import library, press <strong>Import here</strong> on its card.</li>
+<li value="2">On the card of the laptop's library, open <strong>More</strong>, then <strong>Bring its photos to the import library…</strong>.</li>
+<li value="3">Tick the albums to bring. Each tells how many of its photos are new.</li>
+<li value="4">Follow it in <strong>Tasks</strong>. It can be stopped; do the same again to bring the rest.</li>
+<li value="5">At the end, choose to keep the photos on the laptop or to move them to its trash.</li>
+</ol>
+<p>What is brought, and how:</p>
+<ul>
+<li>A photo is known by its content. One the library at home holds already, even in another album or under another name, is not copied again. One that is in its trash is left out.</li>
+<li>Every file is read back and compared. A file that was damaged on the laptop is not copied, and the <strong>Log</strong> names it.</li>
+<li>When both libraries have an album of the same name, with other photos, a window asks you: <strong>Rename</strong> the one of the laptop, or <strong>Merge</strong> the two. Merging copies the photos of the laptop to the album at home. Then you choose what happens on the laptop: change nothing, move its photos to its trash, or copy to it the photos it lacks.</li>
+<li>A different photo that has the same name gets a number, with its raw file.</li>
+<li>What is said of a photo and what was worked out come along. When both libraries say the same kind of thing, the later one stays.</li>
+<li>The edits of darktable and the exported copies come along. When both libraries have different ones, those of the library at home stay as they are.</li>
+<li>Nothing changes on the laptop during the copy. Only photos that are in the library at home with all that goes with them can move to the laptop's trash, from where they can be put back.</li>
+</ul>
+<h3 id="emptying-the-laptop-for-the-next-trip">Emptying the laptop for the next trip</h3>
+<p>Once the photos are in the library at home and in the laptop's trash, the laptop can be made empty in one go. The library at home must be connected and be the import library: the photos are checked there first.</p>
+<ul>
+<li>On the card of the laptop's library, open <strong>More</strong>, then <strong>Empty this library for the next trip…</strong>. A window tells how many photos would go and how much room that frees, and asks first.</li>
+<li>Only photos in the trash are deleted, and only after each file of their copy in the library at home was read and found the same. One whose copy is missing or damaged stays, and so does one that was changed on the laptop since. The <strong>Log</strong> names them.</li>
+<li>Photos you threw away on the trip never went to the library at home. A box, not ticked at first, deletes them too.</li>
+<li>An album left with no photo goes to the trash of the library.</li>
+<li>The laptop remembers the photos it deleted this way. If they are still on the card at the next trip, the Import page shows them as already imported.</li>
+</ul>
+<p>The card of the laptop's library tells how many of its photos are not in the import library.</p>
+<h2 id="accounts">Accounts</h2>
+<p>An account is a place online that <em>rangée</em> can reach. You add your accounts in the settings, under <strong>Accounts</strong>. The list is empty at first: <em>rangée</em> needs none to import, sort and annotate your photos.</p>
+<p>Which albums are backed up is chosen on each album. What goes with the photos you share is set under <strong>Sharing</strong>.</p>
+<ul>
+<li><strong>Your S3</strong>: your own storage, that you rent at OVH or elsewhere, or run yourself. For the backup, and for albums shared as a web page.</li>
+<li><strong>SFTP</strong>: files on a server, encrypted on the way, through SSH. For both too.</li>
+<li><strong>FTPS</strong>: files on a server, by FTP with encryption. For both too.</li>
+<li><strong>FTP</strong>: files on a server, without encryption. For both too.</li>
+<li><strong>Immich</strong>: your own photo server. For sharing.</li>
+<li><strong>Pixelfed</strong>: a social network for photos. For sharing.</li>
+<li><strong>Wikimedia Commons</strong>: free photos, for Wikipedia. For sharing, not finished yet.</li>
+<li><strong>OVH API</strong>: the key that reads what your storages at OVH really cost. Neither for the backup nor for sharing. See <a href="#what-it-really-costs">What it really costs</a>.</li>
+</ul>
+<p>You can have several accounts of each kind, and one account can serve for both the backup and the shared albums.</p>
+<h3 id="adding-an-account">Adding an account</h3>
+<p>Press <strong>Add an account</strong>, choose the kind, then fill in what it needs. <em>rangée</em> tries the account before it adds it, and says why when it does not work. You can correct what you typed, or press <strong>Keep it anyway</strong> to correct it later. Every kind can be given a name of your choice. <strong>Test</strong> tries the account at any time, as it is typed, and saves nothing. For a server with a web address, it also sends a tiny page, looks at it in the way anyone would, and takes it away.</p>
+<ul>
+<li><strong>Your S3</strong>: the endpoint, which is the address the company gives for the storage; the name of the container, which others call a bucket; and the two keys. For OVH, the window says what to do there, step by step.</li>
+<li><strong>SFTP</strong>: the server, the user, and a password or an SSH key. For a key, choose the file of the private one, whose name does not end with <code>.pub</code>. <em>rangée</em> remembers where the file is and never copies it. The server first shows its own key, and no password is sent before you accept it.</li>
+<li><strong>FTPS</strong> and <strong>FTP</strong>: the server, the user and the password. The company that hosts your website gives these three, often under “FTP access”. <strong>With FTP, others on the way can read your password and your files.</strong> Prefer SFTP or FTPS when the server offers one of them.</li>
+<li><strong>The port</strong>, for SFTP, FTPS and FTP: leave it empty for the usual one, 22 for SFTP, 21 for FTPS and FTP. Type another one if the company gives it. A server that only takes FTPS on port 990 does not work with <em>rangée</em>.</li>
+<li><strong>The web address and the two folders</strong>, for SFTP, FTPS and FTP: a server often has one address to send files and another one to see them in a browser. Type both, each with its folder. The two folders are the same place: often, the folder <code>www/photos</code> of <code>ftp.example.org</code> is seen at <code>https://www.example.org/photos</code>. Only albums shared as a web page need them: a backup does without.</li>
+<li><strong>Immich</strong>: see <a href="#setting-it-up">Setting it up</a>.</li>
+<li><strong>Pixelfed</strong>: see <a href="#connecting-your-account">Connecting your account</a>.</li>
+</ul>
+<p>Passwords and keys are kept in the keyring of the computer, never in the library.</p>
+<h3 id="changing-or-removing-an-account">Changing or removing an account</h3>
+<p>The list says of each account what uses it, with a link to go there. <strong>Edit</strong> changes its address, its keys or its password. <strong>Remove</strong> first tells you what uses the account, and asks. What it holds online stays there.</p>
+<h3 id="taking-your-accounts-to-another-computer">Taking your accounts to another computer</h3>
+<p>Adding them by hand on a new laptop is long. In <strong>Settings</strong>, <strong>Accounts</strong>:</p>
+<ul>
+<li><strong>Export the accounts…</strong> makes one file with all of them: their keys, their passwords, and your backups with their passphrases. You choose a master password, which encrypts the file.</li>
+<li><strong>Import accounts…</strong>, on the other computer, asks for that file and for its password. It adds the accounts that are not there yet.</li>
+<li><strong>When an account is on both sides but differs</strong>, <em>rangée</em> says what differs and asks which one to keep: the one on your computer, or the one in the file.</li>
+</ul>
+<p>If you forget the master password, nobody can open the file. Anyone who has both can use your accounts: keep them apart, and delete the file once it is imported. The files of your SSH keys are not in it: copy them yourself. Wikimedia Commons may ask you to connect again.</p>
+<h2 id="backing-up-online">Backing up online</h2>
+<p><em>rangée</em> can send a copy of the albums you choose, and of what you say of their photos, to your own S3 storage, or to your server by SFTP, FTPS or FTP. Everything is encrypted on your computer before it leaves. The company that keeps it sees neither your photos nor their names; it sees how many files there are, their size and when they arrive.</p>
+<p>Backing up and restoring were both tried at OVH, on the S3 storage of the author, with a single album of 20 photos, but not yet with a large library. The backup by SFTP, FTPS and FTP was not tried yet with a real hosting company. Until then, do not make it your only copy.</p>
+<h3 id="setting-up-the-backup">Setting up the backup</h3>
+<p>In the settings, under Accounts, <a href="#adding-an-account">add the account</a> if it is not there. Then press <strong>Edit</strong> beside it, and <strong>Back up to this account…</strong>. A window asks:</p>
+<ol>
+<li value="1">For a server, the folder the backup goes in. Best is a folder that no website shows. <em>rangée</em> makes it if it is not there.</li>
+<li value="2">The passphrase, of 12 characters or more, typed twice. Or press <strong>Generate</strong>: <em>rangée</em> draws six English words at random and shows them. If the account already holds a backup of these photos, type the passphrase of that one.</li>
+</ol>
+<p>Press <strong>Add this backup</strong>. The window of the account opens again, with its backup: choose from there <a href="#choosing-the-albums">which albums</a> go to it. No photo is sent yet: press <strong>Back up now</strong> for that.</p>
+<p>One container, or one folder of a server, holds the backup of all your libraries, with one passphrase. What two libraries both hold is sent once.</p>
+<p>Write the passphrase on paper and keep it away from the computer. Nobody can open the backup without it, not even you, and nothing can replace it.</p>
+<p><strong>Copy</strong> and <strong>Save as text…</strong> take the passphrase elsewhere: to a password manager, to a printer, to a USB stick. They are beside it in this window and in that of the account, as long as the keyring keeps it. Anybody can read the text file: do not leave it on the computer.</p>
+<p>The passphrase is kept in the keyring of the computer, never in the library. <strong>Forget</strong> takes it out. The backup stays online, but <em>rangée</em> cannot use it until you type the passphrase again.</p>
+<p>A server does not check what it receives. So <em>rangée</em> reads each file back after sending it by SFTP, FTPS or FTP: this is slower than your S3 storage.</p>
+<h3 id="several-backups">Several backups</h3>
+<p>Each online backup has its card on the home page, beside those of your copies: it tells which kind of storage it is, how many albums it holds and how it stands.</p>
+<p><strong>Back up everything now</strong>, under <strong>More</strong> on the card of the first library, runs them all: the copies that are connected first, then the online backups, one after the other. A storage that costs little can hold everything, and a faster one only a few albums: each has its own passphrase and its own albums.</p>
+<p><strong>Settings</strong>, under <strong>More</strong> on the card, opens the window of the account, where all of it can be changed: the passphrase, whether all the albums go there by default and, on your S3, the kind of storage and its price. <strong>Remove</strong>, at the end of that window, stops this backup and forgets its passphrase. What it holds stays online, and its account stays under Accounts. In the 3-2-1 rule, the photos sent to each online backup count.</p>
+<h3 id="choosing-the-albums">Choosing the albums</h3>
+<p><strong>An album is backed up whole or not at all.</strong> All its photos and films go, with what you say of them. There is no way to back up only some of the photos of an album: to keep some of them out, move them to another album.</p>
+<p>Each album has a status for each storage. One that another container fills is not shown with the albums: it holds what the other sends it.</p>
+<ul>
+<li><strong>Default</strong>: it does as the storage says. <strong>Back up all the albums by default</strong>, in the window of its account, is yes or no, and holds for the albums you make later too. It is no at first.</li>
+<li><strong>Back up</strong>: it goes there, whatever the default is.</li>
+<li><strong>Do not back up</strong>: it does not go there, whatever the default is.</li>
+</ul>
+<p>The status is set at three places: on the page of the albums, which a click on <strong>Albums</strong> in the left panel opens and which tells of each album how its backup stands; in the menu of the album, under <strong>Online backup</strong>; and in the right panel, when the album is open and no photo is selected.</p>
+<p>When photos are imported into a new album, the Import page asks the same under the name of the album, for each copy and each storage.</p>
+<p><strong>Back up this album now</strong>, in the same menu, sends this album without the others. If it was not to be backed up there, its status becomes <strong>Back up</strong>.</p>
+<p>An album you no longer back up is not sent any more. What was sent of it stays online, and is restored with the rest. When a backup is stopped in the middle of an album, the next one sends what is left of it.</p>
+<h3 id="the-kind-of-storage">The kind of storage</h3>
+<p>The page of a backup on your S3 offers three kinds, for the photos sent from then on. <strong>Standard</strong> has no conditions. <strong>Infrequent Access</strong> and <strong>Active Archive</strong> are meant for what is seldom read: OVH charges for getting photos back, and for at least 30 or 90 days. Not every region has them. Compare the prices first. The slowest kind, Cold Archive, is not offered: its photos must be asked for, then waited for.</p>
+<h3 id="sending-the-photos">Sending the photos</h3>
+<p>Press <strong>Back up now</strong>, on the home page or in the settings. Only what the backup does not hold yet is sent. The Tasks show how many files and how much are sent, and the time left. You can stop at any time: the next backup goes on from there. A file that could not be sent is named in the Log, and sent the next time.</p>
+<p>The home page has a card <strong>Online backup</strong> for each storage. It tells how many photos are left to send, when the last backup was done and what the storage costs in a month. <em>rangée</em> never backs up by itself: press the button after each import. The card shows four of the photos the storage holds, from the small pictures kept on your computer.</p>
+<p>A backup sends the albums of all the open libraries, one library after the other. A library that is not connected is named at the end: its albums stay online as they were last sent. With several libraries open, the date on the card is that of the library backed up the longest ago.</p>
+<p>If you changed an album on a copy of a library and backed it up from there, <em>rangée</em> asks you to sync the two first. Otherwise, the older titles and hearts of this library would replace the newer ones online.</p>
+<p>An icon shows how each backup stands: backed up, waiting for the next backup, being sent, interrupted, failed, not backed up, or no longer backed up but still online. The pointer over it says which.</p>
+<h3 id="browsing-the-backup">Browsing the backup</h3>
+<p>To find a photo again, you do not need to restore an album. In the <strong>More</strong> menu of the card of the backup, press <strong>Browse…</strong>. A window shows the albums that are online, with their small pictures and their texts.</p>
+<ul>
+<li><strong>Which backup</strong> goes back to an earlier day, to find a photo or an album deleted since.</li>
+<li>A double click opens a photo at its full size. Left and Right go to the previous and the next one, Escape goes back to the list.</li>
+<li>To get photos back, tick them and press <strong>Bring back</strong>. They are copied to their album, in the library they come from when it is open, otherwise in the import library. Their raw files, your texts and your hearts come too, and each file is checked. An album that is gone is made again.</li>
+</ul>
+<p>A photo that is still in the library is not copied twice, and one that is in the trash of its album leaves it. When another photo of the album has the same name, nothing is replaced, and the <strong>Log</strong> says so. A file that is in the library but damaged is not repaired: restore its album to an empty folder instead.</p>
+<p>The small pictures and the texts are kept on your computer, so that an album opens at once the next time, even without a network. <strong>Delete the small pictures</strong> removes them. Photos seen at their full size are deleted when the window closes. The backup itself never changes.</p>
+<p>At OVH, with <strong>Infrequent Access</strong> and <strong>Active Archive</strong>, opening a photo or bringing it back is charged. Looking at the albums and at the small pictures is not. This window was tried on a test storage only, not yet at OVH.</p>
+<h3 id="restoring-the-photos">Restoring the photos</h3>
+<p>Press <strong>Restore…</strong> on the card of the backup, on the home page. A window asks:</p>
+<ul>
+<li><strong>Which library</strong>, when the storage holds the backup of several: a restore brings back the albums of one of them. For another one, restore again into another folder.</li>
+<li><strong>Which backup</strong>: the last one, or an earlier one by its date.</li>
+<li><strong>Which albums</strong>: all of them, or those you tick. Each shows its number of photos and its size.</li>
+<li><strong>Where to</strong>: an empty folder, or an empty disk.</li>
+</ul>
+<p>The window tells how much there is to restore and how much room is free. Nothing starts if it does not fit. The photos are downloaded, decrypted and compared with their checksum one by one. Nothing changes in your libraries, nor online.</p>
+<p>The Tasks show the progress, and you can stop. To go on, restore the same albums into the same folder again: what is already there is not downloaded twice. At the end, <em>rangée</em> tells how many photos came back, and names each file that did not, with the reason.</p>
+<p>The folder is then a library of <em>rangée</em> like any other: press <strong>Open this library</strong> to see its albums. If you restored only some albums, it is a copy that holds only those. It can be synced and backed up online like any other.</p>
+<p>The company may charge for getting photos back, mostly from the kinds of storage meant for what is seldom read.</p>
+<h3 id="how-your-s3-storage-works-and-what-is-invoiced">How your S3 storage works, and what is invoiced</h3>
+<img src="s3.svg" alt="How your S3 storage works, and what is invoiced" width="1000" height="480">
+<p>S3 is a way to keep files on the computers of a company, and to pay for what you use. Amazon made it first; many other companies now offer storage that works the same way, OVH among them. Your files are in a <strong>container</strong>, also called a bucket. It has no size to choose: it grows with what you put in it. Two keys open it, and its endpoint tells where it is.</p>
+<p>There is no single price. The invoice adds up several things, and each company has its own prices:</p>
+<ul>
+<li><strong>Storage</strong>: what you keep, for as long as you keep it. The price is that of 1 GB for a month: 100 GB kept for half a month cost as much as 50 GB for a whole one. With <strong>Versioning</strong> on, the old versions a container keeps are counted too.</li>
+<li><strong>Upload</strong>, also called “ingress” or incoming traffic: what you send. Most companies do not charge for it.</li>
+<li><strong>Download</strong>, also called “egress” or outgoing traffic: all that leaves the container towards the internet. It is what you read when you browse or restore a backup, and also each photo seen by those who open an album you share as a web page. Some companies charge for each GB, and it may cost more than keeping that GB for a month. It is the usual surprise of an invoice.</li>
+<li><strong>Requests</strong>: each file sent, read or listed is a request. Some companies charge for them, by the thousand.</li>
+<li><strong>Cold storage</strong>: the kinds meant for what is seldom read cost less to keep. But each GB you read back has a price, on top of the download, and a file deleted early is charged as if it had stayed a number of days.</li>
+</ul>
+<p>At OVH, with the <strong>Standard</strong> kind, only the storage is paid: upload, download and requests are free. <strong>Infrequent Access</strong> and <strong>Active Archive</strong> add the price of reading back, and at least 30 or 90 days. This is what <a href="https://www.ovhcloud.com/en-ie/public-cloud/object-storage/classes/">the page of OVH</a> said in December 2026. Amazon, for example, also charges for <a href="https://aws.amazon.com/s3/pricing/">download and requests</a>. Look at the prices of your company before you choose.</p>
+<p>An example, with made-up prices: at 0.01 € for 1 GB a month, a backup of 500 GB costs 5 € each month. If download costs 0.05 € for 1 GB, restoring all of it costs 25 €, once. Where download is free, it costs nothing more.</p>
+<h3 id="what-it-costs">What it costs</h3>
+<p><em>rangée</em> estimates what each storage costs in a month: for each album on the page of the albums and in the right panel, and for each storage on the home page. Of an album that does not go to a storage, the page says what it would cost there.</p>
+<p>The estimate counts everything that is to be there once the backup is complete. For OVH, <em>rangée</em> uses its public prices of December 2026, without tax. For another company, type the price of 1 GiB for a month in the window of its account; what you type there also replaces the price of OVH. Nothing is estimated for a server by SFTP, FTPS or FTP.</p>
+<p>Getting photos back, the older versions a container keeps, and the days OVH charges at least are not counted. The bill of the company is the one that is right.</p>
+<h3 id="what-it-really-costs">What it really costs</h3>
+<p>The estimate is only a calculation. If your storages are at OVH, <em>rangée</em> can also read what OVH really counts for them. It knows no other company yet.</p>
+<p>The keys of a storage cannot read what it costs: OVH asks for another key. When you add your S3 storage at OVH, <em>rangée</em> offers to add that key too. You can also do it later:</p>
+<ol>
+<li value="1">In <strong>Settings</strong>, <strong>Accounts</strong>, press <strong>Add an account</strong> and choose <strong>OVH API</strong>.</li>
+<li value="2">Press <strong>Open the page of OVH</strong>, and sign in there with the account that holds your containers.</li>
+<li value="3">Give the key a name, and choose how long it is valid. Leave the two lines that begin with GET as they are: with them, the key can only read your projects and their use. It cannot order, change or delete anything.</li>
+<li value="4">If the internet address of your home never changes, you can allow this address only. The key is then useless to anybody elsewhere, but <em>rangée</em> cannot read the costs on a trip either.</li>
+<li value="5">Press <strong>Create keys</strong> at OVH, and copy the three codes into <em>rangée</em>. OVH shows them only once. They are kept in the keyring of your computer.</li>
+</ol>
+<p>A tile of the home page then shows the total of this month so far, and that of the month before. Press it to see each container, month by month. Only the containers <em>rangée</em> uses are counted, not the others you may have there.</p>
+<p><em>rangée</em> asks OVH once a day. <strong>Read the costs</strong>, in that window, asks again at once.</p>
+<p>The amounts are those OVH counts. They may differ from your invoice, for example by the tax.</p>
+<h3 id="a-container-ovh-copies-to-another-region">A container OVH copies to another region</h3>
+<p>OVH can copy a container to another region by itself, which it calls replication. You turn it on at OVH. In the window of the account, press <strong>Duplicate</strong>, then type the endpoint and the name of the other container. It becomes one more account. Everything else is copied; the keys must be able to read the other container.</p>
+<p>The duplicate is a storage like the others, but <strong>OVH fills it from another container</strong> is on: <em>rangée</em> sends nothing there. After each backup, <em>rangée</em> looks at which photos arrived there, and looks again every five minutes for an hour until all have. <strong>Check</strong> looks at once. A photo counts there, as one more copy in the 3-2-1 rule, once all its files have arrived. Both containers still depend on your one account at OVH.</p>
+<p>Should the first container be lost, open the window of the duplicate's account and turn off <strong>OVH fills it from another container</strong>: the backups go on there. The first one is not needed for that.</p>
+<p>OVH does not copy by itself what was sent before replication was on: ask it there to replicate the existing objects. When you change the passphrase of the first container, type the new one in the duplicate too.</p>
+<h3 id="changing-the-passphrase">Changing the passphrase</h3>
+<p>Type or generate another passphrase and press <strong>Change the passphrase</strong>. The photos are not sent again. A container that keeps versions still has its earlier key, which the earlier passphrase opens: if somebody saw that passphrase, begin again in a new container.</p>
+<h2 id="importing">Importing</h2>
+<h3 id="from-a-card-or-a-folder">From a card or a folder</h3>
+<p>A source is a volume with a <code>DCIM</code> folder, or any folder you choose, subfolders included. Each file is copied, read back from the library and compared by SHA-256 checksum before it counts as imported. An import stops as soon as the disk refuses a file, or when three copies in a row come back different from their source.</p>
+<img src="import.svg" alt="What an import does to one file" width="860" height="330">
+<h3 id="from-a-phone-or-a-camera-by-usb">From a phone or a camera by USB</h3>
+<p>The device appears on the home page and among the sources of the Import page. A phone must be unlocked, with "Transferring images" (PTP) chosen as what USB is used for. Its picture folders are listed, each with a box: the camera folder of a phone starts ticked. What was taken from a device is remembered in the import library, so only what is new is shown the next time. Files are copied, verified and deleted by the rules of a memory card.</p>
+<p>Not yet: films from a device show no preview before they are imported, and an import from a device that was stopped does not start again by itself.</p>
+<h3 id="choosing-what-to-import">Choosing what to import</h3>
+<ul>
+<li>The source is shown as <strong>one line per event</strong>, with a few of its photos. An event is what was taken at one place without a pause of more than a day: a night that runs past midnight stays on one line. Photos that do not say where they were taken are cut after six hours without one. The list can be ordered by date then place, or by place then date.</li>
+<li>The boxes <strong>JPEG/HEIF</strong>, <strong>Raw</strong> and <strong>Videos</strong> choose which files are imported; <em>rangée</em> remembers them. A photo that has only a JPEG is left out when JPEG/HEIF is not ticked, and the page tells how many are. What is left out stays on the card and is never deleted. You can import it later: a raw file then joins its photo.</li>
+<li>Tick the lines to import by clicking or dragging over them.</li>
+<li>Type an <strong>album name</strong>, then click the lines that go in it. Lines given the same name share the album; lines without an album are filed by day.</li>
+<li>Under the album name, three optional fields take a <strong>title, a caption and keywords</strong>. They are written on every photo imported into that album. Photos already in the library are left as they are.</li>
+<li>Lines <strong>already imported</strong> say so, and when. A file whose content is already in the library is not copied again, so importing the same card twice is harmless. A photo in the trash of an album counts as imported until that trash is emptied.</li>
+<li>When another of your libraries holds the photos, the line says so and starts unticked, even if that library is not connected. Tick it to have them in this library too.</li>
+</ul>
+<h3 id="after-the-import">After the import</h3>
+<p>Four boxes at the top of the Import page say what is worked out of the photos once they are imported: <strong>Quality and look-alikes</strong>, <strong>Describe photos</strong>, <strong>Find people</strong>, <strong>Read text</strong>. Describing needs the first one. Their starting state is set in the settings. Nothing is worked out unless a box is ticked; older albums are processed from their menu. See <a href="#what-rangée-works-out-of-photos">What <em>rangée</em> works out of photos</a>.</p>
+<h3 id="copying-or-moving">Copying or moving</h3>
+<p>At the top of the Import page, choose <strong>Copy</strong> or <strong>Move</strong>:</p>
+<ul>
+<li><strong>Copy</strong>: the photos also stay where they are. This is the choice at first; for a card, a phone or a camera, you can change that in the settings.</li>
+<li><strong>Move</strong> from the same disk: the photos change folder and nothing is written again. It is faster and takes no more room. Each file is read once, for its checksum.</li>
+<li><strong>Move</strong> from elsewhere: each photo is copied. Once all are copied and verified, they are deleted from where they were. Nothing is deleted after an import that was stopped or cancelled, nor a file that changed since, nor one that took another name because its own was taken.</li>
+</ul>
+<p><strong>Move</strong> is not offered for a write-protected source. Folders left empty stay where they are. If the power is cut while photos move, <em>rangée</em> finds them again the next time it opens the library, and puts back those that are not in an album yet.</p>
+<p>XMP files, such as those of darktable, go with their photo. When the photo is already in the library, its XMP file stays where it was.</p>
+<h3 id="photos-you-already-have-in-folders">Photos you already have in folders</h3>
+<p><em>rangée</em> does not work in a folder that already holds photos: a new library starts empty. To put old folders in order:</p>
+<ol>
+<li value="1">Press <strong>Start a new library…</strong> and choose an empty folder, on the same disk if you like.</li>
+<li value="2">On the Import page, press <strong>Choose a folder…</strong> and choose the old one.</li>
+<li value="3">Choose <strong>Move</strong>, then name the albums as for any import.</li>
+</ol>
+<h2 id="tasks-and-quitting-while-they-run">Tasks, and quitting while they run</h2>
+<p>The Tasks panel, at the bottom of the window, shows each job with its progress, the time elapsed, the time left and when it should end. A task can be stopped; what it has done stays done. The Log beside it lists what happened file by file. While a task runs, a circle around the icon of the <strong>Tasks</strong> button shows how far it has gone.</p>
+<p>Albums that wait to be processed form a queue in the same panel, one line per album. Arrows move an album earlier or later, a button pauses it, and another stops what is left to do for it. The queue is kept in the library.</p>
+<img src="queue.svg" alt="The queue of albums to process" width="860" height="400">
+<p>Quitting while a job runs asks first:</p>
+<ul>
+<li><strong>Do not quit.</strong></li>
+<li><strong>Quit and stop the tasks</strong>: nothing goes on next time, and the queue of albums is emptied.</li>
+<li><strong>Quit and resume at next launch</strong>: an import, a verification and the albums that wait start again where they stopped, the next time their library is opened.</li>
+</ul>
+<h2 id="messages">Messages</h2>
+<p>The bell, at the top right of the window just left of the menu, keeps what you should know. A dot on it says that there is a message you have not read. A click on it, or Ctrl+M, opens the list, grouped by nature:</p>
+<ul>
+<li><strong>Problems</strong>: a task failed, or files need a look. Told even when the task was short.</li>
+<li><strong>From <em>rangée</em></strong>: a new version, or an important message, written on the website of <em>rangée</em>. It is read once a day. Nothing is sent about you or your photos; the website sees your internet address, as for any page. A switch in <strong>Settings</strong>, <strong>General</strong>, turns it off.</li>
+<li><strong>Late copies and backups</strong>: photos have been waiting for more than a month to go to one of your copies or of your online backups.</li>
+<li><strong>Disks nearly full</strong>: less than 5 % is free on the disk of the import library or on a connected copy.</li>
+<li><strong>Albums still shared</strong>: an album was shared as a web page, or last updated, more than 6 months ago, and whoever has the link still sees it. A click opens the list where you can stop sharing it.</li>
+<li><strong>Finished tasks</strong>: photos you shared are there, or another task you started took more than a minute, and is done.</li>
+<li><strong>Photo challenge</strong>: the themes that Wikimedia Commons, the photo library of Wikipedia, proposes each month. Anyone can take part, with photos that are not there yet. One message a month; a click opens the page of the challenge in your browser. A switch in <strong>Settings</strong>, <strong>General</strong>, turns it off.</li>
+<li><strong>Memories</strong>: your memories of the day. One message a day, which takes the place of the one of the day before.</li>
+</ul>
+<p>A click on a problem opens the Log; a click on another message opens the page it is about. A message counts as new until you open it or mark it as read; it is then shown in grey, and its first button marks it as unread again. The two buttons beside a message mark it as read and delete it; <strong>Mark all as read</strong> and <strong>Delete all</strong> do so for the whole list. A notification on the desktop has the same two buttons. Messages stay until you delete them, even when <em>rangée</em> was closed in between. They are kept on your computer, not in your libraries. A task you stop yourself gives no message.</p>
+<h3 id="reminders">Reminders</h3>
+<p>The month starts at the last backup or sync, or on the last day nothing was waiting: a photo imported today is never late today. A copy that is not connected is reminded of too. A storage that another container fills gives no reminder: there is nothing for you to do.</p>
+<p>A reminder goes by itself once the backup or the sync is done, or once the disk has room again. If you remove it before that, it comes back after a month. The reminder of an album shared as a web page goes once you update the album or stop sharing it. Removed before that, it comes back after 6 months.</p>
+<h3 id="on-the-desktop">On the desktop</h3>
+<p>While you use another program, problems and finished tasks also show as a notification of your desktop. A click on it brings <em>rangée</em> back and opens what it is about. <em>rangée</em> must be open: once closed, it tells nothing.</p>
+<p>In the settings, under <strong>General</strong>, you choose which messages you want, whether the desktop shows them too, and when a copy or a backup is late: after 1, 3 or 6 months.</p>
+<h2 id="memories">Memories</h2>
+<p>Each day, <em>rangée</em> brings back a few of your old photos, up to four memories. They are cards on the home page, and lines under <strong>Memories</strong> in the left panel. A click plays the photos of a memory, fifteen at most, as a sliding mosaic (see <a href="#slideshow">Slideshow</a>). Escape then shows its page, like any other: you can rate the photos, share them or see them full screen. The settings, under <strong>Memories</strong>, let you choose another slideshow, or the page only.</p>
+<p>No AI picks them. <em>rangée</em> goes by what it already knows: dates, places, people, albums, your hearts, then its own rating. With a bit of chance, each day is different, but the choice stays the same all day long.</p>
+<p>Only the best photos come back: those with four or five hearts, or those <em>rangée</em> gave four or five sparkles when you gave no heart. With three hearts, a photo also needs four sparkles, if it was analysed. When an album was not analysed, <em>rangée</em> cannot tell its best photos and picks by chance: analyse it for better memories.</p>
+<h3 id="what-comes-back">What comes back</h3>
+<ul>
+<li><strong>On this day</strong>: photos taken around the same date, one year ago or more. Three photos are enough; all other memories need an album, a place or a time with eight.</li>
+<li><strong>People over the years</strong>: someone you named, in at least two different years.</li>
+<li><strong>People often together</strong>: two people or more you named, on the same photos on at least three different days. Those who have been together over the most years come first.</li>
+<li><strong>Trips and albums</strong>: an album, or a few days in one city, at least six months old.</li>
+<li><strong>Years and seasons</strong>: a year or a season that is over. The year that ends counts from 26 December.</li>
+</ul>
+<p>A memory that was shown rests for three months, while there are others. When there is nothing to show, there is no card. Videos, photos that do not say when they were taken and photos marked for the trash never come back. A memory never holds two photos that show nearly the same thing, nor two taken within a minute: it would rather be short. With fewer than three photos left, there is no memory.</p>
+<h3 id="hiding-a-memory-or-a-person">Hiding a memory or a person</h3>
+<p>Some photos are better left alone. The button with three dots on a card offers <strong>Do not show this memory again</strong>, and, for someone, not to show that person again. The photos of a hidden person come back in no memory at all, but they stay in their albums. The settings, under <strong>Memories</strong>, list what you hid; <strong>Show again</strong> brings it back. There you also choose which kinds you want, or turn all memories off.</p>
+<p>What was shown and what you hid are kept on your computer, not in your libraries.</p>
+<h3 id="the-small-line-under-the-title">The small line under the title</h3>
+<p>It tells the dates or the number of photos. If you prefer, a model can write it, to recall what the photos show: turn on <strong>Have the LLM write the small line</strong> in the settings, under <strong>Memories</strong>. It is off at first, and needs Ollama. The model for posts writes the line from the captions, never from the photos. A memory with fewer than three different captions keeps its plain line. Point at a card to see which model wrote its line. Like all that a model writes, it can be wrong.</p>
+<h2 id="browsing">Browsing</h2>
+<h3 id="the-left-panel">The left panel</h3>
+<p>It lists the library by albums, dates, memories, places, people, keywords and cameras. A click on <strong>Albums</strong> opens the page of the albums, one on <strong>Dates</strong> the Timeline, one on <strong>Memories</strong> the cards of the day, one on <strong>Places</strong> the map, and one on <strong>Keywords</strong> the keyword cloud.</p>
+<p><strong>Albums</strong> shows the albums by year, the latest year first. The latest year is open at first, the others are folded: the arrow opens them. A click on a year shows all its photos. An album over several years stands above the years. Photos in no album are at the end of their year, by day. An album that has several folders is a tree: the album, then its years, months and days.</p>
+<p>The small button at the right of <strong>Albums</strong> sorts them: by date, by name, by number of photos, or by the average of the hearts you gave, up or down. By anything but the date the years go away: the albums are one list, and the photos in no album are together at its end, under <strong>No album</strong>. Capitals and accents do not count in a name. An album where no photo has hearts comes last; leave the pointer on an album to read its average. The automatic rating is not offered: it compares the photos of one album with each other, so that every album has about the same average.</p>
+<p><strong>Dates</strong> shows the years, their months, then the days of each month. The button at its right puts the oldest or the latest first.</p>
+<h3 id="the-location-field">The location field</h3>
+<p>At the top of the window. Type part of an album name, a date such as <code>2026-08</code>, a search, or a command such as <code>import</code>, then press Enter. Back and forward work as in a web browser, and any page can be bookmarked. <strong>Home</strong> and <strong>History</strong> are on its left, after Back and Forward. On its right are <strong>Bookmarks</strong>, <strong>Import</strong>, <strong>Settings</strong>, the bell and the menu. What is planned and not built yet is shown in grey, at its future place.</p>
+<p><strong>Documentation</strong>, in the menu and on the home page, opens this text in a window of its own, which stays above that of <em>rangée</em>. Its index is on the left. The list at the top changes its language: <strong>Automatic</strong> is that of <em>rangée</em>.</p>
+<p>The field at the top left, or Ctrl+F, searches the text. It finds the texts that hold all the words you type; the beginning of a word is enough, and accents and capitals do not matter. Enter goes to the next one, Shift+Enter to the one before. The index keeps only the parts where something was found.</p>
+<h3 id="the-timeline">The Timeline</h3>
+<p>Every photo of the library on one page, the oldest first, or the latest: the button at the right of <strong>Dates</strong> chooses. The first photo of each day carries its date. Small pictures are read as the page comes to them, so a library of tens of thousands of photos opens as fast as a small one.</p>
+<h3 id="the-ruler">The ruler</h3>
+<p>On the Timeline, and on the page of a year, a month or a day, a ruler between the photos and the scroll bar shows the time from the first photo of the page to the last.</p>
+<ul>
+<li>The date and the time of the first photo and of the last one are always written, at its two ends. The oldest is at the top when the oldest photos come first.</li>
+<li>A mark tells the date of the photos you are looking at, and moves as you scroll. Around it time is stretched, so that days and hours can be read. Everywhere else it is even: a year takes as much room as another, with photos or without.</li>
+<li>The grey bars tell when you took photos: one bar for each day, longer when there are more photos. No bar: no photo that day. On a page of a few days, there is a bar for each hour.</li>
+<li>Click on a date, or drag along the ruler, to go there.</li>
+</ul>
+<h3 id="the-page-of-the-albums">The page of the albums</h3>
+<p>A table of all the albums: their dates, their photos, their size, how many photos are analysed and how many are marked for the trash. For each copy, a column tells whether the album is there; for each storage, a column tells how its backup stands and what it costs. Both let you choose whether the album goes there. A click on an album opens it; a click on the title of one of the first columns sorts the table. The <strong>3-2-1 rule</strong> column tells whether each album follows it.</p>
+<h3 id="the-list-of-photos">The list of photos</h3>
+<ul>
+<li>Photos are shown as a grid of pictures; a slider at the bottom right sets their size. At its right end, each row holds one photo.</li>
+<li>Left and Right make the photos smaller or larger. Up and Down go one row up or down. Page Up and Page Down go to the photo before or after, one by one.</li>
+<li>Above them, the first line changes what is seen: photos, videos or both, look-alikes together or apart, quality or not. Each is a box to tick; photos and videos cannot both be left out. The second line acts on the selected photos: rating, label, <strong>Compare</strong>, <strong>Analyse</strong>, <strong>Share</strong>, <strong>Copy</strong>, <strong>Move</strong>, <strong>Open with</strong> and the trash. A right click on a photo offers the same.</li>
+<li>Pointing at a photo tells its size, date, album and when it was last verified.</li>
+<li>The tick at the lower right of a photo selects it along with those already selected. Once several are selected, a click on another adds it and a click on a selected one takes it away. Shift and a click select all the photos from the last one selected to this one. Escape unselects them all.</li>
+<li>A double click opens the photo: in <em>rangée</em>, or in the program chosen in the settings.</li>
+</ul>
+<h3 id="filtering-a-page">Filtering a page</h3>
+<p><strong>Filter</strong>, on the first line above the photos, shows only some photos of the page: by your rating (so many hearts or more, or none), by the automatic rating (so many sparkles), by colour label, camera, lens, keyword and person. What is offered is what the photos of the page have.</p>
+<ul>
+<li>A photo must match each kind of thing you ask for. Of several labels, cameras, lenses, keywords or people, one is enough.</li>
+<li>Keywords are a tree, as in the left panel. An arrow opens a branch or a group; its box ticks all the keywords under it, and shows a dash when only some are ticked.</li>
+<li>When there are more than ten people, they are in groups of ten at most, by alphabetical order. A group is named by the first letters of its first person and of its last, such as <strong>BEN…CHL</strong>. It opens and is ticked like a group of keywords.</li>
+<li>The title tells how many photos are shown, such as "12 of 340 photos". <strong>Clear the filter</strong> shows them all again; so does going to another page.</li>
+<li>A photo you rate or label while the filter is on stays there until you change the filter or the page.</li>
+<li>What acts on the whole page, such as <strong>Analyse</strong> without a selection or the trash, acts on the photos shown only.</li>
+</ul>
+<h3 id="one-photo">One photo</h3>
+<p>The viewer shows the photo as large as the window. The arrows go to the previous and next photo; Ctrl and the wheel, or two fingers on a trackpad, enlarge it. A video opens the same way, with a play button and a time bar: Space plays or pauses.</p>
+<p>The screen button, or F11, shows the photo alone on the whole screen; from the list, F11 opens the selected photo that way, and so does the screen icon at the top right of the photo under the pointer. The arrows and the keys 0 to 5 work there; once you press one of these, the hearts and the sparkles show until you leave the whole screen. F11 or Escape comes back to the window.</p>
+<h3 id="slideshow">Slideshow</h3>
+<p><strong>Slideshow</strong>, in the bar at the bottom beside the slider for the size of the pictures, plays the photos of the page on the whole screen. If several are selected, only those play; if one is, it starts from that one. Videos are left out. After the last photo it starts again, and the screen does not go to sleep.</p>
+<p>The small arrow beside the button lists three modes; <em>rangée</em> remembers the last one you used:</p>
+<ul>
+<li><strong>Photos</strong>: each photo is shown whole and does not move.</li>
+<li><strong>Moving photos</strong>: each photo fills the screen and comes closer, goes away or slides, towards the faces if <em>rangée</em> found some. Its edges may leave the screen.</li>
+<li><strong>Sliding mosaic</strong>: photos of different sizes fill a grid of three squares by three. Others slide into their place, most often one by one, here and there. With fewer than ten photos the grid is smaller, so that none is seen twice. The edges of a photo may be cut; faces stay in view when <em>rangée</em> found them.</li>
+</ul>
+<p>The title of the page or of the memory shows over the first photo, in all three modes. Under it is when the photos were taken, or how many they are when the title is a date.</p>
+<p>The name of the place where a photo was taken shows at the bottom right, when the photo holds its position. The mosaic does not show it: it has several photos at once.</p>
+<p>Space pauses. The Left and Right arrows go to the photo before and after, or have one photo of the mosaic come or leave. 1, 2 and 3 change the mode, and Escape comes back to the page. Moving the mouse shows a bar with the same choices.</p>
+<p>How long each photo stays, from 1 to 12 seconds, is set in the settings, under <strong>General</strong>. It is 3 seconds at first. The mosaic changes faster or slower with it.</p>
+<h4 id="music">Music</h4>
+<p>Slideshows play music, in random order, once you have downloaded it: under <strong>General</strong> in the settings, <strong>Download music</strong> lists the pieces, each with its author and its licence, and waits for you to accept them. For now there are two piano pieces, in the public domain: more music comes later.</p>
+<p>Whose piece it is shows for a moment when it starts. It shows again when you move the mouse. Click the title, the author or the licence to open its page: the slideshow pauses meanwhile. The speaker in the bar, or M, turns the music off and on; pausing the slideshow pauses it too. The full list, with its links, is in <strong>About rangée</strong>, under <strong>Legal</strong>. To have silent slideshows again, press <strong>Delete the music</strong> in the window where you downloaded it.</p>
+<h3 id="mosaic">Mosaic</h3>
+<p><strong>Mosaic</strong>, beside <strong>Slideshow</strong>, puts several photos together in one picture, to print it, send it or keep it. If two or more photos are selected, it takes those; otherwise the 30 best of the page, by your hearts, then by the automatic rating, and only one of those that look alike. You can ask for fewer, or more, up to 200; if more are selected, it takes the 200 best of them. It works for a memory too. Videos and photos marked for the trash are left out.</p>
+<p>All squares of the grid are the same. A photo takes one, or two side by side or one above the other. It is cut to fill them, but never through the eyes or the mouth of someone: a photo that cannot be cut that much keeps an empty band on two sides. With <strong>Disable all AI</strong>, <em>rangée</em> does not know where the faces are, and every photo is shown whole.</p>
+<p>The title goes in a bar below the photos, in a tile among them, or nowhere. You can change it, and the caption under it. The caption tells the dates; with <strong>Enable LLM for everything</strong>, a model proposes another one if enough photos have a caption of their own. It sees no photo, and what you type stays.</p>
+<p><strong>Background</strong> is black or white, between the photos and around them. White suits a picture to print, and takes less ink.</p>
+<p><strong>Another arrangement</strong> places the same photos differently. Then:</p>
+<ul>
+<li><strong>Save to an album…</strong>: the mosaic becomes a photo of the album you choose, so it is seen, shared, copied and backed up with it. It takes the date of its latest photo. <em>rangée</em> never puts one of its mosaics in another, nor in a memory.</li>
+<li><strong>Copy</strong>: to paste it in a message or a document.</li>
+<li><strong>Export…</strong>: a JPEG file in the folder you choose.</li>
+</ul>
+<p>Your photos are not changed.</p>
+<h3 id="the-right-panel">The right panel</h3>
+<p>Ctrl+I shows what is known of the selected photos: name, formats, size, dates, album, position with a small map and the name of the place, what the camera wrote (camera, lens, exposure), what <em>rangée</em> worked out, and the fields you can fill.</p>
+<p>When no photo is selected, the panel tells of the whole page: how many photos, when they were taken, their size, how many you and <em>rangée</em> rated, their albums, their cameras and the people named on them. With a filter on, it tells of the photos shown. A map shows where they were taken. At the end, very small pictures show the best photos first: by your rating, then by <em>rangée</em>'s. Those that look like a better one come last. A click on one goes to that photo.</p>
+<p>For an album, the panel also tells of each copy whether the album is there, and of each storage how its backup stands and what it costs. Both let you choose whether the album goes there.</p>
+<p>The panel is in nine sections: Annotations, Quality, People, Text in the photo, Shared and described, File, Camera, Other EXIF fields and Place. A click on a title folds or opens its section, and each stays as you left it. A section with nothing to say is not shown. Without a selected photo, the sections are Details, Places, Sharing, Copies and backups, Wikimedia Commons and Best photos.</p>
+<h3 id="anamorphic-lenses">Anamorphic lenses</h3>
+<p>Such a lens squeezes the picture along its length. Under <strong>Analysis</strong>, the settings have a table of these lenses with their ratio; <em>rangée</em> then shows their photos as they should be, small pictures included. With 1.6, 7728×5152 becomes 7728×3220. <strong>Add a lens…</strong> offers the other lenses of the photos you imported, and the bin takes a lens out of the table. A lens whose name says "anamorphic" and a number is added by itself.</p>
+<p>The files are never changed. The ratios are kept in the library, in <code>.rangee/LENSES</code>. Immich is sent a corrected copy, as a JPEG that keeps the date, the camera and the position; raw files are sent as they are. Other software still shows the picture squeezed. A picture that is already more than twice as long as wide is taken for one put right elsewhere.</p>
+<h3 id="photos-that-name-the-wrong-lens">Photos that name the wrong lens</h3>
+<p>A lens without contacts tells the camera nothing: the camera writes the lens last chosen in its menu, which may not be the one you used. <em>rangée</em> looks at the photos that say no aperture, and only at those. When their faces are analysed, it judges them together with the photos taken along with them:</p>
+<ul>
+<li>faces squeezed or not tell an anamorphic lens from the others;</li>
+<li>a face that fills the picture hardly comes from a very wide lens;</li>
+<li>photos taken a few seconds apart have the same lens.</li>
+</ul>
+<p>The photo itself then asks <strong>Wrong lens?</strong>, with the lens it names. Below, <strong>Ignore</strong> keeps that lens and ends the doubt, the next button accepts the lens it probably was. <strong>Other</strong> lists your other lenses without contacts, then <strong>No lens</strong>, for a photo that is to name none, and <strong>Add a new one…</strong>. A lens you add can be chosen for the other photos at once. An answer may settle the photos taken along with it.</p>
+<p>The right panel says too <strong>Probably wrong lens</strong>, why, and has the same choices, for one photo or all those selected. On a photo that is not doubted, <strong>Choose the lens</strong> offers them all, the one the camera wrote included. The filter shows only the doubted photos with <strong>Probably wrong lens</strong>.</p>
+<p>The photo files are not changed. The lens you choose is written in the XMP file (<code>exifEX:LensModel</code> and <code>exif:FocalLength</code>), and used everywhere: lists, search, filter, and the ratio of an anamorphic lens. Nothing is said of photos without a face nor a neighbour to judge them by, and <em>rangée</em> can be wrong: nothing changes until you accept.</p>
+<h3 id="copying-a-photo">Copying a photo</h3>
+<p><strong>Copy</strong>, above the photos or in the menu of a photo, offers two copies:</p>
+<ul>
+<li><strong>Image to clipboard</strong> makes a JPEG of the photo, whatever its format, to paste into a message or a document. Under <strong>General</strong>, the settings say how: its largest size (2048 pixels at first; the choices are those of the shared photos), its quality (85 %), and whether it carries metadata: all of it, all but the location, or none, which is the usual choice. They also tell what such an image weighs, from a few photos of the library.</li>
+<li><strong>Files to clipboard</strong> copies the original files of the selected photos, as they are, to paste into a file manager.</li>
+</ul>
+<h2 id="sorting-photos">Sorting photos</h2>
+<h3 id="hearts-and-colour-labels">Hearts and colour labels</h3>
+<p>Click one of the five hearts on a photo to give it that many, without selecting it first; a click on the same one takes them away. The line above the photos and the right panel do it, and the labels, for all the selected photos. Keys 0 to 5 give the selected photos that many hearts. F1 to F5 give a colour label (red, yellow, green, blue, purple); the same key takes it away. Both work in the list, in the viewer and when comparing.</p>
+<h3 id="title-caption-and-keywords">Title, caption and keywords</h3>
+<p>The right panel has a field for each, kept when Enter is pressed or the field is left, for one photo or several at once. Keywords are typed with commas between them. The left panel lists every keyword in use. <em>rangée</em> knows about 11,000 common words: it shows them in your language and writes them in English in the files, so that a thing has one word whoever wrote it. Typed in French, “ceinture” is written “belt”. A word it does not know, such as a name, is written as you typed it.</p>
+<h3 id="keywords-in-a-tree">Keywords in a tree</h3>
+<p>Keywords are sorted in ten branches: People, Activity and event, Place and setting, Nature, Object, Building and art, Brand and text, Look, Mood, and Unsorted. All but the last have groups, so that a keyword is on the third level: Object, then Furniture, then <code>chair</code>. A click on a branch or a group shows its photos; its arrow opens it.</p>
+<p>A click on <strong>Keywords</strong>, in the left panel, shows them all in one cloud, in alphabetical order. The more photos a keyword has, the larger it is, and its colour is that of its branch. Branches and groups stand there too: branches are in very bold letters, groups in bold ones, keywords in thin ones. A click on a word shows its photos, and the left panel opens at the place of that word in the tree.</p>
+<ul>
+<li><em>rangée</em> knows the place of the 11,000 words it can give, and sorts them by itself, without a model. The other keywords, such as names you type, are sorted by the model that writes texts, from the words alone; without a model they stay in Unsorted.</li>
+<li>To move a keyword, drag it onto a branch or a group, or right click it and choose <strong>Move to…</strong>, where you can also make a group. The model never moves it again.</li>
+<li>The tree is kept once in the library, in <code>.rangee/KEYWORDS</code>. The XMP files hold the plain keywords as before, and beside them the sorted ones with their parents (<code>Object|Furniture|chair</code>), for software that shows a tree. There the names of the branches are always in English.</li>
+</ul>
+<h3 id="comparing-side-by-side">Comparing side by side</h3>
+<p>With 2 to 16 photos selected, the C key or the Compare button shows them together.</p>
+<ul>
+<li>The wheel, the keys <code>+</code> and <code>-</code>, or the buttons above enlarge and shrink; <code>*</code> shows whole photos again. Dragging moves.</li>
+<li>With <strong>Enlarge and move together</strong> on, all photos follow the one you act on. Switch it off to handle one alone.</li>
+<li>A click chooses a photo, shown by its frame: hearts, labels and Delete act on it.</li>
+<li>The screen button at the top right of the photo under the pointer shows that photo alone on the whole screen. There the arrows go through the photos compared; F11 or Escape comes back to the comparison.</li>
+<li>Escape goes back to the list.</li>
+</ul>
+<h3 id="throwing-away-in-two-steps">Throwing away, in two steps</h3>
+<p><strong>Why mark first?</strong> To sort a big shoot fast. With hundreds of photos to go through, you mark those you do not want without stopping to be sure of each. Then you think again: the marked photos are still there, beside the others, and one key takes the mark back. You move them to the trash all at once, when you are sure.</p>
+<ol>
+<li value="1">Delete or Backspace <strong>marks</strong> the selected photos: a dashed red frame and a trash icon. The same key takes the mark away. The <strong>Mark for the trash</strong> button does it too, and says <strong>Unmark</strong> for photos already marked. They stay in place, greyed.</li>
+<li value="2"><strong>Move to trash</strong> moves all marked photos, each with all its files, to the trash of their album. <strong>Unmark all</strong> takes every mark away instead.</li>
+</ol>
+<p><strong>Trash of this album…</strong>, above the photos of an album, lists what its trash holds, puts photos back as they were, and empties it. Emptying the trash is the only way <em>rangée</em> deletes a photo from the library.</p>
+<p>The three buttons have three icons: a closed bin marks, an arrow going into a bin moves, and an arrow coming out of a bin opens the trash.</p>
+<h3 id="albums">Albums</h3>
+<p>A right click in the album list makes a new album, renames one, or deletes one after asking. See below what copying and deleting do. Photos dragged from the list onto an album move there with all their files; image files dragged from elsewhere onto an album are imported into it.</p>
+<p><strong>Move</strong>, above the photos or in their menu, asks which album the selected photos go to: type part of its name, or the name of a new album. <strong>No album</strong> puts them back in the folders by day. A photo is in one album only, so it leaves the one it was in. What you and <em>rangée</em> know of it goes along. A photo stays where it is when the album already holds one of that name.</p>
+<p><strong>Undo</strong>, at the bottom of the window, puts the photos back, dragged ones too. It stays there until <em>rangée</em> has something else to say. An album made for them, now empty, goes to the trash of the library.</p>
+<h3 id="albums-and-the-other-libraries">Albums and the other libraries</h3>
+<p><em>rangée</em> remembers the albums of every library it opened, with four small pictures of each. Those that no open library holds are in grey, in the left panel and on the page of the albums. The eye, beside <strong>Albums</strong>, shows or hides them.</p>
+<p>A click on a grey album opens a page about it: its pictures, the libraries and the online backups that hold it, and whether it follows the 3-2-1 rule. If one of these libraries is connected, <strong>Open this library and the album</strong> shows it; your new photos keep going to the import library. The right panel tells the 3-2-1 rule for the albums of the open libraries.</p>
+<p>In the menu of an album, with a right click:</p>
+<ul>
+<li><strong>Copy to another library</strong> copies it to a connected copy of the library. On a grey album, <strong>Copy to this library</strong> brings it here.</li>
+<li><strong>Delete this album…</strong> asks from where. <strong>Delete from this library only</strong> reads each photo again in another connected library that holds the album, then deletes it here for good. A photo that is missing or damaged there stays here. <strong>Delete from everywhere</strong> moves the album to the trash of this library and of the connected copies. It can then only be taken back by hand. Unplugged copies follow at their next sync, and online backups keep it.</li>
+<li><strong>Forget the disconnected libraries that hold it…</strong> has <em>rangée</em> no longer count these copies. On a grey album, <strong>Forget this album…</strong> takes it off the list. No photo is deleted, and what was forgotten comes back when the library is connected again.</li>
+</ul>
+<p>Copying an album, or deleting it from this library only, syncs the two libraries entirely, not only this album. <strong>Delete from this library only</strong> is grey in a library that keeps all the albums, and when no other library that holds the album is connected.</p>
+<h2 id="what-rangée-works-out-of-photos">What <em>rangée</em> works out of photos</h2>
+<p>Four jobs can run on an album. Each is asked for on the Import page, or later from the menu of an album.</p>
+<h3 id="quality-and-look-alikes">Quality and look-alikes</h3>
+<p>This helps you sort when there are many photos. After a burst, or a day with hundreds of photos, ten pictures may look the same, and finding the one that is sharp and where nobody blinks means opening them one by one. <em>rangée</em> looks at them all first: it groups those that look alike, puts the best first, and shows which are blurred, too dark or with closed eyes. It is only a help. It throws nothing away: you choose, and a blurred photo may be the one you love.</p>
+<p>Each photo is measured on a reduced picture: how sharp it is, how much of it is too bright or too dark, and, when a face is found, how sharp its eyes are and how wide its smile. The photos of an album are then compared with one another and given 1 to 5 sparkles, the best always 5.</p>
+<ul>
+<li>The sparkles are drawn as a row of five, full then hollow. The hearts you give are a row of five above them. They are hollow when you gave none.</li>
+<li>Photos of one album taken within a minute of each other, whose pictures match but for a small move, form a group of <strong>look-alikes</strong>, and each shows how many they are (<code>≈ 7</code>).</li>
+<li><strong>Group</strong>, above the photos, puts the photos of a group side by side, each in a frame of the same colour. The first says how many they are. The best comes first. No other photo is on their line. Nothing is hidden: you see them all and choose. Clicking the mark selects the whole group, and C then compares it. Unticked, each photo stays at its own time.</li>
+<li>The settings have a slider for how alike photos must be.</li>
+</ul>
+<p>What was measured can be seen in two places:</p>
+<ul>
+<li>The <strong>Quality</strong> section of the right panel has a spider web and eleven bars, then a histogram of the colours. Three of the bars are about the face, when there is one: how sharp the eyes are, how open they are, and the smile. In a group, the most closed eyes count: one person looking down is enough.</li>
+<li><strong>Quality</strong>, above the photos, lays the same over each photo of the list, with its colours under it. Each click, or Q, goes from nothing to the web, then to the bars, then to nothing again; its box shows which. Over a photo opened alone, on the whole screen too, it is at the bottom left.</li>
+</ul>
+<p>Each bar compares the photo with its album alone. The worst of the album has a tiny red bar, the best a full green one. In between, the bar grows and goes from red to yellow, then to green. A bar is not a mark: in an album of sharp photos, the least sharp still has a red one.</p>
+<p>With the web or the bars, small squares show on the photo what was measured: one around each eye, and one around the mouth of the main face. Their colour is that of the bar: red for the most closed eyes or the smallest smile of the album, then yellow, and green for the best. On a group photo, the eyes of every face that is clear enough have their squares. On photos analysed before <em>rangée</em> drew squares, choose <strong>Analyse</strong>, then <strong>What is missing</strong>, once.</p>
+<p>Two more bars are told by the photo at its full size and by the camera. <strong>Little grain</strong> looks at the smooth parts of the picture. It says nothing when the camera was asked to add grain, as on film. <strong>Straight</strong> says by how many degrees the camera leaned. Only some cameras write it, such as the Fujifilm X-T6. It is only shown, and never counts in the sparkles.</p>
+<p>The percentage over the photo, also in the right panel, is its <strong>average score</strong>: all its measures taken together, the sharpness of the subject and the eyes counting most. The sparkles are given from it.</p>
+<p>A photo that has look-alikes also shows its rank among them: <code>#2/5 · 73 %</code> is the second best of five. The percentage tells how good it is next to those five only, all measures taken together.</p>
+<h3 id="find-people">Find people</h3>
+<p>Faces are looked for in each photo, and kept to group them by person. See <a href="#people">People</a>.</p>
+<h3 id="read-text">Read text</h3>
+<p><em>rangée</em> reads what is written on your photos: signs, menus, posters, tickets. You then find a photo by a word you saw on it. See <a href="#searching">Searching</a>.</p>
+<ul>
+<li>The right panel shows what was read, under <strong>Text in the photo</strong>, with a button to copy it.</li>
+<li>This text is kept apart. It never goes into your titles, captions or keywords, nor into the XMP files.</li>
+<li><em>rangée</em> reads languages written in Latin letters, Chinese and Japanese. It does not read other letters, such as Korean, Arabic or Russian ones.</li>
+<li>It makes mistakes: a wrong letter, a word cut in two, small or blurred text missed. Searching accepts a few wrong letters.</li>
+<li>It takes about 2 seconds per photo. That is why its box on the Import page is not ticked at first. Videos are not read.</li>
+<li>What is written on a photo of a passport or of a letter becomes searchable too. It stays in your libraries and in your copies.</li>
+<li>The reading is done by a small model inside <em>rangée</em>, PP-OCRv5, not by an LLM. In our tests, the LLMs sometimes wrote words that were not on the photo.</li>
+</ul>
+<h3 id="describe-photos">Describe photos</h3>
+<p>A model that sees pictures writes a title (a few words), a caption (one factual sentence) and up to twelve keywords for each photo. <em>rangée</em> holds no such model: it asks <a href="https://ollama.com">Ollama</a>, a separate program that runs models on your computer. The settings list the models Ollama holds that can look at a picture. <a href="ai.html#installing-ollama">How to install it</a>.</p>
+<ul>
+<li>Only an empty title, an empty caption and empty keywords are filled: what you typed is never replaced. Photos described before <em>rangée</em> wrote titles get one when you choose <strong>Analyse › What is missing</strong>.</li>
+<li>Photos that are nearly the same picture get one description, written for the sharpest. This is stricter than for look-alikes.</li>
+<li>The model may only use words of the list of Open Images: “belts” becomes “belt”, and a word that is not in the list is dropped. A word without a translation is shown in English.</li>
+<li>The right panel names the model that wrote a text. A text you changed is yours from then on.</li>
+</ul>
+<h3 id="choosing-what-ai-does">Choosing what AI does</h3>
+<p>AI does four things in <em>rangée</em>. You choose which ones it may do.</p>
+<ul>
+<li><strong>Recognising faces</strong>: it finds the faces in your photos, groups the photos of the same person, and sees smiles and open eyes. This is part of <em>rangée</em>: there is nothing to install.</li>
+<li><strong>Reading</strong>: it reads what is written on your photos, such as a sign or a menu, so that you find them by it. This too is part of <em>rangée</em>.</li>
+<li><strong>Understanding</strong>: it looks at a photo and finds its keywords, sorts the keywords you typed, understands the sentences you type in the address bar, helps you write scripts, and answers the questions of your scripts.</li>
+<li><strong>Writing texts</strong>: it writes captions, titles and the text of your posts, translates them, and can write a line about your memories. An AI that understands and writes is called an LLM. It runs in Ollama, a separate program that you install.</li>
+</ul>
+<p>The settings, under AI, offer four choices:</p>
+<ul>
+<li><strong>Disable all AI</strong>: AI recognises no faces, reads no text on photos and writes nothing. You write captions, keywords and posts yourself.</li>
+<li><strong>Disable LLM</strong>: AI recognises faces and reads the text on photos, but writes nothing. You write captions, keywords and posts yourself. Ollama is not used.</li>
+<li><strong>Enable LLM, but not to write texts</strong>: AI recognises faces and reads the text on photos. The LLM finds and sorts keywords, understands what you type in the address bar, and helps with scripts. You write captions, titles and posts yourself. Ollama must be installed.</li>
+<li><strong>Enable LLM for everything</strong>: The same, and the LLM also writes texts: captions, titles, posts and the lines of memories. Ollama must be installed.</li>
+</ul>
+<img src="ai.svg" alt="What AI does in rangée, depending on your choice" width="1000" height="976">
+<p>Sharpness, light, the automatic rating and look-alikes work in all four cases: they are calculated, without AI. Turning AI off erases nothing: names, captions and keywords stay.</p>
+<p>What needs the AI you turned off is switched off too. A small text under it says why, with a link to this choice. When you turn the AI on again, everything is back as you had set it, and the albums that were waiting go on.</p>
+<p>In all four cases, the AI runs on your computer only. No photo and no text is sent to an AI online. Only you can change that, by typing the address of another computer under Ollama. The only other exception is <a href="#letting-an-ai-assistant-in">an AI assistant of your own</a>, if you let one look at your photos.</p>
+<p><a href="ai.html">AI tools for <em>rangée</em></a> tells how to install Ollama, which models to choose from, which languages they write, and what the temperature is.</p>
+<h3 id="asking-redoing-erasing">Asking, redoing, erasing</h3>
+<ul>
+<li><strong>Analyse</strong>, then <strong>What is missing</strong>, above the photos, or the A key, runs the four jobs on the selected photos, or on all those shown when none is selected. Only what is missing is worked out.</li>
+<li>A photo not analysed yet shows five grey sparkles: a click on them analyses that photo. Once its quality is known they take the accent colour, one to five of them full.</li>
+<li>A whole album waits in the queue of the Tasks panel; a few photos are processed at once.</li>
+<li><strong>Analyse</strong> is also in the menu of an album and of a photo. <strong>All again</strong> and <strong>Erase the results</strong> ask which of the four jobs is meant. <strong>All again</strong> takes all the photos shown when none is selected; <strong>Erase the results</strong> only acts on selected photos.</li>
+<li><strong>All four</strong>, under <strong>All again</strong>, does the four jobs again in one go. Those that need an AI you turned off are left out.</li>
+<li><strong>Erase the results</strong> takes away what <em>rangée</em> worked out and keeps what you said: your hearts, the texts you typed, the faces you named.</li>
+<li>The right panel has a line for each job: its result, "Not analysed", "Waiting to be analysed", "Paused", or "Being analysed" with the time it should end. A right click on a waiting line offers <strong>Analyse this album first</strong>.</li>
+</ul>
+<h2 id="people">People</h2>
+<p>The left panel has a People section: the people you named, then the groups of faces that look like one person and that nobody named yet, then the faces like no other, then those you set aside.</p>
+<p>A line opens a page with the faces:</p>
+<ul>
+<li><strong>Save name</strong> gives the name typed to the selected faces, or to every face of the page when none is selected. Giving the name of someone else makes one person of the two.</li>
+<li>Faces that look like someone you named are shown on that person's page with a "?". Nothing is named without you: <strong>Yes, it is</strong> names them, <strong>No, it is not</strong> sends them back for good.</li>
+<li><strong>Set aside</strong> is for what is not a face, or for people you do not want to name; <strong>Take back</strong> undoes it.</li>
+<li><strong>Photos</strong> shows the photos of the person.</li>
+<li>A right click on a face offers the same, plus <strong>Show the photo</strong> and <strong>Mark the photo for the trash</strong>.</li>
+<li>A right click on a line of the People section offers <strong>Rename…</strong>, <strong>Merge with…</strong> and the rest for all its faces.</li>
+</ul>
+<p>The People section of the right panel does it too, for the photo selected: beside each face found, type the name and press Enter. The names you use already are offered as you type; an empty name takes it away. Where <em>rangée</em> thinks it knows the face, it asks.</p>
+<p>What you say is used at once:</p>
+<ul>
+<li>Each face named or confirmed helps <em>rangée</em> know that person. From five faces on, it asks for faces as alike as theirs are to one another.</li>
+<li>A face refused also keeps away the faces that look more like it than like that person.</li>
+</ul>
+<p>Limits: two people who look alike may be put in one group; a face far away, hidden or seen from behind is not found; a photo moved to another album is looked at again there, and the names of its faces are lost.</p>
+<h2 id="places-and-the-map">Places and the map</h2>
+<ul>
+<li>When a photo says where it was taken, <em>rangée</em> files it under its country and its town. It finds them by itself, among the 160,000 towns that come with it: nothing is sent, and no connection is needed.</li>
+<li>A rough map comes with <em>rangée</em> too: countries, larger towns, main roads and rivers, in your language. Nobody learns which places you look at.</li>
+<li>For more towns and roads, press <strong>Download the detailed map</strong> under <strong>Places</strong> in the settings. It weighs about 65 MB, then works without the internet too. Many cameras do not write where a photo was taken: if yours does not, you do not need it. <strong>Delete the detailed map</strong> takes you back to the rough one.</li>
+<li>To see the streets, and to name the district or the village, turn on <strong>Use the online map and place names</strong> in the settings. The map then comes from OpenStreetMap, and a place-name service names the places. Places that already have a name keep it.</li>
+<li>The <strong>Map</strong> shows the photos where they were taken. Photos close to each other share a circle that tells how many they are; a click opens the place.</li>
+<li>A photo <strong>without a position</strong> takes, when imported, the position of the photo nearest in time (an hour at most by default), and is marked as having borrowed it. Why: many cameras get their position from your phone, over Bluetooth. That connection sometimes drops for a while: some photos then have no position, though those taken just before and just after have the right one. Borrowing fills these gaps.</li>
+<li>Photos already in the library that could borrow one are listed under <strong>Can borrow</strong>: accept for all or one by one, refuse, or set the position by typing coordinates or a place name.</li>
+<li>Positions are written in <em>rangée</em>'s own files, never in the photos.</li>
+</ul>
+<h2 id="cameras">Cameras</h2>
+<p>At import <em>rangée</em> keeps what each photo says of the camera, the lens, the focal length, the aperture, the exposure time, the ISO and the flash. The left panel has a Cameras section: each camera with its photos, which is how photos of a phone are told from those of a camera. Under each camera come its lenses. Albums imported before this was kept are read once, when their library is opened.</p>
+<h2 id="searching">Searching</h2>
+<p>Type in the location field. Several terms narrow the result: a photo must match them all.</p>
+<ul>
+<li><code>hearts:4</code> (exactly 4), <code>hearts:4+</code> (4 or more), <code>hearts:0</code> (none).</li>
+<li><code>label:red</code>, or <code>yellow</code>, <code>green</code>, <code>blue</code>, <code>purple</code>, <code>none</code>.</li>
+<li><code>person:Lou</code>, or <code>person:"Sarah B."</code>.</li>
+<li><code>camera:x-t4</code>, <code>camera:none</code>, <code>lens:23mm</code>, <code>lens:none</code>.</li>
+<li><code>iso:400</code>, <code>iso:3200+</code>, <code>iso:100-400</code>.</li>
+<li><code>focal:23-35</code>, <code>aperture:2.8</code>, <code>exposure:1/250</code>, <code>flash:yes</code>.</li>
+<li><code>date:2024</code>, <code>date:2024-07</code>, <code>date:2024-07-14</code>, or from one to another: <code>date:2023-2024</code>, <code>date:2024-06..2024-08</code>.</li>
+<li><code>place:Paris</code>: the country, the city or the district, or part of its name.</li>
+<li><code>text:miyako</code>: only what is written on the photo itself. Capitals and accents do not count. A word of 6 letters or more may have one letter read wrong, and from 9 letters two. Quotes keep several words together: <code>text:"mon cher Watson"</code>.</li>
+<li><code>kind:video</code> for videos only, <code>kind:photo</code> for everything else.</li>
+<li>Plain words find the photos that have the word as a keyword, or inside their title, their caption, the name of someone they show or the text written on them. Quotes keep several words together. A keyword is found in your language and in English.</li>
+</ul>
+<p>Capitals and accents do not count: <code>heloise</code> finds the photos of Héloïse, and <code>foret</code> those of a forêt. If both a Zoe and a Zoé are named, <code>person:</code> tells them apart.</p>
+<p>A search is a page like another: it can be bookmarked.</p>
+<h3 id="typing-a-sentence">Typing a sentence</h3>
+<p>With the LLM enabled, the address bar also reads sentences: four words or more, or a question that ends with a question mark. <strong>Ask the AI</strong> then comes first in the list, and Enter chooses it. A switch in the settings, under AI, turns this off.</p>
+<p>“photos of Amélie in Paris in 2024” becomes the search <code>person:Amélie date:2024 place:Paris</code>. The address bar shows it, so you see what was understood and can correct it. Words no photo has are left out, and the bottom bar names them.</p>
+<p>“how do I create a backup?” gets a short answer, written from this documentation, with a button that opens the right page of <em>rangée</em> and another that opens the documentation there. The model makes mistakes: when in doubt, read the documentation.</p>
+<p>The model for posts reads the sentence. It runs on your computer, like all the AI of <em>rangée</em>.</p>
+<h2 id="other-software">Other software</h2>
+<h3 id="opening-a-photo-elsewhere">Opening a photo elsewhere</h3>
+<p>The settings choose what a double click does, and which installed program develops a raw file, edits a photo, or views it.</p>
+<h3 id="xmp-files">XMP files</h3>
+<p>What you say of a photo (hearts, colour label, title, caption, keywords, names of people) is kept in a standard XMP file beside it, which other software reads. When another program keeps its own XMP file for a photo, the right panel shows what it says, and a setting decides what <em>rangée</em> does with it: fill what the photo does not have, let the latest file win, or show only. <em>rangée</em> never writes to the other program's file.</p>
+<h3 id="edited-copies">Edited copies</h3>
+<p>A copy exported by another program is grouped with its photo when it sits in <code>exported/</code> or <code>darktable_exported/</code> inside the photo's folder and has the photo's name. The viewer shows the edited copy first; the E key goes to the next version, the camera's photo being the last.</p>
+<h3 id="render-with-darktable">Render with darktable</h3>
+<p>When darktable keeps edits for a photo and no copy was exported, the viewer has a button that asks darktable for a full-size JPEG with those edits. Your darktable, its settings and its files are left untouched.</p>
+<h2 id="scripts">Scripts</h2>
+<p>A script is a small program that you write, in the Lua language, to do the same thing to many photos. It can change their hearts, label, title, caption, keywords and album, and mark them for the trash. It never deletes a photo and never changes the file of a photo.</p>
+<img src="scripts.svg" alt="What a script can do in rangée, and how" width="1000" height="560">
+<h3 id="using-a-script">Using a script</h3>
+<p><strong>Settings</strong>, <strong>Scripts</strong> lists your scripts. Three examples are there to begin with. <strong>New script</strong> makes one, and <strong>Edit</strong> opens it: see <a href="#the-script-editor">The script editor</a>.</p>
+<ul>
+<li>Switch a script on, then select photos, right-click, and choose it under <strong>Scripts</strong>.</li>
+<li><strong>Key</strong> gives it a key: F7, F9 or F12, alone or with Shift or Ctrl.</li>
+<li><strong>After each import</strong> runs it on the photos that were just imported.</li>
+</ul>
+<p><em>rangée</em> first shows you the list of what would change. Nothing is written until you choose <strong>Change the photos</strong>. <strong>Undo</strong>, in the bottom bar, takes everything back, until you change something else.</p>
+<p>A script that lasts too long can be stopped in the Tasks panel. Its errors go to the Log and to the bell.</p>
+<h3 id="writing-a-script">Writing a script</h3>
+<p>A script is run once for each photo, which is called <code>image</code>:</p>
+<pre tabindex="0"><code><span class="word">if</span> image.rating == 5 <span class="word">then</span>
+    image.green = <span class="value">true</span>
+    image:attach_tag(<span class="text">"best"</span>)
+<span class="word">end</span></code></pre>
+<p>The names are those of darktable wherever darktable has the same thing. A script made for darktable does not run here as it is.</p>
+<p>The <a href="https://github.com/benjaminbellamy/rangee/raw/main/docs/en/lua-cheatsheet.pdf">cheat sheet</a> holds all of it on two pages, to print.</p>
+<p>The <a href="lua-reference.html">Lua reference</a> explains every word a script can use, with an example. In the application, it is beside this manual, at the top of the window.</p>
+<ul>
+<li>To read and write: <code>image.rating</code>, <code>image.title</code>, <code>image.description</code> (the caption), and the labels <code>image.red</code>, <code>image.yellow</code>, <code>image.green</code>, <code>image.blue</code>, <code>image.purple</code>.</li>
+<li>To read only: <code>image.filename</code>, <code>image.album</code>, <code>image.people</code>, <code>image.country</code>, <code>image.city</code>, <code>image.latitude</code>, <code>image.longitude</code>, <code>image.exif_datetime_taken</code>, <code>image.exif_model</code>, <code>image.exif_lens</code>, <code>image.marked</code>.</li>
+<li>Keywords: <code>image:attach_tag("…")</code>, <code>image:detach_tag("…")</code>, <code>image:has_tag("…")</code>, <code>image:get_tags()</code>.</li>
+<li>Album and trash: <code>image:move_to("…")</code>, <code>image:mark()</code>, <code>image:unmark()</code>.</li>
+<li>A question to the LLM: <code>image:ask("…", {"…", "…"})</code>.</li>
+<li><code>print("…")</code> writes a line in the Log.</li>
+</ul>
+<h3 id="the-script-editor">The script editor</h3>
+<p><strong>New script</strong> and <strong>Edit</strong> open the script in a window of its own.</p>
+<ul>
+<li>On one side, everything a script can use is listed as a tree: the photo, its keywords, its album, and the Lua language. A click on a word explains it, with an example. A double click writes it in the script.</li>
+<li><strong>Try</strong> lists what the script would change on the photos selected in <em>rangée</em>. Nothing is written, and no other program is run. A mistake is shown with its line.</li>
+<li><strong>Save</strong> keeps the script. It changes no photo.</li>
+<li><strong>Undo</strong>, <strong>Redo</strong> and a search are there too. <strong>Open in another editor</strong> opens the script in the text editor of your computer.</li>
+</ul>
+<p>An LLM can help, if you have <a href="#choosing-what-ai-does">enabled it</a>:</p>
+<ul>
+<li><strong>Ask</strong>: say in your own words what the script should do, or what to change in it.</li>
+<li><strong>Correct</strong>: it puts the mistake of the last try right.</li>
+<li><strong>Explain</strong>: it says in plain words what the script does.</li>
+</ul>
+<p>You see what it would change in the script, then press <strong>Accept</strong> or <strong>Refuse</strong>. It never runs a script nor saves one, and it never sees your photos. It makes mistakes: once you accepted, try the script. A larger model often writes better scripts: choose it under <strong>Settings</strong>, <strong>AI</strong>, <strong>Model for scripts</strong>.</p>
+<h3 id="asking-the-llm-about-a-photo">Asking the LLM about a photo</h3>
+<p>A script can ask a question about a photo, and use the answer:</p>
+<pre tabindex="0"><code><span class="word">if</span> image:ask(<span class="text">"Is there a dog?"</span>, {<span class="text">"yes"</span>, <span class="text">"no"</span>}) == <span class="text">"yes"</span> <span class="word">then</span>
+    image:attach_tag(<span class="text">"dog"</span>)
+<span class="word">end</span>
+image.description = image:ask(<span class="text">"Describe this photo in one sentence."</span>) <span class="word">or</span> image.description</code></pre>
+<ul>
+<li><strong>With a list of answers</strong>, the answer is always one of the list. Give answers of which only one can be true: for a house in a field, “building” and “landscape” both are.</li>
+<li><strong>Without a list</strong>, the answer is a text, in the language of the question.</li>
+<li><strong>For a video</strong>, the answer is <code>nil</code>, which means nothing: there is no picture to show. In the example, <code>or image.description</code> then keeps the caption as it is.</li>
+</ul>
+<p>The LLM must be <a href="#choosing-what-ai-does">enabled</a>. With <strong>Enable LLM, but not to write texts</strong>, only the questions with a list are answered.</p>
+<p>The model that looks at photos answers. It gets a small copy of the photo. Each question takes a few seconds: on 1,000 photos, half an hour or more. You can stop the script at any time in the Tasks panel. If Ollama no longer answers, the script stops, and nothing is written.</p>
+<p>An LLM makes mistakes: read the list of the changes before you agree.</p>
+<h3 id="running-other-programs">Running other programs</h3>
+<p>A script can ask for another program to be run, once you switched on <strong>Let it run other programs</strong> for that script:</p>
+<pre tabindex="0"><code>image:run(<span class="text">"cp"</span>, image.copy, <span class="text">"/home/me/website/"</span> .. image.filename)</code></pre>
+<p>The program gets a copy of the photo, never the photo itself, and the copy is deleted afterwards. <em>rangée</em> cannot prevent, nor undo, what a program does elsewhere on the computer: allow it only to a script you trust. In the Flatpak, a script finds only the programs that are inside it.</p>
+<h3 id="from-a-terminal">From a terminal</h3>
+<p>A script can also be run without the window:</p>
+<pre tabindex="0"><code>rangee --run green-label --on "date:2026 hearts:5"</code></pre>
+<p>A script is named by its file or by its name. After <code>--on</code> comes a search, as in <a href="#searching">Searching</a>. <code>--library FOLDER</code> takes another library than the import library. The changes are listed, and you are asked before anything is done. <em>rangée</em> must be closed, and these changes cannot be undone in <em>rangée</em>.</p>
+<h2 id="letting-an-ai-assistant-in">Letting an AI assistant in</h2>
+<p>An AI assistant is a program of your own, that you talk to. It can look into <em>rangée</em> to answer you: “show me my best photos of last summer”. It must know MCP, the common language between assistants and other programs.</p>
+<p><strong>MCP is disabled by default.</strong> You must enable it first, in <strong>Settings</strong>, <strong>AI</strong>: until then, no assistant sees anything.</p>
+<p><a href="ai.html#setting-up-mcp">AI tools for <em>rangée</em></a> tells how to enable MCP, what the assistant may see and change, what to ask it, and how to use one that stays on your computer.</p>
+<h2 id="sharing-on-immich">Sharing on Immich</h2>
+<p><em>rangée</em> can send photos to an <a href="https://immich.app/">Immich</a> server of yours, for others to see. Nothing is sent unless you press Share and confirm.</p>
+<p>Sharing is apart from storage. A place photos are shared on holds copies to show: it is neither a library of yours nor a backup, and <em>rangée</em> never reads your library back from it.</p>
+<h3 id="setting-it-up">Setting it up</h3>
+<p>In the settings, under Accounts, press <strong>Add an account</strong> and choose Immich. Give the address of the server and a key made in Immich, in your account settings. Give the key these permissions and no other:</p>
+<ul>
+<li><code>asset.upload</code>: asks the server which files it holds already, and sends the others.</li>
+<li><code>album.read</code>: finds the album you named.</li>
+<li><code>album.create</code>: makes that album when none has that name.</li>
+<li><code>albumAsset.create</code>: puts the photos sent in the album.</li>
+<li><code>stack.create</code>: stacks the raw file under its picture.</li>
+<li><code>asset.read</code>, <code>asset.view</code>, <code>asset.statistics</code>: optional, for the home page to show the latest photos of the server and count them.</li>
+</ul>
+<p><em>rangée</em> asks the server whether it takes the key, then puts the key in the keyring of the computer, never in the library of the photos.</p>
+<p>You can add several accounts, on several servers or on the same one. Two accounts on the same server need different names, and <em>rangée</em> cannot tell which of them received a photo. The home page has a card for each account. What is proposed when you share is set in the Sharing settings, at <strong>Immich</strong>.</p>
+<h3 id="sharing-photos">Sharing photos</h3>
+<p>Select photos, press <strong>Share</strong> and choose the account under Immich. Or do the same from <strong>Share</strong> in the menu of an album. With no photo selected, Share on Immich takes all the photos shown. The window lists the albums of Immich, the last made first: choose one, type the name of a new one, or "No album" for the timeline only. It also asks whether to send the raw files too: the settings, under Sharing, say whether that box starts ticked. With each file goes what you said of the photo: the caption, the hearts, the keywords and the names of the people.</p>
+<p>Photos marked for the trash, or in it, are never shared.</p>
+<p>A file the server holds already is not sent again. With a watermark, each share sends new copies. If you edited a photo since you shared it, the new version is stacked on top of the old one, and nothing is deleted on the server. A shared photo carries a "↑", and the right panel links to it on the server. Every link is kept. A photo shared in several places, or several times in the same one, shows them all in the right panel, the latest first.</p>
+<p>Limits: videos are not sent; a caption, hearts, keywords or names you change after a photo was sent are not sent again; a photo removed on one side is not removed on the other.</p>
+<h2 id="sharing-on-pixelfed">Sharing on Pixelfed</h2>
+<p><em>rangée</em> can share a few photos in a post on <a href="https://pixelfed.org/">Pixelfed</a>, where people follow each other's photos. No photo and no text is sent until you press Share and confirm. Only the name of the town goes when the window opens, to look for it on your server.</p>
+<h3 id="connecting-your-account">Connecting your account</h3>
+<p>In the settings, under Accounts, press <strong>Add an account</strong> and choose Pixelfed. Type the address of your Pixelfed server, such as <code>https://pixelfed.social</code>, and press <strong>Connect</strong>. Your browser opens on that server. Say yes there: <em>rangée</em> is then connected by itself. <em>rangée</em> never sees your password. The key the server gives is kept in the keyring of the computer. <strong>Remove</strong>, under Accounts, takes it out.</p>
+<p>You can add several accounts. For a second one on the same server, first sign out of the first one in your browser: otherwise the server gives the same account again, and <em>rangée</em> says so.</p>
+<h3 id="sharing-photos-in-a-post">Sharing photos in a post</h3>
+<p>Select photos, then press <strong>Share</strong> and choose the account under Pixelfed. A window asks:</p>
+<ul>
+<li>The text. A model writes a short one from the captions of the photos and the name of their album. Without a model, it is their titles and captions. Your keywords follow as hashtags: untick those you do not want.</li>
+<li>A description of each photo, for blind people. It starts with the caption. The arrows change the order of the photos.</li>
+<li>What took each photo: camera, lens, focal length, aperture, speed, ISO, exposure, flash and the software it was edited with. It is filled from the file. Change or empty what you want, or untick <strong>Tell the camera and its settings</strong>.</li>
+<li>The place. When the photos say where they were taken, and <em>rangée</em> knows the name of the town, it is looked for on your server and filled. Choose <strong>No place</strong> to say nothing.</li>
+<li>Who can see the post: everyone, anyone with the link, or your followers only. A post for anyone with the link is not private: it can be seen without an account.</li>
+<li>Whether the post stays only on your server, its language, who can quote it, whether it is sensitive, and whether comments are allowed or protected. Protected comments are shown only once you let them in.</li>
+</ul>
+<p>The model writes the text when the window opens. The <strong>clockwise arrow</strong> has it write another one, as many times as you want. The <strong>anticlockwise arrow</strong> goes back to the text before, without limit. After that, the clockwise arrow first goes forward through the texts already written, and asks for a new one only after the last. The <strong>square</strong> stops the wait and leaves the texts as they are. Read and correct what a model wrote before you share.</p>
+<p>The settings, under Sharing, have a <strong>Language of your posts</strong>. When it is not the language of your captions, the model translates the descriptions too. Choose another language in the window and the texts are written again in it. When the model does not answer, the texts stay as they are and the window says why. Your photos keep their captions.</p>
+<p>The server gets a JPEG copy of each photo, made smaller when it is too heavy for it. The copy itself says nothing of where, when, who or which camera: only what you see in the window is sent, and your name if you ask for it. An older server lacks some of these choices: they are grey. Your files are not changed.</p>
+<p>Each server says how many photos and letters it takes in a post: the window tells you before anything is sent. A post is made with all its photos or not at all.</p>
+<p>A shared photo carries a "↑", and the right panel links to the post. Every link is kept. A photo shared in several places, or several times in the same one, shows them all in the right panel, the latest first.</p>
+<p>Limits: videos are not sent; <em>rangée</em> does not change or delete a post. This has been tried on one real Pixelfed server so far.</p>
+<h2 id="sharing-an-album-as-a-web-page">Sharing an album as a web page</h2>
+<p><em>rangée</em> can make a web page of an album, or of photos you choose, and give you a link to send. Whoever opens it sees the photos in a browser, with no account and no app.</p>
+<ul>
+<li><strong>Anyone who has the link sees the photos.</strong> There is no password. The link cannot be guessed, unless you take its random letters away. But whoever has it can pass it on, and save the photos.</li>
+<li><strong>These photos are not encrypted</strong>, unlike the backup: the company that keeps them could look at them.</li>
+<li><strong>The link works until you stop it.</strong> Stopping deletes the copies that <em>rangée</em> put online, not those that others saved.</li>
+</ul>
+<h3 id="choosing-where-shared-albums-go">Choosing where shared albums go</h3>
+<p>There is nothing to choose in advance. <strong>Share</strong> lists all the places where you can share, under Web page, Immich, Pixelfed and Wikimedia Commons: you choose one each time. Every account of yours, S3, SFTP, FTPS or FTP, can hold shared albums, also the one of your backup. You add them under Accounts.</p>
+<ul>
+<li><strong>Your S3</strong>: the links begin with the address the company gives. Best is a container only for shared albums, with Versioning off: what you stop sharing is then really deleted. A backup needs Versioning on: in the same container, what you stop sharing can no longer be seen, but it is kept and you go on paying for it. At OVH, let the user of your keys administer the container: without that, nobody can open the photos. The name of the container shows in the links: choose one that says nothing private.</li>
+<li><strong>SFTP, FTPS and FTP</strong>: the links begin with the web address of the account. To change it, edit the account.</li>
+</ul>
+<p>To try an account on a server, edit it and press <strong>Test</strong>: <em>rangée</em> sends a tiny page, looks at it as anyone would, and takes it away. A server does not tell what your subscription allows: type it under <strong>Room your subscription allows</strong>, for example 100 MB. <em>rangée</em> then takes off what it put there itself, tells what is left, and warns before a backup or a shared album that would not fit. It does not count the other files of your website.</p>
+<h3 id="sharing-an-album-or-some-photos">Sharing an album or some photos</h3>
+<p>In the menu of an album, open <strong>Share</strong> and choose the account under Web page. Or select photos and do the same with the <strong>Share</strong> button: with no photo selected, all the photos shown are taken. A window asks:</p>
+<ul>
+<li>The title of the page, and a line of text if you like.</li>
+<li>The address of the page: the words the link is made of. <strong>Add random letters</strong> puts ten letters after them, and is ticked at first. Without these letters, anybody can guess the link and see the photos.</li>
+<li>What the page shows: the dates, the titles and captions, and the places. All are ticked at first. Places can show where you live: untick them if you prefer.</li>
+<li><strong>Add a map</strong>, for visitors to see at a glance where you went. It comes after the photos, with one pin for each town, and the names of the towns under it. It is not ticked at first. When it is grey, no photo says where it was taken, or no town is near. The window shows the map before you share it.</li>
+<li>Whether visitors get buttons to download a photo, or all of them in a ZIP file. That file is made by their browser: it takes no room on the website. It is not ticked at first.</li>
+<li>The licence, the text, the watermark, the largest size and the JPEG quality: see <a href="#licence-text-and-watermark-on-shared-photos">Licence, text and watermark on shared photos</a>. The licence is also shown at the bottom of the page.</li>
+</ul>
+<p>The window tells how heavy the copies are, and how much room is left when you typed what your subscription allows, before you press <strong>Share</strong>. <em>rangée</em> then sends them, and shows the link, with a button to copy it and one to open it. Only JPEG copies are sent. The files say neither where nor when they were taken, nor with which camera: only the page does, if you ask for it.</p>
+<p>On the page, visitors can open a photo large and play a slideshow. The title, the caption, the date and the place of a photo are hidden at first: the <strong>i</strong> button, over the large photo, shows them, by hovering or clicking. The page is in their language when it is one of the six of <em>rangée</em>, in English otherwise. It loads nothing from other websites and does not count its visitors. It asks search engines not to list it. At its foot, a link leads to the website of <em>rangée</em>.</p>
+<p>The page never tells the exact place of a photo: only the name of the town, or of the country when no town is near. The pins of the map are in the middle of the towns. <em>rangée</em> draws the map itself, as a picture kept beside the photos: nothing comes from another website. A press on the map, or on the name of a town, opens OpenStreetMap. Under <strong>Places</strong> in the settings, you can download a detailed map: the picture then shows more roads and towns.</p>
+<p>Limits: videos and raw files are not sent. Photos marked for the trash, or in it, are never shared.</p>
+<h3 id="updating-an-album-and-stopping">Updating an album, and stopping</h3>
+<p>You find your shared albums at three places:</p>
+<ul>
+<li>On the home page, each account that holds shared albums has a card, with four of its photos. A press on it lists all the albums shared there, whatever library holds their photos.</li>
+<li>The right panel of an album lists where it is shared, even while its library is away.</li>
+<li>The Sharing settings list, at <strong>Web page</strong>, the albums shared from the open libraries.</li>
+</ul>
+<p>Another computer knows of these albums once it has read a library they are written on. There are three buttons:</p>
+<ul>
+<li><strong>Edit…</strong> changes the title, the text, the address and what the page shows, or takes photos out. It does not need the library of the photos. After a change of address, the old link shows nothing any more, unless you tick <strong>Send the old link to the new one</strong>.</li>
+<li><strong>Update…</strong> sends what changed since, such as new photos, and lets you change the licence, the text, the watermark and the size. It needs the library of the photos. The link stays the same. Nothing is updated by itself.</li>
+<li><strong>Stop sharing…</strong> deletes the page and the copies online. The link then shows nothing.</li>
+</ul>
+<p>For all three, <em>rangée</em> must reach the account where the album is. If you lost your keys or your password, delete the photos there yourself, on the website of the company.</p>
+<h2 id="licence-text-and-watermark-on-shared-photos">Licence, text and watermark on shared photos</h2>
+<p>The photos you share on Immich, on Pixelfed or as a web page can say who took them, what others may do with them, and where each copy was shared. The settings, under Sharing, have these choices for each place. The licence, the text and the watermark are off at first. Photos keep their full size, but in albums shared as a web page: 2048 pixels. The Share window starts with them, lets you change them for that time, and shows the photo as it will be shared. The photos of your library are never marked.</p>
+<ul>
+<li><strong>Licence</strong>: all rights reserved, CC0, or one of the six Creative Commons licences, with the name of the author. It is written in the JPEG files that are sent and, on Pixelfed, at the end of the text too. Websites often remove what is written in files. You cannot take a licence back for the copies already shared.</li>
+<li><strong>Text on the photo</strong>: what you type, such as “For Anna”, “Draft” or your name. Leave it empty to write nothing. All the photos shared together get the same text.</li>
+<li><strong>Position, font, size, colour and opacity</strong> of the text. There are six positions, at the top or at the bottom. The font is one of those on your computer. The size is how wide the text is, in percent of the width of the photo. The colour is automatic at first: light on a dark photo, dark on a light one. The photo in the Share window shows each change.</li>
+<li><strong>Invisible watermark</strong>: nobody sees it, and it tells where a copy was shared. It is still there in most copies made smaller, cut, or taken as a screenshot. Each photo gets a new one each time it is shared.</li>
+<li><strong>Largest size</strong>: the most pixels of the longer side. Choose one of the list, or <strong>Other</strong> to type yours. A smaller photo is never made larger.</li>
+<li><strong>JPEG quality</strong>, in percent: a lower one weighs less and shows more flaws. At first it is 95 on Immich, 90 on Pixelfed and 88 for a web page. On Immich it only counts when copies are sent in place of your files. After a change, the next update of a shared album sends all its photos again.</li>
+</ul>
+<p>The name that goes with the licence is the one your camera or another application wrote in each photo. When a photo holds none, it gets the name typed in the settings, or in the window that shares. When photos shared together have several authors, the web page or the text of the post names them all. On Wikimedia Commons, you type the author yourself.</p>
+<p>With a text, a watermark or a smaller size, Immich gets JPEG copies in place of your files, without the raw files. With a watermark, a photo shared again is sent again, as a new copy. In an album shared as a web page, each photo keeps its watermark.</p>
+<h3 id="check-a-watermark">Check a watermark</h3>
+<p>You find one of your photos on a website and wonder where it was taken from. Press <strong>Share</strong>, then <strong>Check a watermark…</strong>.</p>
+<p>Give the picture to <em>rangée</em>, or a screenshot of it:</p>
+<ul>
+<li>drop it in the window;</li>
+<li>or copy it elsewhere, then press <strong>Paste</strong>;</li>
+<li>or save it, then press <strong>Choose a picture…</strong>.</li>
+</ul>
+<p><em>rangée</em> shows which photo it is, where you shared that copy, and when. Everything happens on your computer.</p>
+<p>Limits: only the photos shared from the open libraries are searched. A copy without a watermark is recognised too, but <em>rangée</em> can only tell all the places where you shared the photo. A very small piece of a photo, or a copy changed a lot, may not be recognised.</p>
+<h2 id="verifying-and-the-health-of-disks">Verifying, and the health of disks</h2>
+<h3 id="verifying">Verifying</h3>
+<p><strong>Verify the libraries</strong>, on the home page, reads every file again and compares it with the checksum recorded at import. Choose all the open libraries, one of them, or one album. Damaged, missing and unknown files are listed in the Log. A whole library takes hours; a check can be stopped and resumed.</p>
+<h3 id="health-of-your-disk">Health of your disk</h3>
+<p>When a library is opened, then every hour, <em>rangée</em> reads what its disk says of itself and shows it on the library's card. It warns when the disk says it is failing, when it has more damaged areas than before, or when its last self-test found a fault, and again before an import into that library.</p>
+<h3 id="health-reports">Health reports</h3>
+<p><strong>Health reports…</strong>, under <strong>More</strong> on a library's card, opens its reports and makes a new one. For a library it is the full report of the disk (the system asks for the administrator password). A memory card gives no health data, so it is read instead: all its files, or the whole card. The report tells what could not be read and the reading speed. Nothing is written on the card.</p>
+<h3 id="speed-test">Speed test</h3>
+<p><strong>Speed test</strong>, under <strong>More</strong> on the card of a library or of a memory card, measures how fast it is. Each result is kept with the health reports, and tells how long 64 GB of photos would take. When the speed has halved since the first test, the report says so: the disk or the card may be wearing out.</p>
+<ul>
+<li><strong>A library</strong>: <em>rangée</em> writes a temporary file of up to 1 GB, reads it back and deletes it, in 30 seconds at most. Your photos are not touched. It needs 5 GB of free room. On a NAS, the network counts too.</li>
+<li><strong>A memory card</strong>: <em>rangée</em> only reads photos, for 15 seconds at most. The reader of the card counts too: compare tests made with the same one.</li>
+<li><strong>Writing on a memory card</strong>: <strong>Test writing too…</strong>, in the health reports of the card, asks first, then writes a temporary file and deletes it. Do not do it if you deleted photos by mistake and still hope to recover them. The button is grey when the card is locked or too full.</li>
+</ul>
+<p>Some cards have no number to be known by. Their reports are kept together with those of other such cards of the same size.</p>
+<h2 id="how-photos-are-filed-in-the-library">How photos are filed in the library</h2>
+<img src="drive.svg" alt="How a library is laid out" width="860" height="400">
+<p>Photos are filed by the date they were taken:</p>
+<ul>
+<li>No album: <code>2026/2026-06/2026-06-22/</code></li>
+<li>Album shot in one day: <code>2026/2026-06 Concert Paris/</code></li>
+<li>Album over several days of one month: <code>2026/2026-06 Concert Paris/2026-06-22/</code></li>
+<li>Album over several months of one year: <code>2026/Concert Paris/2026-06/2026-06-22/</code></li>
+<li>Album over several years: <code>Concert Paris/2026/2026-06/2026-06-22/</code></li>
+</ul>
+<p>One name is one album over all your libraries. An album that gains a day, a month or a year changes folder by itself. Camera file names are kept.</p>
+<p>In each folder, raw files go to a <code>raw/</code> subfolder, so that the folder itself shows the JPEGs when browsed without <em>rangée</em>:</p>
+<pre tabindex="0"><code>2026/2026-06 Concert Paris/
+    DSCF1234.JPG
+    DSCF1234.xmp
+    raw/
+        DSCF1234.RAF
+    .rangee/
+        SHA256SUMS</code></pre>
+<h3 id="without-rangée">Without <em>rangée</em></h3>
+<p>Each photo folder carries a hidden <code>.rangee</code> folder with its own database and a <code>SHA256SUMS</code> file. A folder can be checked with no other tool:</p>
+<pre tabindex="0"><code>cd "2026/2026-06 Concert Paris/.rangee"
+sha256sum -c SHA256SUMS</code></pre>
+<p>Every folder can be read with common tools. All the commands below are run from the photo folder; none of them writes anything.</p>
+<p>List the files with their size, their checksum and when they were imported. The database is a SQLite file:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT name, size, sha256, imported_at FROM files ORDER BY name"</code></pre>
+<p>List the photos by the time they were taken, with where:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT stem, taken_at, latitude, longitude FROM photos ORDER BY taken_at"</code></pre>
+<p>Hearts, colour label, title and caption of the photos with four hearts or more, then the keywords of each photo:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT p.stem, a.stars, a.label, a.title, a.caption FROM annotations a JOIN photos p ON p.id = a.photo_id WHERE a.stars &gt;= 4"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, group_concat(k.word, ', ') FROM keywords k JOIN photos p ON p.id = k.photo_id GROUP BY p.stem"</code></pre>
+<p>Camera, lens and settings of each photo:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT p.stem, h.camera, h.lens, h.focal_length, h.aperture, h.exposure_time, h.iso FROM how_taken h JOIN photos p ON p.id = h.photo_id"</code></pre>
+<p>Who is on each photo, and what a model wrote of it:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT DISTINCT p.stem, f.person FROM faces f JOIN photos p ON p.id = f.photo_id WHERE f.person &lt;&gt; ''"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.title, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"</code></pre>
+<p>Sharpness and burnt or blocked areas, the least sharp first:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT p.stem, m.sharpness, m.blown, m.crushed FROM measures m JOIN photos p ON p.id = m.photo_id ORDER BY m.sharpness"</code></pre>
+<p>Where each photo was shared:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT p.stem, s.service, s.at, s.link FROM published s JOIN photos p ON p.id = s.photo_id"</code></pre>
+<p>What is in the trash of the folder, and since when. The files themselves are in <code>.rangee/trash/</code>:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT name, trashed_at FROM trashed ORDER BY name"
+ls .rangee/trash</code></pre>
+<p>Write the small picture of every photo as JPEG files in <code>/tmp/small</code>:</p>
+<pre tabindex="0"><code>mkdir -p /tmp/small
+sqlite3 -readonly .rangee/thumbs.db "SELECT writefile('/tmp/small/' || stem || '.jpg', jpeg) FROM thumbs"</code></pre>
+<p>What is said of a photo is also in its XMP file, which any software that reads XMP shows. With ExifTool:</p>
+<pre tabindex="0"><code>exiftool -Rating -Label -Title -Description -Subject -PersonInImage *.xmp</code></pre>
+<p>What the photos themselves say, for a whole folder:</p>
+<pre tabindex="0"><code>exiftool -T -FileName -Model -LensModel -DateTimeOriginal .</code></pre>
+<p>Do not change <code>folder.db</code> by hand while <em>rangée</em> runs. <em>rangée</em> records what it knows there; the photos and the XMP files never depend on it.</p>
+<p>The <code>.rangee</code> folder at the root of the library holds an index of all folders. It is only a copy: <em>rangée</em> rebuilds it from the folders when they differ.</p>
+<h2 id="privacy-and-the-network">Privacy and the network</h2>
+<p><em>rangée</em> works without a network, with these exceptions:</p>
+<ul>
+<li><strong>The online map and place names</strong>, only if you turn them on. The positions of photos, rounded to about a kilometre, are then sent to a place-name service (OpenStreetMap Nominatim by default), which answers with the name of each place. Each place is asked once. The pictures of the map are downloaded from the OpenStreetMap tile server, which thus learns which areas are looked at.</li>
+<li><strong>What you download yourself</strong>, when you press its button: the detailed map and the music, from the website of <em>rangée</em>; Ollama and its models, from Ollama. Each sees your internet address. Nothing is sent about your photos.</li>
+<li><strong>The messages of <em>rangée</em>.</strong> Once a day, a file is read on the website of <em>rangée</em>, which sees your internet address. Nothing is sent. A switch in the settings stops it.</li>
+<li><strong>The photo challenge.</strong> Once a day, a page is read on Wikimedia Commons, which sees your internet address. Nothing is sent. A switch in the settings stops it.</li>
+<li><strong>Sharing</strong>, when you ask for it.</li>
+<li><strong>The backup</strong>, when you ask for it: everything is encrypted before it is sent.</li>
+<li><strong>The costs at OVH</strong>, only if you added an account for that: once a day, <em>rangée</em> asks OVH what your storages cost. Nothing is sent about your photos.</li>
+<li><strong>Describing</strong>, only if you set the address of Ollama to another computer: photos are then sent there, reduced.</li>
+<li><strong>An AI assistant</strong>, only if you let one in: what it sees goes where it runs, which is often the computers of a company. See <a href="#letting-an-ai-assistant-in">Letting an AI assistant in</a>.</li>
+</ul>
+<p>Faces are found, and text is read, by models compiled into <em>rangée</em>: nothing is sent anywhere and nothing is downloaded. No photo is ever sent to name a place or draw a map.</p>
+<h2 id="settings">Settings</h2>
+<ul>
+<li><strong>General</strong>: light or dark theme; the accent colour, that of the system or one of nine; whether buttons show an icon, text or both (those of the top bar are always icons, those of the bottom bar and the links of the home page always both); the language (English, French, German, Spanish, Italian, Dutch), applied at the next start; what to do with what other software wrote; what a double click does and which programs open photos; how a copied image is made; how long each photo of a slideshow stays, and the music to download; which of the open libraries keep all the albums; which messages the bell gives, those of the website of <em>rangée</em> and the photo challenge included, and whether the desktop shows them too; and a button that rebuilds the index of the open libraries.</li>
+<li><strong>Import</strong>: whether an import starts by keeping or deleting the files of the source; sounds when an import is done or a task meets a problem.</li>
+<li><strong>Accounts</strong>: the places online <em>rangée</em> can reach: your S3, SFTP, FTPS, FTP, Immich, Pixelfed and Wikimedia Commons, with their addresses, keys and passwords, what uses each of them and, for the backup, its passphrase, whether all the albums go there by default and, on your S3, the kind of storage and its price; and one file to take them all to another computer.</li>
+<li><strong>Sharing</strong>: your name first; then, on the same page, all that is set for <strong>Web page</strong>, <strong>Immich</strong>, <strong>Pixelfed</strong> and <strong>Wikimedia Commons</strong>: the licence, the text, the watermark, the largest size and the JPEG quality of the shared photos. Web page also has the list of the shared albums.</li>
+<li><strong>Places</strong>: the detailed map to download; whether the map and the names of places come from the internet, off at first; then the place-name service, with a button that puts back the usual one; whether photos without a position borrow one, and within how many minutes.</li>
+<li><strong>Analysis</strong>: which boxes start ticked on the Import page; how alike photos must be to go together; the table of anamorphic lenses.</li>
+<li><strong>Memories</strong>: whether old photos come back, which kinds, how a memory opens, and whether the bell tells of them; whether a model writes their small line; what you hid.</li>
+<li><strong>Scripts</strong>: your scripts, and their editor; for each, whether it runs after each import, its key, and whether it may run other programs.</li>
+<li><strong>AI</strong>: what AI may do; the address of Ollama, its three models, the language of the captions, the temperature, and what an AI assistant may see and propose.</li>
+</ul>
+<h3 id="starting-again-from-nothing">Starting again from nothing</h3>
+<p><strong>Reset the settings…</strong>, at the bottom of <strong>General</strong>, <strong>never erases your photos</strong>. Your libraries, with their albums, hearts, keywords and names, are not touched, nor are your online backup and what you shared.</p>
+<p>It erases what <em>rangée</em> keeps on your computer: your settings, your messages, the list of your libraries, your backups with their passphrases, and your accounts with their keys and passwords.</p>
+<p><strong>Export your accounts first</strong>, with <strong>Export the accounts…</strong>: the window that asks has a button for it. The file holds your accounts and the passphrases of your backups, and you can import it afterwards. Without its passphrase, nobody can open your online backup again.</p>
+<p><em>rangée</em> asks twice, and the second time you type <code>RESET</code>. It then closes, and opens again as on the first day.</p>
+<h2 id="keyboard">Keyboard</h2>
+<ul>
+<li>Ctrl+L: location field.</li>
+<li>Alt+Left, Alt+Right: back and forward.</li>
+<li>Ctrl+I: the right panel.</li>
+<li>Ctrl+M: the messages.</li>
+<li>F11: the photo on the whole screen, and back.</li>
+<li>Shift+F11: play the photos of the page. Then Space: pause, or go on. Left, Right: previous, next photo. 1, 2, 3: photos, moving photos, mosaic. M: the music, off or on. Escape: back to the page.</li>
+<li>Ctrl+Shift+M: put the photos of the page together in a mosaic.</li>
+<li>0 to 5: hearts. F1 to F5: colour label.</li>
+<li>Delete or Backspace: mark for the trash, or unmark.</li>
+<li>P: photos or not. V: videos or not. G: look-alikes together or apart. Q: quality as a web, as bars, or not. F: the filter. Shift+F: clear it.</li>
+<li>C: compare. A: analyse. E: next version of an edited photo.</li>
+<li>Ctrl+D: develop the raw file of the selected photo.</li>
+<li>F7, F9, F12: the scripts you gave these keys.</li>
+<li>Among the photos: Left, Right: smaller, larger. Up, Down: one row up, down. Page Up, Page Down: previous, next photo.</li>
+<li>One photo open: Left, Right: previous and next photo.</li>
+<li>Escape: back to the list, or unselect.</li>
+<li>When comparing: <code>+</code>, <code>-</code> and <code>*</code>.</li>
+</ul>
+<h2 id="what-works-where">What works where</h2>
+<p><em>rangée</em> runs on Linux only today. What it can do depends on how it is installed.</p>
+<ul>
+<li><strong>Built from source or installed from the <code>.deb</code></strong>: everything described here, given the system has what each feature leans on: libgphoto2 for phones and cameras, a keyring service for sharing, <code>smartmontools</code> and <code>pkexec</code> for full health reports, darktable for rendering, GStreamer plugins for videos.</li>
+<li><strong>Flatpak</strong>: it starts and opens a library. It cannot import from a phone or a camera, make full health reports, read a whole memory card, list the programs of the computer, or render with darktable. The rest has not been tried that way yet.</li>
+<li><strong>macOS and Windows</strong>: no version yet. A port is planned.</li>
+</ul>
+<h2 id="not-there-yet">Not there yet</h2>
+<img src="copies.svg" alt="Your libraries, their copies and where photos are shared" width="860" height="330">
+<p>These are planned and not built:</p>
+<ul>
+<li>Sharing on Wikimedia Commons.</li>
+</ul>
+<h2 id="your-feedback">Your feedback</h2>
+<p>Your feedback matters: open source is all about what its users say. But this project is made for free, and nobody funds it. Please keep that in mind when you write.</p>
+<p><a href="https://github.com/benjaminbellamy/rangee/issues/new">Write your message on GitHub</a></p>
+<ul>
+<li>All ideas are welcome: none is bad.</li>
+<li>Feel free to write a pull request.</li>
+<li>Aggressive messages are deleted without any warning.</li>
+<li>AI-generated messages about a security issue are ignored, unless they come with a complete fix, verified by a human.</li>
+</ul>
+<h2 id="names-and-brands">Names and brands</h2>
+<p><em>rangée</em> is an independent project. It has no relation with the companies, the projects and the brands named in its documentation. None of them made it, pays for it, approves it or answers for it. Their names and brands belong to their owners, and are only quoted to say what <em>rangée</em> works with, what it uses or what it was tried on:</p>
+<ul>
+<li><strong>Online services</strong>: <a href="https://www.ovhcloud.com">OVHcloud</a>, <a href="https://aws.amazon.com/s3/">Amazon S3</a>, <a href="https://immich.app">Immich</a>, <a href="https://pixelfed.org">Pixelfed</a>, <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, <a href="https://www.wikidata.org">Wikidata</a>, <a href="https://www.wikipedia.org">Wikipedia</a>, <a href="https://wikiportraits.org">WikiPortraits</a>, <a href="https://www.openstreetmap.org">OpenStreetMap</a>, <a href="https://nominatim.org">Nominatim</a>, <a href="https://protomaps.com">Protomaps</a>, <a href="https://www.geonames.org">GeoNames</a>, <a href="https://home.unicode.org">Unicode</a>, <a href="https://github.com">GitHub</a>, <a href="https://creativecommons.org">Creative Commons</a>.</li>
+<li><strong>AI</strong>: <a href="https://ollama.com">Ollama</a>, <a href="https://opencode.ai">OpenCode</a>, <a href="https://modelcontextprotocol.io">Model Context Protocol</a>, <a href="https://qwen.ai">Qwen</a>, <a href="https://deepmind.google/models/gemma/">Gemma</a>, <a href="https://mistral.ai">Mistral AI</a>, <a href="https://prismml.com">Prism ML</a>, <a href="https://mimo.xiaomi.com">Xiaomi MiMo</a>, <a href="https://www.liquid.ai">Liquid AI</a>, <a href="https://github.com/PaddlePaddle/PaddleOCR">PaddleOCR</a>, <a href="https://opencv.org">OpenCV</a>, <a href="https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker">MediaPipe</a>, <a href="https://storage.googleapis.com/openimages/web/index.html">Open Images</a>, <a href="https://about.google">Google</a>.</li>
+<li><strong>Software</strong>: <a href="https://www.darktable.org">darktable</a>, <a href="https://www.gimp.org">GIMP</a>, <a href="https://exiftool.org">ExifTool</a>, <a href="https://www.lua.org">Lua</a>, <a href="https://www.sqlite.org">SQLite</a>, <a href="https://www.gnome.org">GNOME</a>, <a href="https://www.gtk.org">GTK</a>, <a href="https://gstreamer.freedesktop.org">GStreamer</a>, <a href="https://flatpak.org">Flatpak</a>, <a href="https://flathub.org">Flathub</a>.</li>
+<li><strong>Computers and cameras</strong>: <a href="https://www.kernel.org">Linux</a>, <a href="https://ubuntu.com">Ubuntu</a>, <a href="https://www.debian.org">Debian</a>, <a href="https://www.microsoft.com/windows">Windows</a>, <a href="https://www.apple.com/macos">macOS</a>, <a href="https://www.nvidia.com">NVIDIA</a>, <a href="https://www.amd.com">AMD</a>, <a href="https://www.fujifilm.com">Fujifilm</a>, <a href="https://www.bluetooth.com">Bluetooth</a>.</li>
+</ul>
+<p><em>rangée</em> also uses resources made by others. Thank you to their authors:</p>
+<ul>
+<li><strong>Font</strong>: <a href="https://github.com/JulietaUla/Montserrat">Montserrat</a>, for the titles of the slideshows, the mosaics and the cloud of keywords (<a href="https://openfontlicense.org">SIL Open Font License 1.1</a>).</li>
+<li><strong>Keywords</strong>: the words of <a href="https://storage.googleapis.com/openimages/web/index.html">Open Images</a> by Google (Apache 2.0 and <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), and their translations from <a href="https://www.wikidata.org">Wikidata</a> (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>).</li>
+<li><strong>Models that find faces</strong>: <a href="https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker">MediaPipe</a> by Google and SFace by <a href="https://opencv.org">OpenCV</a> (Apache 2.0).</li>
+<li><strong>Models that read text</strong>: PP-OCRv5 by <a href="https://github.com/PaddlePaddle/PaddleOCR">PaddleOCR</a> (Apache 2.0).</li>
+<li><strong>Maps and names of places</strong>: © the contributors of <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (<a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>), as tiles by <a href="https://protomaps.com">Protomaps</a>. The list of towns is that of <a href="https://www.geonames.org">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), and some names of countries are those of the <a href="https://cldr.unicode.org">Unicode CLDR</a>.</li>
+<li><strong>Words of the passphrases</strong>: the English list of <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki">BIP 39</a>.</li>
+</ul>
+</article></main>
+</body>
+</html>

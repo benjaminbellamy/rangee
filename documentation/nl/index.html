@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handleiding · rangée</title>
+<link rel="icon" href="../../rangee.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../en/">
+<link rel="alternate" hreflang="fr" href="../fr/">
+<link rel="alternate" hreflang="de" href="../de/">
+<link rel="alternate" hreflang="es" href="../es/">
+<link rel="alternate" hreflang="it" href="../it/">
+<link rel="alternate" hreflang="nl" href="../nl/">
+<link rel="stylesheet" href="../documentation.css">
+<script src="../documentation.js" defer></script>
+</head>
+<body>
+<header>
+<div>
+<button id="open-index" type="button" title="Inhoud" aria-label="Inhoud"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+<div class="field" role="search"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 6.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zM10 10l4 4"/></svg><input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="In de documentatie zoeken" aria-label="In de documentatie zoeken" title="Vindt de teksten die al deze woorden bevatten (Ctrl+F). Enter gaat naar de volgende, Shift+Enter naar de vorige"></div>
+<button id="before" type="button" disabled title="De vorige (Shift+Enter)" aria-label="De vorige (Shift+Enter)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 11l6-6 6 6"/></svg></button>
+<button id="next" type="button" disabled title="De volgende (Enter)" aria-label="De volgende (Enter)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6"/></svg></button>
+<span id="told" role="status" data-none="Niet gevonden"></span>
+</div>
+<nav aria-label="Documentatie">
+<a href="./" title="Als u wilt weten hoe u iets doet in rangée" aria-current="page">Handleiding</a>
+<a href="lua-reference.html" title="Als u een script schrijft: elk woord dat het kan gebruiken, met een voorbeeld">Lua-naslag</a>
+<a href="ai.html" title="Als u Ollama en de modellen wilt installeren, of een AI-assistent wilt binnenlaten">AI-hulpmiddelen</a>
+</nav>
+<div class="end" title="Voor als u de documentatie liever in een andere taal leest">
+<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.250 0.500h1.500V2H9.500v1.500H8C7.600 4.900 6.900 6.100 6 7.100L7.200 8 6.500 9.400 4.950 8.200C3.900 9.100 2.700 9.800 1.300 10.300L0.700 8.900C1.900 8.500 2.950 7.900 3.850 7.200 3.100 6.300 2.500 5.300 2.100 4.200H3.700C4 4.900 4.400 5.500 4.900 6.100 5.600 5.300 6.100 4.500 6.400 3.500H0.500V2H4.250z"/><path fill-rule="evenodd" d="M10.300 6.500h1.400L15.500 15.500H13.850L12.950 13.300H9.050L8.150 15.500H6.500zM11 8.600L9.650 11.850h2.700z"/></svg>
+<select id="language" aria-label="Voor als u de documentatie liever in een andere taal leest">
+<option value="../en/" lang="en">English</option>
+<option value="../fr/" lang="fr">Français</option>
+<option value="../de/" lang="de">Deutsch</option>
+<option value="../es/" lang="es">Español</option>
+<option value="../it/" lang="it">Italiano</option>
+<option value="../nl/" lang="nl" selected>Nederlands</option>
+</select>
+<a href="../../" title="rangée"><img src="../../rangee.svg" alt="rangée" width="28" height="28" style="margin:0"></a>
+</div>
+</header>
+<nav id="index" aria-label="Inhoud">
+<a href="#rangée" class="level1"><em>rangée</em></a>
+<a href="#waarvoor-rangée-dient" class="level2">Waarvoor <em>rangée</em> dient</a>
+<a href="#waarom-het-belangrijk-is-dat-alles-lokaal-is" class="level3">Waarom het belangrijk is dat alles lokaal is</a>
+<a href="#uw-vrijheid" class="level3">Uw vrijheid</a>
+<a href="#gebruikte-woorden" class="level2">Gebruikte woorden</a>
+<a href="#kopieën-en-back-ups-nemen-albums-delen-neemt-fotos" class="level3">Kopieën en back-ups nemen albums, delen neemt foto’s</a>
+<a href="#eerste-stappen" class="level2">Eerste stappen</a>
+<a href="#een-typische-werkwijze" class="level2">Een typische werkwijze</a>
+<a href="#uw-fotoverzamelingen" class="level2">Uw fotoverzamelingen</a>
+<a href="#wat-elke-verzameling-kan" class="level3">Wat elke verzameling kan</a>
+<a href="#een-nieuwe-verzameling-beginnen" class="level3">Een nieuwe verzameling beginnen</a>
+<a href="#fotos-naar-een-andere-verzameling-verplaatsen" class="level3">Foto’s naar een andere verzameling verplaatsen</a>
+<a href="#een-verzameling-vergrendelen" class="level3">Een verzameling vergrendelen</a>
+<a href="#de-cijfers-op-de-startpagina" class="level3">De cijfers op de startpagina</a>
+<a href="#kopieën-van-een-verzameling" class="level2">Kopieën van een verzameling</a>
+<a href="#de-albums-van-een-kopie-kiezen" class="level3">De albums van een kopie kiezen</a>
+<a href="#de-fotos-van-een-reis-naar-huis-brengen" class="level2">De foto’s van een reis naar huis brengen</a>
+<a href="#de-laptop-leegmaken-voor-de-volgende-reis" class="level3">De laptop leegmaken voor de volgende reis</a>
+<a href="#accounts" class="level2">Accounts</a>
+<a href="#een-account-toevoegen" class="level3">Een account toevoegen</a>
+<a href="#een-account-wijzigen-of-verwijderen" class="level3">Een account wijzigen of verwijderen</a>
+<a href="#uw-accounts-meenemen-naar-een-andere-computer" class="level3">Uw accounts meenemen naar een andere computer</a>
+<a href="#online-een-back-up-maken" class="level2">Online een back-up maken</a>
+<a href="#de-back-up-instellen" class="level3">De back-up instellen</a>
+<a href="#meerdere-back-ups" class="level3">Meerdere back-ups</a>
+<a href="#de-albums-kiezen" class="level3">De albums kiezen</a>
+<a href="#het-soort-opslag" class="level3">Het soort opslag</a>
+<a href="#de-fotos-versturen" class="level3">De foto’s versturen</a>
+<a href="#door-de-back-up-bladeren" class="level3">Door de back-up bladeren</a>
+<a href="#de-fotos-terugzetten" class="level3">De foto’s terugzetten</a>
+<a href="#hoe-uw-s3-opslag-werkt-en-wat-er-wordt-gefactureerd" class="level3">Hoe uw S3-opslag werkt, en wat er wordt gefactureerd</a>
+<a href="#wat-het-kost" class="level3">Wat het kost</a>
+<a href="#wat-het-echt-kost" class="level3">Wat het echt kost</a>
+<a href="#een-container-die-ovh-naar-een-andere-regio-kopieert" class="level3">Een container die OVH naar een andere regio kopieert</a>
+<a href="#de-wachtwoordzin-wijzigen" class="level3">De wachtwoordzin wijzigen</a>
+<a href="#importeren" class="level2">Importeren</a>
+<a href="#van-een-kaart-of-een-map" class="level3">Van een kaart of een map</a>
+<a href="#van-een-telefoon-of-een-camera-via-usb" class="level3">Van een telefoon of een camera via USB</a>
+<a href="#kiezen-wat-u-importeert" class="level3">Kiezen wat u importeert</a>
+<a href="#na-de-import" class="level3">Na de import</a>
+<a href="#kopiëren-of-verplaatsen" class="level3">Kopiëren of verplaatsen</a>
+<a href="#fotos-die-u-al-in-mappen-hebt" class="level3">Foto’s die u al in mappen hebt</a>
+<a href="#taken-en-afsluiten-terwijl-ze-lopen" class="level2">Taken, en afsluiten terwijl ze lopen</a>
+<a href="#berichten" class="level2">Berichten</a>
+<a href="#herinneringen" class="level3">Herinneringen</a>
+<a href="#op-het-bureaublad" class="level3">Op het bureaublad</a>
+<a href="#terugblikken" class="level2">Terugblikken</a>
+<a href="#wat-terugkomt" class="level3">Wat terugkomt</a>
+<a href="#een-terugblik-of-een-persoon-verbergen" class="level3">Een terugblik of een persoon verbergen</a>
+<a href="#de-kleine-regel-onder-de-titel" class="level3">De kleine regel onder de titel</a>
+<a href="#bladeren" class="level2">Bladeren</a>
+<a href="#het-linkerpaneel" class="level3">Het linkerpaneel</a>
+<a href="#het-locatieveld" class="level3">Het locatieveld</a>
+<a href="#de-tijdlijn" class="level3">De Tijdlijn</a>
+<a href="#de-liniaal" class="level3">De liniaal</a>
+<a href="#de-pagina-van-de-albums" class="level3">De pagina van de albums</a>
+<a href="#de-lijst-met-fotos" class="level3">De lijst met foto’s</a>
+<a href="#een-pagina-filteren" class="level3">Een pagina filteren</a>
+<a href="#eén-foto" class="level3">Eén foto</a>
+<a href="#diavoorstelling" class="level3">Diavoorstelling</a>
+<a href="#muziek" class="level4">Muziek</a>
+<a href="#mozaïek" class="level3">Mozaïek</a>
+<a href="#het-rechterpaneel" class="level3">Het rechterpaneel</a>
+<a href="#anamorfe-objectieven" class="level3">Anamorfe objectieven</a>
+<a href="#fotos-die-het-verkeerde-objectief-noemen" class="level3">Foto’s die het verkeerde objectief noemen</a>
+<a href="#een-foto-kopiëren" class="level3">Een foto kopiëren</a>
+<a href="#fotos-sorteren" class="level2">Foto’s sorteren</a>
+<a href="#hartjes-en-kleurlabels" class="level3">Hartjes en kleurlabels</a>
+<a href="#titel-bijschrift-en-trefwoorden" class="level3">Titel, bijschrift en trefwoorden</a>
+<a href="#trefwoorden-in-een-boom" class="level3">Trefwoorden in een boom</a>
+<a href="#naast-elkaar-vergelijken" class="level3">Naast elkaar vergelijken</a>
+<a href="#weggooien-in-twee-stappen" class="level3">Weggooien, in twee stappen</a>
+<a href="#albums" class="level3">Albums</a>
+<a href="#albums-en-de-andere-verzamelingen" class="level3">Albums en de andere verzamelingen</a>
+<a href="#wat-rangée-uit-fotos-berekent" class="level2">Wat <em>rangée</em> uit foto’s berekent</a>
+<a href="#kwaliteit-en-gelijkende-fotos" class="level3">Kwaliteit en gelijkende foto’s</a>
+<a href="#personen-zoeken" class="level3">Personen zoeken</a>
+<a href="#tekst-lezen" class="level3">Tekst lezen</a>
+<a href="#fotos-beschrijven" class="level3">Foto’s beschrijven</a>
+<a href="#kiezen-wat-ai-doet" class="level3">Kiezen wat AI doet</a>
+<a href="#vragen-opnieuw-doen-wissen" class="level3">Vragen, opnieuw doen, wissen</a>
+<a href="#personen" class="level2">Personen</a>
+<a href="#plaatsen-en-de-landkaart" class="level2">Plaatsen en de landkaart</a>
+<a href="#cameras" class="level2">Camera’s</a>
+<a href="#zoeken" class="level2">Zoeken</a>
+<a href="#een-zin-typen" class="level3">Een zin typen</a>
+<a href="#andere-software" class="level2">Andere software</a>
+<a href="#een-foto-elders-openen" class="level3">Een foto elders openen</a>
+<a href="#xmp-bestanden" class="level3">XMP-bestanden</a>
+<a href="#bewerkte-kopieën" class="level3">Bewerkte kopieën</a>
+<a href="#renderen-met-darktable" class="level3">Renderen met darktable</a>
+<a href="#scripts" class="level2">Scripts</a>
+<a href="#een-script-gebruiken" class="level3">Een script gebruiken</a>
+<a href="#een-script-schrijven" class="level3">Een script schrijven</a>
+<a href="#de-scripteditor" class="level3">De scripteditor</a>
+<a href="#het-llm-iets-vragen-over-een-foto" class="level3">Het LLM iets vragen over een foto</a>
+<a href="#andere-programmas-starten" class="level3">Andere programma’s starten</a>
+<a href="#vanuit-een-terminal" class="level3">Vanuit een terminal</a>
+<a href="#een-ai-assistent-binnenlaten" class="level2">Een AI-assistent binnenlaten</a>
+<a href="#delen-op-immich" class="level2">Delen op Immich</a>
+<a href="#instellen" class="level3">Instellen</a>
+<a href="#fotos-delen" class="level3">Foto’s delen</a>
+<a href="#delen-op-pixelfed" class="level2">Delen op Pixelfed</a>
+<a href="#uw-account-verbinden" class="level3">Uw account verbinden</a>
+<a href="#fotos-delen-in-een-bericht" class="level3">Foto’s delen in een bericht</a>
+<a href="#een-album-delen-als-webpagina" class="level2">Een album delen als webpagina</a>
+<a href="#kiezen-waar-gedeelde-albums-heen-gaan" class="level3">Kiezen waar gedeelde albums heen gaan</a>
+<a href="#een-album-of-enkele-fotos-delen" class="level3">Een album of enkele foto’s delen</a>
+<a href="#een-album-bijwerken-en-het-delen-stoppen" class="level3">Een album bijwerken, en het delen stoppen</a>
+<a href="#licentie-tekst-en-watermerk-op-gedeelde-fotos" class="level2">Licentie, tekst en watermerk op gedeelde foto’s</a>
+<a href="#een-watermerk-controleren" class="level3">Een watermerk controleren</a>
+<a href="#verifiëren-en-de-gezondheid-van-schijven" class="level2">Verifiëren, en de gezondheid van schijven</a>
+<a href="#verifiëren" class="level3">Verifiëren</a>
+<a href="#gezondheid-van-uw-schijf" class="level3">Gezondheid van uw schijf</a>
+<a href="#gezondheidsrapporten" class="level3">Gezondheidsrapporten</a>
+<a href="#snelheidstest" class="level3">Snelheidstest</a>
+<a href="#hoe-fotos-in-de-verzameling-worden-opgeborgen" class="level2">Hoe foto’s in de verzameling worden opgeborgen</a>
+<a href="#zonder-rangée" class="level3">Zonder <em>rangée</em></a>
+<a href="#privacy-en-het-netwerk" class="level2">Privacy en het netwerk</a>
+<a href="#instellingen" class="level2">Instellingen</a>
+<a href="#helemaal-opnieuw-beginnen" class="level3">Helemaal opnieuw beginnen</a>
+<a href="#toetsenbord" class="level2">Toetsenbord</a>
+<a href="#wat-waar-werkt" class="level2">Wat waar werkt</a>
+<a href="#nog-niet-aanwezig" class="level2">Nog niet aanwezig</a>
+<a href="#uw-mening" class="level2">Uw mening</a>
+<a href="#namen-en-merken" class="level2">Namen en merken</a>
+</nav>
+<div id="divider" role="separator" aria-orientation="vertical" aria-controls="index" aria-valuenow="25" tabindex="0"></div>
+<main tabindex="-1"><article>
+<h1 id="rangée"><em>rangée</em></h1>
+<p>Uw eigen fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait alleen op uw computer.</p>
+<img src="../bowerbird.svg" alt="De mascotte van rangée" width="150" height="115">
+<h2 id="waarvoor-rangée-dient">Waarvoor <em>rangée</em> dient</h2>
+<img src="overview.svg" alt="rangée: waar de foto’s vandaan komen, waar ze staan en waarmee het werkt" width="1000" height="640">
+<p><em>rangée</em> is bedoeld om online fotodiensten te vervangen door iets van uzelf: één programma dat importeert, sorteert, deelt en back-upt, en dat op uw eigen computer draait, zonder account en zonder abonnement.</p>
+<img src="features.svg" alt="Een wolk van de functies van rangée" width="1107" height="489">
+<p><em>rangée</em> is geen onlinedienst (SaaS), en er hoeft geen server te worden geïnstalleerd, helemaal geen. Installeer het op uw computer: dat is alles. Alleen als u een online back-up wilt, of een album als webpagina wilt delen, geeft u de sleutels van <strong>uw</strong> S3-bucket op, of de inloggegevens van <strong>uw</strong> FTP-server. U huurt die bij het bedrijf van uw keuze, of beheert ze zelf. Geen enkele server van <em>rangée</em> bevat uw foto’s.</p>
+<p>De versleutelde back-up gaat naar uw eigen S3-compatibele opslag, die u huurt of zelf beheert, of naar uw server via SFTP, FTPS of FTP, zoals die van uw website. Een album kan via dezelfde plaatsen als webpagina worden gedeeld. Met uw fotoverzameling, een gesynchroniseerde kopie op een tweede schijf of een NAS, en die back-up elders, volgen uw foto’s de <a href="https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule">3-2-1-regel</a>: drie kopieën, op twee soorten opslag, waarvan één buitenshuis.</p>
+<p><em>rangée</em> haalt de foto’s van een geheugenkaart, een telefoon of een camera, zet ze in een fotoverzameling van u, bewijst dat elke kopie gelijk is aan het origineel, en helpt u daarna om ze terug te vinden, te sorteren en te delen. Een telefoon of camera die als gewone schijf verschijnt, wordt gelezen als een geheugenkaart. Anders wordt hij gelezen via <a href="https://en.wikipedia.org/wiki/Picture_Transfer_Protocol">PTP</a>.</p>
+<p>Het berust op een paar keuzes:</p>
+<ul>
+<li><strong>Uw foto’s blijven van u, en blijven leesbaar.</strong> Het zijn gewone bestanden in gewone mappen, genoemd naar datum en album. U hebt <em>rangée</em> niet nodig om iets te openen, te verplaatsen of te controleren.</li>
+<li><strong>Een kopie telt pas als ze bewezen is.</strong> Elk bestand wordt opnieuw uit de verzameling gelezen en met het origineel vergeleken voordat <em>rangée</em> zegt dat het is geïmporteerd, en voordat er iets van de kaart wordt verwijderd.</li>
+<li><strong>De verzameling is op zichzelf compleet.</strong> Alles wat <em>rangée</em> over uw foto’s weet, wordt in de verzameling bewaard, naast de foto’s. De computer bewaart alleen voorkeuren en, voor de startpagina, enkele kleine afbeeldingen en de cijfers van uw verzamelingen. Sluit de schijf ervan op een andere computer aan en alles is er.</li>
+<li><strong>Originelen worden nooit gewijzigd.</strong> Wat u over een foto zegt, komt in een klein standaardbestand ernaast.</li>
+<li><strong>Het werkt zonder internet.</strong> In een trein, in een vliegtuig of midden in de natuur: <em>rangée</em> importeert, controleert, bladert, zoekt, sorteert, vindt gezichten, schrijft bijschriften en kopieert naar een andere schijf, zonder enige verbinding. Alleen de online back-up en online delen hebben er natuurlijk een nodig. Zelfs de wereldkaart en de plaatsnamen worden met <em>rangée</em> meegeleverd. Een LLM wordt één keer gedownload en werkt daarna offline.</li>
+<li><strong>Niets verlaat de computer tenzij u erom vraagt.</strong> Gezichten, kwaliteit en beschrijvingen worden op uw computer berekend. De uitzonderingen staan onder <a href="#privacy-en-het-netwerk">Privacy en het netwerk</a>.</li>
+<li><strong>Niets wordt achter uw rug verwijderd.</strong> Foto’s gaan naar een prullenbak waaruit u ze kunt terughalen; die legen is de enige manier waarop <em>rangée</em> een foto verwijdert.</li>
+</ul>
+<p><em>rangée</em> staat nog aan het begin: versie 0.1.0, ontwikkeld en getest op Linux.</p>
+<h3 id="waarom-het-belangrijk-is-dat-alles-lokaal-is">Waarom het belangrijk is dat alles lokaal is</h3>
+<ul>
+<li><strong>Uw gegevens blijven van u, en alleen van u.</strong> Uw foto’s, de gezichten van uw familie en vrienden en de plaatsen waar u komt, staan op uw eigen schijven. Geen bedrijf leest ze, verkoopt ze of traint er een AI mee.</li>
+<li><strong>Geen datalek bij <em>rangée</em>.</strong> <em>rangée</em> heeft geen account en geen server die uw foto’s bewaart: daar valt niets te stelen. Het weinige dat over het netwerk gaat, staat onder <a href="#privacy-en-het-netwerk">Privacy en het netwerk</a>.</li>
+<li><strong>U hebt toch back-ups.</strong> Lokaal betekent niet één enkele kopie: met de 3-2-1-regel is één kopie buitenshuis. De online back-up wordt versleuteld voordat hij vertrekt, en wie hem opslaat kan hem niet lezen.</li>
+<li><strong>Kleine AI-modellen, geen enorme.</strong> De modellen die gezichten vinden en tekst lezen, zijn samen ongeveer 70 MB. Een LLM, als u er een wilt, is enkele gigabytes groot. Ze draaien op uw computer, niet in een datacentrum, werken zonder netwerk, en er wordt niets per foto betaald.</li>
+<li><strong>Weinig stroom.</strong> Op de laptop die we hebben gemeten, kosten alle analyses van 1000 foto’s ongeveer 80 Wh: 6 voor kwaliteit, gelijkende foto’s en gezichten, 15 voor het lezen van tekst, en ongeveer 61 voor het LLM dat ze beschrijft. Dat is een lamp van 10 W die 8 uur brandt. <a href="https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md#all-the-analyses-of-1000-photos">Hoe dit is gemeten, in het Engels</a></li>
+</ul>
+<h3 id="uw-vrijheid">Uw vrijheid</h3>
+<p><em>rangée</em> is vrije software, onder de GNU GPL, versie 3 of later. U hebt het recht om:</p>
+<ul>
+<li><strong>het te gebruiken</strong>, gratis, zoveel u wilt en waarvoor u wilt;</li>
+<li><strong>het te bestuderen</strong>: alle broncode is openbaar;</li>
+<li><strong>het aan te passen</strong> zoals u wilt;</li>
+<li><strong>het te verspreiden</strong>, ook uw aangepaste versies, zolang u de broncode meegeeft en de GPL respecteert. Wie het ontvangt, heeft dan dezelfde rechten als u.</li>
+</ul>
+<h2 id="gebruikte-woorden">Gebruikte woorden</h2>
+<ul>
+<li><strong>Fotoverzameling</strong>, of kortweg verzameling: de map die uw foto’s bevat. Die kan op uw computer, op een externe schijf of op het netwerk staan.</li>
+<li><strong>Open verzameling</strong>: een verzameling waarvan u de albums ziet en wijzigt. Er kunnen er meer tegelijk open zijn.</li>
+<li><strong>Importverzameling</strong>: de open verzameling waar uw nieuwe foto’s naartoe gaan. Er is er maar één.</li>
+<li><strong>Gesynchroniseerde kopie</strong>: een verzameling met de albums van een andere. <strong>Synchronisatie</strong> werkt haar bij.</li>
+<li><strong>Bron</strong>: waar foto’s vandaan komen: een geheugenkaart, een telefoon of een camera die via USB is aangesloten, of een willekeurige map.</li>
+<li><strong>Album</strong>: een groep foto’s met een naam, die een map in de verzameling is. Foto’s zonder album worden per dag opgeborgen.</li>
+<li><strong>Foto</strong>: een afbeelding met al haar bestanden. Een raw-bestand en de JPEG met dezelfde naam zijn één foto.</li>
+<li><strong>Controlesom</strong>: een vingerafdruk van de inhoud van een bestand. Twee bestanden met dezelfde controlesom zijn gelijk.</li>
+<li><strong>Prullenbak</strong>: een verborgen map waarin verwijderde foto’s wachten tot u die leegt.</li>
+<li><strong>Taken</strong>: het paneel onderaan het venster dat toont wat <em>rangée</em> doet, heeft gedaan en nog te doen heeft.</li>
+</ul>
+<h3 id="kopieën-en-back-ups-nemen-albums-delen-neemt-fotos">Kopieën en back-ups nemen albums, delen neemt foto’s</h3>
+<img src="places.svg" alt="Waar uw albums zijn: verzamelingen, kopieën, back-ups en gedeelde foto’s" width="1000" height="716">
+<ul>
+<li><strong>Een kopie in een andere verzameling neemt albums.</strong> Alle foto’s van een album gaan erheen, of geen enkele.</li>
+<li><strong>Een online back-up neemt albums.</strong> Alle foto’s van een album gaan erheen, of geen enkele.</li>
+<li><strong>Delen neemt de foto’s die u wilt.</strong> Eén foto, meerdere of een heel album.</li>
+</ul>
+<p>U kiest album per album. Er is geen groep albums die als één geheel wordt gekopieerd of in een back-up gaat: elk album heeft zijn eigen keuze, voor elke kopie en elke back-up. Om een foto buiten een kopie of een back-up te houden, verplaatst u die naar een ander album.</p>
+<p>Eén naam is één album in al uw verzamelingen. <em>rangée</em> maakt geen album met de naam van een ander, ook niet als de verzameling daarvan niet verbonden is: het zegt welke verzameling het heeft. Hebben twee verzamelingen die elkaar nooit hebben ontmoet elk een album met dezelfde naam en andere foto’s, dan vraagt een bericht u er een te hernoemen.</p>
+<h2 id="eerste-stappen">Eerste stappen</h2>
+<p>De eerste keer dat het opent, toont <em>rangée</em> <strong>Eerste stappen</strong>: negen stappen die u op weg helpen. U kunt elke stap overslaan, op elk moment weggaan en ze opnieuw openen via het menu rechtsboven of via de startpagina.</p>
+<p>De stappen, op volgorde:</p>
+<ol>
+<li value="1"><strong>Welkom</strong>: wat <em>rangée</em> doet.</li>
+<li value="2"><strong>Ollama</strong>: alleen nodig om titels, bijschriften, trefwoorden, berichten en scripts voor u te laten schrijven. De stap zegt of het er is, en kan het installeren. Zie <a href="ai.html#ollama-installeren">Ollama installeren</a>.</li>
+<li value="3"><strong>Een model</strong>: acht om uit te kiezen, met hun grootte en waar elk goed in is. Eén is genoeg.</li>
+<li value="4"><strong>De gedetailleerde kaart</strong>: een eenvoudige kaart is er al. De gedetailleerde heeft alleen zin als uw foto’s hun positie bevatten. Zie <a href="#plaatsen-en-de-landkaart">Plaatsen en de landkaart</a>.</li>
+<li value="5"><strong>Muziek</strong> voor de diavoorstellingen.</li>
+<li value="6"><strong>Uw verzameling</strong>: begin er een, en importeer dan uw eerste foto’s.</li>
+<li value="7"><strong>Wat <em>rangée</em> daarna vanzelf doet</strong>: kwaliteit, gelijkende foto’s, gezichten.</li>
+<li value="8"><strong>Kopieën en back-up</strong>, zodat er nooit een foto verloren gaat.</li>
+<li value="9"><strong>Delen</strong>, als u dat wilt.</li>
+</ol>
+<p>Er wordt niets gedownload voordat u op een knop drukt. Een download gaat door terwijl u de volgende stappen leest: hij staat in het paneel Taken, waar u hem kunt stoppen. Alleen de installatie van Ollama kan niet worden gestopt.</p>
+<h2 id="een-typische-werkwijze">Een typische werkwijze</h2>
+<img src="workflow.svg" alt="Een typische werkwijze" width="860" height="300">
+<ol>
+<li value="1">Sluit de geheugenkaart aan, en de schijf van de importverzameling.</li>
+<li value="2">Vink op de pagina Importeren de dagen aan die u wilt importeren en geef een albumnaam aan de dagen die bij elkaar horen.</li>
+<li value="3">Druk op Importeren. Elk bestand wordt gekopieerd en geverifieerd; daarna wordt, als u dat hebt gevraagd, van de kaart verwijderd wat is geverifieerd.</li>
+<li value="4"><em>rangée</em> berekent de kwaliteit van de foto’s, groepeert de foto’s die op elkaar lijken, zoekt gezichten en kan bijschriften schrijven, zoals aangevinkt op de pagina Importeren.</li>
+<li value="5">Open het album. Gelijkende foto’s staan samen in een kader: klik op het label ervan om ze te selecteren, vergelijk ze naast elkaar, en markeer de slechte voor de prullenbak.</li>
+<li value="6">Geef hartjes, kleurlabels, een titel, een bijschrift en trefwoorden. Geef de personen een naam.</li>
+<li value="7">Ontwikkel de raw-bestanden in darktable of een ander programma; <em>rangée</em> toont de bewerkte kopie.</li>
+<li value="8">Deel de gekozen foto’s op uw Immich-server, op Pixelfed, of als webpagina.</li>
+<li value="9">Verifieer de verzamelingen af en toe: elk bestand wordt opnieuw gelezen en met zijn controlesom vergeleken.</li>
+</ol>
+<h2 id="uw-fotoverzamelingen">Uw fotoverzamelingen</h2>
+<p>De startpagina toont de fotoverzamelingen die <em>rangée</em> kent, de aangesloten bronnen, en de plaats om te delen zodra er een is ingesteld.</p>
+<ul>
+<li><strong>Een verzameling openen…</strong> vraagt om een map. Is het een fotoverzameling van <em>rangée</em>, dan wordt ze geopend. Anders vraagt <em>rangée</em> of uw nieuwe foto’s daar moeten komen: het maakt er dan een verborgen map <code>.rangee</code> in aan, wijzigt verder niets van wat er al staat, en die verzameling wordt de importverzameling.</li>
+<li>De kaart van een verzameling zegt eerst wat ze is: <strong>Deze computer</strong>, <strong>Externe schijf</strong> of <strong>NAS</strong>; daarna haar toestand: importverzameling, open verzameling, gesynchroniseerde kopie, verbonden maar niet open, niet aangesloten, niet verbonden; en of ze vergrendeld is. Dat zegt ze ook als de verzameling er niet is, met wat u moet doen om haar foto’s te zien. <strong>Verbonden, geen foto’s van <em>rangée</em></strong> betekent dat de schijf er is, maar geen verzameling bevat.</li>
+<li>De schakelaar op de kaart van een verzameling opent haar, naast de verzamelingen die al open zijn: u ziet dan de albums, datums, plaatsen en personen van allemaal samen. Uitzetten sluit de verzameling. Dat verandert er niets in en werpt haar schijf niet uit.</li>
+<li><strong>Hierheen importeren</strong>, op de kaart van een open verzameling, stuurt uw nieuwe foto’s voortaan daarheen. Als u de importverzameling sluit of haar schijf loskoppelt, neemt geen andere haar plaats in: <em>rangée</em> kiest nooit voor u.</li>
+<li>De kaart van een verzameling toont de grootte en de vrije ruimte van haar schijf, haar nieuwste foto’s en haar gezondheid. Onderaan doen <strong>Openen</strong>, <strong>Importeren</strong> of <strong>Hierheen importeren</strong> de gewone dingen. <strong>Meer</strong> bevat de rest: de gezondheidsrapporten, <strong>Deze verzameling sluiten</strong>, of de verzameling uit de lijst verwijderen (er wordt niets in de verzameling verwijderd). De foto’s blijven op de kaart staan, in grijs, zolang de verzameling niet verbonden is.</li>
+<li>Een netwerkmap moet eerst in het bestandsbeheer worden verbonden; <em>rangée</em> kan die daarna met één klik opnieuw verbinden. Een netwerkmap is trager, en de databases erin kunnen beschadigd raken als de verbinding wegvalt terwijl <em>rangée</em> schrijft.</li>
+<li>Zolang <em>rangée</em> in een verzameling werkt, laat het daar een markering achter met de naam van de computer. Een verzameling die door een andere computer is gemarkeerd, wordt niet vanzelf geopend: <em>rangée</em> zegt welke computer en sinds wanneer, en vraagt het voordat de verzameling toch wordt gebruikt. Zo kunnen twee computers niet tegelijk in dezelfde netwerkmap werken.</li>
+</ul>
+<h3 id="wat-elke-verzameling-kan">Wat elke verzameling kan</h3>
+<ul>
+<li><strong>Importverzameling</strong>: u bekijkt, wijzigt en deelt haar albums en maakt er een back-up van, en uw nieuwe foto’s gaan erheen.</li>
+<li><strong>Open verzameling</strong>: hetzelfde, zonder de nieuwe foto’s.</li>
+<li><strong>Gesynchroniseerde kopie</strong>: <strong>Synchronisatie</strong> vult haar. U kunt haar openen in plaats van haar origineel.</li>
+<li><strong>Een verzameling die niet verbonden is</strong>: haar albums blijven in de lijst, in grijs. Een zoekopdracht zegt in welke verzameling ze staan.</li>
+<li><strong>Een verzameling die u hebt vergrendeld</strong>: u bekijkt en deelt haar albums en maakt er een back-up van, maar er verandert niets in. Zie <a href="#een-verzameling-vergrendelen">Een verzameling vergrendelen</a>.</li>
+</ul>
+<p>Een online back-up is geen verzameling: hij wordt nooit geopend. U kunt er alleen <a href="#door-de-back-up-bladeren">door bladeren</a> en hem <a href="#de-fotos-terugzetten">terugzetten</a>, helemaal of voor een deel.</p>
+<p>De herinneringen en uw AI-assistent kijken alleen naar de importverzameling.</p>
+<p>Elke verzameling draagt ook de lijst van de albums in uw andere verzamelingen, met van elk vier kleine afbeeldingen, maar nooit uw sleutels of wachtwoorden. Open op een nieuwe computer de verzameling die u het laatst gebruikte: <em>rangée</em> kent ze dan allemaal.</p>
+<h3 id="een-nieuwe-verzameling-beginnen">Een nieuwe verzameling beginnen</h3>
+<p>Is uw schijf bijna vol, druk dan op de startpagina op <strong>Een nieuwe verzameling beginnen…</strong> en kies een lege map op de nieuwe schijf. Uw nieuwe foto’s gaan voortaan daarheen. De oude verzameling blijft open en er wordt niets gekopieerd: haar albums blijven waar ze zijn.</p>
+<p>De map moet leeg zijn. Het mag een hele harde schijf zijn: wat het systeem daar zelf neerzet, zoals de prullenbak of <code>lost+found</code>, telt niet.</p>
+<p>Een album staat in één verzameling. Wilt u een oud album voortzetten, geef het nieuwe dan een andere naam, zoals “Familie 2027” na “Familie 2026”.</p>
+<h3 id="fotos-naar-een-andere-verzameling-verplaatsen">Foto’s naar een andere verzameling verplaatsen</h3>
+<p>Zijn beide verzamelingen open, selecteer dan de foto’s, druk op <strong>Verplaatsen</strong> en kies een album van de andere verzameling. De foto’s worden daar gekopieerd en gecontroleerd. De eerste gaan daarna naar de prullenbak van het album dat ze verlaten.</p>
+<h3 id="een-verzameling-vergrendelen">Een verzameling vergrendelen</h3>
+<p>U kunt een verzameling vergrendelen om haar te beschermen: ze wordt dan alleen bekeken, en geen vergissing kan haar wijzigen. <em>rangée</em> vergrendelt er nooit een uit zichzelf. Vergrendel een oude verzameling die vol is, of een verzameling die u uitleent: zet een vinkje bij <strong>Deze verzameling vergrendelen</strong> in het menu <strong>Meer</strong> van haar kaart, op de startpagina; haal het weg om haar te ontgrendelen. Zolang staat op de kaart <strong>Door u vergrendeld</strong>.</p>
+<ul>
+<li>Niets kan worden toegevoegd, verplaatst, hernoemd, gemarkeerd, in de prullenbak gelegd of verwijderd. Hartjes, bijschriften, trefwoorden, personen en plaatsen blijven zoals ze zijn. <em>rangée</em> zegt dat de verzameling vergrendeld is wanneer u het probeert.</li>
+<li>U kunt nog steeds foto’s bekijken, zoeken, de bestanden controleren, een back-up maken en delen. Van een gedeelde foto wordt alleen de link in de verzameling geschreven.</li>
+<li>Synchroniseren wordt geweigerd als een van de twee verzamelingen vergrendeld is.</li>
+<li>Foto’s die nog geanalyseerd moeten worden, wachten tot de verzameling ontgrendeld is.</li>
+<li>De vergrendeling staat in de verzameling: ze geldt op elke computer. Andere programma’s en de bestandsbeheerder houdt ze niet tegen.</li>
+</ul>
+<h3 id="de-cijfers-op-de-startpagina">De cijfers op de startpagina</h3>
+<p>De tegels boven aan de startpagina vertellen hoe uw foto’s ervoor staan. Druk op een tegel om meer te zien.</p>
+<ul>
+<li><strong>3 kopieën, 2 soorten schijven, 1 op een andere plaats</strong> zijn de drie delen van de 3-2-1-regel. Groen: al uw foto’s volgen die. Rood: geen enkele volgt die. Geel: sommige volgen die, en <em>rangée</em> vertelt hoeveel albums die helemaal volgen, zoals <strong>1 van 3 albums</strong>; of hoeveel foto’s die niet volgen, als ze in geen album zitten of niet in de open verzamelingen staan. Twee mappen op dezelfde schijf tellen als één kopie, en een plaats om te delen is er geen.</li>
+<li>De versleutelde online back-up telt als een kopie op een andere plaats, op een eigen soort schijf. Foto’s die nog niet zijn verstuurd, maken de regel geel.</li>
+<li><em>rangée</em> kan niet weten waar een schijf wordt bewaard. Vink <strong>Op een andere plaats bewaard</strong> aan in het menu <strong>Meer</strong> van de kaart om dat aan te geven.</li>
+<li><strong>Foto’s</strong> telt de foto’s in de open verzamelingen; daarna de foto’s die nu bereikbaar zijn, in alle verbonden verzamelingen; daarna alle foto’s die <em>rangée</em> kent, ook in verzamelingen die er nu niet zijn. Elke foto telt één keer, hoeveel kopieën er ook zijn.</li>
+<li><strong>Vrij</strong> is de ruimte die op al uw schijven overblijft, met wat uw foto’s en wat andere bestanden innemen.</li>
+<li><strong>online opslag</strong> is wat uw opslag bij OVH echt kost, deze maand tot nu toe en de maand ervoor. De tegel staat er pas als <em>rangée</em> het heeft kunnen lezen: zie <a href="#wat-het-echt-kost">Wat het echt kost</a>.</li>
+<li>Albums, camera’s, objectieven, landen, gezichten en trefwoorden zijn die van de open verzamelingen.</li>
+<li>Een druk op de 3-2-1-tegel vertelt hoeveel foto’s een kopie missen, een druk op <strong>Vrij</strong> geeft de ruimte in detail. <strong>Foto’s</strong> opent de Tijdlijn, gezichten openen de pagina met personen, en de andere tonen hun deel van het linkerpaneel.</li>
+<li>Een kaart <strong>Prullenbak</strong> naast de eerste verzameling toont vier van de foto’s van de open verzamelingen die voor de prullenbak gemarkeerd zijn of in de prullenbak van hun album liggen. Ze zegt hoeveel het er zijn, hoeveel albums foto’s in de prullenbak hebben en hoeveel ruimte ze innemen, of dat de prullenbak leeg is. De knop is de volgende stap: <strong>Alles naar de prullenbak</strong>, dan <strong>Prullenbak legen…</strong>, dat eerst een vraag stelt. <strong>Alle markeringen opheffen</strong> en <strong>Alles terugzetten</strong> staan onder <strong>Meer</strong>. Een klik op de kaart toont alle foto’s in de prullenbak.</li>
+<li>Een klik op een open verzameling opent het album dat u er het laatst bekeek.</li>
+<li>Een kaart <strong>Gedeelde albums</strong> staat voor elk account waarmee u albums als webpagina deelt. Ze toont vier van de foto’s en zegt hoeveel albums en foto’s er staan. Een klik erop toont de lijst.</li>
+<li>Een plaats die niets bevat, zegt dat. Een vraagteken betekent dat <em>rangée</em> de foto’s ervan niet kent, en de kaart zegt waarom.</li>
+</ul>
+<p>Voor verzamelingen die niet verbonden zijn, gelden de cijfers van de laatste keer dat ze dat waren. <em>rangée</em> bewaart ze op uw computer, en verwijdert ze wanneer u de verzameling uit de lijst haalt.</p>
+<h2 id="kopieën-van-een-verzameling">Kopieën van een verzameling</h2>
+<p>Een kopie is een tweede verzameling, of een map op een NAS, die dezelfde albums bevat als een van uw verzamelingen, haar origineel: dezelfde mappen, leesbaar zonder <em>rangée</em> zoals de eerste. Niets gaat vanzelf van de ene naar de andere: u vraagt om elke synchronisatie.</p>
+<ul>
+<li><strong>Gesynchroniseerde kopie maken…</strong>, op de startpagina, vraagt om een lege map. Zijn er meer verzamelingen open, dan is de eerste vraag welke u wilt kopiëren: een kopie is die van één verzameling. <strong>Alles kopiëren</strong> kopieert meteen alle albums, en bij elke synchronisatie de albums die u later maakt. <strong>De albums kiezen</strong> kopieert nog niets: u zegt eerst welke.</li>
+<li>Op de kaart van een kopie staat <strong>Gesynchroniseerde kopie</strong>. Ze zegt wat een synchronisatie zou doen: bestanden over te brengen, bestanden naar de prullenbak te verplaatsen, dingen over foto’s gezegd om over te nemen; of dat ze gelijk is aan haar origineel.</li>
+<li><strong>Synchronisatie</strong>, op die kaart, start een synchronisatie. Ze loopt als een taak, toont haar voortgang en kan worden gestopt; de rest gebeurt de volgende keer. <strong>Nu alles back-uppen</strong>, onder <strong>Meer</strong> op de kaart van de eerste verzameling, synchroniseert een voor een alle kopieën die verbonden zijn, en verstuurt daarna de online back-ups.</li>
+<li><strong>Controleren</strong>, onder <strong>Meer</strong> op die kaart, leest elke foto van de kopie opnieuw en vergelijkt haar met haar controlesom. Beschadigde en ontbrekende bestanden staan in het Logboek. Dat kan uren duren en kan worden gestopt; de volgende controle begint dan weer van voren af aan.</li>
+<li>Zet de schakelaar op de kaart van een kopie aan om haar te openen in plaats van haar origineel, of kies <strong>Deze kopie openen</strong> onder <strong>Meer</strong>. Zijn de twee gelijk, dan gebeurt het meteen. Anders vraagt <em>rangée</em> het u en zegt het wat elk mist: <strong>Synchroniseren, dan wisselen</strong>, <strong>Nu wisselen</strong> of <strong>Annuleren</strong>. Een synchronisatie die gestopt wordt of mislukt, laat de open verzameling zoals ze is.</li>
+<li>Is de verzameling die u verlaat er niet, dan kunnen de twee niet worden vergeleken: de wissel gebeurt, en de kaart zegt het. De kaart van een kopie zegt wanneer ze voor het laatst is gesynchroniseerd.</li>
+<li>Een kopie die maar enkele albums bevat, kan ook worden geopend: haar kaart zegt hoeveel ze er bevat. Wat u daar importeert, gaat bij de volgende synchronisatie naar een verzameling die alle albums bewaart.</li>
+</ul>
+<p>Wat een synchronisatie doet:</p>
+<ul>
+<li>Ze brengt naar elke kopie de bestanden die de andere meer heeft. Elk bestand wordt teruggelezen en met zijn controlesom vergeleken.</li>
+<li>Een foto die op de ene kopie is weggegooid, gaat naar de prullenbak van de andere, waar ze kan worden teruggehaald.</li>
+<li>Wat over een foto is gezegd gaat naar de andere kopie: hartjes, label, teksten en trefwoorden; haar markering; haar positie; de namen van gezichten. Als beide kopieën hetzelfde soort ding hebben gewijzigd, blijft het latere; twee verschillende soorten blijven allebei.</li>
+<li>Wat is berekend (kwaliteit, gezichten, bijschriften) en waar foto’s zijn gedeeld, wordt ook overgenomen.</li>
+<li>Een kopie die is gemarkeerd als in gebruik door een andere computer wordt niet gesynchroniseerd.</li>
+</ul>
+<h3 id="de-albums-van-een-kopie-kiezen">De albums van een kopie kiezen</h3>
+<p>Een kopie kan ook maar enkele albums bevatten, voor een kleinere schijf of een NAS. <strong>Een album wordt helemaal of helemaal niet gekopieerd</strong>, nooit slechts enkele van zijn foto’s.</p>
+<p>Geen enkele verzameling staat boven de andere: elke verzameling bevat alle albums, of maar enkele. In de instellingen, onder Algemeen, heeft <strong>Elke synchronisatie brengt de ontbrekende albums ook naar</strong> een schakelaar voor elke open verzameling. Zet hem aan voor de verzameling die alles moet bevatten, zoals die op uw grote schijf: elke synchronisatie kopieert de albums erin die alleen in haar kopieën staan. In het begin staat hij aan. Zet u hem uit, dan houdt de verzameling de albums die erin staan, en krijgt ze alleen de albums die u kiest.</p>
+<p>Elk album heeft een status voor elke kopie, net als voor elke online back-up:</p>
+<ul>
+<li><strong>Standaard</strong>: het doet wat de kopie zegt. <strong>Standaard alle albums kopiëren</strong>, in de instellingen van de kopie, is ja of nee, en geldt ook voor de albums die u later maakt.</li>
+<li><strong>Kopiëren</strong>: het gaat erheen, wat de standaard ook is.</li>
+<li><strong>Niet kopiëren</strong>: het wordt daar niet bewaard, wat de standaard ook is.</li>
+</ul>
+<p>De status kiest u op dezelfde plaatsen als die van de online back-up: op de pagina van de albums; in het menu van het album, onder <strong>Lokale kopieën</strong>; in het rechterpaneel, als het album open is en er geen foto is geselecteerd; en op de pagina Importeren, voor een nieuw album. Dat kan vanuit elk van uw verzamelingen. Vóór de volgende synchronisatie wordt er niets gekopieerd of verwijderd.</p>
+<p><strong>“Niet kopiëren” verwijdert het album van de kopie.</strong> De online back-up is anders: daar blijft een album waarvan u geen back-up meer maakt online staan.</p>
+<ul>
+<li>U krijgt eerst een vraag. Bij de volgende synchronisatie wordt het album gesynchroniseerd, daarna wordt elke foto in de originele verzameling opnieuw gelezen en vergeleken. Een foto die daar ontbreekt of beschadigd is, blijft op de kopie, en <em>rangée</em> zegt u welke.</li>
+<li>Een album blijft heel op de kopie, en <em>rangée</em> zegt u waarom, als de prullenbak ervan daar nog foto’s bevat, of als het bestanden bevat die de originele verzameling niet heeft, zoals die van darktable.</li>
+<li>Zet u <strong>Standaard alle albums kopiëren</strong> uit, dan vraagt <em>rangée</em> of de albums die al op de kopie staan, worden behouden of verwijderd.</li>
+<li>Een album dat op de kopie is gemaakt, gaat naar de originele verzameling als die alle albums bewaart, en blijft op de kopie.</li>
+<li>Een album dat uit beide verzamelingen weg moet, blijft in een ervan.</li>
+</ul>
+<p><strong>Instellingen</strong>, onder <strong>Meer</strong> op de kaart van een kopie, opent een venster met haar map, haar ruimte, wat de volgende synchronisatie doet, en of alle albums er standaard heen gaan. Een synchronisatie begint niet als er te weinig ruimte is. <strong>Uit deze lijst verwijderen</strong>, ook onder <strong>Meer</strong>, haalt een kopie van de startpagina, en wat ze bevat blijft op haar schijf. Is een kopie niet verbonden, dan tonen de albums wat er het laatst op is gezien, met de datum, en kan er niets voor worden gekozen.</p>
+<p>Nog niet overgenomen: de inhoud van de prullenbak, de bestanden die andere software naast de foto’s schrijft, en bewerkte kopieën.</p>
+<h2 id="de-fotos-van-een-reis-naar-huis-brengen">De foto’s van een reis naar huis brengen</h2>
+<p>Op reis kunt u in een verzameling op de laptop werken en de foto’s daarna naar de verzameling brengen die u thuis gebruikt. De twee staan los van elkaar en zijn geen kopieën van elkaar.</p>
+<ol>
+<li value="1">Verbind de verzameling thuis. Is ze niet de importverzameling, druk dan op <strong>Hierheen importeren</strong> op haar kaart.</li>
+<li value="2">Open op de kaart van de verzameling van de laptop <strong>Meer</strong> en daarna <strong>De foto’s ervan naar de importverzameling brengen…</strong>.</li>
+<li value="3">Vink de albums aan die u wilt overbrengen. Elk album zegt hoeveel van zijn foto’s nieuw zijn.</li>
+<li value="4">Volg het in <strong>Taken</strong>. Het kan worden gestopt; doe hetzelfde opnieuw om de rest over te brengen.</li>
+<li value="5">Kies aan het einde of de foto’s op de laptop blijven of naar de prullenbak daar gaan.</li>
+</ol>
+<p>Wat wordt overgebracht, en hoe:</p>
+<ul>
+<li>Een foto wordt herkend aan haar inhoud. Een foto die de verzameling thuis al heeft, ook in een ander album of onder een andere naam, wordt niet opnieuw gekopieerd. Een foto in de prullenbak daarvan wordt overgeslagen.</li>
+<li>Elk bestand wordt teruggelezen en vergeleken. Een bestand dat op de laptop beschadigd is, wordt niet gekopieerd, en het <strong>Logboek</strong> noemt het.</li>
+<li>Hebben beide verzamelingen een album met dezelfde naam en andere foto’s, dan vraagt een venster: dat van de laptop <strong>Hernoemen</strong>, of de twee <strong>Samenvoegen</strong>. Samenvoegen kopieert de foto’s van de laptop naar het album thuis. Daarna kiest u wat er op de laptop gebeurt: niets wijzigen, de foto’s naar de prullenbak daarvan verplaatsen, of de ontbrekende ernaartoe kopiëren.</li>
+<li>Een andere foto met dezelfde naam krijgt een nummer, samen met haar raw-bestand.</li>
+<li>Wat over een foto is gezegd en wat is berekend, komt mee. Zeggen beide verzamelingen hetzelfde soort ding, dan blijft het latere.</li>
+<li>De bewerkingen van darktable en de geëxporteerde kopieën komen mee. Verschillen ze, dan blijven die van de verzameling thuis zoals ze zijn.</li>
+<li>Op de laptop verandert niets tijdens het kopiëren. Alleen foto’s die met alles wat erbij hoort in de verzameling thuis staan, kunnen naar de prullenbak van de laptop, waaruit ze kunnen worden teruggezet.</li>
+</ul>
+<h3 id="de-laptop-leegmaken-voor-de-volgende-reis">De laptop leegmaken voor de volgende reis</h3>
+<p>Staan de foto’s in de verzameling thuis en in de prullenbak van de laptop, dan kan de laptop in één keer worden leeggemaakt. De verzameling thuis moet verbonden zijn en de importverzameling zijn: daar worden de foto’s eerst gecontroleerd.</p>
+<ul>
+<li>Open op de kaart van de verzameling van de laptop <strong>Meer</strong> en daarna <strong>Deze verzameling leegmaken voor de volgende reis…</strong>. Een venster zegt hoeveel foto’s weg zouden gaan en hoeveel ruimte dat vrijmaakt, en vraagt het eerst.</li>
+<li>Alleen foto’s in de prullenbak worden verwijderd, en pas nadat elk bestand van hun kopie in de verzameling thuis is gelezen en gelijk is bevonden. Een foto waarvan de kopie ontbreekt of beschadigd is, blijft, net als een foto die daarna op de laptop is gewijzigd. Het <strong>Logboek</strong> noemt ze.</li>
+<li>Foto’s die u op reis hebt weggegooid, zijn nooit naar de verzameling thuis gegaan. Een vakje, eerst niet aangevinkt, verwijdert ze ook.</li>
+<li>Een album zonder foto’s gaat naar de prullenbak van de verzameling.</li>
+<li>De laptop onthoudt de foto’s die zo zijn verwijderd. Staan ze bij de volgende reis nog op de kaart, dan toont de pagina Importeren ze als al geïmporteerd.</li>
+</ul>
+<p>De kaart van de verzameling van de laptop zegt hoeveel van haar foto’s niet in de importverzameling staan.</p>
+<h2 id="accounts">Accounts</h2>
+<p>Een account is een plaats online die <em>rangée</em> kan bereiken. U voegt uw accounts toe in de instellingen, onder <strong>Accounts</strong>. De lijst is eerst leeg: <em>rangée</em> heeft er geen nodig om uw foto’s te importeren, te sorteren en te beschrijven.</p>
+<p>Van welke albums een back-up wordt gemaakt, kiest u bij elk album. Wat er met de foto’s meegaat die u deelt, stelt u in onder <strong>Delen</strong>.</p>
+<ul>
+<li><strong>Uw S3</strong>: uw eigen opslag, die u huurt bij OVH of elders, of zelf beheert. Voor de back-up, en voor albums die u als webpagina deelt.</li>
+<li><strong>SFTP</strong>: bestanden op een server, onderweg versleuteld, via SSH. Ook voor allebei.</li>
+<li><strong>FTPS</strong>: bestanden op een server, via FTP met versleuteling. Ook voor allebei.</li>
+<li><strong>FTP</strong>: bestanden op een server, zonder versleuteling. Ook voor allebei.</li>
+<li><strong>Immich</strong>: uw eigen fotoserver. Om te delen.</li>
+<li><strong>Pixelfed</strong>: een sociaal netwerk voor foto’s. Om te delen.</li>
+<li><strong>Wikimedia Commons</strong>: vrije foto’s, voor Wikipedia. Om te delen, nog niet af.</li>
+<li><strong>OVH API</strong>: de sleutel die leest wat uw opslag bij OVH echt kost. Niet voor de back-up en niet om te delen. Zie <a href="#wat-het-echt-kost">Wat het echt kost</a>.</li>
+</ul>
+<p>U kunt van elk soort meerdere accounts hebben, en één account kan zowel voor de back-up als voor de gedeelde albums dienen.</p>
+<h3 id="een-account-toevoegen">Een account toevoegen</h3>
+<p>Druk op <strong>Account toevoegen</strong>, kies het soort en vul in wat het nodig heeft. <em>rangée</em> probeert het account voordat het wordt toegevoegd, en zegt waarom als het niet werkt. U kunt verbeteren wat u typte, of op <strong>Toch bewaren</strong> drukken om het later te verbeteren. Elk soort account kunt u zelf een naam geven. <strong>Testen</strong> probeert het account op elk moment, zoals het getypt is, en slaat niets op. Bij een server met een webadres verstuurt het ook een heel kleine pagina, bekijkt die zoals iedereen dat zou doen, en haalt ze weer weg.</p>
+<ul>
+<li><strong>Uw S3</strong>: het endpoint, dat is het adres dat het bedrijf voor de opslag geeft; de naam van de container, die anderen een bucket noemen; en de twee sleutels. Voor OVH zegt het venster stap voor stap wat u daar moet doen.</li>
+<li><strong>SFTP</strong>: de server, de gebruiker, en een wachtwoord of een SSH-sleutel. Kies voor een sleutel het bestand van de privésleutel, waarvan de naam niet op <code>.pub</code> eindigt. <em>rangée</em> onthoudt waar het bestand staat en kopieert het nooit. De server toont eerst zijn eigen sleutel, en er wordt geen wachtwoord verstuurd voordat u die aanvaardt.</li>
+<li><strong>FTPS</strong> en <strong>FTP</strong>: de server, de gebruiker en het wachtwoord. Het bedrijf dat uw website host, geeft u deze drie gegevens, vaak onder “FTP-toegang”. <strong>Met FTP kunnen anderen onderweg uw wachtwoord en uw bestanden lezen.</strong> Kies liever SFTP of FTPS als de server een van beide aanbiedt.</li>
+<li><strong>De poort</strong>, voor SFTP, FTPS en FTP: laat leeg voor de gebruikelijke, 22 voor SFTP, 21 voor FTPS en FTP. Typ een andere als het bedrijf die geeft. Een server die FTPS alleen op poort 990 aanneemt, werkt niet met <em>rangée</em>.</li>
+<li><strong>Het webadres en de twee mappen</strong>, voor SFTP, FTPS en FTP: een server heeft vaak één adres om bestanden te sturen en een ander om ze in een browser te zien. Typ ze allebei, elk met zijn map. De twee mappen zijn dezelfde plek: vaak is de map <code>www/photos</code> van <code>ftp.example.org</code> te zien op <code>https://www.example.org/photos</code>. Alleen albums die als webpagina worden gedeeld hebben ze nodig: een back-up kan zonder.</li>
+<li><strong>Immich</strong>: zie <a href="#instellen">Instellen</a>.</li>
+<li><strong>Pixelfed</strong>: zie <a href="#uw-account-verbinden">Uw account verbinden</a>.</li>
+</ul>
+<p>Wachtwoorden en sleutels staan in de sleutelbos van de computer, nooit in de verzameling.</p>
+<h3 id="een-account-wijzigen-of-verwijderen">Een account wijzigen of verwijderen</h3>
+<p>De lijst zegt van elk account wat het gebruikt, met een link erheen. <strong>Bewerken</strong> wijzigt het adres, de sleutels of het wachtwoord. <strong>Verwijderen</strong> zegt u eerst waarvoor het account wordt gebruikt, en vraagt het dan. Wat er online staat, blijft daar.</p>
+<h3 id="uw-accounts-meenemen-naar-een-andere-computer">Uw accounts meenemen naar een andere computer</h3>
+<p>Ze met de hand toevoegen op een nieuwe laptop duurt lang. In <strong>Instellingen</strong>, <strong>Accounts</strong>:</p>
+<ul>
+<li><strong>De accounts exporteren…</strong> maakt één bestand met alle accounts: de sleutels, de wachtwoorden, en uw back-ups met hun wachtwoordzinnen. U kiest een hoofdwachtwoord, dat het bestand versleutelt.</li>
+<li><strong>Accounts importeren…</strong> vraagt op de andere computer om dat bestand en het wachtwoord ervan. De accounts die daar nog niet zijn, worden toegevoegd.</li>
+<li><strong>Is een account er aan beide kanten, maar verschillend</strong>, dan zegt <em>rangée</em> wat er verschilt en vraagt welk u houdt: dat op uw computer of dat in het bestand.</li>
+</ul>
+<p>Vergeet u het hoofdwachtwoord, dan kan niemand het bestand openen. Wie beide heeft, kan uw accounts gebruiken: bewaar ze apart, en verwijder het bestand zodra het is geïmporteerd. De bestanden van uw SSH-sleutels zitten er niet in: kopieer ze zelf. Wikimedia Commons kan u vragen opnieuw te verbinden.</p>
+<h2 id="online-een-back-up-maken">Online een back-up maken</h2>
+<p><em>rangée</em> kan een kopie van de albums die u kiest, en van wat u over de foto’s ervan zegt, naar uw eigen S3-opslag sturen, of naar uw server via SFTP, FTPS of FTP. Alles wordt op uw computer versleuteld voordat het vertrekt. Het bedrijf dat het bewaart, ziet uw foto’s niet en hun namen ook niet; het ziet hoeveel bestanden er zijn, hoe groot ze zijn en wanneer ze aankomen.</p>
+<p>Back-uppen en terugzetten zijn allebei bij OVH geprobeerd, op de S3-opslag van de auteur, met één album van 20 foto’s, maar nog niet met een grote verzameling. De back-up via SFTP, FTPS en FTP is nog niet met een echt hostingbedrijf geprobeerd. Reken er tot dan niet op als uw enige kopie.</p>
+<h3 id="de-back-up-instellen">De back-up instellen</h3>
+<p><a href="#een-account-toevoegen">Voeg het account toe</a> in de instellingen, onder Accounts, als het er nog niet staat. Druk er daarna naast op <strong>Bewerken</strong>, en op <strong>Back-uppen naar dit account…</strong>. Een venster vraagt:</p>
+<ol>
+<li value="1">Voor een server, de map waarin de back-up komt. Het best is dat een map die geen website toont. <em>rangée</em> maakt hem als hij er niet is.</li>
+<li value="2">De wachtwoordzin, van 12 tekens of meer, twee keer getypt. Of druk op <strong>Genereren</strong>: <em>rangée</em> trekt willekeurig zes Engelse woorden en toont ze. Staat er in het account al een back-up van deze foto’s, typ dan de wachtwoordzin daarvan.</li>
+</ol>
+<p>Druk op <strong>Deze back-up toevoegen</strong>. Het venster van het account gaat weer open, met de back-up: kies van daaruit <a href="#de-albums-kiezen">welke albums</a> erheen gaan. Er wordt nog geen foto verstuurd: druk daarvoor op <strong>Nu een back-up maken</strong>.</p>
+<p>Eén container, of één map van een server, bevat de back-up van al uw verzamelingen, met één wachtwoordzin. Wat twee verzamelingen allebei bevatten, wordt maar één keer verstuurd.</p>
+<p>Schrijf de wachtwoordzin op papier en bewaar hem niet bij de computer. Niemand kan de back-up zonder die zin openen, ook u niet, en niets kan hem vervangen.</p>
+<p><strong>Kopiëren</strong> en <strong>Opslaan als tekst…</strong> brengen de wachtwoordzin ergens anders heen: naar een wachtwoordbeheerder, naar de printer, naar een USB-stick. Ze staan erbij in dit venster en in dat van het account, zolang de sleutelbos hem bewaart. Iedereen kan het tekstbestand lezen: laat het niet op de computer staan.</p>
+<p>De wachtwoordzin staat in de sleutelbos van de computer, nooit in de verzameling. <strong>Vergeten</strong> haalt hem eruit. De back-up blijft online, maar <em>rangée</em> kan hem pas weer gebruiken als u de wachtwoordzin opnieuw typt.</p>
+<p>Een server controleert niet wat hij ontvangt. Daarom leest <em>rangée</em> elk bestand terug nadat het via SFTP, FTPS of FTP is verstuurd: dat is trager dan uw S3-opslag.</p>
+<h3 id="meerdere-back-ups">Meerdere back-ups</h3>
+<p>Elke online back-up heeft een kaart op de startpagina, naast die van uw kopieën: ze zegt wat voor opslag het is, hoeveel albums erin staan en hoe het ermee staat.</p>
+<p><strong>Nu alles back-uppen</strong>, onder <strong>Meer</strong> op de kaart van de eerste verzameling, start ze allemaal: eerst de kopieën die verbonden zijn, dan de online back-ups, de ene na de andere. Een goedkope opslag kan alles bevatten, en een snellere maar enkele albums: elke opslag heeft een eigen wachtwoordzin en eigen albums.</p>
+<p><strong>Instellingen</strong>, onder <strong>Meer</strong> op de kaart, opent het venster van het account, waar u alles kunt wijzigen: de wachtwoordzin, of alle albums er standaard heen gaan en, bij uw S3, het soort opslag en de prijs ervan. <strong>Verwijderen</strong>, onderaan dat venster, stopt deze back-up en vergeet de wachtwoordzin. Wat erin staat, blijft online, en het account blijft onder Accounts staan. In de 3-2-1-regel tellen de foto’s mee die naar elke online back-up zijn verstuurd.</p>
+<h3 id="de-albums-kiezen">De albums kiezen</h3>
+<p><strong>Van een album wordt een volledige back-up gemaakt of geen.</strong> Alle foto’s en video’s gaan mee, met wat u erover zegt. Een back-up van maar een deel van de foto’s van een album is niet mogelijk: verplaats foto’s die u erbuiten wilt laten naar een ander album.</p>
+<p>Elk album heeft een status voor elke opslag. Een opslag die door een andere container wordt gevuld, wordt niet bij de albums getoond: er staat in wat de andere erheen stuurt.</p>
+<ul>
+<li><strong>Standaard</strong>: het doet wat de opslag zegt. <strong>Standaard van alle albums een back-up maken</strong>, in het venster van het account, is ja of nee, en geldt ook voor de albums die u later maakt. In het begin is het nee.</li>
+<li><strong>Wel back-uppen</strong>: het gaat daarheen, wat de standaard ook is.</li>
+<li><strong>Niet back-uppen</strong>: het gaat daar niet heen, wat de standaard ook is.</li>
+</ul>
+<p>De status stelt u op drie plaatsen in: op de pagina van de albums, die een klik op <strong>Albums</strong> in het linkerpaneel opent en die van elk album zegt hoe het met de back-up staat; in het menu van het album, onder <strong>Online back-up</strong>; en in het rechterpaneel, wanneer het album open is en er geen foto is geselecteerd.</p>
+<p>Worden foto’s in een nieuw album geïmporteerd, dan vraagt de pagina Importeren hetzelfde onder de naam van het album, voor elke kopie en elke opslag.</p>
+<p><strong>Nu een back-up van dit album maken</strong>, in hetzelfde menu, verstuurt dit album zonder de andere. Hoorde het daar niet in de back-up, dan wordt de status <strong>Wel back-uppen</strong>.</p>
+<p>Een album dat niet meer in de back-up hoort, wordt niet meer verstuurd. Wat ervan is verstuurd, blijft online en wordt met de rest teruggezet. Stopt een back-up midden in een album, dan verstuurt de volgende wat er nog van ontbreekt.</p>
+<h3 id="het-soort-opslag">Het soort opslag</h3>
+<p>De pagina van een back-up op uw S3 biedt er drie aan, voor de foto’s die vanaf dan worden verstuurd. <strong>Standard</strong> heeft geen voorwaarden. <strong>Infrequent Access</strong> en <strong>Active Archive</strong> zijn bedoeld voor wat zelden wordt gelezen: OVH rekent kosten voor het terughalen van foto’s, en minstens 30 of 90 dagen. Niet elke regio heeft ze. Vergelijk eerst de prijzen. Het traagste soort, Cold Archive, wordt niet aangeboden: die foto’s moet u opvragen, en er dan op wachten.</p>
+<h3 id="de-fotos-versturen">De foto’s versturen</h3>
+<p>Druk op <strong>Nu een back-up maken</strong>, op de startpagina of in de instellingen. Alleen wat de back-up nog niet bevat, wordt verstuurd. De Taken tonen hoeveel bestanden en hoeveel gegevens zijn verstuurd, en de resterende tijd. U kunt altijd stoppen: de volgende back-up gaat daar verder. Een bestand dat niet kon worden verstuurd, staat in het Logboek en wordt de volgende keer verstuurd.</p>
+<p>De startpagina heeft voor elke opslag een kaart <strong>Online back-up</strong>. Die vertelt hoeveel foto’s nog te versturen zijn, wanneer de laatste back-up is gemaakt en wat de opslag per maand kost. <em>rangée</em> maakt nooit vanzelf een back-up: druk op de knop na elke import. De kaart toont vier van de foto’s die de opslag bevat, uit de kleine afbeeldingen die op uw computer worden bewaard.</p>
+<p>Een back-up verstuurt de albums van alle open verzamelingen, de ene verzameling na de andere. Een verzameling die niet verbonden is, wordt aan het eind genoemd: haar albums blijven online zoals ze het laatst zijn verstuurd. Zijn er meer verzamelingen open, dan is de datum op de kaart die van de verzameling waarvan de back-up het oudst is.</p>
+<p>Hebt u een album op een kopie van een verzameling gewijzigd en er van daaruit een back-up van gemaakt, dan vraagt <em>rangée</em> u de twee eerst te synchroniseren. Anders zouden de oudere titels en hartjes van deze verzameling online de nieuwere vervangen.</p>
+<p>Een pictogram toont hoe elke back-up ervoor staat: back-up gemaakt, wacht op de volgende back-up, wordt verzonden, onderbroken, mislukt, geen back-up, of geen back-up meer maar nog wel online. De aanwijzer erop zegt welke.</p>
+<h3 id="door-de-back-up-bladeren">Door de back-up bladeren</h3>
+<p>Om een foto terug te vinden hoeft u geen album terug te zetten. Druk in het menu <strong>Meer</strong> van de kaart van de back-up op <strong>Bladeren…</strong>. Een venster toont de albums die online staan, met hun kleine afbeeldingen en hun teksten.</p>
+<ul>
+<li><strong>Welke back-up</strong> gaat terug naar een eerdere dag, om een foto of een album te vinden dat sindsdien is verwijderd.</li>
+<li>Een dubbelklik opent een foto op volledige grootte. Links en Rechts gaan naar de vorige en de volgende, Escape gaat terug naar de lijst.</li>
+<li>Vink foto’s aan en druk op <strong>Terughalen</strong> om ze terug te krijgen. Ze worden naar hun album gekopieerd, in de verzameling waar ze vandaan komen als die open is, en anders in de importverzameling. Hun raw-bestanden, uw teksten en uw hartjes komen mee, en elk bestand wordt gecontroleerd. Een verdwenen album wordt opnieuw gemaakt.</li>
+</ul>
+<p>Een foto die nog in de verzameling staat, wordt niet twee keer gekopieerd, en een foto in de prullenbak van haar album komt daaruit terug. Heeft een andere foto van het album dezelfde naam, dan wordt er niets vervangen, en het <strong>Logboek</strong> zegt dat. Een bestand dat in de verzameling staat maar beschadigd is, wordt niet hersteld: zet daarvoor het album terug in een lege map.</p>
+<p>De kleine afbeeldingen en de teksten blijven op uw computer, zodat een album de volgende keer meteen opent, ook zonder netwerk. <strong>Kleine afbeeldingen verwijderen</strong> wist ze. Foto’s die u op volledige grootte bekeek, worden verwijderd als het venster sluit. De back-up zelf verandert nooit.</p>
+<p>Bij OVH kost het met <strong>Infrequent Access</strong> en <strong>Active Archive</strong> geld om een foto te openen of terug te halen. De albums en de kleine afbeeldingen bekijken kost niets. Dit venster is alleen met een testopslag geprobeerd, nog niet bij OVH.</p>
+<h3 id="de-fotos-terugzetten">De foto’s terugzetten</h3>
+<p>Druk op <strong>Terugzetten…</strong> op de kaart van de back-up, op de startpagina. Een venster vraagt:</p>
+<ul>
+<li><strong>Welke verzameling</strong>, als de opslag de back-up van meer verzamelingen bevat: terugzetten brengt de albums van één ervan terug. Voor een andere zet u opnieuw terug, in een andere map.</li>
+<li><strong>Welke back-up</strong>: de laatste, of een eerdere op datum.</li>
+<li><strong>Welke albums</strong>: allemaal, of de albums die u aanvinkt. Bij elk staan het aantal foto’s en de grootte.</li>
+<li><strong>Waarheen</strong>: naar een lege map, of een lege schijf.</li>
+</ul>
+<p>Het venster vertelt hoeveel er terug te zetten is en hoeveel ruimte er vrij is. Er begint niets als het niet past. De foto’s worden één voor één gedownload, ontsleuteld en met hun controlesom vergeleken. Er verandert niets in uw verzamelingen of online.</p>
+<p>De Taken tonen de voortgang, en u kunt stoppen. Zet dezelfde albums opnieuw terug naar dezelfde map om verder te gaan: wat er al staat, wordt niet twee keer gedownload. Aan het eind vertelt <em>rangée</em> hoeveel foto’s terug zijn, en noemt het elk bestand dat niet terugkwam, met de reden.</p>
+<p>De map is dan een verzameling van <em>rangée</em> zoals elke andere: druk op <strong>Deze verzameling openen</strong> om haar albums te zien. Hebt u maar enkele albums teruggezet, dan is het een kopie die alleen die bevat. Die kan net als elke andere worden gesynchroniseerd, en er kan een online back-up van worden gemaakt.</p>
+<p>Het bedrijf kan geld vragen voor het terughalen van foto’s, vooral uit de soorten opslag voor wat zelden wordt gelezen.</p>
+<h3 id="hoe-uw-s3-opslag-werkt-en-wat-er-wordt-gefactureerd">Hoe uw S3-opslag werkt, en wat er wordt gefactureerd</h3>
+<img src="s3.svg" alt="Hoe uw S3-opslag werkt, en wat er wordt gefactureerd" width="1000" height="480">
+<p>S3 is een manier om bestanden op de computers van een bedrijf te bewaren en te betalen voor wat u gebruikt. Amazon was de eerste; veel andere bedrijven bieden nu opslag aan die op dezelfde manier werkt, waaronder OVH. Uw bestanden staan in een <strong>container</strong>, ook wel “bucket” genoemd. U hoeft geen grootte te kiezen: hij groeit mee met wat u erin zet. Twee sleutels openen hem, en zijn endpoint zegt waar hij staat.</p>
+<p>Er is niet één prijs. De factuur telt verschillende dingen op, en elk bedrijf heeft zijn eigen prijzen:</p>
+<ul>
+<li><strong>Opslag</strong>: wat u bewaart, zolang u het bewaart. De prijs is die van 1 GB voor een maand: 100 GB een halve maand bewaren kost evenveel als 50 GB een hele maand. Staat <strong>Versioning</strong> aan, dan tellen ook de oude versies mee die een container bewaart.</li>
+<li><strong>Uploaden</strong>, ook “ingress” of inkomend verkeer genoemd: wat u verstuurt. De meeste bedrijven rekenen er niets voor.</li>
+<li><strong>Downloaden</strong>, ook “egress” of uitgaand verkeer genoemd: alles wat de container verlaat naar het internet. Dat is wat u leest wanneer u door een back-up bladert of hem terugzet, en ook elke foto die iemand bekijkt in een album dat u als webpagina deelt. Sommige bedrijven rekenen per GB, en dat kan meer kosten dan die GB een maand bewaren. Het is de gebruikelijke verrassing op een factuur.</li>
+<li><strong>Verzoeken</strong>: elk bestand dat wordt verstuurd, gelezen of opgesomd is een verzoek. Sommige bedrijven rekenen ervoor, per duizend.</li>
+<li><strong>Koude opslag</strong>: de soorten die bedoeld zijn voor wat zelden wordt gelezen, kosten minder om te bewaren. Maar elke GB die u terugleest heeft een prijs, boven op het downloaden, en een bestand dat vroeg wordt verwijderd wordt berekend alsof het een aantal dagen was gebleven.</li>
+</ul>
+<p>Bij OVH betaalt u met de soort <strong>Standard</strong> alleen de opslag: uploaden, downloaden en verzoeken zijn gratis. <strong>Infrequent Access</strong> en <strong>Active Archive</strong> voegen de prijs van het teruglezen toe, en minstens 30 of 90 dagen. Dat stond in december 2026 op <a href="https://www.ovhcloud.com/en-ie/public-cloud/object-storage/classes/">de pagina van OVH</a>. Amazon bijvoorbeeld rekent ook voor <a href="https://aws.amazon.com/s3/pricing/">downloaden en verzoeken</a>. Bekijk de prijzen van uw bedrijf voordat u kiest.</p>
+<p>Een voorbeeld, met verzonnen prijzen: bij € 0,01 voor 1 GB per maand kost een back-up van 500 GB elke maand € 5. Kost downloaden € 0,05 voor 1 GB, dan kost het € 25 om alles terug te zetten, één keer. Waar downloaden gratis is, kost het niets extra.</p>
+<h3 id="wat-het-kost">Wat het kost</h3>
+<p><em>rangée</em> schat wat elke opslag per maand kost: voor elk album op de pagina van de albums en in het rechterpaneel, en voor elke opslag op de startpagina. Van een album dat niet naar een opslag gaat, zegt de pagina wat het daar zou kosten.</p>
+<p>De schatting telt alles wat er moet staan als de back-up volledig is. Voor OVH gebruikt <em>rangée</em> de openbare prijzen van december 2026, zonder belasting. Typ voor een ander bedrijf de prijs van 1 GiB per maand in het venster van het account; wat u daar typt, vervangt ook de prijs van OVH. Voor een server via SFTP, FTPS of FTP wordt niets geschat.</p>
+<p>Foto’s terughalen, de oudere versies die een container bewaart en de dagen die OVH minstens rekent, zijn niet meegeteld. De rekening van het bedrijf is de juiste.</p>
+<h3 id="wat-het-echt-kost">Wat het echt kost</h3>
+<p>De schatting is maar een berekening. Staat uw opslag bij OVH, dan kan <em>rangée</em> ook lezen wat OVH er echt voor telt. Een ander bedrijf kent het nog niet.</p>
+<p>De sleutels van een opslag kunnen niet lezen wat die kost: OVH vraagt een andere sleutel. Voegt u uw S3-opslag bij OVH toe, dan stelt <em>rangée</em> voor om ook die sleutel toe te voegen. Het kan ook later:</p>
+<ol>
+<li value="1">Druk in <strong>Instellingen</strong>, <strong>Accounts</strong> op <strong>Account toevoegen</strong> en kies <strong>OVH API</strong>.</li>
+<li value="2">Druk op <strong>De pagina van OVH openen</strong> en meld u daar aan met het account waar uw containers in staan.</li>
+<li value="3">Geef de sleutel een naam en kies hoelang hij geldig is. Laat de twee regels die met GET beginnen zoals ze zijn: daarmee kan de sleutel alleen uw projecten en het gebruik ervan lezen. Hij kan niets bestellen, wijzigen of verwijderen.</li>
+<li value="4">Verandert het internetadres van uw huis nooit, dan kunt u alleen dat adres toestaan. De sleutel is dan elders voor niemand bruikbaar, maar ook <em>rangée</em> kan de kosten op reis niet lezen.</li>
+<li value="5">Druk bij OVH op <strong>Create keys</strong> en kopieer de drie codes naar <em>rangée</em>. OVH toont ze maar één keer. Ze worden bewaard in de sleutelbos van uw computer.</li>
+</ol>
+<p>Een tegel op de startpagina toont daarna het totaal van deze maand tot nu toe en dat van de maand ervoor. Druk erop om elke container te zien, maand na maand. Alleen de containers die <em>rangée</em> gebruikt, tellen mee, niet de andere die u daar misschien hebt.</p>
+<p><em>rangée</em> vraagt het OVH één keer per dag. <strong>De kosten lezen</strong>, in dat venster, vraagt het meteen opnieuw.</p>
+<p>De bedragen zijn die OVH telt. Ze kunnen afwijken van uw factuur, bijvoorbeeld door de belasting.</p>
+<h3 id="een-container-die-ovh-naar-een-andere-regio-kopieert">Een container die OVH naar een andere regio kopieert</h3>
+<p>OVH kan een container vanzelf naar een andere regio kopiëren, wat daar replicatie heet. U zet dat aan bij OVH. Druk in het venster van het account op <strong>Dupliceren</strong>, en typ het endpoint en de naam van de andere container. Die wordt een extra account. Al het andere wordt overgenomen; de sleutels moeten de andere container kunnen lezen.</p>
+<p>Het duplicaat is een opslag als de andere, maar <strong>OVH vult hem vanuit een andere container</strong> staat aan: <em>rangée</em> stuurt er niets heen. Na elke back-up kijkt <em>rangée</em> welke foto’s daar zijn aangekomen, en kijkt een uur lang elke vijf minuten opnieuw tot ze er allemaal zijn. <strong>Controleren</strong> kijkt meteen. Een foto telt daar, als extra kopie in de 3-2-1-regel, zodra al haar bestanden zijn aangekomen. Beide containers hangen nog steeds af van uw ene account bij OVH.</p>
+<p>Gaat de eerste container verloren, open dan het venster van het account van het duplicaat en zet <strong>OVH vult hem vanuit een andere container</strong> uit: de back-ups gaan daar verder. De eerste is daar niet voor nodig.</p>
+<p>OVH kopieert niet vanzelf wat is verstuurd voordat replicatie aanstond: laat OVH daar de bestaande objecten repliceren. Wijzigt u de wachtwoordzin van de eerste container, typ de nieuwe dan ook in het duplicaat.</p>
+<h3 id="de-wachtwoordzin-wijzigen">De wachtwoordzin wijzigen</h3>
+<p>Typ of genereer een andere wachtwoordzin en druk op <strong>Wachtwoordzin wijzigen</strong>. De foto’s worden niet opnieuw verstuurd. Een container die versies bewaart, heeft nog zijn vorige sleutel, die met de vorige wachtwoordzin opengaat: als iemand die zin heeft gezien, begin dan opnieuw in een nieuwe container.</p>
+<h2 id="importeren">Importeren</h2>
+<h3 id="van-een-kaart-of-een-map">Van een kaart of een map</h3>
+<p>Een bron is een volume met een map <code>DCIM</code>, of een map die u kiest, met de submappen erbij. Elk bestand wordt gekopieerd, opnieuw uit de verzameling gelezen en met een SHA-256-controlesom vergeleken voordat het als geïmporteerd telt. Een import stopt zodra de schijf een bestand weigert, of wanneer drie kopieën op een rij anders terugkomen dan hun bron.</p>
+<img src="import.svg" alt="Wat een import met één bestand doet" width="860" height="330">
+<h3 id="van-een-telefoon-of-een-camera-via-usb">Van een telefoon of een camera via USB</h3>
+<p>Het apparaat verschijnt op de startpagina en bij de bronnen van de pagina Importeren. Een telefoon moet ontgrendeld zijn, met "Foto’s overzetten" (PTP) gekozen als USB-gebruik. De afbeeldingsmappen worden getoond, elk met een vakje: de cameramap van een telefoon is bij het begin aangevinkt. Wat van een apparaat is gehaald, wordt in de importverzameling onthouden, zodat de volgende keer alleen wordt getoond wat nieuw is. Bestanden worden gekopieerd, geverifieerd en verwijderd volgens de regels van een geheugenkaart.</p>
+<p>Nog niet: films van een apparaat tonen geen voorbeeld voordat ze zijn geïmporteerd, en een gestopte import van een apparaat begint niet vanzelf opnieuw.</p>
+<h3 id="kiezen-wat-u-importeert">Kiezen wat u importeert</h3>
+<ul>
+<li>De bron wordt getoond als <strong>één regel per gebeurtenis</strong>, met een paar van de foto’s. Een gebeurtenis is wat op één plaats is gemaakt zonder een pauze van meer dan een dag: een avond die tot na middernacht duurt, blijft op één regel. Foto’s die niet zeggen waar ze zijn gemaakt, worden gesplitst na zes uur zonder foto. De lijst kan worden geordend op datum en dan plaats, of op plaats en dan datum.</li>
+<li>De vakjes <strong>JPEG/HEIF</strong>, <strong>Raw</strong> en <strong>Video’s</strong> bepalen welke bestanden worden geïmporteerd; <em>rangée</em> onthoudt ze. Een foto die alleen een JPEG heeft, wordt overgeslagen als JPEG/HEIF niet is aangevinkt, en de pagina vertelt hoeveel dat er zijn. Wat wordt overgeslagen, blijft op de kaart en wordt nooit verwijderd. U kunt het later importeren: een raw-bestand komt dan bij zijn foto.</li>
+<li>Vink de regels aan die u wilt importeren door erop te klikken of eroverheen te slepen.</li>
+<li>Typ een <strong>albumnaam</strong> en klik dan op de regels die erin horen. Regels met dezelfde naam delen het album; regels zonder album worden per dag opgeborgen.</li>
+<li>Onder de albumnaam staan drie optionele velden voor een <strong>titel, een bijschrift en trefwoorden</strong>. Ze worden op elke foto geschreven die in dat album wordt geïmporteerd. Foto’s die al in de verzameling staan blijven zoals ze zijn.</li>
+<li>Regels die <strong>al geïmporteerd</strong> zijn, melden dat, en wanneer. Een bestand waarvan de inhoud al in de verzameling staat, wordt niet opnieuw gekopieerd; dezelfde kaart twee keer importeren kan dus geen kwaad. Een foto in de prullenbak van een album telt als geïmporteerd totdat die prullenbak wordt geleegd.</li>
+<li>Staan de foto’s in een andere verzameling van u, dan zegt de regel dat en is ze in het begin niet aangevinkt, ook als die verzameling niet verbonden is. Vink haar aan om ze ook in deze verzameling te hebben.</li>
+</ul>
+<h3 id="na-de-import">Na de import</h3>
+<p>Vier vakjes bovenaan de pagina Importeren bepalen wat er uit de foto’s wordt berekend zodra ze zijn geïmporteerd: <strong>Kwaliteit en gelijkende foto’s</strong>, <strong>Foto’s beschrijven</strong>, <strong>Personen zoeken</strong>, <strong>Tekst lezen</strong>. Beschrijven heeft het eerste nodig. Hun beginstand wordt in de instellingen bepaald. Er wordt niets berekend tenzij een vakje is aangevinkt; oudere albums worden via hun menu verwerkt. Zie <a href="#wat-rangée-uit-fotos-berekent">Wat <em>rangée</em> uit foto’s berekent</a>.</p>
+<h3 id="kopiëren-of-verplaatsen">Kopiëren of verplaatsen</h3>
+<p>Kies boven aan de pagina Importeren <strong>Kopiëren</strong> of <strong>Verplaatsen</strong>:</p>
+<ul>
+<li><strong>Kopiëren</strong>: de foto’s blijven ook staan waar ze zijn. Dit is de keuze aan het begin; voor een kaart, een telefoon of een camera wijzigt u die in de instellingen.</li>
+<li><strong>Verplaatsen</strong> vanaf dezelfde harde schijf: de foto’s gaan naar een andere map en er wordt niets opnieuw geschreven. Dat gaat sneller en kost geen extra ruimte. Elk bestand wordt één keer gelezen, voor de controlesom.</li>
+<li><strong>Verplaatsen</strong> van elders: elke foto wordt gekopieerd. Zodra alles gekopieerd en geverifieerd is, worden ze verwijderd van waar ze stonden. Na een gestopte of geannuleerde import wordt niets verwijderd, net zomin als een bestand dat sindsdien is gewijzigd, of een dat een andere naam kreeg omdat de zijne bezet was.</li>
+</ul>
+<p><strong>Verplaatsen</strong> wordt niet aangeboden bij een bron die tegen schrijven is beveiligd. Mappen die leeg raken, blijven staan. Valt de stroom uit tijdens het verplaatsen, dan vindt <em>rangée</em> de foto’s terug zodra de verzameling weer wordt geopend, en zet het de foto’s terug die nog niet in een album staan.</p>
+<p>XMP-bestanden, zoals die van darktable, gaan met hun foto mee. Staat de foto al in de verzameling, dan blijft het XMP-bestand waar het was.</p>
+<h3 id="fotos-die-u-al-in-mappen-hebt">Foto’s die u al in mappen hebt</h3>
+<p><em>rangée</em> werkt niet in een map waar al foto’s in staan: een nieuwe verzameling begint leeg. Zo brengt u oude mappen op orde:</p>
+<ol>
+<li value="1">Druk op <strong>Een nieuwe verzameling beginnen…</strong> en kies een lege map, desgewenst op dezelfde harde schijf.</li>
+<li value="2">Druk op de pagina Importeren op <strong>Map kiezen…</strong> en kies de oude map.</li>
+<li value="3">Kies <strong>Verplaatsen</strong> en geef de albums een naam zoals bij elke import.</li>
+</ol>
+<h2 id="taken-en-afsluiten-terwijl-ze-lopen">Taken, en afsluiten terwijl ze lopen</h2>
+<p>Het paneel Taken, onderaan het venster, toont elke taak met de voortgang, de verstreken tijd, de resterende tijd en wanneer ze klaar zou moeten zijn. Een taak kan worden gestopt; wat al is gedaan blijft gedaan. Het Logboek ernaast vermeldt bestand voor bestand wat er is gebeurd. Terwijl een taak loopt, toont een cirkel om het pictogram van de knop <strong>Taken</strong> hoe ver ze is.</p>
+<p>Albums die op verwerking wachten, vormen in hetzelfde paneel een wachtrij, één regel per album. Met pijlen zet u een album eerder of later, een knop pauzeert het, en een andere stopt wat er voor dat album nog te doen is. De wachtrij wordt in de verzameling bewaard.</p>
+<img src="queue.svg" alt="De wachtrij van te verwerken albums" width="860" height="400">
+<p>Als u afsluit terwijl een taak loopt, vraagt <em>rangée</em> eerst:</p>
+<ul>
+<li><strong>Niet afsluiten.</strong></li>
+<li><strong>Afsluiten en de taken stoppen</strong>: de volgende keer gaat er niets verder, en de wachtrij van albums wordt geleegd.</li>
+<li><strong>Afsluiten en bij de volgende start hervatten</strong>: een import, een verificatie en de albums die wachten gaan verder waar ze waren gestopt, de volgende keer dat hun verzameling wordt geopend.</li>
+</ul>
+<h2 id="berichten">Berichten</h2>
+<p>De bel, rechtsboven in het venster net links van het menu, bewaart wat u moet weten. Een stip erop zegt dat er een ongelezen bericht is. Een klik erop, of Ctrl+M, opent de lijst, gegroepeerd naar soort:</p>
+<ul>
+<li><strong>Problemen</strong>: een taak is mislukt, of er zijn bestanden om te bekijken. Dat wordt ook bij een korte taak gemeld.</li>
+<li><strong>Van <em>rangée</em></strong>: een nieuwe versie of een belangrijk bericht, geschreven op de website van <em>rangée</em>. Ze worden één keer per dag gelezen. Er wordt niets verzonden over u of uw foto’s; de website ziet uw internetadres, zoals bij elke pagina. Een schakelaar in <strong>Instellingen</strong>, <strong>Algemeen</strong>, zet dit uit.</li>
+<li><strong>Late kopieën en back-ups</strong>: foto’s wachten al meer dan een maand om naar een van uw kopieën of een van uw online back-ups te gaan.</li>
+<li><strong>Bijna volle schijven</strong>: er is minder dan 5 % vrij op de schijf van de importverzameling of op een verbonden kopie.</li>
+<li><strong>Nog gedeelde albums</strong>: een album is meer dan 6 maanden geleden als webpagina gedeeld of voor het laatst bijgewerkt, en wie de link heeft, ziet het nog. Een klik opent de lijst waar u het delen kunt stoppen.</li>
+<li><strong>Voltooide taken</strong>: foto’s die u deelt zijn aangekomen, of een andere taak die u hebt gestart duurde langer dan een minuut, en is klaar.</li>
+<li><strong>Foto-uitdaging</strong>: de thema’s die Wikimedia Commons, de fotoverzameling van Wikipedia, elke maand voorstelt. Iedereen kan meedoen, met foto’s die er nog niet staan. Eén bericht per maand; een klik opent de pagina van de uitdaging in uw browser. Een schakelaar in <strong>Instellingen</strong>, <strong>Algemeen</strong>, zet dit uit.</li>
+<li><strong>Terugblikken</strong>: uw terugblikken van vandaag. Eén bericht per dag, dat dat van de vorige dag vervangt.</li>
+</ul>
+<p>Een klik op een probleem opent het Logboek; een klik op een ander bericht opent de pagina waar het over gaat. Een bericht geldt als nieuw tot u het opent of als gelezen markeert; daarna staat het in het grijs, en de eerste knop ernaast markeert het weer als ongelezen. De twee knoppen naast een bericht markeren het als gelezen en verwijderen het; <strong>Alles als gelezen markeren</strong> en <strong>Alles verwijderen</strong> doen dat voor de hele lijst. Een melding op het bureaublad heeft dezelfde twee knoppen. Berichten blijven tot u ze verwijdert, ook als <em>rangée</em> intussen gesloten was. Ze worden op uw computer bewaard, niet in uw verzamelingen. Een taak die u zelf stopt, geeft geen bericht.</p>
+<h3 id="herinneringen">Herinneringen</h3>
+<p>De maand begint bij de laatste back-up of synchronisatie, of op de laatste dag dat er niets wachtte: een foto die vandaag is geïmporteerd, is vandaag nooit te laat. Ook aan een kopie die niet is aangesloten wordt u herinnerd. Een opslagplaats die door een andere container wordt gevuld, geeft geen herinnering: daar hoeft u niets te doen.</p>
+<p>Een herinnering verdwijnt vanzelf zodra de back-up of de synchronisatie is gedaan, of zodra de schijf weer ruimte heeft. Verwijdert u ze eerder, dan komt ze na een maand terug. De herinnering aan een album dat als webpagina is gedeeld, verdwijnt zodra u het album bijwerkt of niet meer deelt. Eerder verwijderd, komt ze na 6 maanden terug.</p>
+<h3 id="op-het-bureaublad">Op het bureaublad</h3>
+<p>Terwijl u een ander programma gebruikt, verschijnen problemen en voltooide taken ook als melding van het bureaublad. Een klik erop haalt <em>rangée</em> terug en opent waar het over gaat. <em>rangée</em> moet open zijn: eenmaal gesloten meldt het niets.</p>
+<p>In de instellingen, onder <strong>Algemeen</strong>, kiest u welke berichten u wilt, of het bureaublad ze ook toont, en wanneer een kopie of een back-up te laat is: na 1, 3 of 6 maanden.</p>
+<h2 id="terugblikken">Terugblikken</h2>
+<p>Elke dag haalt <em>rangée</em> enkele van uw oude foto’s terug, tot vier terugblikken. Het zijn kaarten op de startpagina, en regels onder <strong>Terugblikken</strong> in het linkerpaneel. Een klik speelt de foto’s van een terugblik, hoogstens vijftien, af als een schuivend mozaïek (zie <a href="#diavoorstelling">Diavoorstelling</a>). Escape toont daarna de pagina ervan, zoals elke andere: u kunt de foto’s waarderen, delen of op volledig scherm bekijken. In de instellingen, onder <strong>Terugblikken</strong>, kiest u een andere diavoorstelling, of alleen de pagina.</p>
+<p>Geen AI kiest ze. <em>rangée</em> gaat af op wat het al weet: datums, plaatsen, personen, albums, uw hartjes, en dan zijn eigen waardering. Met een beetje toeval is elke dag anders, maar de keuze blijft de hele dag dezelfde.</p>
+<p>Alleen de beste foto’s komen terug: die met vier of vijf hartjes, of die waaraan <em>rangée</em> vier of vijf fonkelingen gaf als u geen hartje gaf. Met drie hartjes heeft een foto ook vier fonkelingen nodig, als hij is geanalyseerd. Is een album niet geanalyseerd, dan kent <em>rangée</em> de beste foto’s ervan niet en kiest het willekeurig: analyseer het voor betere terugblikken.</p>
+<h3 id="wat-terugkomt">Wat terugkomt</h3>
+<ul>
+<li><strong>Op deze dag</strong>: foto’s van rond dezelfde datum, een jaar geleden of langer. Drie foto’s zijn genoeg; voor alle andere terugblikken is een album, een plaats of een periode met acht foto’s nodig.</li>
+<li><strong>Personen door de jaren heen</strong>: iemand die u een naam gaf, in minstens twee verschillende jaren.</li>
+<li><strong>Personen die vaak samen zijn</strong>: twee of meer personen die u een naam gaf, op dezelfde foto’s op minstens drie verschillende dagen. Wie het langst samen is, komt eerst.</li>
+<li><strong>Reizen en albums</strong>: een album, of enkele dagen in één stad, minstens zes maanden oud.</li>
+<li><strong>Jaren en seizoenen</strong>: een jaar of een seizoen dat voorbij is. Het jaar dat eindigt telt mee vanaf 26 december.</li>
+</ul>
+<p>Een terugblik die getoond is, rust drie maanden, zolang er andere zijn. Is er niets te tonen, dan is er geen kaart. Video’s, foto’s die niet zeggen wanneer ze zijn gemaakt en foto’s die voor de prullenbak zijn gemarkeerd, komen nooit terug. Een terugblik bevat nooit twee foto’s die bijna hetzelfde tonen, en nooit twee die binnen een minuut zijn gemaakt: liever is hij kort. Blijven er minder dan drie foto’s over, dan is er geen terugblik.</p>
+<h3 id="een-terugblik-of-een-persoon-verbergen">Een terugblik of een persoon verbergen</h3>
+<p>Sommige foto’s kunt u beter laten rusten. De knop met drie puntjes op een kaart biedt <strong>Deze terugblik niet meer tonen</strong> aan, en bij iemand ook om die persoon niet meer te tonen. Foto’s van een verborgen persoon komen in geen enkele terugblik terug, maar blijven in hun albums. De instellingen tonen onder <strong>Terugblikken</strong> wat u hebt verborgen; <strong>Weer tonen</strong> haalt het terug. Daar kiest u ook welke soorten u wilt, of zet u alle terugblikken uit.</p>
+<p>Wat getoond is en wat u hebt verborgen, wordt op uw computer bewaard, niet in uw verzamelingen.</p>
+<h3 id="de-kleine-regel-onder-de-titel">De kleine regel onder de titel</h3>
+<p>Die noemt de datums of het aantal foto’s. Als u wilt, kan een model hem schrijven, om te vertellen wat de foto’s laten zien: zet <strong>De kleine regel door de LLM laten schrijven</strong> aan in de instellingen, onder <strong>Terugblikken</strong>. Het staat eerst uit, en Ollama is ervoor nodig. Het model voor berichten schrijft de regel op basis van de bijschriften, nooit op basis van de foto’s. Een terugblik met minder dan drie verschillende bijschriften houdt zijn gewone regel. Wijs een kaart aan om te zien welk model de regel schreef. Zoals alles wat een model schrijft, kan hij fout zijn.</p>
+<h2 id="bladeren">Bladeren</h2>
+<h3 id="het-linkerpaneel">Het linkerpaneel</h3>
+<p>Het toont de verzameling per album, datum, terugblik, plaats, persoon, trefwoord en camera. Een klik op <strong>Albums</strong> opent de pagina van de albums, een op <strong>Datums</strong> de Tijdlijn, een op <strong>Terugblikken</strong> de kaarten van vandaag, een op <strong>Plaatsen</strong> de landkaart, en een op <strong>Trefwoorden</strong> de trefwoordenwolk.</p>
+<p><strong>Albums</strong> toont de albums per jaar, het nieuwste eerst. Dat staat eerst open, de andere zijn ingeklapt: de pijl opent ze. Een klik op een jaar toont al zijn foto’s. Een album over meerdere jaren staat boven de jaren. Foto’s zonder album staan aan het einde van hun jaar, per dag. Een album met meerdere mappen is een boom: het album, dan de jaren, maanden en dagen ervan.</p>
+<p>De kleine knop rechts van <strong>Albums</strong> sorteert ze: op datum, op naam, op aantal foto’s of op het gemiddelde van de hartjes die u hebt gegeven, oplopend of aflopend. Bij elke andere volgorde dan de datum verdwijnen de jaren: de albums vormen één lijst, en de foto’s zonder album staan samen aan het einde, onder <strong>Geen album</strong>. Hoofdletters en accenten in een naam tellen niet mee. Een album waarin geen enkele foto hartjes heeft, komt als laatste; laat de aanwijzer op een album staan om het gemiddelde te lezen. De automatische waardering wordt niet aangeboden: die vergelijkt de foto’s van één album met elkaar, zodat elk album ongeveer hetzelfde gemiddelde heeft.</p>
+<p><strong>Datums</strong> toont de jaren, hun maanden, dan de dagen van elke maand. De knop rechts ervan zet de oudste of de nieuwste eerst.</p>
+<h3 id="het-locatieveld">Het locatieveld</h3>
+<p>Bovenaan het venster. Typ een deel van een albumnaam, een datum zoals <code>2026-08</code>, een zoekopdracht, of een opdracht zoals <code>import</code>, en druk op Enter. Terug en vooruit werken zoals in een webbrowser, en voor elke pagina kan een bladwijzer worden gemaakt. <strong>Start</strong> en <strong>Geschiedenis</strong> staan links ervan, na Terug en Vooruit. Rechts ervan staan <strong>Bladwijzers</strong>, <strong>Importeren</strong>, <strong>Instellingen</strong>, de bel en het menu. Wat gepland is en nog niet gebouwd, staat in grijs op zijn toekomstige plaats.</p>
+<p><strong>Documentatie</strong>, in het menu en op de startpagina, opent deze tekst in een eigen venster, dat boven dat van <em>rangée</em> blijft. De inhoudsopgave staat links. De lijst bovenaan wijzigt de taal: <strong>Automatisch</strong> is die van <em>rangée</em>.</p>
+<p>Het veld linksboven, of Ctrl+F, doorzoekt de tekst. Het vindt de teksten die alle getypte woorden bevatten; het begin van een woord is genoeg, en accenten en hoofdletters maken niet uit. Enter gaat naar de volgende, Shift+Enter naar de vorige. De inhoudsopgave houdt alleen de delen waarin iets is gevonden.</p>
+<h3 id="de-tijdlijn">De Tijdlijn</h3>
+<p>Alle foto’s van de verzameling op één pagina, de oudste eerst, of de nieuwste: de knop rechts van <strong>Datums</strong> kiest dat. De eerste foto van elke dag draagt de datum. Miniaturen worden gelezen naarmate de pagina ze bereikt, zodat een verzameling met tienduizenden foto’s even snel opent als een kleine.</p>
+<h3 id="de-liniaal">De liniaal</h3>
+<p>Op de Tijdlijn, en op de pagina van een jaar, een maand of een dag, toont een liniaal tussen de foto’s en de schuifbalk de tijd van de eerste foto van de pagina tot de laatste.</p>
+<ul>
+<li>De datum en de tijd van de eerste foto en van de laatste staan altijd aan de twee uiteinden. De oudste staat bovenaan als de oudste foto’s eerst komen.</li>
+<li>Een teken geeft de datum van de foto’s die u bekijkt, en schuift mee als u bladert. Eromheen is de tijd uitgerekt, zodat u de dagen en de uren kunt lezen. Overal elders is ze gelijkmatig: het ene jaar neemt evenveel ruimte in als het andere, met of zonder foto’s.</li>
+<li>De grijze balken zeggen wanneer u foto’s hebt gemaakt: één balk per dag, langer als er meer foto’s zijn. Geen balk: geen foto op die dag. Op een pagina van enkele dagen is er een balk per uur.</li>
+<li>Klik op een datum, of sleep langs de liniaal, om erheen te gaan.</li>
+</ul>
+<h3 id="de-pagina-van-de-albums">De pagina van de albums</h3>
+<p>Een tabel van alle albums: hun datums, hun foto’s, hun grootte, hoeveel foto’s zijn geanalyseerd en hoeveel er zijn gemarkeerd voor de prullenbak. Voor elke kopie vertelt een kolom of het album daar staat; voor elke opslag vertelt een kolom hoe de back-up ervoor staat en wat die kost. Beide laten u kiezen of het album daarheen gaat. Een klik op een album opent het; een klik op de titel van een van de eerste kolommen sorteert de tabel. De kolom <strong>3-2-1-regel</strong> vertelt of elk album die volgt.</p>
+<h3 id="de-lijst-met-fotos">De lijst met foto’s</h3>
+<ul>
+<li>Foto’s worden getoond als een raster van afbeeldingen; een schuifregelaar rechtsonder bepaalt hun grootte. Helemaal rechts staat op elke rij één foto.</li>
+<li>Links en Rechts maken de foto’s kleiner of groter. Omhoog en Omlaag gaan een rij omhoog of omlaag. Page Up en Page Down gaan naar de vorige of volgende foto, één voor één.</li>
+<li>Erboven verandert de eerste regel wat u ziet: foto’s, video’s of beide, gelijkende foto’s samen of apart, met of zonder de kwaliteit. Elke keuze is een vakje om aan te vinken; foto’s en video’s kunnen niet allebei worden verborgen. De tweede werkt op de geselecteerde foto’s: waardering, label, <strong>Vergelijken</strong>, <strong>Analyseren</strong>, <strong>Delen</strong>, <strong>Kopiëren</strong>, <strong>Verplaatsen</strong>, <strong>Openen met</strong> en de prullenbak. Een rechtsklik op een foto biedt hetzelfde.</li>
+<li>Als u een foto aanwijst, ziet u de grootte, de datum, het album en wanneer de foto voor het laatst is geverifieerd.</li>
+<li>Het vinkje rechtsonder op een foto selecteert die naast de al geselecteerde. Zodra er meerdere zijn geselecteerd, voegt een klik op een andere foto die toe en haalt een klik op een geselecteerde foto die weg. Shift en een klik selecteren alle foto’s van de laatst geselecteerde tot en met deze. Esc deselecteert ze allemaal.</li>
+<li>Een dubbelklik opent de foto: in <em>rangée</em>, of in het programma dat in de instellingen is gekozen.</li>
+</ul>
+<h3 id="een-pagina-filteren">Een pagina filteren</h3>
+<p><strong>Filteren</strong>, op de eerste regel boven de foto’s, toont alleen bepaalde foto’s van de pagina: op uw waardering (zoveel hartjes of meer, of geen), op de automatische waardering (zoveel fonkelingen), op kleurlabel, camera, objectief, trefwoord en persoon. Aangeboden wordt wat de foto’s van de pagina hebben.</p>
+<ul>
+<li>Een foto moet aan elk gevraagd soort ding voldoen. Van meerdere labels, camera’s, objectieven, trefwoorden of personen is één genoeg.</li>
+<li>De trefwoorden vormen een boom, zoals in het linkerpaneel. Een pijl opent een tak of een groep; het vakje vinkt alle trefwoorden eronder aan, en toont een streepje als er maar enkele zijn aangevinkt.</li>
+<li>Zijn het er meer dan tien, dan staan de personen in groepen van hoogstens tien, op alfabet. Een groep draagt de eerste letters van haar eerste persoon en van haar laatste, zoals <strong>BEN…CHL</strong>. Ze gaat open en wordt aangevinkt zoals een groep trefwoorden.</li>
+<li>De titel zegt hoeveel foto’s worden getoond, zoals ‘12 van 340 foto’s’. <strong>Filter wissen</strong> toont ze allemaal weer; naar een andere pagina gaan ook.</li>
+<li>Een foto die u waardeert of labelt terwijl het filter aan staat, blijft staan totdat u het filter of de pagina wijzigt.</li>
+<li>Wat op de hele pagina werkt, zoals <strong>Analyseren</strong> zonder selectie of de prullenbak, werkt alleen op de getoonde foto’s.</li>
+</ul>
+<h3 id="eén-foto">Eén foto</h3>
+<p>De weergave toont de foto zo groot als het venster. De pijlen gaan naar de vorige en de volgende foto; Ctrl en het muiswiel, of twee vingers op een touchpad, vergroten de foto. Een video opent op dezelfde manier, met een afspeelknop en een tijdbalk: Spatie speelt af of pauzeert.</p>
+<p>De schermknop, of F11, toont alleen de foto op het hele scherm; vanuit de lijst opent F11 zo de geselecteerde foto, net als het schermpictogram rechtsboven op de foto onder de aanwijzer. De pijlen en de toetsen 0 tot en met 5 werken daar; zodra u op een ervan drukt, blijven de hartjes en de fonkelingen zichtbaar tot u het volledige scherm verlaat. F11 of Escape gaat terug naar het venster.</p>
+<h3 id="diavoorstelling">Diavoorstelling</h3>
+<p><strong>Diavoorstelling</strong>, in de onderste balk naast de schuif voor de grootte van de afbeeldingen, speelt de foto’s van de pagina af op het hele scherm. Zijn er meerdere geselecteerd, dan alleen die; is er één geselecteerd, dan begint ze daarmee. Video’s worden overgeslagen. Na de laatste foto begint ze opnieuw, en het scherm gaat niet uit.</p>
+<p>De kleine pijl naast de knop biedt drie manieren; <em>rangée</em> onthoudt de laatst gebruikte:</p>
+<ul>
+<li><strong>Foto’s</strong>: elke foto wordt in haar geheel getoond en beweegt niet.</li>
+<li><strong>Bewegende foto’s</strong>: elke foto vult het scherm en komt dichterbij, gaat verder weg of schuift, naar de gezichten toe als <em>rangée</em> er heeft gevonden. De randen kunnen buiten het scherm vallen.</li>
+<li><strong>Schuivend mozaïek</strong>: foto’s van verschillende grootte vullen een raster van drie bij drie vakken. Andere schuiven op hun plaats, meestal één voor één, nu eens hier, dan weer daar. Bij minder dan tien foto’s is het raster kleiner, zodat geen enkele twee keer te zien is. De randen van een foto kunnen afgesneden zijn; gezichten blijven in beeld als <em>rangée</em> ze heeft gevonden.</li>
+</ul>
+<p>De titel van de pagina of van de terugblik staat over de eerste foto, op alle drie de manieren. Daaronder staat wanneer de foto’s zijn gemaakt, of hoeveel het er zijn als de titel een datum is.</p>
+<p>De naam van de plaats waar een foto is gemaakt, staat rechtsonder als de foto haar positie bevat. Het mozaïek toont hem niet: dat heeft meerdere foto’s tegelijk.</p>
+<p>Spatie pauzeert. De pijlen links en rechts gaan naar de vorige en volgende foto, of laten een foto van het mozaïek komen of gaan. 1, 2 en 3 kiezen een andere manier, en Escape keert terug naar de pagina. Als u de muis beweegt, verschijnt een balk met dezelfde keuzes.</p>
+<p>Hoelang elke foto blijft, van 1 tot 12 seconden, kiest u in de instellingen, onder <strong>Algemeen</strong>. In het begin is dat 3 seconden. Het mozaïek verandert daarmee sneller of langzamer.</p>
+<h4 id="muziek">Muziek</h4>
+<p>Diavoorstellingen spelen muziek, in willekeurige volgorde, zodra u die hebt gedownload: onder <strong>Algemeen</strong> in de instellingen toont <strong>Muziek downloaden</strong> de stukken, elk met de maker en de licentie, en wacht tot u die aanvaardt. Voorlopig zijn er twee pianostukken uit het publieke domein: meer muziek komt later.</p>
+<p>Van wie een stuk is, staat er even bij als het begint. Het staat er weer als u de muis beweegt. Klik op de titel, de maker of de licentie om de pagina ervan te openen: de diavoorstelling pauzeert dan. De luidspreker in de balk, of M, zet de muziek uit en aan; pauzeert u de diavoorstelling, dan pauzeert de muziek ook. De volledige lijst, met de links, staat in <strong>Over rangée</strong>, onder <strong>Juridisch</strong>. Voor weer stille diavoorstellingen drukt u op <strong>De muziek verwijderen</strong> in het venster waar u de muziek hebt gedownload.</p>
+<h3 id="mozaïek">Mozaïek</h3>
+<p><strong>Mozaïek</strong>, naast <strong>Diavoorstelling</strong>, brengt verschillende foto’s samen in één afbeelding, om af te drukken, te versturen of te bewaren. Zijn er twee of meer foto’s geselecteerd, dan neemt het die; anders de 30 beste van de pagina, volgens uw hartjes, daarna volgens de automatische waardering, en maar één van de foto’s die op elkaar lijken. U kunt er minder vragen, of meer, tot 200; zijn er meer geselecteerd, dan neemt het de 200 beste daarvan. Het werkt ook voor een terugblik. Video’s en foto’s die voor de prullenbak zijn gemarkeerd, worden overgeslagen.</p>
+<p>Alle vakken van het raster zijn even groot. Een foto neemt er één in, of twee naast of boven elkaar. Ze wordt bijgesneden om ze te vullen, maar nooit door de ogen of de mond van iemand: een foto die niet zo ver kan worden bijgesneden, houdt aan twee kanten een lege balk. Met <strong>Alle AI uitschakelen</strong> weet <em>rangée</em> niet waar de gezichten zijn, en wordt elke foto in haar geheel getoond.</p>
+<p>De titel staat in een balk onder de foto’s, in een vak ertussen, of nergens. U kunt hem wijzigen, net als het bijschrift eronder. Dat noemt de datums; met <strong>LLM voor alles inschakelen</strong> stelt een model een ander voor als genoeg foto’s een eigen bijschrift hebben. Het ziet geen enkele foto, en wat u typt, blijft staan.</p>
+<p><strong>Achtergrond</strong> is zwart of wit, tussen de foto’s en eromheen. Wit past bij een afbeelding om af te drukken, en kost minder inkt.</p>
+<p><strong>Andere indeling</strong> plaatst dezelfde foto’s anders. Daarna:</p>
+<ul>
+<li><strong>Opslaan in een album…</strong>: het mozaïek wordt een foto van het album dat u kiest; het wordt dus samen daarmee getoond, gedeeld, gekopieerd en geback-upt. Het krijgt de datum van zijn nieuwste foto. <em>rangée</em> zet nooit een van zijn mozaïeken in een ander, en ook niet in een terugblik.</li>
+<li><strong>Kopiëren</strong>: om het in een bericht of document te plakken.</li>
+<li><strong>Exporteren…</strong>: een JPEG-bestand in de map van uw keuze.</li>
+</ul>
+<p>Uw foto’s worden niet gewijzigd.</p>
+<h3 id="het-rechterpaneel">Het rechterpaneel</h3>
+<p>Ctrl+I toont wat bekend is over de geselecteerde foto’s: naam, formaten, grootte, datums, album, positie met een kleine kaart en de naam van de plaats, wat de camera heeft geschreven (camera, objectief, belichting), wat <em>rangée</em> heeft berekend, en de velden die u kunt invullen.</p>
+<p>Als er geen foto is geselecteerd, vertelt het paneel over de hele pagina: hoeveel foto’s, wanneer ze zijn gemaakt, hun grootte, hoeveel u en <em>rangée</em> er hebben gewaardeerd, hun albums, hun camera’s en de personen die erop zijn benoemd. Met een filter gaat het over de getoonde foto’s. Een kaart toont waar ze zijn gemaakt. Aan het eind tonen heel kleine afbeeldingen de beste foto’s eerst: op uw waardering, dan op die van <em>rangée</em>. Foto’s die op een betere lijken, komen als laatste. Een klik op een ervan gaat naar die foto.</p>
+<p>Van een album vertelt het paneel ook voor elke kopie of het album daar staat, en voor elke opslag hoe de back-up ervoor staat en wat die kost. In beide gevallen kunt u kiezen of het album daarheen gaat.</p>
+<p>Het paneel heeft negen secties: Aantekeningen, Kwaliteit, Personen, Tekst in de foto, Gedeeld en beschreven, Bestand, Camera, Andere EXIF-velden en Plaats. Een klik op een titel vouwt die sectie dicht of open, en elke sectie blijft zoals u ze hebt achtergelaten. Een sectie die niets te melden heeft, wordt niet getoond. Zonder geselecteerde foto zijn de secties Details, Plaatsen, Delen, Kopieën en back-ups, Wikimedia Commons en Beste foto’s.</p>
+<h3 id="anamorfe-objectieven">Anamorfe objectieven</h3>
+<p>Zo’n objectief drukt het beeld in de lengte samen. Onder <strong>Analyse</strong> hebben de instellingen een tabel van deze objectieven met hun verhouding; <em>rangée</em> toont de foto’s dan zoals ze horen te zijn, ook de kleine afbeeldingen. Met 1,6 wordt 7728×5152 7728×3220. <strong>Objectief toevoegen…</strong> biedt de andere objectieven van de geïmporteerde foto’s aan, en de prullenbak haalt een objectief uit de tabel. Een objectief waarvan de naam “anamorphic” en een getal bevat, wordt vanzelf toegevoegd.</p>
+<p>De bestanden worden nooit gewijzigd. De verhoudingen worden in de verzameling bewaard, in <code>.rangee/LENSES</code>. Immich krijgt een gecorrigeerde kopie, een JPEG die de datum, de camera en de positie behoudt; raw-bestanden worden ongewijzigd verstuurd. Andere programma’s tonen het beeld nog steeds samengedrukt. Een beeld dat al meer dan twee keer zo lang als breed is, geldt als elders gecorrigeerd.</p>
+<h3 id="fotos-die-het-verkeerde-objectief-noemen">Foto’s die het verkeerde objectief noemen</h3>
+<p>Een objectief zonder contacten vertelt de camera niets: die schrijft het objectief dat het laatst in het menu is gekozen, en dat hoeft niet het gebruikte te zijn. <em>rangée</em> bekijkt de foto’s die geen diafragma vermelden, en alleen die. Als hun gezichten worden geanalyseerd, beoordeelt het ze samen met de foto’s die tegelijk zijn gemaakt:</p>
+<ul>
+<li>wel of niet samengedrukte gezichten onderscheiden een anamorf objectief van de andere;</li>
+<li>een gezicht dat het beeld vult, komt zelden van een extreme groothoek;</li>
+<li>foto’s die een paar seconden na elkaar zijn gemaakt, hebben hetzelfde objectief.</li>
+</ul>
+<p>De foto zelf vraagt dan <strong>Verkeerd objectief?</strong>, met het objectief dat ze noemt. Daaronder behoudt <strong>Negeren</strong> dat objectief en neemt de twijfel weg, de volgende knop aanvaardt het waarschijnlijke. <strong>Overig</strong> toont uw andere objectieven zonder contacten, dan <strong>Geen objectief</strong>, voor een foto die er geen moet noemen, en <strong>Een nieuw toevoegen…</strong>. Een toegevoegd objectief kan meteen voor de andere foto’s worden gekozen. Een antwoord kan ook de foto’s oplossen die tegelijk zijn gemaakt.</p>
+<p>Het rechterpaneel zegt ook <strong>Waarschijnlijk verkeerd objectief</strong> en waarom, en biedt dezelfde keuzes, voor één foto of alle geselecteerde. Bij een foto zonder twijfel biedt <strong>Objectief kiezen</strong> ze allemaal aan, ook het objectief dat de camera schreef. Het filter toont met <strong>Waarschijnlijk verkeerd objectief</strong> alleen de twijfelachtige foto’s.</p>
+<p>De fotobestanden worden niet gewijzigd. Het gekozen objectief wordt in het XMP-bestand geschreven (<code>exifEX:LensModel</code> en <code>exif:FocalLength</code>) en overal gebruikt: lijsten, zoeken, filter en verhouding van een anamorf objectief. Over foto’s zonder gezicht of buurfoto om ze mee te beoordelen wordt niets gezegd, en <em>rangée</em> kan zich vergissen: er verandert niets tot u aanvaardt.</p>
+<h3 id="een-foto-kopiëren">Een foto kopiëren</h3>
+<p><strong>Kopiëren</strong>, boven de foto’s of in het menu van een foto, biedt twee kopieën:</p>
+<ul>
+<li><strong>Afbeelding naar het klembord</strong> maakt een JPEG van de foto, welk formaat die ook heeft, om in een bericht of een document te plakken. Onder <strong>Algemeen</strong> zeggen de instellingen hoe: de maximale grootte (in het begin 2048 pixels; de keuzes zijn die van de gedeelde foto’s), de kwaliteit (85 %) en welke metadata meegaan: alle, alle behalve de locatie, of geen, wat de gebruikelijke keuze is. Ze zeggen ook hoe groot zo’n afbeelding is, op basis van enkele foto’s van de verzameling.</li>
+<li><strong>Bestanden naar het klembord</strong> kopieert de originele bestanden van de geselecteerde foto’s ongewijzigd, om in een bestandsbeheerder te plakken.</li>
+</ul>
+<h2 id="fotos-sorteren">Foto’s sorteren</h2>
+<h3 id="hartjes-en-kleurlabels">Hartjes en kleurlabels</h3>
+<p>Klik op een van de vijf hartjes op een foto om er zoveel te geven, zonder de foto eerst te selecteren; een klik op hetzelfde haalt ze weg. De regel boven de foto’s en het rechterpaneel doen dit, ook met de labels, voor alle geselecteerde foto’s. De toetsen 0 tot en met 5 geven de geselecteerde foto’s dat aantal hartjes. F1 tot en met F5 geven een kleurlabel (rood, geel, groen, blauw, paars); dezelfde toets haalt het weer weg. Beide werken in de lijst, in de weergave en bij het vergelijken.</p>
+<h3 id="titel-bijschrift-en-trefwoorden">Titel, bijschrift en trefwoorden</h3>
+<p>Het rechterpaneel heeft voor elk een veld, dat wordt bewaard wanneer u op Enter drukt of het veld verlaat, voor één foto of voor meerdere tegelijk. Trefwoorden typt u met komma’s ertussen. Het linkerpaneel toont elk trefwoord dat in gebruik is. <em>rangée</em> kent ongeveer 11.000 gangbare woorden: het toont ze in uw taal en schrijft ze in het Engels in de bestanden, zodat één ding één woord heeft, wie het ook schreef. ‘riem’ wordt geschreven als ‘belt’. Een woord dat het niet kent, zoals een naam, wordt geschreven zoals u het hebt getypt.</p>
+<h3 id="trefwoorden-in-een-boom">Trefwoorden in een boom</h3>
+<p>Trefwoorden worden ingedeeld in tien takken: Personen, Activiteit en evenement, Plaats en omgeving, Natuur, Voorwerp, Gebouw en kunst, Merk en tekst, Uiterlijk, Sfeer en Niet ingedeeld. Alle behalve de laatste hebben groepen; een trefwoord staat dus op het derde niveau: Voorwerp, dan Meubilair, dan <code>stoel</code>. Een klik op een tak of een groep toont de foto’s ervan; het pijltje opent die.</p>
+<p>Een klik op <strong>Trefwoorden</strong>, in het linkerpaneel, toont ze allemaal in één wolk, op alfabet. Hoe meer foto’s een trefwoord heeft, hoe groter het is, en de kleur is die van zijn tak. Ook de takken en de groepen staan erin: takken in zeer vette letters, groepen in vette, trefwoorden in dunne. Een klik op een woord toont de foto’s ervan, en het linkerpaneel opent op de plaats van dat woord in de boom.</p>
+<ul>
+<li><em>rangée</em> kent de plaats van de 11.000 woorden die het kan geven en deelt ze vanzelf in, zonder model. De andere trefwoorden, zoals namen die u typt, worden ingedeeld door het model dat teksten schrijft, alleen op basis van de woorden; zonder model blijven ze in Niet ingedeeld.</li>
+<li>Om een trefwoord te verplaatsen, sleept u het naar een tak of een groep, of klikt u er met rechts op en kiest u <strong>Verplaatsen naar…</strong>, waar u ook een groep kunt maken. Het model verplaatst het nooit meer.</li>
+<li>De boom wordt één keer in de verzameling bewaard, in <code>.rangee/KEYWORDS</code>. De XMP-bestanden bevatten de gewone trefwoorden zoals voorheen, en daarnaast de ingedeelde met hun takken (<code>Object|Furniture|chair</code>), voor programma’s die een boom tonen. De namen van de takken staan daar altijd in het Engels.</li>
+</ul>
+<h3 id="naast-elkaar-vergelijken">Naast elkaar vergelijken</h3>
+<p>Als er 2 tot 16 foto’s zijn geselecteerd, toont de toets C of de knop Vergelijken ze samen.</p>
+<ul>
+<li>Het muiswiel, de toetsen <code>+</code> en <code>-</code>, of de knoppen erboven vergroten en verkleinen; <code>*</code> toont weer hele foto’s. Slepen verplaatst.</li>
+<li>Als <strong>Samen vergroten en verplaatsen</strong> aan staat, volgen alle foto’s de foto die u bedient. Zet het uit om er één apart te bedienen.</li>
+<li>Een klik kiest een foto, wat aan het kader te zien is: hartjes, labels en Delete werken op die foto.</li>
+<li>De schermknop rechtsboven op de foto onder de aanwijzer toont die foto alleen op het hele scherm. De pijlen gaan daar langs de vergeleken foto’s; F11 of Esc gaat terug naar de vergelijking.</li>
+<li>Esc gaat terug naar de lijst.</li>
+</ul>
+<h3 id="weggooien-in-twee-stappen">Weggooien, in twee stappen</h3>
+<p><strong>Waarom eerst markeren?</strong> Om een grote fotosessie snel te sorteren. Bij honderden foto’s markeert u de foto’s die u niet wilt, zonder bij elke stil te staan om zeker te zijn. Daarna denkt u er nog eens over na: de gemarkeerde foto’s staan er nog, naast de andere, en één toets haalt de markering weg. U verplaatst ze allemaal tegelijk naar de prullenbak, als u het zeker weet.</p>
+<ol>
+<li value="1">Delete of Backspace <strong>markeert</strong> de geselecteerde foto’s: een rood streepjeskader en een prullenbakpictogram. Dezelfde toets heft de markering op. De knop <strong>Markeren voor de prullenbak</strong> doet dit ook, en heet <strong>Markering weghalen</strong> bij foto’s die al gemarkeerd zijn. Ze blijven op hun plaats, vervaagd.</li>
+<li value="2"><strong>Naar prullenbak verplaatsen</strong> verplaatst alle gemarkeerde foto’s, elk met al haar bestanden, naar de prullenbak van hun album. <strong>Alle markeringen opheffen</strong> haalt juist elke markering weg.</li>
+</ol>
+<p><strong>Prullenbak van dit album…</strong>, boven de foto’s van een album, toont wat de prullenbak bevat, zet foto’s terug zoals ze waren, en leegt de prullenbak. De prullenbak legen is de enige manier waarop <em>rangée</em> een foto uit de verzameling verwijdert.</p>
+<p>De drie knoppen hebben drie pictogrammen: een gesloten prullenbak markeert, een pijl in een prullenbak verplaatst, en een pijl uit een prullenbak opent de prullenbak.</p>
+<h3 id="albums">Albums</h3>
+<p>Met een rechterklik in de albumlijst maakt u een nieuw album, hernoemt u er een, of verwijdert u er een nadat <em>rangée</em> het heeft gevraagd. Verderop staat wat kopiëren en verwijderen doen. Foto’s die uit de lijst naar een album worden gesleept, gaan daarheen met al hun bestanden; afbeeldingsbestanden die van elders naar een album worden gesleept, worden erin geïmporteerd.</p>
+<p><strong>Verplaatsen</strong>, boven de foto’s of in hun menu, vraagt naar welk album de geselecteerde foto’s gaan: typ een deel van de naam, of de naam van een nieuw album. <strong>Geen album</strong> zet ze terug in de mappen per dag. Een foto zit in maar één album en verlaat dus het vorige. Wat u en <em>rangée</em> erover weten, gaat mee. Een foto blijft waar ze is als het album er al een met die naam bevat.</p>
+<p><strong>Ongedaan maken</strong>, onder in het venster, zet de foto’s terug, ook versleepte. De knop blijft staan totdat <em>rangée</em> iets anders te melden heeft. Een album dat ervoor is gemaakt en nu leeg is, gaat naar de prullenbak van de verzameling.</p>
+<h3 id="albums-en-de-andere-verzamelingen">Albums en de andere verzamelingen</h3>
+<p><em>rangée</em> onthoudt de albums van elke verzameling die het heeft geopend, met van elk vier kleine afbeeldingen. Albums die in geen enkele open verzameling staan, zijn grijs, in het linkerpaneel en op de pagina van de albums. Het oog naast <strong>Albums</strong> toont of verbergt ze.</p>
+<p>Een klik op een grijs album opent een pagina erover: de afbeeldingen, de verzamelingen en de online back-ups waarin het staat, en of het de 3-2-1-regel volgt. Is een van die verzamelingen verbonden, dan toont <strong>Deze verzameling en het album openen</strong> het; uw nieuwe foto’s blijven naar de importverzameling gaan. Het rechterpaneel vertelt voor de albums van de open verzamelingen hoe het met de 3-2-1-regel staat.</p>
+<p>In het menu van een album, met een rechterklik:</p>
+<ul>
+<li><strong>Naar een andere verzameling kopiëren</strong> kopieert het naar een verbonden kopie van de verzameling. Bij een grijs album haalt <strong>Naar deze verzameling kopiëren</strong> het hierheen.</li>
+<li><strong>Dit album verwijderen…</strong> vraagt waaruit. <strong>Alleen uit deze verzameling verwijderen</strong> leest elke foto opnieuw in een andere verbonden verzameling die het album bevat, en verwijdert die dan hier definitief. Een foto die daar ontbreekt of beschadigd is, blijft hier. <strong>Overal verwijderen</strong> verplaatst het album naar de prullenbak van deze verzameling en van de verbonden kopieën. Het kan dan alleen nog met de hand worden teruggehaald. Niet-verbonden kopieën volgen bij hun volgende synchronisatie, en online back-ups bewaren het.</li>
+<li><strong>Niet-verbonden verzamelingen met dit album vergeten…</strong> laat <em>rangée</em> die kopieën niet meer meetellen. Bij een grijs album haalt <strong>Dit album vergeten…</strong> het uit de lijst. Er wordt geen foto verwijderd, en wat is vergeten komt terug als de verzameling weer wordt verbonden.</li>
+</ul>
+<p>Een album kopiëren, of het alleen uit deze verzameling verwijderen, synchroniseert de twee verzamelingen helemaal, niet alleen dat album. <strong>Alleen uit deze verzameling verwijderen</strong> is grijs in een verzameling die alle albums bewaart, en als er geen andere verzameling met dit album is verbonden.</p>
+<h2 id="wat-rangée-uit-fotos-berekent">Wat <em>rangée</em> uit foto’s berekent</h2>
+<p>Op een album kunnen vier taken lopen. Elke taak wordt gevraagd op de pagina Importeren, of later via het menu van een album.</p>
+<h3 id="kwaliteit-en-gelijkende-fotos">Kwaliteit en gelijkende foto’s</h3>
+<p>Dit helpt bij het sorteren als er veel foto’s zijn. Na een serieopname, of een dag met honderden foto’s, kunnen tien beelden er hetzelfde uitzien, en om de scherpe te vinden waarop niemand knippert, moet u ze een voor een openen. <em>rangée</em> bekijkt ze eerst allemaal: het groepeert de foto’s die op elkaar lijken, zet de beste vooraan en toont welke onscherp of te donker zijn of gesloten ogen tonen. Het is maar een hulp. Het gooit niets weg: u kiest, en een onscherpe foto is misschien juist die waar u van houdt.</p>
+<p>Elke foto wordt gemeten op een verkleinde afbeelding: hoe scherp ze is, hoeveel ervan te licht of te donker is, en, als er een gezicht wordt gevonden, hoe scherp de ogen zijn en hoe breed de glimlach. De foto’s van een album worden daarna met elkaar vergeleken en krijgen 1 tot 5 fonkelingen, de beste altijd 5.</p>
+<ul>
+<li>De fonkelingen worden getekend als een rij van vijf, eerst gevuld en dan hol. De hartjes die u geeft zijn een rij van vijf erboven. Ze zijn hol als u er geen hebt gegeven.</li>
+<li>Foto’s van één album die binnen een minuut na elkaar zijn genomen en waarvan de afbeeldingen op een kleine verschuiving na overeenkomen, vormen een groep <strong>gelijkende foto’s</strong>, en elke foto toont met hoeveel ze zijn (<code>≈ 7</code>).</li>
+<li><strong>Groep</strong>, boven de foto’s, zet de foto’s van een groep naast elkaar, elk in een kader van dezelfde kleur. De eerste zegt met hoeveel ze zijn. De beste komt eerst. Er staat geen andere foto op hun regel. Er wordt niets verborgen: u ziet ze allemaal en kiest zelf. Een klik op het label selecteert de hele groep, en C vergelijkt die dan. Zonder vinkje blijft elke foto op zijn eigen tijd.</li>
+<li>De instellingen hebben een schuifregelaar voor hoe sterk foto’s op elkaar moeten lijken.</li>
+</ul>
+<p>Wat is gemeten, is op twee plaatsen te zien:</p>
+<ul>
+<li>De sectie <strong>Kwaliteit</strong> van het rechterpaneel heeft een spinnenwebdiagram en elf balken, en daarna een histogram van de kleuren. Drie van de balken gaan over het gezicht, als er een is: hoe scherp de ogen zijn, hoe open ze zijn, en de glimlach. In een groep tellen de meest gesloten ogen: één persoon die naar beneden kijkt is genoeg.</li>
+<li><strong>Kwaliteit</strong>, boven de foto’s, legt hetzelfde over elke foto van de lijst, met de kleuren eronder. Elke klik, of Q, gaat van niets naar het web, dan naar de balken en dan weer naar niets; het vakje toont welke. Bij een foto die alleen is geopend, ook op het volledige scherm, staat het linksonder.</li>
+</ul>
+<p>Elke balk vergelijkt de foto alleen met het eigen album. De slechtste van het album heeft een heel klein rood balkje, de beste een volle groene balk. Daartussen wordt de balk langer en gaat hij van rood naar geel en dan naar groen. Een balk is geen cijfer: in een album met scherpe foto’s heeft de minst scherpe toch een rode balk.</p>
+<p>Met het web of de balken tonen kleine vierkantjes op de foto wat is gemeten: één rond elk oog, en één rond de mond van het belangrijkste gezicht. Hun kleur is die van de balk: rood voor de meest gesloten ogen of de kleinste glimlach van het album, dan geel, en groen voor de beste. Op een groepsfoto hebben de ogen van elk gezicht dat duidelijk genoeg is hun vierkantjes. Kies voor foto’s die zijn geanalyseerd voordat <em>rangée</em> vierkantjes tekende, één keer <strong>Analyseren</strong> en dan <strong>Wat ontbreekt</strong>.</p>
+<p>Nog twee balken komen van de foto op ware grootte en van de camera. <strong>Weinig korrel</strong> kijkt naar de gladde delen van de afbeelding. Hij zegt niets als de camera korrel moest toevoegen, zoals op film. <strong>Recht</strong> zegt hoeveel graden de camera scheef hing. Alleen sommige camera’s schrijven dat, zoals de Fujifilm X-T6. Het wordt alleen getoond en telt nooit mee in de fonkelingen.</p>
+<p>Het percentage op de foto, ook in het rechterpaneel, is de <strong>gemiddelde score</strong>: alle metingen samen, waarbij de scherpte van het onderwerp en de ogen het meest tellen. De fonkelingen komen daaruit.</p>
+<p>Een foto met gelijkende foto’s toont ook de plaats daartussen: <code>#2/5 · 73 %</code> is de op een na beste van vijf. Het percentage zegt hoe goed de foto is naast alleen die vijf, alle metingen samen.</p>
+<h3 id="personen-zoeken">Personen zoeken</h3>
+<p>In elke foto worden gezichten gezocht, en bewaard om ze per persoon te groeperen. Zie <a href="#personen">Personen</a>.</p>
+<h3 id="tekst-lezen">Tekst lezen</h3>
+<p><em>rangée</em> leest wat er op uw foto’s geschreven staat: borden, menukaarten, affiches, kaartjes. Daarna vindt u een foto terug met een woord dat u erop zag. Zie <a href="#zoeken">Zoeken</a>.</p>
+<ul>
+<li>Het rechterpaneel toont wat er is gelezen, onder <strong>Tekst in de foto</strong>, met een knop om het te kopiëren.</li>
+<li>Deze tekst wordt apart bewaard. Hij komt nooit in uw titels, bijschriften of trefwoorden, en ook niet in de XMP-bestanden.</li>
+<li><em>rangée</em> leest talen in Latijnse letters, Chinees en Japans. Andere schriften, zoals Koreaans, Arabisch of Russisch, leest het niet.</li>
+<li>Het maakt fouten: een verkeerde letter, een woord in tweeën, kleine of onscherpe tekst die wordt gemist. Het zoeken staat enkele verkeerde letters toe.</li>
+<li>Het duurt ongeveer 2 seconden per foto. Daarom is het vakje op de pagina Importeren in het begin niet aangevinkt. Video’s worden niet gelezen.</li>
+<li>Ook wat er op de foto van een paspoort of een brief staat, wordt vindbaar. Het blijft in uw verzamelingen en in uw kopieën.</li>
+<li>Het lezen gebeurt door een klein model in <em>rangée</em>, PP-OCRv5, niet door een LLM. In onze tests schreven de LLM’s soms woorden die niet op de foto stonden.</li>
+</ul>
+<h3 id="fotos-beschrijven">Foto’s beschrijven</h3>
+<p>Een model dat afbeeldingen kan zien, schrijft voor elke foto een titel (enkele woorden), een bijschrift (één feitelijke zin) en hooguit twaalf trefwoorden. <em>rangée</em> heeft zelf niet zo’n model: het vraagt het aan <a href="https://ollama.com">Ollama</a>, een apart programma dat modellen op uw computer uitvoert. De instellingen tonen de modellen van Ollama die een afbeelding kunnen bekijken. <a href="ai.html#ollama-installeren">Zo installeert u het</a>.</p>
+<ul>
+<li>Alleen een lege titel, een leeg bijschrift en lege trefwoorden worden ingevuld: wat u hebt getypt wordt nooit vervangen. Foto’s die zijn beschreven voordat <em>rangée</em> titels schreef, krijgen er een als u <strong>Analyseren › Wat ontbreekt</strong> kiest.</li>
+<li>Foto’s die bijna dezelfde afbeelding tonen, krijgen één beschrijving, geschreven voor de scherpste. Dat is strenger dan bij gelijkende foto’s.</li>
+<li>Het model mag alleen woorden van de lijst van Open Images gebruiken: ‘belts’ wordt ‘belt’, en een woord dat niet in de lijst staat, vervalt. Een woord zonder vertaling wordt in het Engels getoond.</li>
+<li>Het rechterpaneel noemt het model dat een tekst heeft geschreven. Een tekst die u hebt gewijzigd, is vanaf dan van u.</li>
+</ul>
+<h3 id="kiezen-wat-ai-doet">Kiezen wat AI doet</h3>
+<p>AI doet vier dingen in <em>rangée</em>. U kiest welke.</p>
+<ul>
+<li><strong>Gezichten herkennen</strong>: ze vindt de gezichten in uw foto’s, groepeert de foto’s van dezelfde persoon, en ziet een glimlach en open ogen. Dit hoort bij <em>rangée</em>: er is niets te installeren.</li>
+<li><strong>Lezen</strong>: ze leest wat er op uw foto’s geschreven staat, zoals een bord of een menukaart, zodat u ze daarmee terugvindt. Ook dit hoort bij <em>rangée</em>.</li>
+<li><strong>Begrijpen</strong>: ze bekijkt een foto en vindt de trefwoorden, sorteert de trefwoorden die u hebt getypt, begrijpt de zinnen die u in de adresbalk typt, helpt u scripts te schrijven, en beantwoordt de vragen van uw scripts.</li>
+<li><strong>Teksten schrijven</strong>: ze schrijft bijschriften, titels en de tekst van uw berichten, vertaalt ze, en kan een regel over uw terugblikken schrijven. Een AI die begrijpt en schrijft heet een LLM. Ze draait in Ollama, een apart programma dat u installeert.</li>
+</ul>
+<p>De instellingen bieden onder AI vier keuzes:</p>
+<ul>
+<li><strong>Alle AI uitschakelen</strong>: AI herkent geen gezichten, leest geen tekst op foto’s en schrijft niets. U schrijft bijschriften, trefwoorden en berichten zelf.</li>
+<li><strong>LLM uitschakelen</strong>: AI herkent gezichten en leest de tekst op foto’s, maar schrijft niets. U schrijft bijschriften, trefwoorden en berichten zelf. Ollama wordt niet gebruikt.</li>
+<li><strong>LLM inschakelen, maar niet om teksten te schrijven</strong>: AI herkent gezichten en leest de tekst op foto’s. Het LLM vindt en sorteert trefwoorden, begrijpt wat u in de adresbalk typt, en helpt met scripts. U schrijft bijschriften, titels en berichten zelf. Ollama moet geïnstalleerd zijn.</li>
+<li><strong>LLM voor alles inschakelen</strong>: Hetzelfde, en het LLM schrijft ook teksten: bijschriften, titels, berichten en de regels van de terugblikken. Ollama moet geïnstalleerd zijn.</li>
+</ul>
+<img src="ai.svg" alt="Wat AI in rangée doet, volgens uw keuze" width="1000" height="976">
+<p>Scherpte, licht, de automatische waardering en gelijkende foto’s werken in alle vier de gevallen: ze worden berekend, zonder AI. AI uitschakelen wist niets: namen, bijschriften en trefwoorden blijven.</p>
+<p>Wat de uitgeschakelde AI nodig heeft, gaat ook uit. Een kleine tekst eronder zegt waarom, met een link naar deze keuze. Schakelt u de AI weer in, dan is alles weer zoals u het had ingesteld, en gaan de wachtende albums verder.</p>
+<p>In alle vier de gevallen draait de AI alleen op uw computer. Geen foto en geen tekst wordt naar een AI op internet gestuurd. Alleen u kunt dat veranderen, door onder Ollama het adres van een andere computer te typen. De enige andere uitzondering is <a href="#een-ai-assistent-binnenlaten">een eigen AI-assistent</a>, als u die naar uw foto’s laat kijken.</p>
+<p><a href="ai.html">AI-hulpmiddelen voor <em>rangée</em></a> vertelt hoe u Ollama installeert, uit welke modellen u kunt kiezen, welke talen ze schrijven en wat de temperatuur is.</p>
+<h3 id="vragen-opnieuw-doen-wissen">Vragen, opnieuw doen, wissen</h3>
+<ul>
+<li><strong>Analyseren</strong>, dan <strong>Wat ontbreekt</strong>, boven de foto’s, of de toets A, start de vier taken voor de geselecteerde foto’s, of voor alle getoonde als er geen is geselecteerd. Alleen wat ontbreekt wordt berekend.</li>
+<li>Een nog niet geanalyseerde foto toont vijf grijze fonkelingen: een klik erop analyseert die foto. Zodra de kwaliteit bekend is, krijgen ze de accentkleur en zijn er één tot vijf gevuld.</li>
+<li>Een heel album wacht in de wachtrij van het paneel Taken; enkele foto’s worden meteen verwerkt.</li>
+<li><strong>Analyseren</strong> staat ook in het menu van een album en van een foto. <strong>Alles opnieuw</strong> en <strong>Resultaten wissen</strong> vragen om welke van de vier taken het gaat. <strong>Alles opnieuw</strong> neemt alle getoonde foto’s als er geen is geselecteerd; <strong>Resultaten wissen</strong> werkt alleen op geselecteerde foto’s.</li>
+<li><strong>Alle vier</strong>, onder <strong>Alles opnieuw</strong>, doet de vier taken in één keer opnieuw. Taken die een uitgeschakelde AI nodig hebben, worden overgeslagen.</li>
+<li><strong>Resultaten wissen</strong> haalt weg wat <em>rangée</em> heeft berekend en bewaart wat u hebt gezegd: uw hartjes, de teksten die u hebt getypt, de gezichten die u een naam hebt gegeven.</li>
+<li>Het rechterpaneel heeft een regel voor elke taak: het resultaat, "Niet geanalyseerd", "Wacht op analyse", "Gepauzeerd", of "Wordt geanalyseerd" met het tijdstip waarop het klaar zou moeten zijn. Een rechterklik op een wachtende regel biedt <strong>Dit album eerst analyseren</strong> aan.</li>
+</ul>
+<h2 id="personen">Personen</h2>
+<p>Het linkerpaneel heeft een sectie Personen: de personen die u een naam hebt gegeven, dan de groepen gezichten die op één persoon lijken en die nog niemand een naam heeft gegeven, dan de gezichten zonder gelijke, dan de gezichten die u terzijde hebt gelegd.</p>
+<p>Een regel opent een pagina met de gezichten:</p>
+<ul>
+<li><strong>Naam opslaan</strong> geeft de getypte naam aan de geselecteerde gezichten, of aan alle gezichten op de pagina als er geen is geselecteerd. Door de naam van iemand anders te geven worden de twee één persoon.</li>
+<li>Gezichten die lijken op iemand die u een naam hebt gegeven, worden op de pagina van die persoon getoond met een "?". Niets krijgt een naam zonder u: <strong>Ja, dat klopt</strong> geeft ze de naam, <strong>Nee, dat klopt niet</strong> stuurt ze voorgoed terug.</li>
+<li><strong>Terzijde leggen</strong> is voor wat geen gezicht is, of voor personen die u geen naam wilt geven; <strong>Terugnemen</strong> maakt dat ongedaan.</li>
+<li><strong>Foto’s</strong> toont de foto’s van de persoon.</li>
+<li>Een rechterklik op een gezicht biedt hetzelfde aan, plus <strong>De foto tonen</strong> en <strong>De foto markeren voor de prullenbak</strong>.</li>
+<li>Een rechterklik op een regel van de sectie Personen biedt <strong>Hernoemen…</strong>, <strong>Samenvoegen met…</strong> en de rest aan voor alle gezichten ervan.</li>
+</ul>
+<p>Het deel Personen van het rechterpaneel doet het ook, voor de geselecteerde foto: typ naast elk gevonden gezicht de naam en druk op Enter. Namen die u al gebruikt worden tijdens het typen aangeboden; een lege naam haalt hem weg. Als <em>rangée</em> het gezicht denkt te kennen, vraagt het dat.</p>
+<p>Wat u zegt wordt meteen gebruikt:</p>
+<ul>
+<li>Elk gezicht dat u een naam geeft of bevestigt, helpt <em>rangée</em> die persoon te kennen. Vanaf vijf gezichten moet een ander gezicht er evenveel op lijken als die gezichten op elkaar lijken.</li>
+<li>Een geweigerd gezicht houdt ook de gezichten weg die er meer op lijken dan op die persoon.</li>
+</ul>
+<p>Beperkingen: twee personen die op elkaar lijken kunnen in één groep terechtkomen; een gezicht dat ver weg is, verborgen is of van achteren is gezien, wordt niet gevonden; een foto die naar een ander album is verplaatst, wordt daar opnieuw bekeken, en de namen van de gezichten erop gaan verloren.</p>
+<h2 id="plaatsen-en-de-landkaart">Plaatsen en de landkaart</h2>
+<ul>
+<li>Als een foto vermeldt waar ze is gemaakt, bergt <em>rangée</em> haar op onder haar land en haar plaats. Het vindt die zelf, tussen de 160.000 plaatsen die worden meegeleverd: er wordt niets verstuurd en er is geen verbinding nodig.</li>
+<li>Ook een eenvoudige kaart wordt met <em>rangée</em> meegeleverd: landen, grotere steden, grote wegen en rivieren, in uw taal. Niemand komt te weten welke plaatsen u bekijkt.</li>
+<li>Wilt u meer plaatsen en wegen zien, druk dan op <strong>De gedetailleerde kaart downloaden</strong>, onder <strong>Plaatsen</strong> in de instellingen. Ze is ongeveer 65 MB groot en werkt daarna ook zonder internet. Veel camera’s schrijven niet op waar een foto is gemaakt: geldt dat voor de uwe, dan hebt u de kaart niet nodig. <strong>De gedetailleerde kaart verwijderen</strong> brengt u terug naar de eenvoudige.</li>
+<li>Om de straten te zien en de wijk of het dorp te noemen, zet u <strong>De online kaart en plaatsnamen gebruiken</strong> aan in de instellingen. De landkaart komt dan van OpenStreetMap, en een plaatsnamendienst geeft de namen. Plaatsen die al een naam hebben, houden die.</li>
+<li>De <strong>Landkaart</strong> toont de foto’s waar ze zijn gemaakt. Foto’s die dicht bij elkaar liggen delen een cirkel die zegt met hoeveel ze zijn; een klik opent de plaats.</li>
+<li>Een foto <strong>zonder positie</strong> krijgt bij het importeren de positie van de foto die er in tijd het dichtst bij ligt (standaard hooguit een uur), en wordt gemarkeerd als foto met een geleende positie. Waarom: veel camera’s krijgen hun positie van uw telefoon, via Bluetooth. Die verbinding valt soms een tijdje weg: enkele foto’s hebben dan geen positie, terwijl de foto’s vlak ervoor en vlak erna de juiste hebben. Lenen vult die gaten.</li>
+<li>Foto’s die al in de verzameling staan en er een zouden kunnen lenen, staan onder <strong>Kunnen lenen</strong>: accepteer voor alle of één voor één, weiger, of stel de positie in door coördinaten of een plaatsnaam te typen.</li>
+<li>Posities worden in de eigen bestanden van <em>rangée</em> geschreven, nooit in de foto’s.</li>
+</ul>
+<h2 id="cameras">Camera’s</h2>
+<p>Bij het importeren bewaart <em>rangée</em> wat elke foto vermeldt over de camera, het objectief, de brandpuntsafstand, het diafragma, de belichtingstijd, de ISO en de flits. Het linkerpaneel heeft een sectie Camera’s: elke camera met haar foto’s; zo worden foto’s van een telefoon onderscheiden van die van een camera. Onder elke camera staan haar objectieven. Albums die zijn geïmporteerd voordat dit werd bewaard, worden één keer gelezen, wanneer hun verzameling wordt geopend.</p>
+<h2 id="zoeken">Zoeken</h2>
+<p>Typ in het locatieveld. Meerdere termen beperken het resultaat: een foto moet aan alle termen voldoen.</p>
+<ul>
+<li><code>hearts:4</code> (precies 4), <code>hearts:4+</code> (4 of meer), <code>hearts:0</code> (geen).</li>
+<li><code>label:red</code>, of <code>yellow</code>, <code>green</code>, <code>blue</code>, <code>purple</code>, <code>none</code>.</li>
+<li><code>person:Lou</code>, of <code>person:"Sarah B."</code>.</li>
+<li><code>camera:x-t4</code>, <code>camera:none</code>, <code>lens:23mm</code>, <code>lens:none</code>.</li>
+<li><code>iso:400</code>, <code>iso:3200+</code>, <code>iso:100-400</code>.</li>
+<li><code>focal:23-35</code>, <code>aperture:2.8</code>, <code>exposure:1/250</code>, <code>flash:yes</code>.</li>
+<li><code>date:2024</code>, <code>date:2024-07</code>, <code>date:2024-07-14</code>, of van de ene tot de andere: <code>date:2023-2024</code>, <code>date:2024-06..2024-08</code>.</li>
+<li><code>place:Paris</code>: het land, de stad of de wijk, of een deel van de naam.</li>
+<li><code>text:miyako</code>: alleen wat op de foto zelf geschreven staat. Hoofdletters en accenten tellen niet. In een woord van 6 letters of meer mag één letter verkeerd gelezen zijn, vanaf 9 letters twee. Aanhalingstekens houden meerdere woorden bij elkaar: <code>text:"mon cher Watson"</code>.</li>
+<li><code>kind:video</code> voor alleen video’s, <code>kind:photo</code> voor al het andere.</li>
+<li>Gewone woorden vinden de foto’s die het woord als trefwoord hebben, of in hun titel, hun bijschrift, de naam van iemand die erop staat of de tekst op de foto. Aanhalingstekens houden meerdere woorden bij elkaar. Een trefwoord wordt gevonden in uw taal en in het Engels.</li>
+</ul>
+<p>Hoofdletters en accenten tellen niet: <code>heloise</code> vindt de foto’s van Héloïse, en <code>cafe</code> die van een café. Zijn zowel een Zoe als een Zoé benoemd, dan houdt <code>person:</code> ze uit elkaar.</p>
+<p>Een zoekopdracht is een pagina als elke andere: er kan een bladwijzer voor worden gemaakt.</p>
+<h3 id="een-zin-typen">Een zin typen</h3>
+<p>Met het LLM ingeschakeld leest de adresbalk ook zinnen: vier woorden of meer, of een vraag die eindigt met een vraagteken. <strong>Vraag het de AI</strong> staat dan bovenaan de lijst, en Enter kiest het. Een schakelaar in de instellingen, onder AI, zet dit uit.</p>
+<p>“foto’s van Amélie in Parijs in 2024” wordt de zoekopdracht <code>person:Amélie date:2024 place:Parijs</code>. De adresbalk toont die: u ziet wat er is begrepen en kunt het verbeteren. Woorden die geen enkele foto heeft, worden weggelaten, en de onderste balk noemt ze.</p>
+<p>“hoe maak ik een back-up?” krijgt een kort antwoord, geschreven op basis van deze documentatie, met een knop die de juiste pagina van <em>rangée</em> opent en een andere die de documentatie daar opent. Het model maakt fouten: lees bij twijfel de documentatie.</p>
+<p>Het model voor berichten leest de zin. Het draait op uw computer, net als alle AI van <em>rangée</em>.</p>
+<h2 id="andere-software">Andere software</h2>
+<h3 id="een-foto-elders-openen">Een foto elders openen</h3>
+<p>In de instellingen kiest u wat een dubbelklik doet, en welk geïnstalleerd programma een raw-bestand ontwikkelt, een foto bewerkt of een foto toont.</p>
+<h3 id="xmp-bestanden">XMP-bestanden</h3>
+<p>Wat u over een foto zegt (hartjes, kleurlabel, titel, bijschrift, trefwoorden, namen van personen) wordt bewaard in een standaard XMP-bestand ernaast, dat andere software kan lezen. Als een ander programma zijn eigen XMP-bestand voor een foto bijhoudt, toont het rechterpaneel wat daarin staat, en een instelling bepaalt wat <em>rangée</em> ermee doet: aanvullen wat de foto niet heeft, het nieuwste bestand laten winnen, of alleen tonen. <em>rangée</em> schrijft nooit in het bestand van het andere programma.</p>
+<h3 id="bewerkte-kopieën">Bewerkte kopieën</h3>
+<p>Een kopie die door een ander programma is geëxporteerd, wordt bij haar foto gegroepeerd als ze in <code>exported/</code> of <code>darktable_exported/</code> binnen de map van de foto staat en de naam van de foto heeft. De weergave toont eerst de bewerkte kopie; de toets E gaat naar de volgende versie, met de foto van de camera als laatste.</p>
+<h3 id="renderen-met-darktable">Renderen met darktable</h3>
+<p>Als darktable bewerkingen voor een foto bijhoudt en er geen kopie is geëxporteerd, heeft de weergave een knop die darktable om een JPEG op volledige grootte met die bewerkingen vraagt. Uw darktable, de instellingen en de bestanden ervan blijven onaangeroerd.</p>
+<h2 id="scripts">Scripts</h2>
+<p>Een script is een klein programma dat u schrijft, in de taal Lua, om met veel foto’s hetzelfde te doen. Het kan hun hartjes, label, titel, bijschrift, trefwoorden en album wijzigen, en ze markeren voor de prullenbak. Het verwijdert nooit een foto en wijzigt nooit het bestand van een foto.</p>
+<img src="scripts.svg" alt="Wat een script in rangée kan, en hoe" width="1000" height="560">
+<h3 id="een-script-gebruiken">Een script gebruiken</h3>
+<p><strong>Instellingen</strong>, <strong>Scripts</strong> toont uw scripts. Er staan drie voorbeelden om mee te beginnen. <strong>Nieuw script</strong> maakt er een, en <strong>Bewerken</strong> opent het: zie <a href="#de-scripteditor">De scripteditor</a>.</p>
+<ul>
+<li>Zet een script aan, selecteer foto’s, klik met de rechtermuisknop en kies het onder <strong>Scripts</strong>.</li>
+<li><strong>Toets</strong> geeft het een toets: F7, F9 of F12, alleen of met Shift of Ctrl.</li>
+<li><strong>Na elke import</strong> start het op de foto’s die net zijn geïmporteerd.</li>
+</ul>
+<p><em>rangée</em> toont u eerst de lijst van wat er zou veranderen. Er wordt niets geschreven totdat u <strong>Foto’s wijzigen</strong> kiest. Met <strong>ongedaan maken</strong>, in de onderste balk, wordt alles weer zoals het was, totdat u iets anders wijzigt.</p>
+<p>Een script dat te lang duurt, kan in het paneel Taken worden gestopt. De fouten ervan komen in het Logboek en bij de bel.</p>
+<h3 id="een-script-schrijven">Een script schrijven</h3>
+<p>Een script wordt één keer uitgevoerd voor elke foto, die <code>image</code> heet:</p>
+<pre tabindex="0"><code><span class="word">if</span> image.rating == 5 <span class="word">then</span>
+    image.green = <span class="value">true</span>
+    image:attach_tag(<span class="text">"best"</span>)
+<span class="word">end</span></code></pre>
+<p>De namen zijn die van darktable, overal waar darktable hetzelfde heeft. Een script voor darktable werkt hier niet zonder aanpassing.</p>
+<p>De <a href="lua-reference.html">Lua-naslag</a> legt elk woord uit dat een script kan gebruiken, met een voorbeeld. In de toepassing staat hij naast deze handleiding, boven in het venster.</p>
+<ul>
+<li>Om te lezen en te schrijven: <code>image.rating</code>, <code>image.title</code>, <code>image.description</code> (het bijschrift), en de labels <code>image.red</code>, <code>image.yellow</code>, <code>image.green</code>, <code>image.blue</code>, <code>image.purple</code>.</li>
+<li>Alleen om te lezen: <code>image.filename</code>, <code>image.album</code>, <code>image.people</code>, <code>image.country</code>, <code>image.city</code>, <code>image.latitude</code>, <code>image.longitude</code>, <code>image.exif_datetime_taken</code>, <code>image.exif_model</code>, <code>image.exif_lens</code>, <code>image.marked</code>.</li>
+<li>Trefwoorden: <code>image:attach_tag("…")</code>, <code>image:detach_tag("…")</code>, <code>image:has_tag("…")</code>, <code>image:get_tags()</code>.</li>
+<li>Album en prullenbak: <code>image:move_to("…")</code>, <code>image:mark()</code>, <code>image:unmark()</code>.</li>
+<li>Een vraag aan het LLM: <code>image:ask("…", {"…", "…"})</code>.</li>
+<li><code>print("…")</code> schrijft een regel in het Logboek.</li>
+</ul>
+<h3 id="de-scripteditor">De scripteditor</h3>
+<p><strong>Nieuw script</strong> en <strong>Bewerken</strong> openen het script in een eigen venster.</p>
+<ul>
+<li>Aan één kant staat alles wat een script kan gebruiken, als een boom: de foto, haar trefwoorden, haar album, en de taal Lua. Een klik op een woord legt het uit, met een voorbeeld. Een dubbelklik schrijft het in het script.</li>
+<li><strong>Proberen</strong> toont wat het script zou veranderen aan de foto’s die in <em>rangée</em> zijn geselecteerd. Er wordt niets geschreven en geen ander programma gestart. Een fout wordt met haar regel getoond.</li>
+<li><strong>Opslaan</strong> bewaart het script. Er verandert geen foto.</li>
+<li><strong>Ongedaan maken</strong>, <strong>Opnieuw</strong> en een zoekveld zijn er ook. <strong>In een andere editor openen</strong> opent het script in de teksteditor van uw computer.</li>
+</ul>
+<p>Een LLM kan helpen, als u het <a href="#kiezen-wat-ai-doet">hebt ingeschakeld</a>:</p>
+<ul>
+<li><strong>Vragen</strong>: zeg in uw eigen woorden wat het script moet doen, of wat eraan moet veranderen.</li>
+<li><strong>Verbeteren</strong>: het verbetert de fout van de laatste poging.</li>
+<li><strong>Uitleggen</strong>: het zegt in eenvoudige woorden wat het script doet.</li>
+</ul>
+<p>U ziet wat het in het script zou veranderen, en drukt dan op <strong>Accepteren</strong> of <strong>Weigeren</strong>. Het start nooit een script en slaat er nooit een op, en het ziet uw foto’s nooit. Het maakt fouten: probeer het script zodra u het hebt geaccepteerd. Een groter model schrijft vaak betere scripts: kies het onder <strong>Instellingen</strong>, <strong>AI</strong>, <strong>Model voor scripts</strong>.</p>
+<h3 id="het-llm-iets-vragen-over-een-foto">Het LLM iets vragen over een foto</h3>
+<p>Een script kan een vraag over een foto stellen, en het antwoord gebruiken:</p>
+<pre tabindex="0"><code><span class="word">if</span> image:ask(<span class="text">"Is there a dog?"</span>, {<span class="text">"yes"</span>, <span class="text">"no"</span>}) == <span class="text">"yes"</span> <span class="word">then</span>
+    image:attach_tag(<span class="text">"dog"</span>)
+<span class="word">end</span>
+image.description = image:ask(<span class="text">"Describe this photo in one sentence."</span>) <span class="word">or</span> image.description</code></pre>
+<ul>
+<li><strong>Met een lijst van antwoorden</strong> is het antwoord er altijd een uit de lijst. Geef antwoorden waarvan er maar één waar kan zijn: voor een huis in een veld zijn “gebouw” en “landschap” allebei waar.</li>
+<li><strong>Zonder lijst</strong> is het antwoord een tekst, in de taal van de vraag.</li>
+<li><strong>Voor een video</strong> is het antwoord <code>nil</code>, dat wil zeggen niets: er is geen beeld om te tonen. In het voorbeeld houdt <code>or image.description</code> het bijschrift dan zoals het is.</li>
+</ul>
+<p>Het LLM moet <a href="#kiezen-wat-ai-doet">ingeschakeld</a> zijn. Met <strong>LLM inschakelen, maar niet om teksten te schrijven</strong> worden alleen de vragen met een lijst beantwoord.</p>
+<p>Het model dat naar foto’s kijkt, antwoordt. Het krijgt een kleine kopie van de foto. Elke vraag duurt enkele seconden: voor 1.000 foto’s een half uur of langer. U kunt het script op elk moment stoppen in het paneel Taken. Als Ollama niet meer antwoordt, stopt het script, en er wordt niets geschreven.</p>
+<p>Een LLM maakt fouten: lees de lijst met wijzigingen voordat u akkoord gaat.</p>
+<h3 id="andere-programmas-starten">Andere programma’s starten</h3>
+<p>Een script kan vragen een ander programma te starten, zodra u voor dat script <strong>Andere programma’s laten starten</strong> hebt aangezet:</p>
+<pre tabindex="0"><code>image:run(<span class="text">"cp"</span>, image.copy, <span class="text">"/home/me/website/"</span> .. image.filename)</code></pre>
+<p>Het programma krijgt een kopie van de foto, nooit de foto zelf, en de kopie wordt daarna verwijderd. <em>rangée</em> kan niet voorkomen en niet ongedaan maken wat een programma elders op de computer doet: sta het alleen toe aan een script dat u vertrouwt. In de Flatpak vindt een script alleen de programma’s die erin zitten.</p>
+<h3 id="vanuit-een-terminal">Vanuit een terminal</h3>
+<p>Een script kan ook zonder het venster worden gestart:</p>
+<pre tabindex="0"><code>rangee --run green-label --on "date:2026 hearts:5"</code></pre>
+<p>Een script wordt aangeduid met zijn bestand of zijn naam. Na <code>--on</code> komt een zoekopdracht, zoals bij <a href="#zoeken">Zoeken</a>. <code>--library FOLDER</code> neemt een andere verzameling dan de importverzameling. De wijzigingen worden getoond, en er wordt een vraag gesteld voordat er iets gebeurt. <em>rangée</em> moet gesloten zijn, en deze wijzigingen kunnen in <em>rangée</em> niet ongedaan worden gemaakt.</p>
+<h2 id="een-ai-assistent-binnenlaten">Een AI-assistent binnenlaten</h2>
+<p>Een AI-assistent is een eigen programma waarmee u praat. Hij kan in <em>rangée</em> kijken om u te antwoorden: “toon me mijn beste foto’s van afgelopen zomer”. Hij moet MCP kennen, de gemeenschappelijke taal tussen assistenten en andere programma’s.</p>
+<p><strong>MCP staat standaard uit.</strong> U moet het eerst aanzetten, in <strong>Instellingen</strong>, <strong>AI</strong>: tot dan ziet geen enkele assistent iets.</p>
+<p><a href="ai.html#mcp-instellen">AI-hulpmiddelen voor <em>rangée</em></a> vertelt hoe u MCP aanzet, wat de assistent mag zien en wijzigen, wat u hem kunt vragen, en hoe u er een gebruikt die op uw computer blijft.</p>
+<h2 id="delen-op-immich">Delen op Immich</h2>
+<p><em>rangée</em> kan foto’s naar een <a href="https://immich.app/">Immich</a>-server van u sturen. Er wordt niets verzonden tenzij u op Delen drukt en bevestigt.</p>
+<p>Delen staat los van bewaren. Een plaats waar foto’s worden gedeeld, bevat kopieën om te tonen: het is geen verzameling van u en geen back-up, en <em>rangée</em> haalt uw foto’s er nooit van terug.</p>
+<h3 id="instellen">Instellen</h3>
+<p>Druk in de instellingen, onder Accounts, op <strong>Account toevoegen</strong> en kies Immich. Geef het adres van de server op en een sleutel die in Immich is gemaakt, in de instellingen van uw account. Geef de sleutel deze rechten en geen andere:</p>
+<ul>
+<li><code>asset.upload</code>: vraagt de server welke bestanden die al heeft, en verzendt de andere.</li>
+<li><code>album.read</code>: zoekt het album dat u hebt genoemd.</li>
+<li><code>album.create</code>: maakt dat album aan als er geen met die naam is.</li>
+<li><code>albumAsset.create</code>: zet de verzonden foto’s in het album.</li>
+<li><code>stack.create</code>: stapelt het raw-bestand onder zijn afbeelding.</li>
+<li><code>asset.read</code>, <code>asset.view</code>, <code>asset.statistics</code>: optioneel, zodat de startpagina de nieuwste foto’s van de server kan tonen en tellen.</li>
+</ul>
+<p><em>rangée</em> vraagt de server of die de sleutel aanneemt, en zet de sleutel dan in de sleutelbos van de computer, nooit in de verzameling met de foto’s.</p>
+<p>U kunt meerdere accounts toevoegen, op verschillende servers of op dezelfde. Twee accounts op dezelfde server hebben verschillende namen nodig, en <em>rangée</em> kan niet zien welk van de twee een foto heeft ontvangen. De startpagina heeft een kaart voor elk account. Wat bij het delen wordt voorgesteld, stelt u in onder Delen, bij <strong>Immich</strong>.</p>
+<h3 id="fotos-delen">Foto’s delen</h3>
+<p>Selecteer foto’s, druk op <strong>Delen</strong> en kies het account onder Immich. Of doe hetzelfde via <strong>Delen</strong> in het menu van een album. Zonder geselecteerde foto neemt delen op Immich alle getoonde foto’s. Het venster toont de albums van Immich, het laatst gemaakte eerst: kies er een, typ de naam van een nieuw album, of "Geen album" voor alleen de tijdlijn. Het vraagt ook of de raw-bestanden moeten worden verzonden: de instellingen zeggen onder Delen of dat vakje bij het begin is aangevinkt. Met elk bestand gaat mee wat u over de foto hebt gezegd: het bijschrift, de hartjes, de trefwoorden en de namen van de personen.</p>
+<p>Foto’s die voor de prullenbak zijn gemarkeerd, of erin liggen, worden nooit gedeeld.</p>
+<p>Een bestand dat de server al heeft, wordt niet opnieuw verzonden. Met een watermerk stuurt elke keer delen nieuwe kopieën. Hebt u een foto na het delen bewerkt, dan wordt de nieuwe versie op de oude gestapeld, en op de server wordt niets verwijderd. Een gedeelde foto draagt een "↑", en het rechterpaneel heeft een link naar de foto op de server. Elke link blijft bewaard. Een foto die op meerdere plaatsen is gedeeld, of meerdere keren op dezelfde, toont ze allemaal in het rechterpaneel, de nieuwste eerst.</p>
+<p>Beperkingen: video’s worden niet verzonden; het bijschrift, de hartjes, de trefwoorden en de namen die u wijzigt nadat een foto is verzonden, worden niet opnieuw verzonden; een foto die aan de ene kant is verwijderd, wordt aan de andere kant niet verwijderd.</p>
+<h2 id="delen-op-pixelfed">Delen op Pixelfed</h2>
+<p><em>rangée</em> kan enkele foto’s delen in een bericht op <a href="https://pixelfed.org/">Pixelfed</a>, waar mensen elkaars foto’s volgen. Er wordt geen foto en geen tekst verstuurd zolang u niet op Delen drukt en bevestigt. Alleen de naam van de plaats gaat weg als het venster opent, om die op uw server te zoeken.</p>
+<h3 id="uw-account-verbinden">Uw account verbinden</h3>
+<p>Druk in de instellingen, onder Accounts, op <strong>Account toevoegen</strong> en kies Pixelfed. Typ het adres van uw Pixelfed-server, zoals <code>https://pixelfed.social</code>, en druk op <strong>Verbinden</strong>. Uw browser opent die server. Geef daar toestemming: <em>rangée</em> verbindt dan vanzelf. <em>rangée</em> ziet uw wachtwoord nooit. De sleutel die de server geeft, blijft in de sleutelbos van de computer. <strong>Verwijderen</strong>, onder Accounts, haalt hem eruit.</p>
+<p>U kunt meerdere accounts toevoegen. Meld u voor een tweede op dezelfde server eerst in uw browser af bij het eerste: anders geeft de server opnieuw hetzelfde account, en dat zegt <em>rangée</em> dan.</p>
+<h3 id="fotos-delen-in-een-bericht">Foto’s delen in een bericht</h3>
+<p>Selecteer foto’s, druk dan op <strong>Delen</strong> en kies het account onder Pixelfed. Een venster vraagt:</p>
+<ul>
+<li>De tekst. Een model schrijft een korte uit de bijschriften van de foto’s en de naam van hun album. Zonder model zijn het hun titels en bijschriften. Uw trefwoorden volgen als hashtags: haal het vinkje weg bij die u niet wilt.</li>
+<li>Een beschrijving van elke foto, voor blinde mensen. Die begint met het bijschrift. De pijlen veranderen de volgorde van de foto’s.</li>
+<li>Waarmee elke foto is gemaakt: camera, lens, brandpunt, diafragma, tijd, ISO, belichting, flits en de software van de bewerking. Het wordt uit het bestand ingevuld. Verander of leeg wat u wilt, of haal het vinkje weg bij <strong>De camera en de instellingen vermelden</strong>.</li>
+<li>De plaats. Als de foto’s zeggen waar ze zijn gemaakt, en <em>rangée</em> de naam van de plaats kent, wordt die op uw server gezocht en ingevuld. Kies <strong>Geen plaats</strong> om niets te zeggen.</li>
+<li>Wie het bericht kan zien: iedereen, iedereen met de link, of alleen uw volgers. Een bericht voor iedereen met de link is niet privé: het is zonder account te zien.</li>
+<li>Of het bericht alleen op uw server blijft, de taal, wie het kan citeren, of het gevoelig is, en of reacties zijn toegestaan of beschermd. Beschermde reacties worden pas getoond als u ze toelaat.</li>
+</ul>
+<p>Het model schrijft de tekst als het venster opent. De <strong>pijl met de klok mee</strong> laat het een andere schrijven, zo vaak u wilt. De <strong>pijl tegen de klok in</strong> gaat naar de vorige tekst, zonder grens. Daarna gaat de pijl met de klok mee eerst door de al geschreven teksten, en vraagt pas na de laatste om een nieuwe. Het <strong>vierkant</strong> beëindigt het wachten en laat de teksten zoals ze zijn. Lees en verbeter wat een model schreef voordat u deelt.</p>
+<p>De instellingen hebben onder Delen een <strong>Taal van uw berichten</strong>. Is het niet die van uw bijschriften, dan vertaalt het model ook de beschrijvingen. Kies in het venster een andere taal en de teksten worden daarin opnieuw geschreven. Antwoordt het model niet, dan blijven de teksten zoals ze zijn en zegt het venster waarom. Uw foto’s houden hun bijschriften.</p>
+<p>De server krijgt een JPEG-kopie van elke foto, verkleind als ze te zwaar voor hem is. De kopie zelf zegt niet waar, wanneer, wie of welke camera: alleen wat u in het venster ziet wordt verstuurd, en uw naam als u daarom vraagt. Een oudere server mist sommige van deze keuzes: ze zijn grijs. Uw bestanden veranderen niet.</p>
+<p>Elke server zegt hoeveel foto’s en tekens hij per bericht aanneemt: het venster zegt het u voordat er iets wordt verstuurd. Een bericht wordt met al zijn foto’s gemaakt of helemaal niet.</p>
+<p>Een gedeelde foto draagt een “↑”, en het rechterpaneel leidt naar het bericht. Elke link blijft bewaard. Een foto die op meerdere plaatsen is gedeeld, of meerdere keren op dezelfde, toont ze allemaal in het rechterpaneel, de nieuwste eerst.</p>
+<p>Grenzen: video’s worden niet verstuurd; <em>rangée</em> verandert of verwijdert geen bericht. Dit is tot nu toe op één echte Pixelfed-server geprobeerd.</p>
+<h2 id="een-album-delen-als-webpagina">Een album delen als webpagina</h2>
+<p><em>rangée</em> kan van een album, of van foto’s die u kiest, een webpagina maken en u een link geven om te versturen. Wie de link opent, ziet de foto’s in een browser, zonder account en zonder app.</p>
+<ul>
+<li><strong>Wie de link heeft, ziet de foto’s.</strong> Er is geen wachtwoord. De link is niet te raden, behalve als u de willekeurige letters weglaat. Maar wie hem heeft, kan hem doorgeven en de foto’s bewaren.</li>
+<li><strong>Deze foto’s zijn niet versleuteld</strong>, anders dan de back-up: het bedrijf dat ze bewaart, zou ze kunnen bekijken.</li>
+<li><strong>De link werkt tot u het delen stopt.</strong> Dan worden de kopieën verwijderd die <em>rangée</em> online heeft gezet, niet die welke anderen hebben bewaard.</li>
+</ul>
+<h3 id="kiezen-waar-gedeelde-albums-heen-gaan">Kiezen waar gedeelde albums heen gaan</h3>
+<p>Vooraf hoeft u niets te kiezen. <strong>Delen</strong> toont alle plaatsen waar u kunt delen, onder Webpagina, Immich, Pixelfed en Wikimedia Commons: u kiest er elke keer een. Elk van uw accounts, S3, SFTP, FTPS of FTP, kan gedeelde albums bevatten, ook dat van uw back-up. U voegt ze toe onder Accounts.</p>
+<ul>
+<li><strong>Uw S3</strong>: de links beginnen met het adres dat het bedrijf geeft. Het best is een container alleen voor gedeelde albums, met Versioning uit: wat u niet meer deelt, wordt dan echt verwijderd. Een back-up heeft Versioning juist nodig: in dezelfde container is wat u niet meer deelt niet meer te zien, maar het wordt bewaard en u blijft ervoor betalen. Laat bij OVH de gebruiker van uw sleutels de container beheren: anders kan niemand de foto’s openen. De naam van de container staat in de links: kies er een die niets persoonlijks zegt.</li>
+<li><strong>SFTP, FTPS en FTP</strong>: de links beginnen met het webadres van het account. Bewerk het account om het te wijzigen.</li>
+</ul>
+<p>Om een account op een server te testen, bewerkt u het en drukt u op <strong>Testen</strong>: <em>rangée</em> verstuurt een heel kleine pagina, bekijkt die zoals iedereen dat zou doen, en haalt ze weer weg. Een server zegt niet wat uw abonnement toestaat: typ het onder <strong>Ruimte die uw abonnement toestaat</strong>, bijvoorbeeld 100 MB. <em>rangée</em> trekt af wat het er zelf heeft gezet, zegt wat er vrij is, en waarschuwt voor een back-up of een gedeeld album dat niet zou passen. De andere bestanden van uw website telt het niet mee.</p>
+<h3 id="een-album-of-enkele-fotos-delen">Een album of enkele foto’s delen</h3>
+<p>Open in het menu van een album <strong>Delen</strong> en kies het account onder Webpagina. Of selecteer foto’s en doe hetzelfde met de knop <strong>Delen</strong>: is er geen foto geselecteerd, dan worden alle getoonde foto’s genomen. Een venster vraagt:</p>
+<ul>
+<li>De titel van de pagina, en een regel tekst als u wilt.</li>
+<li>Het adres van de pagina: de woorden waaruit de link bestaat. <strong>Willekeurige letters toevoegen</strong> zet er tien letters achter, en is in het begin aangevinkt. Zonder die letters kan iedereen de link raden en de foto’s zien.</li>
+<li>Wat de pagina toont: de datums, de titels en bijschriften, en de plaatsen. In het begin is alles aangevinkt. Plaatsen kunnen tonen waar u woont: haal het vinkje weg als u dat liever hebt.</li>
+<li><strong>Een kaart toevoegen</strong>, zodat men in één oogopslag ziet waar u was. Ze komt na de foto’s, met een speld voor elke plaats, en de namen van de plaatsen eronder. Dit is in het begin niet aangevinkt. Is het vakje grijs, dan zegt geen foto waar ze is gemaakt, of is er geen plaats in de buurt. Het venster toont de kaart voordat u haar deelt.</li>
+<li>Of de pagina knoppen heeft om een foto te downloaden, of allemaal in een ZIP-bestand. Dat bestand maakt de browser van de bezoeker: het neemt geen ruimte in op de website. Dit is in het begin niet aangevinkt.</li>
+<li>De licentie, de tekst, het watermerk, de maximale grootte en de JPEG-kwaliteit: zie <a href="#licentie-tekst-en-watermerk-op-gedeelde-fotos">Licentie, tekst en watermerk op gedeelde foto’s</a>. De licentie staat ook onderaan de pagina.</li>
+</ul>
+<p>Het venster zegt hoe groot de kopieën zijn, en hoeveel ruimte er vrij is als u hebt getypt wat uw abonnement toestaat, voordat u op <strong>Delen</strong> drukt. Daarna verstuurt <em>rangée</em> ze en toont het de link, met een knop om hem te kopiëren en een om hem te openen. Alleen JPEG-kopieën worden verstuurd. De bestanden zeggen niet waar of wanneer ze zijn gemaakt, en ook niet met welke camera: alleen de pagina zegt het, als u dat vraagt.</p>
+<p>Op de pagina kan men een foto groot openen en een diavoorstelling afspelen. De titel, het bijschrift, de datum en de plaats van een foto zijn eerst verborgen: de knop <strong>i</strong>, op de grote foto, toont ze, bij aanwijzen of met een klik. De pagina is in de taal van wie ze bekijkt als dat een van de zes van <em>rangée</em> is, anders in het Engels. Ze laadt niets van andere websites en telt haar bezoeken niet. Ze vraagt zoekmachines om haar niet op te nemen. Onderaan leidt een link naar de website van <em>rangée</em>.</p>
+<p>De pagina zegt nooit de exacte plek van een foto: alleen de naam van de plaats, of van het land als er geen plaats in de buurt is. De spelden van de kaart staan in het midden van de plaatsen. <em>rangée</em> tekent de kaart zelf, als een afbeelding die naast de foto’s staat: er komt niets van een andere website. Een klik op de kaart, of op de naam van een plaats, opent OpenStreetMap. In de instellingen, onder <strong>Plaatsen</strong>, kunt u een gedetailleerde kaart downloaden: de afbeelding toont dan meer wegen en plaatsen.</p>
+<p>Grenzen: video’s en raw-bestanden worden niet verstuurd. Foto’s die voor de prullenbak zijn gemarkeerd, of erin zitten, worden nooit gedeeld.</p>
+<h3 id="een-album-bijwerken-en-het-delen-stoppen">Een album bijwerken, en het delen stoppen</h3>
+<p>U vindt uw gedeelde albums op drie plaatsen:</p>
+<ul>
+<li>Op de startpagina heeft elk account met gedeelde albums een kaart, met vier van de foto’s. Een klik erop toont alle albums die daar zijn gedeeld, welke verzameling hun foto’s ook bevat.</li>
+<li>Het rechterpaneel van een album zegt waar het is gedeeld, ook als de verzameling niet verbonden is.</li>
+<li>De instellingen, onder Delen, bij <strong>Webpagina</strong>, tonen de albums die vanuit de open verzamelingen zijn gedeeld.</li>
+</ul>
+<p>Een andere computer kent deze albums zodra die een verzameling heeft gelezen waarin ze staan genoteerd. Er zijn drie knoppen:</p>
+<ul>
+<li><strong>Bewerken…</strong> wijzigt de titel, de tekst, het adres en wat de pagina toont, of haalt foto’s weg. De verzameling van de foto’s is niet nodig. Na een wijziging van het adres toont de oude link niets meer, behalve als u <strong>De oude link naar de nieuwe laten leiden</strong> aanvinkt.</li>
+<li><strong>Bijwerken…</strong> verstuurt wat sindsdien is veranderd, zoals nieuwe foto’s, en laat u de licentie, de tekst, het watermerk en de grootte wijzigen. De verzameling van de foto’s is nodig. De link blijft dezelfde. Niets wordt vanzelf bijgewerkt.</li>
+<li><strong>Niet meer delen…</strong> verwijdert de pagina en de kopieën online. De link toont dan niets meer.</li>
+</ul>
+<p>Voor alle drie moet <em>rangée</em> het account kunnen bereiken waar het album staat. Bent u uw sleutels of uw wachtwoord kwijt, verwijder de foto’s daar dan zelf, op de website van het bedrijf.</p>
+<h2 id="licentie-tekst-en-watermerk-op-gedeelde-fotos">Licentie, tekst en watermerk op gedeelde foto’s</h2>
+<p>De foto’s die u op Immich, op Pixelfed of als webpagina deelt, kunnen zeggen wie ze heeft gemaakt, wat anderen ermee mogen doen en waar elke kopie is gedeeld. De instellingen, onder Delen, hebben deze keuzes voor elke plaats. In het begin staan de licentie, de tekst en het watermerk uit. Foto’s houden hun volle grootte, behalve in albums die als webpagina worden gedeeld: 2048 pixels. Het venster om te delen begint ermee, laat u ze voor die keer veranderen en toont de foto zoals ze gedeeld wordt. De foto’s van uw verzameling worden nooit gemerkt.</p>
+<ul>
+<li><strong>Licentie</strong>: alle rechten voorbehouden, CC0 of een van de zes licenties van Creative Commons, met de naam van de maker. Ze staat in de JPEG-bestanden die verstuurd worden en, op Pixelfed, ook aan het einde van de tekst. Websites halen vaak weg wat in bestanden staat. Voor kopieën die al gedeeld zijn, kunt u een licentie niet intrekken.</li>
+<li><strong>Tekst op de foto</strong>: wat u typt, zoals “Voor Anna”, “Concept” of uw naam. Laat leeg om niets te schrijven. Alle foto’s die samen worden gedeeld, krijgen dezelfde tekst.</li>
+<li><strong>Positie, lettertype, grootte, kleur en dekking</strong> van de tekst. Er zijn zes posities, boven of onder. Het lettertype is er een van uw computer. De grootte is de breedte van de tekst, in procent van de breedte van de foto. De kleur is in het begin automatisch: licht op een donkere foto, donker op een lichte. De foto in het deelvenster toont elke wijziging.</li>
+<li><strong>Onzichtbaar watermerk</strong>: niemand ziet het, en het vertelt waar een kopie is gedeeld. Het zit nog in de meeste kopieën die verkleind of bijgesneden zijn of een schermafbeelding zijn. Elke foto krijgt een nieuw, elke keer dat ze gedeeld wordt.</li>
+<li><strong>Maximale grootte</strong>: het grootste aantal pixels van de langste zijde. Kies uit de lijst, of <strong>Overig</strong> om uw eigen aantal te typen. Een kleinere foto wordt nooit vergroot.</li>
+<li><strong>JPEG-kwaliteit</strong>, in procent: een lagere weegt minder en toont meer fouten. In het begin is ze 95 op Immich, 90 op Pixelfed en 88 voor een webpagina. Op Immich telt ze alleen als er kopieën worden verstuurd in plaats van uw bestanden. Na een wijziging verstuurt de volgende bijwerking van een gedeeld album al zijn foto’s opnieuw.</li>
+</ul>
+<p>De naam die bij de licentie hoort, is die welke uw camera of een ander programma in elke foto heeft geschreven. Een foto zonder naam krijgt de naam uit de instellingen, of uit het deelvenster. Hebben samen gedeelde foto’s meerdere makers, dan noemt de webpagina of de tekst van het bericht ze allemaal. Op Wikimedia Commons typt u de maker zelf.</p>
+<p>Met een tekst, een watermerk of een kleinere grootte krijgt Immich JPEG-kopieën in plaats van uw bestanden, zonder de raw-bestanden. Met een watermerk wordt een foto die u opnieuw deelt opnieuw verstuurd, als nieuwe kopie. In een album dat als webpagina is gedeeld, houdt elke foto haar watermerk.</p>
+<h3 id="een-watermerk-controleren">Een watermerk controleren</h3>
+<p>U vindt een van uw foto’s op een website en vraagt u af waar die vandaan is gehaald. Klik op <strong>Delen</strong> en dan op <strong>Watermerk controleren…</strong>.</p>
+<p>Geef de afbeelding aan <em>rangée</em>, of een schermafbeelding ervan:</p>
+<ul>
+<li>sleep die naar het venster;</li>
+<li>of kopieer die ergens anders en klik op <strong>Plakken</strong>;</li>
+<li>of sla die op en klik op <strong>Afbeelding kiezen…</strong>.</li>
+</ul>
+<p><em>rangée</em> toont welke foto het is, waar u die kopie hebt gedeeld en wanneer. Alles gebeurt op uw computer.</p>
+<p>Grenzen: er wordt alleen gezocht tussen de foto’s die vanuit de open verzamelingen zijn gedeeld. Een kopie zonder watermerk wordt ook herkend, maar dan kan <em>rangée</em> alleen alle plaatsen noemen waar u de foto hebt gedeeld. Een heel klein stuk van een foto, of een sterk veranderde kopie, wordt misschien niet herkend.</p>
+<h2 id="verifiëren-en-de-gezondheid-van-schijven">Verifiëren, en de gezondheid van schijven</h2>
+<h3 id="verifiëren">Verifiëren</h3>
+<p><strong>De verzamelingen verifiëren</strong>, op de startpagina, leest elk bestand opnieuw en vergelijkt het met de controlesom die bij het importeren is vastgelegd. Kies alle open verzamelingen, een ervan of één album. Beschadigde, ontbrekende en onbekende bestanden worden in het Logboek vermeld. Een hele verzameling duurt uren; een controle kan worden gestopt en hervat.</p>
+<h3 id="gezondheid-van-uw-schijf">Gezondheid van uw schijf</h3>
+<p>Wanneer een verzameling wordt geopend, en daarna elk uur, leest <em>rangée</em> wat haar schijf over zichzelf meldt en toont het dat op de kaart van de verzameling. Het waarschuwt wanneer de schijf een naderend defect meldt, wanneer ze meer beschadigde gebieden heeft dan voorheen, of wanneer de laatste zelftest een fout vond, en opnieuw vóór een import naar die verzameling.</p>
+<h3 id="gezondheidsrapporten">Gezondheidsrapporten</h3>
+<p><strong>Gezondheidsrapporten…</strong>, onder <strong>Meer</strong> op de kaart van een verzameling, opent de rapporten ervan en maakt een nieuw rapport. Voor een verzameling is dat het volledige rapport van de schijf (het systeem vraagt om het beheerderswachtwoord). Een geheugenkaart geeft geen gezondheidsgegevens en wordt daarom gelezen: alle bestanden erop, of de hele kaart. Het rapport meldt wat niet kon worden gelezen en de leessnelheid. Er wordt niets op de kaart geschreven.</p>
+<h3 id="snelheidstest">Snelheidstest</h3>
+<p><strong>Snelheidstest</strong>, onder <strong>Meer</strong> op de kaart van een verzameling of een geheugenkaart, meet hoe snel die is. Elk resultaat wordt bij de gezondheidsrapporten bewaard en zegt hoe lang 64 GB aan foto’s zou duren. Is de snelheid sinds de eerste test gehalveerd, dan zegt het rapport dat: de schijf of de kaart is misschien aan het slijten.</p>
+<ul>
+<li><strong>Een verzameling</strong>: <em>rangée</em> schrijft een tijdelijk bestand van hoogstens 1 GB, leest het terug en verwijdert het, in hoogstens 30 seconden. Uw foto’s worden niet aangeraakt. Er is 5 GB vrije ruimte nodig. Bij een NAS telt ook het netwerk mee.</li>
+<li><strong>Een geheugenkaart</strong>: <em>rangée</em> leest alleen foto’s, hoogstens 15 seconden lang. Ook de kaartlezer telt mee: vergelijk tests die met dezelfde zijn gedaan.</li>
+<li><strong>Op een geheugenkaart schrijven</strong>: <strong>Ook schrijven testen…</strong>, in de gezondheidsrapporten van de kaart, vraagt het eerst, schrijft dan een tijdelijk bestand en verwijdert het. Doe het niet als u per ongeluk foto’s hebt verwijderd en ze nog hoopt terug te halen. De knop is grijs als de kaart vergrendeld of te vol is.</li>
+</ul>
+<p>Sommige kaarten hebben geen nummer waaraan ze te herkennen zijn. Hun rapporten staan samen met die van andere zulke kaarten van dezelfde grootte.</p>
+<h2 id="hoe-fotos-in-de-verzameling-worden-opgeborgen">Hoe foto’s in de verzameling worden opgeborgen</h2>
+<img src="drive.svg" alt="Hoe een verzameling is ingedeeld" width="860" height="400">
+<p>Foto’s worden opgeborgen op de datum waarop ze zijn gemaakt:</p>
+<ul>
+<li>Geen album: <code>2026/2026-06/2026-06-22/</code></li>
+<li>Album dat op één dag is gemaakt: <code>2026/2026-06 Concert Paris/</code></li>
+<li>Album over meerdere dagen van één maand: <code>2026/2026-06 Concert Paris/2026-06-22/</code></li>
+<li>Album over meerdere maanden van één jaar: <code>2026/Concert Paris/2026-06/2026-06-22/</code></li>
+<li>Album over meerdere jaren: <code>Concert Paris/2026/2026-06/2026-06-22/</code></li>
+</ul>
+<p>Eén naam is één album in al uw verzamelingen. Een album dat er een dag, een maand of een jaar bij krijgt, verandert vanzelf van map. De bestandsnamen van de camera blijven behouden.</p>
+<p>In elke map gaan raw-bestanden naar een submap <code>raw/</code>, zodat de map zelf de JPEG’s toont wanneer u er zonder <em>rangée</em> in bladert:</p>
+<pre tabindex="0"><code>2026/2026-06 Concert Paris/
+    DSCF1234.JPG
+    DSCF1234.xmp
+    raw/
+        DSCF1234.RAF
+    .rangee/
+        SHA256SUMS</code></pre>
+<h3 id="zonder-rangée">Zonder <em>rangée</em></h3>
+<p>Elke fotomap bevat een verborgen map <code>.rangee</code> met een eigen database en een bestand <code>SHA256SUMS</code>. Een map kan zonder enig ander hulpmiddel worden gecontroleerd:</p>
+<pre tabindex="0"><code>cd "2026/2026-06 Concert Paris/.rangee"
+sha256sum -c SHA256SUMS</code></pre>
+<p>Elke map is te lezen met gangbare hulpmiddelen. Alle opdrachten hieronder worden vanuit de fotomap uitgevoerd; geen ervan schrijft iets.</p>
+<p>De bestanden tonen met hun grootte, hun controlesom en wanneer ze zijn geïmporteerd. De database is een SQLite-bestand:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT name, size, sha256, imported_at FROM files ORDER BY name"</code></pre>
+<p>De foto’s tonen op het moment van opname, met de plaats:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT stem, taken_at, latitude, longitude FROM photos ORDER BY taken_at"</code></pre>
+<p>Hartjes, kleurlabel, titel en bijschrift van de foto’s met vier hartjes of meer, daarna de trefwoorden van elke foto:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT p.stem, a.stars, a.label, a.title, a.caption FROM annotations a JOIN photos p ON p.id = a.photo_id WHERE a.stars &gt;= 4"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, group_concat(k.word, ', ') FROM keywords k JOIN photos p ON p.id = k.photo_id GROUP BY p.stem"</code></pre>
+<p>Camera, objectief en instellingen van elke foto:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT p.stem, h.camera, h.lens, h.focal_length, h.aperture, h.exposure_time, h.iso FROM how_taken h JOIN photos p ON p.id = h.photo_id"</code></pre>
+<p>Wie er op elke foto staat, en wat een model erover schreef:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT DISTINCT p.stem, f.person FROM faces f JOIN photos p ON p.id = f.photo_id WHERE f.person &lt;&gt; ''"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.title, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"</code></pre>
+<p>Scherpte en uitgebeten of dichtgelopen delen, de minst scherpe eerst:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT p.stem, m.sharpness, m.blown, m.crushed FROM measures m JOIN photos p ON p.id = m.photo_id ORDER BY m.sharpness"</code></pre>
+<p>Waar elke foto is gedeeld:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT p.stem, s.service, s.at, s.link FROM published s JOIN photos p ON p.id = s.photo_id"</code></pre>
+<p>Wat er in de prullenbak van de map zit, en sinds wanneer. De bestanden zelf staan in <code>.rangee/trash/</code>:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT name, trashed_at FROM trashed ORDER BY name"
+ls .rangee/trash</code></pre>
+<p>Het voorbeeld van elke foto als JPEG-bestanden in <code>/tmp/small</code> schrijven:</p>
+<pre tabindex="0"><code>mkdir -p /tmp/small
+sqlite3 -readonly .rangee/thumbs.db "SELECT writefile('/tmp/small/' || stem || '.jpg', jpeg) FROM thumbs"</code></pre>
+<p>Wat over een foto is gezegd staat ook in haar XMP-bestand, dat elk programma dat XMP leest toont. Met ExifTool:</p>
+<pre tabindex="0"><code>exiftool -Rating -Label -Title -Description -Subject -PersonInImage *.xmp</code></pre>
+<p>Wat de foto’s zelf zeggen, voor een hele map:</p>
+<pre tabindex="0"><code>exiftool -T -FileName -Model -LensModel -DateTimeOriginal .</code></pre>
+<p>Wijzig <code>folder.db</code> niet met de hand terwijl <em>rangée</em> draait. <em>rangée</em> houdt daar bij wat het weet; de foto’s en de XMP-bestanden hangen er nooit van af.</p>
+<p>De map <code>.rangee</code> in de hoofdmap van de verzameling bevat een index van alle mappen. Het is slechts een kopie: <em>rangée</em> bouwt die opnieuw op uit de mappen wanneer ze afwijken.</p>
+<h2 id="privacy-en-het-netwerk">Privacy en het netwerk</h2>
+<p><em>rangée</em> werkt zonder netwerk, met deze uitzonderingen:</p>
+<ul>
+<li><strong>De online kaart en plaatsnamen</strong>, alleen als u ze aanzet. De posities van foto’s, afgerond op ongeveer een kilometer, worden dan naar een plaatsnamendienst gestuurd (standaard OpenStreetMap Nominatim), die antwoordt met de naam van elke plaats. Elke plaats wordt één keer opgevraagd. De afbeeldingen van de landkaart worden gedownload van de tegelserver van OpenStreetMap, die zo te weten komt welke gebieden worden bekeken.</li>
+<li><strong>Wat u zelf downloadt</strong>, als u op de knop ervan drukt: de gedetailleerde kaart en de muziek, van de website van <em>rangée</em>; Ollama en de modellen, van Ollama. Beide zien uw internetadres. Over uw foto’s wordt niets verstuurd.</li>
+<li><strong>De berichten van <em>rangée</em>.</strong> Eén keer per dag wordt een bestand gelezen op de website van <em>rangée</em>, die uw internetadres ziet. Er wordt niets verzonden. Een schakelaar in de instellingen zet dit uit.</li>
+<li><strong>De foto-uitdaging.</strong> Eén keer per dag wordt een pagina gelezen op Wikimedia Commons, dat uw internetadres ziet. Er wordt niets verzonden. Een schakelaar in de instellingen zet dit uit.</li>
+<li><strong>Delen</strong>, wanneer u erom vraagt.</li>
+<li><strong>De back-up</strong>, wanneer u erom vraagt: alles wordt versleuteld voordat het wordt verstuurd.</li>
+<li><strong>De kosten bij OVH</strong>, alleen als u daar een account voor hebt toegevoegd: één keer per dag vraagt <em>rangée</em> aan OVH wat uw opslag kost. Over uw foto’s wordt niets verstuurd.</li>
+<li><strong>Beschrijven</strong>, alleen als u het adres van Ollama op een andere computer instelt: de foto’s worden dan verkleind daarheen gestuurd.</li>
+<li><strong>Een AI-assistent</strong>, alleen als u er een binnenlaat: wat hij ziet, gaat naar waar hij draait, vaak de computers van een bedrijf. Zie <a href="#een-ai-assistent-binnenlaten">Een AI-assistent binnenlaten</a>.</li>
+</ul>
+<p>Gezichten worden gevonden, en tekst wordt gelezen, door modellen die in <em>rangée</em> zijn ingebouwd: er wordt niets verstuurd en niets gedownload. Er wordt nooit een foto verstuurd om een plaats te benoemen of een kaart te tekenen.</p>
+<h2 id="instellingen">Instellingen</h2>
+<ul>
+<li><strong>Algemeen</strong>: licht of donker thema; de accentkleur, die van het systeem of een van negen; of knoppen een pictogram, tekst of beide tonen (die van de bovenste balk zijn altijd pictogrammen, die van de onderste en de links van de startpagina tonen altijd beide); de taal (Engels, Frans, Duits, Spaans, Italiaans, Nederlands), toegepast bij de volgende start; wat er gebeurt met wat andere software heeft geschreven; wat een dubbelklik doet en welke programma’s foto’s openen; hoe een gekopieerde afbeelding wordt gemaakt; hoelang elke foto van een diavoorstelling blijft, en de muziek om te downloaden; welke open verzamelingen alle albums bewaren; welke berichten de bel geeft, ook die van de website van <em>rangée</em> en de foto-uitdaging, en of het bureaublad ze ook toont; en een knop die de index van de open verzamelingen opnieuw opbouwt.</li>
+<li><strong>Importeren</strong>: of een import begint met het bewaren of het verwijderen van de bestanden van de bron; geluiden wanneer een import klaar is of een taak op een probleem stuit.</li>
+<li><strong>Accounts</strong>: de plaatsen online die <em>rangée</em> kan bereiken: uw S3, SFTP, FTPS, FTP, Immich, Pixelfed en Wikimedia Commons, met hun adressen, sleutels en wachtwoorden, waarvoor elk account wordt gebruikt en, voor de back-up, de wachtwoordzin, of alle albums er standaard heen gaan en, bij uw S3, het soort opslag en de prijs ervan; en één bestand om ze allemaal mee te nemen naar een andere computer.</li>
+<li><strong>Delen</strong>: eerst uw naam; daarna, op dezelfde pagina, alles wat wordt ingesteld voor <strong>Webpagina</strong>, <strong>Immich</strong>, <strong>Pixelfed</strong> en <strong>Wikimedia Commons</strong>: de licentie, de tekst, het watermerk, de maximale grootte en de JPEG-kwaliteit van de gedeelde foto’s. Webpagina heeft ook de lijst van de gedeelde albums.</li>
+<li><strong>Plaatsen</strong>: de gedetailleerde kaart om te downloaden; of de landkaart en de plaatsnamen van het internet komen, in het begin uit; daarna de plaatsnamendienst, met een knop die de gebruikelijke terugzet; of foto’s zonder positie er een lenen, en binnen hoeveel minuten.</li>
+<li><strong>Analyse</strong>: welke vakjes bij het begin zijn aangevinkt op de pagina Importeren; hoe sterk foto’s op elkaar moeten lijken om bij elkaar te horen; de tabel met anamorfe objectieven.</li>
+<li><strong>Terugblikken</strong>: of oude foto’s terugkomen, welke soorten, hoe een terugblik opent, en of de bel ze meldt; of een model de kleine regel schrijft; wat u hebt verborgen.</li>
+<li><strong>Scripts</strong>: uw scripts, en hun editor; voor elk of het na elke import wordt gestart, zijn toets, en of het andere programma’s mag starten.</li>
+<li><strong>AI</strong>: wat AI mag doen; het adres van Ollama, de drie modellen, de taal van de bijschriften, de temperatuur, en wat een AI-assistent mag zien en voorstellen.</li>
+</ul>
+<h3 id="helemaal-opnieuw-beginnen">Helemaal opnieuw beginnen</h3>
+<p><strong>De instellingen terugzetten…</strong>, onderaan bij <strong>Algemeen</strong>, <strong>wist nooit uw foto’s</strong>. Uw verzamelingen, met hun albums, hartjes, trefwoorden en namen, worden niet aangeraakt, en uw online back-up en wat u hebt gedeeld evenmin.</p>
+<p>Gewist wordt wat <em>rangée</em> op uw computer bewaart: uw instellingen, uw berichten, de lijst van uw verzamelingen, uw back-ups met hun wachtwoordzinnen, en uw accounts met hun sleutels en wachtwoorden.</p>
+<p><strong>Exporteer eerst uw accounts</strong>, met <strong>De accounts exporteren…</strong>: het venster dat de vraag stelt, heeft er een knop voor. Het bestand bevat uw accounts en de wachtwoordzinnen van uw back-ups, en u kunt het daarna importeren. Zonder de bijbehorende wachtwoordzin kan niemand uw online back-up nog openen.</p>
+<p><em>rangée</em> vraagt het twee keer, en de tweede keer typt u <code>RESET</code>. Daarna sluit het, en opent het weer zoals op de eerste dag.</p>
+<h2 id="toetsenbord">Toetsenbord</h2>
+<ul>
+<li>Ctrl+L: locatieveld.</li>
+<li>Alt+Links, Alt+Rechts: terug en vooruit.</li>
+<li>Ctrl+I: het rechterpaneel.</li>
+<li>Ctrl+M: de berichten.</li>
+<li>F11: de foto op het hele scherm, en terug.</li>
+<li>Shift+F11: de foto’s van de pagina afspelen. Daarna Spatie: pauze, of doorgaan. Links, Rechts: vorige, volgende foto. 1, 2, 3: foto’s, bewegende foto’s, mozaïek. M: de muziek, uit of aan. Escape: terug naar de pagina.</li>
+<li>Ctrl+Shift+M: de foto’s van de pagina samenbrengen in een mozaïek.</li>
+<li>0 tot en met 5: hartjes. F1 tot en met F5: kleurlabel.</li>
+<li>Delete of Backspace: markeren voor de prullenbak, of de markering opheffen.</li>
+<li>P: foto’s of niet. V: video’s of niet. G: gelijkende foto’s samen of apart. Q: kwaliteit als web, als balken of niet. F: het filter. Shift+F: het wissen.</li>
+<li>C: vergelijken. A: analyseren. E: volgende versie van een bewerkte foto.</li>
+<li>Ctrl+D: het raw-bestand van de geselecteerde foto ontwikkelen.</li>
+<li>F7, F9, F12: de scripts waaraan u deze toetsen hebt gegeven.</li>
+<li>Tussen de foto’s: Links, Rechts: kleiner, groter. Omhoog, Omlaag: een rij omhoog, omlaag. Page Up, Page Down: vorige, volgende foto.</li>
+<li>Eén foto open: Links, Rechts: vorige en volgende foto.</li>
+<li>Esc: terug naar de lijst, of deselecteren.</li>
+<li>Bij het vergelijken: <code>+</code>, <code>-</code> en <code>*</code>.</li>
+</ul>
+<h2 id="wat-waar-werkt">Wat waar werkt</h2>
+<p><em>rangée</em> draait op dit moment alleen op Linux. Wat het kan, hangt af van hoe het is geïnstalleerd.</p>
+<ul>
+<li><strong>Gebouwd uit de broncode of geïnstalleerd uit het <code>.deb</code>-pakket</strong>: alles wat hier is beschreven, mits het systeem heeft waarop elke functie steunt: libgphoto2 voor telefoons en camera’s, een sleutelbosdienst voor het delen, <code>smartmontools</code> en <code>pkexec</code> voor volledige gezondheidsrapporten, darktable voor het renderen, GStreamer-plug-ins voor video’s.</li>
+<li><strong>Flatpak</strong>: het start en opent een verzameling. Het kan niet importeren van een telefoon of een camera, geen volledige gezondheidsrapporten maken, geen hele geheugenkaart lezen, de programma’s van de computer niet tonen, en niet renderen met darktable. De rest is op die manier nog niet geprobeerd.</li>
+<li><strong>macOS en Windows</strong>: nog geen versie. Een overzetting is gepland.</li>
+</ul>
+<h2 id="nog-niet-aanwezig">Nog niet aanwezig</h2>
+<img src="copies.svg" alt="Uw verzamelingen, hun kopieën en waar foto’s worden gedeeld" width="860" height="330">
+<p>Dit is gepland en nog niet gebouwd:</p>
+<ul>
+<li>Delen op Wikimedia Commons.</li>
+</ul>
+<h2 id="uw-mening">Uw mening</h2>
+<p>Uw mening telt: open source draait om wat de gebruikers zeggen. Maar dit project wordt gratis gemaakt en niemand financiert het. Houd daar rekening mee als u schrijft.</p>
+<p><a href="https://github.com/benjaminbellamy/rangee/issues/new">Schrijf uw bericht op GitHub</a></p>
+<ul>
+<li>Alle ideeën zijn welkom: geen enkel idee is slecht.</li>
+<li>U mag gerust een pull request schrijven.</li>
+<li>Agressieve berichten worden zonder enige waarschuwing verwijderd.</li>
+<li>Door AI gemaakte berichten over een beveiligingsprobleem worden genegeerd, tenzij er een volledige oplossing bij zit die door een mens is gecontroleerd.</li>
+</ul>
+<h2 id="namen-en-merken">Namen en merken</h2>
+<p><em>rangée</em> is een onafhankelijk project. Het heeft geen enkele band met de bedrijven, projecten en merken die in zijn documentatie worden genoemd. Geen van hen heeft het gemaakt, betaalt het, keurt het goed of staat ervoor in. Hun namen en merken zijn van hun eigenaars, en worden alleen genoemd om te zeggen waarmee <em>rangée</em> werkt, wat het gebruikt of waarop het is geprobeerd:</p>
+<ul>
+<li><strong>Onlinediensten</strong>: <a href="https://www.ovhcloud.com">OVHcloud</a>, <a href="https://aws.amazon.com/s3/">Amazon S3</a>, <a href="https://immich.app">Immich</a>, <a href="https://pixelfed.org">Pixelfed</a>, <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, <a href="https://www.wikidata.org">Wikidata</a>, <a href="https://www.wikipedia.org">Wikipedia</a>, <a href="https://wikiportraits.org">WikiPortraits</a>, <a href="https://www.openstreetmap.org">OpenStreetMap</a>, <a href="https://nominatim.org">Nominatim</a>, <a href="https://protomaps.com">Protomaps</a>, <a href="https://www.geonames.org">GeoNames</a>, <a href="https://home.unicode.org">Unicode</a>, <a href="https://github.com">GitHub</a>, <a href="https://creativecommons.org">Creative Commons</a>.</li>
+<li><strong>AI</strong>: <a href="https://ollama.com">Ollama</a>, <a href="https://opencode.ai">OpenCode</a>, <a href="https://modelcontextprotocol.io">Model Context Protocol</a>, <a href="https://qwen.ai">Qwen</a>, <a href="https://deepmind.google/models/gemma/">Gemma</a>, <a href="https://mistral.ai">Mistral AI</a>, <a href="https://prismml.com">Prism ML</a>, <a href="https://mimo.xiaomi.com">Xiaomi MiMo</a>, <a href="https://www.liquid.ai">Liquid AI</a>, <a href="https://github.com/PaddlePaddle/PaddleOCR">PaddleOCR</a>, <a href="https://opencv.org">OpenCV</a>, <a href="https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker">MediaPipe</a>, <a href="https://storage.googleapis.com/openimages/web/index.html">Open Images</a>, <a href="https://about.google">Google</a>.</li>
+<li><strong>Software</strong>: <a href="https://www.darktable.org">darktable</a>, <a href="https://www.gimp.org">GIMP</a>, <a href="https://exiftool.org">ExifTool</a>, <a href="https://www.lua.org">Lua</a>, <a href="https://www.sqlite.org">SQLite</a>, <a href="https://www.gnome.org">GNOME</a>, <a href="https://www.gtk.org">GTK</a>, <a href="https://gstreamer.freedesktop.org">GStreamer</a>, <a href="https://flatpak.org">Flatpak</a>, <a href="https://flathub.org">Flathub</a>.</li>
+<li><strong>Computers en camera’s</strong>: <a href="https://www.kernel.org">Linux</a>, <a href="https://ubuntu.com">Ubuntu</a>, <a href="https://www.debian.org">Debian</a>, <a href="https://www.microsoft.com/windows">Windows</a>, <a href="https://www.apple.com/macos">macOS</a>, <a href="https://www.nvidia.com">NVIDIA</a>, <a href="https://www.amd.com">AMD</a>, <a href="https://www.fujifilm.com">Fujifilm</a>, <a href="https://www.bluetooth.com">Bluetooth</a>.</li>
+</ul>
+<p><em>rangée</em> gebruikt ook bronnen die anderen hebben gemaakt. Dank aan de makers:</p>
+<ul>
+<li><strong>Lettertype</strong>: <a href="https://github.com/JulietaUla/Montserrat">Montserrat</a>, voor de titels van de diavoorstellingen, de mozaïeken en de trefwoordenwolk (<a href="https://openfontlicense.org">SIL Open Font License 1.1</a>).</li>
+<li><strong>Trefwoorden</strong>: de woorden van <a href="https://storage.googleapis.com/openimages/web/index.html">Open Images</a> van Google (Apache 2.0 en <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) en hun vertalingen uit <a href="https://www.wikidata.org">Wikidata</a> (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>).</li>
+<li><strong>Modellen die gezichten vinden</strong>: <a href="https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker">MediaPipe</a> van Google en SFace van <a href="https://opencv.org">OpenCV</a> (Apache 2.0).</li>
+<li><strong>Modellen die tekst lezen</strong>: PP-OCRv5 van <a href="https://github.com/PaddlePaddle/PaddleOCR">PaddleOCR</a> (Apache 2.0).</li>
+<li><strong>Kaarten en plaatsnamen</strong>: © de bijdragers van <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (<a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>), als tegels van <a href="https://protomaps.com">Protomaps</a>. De lijst van plaatsen is die van <a href="https://www.geonames.org">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), en enkele namen van landen zijn die van de <a href="https://cldr.unicode.org">Unicode CLDR</a>.</li>
+<li><strong>Woorden van de wachtwoordzinnen</strong>: de Engelse lijst van <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki">BIP 39</a>.</li>
+</ul>
+</article></main>
+</body>
+</html>

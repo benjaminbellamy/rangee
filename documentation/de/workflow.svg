@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="300" viewBox="0 0 860 300" font-family="sans-serif" font-size="14">
+  <title>Ein typischer Arbeitsablauf</title>
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+  <style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"] { fill: #e8eaed; }
+[stroke="#1f2328"] { stroke: #e8eaed; }
+[fill="#57606a"] { fill: #a9b1ba; }
+[stroke="#57606a"] { stroke: #a9b1ba; }
+[fill="#f3f4f6"] { fill: #35383d; }
+[stroke="#f3f4f6"] { stroke: #35383d; }
+[fill="#c2410c"] { fill: #f0793a; }
+[stroke="#c2410c"] { stroke: #f0793a; }
+[fill="#0073e5"] { fill: #62a0ea; }
+[stroke="#0073e5"] { stroke: #62a0ea; }
+[fill="#308280"] { fill: #5fb8b5; }
+[stroke="#308280"] { stroke: #5fb8b5; }
+[fill="#4b8501"] { fill: #8fc74a; }
+[stroke="#4b8501"] { stroke: #8fc74a; }
+[fill="#7764d8"] { fill: #b0a4f5; }
+[stroke="#7764d8"] { stroke: #b0a4f5; }
+[fill="#c88800"] { fill: #e5b040; }
+[stroke="#c88800"] { stroke: #e5b040; }
+rect[fill="#ffffff"] { fill: #1f2125; }
+}
+  </style>
+  <rect x="30" y="40" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="115.0" y="67.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Importieren</text>
+  <text x="115.0" y="85.0" text-anchor="middle" fill="#1f2328" font-size="12">von Karte,</text>
+  <text x="115.0" y="103.0" text-anchor="middle" fill="#1f2328" font-size="12">Ordner oder Telefon</text>
+  <rect x="240" y="40" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="325.0" y="67.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Analysieren</text>
+  <text x="325.0" y="85.0" text-anchor="middle" fill="#1f2328" font-size="12">Qualität, ähnliche Fotos,</text>
+  <text x="325.0" y="103.0" text-anchor="middle" fill="#1f2328" font-size="12">Personen, Texte</text>
+  <line x1="200" y1="80" x2="237" y2="80" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="450" y="40" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="535.0" y="67.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Sortieren</text>
+  <text x="535.0" y="85.0" text-anchor="middle" fill="#1f2328" font-size="12">einklappen,</text>
+  <text x="535.0" y="103.0" text-anchor="middle" fill="#1f2328" font-size="12">vergleichen, wegwerfen</text>
+  <line x1="410" y1="80" x2="447" y2="80" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="660" y="40" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="745.0" y="67.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Beschriften</text>
+  <text x="745.0" y="85.0" text-anchor="middle" fill="#1f2328" font-size="12">Herzen, Markierungen,</text>
+  <text x="745.0" y="103.0" text-anchor="middle" fill="#1f2328" font-size="12">Texte, Namen</text>
+  <line x1="620" y1="80" x2="657" y2="80" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="240" y="180" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="325.0" y="207.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Teilen</text>
+  <text x="325.0" y="225.0" text-anchor="middle" fill="#1f2328" font-size="12">auf Immich, Pixelfed</text>
+  <text x="325.0" y="243.0" text-anchor="middle" fill="#1f2328" font-size="12">oder als Webseite</text>
+  <rect x="450" y="180" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
+  <text x="535.0" y="207.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Entwickeln</text>
+  <text x="535.0" y="225.0" text-anchor="middle" fill="#1f2328" font-size="12">in darktable</text>
+  <text x="535.0" y="243.0" text-anchor="middle" fill="#1f2328" font-size="12">oder anderem Programm</text>
+  <path d="M745 120V220H623" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <line x1="450" y1="220" x2="413" y2="220" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="30" y="180" width="170" height="80" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="115.0" y="207.0" text-anchor="middle" fill="#1f2328" font-weight="bold">Überprüfen</text>
+  <text x="115.0" y="225.0" text-anchor="middle" fill="#1f2328" font-size="12">die Sammlung,</text>
+  <text x="115.0" y="243.0" text-anchor="middle" fill="#1f2328" font-size="12">von Zeit zu Zeit</text>
+</svg>

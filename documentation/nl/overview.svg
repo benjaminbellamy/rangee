@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="sans-serif" font-size="14">
+  <title>rangée: wat het binnenhaalt, waar het foto’s bewaart en deelt en waarmee het werkt</title>
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+  <style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"] { fill: #e8eaed; }
+[stroke="#1f2328"] { stroke: #e8eaed; }
+[fill="#57606a"] { fill: #a9b1ba; }
+[stroke="#57606a"] { stroke: #a9b1ba; }
+[fill="#f3f4f6"] { fill: #35383d; }
+[stroke="#f3f4f6"] { stroke: #35383d; }
+[fill="#c2410c"] { fill: #f0793a; }
+[stroke="#c2410c"] { stroke: #f0793a; }
+[fill="#0073e5"] { fill: #62a0ea; }
+[stroke="#0073e5"] { stroke: #62a0ea; }
+[fill="#308280"] { fill: #5fb8b5; }
+[stroke="#308280"] { stroke: #5fb8b5; }
+[fill="#4b8501"] { fill: #8fc74a; }
+[stroke="#4b8501"] { stroke: #8fc74a; }
+[fill="#7764d8"] { fill: #b0a4f5; }
+[stroke="#7764d8"] { stroke: #b0a4f5; }
+[fill="#c88800"] { fill: #e5b040; }
+[stroke="#c88800"] { stroke: #e5b040; }
+rect[fill="#ffffff"] { fill: #1f2125; }
+}
+  </style>
+  <text x="135.0" y="34" text-anchor="middle" fill="#0073e5">Waar de foto’s vandaan komen</text>
+  <rect x="30" y="50" width="210" height="60" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
+  <text x="135.0" y="85" text-anchor="middle" fill="#1f2328" font-weight="bold">Geheugenkaart</text>
+  <rect x="30" y="125" width="210" height="60" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
+  <text x="135.0" y="151" text-anchor="middle" fill="#1f2328" font-weight="bold">Telefoon of camera</text>
+  <text x="135.0" y="169" text-anchor="middle" fill="#1f2328" font-size="12">via USB</text>
+  <rect x="30" y="200" width="210" height="60" rx="10" fill="#0073e5" fill-opacity="0.12" stroke="#0073e5" stroke-width="1.5"/>
+  <text x="135.0" y="235" text-anchor="middle" fill="#1f2328" font-weight="bold">Map</text>
+  <defs><marker id="tip0073e5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0073e5"/></marker></defs>
+  <line x1="240" y1="80" x2="297" y2="80" stroke="#0073e5" stroke-width="1.5" marker-end="url(#tip0073e5)"/>
+  <defs><marker id="tip0073e5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0073e5"/></marker></defs>
+  <line x1="240" y1="155" x2="297" y2="155" stroke="#0073e5" stroke-width="1.5" marker-end="url(#tip0073e5)"/>
+  <defs><marker id="tip0073e5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0073e5"/></marker></defs>
+  <line x1="240" y1="230" x2="297" y2="230" stroke="#0073e5" stroke-width="1.5" marker-end="url(#tip0073e5)"/>
+  <rect x="300" y="50" width="400" height="210" rx="14" fill="#da3450"/>
+  <text x="500" y="118" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="22">rangée</text>
+  <text x="500" y="150" text-anchor="middle" fill="#ffffff" font-size="12">GTK 4 en libadwaita</text>
+  <text x="500" y="168" text-anchor="middle" fill="#ffffff" font-size="12">SQLite</text>
+  <text x="500" y="186" text-anchor="middle" fill="#ffffff" font-size="12">libheif, libgphoto2, GStreamer</text>
+  <text x="500" y="204" text-anchor="middle" fill="#ffffff" font-size="12">kleine AI-modellen, in het programma</text>
+  <text x="865.0" y="34" text-anchor="middle" fill="#4b8501">Waar de foto’s staan</text>
+  <rect x="760" y="50" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
+  <text x="865.0" y="76" text-anchor="middle" fill="#1f2328" font-weight="bold">Uw verzamelingen</text>
+  <text x="865.0" y="94" text-anchor="middle" fill="#1f2328" font-size="12">externe schijf of interne SSD</text>
+  <rect x="760" y="125" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
+  <text x="865.0" y="151" text-anchor="middle" fill="#1f2328" font-weight="bold">Tweede schijf of NAS</text>
+  <text x="865.0" y="169" text-anchor="middle" fill="#1f2328" font-size="12">leesbare kopie</text>
+  <rect x="760" y="200" width="210" height="60" rx="10" fill="#4b8501" fill-opacity="0.12" stroke="#4b8501" stroke-width="1.5"/>
+  <text x="865.0" y="226" text-anchor="middle" fill="#1f2328" font-weight="bold">Uw S3- of FTP-opslag</text>
+  <text x="865.0" y="244" text-anchor="middle" fill="#1f2328" font-size="12">versleutelde back-up</text>
+  <defs><marker id="tip4b8501" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b8501"/></marker></defs>
+  <line x1="700" y1="80" x2="757" y2="80" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)"/>
+  <defs><marker id="tip4b8501" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b8501"/></marker></defs>
+  <line x1="700" y1="155" x2="757" y2="155" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)"/>
+  <defs><marker id="tip4b8501" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b8501"/></marker></defs>
+  <line x1="700" y1="230" x2="757" y2="230" stroke="#4b8501" stroke-width="1.5" marker-end="url(#tip4b8501)"/>
+  <text x="180.0" y="364" text-anchor="middle" fill="#c88800">Waar foto’s worden gedeeld</text>
+  <rect x="30" y="380" width="300" height="60" rx="10" fill="#c88800" fill-opacity="0.12" stroke="#c88800" stroke-width="1.5"/>
+  <text x="180.0" y="406" text-anchor="middle" fill="#1f2328" font-weight="bold">Immich, Pixelfed</text>
+  <text x="180.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">de gekozen foto’s</text>
+  <rect x="30" y="455" width="300" height="60" rx="10" fill="#c88800" fill-opacity="0.12" stroke="#c88800" stroke-width="1.5"/>
+  <text x="180.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Album als webpagina</text>
+  <text x="180.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">uw S3- of FTP-opslag</text>
+  <rect x="30" y="530" width="300" height="60" rx="10" fill="#c88800" fill-opacity="0.04" stroke="#c88800" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="180.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">Wikimedia Commons</text>
+  <text x="180.0" y="574" text-anchor="middle" fill="#1f2328" font-size="12">gepland</text>
+  <defs><marker id="tipc88800" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c88800"/></marker></defs>
+  <line x1="315" y1="260" x2="315" y2="344" stroke="#c88800" stroke-width="1.5" marker-end="url(#tipc88800)"/>
+  <text x="500.0" y="364" text-anchor="middle" fill="#7764d8">Diensten die het raadpleegt</text>
+  <rect x="350" y="380" width="300" height="60" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
+  <text x="500.0" y="406" text-anchor="middle" fill="#1f2328" font-weight="bold">OpenStreetMap</text>
+  <text x="500.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">alleen als u het aanzet</text>
+  <rect x="350" y="455" width="300" height="60" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
+  <text x="500.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Ollama</text>
+  <text x="500.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">op uw computer: bijschriften</text>
+  <defs><marker id="tip7764d8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7764d8"/></marker></defs>
+  <line x1="500" y1="260" x2="500" y2="344" stroke="#7764d8" stroke-width="1.5" marker-end="url(#tip7764d8)"/>
+  <text x="820.0" y="364" text-anchor="middle" fill="#308280">Software waarmee het werkt</text>
+  <rect x="670" y="380" width="300" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
+  <text x="820.0" y="406" text-anchor="middle" fill="#1f2328" font-weight="bold">darktable, GIMP</text>
+  <text x="820.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">ontwikkelen en bewerken</text>
+  <rect x="670" y="455" width="300" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
+  <text x="820.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Elke XMP-software</text>
+  <text x="820.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">leest uw hartjes en trefwoorden</text>
+  <rect x="670" y="530" width="300" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
+  <text x="820.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">sha256sum, sqlite3, exiftool</text>
+  <text x="820.0" y="574" text-anchor="middle" fill="#1f2328" font-size="12">een map lezen zonder rangée</text>
+  <defs><marker id="tip308280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#308280"/></marker></defs>
+  <line x1="685" y1="260" x2="685" y2="344" stroke="#308280" stroke-width="1.5" marker-end="url(#tip308280)"/>
+  <text font-weight="bold" font-size="26" x="865" y="300" text-anchor="middle" fill="#4b8501">3-2-1</text>
+  <text x="500" y="620" text-anchor="middle" fill="#57606a" font-size="12">Uw eigen fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait alleen op uw computer.</text>
+</svg>

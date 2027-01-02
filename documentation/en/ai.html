@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI tools · rangée</title>
+<link rel="icon" href="../../rangee.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../en/ai.html">
+<link rel="alternate" hreflang="fr" href="../fr/ai.html">
+<link rel="alternate" hreflang="de" href="../de/ai.html">
+<link rel="alternate" hreflang="es" href="../es/ai.html">
+<link rel="alternate" hreflang="it" href="../it/ai.html">
+<link rel="alternate" hreflang="nl" href="../nl/ai.html">
+<link rel="stylesheet" href="../documentation.css">
+<script src="../documentation.js" defer></script>
+</head>
+<body>
+<header>
+<div>
+<button id="open-index" type="button" title="Contents" aria-label="Contents"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+<div class="field" role="search"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 6.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zM10 10l4 4"/></svg><input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search the documentation" aria-label="Search the documentation" title="Finds the texts that hold all these words (Ctrl+F). Enter goes to the next one, Shift+Enter to the one before"></div>
+<button id="before" type="button" disabled title="The one before (Shift+Enter)" aria-label="The one before (Shift+Enter)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 11l6-6 6 6"/></svg></button>
+<button id="next" type="button" disabled title="The next one (Enter)" aria-label="The next one (Enter)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6"/></svg></button>
+<span id="told" role="status" data-none="Not found"></span>
+</div>
+<nav aria-label="Documentation">
+<a href="./" title="When you want to know how to do something in rangée">Manual</a>
+<a href="lua-reference.html" title="When you write a script: every word it can use, with an example">Lua reference</a>
+<a href="ai.html" title="When you want to install Ollama and its models, or let an AI assistant in" aria-current="page">AI tools</a>
+</nav>
+<div class="end" title="For when you would rather read the documentation in another language">
+<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.250 0.500h1.500V2H9.500v1.500H8C7.600 4.900 6.900 6.100 6 7.100L7.200 8 6.500 9.400 4.950 8.200C3.900 9.100 2.700 9.800 1.300 10.300L0.700 8.900C1.900 8.500 2.950 7.900 3.850 7.200 3.100 6.300 2.500 5.300 2.100 4.200H3.700C4 4.900 4.400 5.500 4.900 6.100 5.600 5.300 6.100 4.500 6.400 3.500H0.500V2H4.250z"/><path fill-rule="evenodd" d="M10.300 6.500h1.400L15.500 15.500H13.850L12.950 13.300H9.050L8.150 15.500H6.500zM11 8.600L9.650 11.850h2.700z"/></svg>
+<select id="language" aria-label="For when you would rather read the documentation in another language">
+<option value="../en/ai.html" lang="en" selected>English</option>
+<option value="../fr/ai.html" lang="fr">Français</option>
+<option value="../de/ai.html" lang="de">Deutsch</option>
+<option value="../es/ai.html" lang="es">Español</option>
+<option value="../it/ai.html" lang="it">Italiano</option>
+<option value="../nl/ai.html" lang="nl">Nederlands</option>
+</select>
+<a href="../../" title="rangée"><img src="../../rangee.svg" alt="rangée" width="28" height="28" style="margin:0"></a>
+</div>
+</header>
+<nav id="index" aria-label="Contents">
+<a href="#ai-tools-for-rangée" class="level1">AI tools for <em>rangée</em></a>
+<a href="#what-you-need" class="level2">What you need</a>
+<a href="#installing-ollama" class="level2">Installing Ollama</a>
+<a href="#choosing-a-model" class="level2">Choosing a model</a>
+<a href="#eight-models-tried" class="level3">Eight models tried</a>
+<a href="#installing-a-model" class="level3">Installing a model</a>
+<a href="#the-languages-it-writes" class="level3">The languages it writes</a>
+<a href="#the-temperature" class="level3">The temperature</a>
+<a href="#ollama-on-another-computer" class="level3">Ollama on another computer</a>
+<a href="#setting-up-mcp" class="level2">Setting up MCP</a>
+<a href="#letting-it-look" class="level3">Letting it look</a>
+<a href="#letting-it-propose-changes" class="level3">Letting it propose changes</a>
+<a href="#what-to-ask" class="level3">What to ask</a>
+<a href="#if-it-does-not-work" class="level3">If it does not work</a>
+<a href="#opencode-with-ollama" class="level2">OpenCode with Ollama</a>
+<a href="#installing-opencode" class="level3">Installing OpenCode</a>
+<a href="#setting-up-opencode" class="level3">Setting up OpenCode</a>
+</nav>
+<div id="divider" role="separator" aria-orientation="vertical" aria-controls="index" aria-valuenow="25" tabindex="0"></div>
+<main tabindex="-1"><article>
+<h1 id="ai-tools-for-rangée">AI tools for <em>rangée</em></h1>
+<p><em>rangée</em> can work with AI programs made by others. This document tells how to install them and set them up. What <em>rangée</em> does with them is told in <a href="index.html#choosing-what-ai-does">the manual</a>.</p>
+<img src="../bowerbird.svg" alt="The mascot of rangée" width="150" height="115">
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li><strong>To recognise faces and read the text on photos</strong>: nothing. It is part of <em>rangée</em>.</li>
+<li><strong>For keywords, captions, posts, sentences in the address bar and help with scripts</strong>: <a href="#installing-ollama">Ollama</a> and <a href="#choosing-a-model">a model</a>.</li>
+<li><strong>To talk about your photos with an AI assistant</strong>: an assistant that knows <a href="#setting-up-mcp">MCP</a>. It can be <a href="#opencode-with-ollama">OpenCode with Ollama</a>: then everything stays on your computer.</li>
+</ul>
+<p>You need none of it to import, sort, share and back up your photos. The commands below are for Linux. Type them in a terminal. They come from the documentation of <a href="https://docs.ollama.com/linux">Ollama</a> and of <a href="https://opencode.ai/docs/">OpenCode</a>, on 1 January 2027: if one no longer works, look there.</p>
+<h2 id="installing-ollama">Installing Ollama</h2>
+<p><a href="https://ollama.com">Ollama</a> runs models on your computer. It is free, and needs no account.</p>
+<p>The easy way is <strong>Getting started</strong> in <em>rangée</em>, from the menu at the top right: its button downloads the official installer and runs it, and your system asks for your password. If your computer has an NVIDIA graphics card without its driver, the installer adds the driver too.</p>
+<p>The Flatpak version, and <em>rangée</em> on a Mac, cannot install it for you. There, or if you prefer a terminal, follow what is below.</p>
+<p>This line downloads its installer and runs it:</p>
+<pre tabindex="0"><code>curl -fsSL https://ollama.com/install.sh | sh</code></pre>
+<p>Then check that it is there. This must show its version:</p>
+<pre tabindex="0"><code>ollama -v</code></pre>
+<p>If it says that it cannot connect to Ollama, start it:</p>
+<pre tabindex="0"><code>sudo systemctl start ollama</code></pre>
+<ul>
+<li><strong>To update it</strong>, type the first line again.</li>
+<li><strong>To remove it</strong>, follow <a href="https://docs.ollama.com/linux#uninstall">its documentation</a>.</li>
+</ul>
+<h2 id="choosing-a-model">Choosing a model</h2>
+<p>Three models of Ollama can be chosen: one that looks at photos, one that writes texts and one for scripts. The first two are <a href="https://huggingface.co/Qwen/Qwen3.5-4B"><code>qwen3.5:4b</code></a> at first, and scripts use the one that writes texts until you choose another. When one is not installed, the settings show the command to type.</p>
+<p><strong>Getting started</strong> lists eight models that we measured, each with a button to download it. Press “Use this model” to have one do all three. In the settings, under AI, you can choose others.</p>
+<p>What each work asks of a model, and the models to choose from:</p>
+<img src="models.svg" alt="Which model of Ollama for which work" width="1000" height="562">
+<p>The model that made the fewest mistakes comes first. When two are about equal, the faster one does.</p>
+<p>The abilities are those the page of a model on <a href="https://ollama.com/search">Ollama</a> shows: “vision”, “tools”. The settings only offer, for looking at photos, models that have vision.</p>
+<ul>
+<li><strong>One model for everything:</strong> <code>qwen3.5:4b</code>. It did about as well as the larger <a href="https://huggingface.co/Qwen/Qwen3.5-9B"><code>qwen3.5:9b</code></a>, faster and with less memory.</li>
+<li><strong>The memory:</strong> to be fast, a model must fit on the graphics card. The first table below tells how much each one needs, from photos to an assistant.</li>
+</ul>
+<h3 id="eight-models-tried">Eight models tried</h3>
+<p>On 2027-01-01, eight models did all the work <em>rangée</em> can ask of them, on a laptop. <strong>This is not a comprehensive benchmark:</strong> it is only there to give an idea. New models are published very often, so it is probably already outdated.</p>
+<img src="abilities.svg" alt="What the models can do: maker, size, memory, abilities, languages and licence" width="996" height="386">
+<img src="results.svg" alt="How the models did: speed, energy, mistakes and memory, the best of each row in green" width="996" height="448">
+<ul>
+<li><strong>Fewest mistakes on photos:</strong> <code>qwen3.5:9b</code>, <a href="https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct"><code>qwen3-vl:4b-instruct</code></a> and <code>qwen3.5:4b</code>. The second one finds the most things, but often says something else when asked again.</li>
+<li><strong>The fastest:</strong> <a href="https://huggingface.co/LiquidAI/LFM3-VL-2B"><code>lfm3-vl:2b</code></a>, for English only. It writes the other languages badly, and fails at the address bar and at scripts.</li>
+<li><strong>The best translations:</strong> <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512"><code>ministral-3:8b</code></a>, then <a href="https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf"><code>gemma4:e4b-it-qat</code></a>. Both make more mistakes on photos.</li>
+<li><strong>Strongly compressed:</strong> <a href="https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf"><code>bonsai-2:9b</code></a> needs little memory and is good at scripts, but not at translations.</li>
+<li><strong>The assistant:</strong> <a href="https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B"><code>mimo-v2.6:9b</code></a> gave the most right answers, but it is the slowest.</li>
+<li><strong>The computer:</strong> a laptop with an AMD Ryzen AI 7 350 processor, 32 GB of memory and a small graphics card, an NVIDIA GeForce RTX 5050 with 8 GB. The energy is that of the graphics card only. Models too large for such a card were not tried.</li>
+<li><strong>The power mode:</strong> it was “balanced”. In “performance” mode, the same answers come about twice as fast, for 6 to 22 % more energy.</li>
+<li><strong>The memory of the computer:</strong> besides the graphics card, Ollama took up to 10 GB of it after many questions.</li>
+</ul>
+<p><a href="https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md">All the results, the mistakes and how it was measured</a></p>
+<h3 id="installing-a-model">Installing a model</h3>
+<p>This downloads <code>qwen3.5:4b</code>, which is proposed until you choose another:</p>
+<pre tabindex="0"><code>ollama pull qwen3.5:4b</code></pre>
+<p>Then, in <strong>Settings</strong>, <strong>AI</strong>, press the button beside the address of Ollama: the list of the models is read again. Choose yours there.</p>
+<p>These two show the models you have, and remove one:</p>
+<pre tabindex="0"><code>ollama ls
+ollama rm qwen3.5:4b</code></pre>
+<p><strong>Is it slow?</strong> Type this while the model works:</p>
+<pre tabindex="0"><code>ollama ps</code></pre>
+<p>“100% GPU” means that the model is all on the graphics card: it cannot go faster. Otherwise it is too big for it: choose a smaller one.</p>
+<h3 id="the-languages-it-writes">The languages it writes</h3>
+<p>Captions can be in 15 languages: English, French, German, Spanish, Italian, Dutch, Catalan, Chinese, Indonesian, Japanese, Portuguese, Russian, Swedish, Thai and Vietnamese. Two models were tried in 36 languages, and these are the ones they write well enough. They still make mistakes: read what they write. Posts can be in the same languages. Hashtags are translated in the first six only, and are in English in the others.</p>
+<h3 id="the-temperature">The temperature</h3>
+<p>The <strong>temperature</strong> is how freely the model picks its words when you ask for another text. Lower: safe and plain texts, that look alike each time; at 0, always the same one. Higher: more varied and surprising texts, but with more mistakes and more things that are not true. 1 is a good start.</p>
+<h3 id="ollama-on-another-computer">Ollama on another computer</h3>
+<p>If another computer of yours is faster, install Ollama there, and type its address in <strong>Settings</strong>, <strong>AI</strong>. Small copies of your photos are then sent to that computer. At first, Ollama only answers the computer it runs on: <a href="https://docs.ollama.com/faq">its documentation</a> tells how to open it to your network.</p>
+<h2 id="setting-up-mcp">Setting up MCP</h2>
+<p>An AI assistant is a program of your own, that you talk to. It can look into <em>rangée</em> to answer you: “show me my best photos of last summer”. It must know MCP, the common language between assistants and other programs.</p>
+<p><strong>MCP is disabled by default.</strong> You must enable it first, in <strong>Settings</strong>, <strong>AI</strong>: until then, no assistant sees anything.</p>
+<img src="mcp.svg" alt="How your AI assistant works with rangée, over MCP" width="1000" height="514">
+<p><strong>Think of where your photos go.</strong> Many assistants run on the computers of a company, not on yours. What <em>rangée</em> shows to yours is then sent there. This is why you choose what it sees.</p>
+<h3 id="letting-it-look">Letting it look</h3>
+<ol>
+<li value="1">In <strong>Settings</strong>, <strong>AI</strong>, switch on <strong>Let an AI assistant look at your photos (MCP)</strong>.</li>
+<li value="2">Choose what else it may see. These four are off at first: who is on the photos, where they were taken, the text read on them, and the photos themselves, as small copies.</li>
+<li value="3">Press <strong>Copy</strong> next to the lines shown there, and paste them into the settings of your assistant, where it lists its MCP servers. Its own documentation says where that is.</li>
+<li value="4">Start your assistant again.</li>
+</ol>
+<p>The lines look like this. Copy those of your <em>rangée</em>: the path of the program may differ.</p>
+<pre tabindex="0"><code>{
+  "mcpServers": {
+    "rangee": {
+      "command": "/usr/bin/rangee",
+      "args": ["--mcp"]
+    }
+  }
+}</code></pre>
+<p>Your assistant must be a program on your computer that can start MCP servers. A web page alone cannot reach <em>rangée</em>.</p>
+<p>The assistant then starts <em>rangée</em> by itself, without a window. Nothing listens on the network. It looks at your import library, which must be connected.</p>
+<p>It always sees your albums, dates, hearts, labels, titles, captions, keywords, cameras and lenses. If you wrote a name or a place in a title, it sees that too.</p>
+<h3 id="letting-it-propose-changes">Letting it propose changes</h3>
+<p>The switch <strong>Let it propose changes</strong> is off at first as well. The assistant can then propose hearts, labels, titles, captions, keywords, another album, or a mark for the trash.</p>
+<ul>
+<li><em>rangée</em> must be open. It shows you the list of the changes each time, and you agree or not. Nothing is written before.</li>
+<li><strong>Undo</strong> takes them back, as for a script.</li>
+<li>It never deletes a photo, and never moves one to the trash: only you do.</li>
+</ul>
+<h3 id="what-to-ask">What to ask</h3>
+<p>Speak as you usually do. For example:</p>
+<ul>
+<li>“Which albums do I have from last year?”</li>
+<li>“Find my photos with five hearts taken in July.”</li>
+<li>“Which photos did I take with my 23 mm lens?”</li>
+<li>“Where did I take photos in Italy?” It must be allowed to see the places.</li>
+<li>“Give a title to each photo of this album.” It must be allowed to propose changes, and does it better if it sees the photos themselves.</li>
+</ul>
+<h3 id="if-it-does-not-work">If it does not work</h3>
+<ul>
+<li><strong>It does not know <em>rangée</em>.</strong> Look at the lines again, and start the assistant again.</li>
+<li><strong>It says that it is not allowed.</strong> Switch on what it lacks in <strong>Settings</strong>, <strong>AI</strong>.</li>
+<li><strong>It says that the library is not connected.</strong> Connect your import library.</li>
+<li><strong>It cannot propose changes.</strong> Open <em>rangée</em>: it is where you agree.</li>
+</ul>
+<p><strong>Disable all AI</strong> shuts the assistant out too.</p>
+<h2 id="opencode-with-ollama">OpenCode with Ollama</h2>
+<p><a href="https://opencode.ai">OpenCode</a> is a free assistant that runs in a terminal and knows MCP. With a model of <a href="https://ollama.com">Ollama</a> on your computer, nothing about your photos leaves it. Ollama alone is not enough: it does not know MCP.</p>
+<h3 id="installing-opencode">Installing OpenCode</h3>
+<p>This line downloads its installer and runs it:</p>
+<pre tabindex="0"><code>curl -fsSL https://opencode.ai/v2/install | bash</code></pre>
+<p>Open a new terminal, and check that it is there. This must show its version:</p>
+<pre tabindex="0"><code>opencode --version</code></pre>
+<p>The example below was tried with version 1.14. Version 2, which is installed now, reads the same files according to its documentation. It was not tried here.</p>
+<ul>
+<li><strong>To remove it</strong>, type <code>opencode uninstall</code>.</li>
+</ul>
+<h3 id="setting-up-opencode">Setting up OpenCode</h3>
+<p>First <a href="#installing-ollama">install Ollama</a> and <a href="#setting-up-mcp">enable MCP</a> in <em>rangée</em>. Then make an empty folder, for example <strong>photo-chat</strong>, with two files in it.</p>
+<p>The first file is named <strong>Modelfile</strong>. OpenCode needs a model that remembers much at once, and Ollama often gives it too little room:</p>
+<pre tabindex="0"><code>FROM qwen3.5:9b
+PARAMETER num_ctx 32000</code></pre>
+<p>The second file is named <strong>opencode.json</strong>. Replace the path of <em>rangée</em> with the one it shows in <strong>Settings</strong>, <strong>AI</strong>. The line that begins with "permission" keeps OpenCode from running programs and changing files:</p>
+<pre tabindex="0"><code>{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "ollama/photos",
+  "enabled_providers": ["ollama"],
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama",
+      "options": { "baseURL": "http://localhost:11434/v1" },
+      "models": {
+        "photos": {
+          "limit": { "context": 32000, "output": 8000 },
+          "options": { "reasoningEffort": "none" }
+        }
+      }
+    }
+  },
+  "agent": { "title": { "disable": true } },
+  "permission": { "bash": "deny", "edit": "deny", "webfetch": "deny" },
+  "mcp": {
+    "rangee": {
+      "type": "local",
+      "command": ["/usr/bin/rangee", "--mcp"]
+    }
+  }
+}</code></pre>
+<p>The line with "reasoningEffort" and the one that begins with "agent" keep the model from thinking for minutes before it answers.</p>
+<p>Open a terminal in that folder, and type this once. It downloads the model, several gigabytes, and makes yours, named photos:</p>
+<pre tabindex="0"><code>ollama pull qwen3.5:9b
+ollama create photos -f Modelfile</code></pre>
+<p>Then, each time, with your import library connected:</p>
+<pre tabindex="0"><code>opencode mcp list
+opencode</code></pre>
+<p>The first line must say that rangee is connected. The second opens OpenCode: ask your question there. <em>rangée</em> itself needs to be open only for the changes you let the assistant propose.</p>
+<ul>
+<li><strong>It is very slow.</strong> The model may be too big for your graphics card. In the first file, write qwen3.5:4b in place of qwen3.5:9b, then type the line with "create" again. This smaller model is faster, but it makes more mistakes: check its answers.</li>
+<li><strong>It answers without looking at your photos.</strong> Name <em>rangée</em> in your question: “With <em>rangée</em>, which albums do I have from last year?”</li>
+</ul>
+</article></main>
+</body>
+</html>

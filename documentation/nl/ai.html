@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-hulpmiddelen · rangée</title>
+<link rel="icon" href="../../rangee.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../en/ai.html">
+<link rel="alternate" hreflang="fr" href="../fr/ai.html">
+<link rel="alternate" hreflang="de" href="../de/ai.html">
+<link rel="alternate" hreflang="es" href="../es/ai.html">
+<link rel="alternate" hreflang="it" href="../it/ai.html">
+<link rel="alternate" hreflang="nl" href="../nl/ai.html">
+<link rel="stylesheet" href="../documentation.css">
+<script src="../documentation.js" defer></script>
+</head>
+<body>
+<header>
+<div>
+<button id="open-index" type="button" title="Inhoud" aria-label="Inhoud"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+<div class="field" role="search"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 6.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zM10 10l4 4"/></svg><input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="In de documentatie zoeken" aria-label="In de documentatie zoeken" title="Vindt de teksten die al deze woorden bevatten (Ctrl+F). Enter gaat naar de volgende, Shift+Enter naar de vorige"></div>
+<button id="before" type="button" disabled title="De vorige (Shift+Enter)" aria-label="De vorige (Shift+Enter)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 11l6-6 6 6"/></svg></button>
+<button id="next" type="button" disabled title="De volgende (Enter)" aria-label="De volgende (Enter)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6"/></svg></button>
+<span id="told" role="status" data-none="Niet gevonden"></span>
+</div>
+<nav aria-label="Documentatie">
+<a href="./" title="Als u wilt weten hoe u iets doet in rangée">Handleiding</a>
+<a href="lua-reference.html" title="Als u een script schrijft: elk woord dat het kan gebruiken, met een voorbeeld">Lua-naslag</a>
+<a href="ai.html" title="Als u Ollama en de modellen wilt installeren, of een AI-assistent wilt binnenlaten" aria-current="page">AI-hulpmiddelen</a>
+</nav>
+<div class="end" title="Voor als u de documentatie liever in een andere taal leest">
+<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.250 0.500h1.500V2H9.500v1.500H8C7.600 4.900 6.900 6.100 6 7.100L7.200 8 6.500 9.400 4.950 8.200C3.900 9.100 2.700 9.800 1.300 10.300L0.700 8.900C1.900 8.500 2.950 7.900 3.850 7.200 3.100 6.300 2.500 5.300 2.100 4.200H3.700C4 4.900 4.400 5.500 4.900 6.100 5.600 5.300 6.100 4.500 6.400 3.500H0.500V2H4.250z"/><path fill-rule="evenodd" d="M10.300 6.500h1.400L15.500 15.500H13.850L12.950 13.300H9.050L8.150 15.500H6.500zM11 8.600L9.650 11.850h2.700z"/></svg>
+<select id="language" aria-label="Voor als u de documentatie liever in een andere taal leest">
+<option value="../en/ai.html" lang="en">English</option>
+<option value="../fr/ai.html" lang="fr">Français</option>
+<option value="../de/ai.html" lang="de">Deutsch</option>
+<option value="../es/ai.html" lang="es">Español</option>
+<option value="../it/ai.html" lang="it">Italiano</option>
+<option value="../nl/ai.html" lang="nl" selected>Nederlands</option>
+</select>
+<a href="../../" title="rangée"><img src="../../rangee.svg" alt="rangée" width="28" height="28" style="margin:0"></a>
+</div>
+</header>
+<nav id="index" aria-label="Inhoud">
+<a href="#ai-hulpmiddelen-voor-rangée" class="level1">AI-hulpmiddelen voor <em>rangée</em></a>
+<a href="#wat-u-nodig-hebt" class="level2">Wat u nodig hebt</a>
+<a href="#ollama-installeren" class="level2">Ollama installeren</a>
+<a href="#een-model-kiezen" class="level2">Een model kiezen</a>
+<a href="#acht-modellen-geprobeerd" class="level3">Acht modellen geprobeerd</a>
+<a href="#een-model-installeren" class="level3">Een model installeren</a>
+<a href="#de-talen-die-het-schrijft" class="level3">De talen die het schrijft</a>
+<a href="#de-temperatuur" class="level3">De temperatuur</a>
+<a href="#ollama-op-een-andere-computer" class="level3">Ollama op een andere computer</a>
+<a href="#mcp-instellen" class="level2">MCP instellen</a>
+<a href="#hem-laten-kijken" class="level3">Hem laten kijken</a>
+<a href="#hem-wijzigingen-laten-voorstellen" class="level3">Hem wijzigingen laten voorstellen</a>
+<a href="#wat-u-kunt-vragen" class="level3">Wat u kunt vragen</a>
+<a href="#als-het-niet-werkt" class="level3">Als het niet werkt</a>
+<a href="#opencode-met-ollama" class="level2">OpenCode met Ollama</a>
+<a href="#opencode-installeren" class="level3">OpenCode installeren</a>
+<a href="#opencode-instellen" class="level3">OpenCode instellen</a>
+</nav>
+<div id="divider" role="separator" aria-orientation="vertical" aria-controls="index" aria-valuenow="25" tabindex="0"></div>
+<main tabindex="-1"><article>
+<h1 id="ai-hulpmiddelen-voor-rangée">AI-hulpmiddelen voor <em>rangée</em></h1>
+<p><em>rangée</em> kan samenwerken met AI-programma’s van anderen. Dit document vertelt hoe u ze installeert en instelt. Wat <em>rangée</em> ermee doet, staat in <a href="index.html#kiezen-wat-ai-doet">de handleiding</a>.</p>
+<img src="../bowerbird.svg" alt="De mascotte van rangée" width="150" height="115">
+<h2 id="wat-u-nodig-hebt">Wat u nodig hebt</h2>
+<ul>
+<li><strong>Om gezichten te herkennen en de tekst op foto’s te lezen</strong>: niets. Dat zit in <em>rangée</em>.</li>
+<li><strong>Voor trefwoorden, bijschriften, berichten, zinnen in de adresbalk en hulp bij scripts</strong>: <a href="#ollama-installeren">Ollama</a> en <a href="#een-model-kiezen">een model</a>.</li>
+<li><strong>Om met een AI-assistent over uw foto’s te praten</strong>: een assistent die <a href="#mcp-instellen">MCP</a> kent. Dat kan <a href="#opencode-met-ollama">OpenCode met Ollama</a> zijn: dan blijft alles op uw computer.</li>
+</ul>
+<p>Niets hiervan is nodig om uw foto’s te importeren, te ordenen, te delen en er een back-up van te maken. De opdrachten hieronder zijn voor Linux. Typ ze in een terminal. Ze komen uit de documentatie van <a href="https://docs.ollama.com/linux">Ollama</a> en van <a href="https://opencode.ai/docs/">OpenCode</a>, op 1 januari 2027: werkt er een niet meer, kijk dan daar.</p>
+<h2 id="ollama-installeren">Ollama installeren</h2>
+<p><a href="https://ollama.com">Ollama</a> voert modellen uit op uw computer. Het is gratis en vraagt geen account.</p>
+<p>Het makkelijkst gaat het met <strong>Eerste stappen</strong> in <em>rangée</em>, in het menu rechtsboven: de knop downloadt het officiële installatieprogramma en start het, en uw systeem vraagt om uw wachtwoord. Heeft uw computer een grafische kaart van NVIDIA zonder stuurprogramma, dan wordt dat ook geïnstalleerd.</p>
+<p>De Flatpak-versie, en <em>rangée</em> op een Mac, kunnen het niet voor u installeren. Volg daar, of als u liever een terminal gebruikt, wat hieronder staat.</p>
+<p>Deze regel downloadt het installatieprogramma en start het:</p>
+<pre tabindex="0"><code>curl -fsSL https://ollama.com/install.sh | sh</code></pre>
+<p>Controleer dan of het er is. Dit moet de versie tonen:</p>
+<pre tabindex="0"><code>ollama -v</code></pre>
+<p>Zegt het dat het geen verbinding met Ollama kan maken, start het dan:</p>
+<pre tabindex="0"><code>sudo systemctl start ollama</code></pre>
+<ul>
+<li><strong>Om het bij te werken</strong>, typt u de eerste regel opnieuw.</li>
+<li><strong>Om het te verwijderen</strong>, volgt u <a href="https://docs.ollama.com/linux#uninstall">de documentatie ervan</a>.</li>
+</ul>
+<h2 id="een-model-kiezen">Een model kiezen</h2>
+<p>Er kunnen drie modellen van Ollama worden gekozen: een dat foto’s bekijkt, een dat teksten schrijft en een voor scripts. De eerste twee zijn in het begin <a href="https://huggingface.co/Qwen/Qwen3.5-4B"><code>qwen3.5:4b</code></a>, en scripts gebruiken het model dat teksten schrijft tot u een ander kiest. Is er een niet geïnstalleerd, dan tonen de instellingen de opdracht daarvoor.</p>
+<p><strong>Eerste stappen</strong> toont acht modellen die wij hebben gemeten, elk met een knop om het te downloaden. Druk op “Dit model gebruiken” om er één alle drie het werk te laten doen. In de instellingen, onder AI, kunt u andere kiezen.</p>
+<p>Wat elk werk van een model vraagt, en de modellen waaruit u kunt kiezen:</p>
+<img src="models.svg" alt="Welk model van Ollama voor welk werk" width="1000" height="562">
+<p>Het model met de minste fouten staat bovenaan. Zijn er twee ongeveer gelijk, dan is dat het snelste.</p>
+<p>De vermogens zijn die welke de pagina van een model bij <a href="https://ollama.com/search">Ollama</a> toont: “vision”, “tools”. Voor het bekijken van foto’s bieden de instellingen alleen modellen aan die kunnen zien.</p>
+<ul>
+<li><strong>Eén model voor alles:</strong> <code>qwen3.5:4b</code>. Het deed het ongeveer even goed als het grotere <a href="https://huggingface.co/Qwen/Qwen3.5-9B"><code>qwen3.5:9b</code></a>, maar sneller en met minder geheugen.</li>
+<li><strong>Het geheugen:</strong> om snel te zijn moet een model op de grafische kaart passen. De eerste tabel hieronder zegt hoeveel elk nodig heeft, van foto’s tot een assistent.</li>
+</ul>
+<h3 id="acht-modellen-geprobeerd">Acht modellen geprobeerd</h3>
+<p>Op 1 januari 2027 deden acht modellen al het werk dat <em>rangée</em> van ze kan vragen, op een laptop. <strong>Dit is geen volledige vergelijking:</strong> ze geeft alleen een idee. Er verschijnen heel vaak nieuwe modellen, dus ze is waarschijnlijk al verouderd.</p>
+<img src="abilities.svg" alt="Wat de modellen kunnen: maker, grootte, geheugen, vermogens, talen en licentie" width="996" height="386">
+<img src="results.svg" alt="De resultaten van de modellen: snelheid, energie, fouten en geheugen, het beste van elke rij in groen" width="996" height="448">
+<ul>
+<li><strong>De minste fouten bij foto’s:</strong> <code>qwen3.5:9b</code>, <a href="https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct"><code>qwen3-vl:4b-instruct</code></a> en <code>qwen3.5:4b</code>. Het tweede vindt de meeste dingen, maar zegt vaak iets anders als u het opnieuw vraagt.</li>
+<li><strong>Het snelste:</strong> <a href="https://huggingface.co/LiquidAI/LFM3-VL-2B"><code>lfm3-vl:2b</code></a>, alleen voor Engels. Het schrijft de andere talen slecht, en faalt bij de adresbalk en bij scripts.</li>
+<li><strong>De beste vertalingen:</strong> <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512"><code>ministral-3:8b</code></a>, dan <a href="https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf"><code>gemma4:e4b-it-qat</code></a>. Beide maken meer fouten bij foto’s.</li>
+<li><strong>Sterk gecomprimeerd:</strong> <a href="https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf"><code>bonsai-2:9b</code></a> heeft weinig geheugen nodig en is goed in scripts, maar niet in vertalingen.</li>
+<li><strong>De assistent:</strong> <a href="https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B"><code>mimo-v2.6:9b</code></a> gaf de meeste goede antwoorden, maar is het langzaamste.</li>
+<li><strong>De computer:</strong> een laptop met een processor AMD Ryzen AI 7 350, 32 GB geheugen en een kleine grafische kaart, een NVIDIA GeForce RTX 5050 met 8 GB. De energie is alleen die van de grafische kaart. Modellen die te groot zijn voor zo’n kaart zijn niet geprobeerd.</li>
+<li><strong>De energiestand:</strong> die was “gebalanceerd”. In de stand “prestaties” komen dezelfde antwoorden ongeveer twee keer zo snel, voor 6 tot 22 % meer energie.</li>
+<li><strong>Het geheugen van de computer:</strong> naast de grafische kaart nam Ollama er tot 10 GB van in na veel vragen.</li>
+</ul>
+<p><a href="https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md">Alle resultaten, de fouten en hoe dit is gemeten, in het Engels</a></p>
+<h3 id="een-model-installeren">Een model installeren</h3>
+<p>Dit downloadt <code>qwen3.5:4b</code>, dat wordt voorgesteld tot u een ander kiest:</p>
+<pre tabindex="0"><code>ollama pull qwen3.5:4b</code></pre>
+<p>Druk daarna in <strong>Instellingen</strong>, <strong>AI</strong> op de knop naast het adres van Ollama: de lijst met modellen wordt opnieuw gelezen. Kies daar het uwe.</p>
+<p>Deze twee tonen de modellen die u hebt, en verwijderen er een:</p>
+<pre tabindex="0"><code>ollama ls
+ollama rm qwen3.5:4b</code></pre>
+<p><strong>Gaat het traag?</strong> Typ dit terwijl het model werkt:</p>
+<pre tabindex="0"><code>ollama ps</code></pre>
+<p>“100% GPU” betekent dat het model helemaal op de grafische kaart staat: sneller kan het niet. Anders is het er te groot voor: kies een kleiner model.</p>
+<h3 id="de-talen-die-het-schrijft">De talen die het schrijft</h3>
+<p>Bijschriften kunnen in 15 talen zijn: Engels, Frans, Duits, Spaans, Italiaans, Nederlands, Catalaans, Chinees, Indonesisch, Japans, Portugees, Russisch, Zweeds, Thais en Vietnamees. Er zijn twee modellen in 36 talen geprobeerd, en deze schrijven ze goed genoeg. Ze maken nog steeds fouten: lees wat ze schrijven. Berichten kunnen in dezelfde talen zijn. Hashtags worden alleen in de eerste zes vertaald, en zijn in de andere in het Engels.</p>
+<h3 id="de-temperatuur">De temperatuur</h3>
+<p>De <strong>temperatuur</strong> zegt hoe vrij het model zijn woorden kiest als u een andere tekst vraagt. Lager: veilige, eenvoudige teksten, die telkens op elkaar lijken; bij 0 altijd dezelfde. Hoger: meer gevarieerde en verrassende teksten, maar met meer fouten en meer dingen die niet kloppen. 1 is een goed begin.</p>
+<h3 id="ollama-op-een-andere-computer">Ollama op een andere computer</h3>
+<p>Is een andere computer van u sneller, installeer Ollama dan daar en typ het adres ervan in <strong>Instellingen</strong>, <strong>AI</strong>. Kleine kopieën van uw foto’s worden dan naar die computer gestuurd. In het begin antwoordt Ollama alleen aan de computer waarop het draait: <a href="https://docs.ollama.com/faq">de documentatie ervan</a> vertelt hoe u het voor uw netwerk openzet.</p>
+<h2 id="mcp-instellen">MCP instellen</h2>
+<p>Een AI-assistent is een eigen programma waarmee u praat. Hij kan in <em>rangée</em> kijken om u te antwoorden: “toon me mijn beste foto’s van afgelopen zomer”. Hij moet MCP kennen, de gemeenschappelijke taal tussen assistenten en andere programma’s.</p>
+<p><strong>MCP staat standaard uit.</strong> U moet het eerst aanzetten, in <strong>Instellingen</strong>, <strong>AI</strong>: tot dan ziet geen enkele assistent iets.</p>
+<img src="mcp.svg" alt="Hoe uw AI-assistent met rangée werkt, via MCP" width="1000" height="514">
+<p><strong>Bedenk waar uw foto’s heen gaan.</strong> Veel assistenten draaien op de computers van een bedrijf, niet op die van u. Wat <em>rangée</em> aan de uwe toont, wordt dan daarheen gestuurd. Daarom kiest u wat hij ziet.</p>
+<h3 id="hem-laten-kijken">Hem laten kijken</h3>
+<ol>
+<li value="1">Zet in <strong>Instellingen</strong>, <strong>AI</strong> de regel <strong>Een AI-assistent naar uw foto’s laten kijken (MCP)</strong> aan.</li>
+<li value="2">Kies wat hij nog meer mag zien. Deze vier staan eerst uit: wie er op de foto’s staan, waar ze zijn gemaakt, de tekst die erop is gelezen, en de foto’s zelf, als kleine kopieën.</li>
+<li value="3">Druk op <strong>Kopiëren</strong> naast de regels die daar staan, en plak ze in de instellingen van uw assistent, waar hij zijn MCP-servers opsomt. Zijn eigen documentatie zegt waar dat is.</li>
+<li value="4">Start uw assistent opnieuw.</li>
+</ol>
+<p>De regels zien er zo uit. Kopieer die van uw <em>rangée</em>: het pad van het programma kan anders zijn.</p>
+<pre tabindex="0"><code>{
+  "mcpServers": {
+    "rangee": {
+      "command": "/usr/bin/rangee",
+      "args": ["--mcp"]
+    }
+  }
+}</code></pre>
+<p>Uw assistent moet een programma op uw computer zijn dat MCP-servers kan starten. Een webpagina alleen kan <em>rangée</em> niet bereiken.</p>
+<p>De assistent start <em>rangée</em> daarna vanzelf, zonder venster. Niets luistert op het netwerk. Hij kijkt naar uw importverzameling, die verbonden moet zijn.</p>
+<p>Hij ziet altijd uw albums, datums, hartjes, labels, titels, bijschriften, trefwoorden, camera’s en lenzen. Hebt u een naam of een plaats in een titel geschreven, dan ziet hij die ook.</p>
+<h3 id="hem-wijzigingen-laten-voorstellen">Hem wijzigingen laten voorstellen</h3>
+<p>Ook de schakelaar <strong>Wijzigingen laten voorstellen</strong> staat eerst uit. De assistent kan dan hartjes, labels, titels, bijschriften, trefwoorden, een ander album of een markering voor de prullenbak voorstellen.</p>
+<ul>
+<li><em>rangée</em> moet open zijn. Het toont u telkens de lijst van de wijzigingen, en u gaat akkoord of niet. Daarvoor wordt er niets geschreven.</li>
+<li>Met <strong>ongedaan maken</strong> draait u ze terug, zoals bij een script.</li>
+<li>Hij verwijdert nooit een foto en verplaatst er nooit een naar de prullenbak: dat doet alleen u.</li>
+</ul>
+<h3 id="wat-u-kunt-vragen">Wat u kunt vragen</h3>
+<p>Praat zoals u gewend bent. Bijvoorbeeld:</p>
+<ul>
+<li>“Welke albums heb ik van vorig jaar?”</li>
+<li>“Zoek mijn foto’s met vijf hartjes uit juli.”</li>
+<li>“Welke foto’s heb ik met mijn lens van 23 mm gemaakt?”</li>
+<li>“Waar heb ik in Italië foto’s gemaakt?” Hij moet de plaatsen mogen zien.</li>
+<li>“Geef elke foto van dit album een titel.” Hij moet wijzigingen mogen voorstellen, en doet het beter als hij de foto’s zelf ziet.</li>
+</ul>
+<h3 id="als-het-niet-werkt">Als het niet werkt</h3>
+<ul>
+<li><strong>Hij kent <em>rangée</em> niet.</strong> Kijk de regels na en start de assistent opnieuw.</li>
+<li><strong>Hij zegt dat hij het niet mag.</strong> Zet aan wat hij mist in <strong>Instellingen</strong>, <strong>AI</strong>.</li>
+<li><strong>Hij zegt dat de verzameling niet verbonden is.</strong> Verbind uw importverzameling.</li>
+<li><strong>Hij kan geen wijzigingen voorstellen.</strong> Open <em>rangée</em>: daar gaat u akkoord.</li>
+</ul>
+<p><strong>Alle AI uitschakelen</strong> sluit ook de assistent buiten.</p>
+<h2 id="opencode-met-ollama">OpenCode met Ollama</h2>
+<p><a href="https://opencode.ai">OpenCode</a> is een gratis assistent die in een terminal draait en MCP kent. Met een model van <a href="https://ollama.com">Ollama</a> op uw computer gaat er niets over uw foto’s naar buiten. Ollama alleen is niet genoeg: het kent MCP niet.</p>
+<h3 id="opencode-installeren">OpenCode installeren</h3>
+<p>Deze regel downloadt het installatieprogramma en start het:</p>
+<pre tabindex="0"><code>curl -fsSL https://opencode.ai/v2/install | bash</code></pre>
+<p>Open een nieuwe terminal en controleer of het er is. Dit moet de versie tonen:</p>
+<pre tabindex="0"><code>opencode --version</code></pre>
+<p>Het voorbeeld hieronder is geprobeerd met versie 1.14. Versie 2, die nu wordt geïnstalleerd, leest volgens de documentatie dezelfde bestanden. Die is hier niet geprobeerd.</p>
+<ul>
+<li><strong>Om het te verwijderen</strong>, typt u <code>opencode uninstall</code>.</li>
+</ul>
+<h3 id="opencode-instellen">OpenCode instellen</h3>
+<p><a href="#ollama-installeren">Installeer eerst Ollama</a> en <a href="#mcp-instellen">zet MCP aan</a> in <em>rangée</em>. Maak dan een lege map, bijvoorbeeld <strong>photo-chat</strong>, met twee bestanden erin.</p>
+<p>Het eerste bestand heet <strong>Modelfile</strong>. OpenCode heeft een model nodig dat veel tegelijk onthoudt, en Ollama geeft het vaak te weinig ruimte:</p>
+<pre tabindex="0"><code>FROM qwen3.5:9b
+PARAMETER num_ctx 32000</code></pre>
+<p>Het tweede bestand heet <strong>opencode.json</strong>. Vervang het pad van <em>rangée</em> door het pad dat het toont in <strong>Instellingen</strong>, <strong>AI</strong>. De regel die met "permission" begint, belet OpenCode om programma’s te starten en bestanden te wijzigen:</p>
+<pre tabindex="0"><code>{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "ollama/photos",
+  "enabled_providers": ["ollama"],
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama",
+      "options": { "baseURL": "http://localhost:11434/v1" },
+      "models": {
+        "photos": {
+          "limit": { "context": 32000, "output": 8000 },
+          "options": { "reasoningEffort": "none" }
+        }
+      }
+    }
+  },
+  "agent": { "title": { "disable": true } },
+  "permission": { "bash": "deny", "edit": "deny", "webfetch": "deny" },
+  "mcp": {
+    "rangee": {
+      "type": "local",
+      "command": ["/usr/bin/rangee", "--mcp"]
+    }
+  }
+}</code></pre>
+<p>De regel met "reasoningEffort" en die met "agent" beletten dat het model minutenlang nadenkt voordat het antwoordt.</p>
+<p>Open een terminal in die map en typ dit één keer. Het downloadt het model, enkele gigabytes, en maakt het uwe, met de naam photos:</p>
+<pre tabindex="0"><code>ollama pull qwen3.5:9b
+ollama create photos -f Modelfile</code></pre>
+<p>Daarna, elke keer, met uw importverzameling verbonden:</p>
+<pre tabindex="0"><code>opencode mcp list
+opencode</code></pre>
+<p>De eerste regel moet zeggen dat rangee verbonden is (“connected”). De tweede opent OpenCode: stel daar uw vraag. <em>rangée</em> zelf hoeft alleen open te zijn voor de wijzigingen die u de assistent laat voorstellen.</p>
+<ul>
+<li><strong>Het is erg traag.</strong> Misschien is het model te groot voor uw grafische kaart. Schrijf in het eerste bestand qwen3.5:4b in plaats van qwen3.5:9b, en typ de regel met "create" opnieuw. Dit kleinere model is sneller, maar maakt meer fouten: controleer zijn antwoorden.</li>
+<li><strong>Hij antwoordt zonder naar uw foto’s te kijken.</strong> Noem <em>rangée</em> in uw vraag: “Welke albums heb ik in <em>rangée</em> van vorig jaar?”</li>
+</ul>
+</article></main>
+</body>
+</html>

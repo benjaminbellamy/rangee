@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handbuch · rangée</title>
+<link rel="icon" href="../../rangee.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../en/">
+<link rel="alternate" hreflang="fr" href="../fr/">
+<link rel="alternate" hreflang="de" href="../de/">
+<link rel="alternate" hreflang="es" href="../es/">
+<link rel="alternate" hreflang="it" href="../it/">
+<link rel="alternate" hreflang="nl" href="../nl/">
+<link rel="stylesheet" href="../documentation.css">
+<script src="../documentation.js" defer></script>
+</head>
+<body>
+<header>
+<div>
+<button id="open-index" type="button" title="Inhalt" aria-label="Inhalt"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+<div class="field" role="search"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 6.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zM10 10l4 4"/></svg><input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Die Dokumentation durchsuchen" aria-label="Die Dokumentation durchsuchen" title="Findet die Texte, die alle diese Wörter enthalten (Strg+F). Eingabe geht zum nächsten, Umschalt+Eingabe zum vorigen"></div>
+<button id="before" type="button" disabled title="Der vorige (Umschalt+Eingabe)" aria-label="Der vorige (Umschalt+Eingabe)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 11l6-6 6 6"/></svg></button>
+<button id="next" type="button" disabled title="Der nächste (Eingabe)" aria-label="Der nächste (Eingabe)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6"/></svg></button>
+<span id="told" role="status" data-none="Nicht gefunden"></span>
+</div>
+<nav aria-label="Dokumentation">
+<a href="./" title="Wenn Sie wissen möchten, wie etwas in rangée geht" aria-current="page">Handbuch</a>
+<a href="lua-reference.html" title="Wenn Sie ein Skript schreiben: jedes Wort, das es verwenden kann, mit einem Beispiel">Lua-Referenz</a>
+<a href="ai.html" title="Wenn Sie Ollama und seine Modelle installieren oder einen KI-Assistenten hereinlassen möchten">KI-Werkzeuge</a>
+</nav>
+<div class="end" title="Falls Sie die Dokumentation lieber in einer anderen Sprache lesen">
+<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.250 0.500h1.500V2H9.500v1.500H8C7.600 4.900 6.900 6.100 6 7.100L7.200 8 6.500 9.400 4.950 8.200C3.900 9.100 2.700 9.800 1.300 10.300L0.700 8.900C1.900 8.500 2.950 7.900 3.850 7.200 3.100 6.300 2.500 5.300 2.100 4.200H3.700C4 4.900 4.400 5.500 4.900 6.100 5.600 5.300 6.100 4.500 6.400 3.500H0.500V2H4.250z"/><path fill-rule="evenodd" d="M10.300 6.500h1.400L15.500 15.500H13.850L12.950 13.300H9.050L8.150 15.500H6.500zM11 8.600L9.650 11.850h2.700z"/></svg>
+<select id="language" aria-label="Falls Sie die Dokumentation lieber in einer anderen Sprache lesen">
+<option value="../en/" lang="en">English</option>
+<option value="../fr/" lang="fr">Français</option>
+<option value="../de/" lang="de" selected>Deutsch</option>
+<option value="../es/" lang="es">Español</option>
+<option value="../it/" lang="it">Italiano</option>
+<option value="../nl/" lang="nl">Nederlands</option>
+</select>
+<a href="../../" title="rangée"><img src="../../rangee.svg" alt="rangée" width="28" height="28" style="margin:0"></a>
+</div>
+</header>
+<nav id="index" aria-label="Inhalt">
+<a href="#rangée" class="level1"><em>rangée</em></a>
+<a href="#wofür-rangée-da-ist" class="level2">Wofür <em>rangée</em> da ist</a>
+<a href="#warum-es-wichtig-ist-dass-alles-lokal-bleibt" class="level3">Warum es wichtig ist, dass alles lokal bleibt</a>
+<a href="#ihre-freiheit" class="level3">Ihre Freiheit</a>
+<a href="#hier-verwendete-begriffe" class="level2">Hier verwendete Begriffe</a>
+<a href="#kopien-und-sicherungen-nehmen-alben-das-teilen-nimmt-fotos" class="level3">Kopien und Sicherungen nehmen Alben, das Teilen nimmt Fotos</a>
+<a href="#erste-schritte" class="level2">Erste Schritte</a>
+<a href="#ein-typischer-arbeitsablauf" class="level2">Ein typischer Arbeitsablauf</a>
+<a href="#ihre-sammlungen" class="level2">Ihre Sammlungen</a>
+<a href="#was-jede-sammlung-kann" class="level3">Was jede Sammlung kann</a>
+<a href="#eine-neue-sammlung-beginnen" class="level3">Eine neue Sammlung beginnen</a>
+<a href="#fotos-in-eine-andere-sammlung-verschieben" class="level3">Fotos in eine andere Sammlung verschieben</a>
+<a href="#eine-sammlung-sperren" class="level3">Eine Sammlung sperren</a>
+<a href="#die-zahlen-der-startseite" class="level3">Die Zahlen der Startseite</a>
+<a href="#kopien-einer-sammlung" class="level2">Kopien einer Sammlung</a>
+<a href="#die-alben-einer-kopie-auswählen" class="level3">Die Alben einer Kopie auswählen</a>
+<a href="#die-fotos-einer-reise-nach-hause-holen" class="level2">Die Fotos einer Reise nach Hause holen</a>
+<a href="#den-laptop-für-die-nächste-reise-leeren" class="level3">Den Laptop für die nächste Reise leeren</a>
+<a href="#konten" class="level2">Konten</a>
+<a href="#ein-konto-hinzufügen" class="level3">Ein Konto hinzufügen</a>
+<a href="#ein-konto-ändern-oder-entfernen" class="level3">Ein Konto ändern oder entfernen</a>
+<a href="#ihre-konten-auf-einen-anderen-rechner-mitnehmen" class="level3">Ihre Konten auf einen anderen Rechner mitnehmen</a>
+<a href="#online-sichern" class="level2">Online sichern</a>
+<a href="#die-sicherung-einrichten" class="level3">Die Sicherung einrichten</a>
+<a href="#mehrere-sicherungen" class="level3">Mehrere Sicherungen</a>
+<a href="#die-alben-auswählen" class="level3">Die Alben auswählen</a>
+<a href="#die-speicherart" class="level3">Die Speicherart</a>
+<a href="#die-fotos-senden" class="level3">Die Fotos senden</a>
+<a href="#die-sicherung-durchsehen" class="level3">Die Sicherung durchsehen</a>
+<a href="#die-fotos-wiederherstellen" class="level3">Die Fotos wiederherstellen</a>
+<a href="#wie-ihr-s3-speicher-funktioniert-und-was-berechnet-wird" class="level3">Wie Ihr S3-Speicher funktioniert, und was berechnet wird</a>
+<a href="#was-es-kostet" class="level3">Was es kostet</a>
+<a href="#was-es-wirklich-kostet" class="level3">Was es wirklich kostet</a>
+<a href="#ein-container-den-ovh-in-eine-andere-region-kopiert" class="level3">Ein Container, den OVH in eine andere Region kopiert</a>
+<a href="#die-passphrase-ändern" class="level3">Die Passphrase ändern</a>
+<a href="#importieren" class="level2">Importieren</a>
+<a href="#von-einer-karte-oder-aus-einem-ordner" class="level3">Von einer Karte oder aus einem Ordner</a>
+<a href="#von-einem-telefon-oder-einer-kamera-per-usb" class="level3">Von einem Telefon oder einer Kamera per USB</a>
+<a href="#wählen-was-importiert-wird" class="level3">Wählen, was importiert wird</a>
+<a href="#nach-dem-import" class="level3">Nach dem Import</a>
+<a href="#kopieren-oder-verschieben" class="level3">Kopieren oder verschieben</a>
+<a href="#fotos-die-sie-schon-in-ordnern-haben" class="level3">Fotos, die Sie schon in Ordnern haben</a>
+<a href="#aufgaben-und-beenden-während-sie-laufen" class="level2">Aufgaben, und Beenden, während sie laufen</a>
+<a href="#mitteilungen" class="level2">Mitteilungen</a>
+<a href="#erinnerungen" class="level3">Erinnerungen</a>
+<a href="#auf-dem-desktop" class="level3">Auf dem Desktop</a>
+<a href="#rückblicke" class="level2">Rückblicke</a>
+<a href="#was-zurückkommt" class="level3">Was zurückkommt</a>
+<a href="#einen-rückblick-oder-eine-person-ausblenden" class="level3">Einen Rückblick oder eine Person ausblenden</a>
+<a href="#die-kleine-zeile-unter-dem-titel" class="level3">Die kleine Zeile unter dem Titel</a>
+<a href="#fotos-durchsehen" class="level2">Fotos durchsehen</a>
+<a href="#die-linke-seitenleiste" class="level3">Die linke Seitenleiste</a>
+<a href="#das-adressfeld" class="level3">Das Adressfeld</a>
+<a href="#die-zeitleiste" class="level3">Die Zeitleiste</a>
+<a href="#das-lineal" class="level3">Das Lineal</a>
+<a href="#die-seite-der-alben" class="level3">Die Seite der Alben</a>
+<a href="#die-fotoliste" class="level3">Die Fotoliste</a>
+<a href="#eine-seite-filtern" class="level3">Eine Seite filtern</a>
+<a href="#ein-einzelnes-foto" class="level3">Ein einzelnes Foto</a>
+<a href="#diaschau" class="level3">Diaschau</a>
+<a href="#musik" class="level4">Musik</a>
+<a href="#mosaik" class="level3">Mosaik</a>
+<a href="#die-rechte-seitenleiste" class="level3">Die rechte Seitenleiste</a>
+<a href="#anamorphotische-objektive" class="level3">Anamorphotische Objektive</a>
+<a href="#fotos-mit-falsch-angegebenem-objektiv" class="level3">Fotos mit falsch angegebenem Objektiv</a>
+<a href="#ein-foto-kopieren" class="level3">Ein Foto kopieren</a>
+<a href="#fotos-sortieren" class="level2">Fotos sortieren</a>
+<a href="#herzen-und-farbmarkierungen" class="level3">Herzen und Farbmarkierungen</a>
+<a href="#titel-bildunterschrift-und-stichwörter" class="level3">Titel, Bildunterschrift und Stichwörter</a>
+<a href="#stichwörter-als-baum" class="level3">Stichwörter als Baum</a>
+<a href="#nebeneinander-vergleichen" class="level3">Nebeneinander vergleichen</a>
+<a href="#wegwerfen-in-zwei-schritten" class="level3">Wegwerfen, in zwei Schritten</a>
+<a href="#alben" class="level3">Alben</a>
+<a href="#alben-und-die-anderen-sammlungen" class="level3">Alben und die anderen Sammlungen</a>
+<a href="#was-rangée-aus-fotos-berechnet" class="level2">Was <em>rangée</em> aus Fotos berechnet</a>
+<a href="#qualität-und-ähnliche-fotos" class="level3">Qualität und ähnliche Fotos</a>
+<a href="#personen-finden" class="level3">Personen finden</a>
+<a href="#text-lesen" class="level3">Text lesen</a>
+<a href="#fotos-beschreiben" class="level3">Fotos beschreiben</a>
+<a href="#wählen-was-ki-tut" class="level3">Wählen, was KI tut</a>
+<a href="#verlangen-wiederholen-entfernen" class="level3">Verlangen, wiederholen, entfernen</a>
+<a href="#personen" class="level2">Personen</a>
+<a href="#orte-und-die-karte" class="level2">Orte und die Karte</a>
+<a href="#kameras" class="level2">Kameras</a>
+<a href="#suchen" class="level2">Suchen</a>
+<a href="#einen-satz-eingeben" class="level3">Einen Satz eingeben</a>
+<a href="#andere-software" class="level2">Andere Software</a>
+<a href="#ein-foto-anderswo-öffnen" class="level3">Ein Foto anderswo öffnen</a>
+<a href="#xmp-dateien" class="level3">XMP-Dateien</a>
+<a href="#bearbeitete-kopien" class="level3">Bearbeitete Kopien</a>
+<a href="#mit-darktable-rendern" class="level3">Mit darktable rendern</a>
+<a href="#skripte" class="level2">Skripte</a>
+<a href="#ein-skript-benutzen" class="level3">Ein Skript benutzen</a>
+<a href="#ein-skript-schreiben" class="level3">Ein Skript schreiben</a>
+<a href="#der-skripteditor" class="level3">Der Skripteditor</a>
+<a href="#das-llm-zu-einem-foto-befragen" class="level3">Das LLM zu einem Foto befragen</a>
+<a href="#andere-programme-starten" class="level3">Andere Programme starten</a>
+<a href="#von-einem-terminal-aus" class="level3">Von einem Terminal aus</a>
+<a href="#einen-ki-assistenten-hereinlassen" class="level2">Einen KI-Assistenten hereinlassen</a>
+<a href="#auf-immich-teilen" class="level2">Auf Immich teilen</a>
+<a href="#einrichten" class="level3">Einrichten</a>
+<a href="#fotos-teilen" class="level3">Fotos teilen</a>
+<a href="#auf-pixelfed-teilen" class="level2">Auf Pixelfed teilen</a>
+<a href="#ihr-konto-verbinden" class="level3">Ihr Konto verbinden</a>
+<a href="#fotos-in-einem-beitrag-teilen" class="level3">Fotos in einem Beitrag teilen</a>
+<a href="#ein-album-als-webseite-teilen" class="level2">Ein Album als Webseite teilen</a>
+<a href="#wählen-wohin-geteilte-alben-gehen" class="level3">Wählen, wohin geteilte Alben gehen</a>
+<a href="#ein-album-oder-einige-fotos-teilen" class="level3">Ein Album oder einige Fotos teilen</a>
+<a href="#ein-album-aktualisieren-und-das-teilen-beenden" class="level3">Ein Album aktualisieren, und das Teilen beenden</a>
+<a href="#lizenz-text-und-wasserzeichen-auf-geteilten-fotos" class="level2">Lizenz, Text und Wasserzeichen auf geteilten Fotos</a>
+<a href="#wasserzeichen-prüfen" class="level3">Wasserzeichen prüfen</a>
+<a href="#überprüfen-und-der-zustand-der-festplatten" class="level2">Überprüfen, und der Zustand der Festplatten</a>
+<a href="#überprüfen" class="level3">Überprüfen</a>
+<a href="#zustand-ihrer-festplatte" class="level3">Zustand Ihrer Festplatte</a>
+<a href="#zustandsberichte" class="level3">Zustandsberichte</a>
+<a href="#geschwindigkeitstest" class="level3">Geschwindigkeitstest</a>
+<a href="#wie-fotos-in-der-sammlung-abgelegt-werden" class="level2">Wie Fotos in der Sammlung abgelegt werden</a>
+<a href="#ohne-rangée" class="level3">Ohne <em>rangée</em></a>
+<a href="#privatsphäre-und-das-netzwerk" class="level2">Privatsphäre und das Netzwerk</a>
+<a href="#einstellungen" class="level2">Einstellungen</a>
+<a href="#ganz-von-vorn-anfangen" class="level3">Ganz von vorn anfangen</a>
+<a href="#tastatur" class="level2">Tastatur</a>
+<a href="#was-wo-funktioniert" class="level2">Was wo funktioniert</a>
+<a href="#noch-nicht-vorhanden" class="level2">Noch nicht vorhanden</a>
+<a href="#ihre-rückmeldung" class="level2">Ihre Rückmeldung</a>
+<a href="#namen-und-marken" class="level2">Namen und Marken</a>
+</nav>
+<div id="divider" role="separator" aria-orientation="vertical" aria-controls="index" aria-valuenow="25" tabindex="0"></div>
+<main tabindex="-1"><article>
+<h1 id="rangée"><em>rangée</em></h1>
+<p>Ihre eigene Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie läuft nur auf Ihrem Rechner.</p>
+<img src="../bowerbird.svg" alt="Das Maskottchen von rangée" width="150" height="115">
+<h2 id="wofür-rangée-da-ist">Wofür <em>rangée</em> da ist</h2>
+<img src="overview.svg" alt="rangée: woher die Fotos kommen, wo sie liegen und womit es arbeitet" width="1000" height="640">
+<p><em>rangée</em> soll Online-Fotodienste durch etwas ersetzen, das Ihnen gehört: ein einziges Programm, das importiert, sortiert, teilt und sichert und auf Ihrem eigenen Rechner läuft, ohne Konto und ohne Abonnement.</p>
+<img src="features.svg" alt="Eine Wolke der Funktionen von rangée" width="1115" height="467">
+<p><em>rangée</em> ist kein Onlinedienst (SaaS), und es ist kein Server zu installieren, überhaupt keiner. Installieren Sie es auf Ihrem Rechner: Das ist alles. Nur wenn Sie eine Online-Sicherung möchten oder ein Album als Webseite teilen wollen, geben Sie ihm die Schlüssel <strong>Ihres</strong> S3-Buckets oder die Zugangsdaten <strong>Ihres</strong> FTP-Servers. Sie mieten sie bei der Firma Ihrer Wahl oder betreiben sie selbst. Kein Server von <em>rangée</em> enthält Ihre Fotos.</p>
+<p>Die verschlüsselte Sicherung geht an Ihren eigenen S3-kompatiblen Speicher, den Sie mieten oder selbst betreiben, oder über SFTP, FTPS oder FTP an Ihren Server, etwa den Ihrer Website. Ein Album lässt sich über dieselben Orte als Webseite teilen. Mit Ihrer Fotosammlung, einer synchronisierten Kopie auf einer zweiten Festplatte oder einem NAS und dieser Sicherung anderswo folgen Ihre Fotos der <a href="https://en.wikipedia.org/wiki/Backup#3-2-1_backup_rule">3-2-1-Regel</a>: drei Kopien, auf zwei Arten von Speicher, eine davon außer Haus.</p>
+<p><em>rangée</em> holt die Fotos von einer Speicherkarte, einem Telefon oder einer Kamera, legt sie in einer Ihrer Fotosammlungen ab, weist nach, dass jede Kopie ihrem Original gleicht, und hilft Ihnen dann, sie zu finden, zu sortieren und zu teilen. Ein Telefon oder eine Kamera, die als gewöhnliche Festplatte erscheinen, werden wie eine Speicherkarte gelesen, alle anderen über <a href="https://en.wikipedia.org/wiki/Picture_Transfer_Protocol">PTP</a>.</p>
+<p>Es beruht auf einigen Grundsätzen:</p>
+<ul>
+<li><strong>Ihre Fotos bleiben Ihre Fotos, und sie bleiben lesbar.</strong> Es sind gewöhnliche Dateien in gewöhnlichen Ordnern, benannt nach Datum und Album. Nichts davon braucht <em>rangée</em>, um geöffnet, verschoben oder geprüft zu werden.</li>
+<li><strong>Eine Kopie zählt erst, wenn sie nachgewiesen ist.</strong> Jede Datei wird aus der Sammlung zurückgelesen und mit ihrem Original verglichen, bevor <em>rangée</em> sie als importiert meldet und bevor irgendetwas von der Karte gelöscht wird.</li>
+<li><strong>Die Sammlung ist für sich allein vollständig.</strong> Alles, was <em>rangée</em> über Ihre Fotos weiß, liegt in der Sammlung, neben den Fotos. Der Rechner behält nur die Einstellungen und, für die Startseite, einige kleine Bilder und die Zahlen Ihrer Sammlungen. Schließen Sie ihre Festplatte an einen anderen Rechner an, und alles ist da.</li>
+<li><strong>Originale werden nie verändert.</strong> Was Sie über ein Foto sagen, kommt in eine kleine Standarddatei daneben.</li>
+<li><strong>Es arbeitet ohne Internet.</strong> Im Zug, im Flugzeug oder mitten im Nirgendwo: <em>rangée</em> importiert, prüft, durchsucht, sortiert, findet Gesichter, schreibt Bildunterschriften und kopiert auf eine andere Festplatte, ganz ohne Verbindung. Nur die Online-Sicherung und das Teilen im Internet brauchen natürlich eine. Selbst die Weltkarte und die Ortsnamen werden mit <em>rangée</em> geliefert. Ein LLM wird einmal heruntergeladen und arbeitet dann offline.</li>
+<li><strong>Nichts verlässt den Rechner, wenn Sie es nicht verlangen.</strong> Gesichter, Qualität und Beschreibungen werden auf Ihrem Rechner berechnet. Die Ausnahmen stehen unter <a href="#privatsphäre-und-das-netzwerk">Privatsphäre und das Netzwerk</a>.</li>
+<li><strong>Nichts wird hinter Ihrem Rücken gelöscht.</strong> Fotos kommen in einen Papierkorb, aus dem Sie sie zurückholen können; ihn zu leeren ist der einzige Weg, auf dem <em>rangée</em> ein Foto löscht.</li>
+</ul>
+<p><em>rangée</em> steht noch am Anfang: Version 0.1.0, unter Linux entwickelt und getestet.</p>
+<h3 id="warum-es-wichtig-ist-dass-alles-lokal-bleibt">Warum es wichtig ist, dass alles lokal bleibt</h3>
+<ul>
+<li><strong>Ihre Daten gehören Ihnen, und nur Ihnen.</strong> Ihre Fotos, die Gesichter Ihrer Familie und Ihrer Freunde und die Orte, die Sie besuchen, liegen auf Ihren eigenen Festplatten. Keine Firma liest sie, verkauft sie oder trainiert eine KI damit.</li>
+<li><strong>Kein Datenleck bei <em>rangée</em>.</strong> <em>rangée</em> hat kein Konto und keinen Server, der Ihre Fotos aufbewahrt: Dort gibt es nichts zu stehlen. Das Wenige, das über das Netzwerk geht, steht unter <a href="#privatsphäre-und-das-netzwerk">Privatsphäre und das Netzwerk</a>.</li>
+<li><strong>Sie haben trotzdem Sicherungen.</strong> Lokal heißt nicht eine einzige Kopie: Mit der 3-2-1-Regel ist eine Kopie außer Haus. Die Online-Sicherung wird verschlüsselt, bevor sie den Rechner verlässt, und wer sie speichert, kann sie nicht lesen.</li>
+<li><strong>Kleine KI-Modelle, keine riesigen.</strong> Die Modelle, die Gesichter finden und Text lesen, sind zusammen etwa 70 MB groß. Ein LLM, wenn Sie eines möchten, ist einige Gigabyte groß. Sie laufen auf Ihrem Rechner, nicht in einem Rechenzentrum, arbeiten ohne Netzwerk, und nichts wird pro Foto bezahlt.</li>
+<li><strong>Wenig Strom.</strong> Auf dem Laptop, den wir gemessen haben, brauchen alle Analysen von 1.000 Fotos etwa 80 Wh: 6 für Qualität, ähnliche Fotos und Gesichter, 15 für das Lesen von Text und etwa 61 für das LLM, das sie beschreibt. Das ist eine 10-W-Lampe, die 8 Stunden brennt. <a href="https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md#all-the-analyses-of-1000-photos">Wie gemessen wurde, auf Englisch</a></li>
+</ul>
+<h3 id="ihre-freiheit">Ihre Freiheit</h3>
+<p><em>rangée</em> ist freie Software unter der GNU GPL, Version 3 oder später. Sie haben das Recht:</p>
+<ul>
+<li><strong>es zu nutzen</strong>, kostenlos, so viel Sie möchten und für jeden Zweck;</li>
+<li><strong>es zu untersuchen</strong>: Der gesamte Quellcode ist öffentlich;</li>
+<li><strong>es zu verändern</strong>, wie Sie möchten;</li>
+<li><strong>es weiterzugeben</strong>, auch Ihre veränderten Versionen, solange Sie den Quellcode mitgeben und die GPL einhalten. Wer es erhält, hat dann dieselben Rechte wie Sie.</li>
+</ul>
+<h2 id="hier-verwendete-begriffe">Hier verwendete Begriffe</h2>
+<ul>
+<li><strong>Fotosammlung</strong>, kurz „Sammlung“: der Ordner, der Ihre Fotos enthält. Er kann auf Ihrem Rechner, auf einer externen Festplatte oder im Netzwerk liegen.</li>
+<li><strong>Offene Sammlung</strong>: eine Sammlung, deren Alben Sie sehen und ändern. Mehrere können gleichzeitig offen sein.</li>
+<li><strong>Import-Sammlung</strong>: die offene Sammlung, in die Ihre neuen Fotos kommen. Es gibt nur eine.</li>
+<li><strong>Synchronisierte Kopie</strong>: eine Sammlung, die die Alben einer anderen enthält. <strong>Synchronisierung</strong> bringt sie auf den neuesten Stand.</li>
+<li><strong>Quelle</strong>: woher die Fotos kommen: eine Speicherkarte, ein per USB angeschlossenes Telefon oder eine Kamera, oder ein beliebiger Ordner.</li>
+<li><strong>Album</strong>: eine benannte Gruppe von Fotos, die ein Ordner in der Sammlung ist. Fotos ohne Album werden nach Tag abgelegt.</li>
+<li><strong>Foto</strong>: ein Bild mit allen seinen Dateien. Eine Rohdatei und das JPEG gleichen Namens sind ein Foto.</li>
+<li><strong>Prüfsumme</strong>: ein Fingerabdruck des Inhalts einer Datei. Zwei Dateien mit derselben Prüfsumme sind gleich.</li>
+<li><strong>Papierkorb</strong>: ein versteckter Ordner, in dem entfernte Fotos warten, bis Sie ihn leeren.</li>
+<li><strong>Aufgaben</strong>: der Bereich unten im Fenster, der zeigt, was <em>rangée</em> gerade tut, getan hat und noch vorhat.</li>
+</ul>
+<h3 id="kopien-und-sicherungen-nehmen-alben-das-teilen-nimmt-fotos">Kopien und Sicherungen nehmen Alben, das Teilen nimmt Fotos</h3>
+<img src="places.svg" alt="Wo Ihre Alben sind: Sammlungen, Kopien, Sicherungen und geteilte Fotos" width="1000" height="716">
+<ul>
+<li><strong>Eine Kopie in einer anderen Sammlung nimmt Alben.</strong> Alle Fotos eines Albums kommen dorthin oder keines.</li>
+<li><strong>Eine Online-Sicherung nimmt Alben.</strong> Alle Fotos eines Albums kommen dorthin oder keines.</li>
+<li><strong>Das Teilen nimmt beliebige Fotos.</strong> Ein Foto, mehrere oder ein ganzes Album.</li>
+</ul>
+<p>Sie wählen Album für Album. Es gibt keine Gruppe von Alben, die als Ganzes kopiert oder gesichert wird: Jedes Album hat seine eigene Wahl, für jede Kopie und jede Sicherung. Um ein Foto aus einer Kopie oder einer Sicherung herauszuhalten, verschieben Sie es in ein anderes Album.</p>
+<p>Ein Name steht für ein einziges Album in allen Ihren Sammlungen. <em>rangée</em> legt kein Album mit dem Namen eines anderen an, auch wenn dessen Sammlung nicht verbunden ist: Es sagt, welche Sammlung es hat. Haben zwei Sammlungen, die sich nie begegnet sind, je ein Album dieses Namens mit anderen Fotos, bittet eine Nachricht Sie, eines umzubenennen.</p>
+<h2 id="erste-schritte">Erste Schritte</h2>
+<p>Beim ersten Öffnen zeigt <em>rangée</em> <strong>Erste Schritte</strong>: neun Schritte, die Ihnen den Anfang erleichtern. Sie können jeden überspringen, jederzeit gehen und sie über das Menü oben rechts oder die Startseite wieder öffnen.</p>
+<p>Die Schritte der Reihe nach:</p>
+<ol>
+<li value="1"><strong>Willkommen</strong>: was <em>rangée</em> macht.</li>
+<li value="2"><strong>Ollama</strong>: Es wird nur gebraucht, damit Titel, Bildunterschriften, Stichwörter, Beiträge und Skripte für Sie geschrieben werden. Der Schritt sagt, ob es da ist, und kann es installieren. Siehe <a href="ai.html#ollama-installieren">Ollama installieren</a>.</li>
+<li value="3"><strong>Ein Modell</strong>: acht zur Auswahl, mit ihrer Größe und dem, was jedes gut kann. Eines genügt.</li>
+<li value="4"><strong>Die detaillierte Karte</strong>: Eine einfache Karte ist schon da. Die detaillierte nützt nur, wenn Ihre Fotos ihre Position enthalten. Siehe <a href="#orte-und-die-karte">Orte und die Karte</a>.</li>
+<li value="5"><strong>Musik</strong> für die Diaschauen.</li>
+<li value="6"><strong>Ihre Sammlung</strong>: Beginnen Sie eine und importieren Sie dann Ihre ersten Fotos.</li>
+<li value="7"><strong>Was <em>rangée</em> danach von selbst macht</strong>: Qualität, ähnliche Fotos, Gesichter.</li>
+<li value="8"><strong>Kopien und Sicherung</strong>, damit nie ein Foto verloren geht.</li>
+<li value="9"><strong>Teilen</strong>, wenn Sie möchten.</li>
+</ol>
+<p>Nichts wird heruntergeladen, bevor Sie auf eine Schaltfläche klicken. Ein Download läuft weiter, während Sie die nächsten Schritte lesen: Er steht im Bereich Aufgaben, wo Sie ihn anhalten können. Nur die Installation von Ollama lässt sich nicht anhalten.</p>
+<h2 id="ein-typischer-arbeitsablauf">Ein typischer Arbeitsablauf</h2>
+<img src="workflow.svg" alt="Ein typischer Arbeitsablauf" width="860" height="300">
+<ol>
+<li value="1">Schließen Sie die Speicherkarte und die Festplatte der Import-Sammlung an.</li>
+<li value="2">Haken Sie auf der Seite Importieren die Tage an, die importiert werden sollen, und geben Sie denen, die zusammengehören, ein Album.</li>
+<li value="3">Klicken Sie auf Importieren. Jede Datei wird kopiert und überprüft; danach wird, wenn Sie es verlangt haben, von der Karte gelöscht, was überprüft wurde.</li>
+<li value="4"><em>rangée</em> berechnet die Qualität der Fotos, gruppiert die, die sich ähneln, findet Gesichter und kann Bildunterschriften schreiben, je nachdem, was auf der Seite Importieren angehakt ist.</li>
+<li value="5">Öffnen Sie das Album. Ähnliche Fotos stehen zusammen in einem Rahmen: Klicken Sie auf sein Schild, um sie auszuwählen, vergleichen Sie sie nebeneinander und markieren Sie die schlechten für den Papierkorb.</li>
+<li value="6">Vergeben Sie Herzen, Farbmarkierungen, einen Titel, eine Bildunterschrift und Stichwörter. Benennen Sie die Personen.</li>
+<li value="7">Entwickeln Sie die Rohdateien in darktable oder einem anderen Programm; <em>rangée</em> zeigt die bearbeitete Kopie.</li>
+<li value="8">Teilen Sie die gewählten Fotos auf Ihrem Immich-Server, auf Pixelfed oder als Webseite.</li>
+<li value="9">Überprüfen Sie die Sammlungen von Zeit zu Zeit: Jede Datei wird erneut gelesen und mit ihrer Prüfsumme verglichen.</li>
+</ol>
+<h2 id="ihre-sammlungen">Ihre Sammlungen</h2>
+<p>Die Startseite führt die Sammlungen auf, die <em>rangée</em> kennt, die angeschlossenen Quellen und den Ort zum Teilen, sobald einer eingerichtet ist.</p>
+<ul>
+<li><strong>Eine Sammlung öffnen…</strong> fragt nach einem Ordner. Ist er eine Sammlung von <em>rangée</em>, wird sie geöffnet. Sonst fragt <em>rangée</em>, ob Ihre neuen Fotos dorthin sollen: Es legt dann darin einen versteckten Ordner <code>.rangee</code> an, ändert sonst nichts, was bereits dort ist, und diese Sammlung wird die Import-Sammlung.</li>
+<li>Die Karte einer Sammlung sagt zuerst, was sie ist: <strong>Dieser Computer</strong>, <strong>Externe Festplatte</strong> oder <strong>NAS</strong>; dann ihren Zustand: Import-Sammlung, offene Sammlung, synchronisierte Kopie, verbunden, aber nicht offen, nicht angeschlossen, nicht verbunden; und ob sie gesperrt ist. Das sagt sie auch, wenn die Sammlung fehlt, und was zu tun ist, um ihre Fotos zu sehen. <strong>Verbunden, keine Fotos von <em>rangée</em></strong> heißt: Die Festplatte ist da, enthält aber keine Sammlung.</li>
+<li>Der Schalter auf der Karte einer Sammlung öffnet sie neben denen, die schon offen sind: Sie sehen dann die Alben, Tage, Orte und Personen von allen zusammen. Ihn auszuschalten schließt die Sammlung. Das ändert nichts darin und wirft ihre Festplatte nicht aus.</li>
+<li><strong>Hierher importieren</strong> auf der Karte einer offenen Sammlung schickt Ihre neuen Fotos von da an dorthin. Schließen Sie die Import-Sammlung oder ziehen Sie ihre Festplatte ab, tritt keine andere an ihre Stelle: <em>rangée</em> wählt nie für Sie.</li>
+<li>Die Karte einer Sammlung zeigt die Größe und den freien Platz ihrer Festplatte, ihre neuesten Fotos und ihren Zustand. Unten stehen für das Übliche <strong>Öffnen</strong>, <strong>Importieren</strong> oder <strong>Hierher importieren</strong>. <strong>Mehr</strong> enthält den Rest: ihre Zustandsberichte, <strong>Diese Sammlung schließen</strong> oder das Entfernen aus der Liste (in der Sammlung wird nichts gelöscht). Die Fotos bleiben auf der Karte, in Grau, solange die Sammlung nicht verbunden ist.</li>
+<li>Ein Netzwerkordner muss zuerst in der Dateiverwaltung verbunden werden; <em>rangée</em> kann ihn danach mit einem Klick wieder verbinden. Er ist langsamer, und seine Datenbanken können beschädigt werden, wenn die Verbindung abbricht, während <em>rangée</em> schreibt.</li>
+<li>Solange <em>rangée</em> in einer Sammlung arbeitet, hinterlässt es dort einen Vermerk, der den Rechner nennt. Eine Sammlung mit dem Vermerk eines anderen Rechners wird nicht von selbst geöffnet: <em>rangée</em> sagt, welcher Rechner es ist und seit wann, und fragt, bevor es die Sammlung trotzdem verwendet. So arbeiten nie zwei Rechner gleichzeitig im selben Netzwerkordner.</li>
+</ul>
+<h3 id="was-jede-sammlung-kann">Was jede Sammlung kann</h3>
+<ul>
+<li><strong>Import-Sammlung</strong>: Sie sehen, ändern, teilen und sichern ihre Alben, und Ihre neuen Fotos kommen dorthin.</li>
+<li><strong>Offene Sammlung</strong>: dasselbe, ohne die neuen Fotos.</li>
+<li><strong>Synchronisierte Kopie</strong>: <strong>Synchronisierung</strong> füllt sie. Sie können sie anstelle ihres Originals öffnen.</li>
+<li><strong>Eine nicht verbundene Sammlung</strong>: Deren Alben bleiben in der Liste, in Grau. Eine Suche sagt, welche Sammlung sie hat.</li>
+<li><strong>Eine von Ihnen gesperrte Sammlung</strong>: Sie sehen, teilen und sichern ihre Alben, aber nichts darin ändert sich. Siehe <a href="#eine-sammlung-sperren">Eine Sammlung sperren</a>.</li>
+</ul>
+<p>Eine Online-Sicherung ist keine Sammlung: Sie wird nie geöffnet, nur <a href="#die-sicherung-durchsehen">durchgesehen</a> und <a href="#die-fotos-wiederherstellen">wiederhergestellt</a>, ganz oder zum Teil.</p>
+<p>Die Erinnerungen und Ihr KI-Assistent schauen nur in die Import-Sammlung.</p>
+<p>Jede Sammlung trägt auch die Liste der Alben Ihrer anderen Sammlungen, mit je vier kleinen Bildern, aber nie Ihre Schlüssel oder Passwörter. Öffnen Sie auf einem neuen Rechner die zuletzt benutzte Sammlung: <em>rangée</em> kennt dann alle.</p>
+<h3 id="eine-neue-sammlung-beginnen">Eine neue Sammlung beginnen</h3>
+<p>Ist Ihre Festplatte fast voll, drücken Sie auf der Startseite <strong>Neue Sammlung beginnen…</strong> und wählen Sie einen leeren Ordner auf der neuen. Ihre neuen Fotos kommen von da an dorthin. Die alte Sammlung bleibt offen, und nichts wird kopiert: Deren Alben bleiben, wo sie sind.</p>
+<p>Der Ordner muss leer sein. Es kann eine ganze Festplatte sein: Was das System von sich aus dort ablegt, etwa seinen Papierkorb oder <code>lost+found</code>, zählt nicht.</p>
+<p>Ein Album liegt in einer einzigen Sammlung. Um ein altes fortzuführen, geben Sie dem neuen einen anderen Namen, etwa „Familie 2027“ nach „Familie 2026“.</p>
+<h3 id="fotos-in-eine-andere-sammlung-verschieben">Fotos in eine andere Sammlung verschieben</h3>
+<p>Sind beide Sammlungen offen, wählen Sie die Fotos aus, drücken Sie <strong>Verschieben</strong> und wählen Sie ein Album der anderen Sammlung. Die Fotos werden dorthin kopiert und geprüft. Die ersten kommen danach in den Papierkorb des Albums, das sie verlassen.</p>
+<h3 id="eine-sammlung-sperren">Eine Sammlung sperren</h3>
+<p>Sie können eine Sammlung sperren, um sie zu schützen: Dann wird sie nur angesehen, und kein Versehen kann sie ändern. <em>rangée</em> sperrt nie von selbst eine Sammlung. Sperren Sie eine alte Sammlung, die voll ist, oder eine, die Sie verleihen: Setzen Sie im Menü <strong>Mehr</strong> ihrer Karte auf der Startseite das Häkchen bei <strong>Diese Sammlung sperren</strong>; entfernen Sie es, um sie zu entsperren. Solange steht auf der Karte <strong>Von Ihnen gesperrt</strong>.</p>
+<ul>
+<li>Nichts kann hinzugefügt, verschoben, umbenannt, markiert, in den Papierkorb gelegt oder gelöscht werden. Herzen, Bildunterschriften, Stichwörter, Personen und Orte bleiben, wie sie sind. <em>rangée</em> sagt beim Versuch, dass die Sammlung gesperrt ist.</li>
+<li>Sie können weiterhin Fotos ansehen, suchen, die Dateien prüfen, sichern und teilen. Von einem geteilten Foto wird nur sein Link in die Sammlung geschrieben.</li>
+<li>Die Synchronisierung wird abgelehnt, wenn eine der beiden Sammlungen gesperrt ist.</li>
+<li>Fotos, die auf die Analyse warten, warten, bis die Sammlung entsperrt ist.</li>
+<li>Die Sperre liegt in der Sammlung: Sie gilt auf jedem Rechner. Andere Programme und die Dateiverwaltung hält sie nicht auf.</li>
+</ul>
+<h3 id="die-zahlen-der-startseite">Die Zahlen der Startseite</h3>
+<p>Die Kacheln oben auf der Startseite sagen, wie es um Ihre Fotos steht. Drücken Sie auf eine, um mehr zu erfahren.</p>
+<ul>
+<li><strong>3 Kopien, 2 Arten von Festplatten, 1 an einem anderen Ort</strong> sind die drei Teile der 3-2-1-Regel. Grün: Alle Ihre Fotos folgen ihr. Rot: Keines folgt ihr. Gelb: Einige folgen ihr, und <em>rangée</em> sagt, wie viele Alben ihr ganz folgen, etwa <strong>1 von 3 Alben</strong>; oder wie viele Fotos ihr nicht folgen, wenn sie in keinem Album oder nicht in den offenen Sammlungen sind. Zwei Ordner derselben Festplatte zählen als eine Kopie, und ein Ort zum Teilen ist keine.</li>
+<li>Die verschlüsselte Online-Sicherung zählt als Kopie an einem anderen Ort, auf einer eigenen Art von Festplatte. Noch nicht gesendete Fotos machen die Regel gelb.</li>
+<li><em>rangée</em> kann nicht wissen, wo eine Festplatte aufbewahrt wird. Um es anzugeben, setzen Sie im Menü <strong>Mehr</strong> ihrer Karte das Häkchen bei <strong>An einem anderen Ort</strong>.</li>
+<li><strong>Fotos</strong> zählt die Fotos der offenen Sammlungen; dann die, die jetzt erreichbar sind, in allen verbundenen Sammlungen; dann alle, die <em>rangée</em> kennt, auch in den Sammlungen, die gerade nicht da sind. Jedes Foto zählt nur einmal, wie viele Kopien es auch hat.</li>
+<li><strong>Frei</strong> ist der Platz, der auf allen Ihren Festplatten bleibt, mit dem, was Ihre Fotos und was andere Dateien belegen.</li>
+<li><strong>Online-Speicher</strong> ist, was Ihre Speicher bei OVH wirklich kosten, in diesem Monat bis jetzt und im Vormonat. Die Kachel ist erst da, wenn <em>rangée</em> es lesen konnte: siehe <a href="#was-es-wirklich-kostet">Was es wirklich kostet</a>.</li>
+<li>Alben, Kameras, Objektive, Länder, Gesichter und Stichwörter sind die der offenen Sammlungen.</li>
+<li>Ein Druck auf die 3-2-1-Kachel sagt, wie vielen Fotos eine Kopie fehlt, einer auf <strong>Frei</strong> zeigt den Platz im Einzelnen. <strong>Fotos</strong> öffnet die Zeitleiste, Gesichter öffnen die Seite der Personen, und die anderen zeigen ihren Abschnitt der linken Seitenleiste.</li>
+<li>Eine Karte <strong>Papierkorb</strong> neben der ersten Sammlung zeigt vier der Fotos der offenen Sammlungen, die für den Papierkorb markiert sind oder im Papierkorb ihres Albums liegen. Sie sagt, wie viele es sind, wie viele Alben Fotos im Papierkorb haben und wie viel Platz sie belegen, oder dass der Papierkorb leer ist. Ihre Schaltfläche ist der nächste Schritt: <strong>Alle in den Papierkorb</strong>, dann <strong>Papierkorb leeren…</strong>, das zuerst nachfragt. <strong>Alle Markierungen aufheben</strong> und <strong>Alle wiederherstellen</strong> stehen unter <strong>Mehr</strong>. Ein Klick auf die Karte zeigt alle Fotos im Papierkorb.</li>
+<li>Ein Klick auf eine offene Sammlung öffnet das Album, das Sie dort zuletzt angesehen haben.</li>
+<li>Eine Karte <strong>Geteilte Alben</strong> steht für jedes Konto, von dem Sie Alben als Webseite teilen. Sie zeigt vier ihrer Fotos und sagt, wie viele Alben und Fotos dort sind. Ein Klick darauf listet sie auf.</li>
+<li>Ein Ort, der nichts enthält, sagt es. Ein Fragezeichen bedeutet, dass <em>rangée</em> seine Fotos nicht kennt, und die Karte sagt, warum.</li>
+</ul>
+<p>Für Sammlungen, die nicht verbunden sind, gelten die Zahlen vom letzten Mal, als sie es waren. <em>rangée</em> bewahrt sie auf Ihrem Rechner auf und löscht sie, wenn Sie die Sammlung aus der Liste entfernen.</p>
+<h2 id="kopien-einer-sammlung">Kopien einer Sammlung</h2>
+<p>Eine Kopie ist eine zweite Sammlung oder ein Ordner auf einem NAS, der dieselben Alben enthält wie eine Ihrer Sammlungen, ihr Original: dieselben Ordner, ohne <em>rangée</em> lesbar wie die ersten. Nichts wandert von selbst zwischen beiden: Sie stoßen jede Synchronisierung an.</p>
+<ul>
+<li><strong>Synchronisierte Kopie anlegen…</strong> auf der Startseite fragt nach einem leeren Ordner. Sind mehrere Sammlungen offen, wird zuerst gefragt, welche kopiert werden soll: Eine Kopie ist die einer einzigen Sammlung. <strong>Alles kopieren</strong> kopiert sofort alle Alben und bei jeder Synchronisierung die, die Sie später anlegen. <strong>Alben auswählen</strong> kopiert noch nichts: Sie sagen zuerst, welche.</li>
+<li>Auf der Karte einer Kopie steht <strong>Synchronisierte Kopie</strong>. Sie sagt, was eine Synchronisierung täte: Dateien zu übertragen, Dateien in den Papierkorb zu verschieben, Angaben zu Fotos zu übernehmen; oder dass sie ihrem Original gleicht.</li>
+<li><strong>Synchronisierung</strong> auf dieser Karte startet eine Synchronisierung. Sie läuft als Aufgabe, zeigt ihren Fortschritt und lässt sich anhalten; der Rest folgt beim nächsten Mal. <strong>Jetzt alles sichern</strong> unter <strong>Mehr</strong> auf der Karte der ersten Sammlung synchronisiert nacheinander alle Kopien, die verbunden sind, und sendet dann die Online-Sicherungen.</li>
+<li><strong>Prüfen</strong>, unter <strong>Mehr</strong> auf dieser Karte, liest jedes Foto der Kopie erneut und vergleicht es mit seiner Prüfsumme. Beschädigte und fehlende Dateien stehen im Protokoll. Das kann Stunden dauern und lässt sich anhalten; die nächste Prüfung beginnt dann von vorn.</li>
+<li>Um eine Kopie anstelle ihres Originals zu öffnen, schalten Sie den Schalter ihrer Karte ein oder wählen Sie <strong>Diese Kopie öffnen</strong> unter <strong>Mehr</strong>. Sind beide gleich, geschieht es sofort. Sonst werden Sie gefragt und erfahren, was jeder fehlt: <strong>Synchronisieren, dann wechseln</strong>, <strong>Jetzt wechseln</strong> oder <strong>Abbrechen</strong>. Eine Synchronisierung, die angehalten wird oder fehlschlägt, lässt die offene Sammlung, wie sie ist.</li>
+<li>Ist die Sammlung, die Sie verlassen, nicht da, können die beiden nicht verglichen werden: Der Wechsel geschieht, und die Karte sagt es. Die Karte einer Kopie sagt, wann sie zuletzt synchronisiert wurde.</li>
+<li>Eine Kopie, die nur einige Alben enthält, kann auch geöffnet werden: Ihre Karte sagt, wie viele sie enthält. Was Sie dort importieren, kommt bei der nächsten Synchronisierung in eine Sammlung, die alle Alben behält.</li>
+</ul>
+<p>Was eine Synchronisierung tut:</p>
+<ul>
+<li>Sie bringt jeder Kopie die Dateien, die die andere mehr hat. Jede Datei wird zurückgelesen und mit ihrer Prüfsumme verglichen.</li>
+<li>Ein Foto, das auf einer Kopie weggeworfen wurde, kommt in den Papierkorb der anderen, aus dem es zurückgeholt werden kann.</li>
+<li>Was über ein Foto gesagt wird, geht zur anderen Kopie: Herzen, Markierung, Texte und Stichwörter; sein Merkzeichen; seine Position; die Namen der Gesichter. Haben beide Kopien dieselbe Art von Angabe geändert, bleibt die spätere; zwei verschiedene Arten bleiben beide erhalten.</li>
+<li>Was berechnet wurde (Qualität, Gesichter, Bildtexte) und wo Fotos geteilt wurden, wird ebenfalls übernommen.</li>
+<li>Eine Kopie, die als von einem anderen Rechner in Gebrauch markiert ist, wird nicht synchronisiert.</li>
+</ul>
+<h3 id="die-alben-einer-kopie-auswählen">Die Alben einer Kopie auswählen</h3>
+<p>Eine Kopie kann auch nur einige Alben enthalten, für eine kleinere Sammlung oder ein NAS. <strong>Ein Album wird ganz oder gar nicht kopiert</strong>, nie nur einige seiner Fotos.</p>
+<p>Keine Sammlung steht über den anderen: Jede enthält alle Alben oder nur einige. In den Einstellungen unter Allgemein hat <strong>Jede Synchronisierung bringt fehlende Alben auch in</strong> einen Schalter für jede offene Sammlung. Schalten Sie ihn für die Sammlung ein, die alles enthalten soll, etwa die auf Ihrer großen Festplatte: Jede Synchronisierung kopiert die Alben in sie, die nur ihre Kopien enthalten. Am Anfang ist er eingeschaltet. Ausgeschaltet behält die Sammlung die Alben, die sie enthält, und bekommt nur die, die Sie auswählen.</p>
+<p>Jedes Album hat für jede Kopie einen Status, wie für jede Online-Sicherung:</p>
+<ul>
+<li><strong>Standard</strong>: Es richtet sich nach der Kopie. <strong>Standardmäßig alle Alben kopieren</strong>, in den Einstellungen der Kopie, ist ja oder nein und gilt auch für Alben, die Sie später anlegen.</li>
+<li><strong>Kopieren</strong>: Es kommt dorthin, was auch immer der Standard ist.</li>
+<li><strong>Nicht kopieren</strong>: Es bleibt nicht dort, was auch immer der Standard ist.</li>
+</ul>
+<p>Der Status wird an denselben Stellen gewählt wie der der Online-Sicherung: auf der Seite der Alben; im Menü des Albums unter <strong>Lokale Kopien</strong>; in der rechten Seitenleiste, wenn das Album offen und kein Foto ausgewählt ist; und auf der Import-Seite für ein neues Album. Er lässt sich von jeder Ihrer Sammlungen aus wählen. Vor der nächsten Synchronisierung wird nichts kopiert oder gelöscht.</p>
+<p><strong>„Nicht kopieren“ löscht das Album von der Kopie.</strong> Die Online-Sicherung ist anders: Dort bleibt ein Album online, das Sie nicht mehr sichern.</p>
+<ul>
+<li>Sie werden zuerst gefragt. Bei der nächsten Synchronisierung wird das Album synchronisiert, dann wird jedes Foto in der Originalsammlung erneut gelesen und verglichen. Ein Foto, das dort fehlt oder beschädigt ist, bleibt auf der Kopie, und <em>rangée</em> nennt es Ihnen.</li>
+<li>Ein Album bleibt ganz auf der Kopie, und <em>rangée</em> sagt Ihnen warum, wenn sein Papierkorb dort noch Fotos enthält oder wenn es Dateien enthält, die der Originalsammlung fehlen, etwa die von darktable.</li>
+<li>Schalten Sie <strong>Standardmäßig alle Alben kopieren</strong> aus, fragt <em>rangée</em>, ob die Alben, die schon auf der Kopie sind, behalten oder gelöscht werden.</li>
+<li>Ein auf der Kopie angelegtes Album kommt in die Originalsammlung, wenn diese alle Alben behält, und bleibt auf der Kopie.</li>
+<li>Ein Album, das beide Sammlungen verlassen soll, bleibt in einer von ihnen.</li>
+</ul>
+<p><strong>Einstellungen</strong>, unter <strong>Mehr</strong> auf der Karte einer Kopie, öffnet ein Fenster mit ihrem Ordner, ihrem Platz, dem, was die nächste Synchronisierung tut, und ob standardmäßig alle Alben dorthin gehen. Eine Synchronisierung beginnt nicht, wenn der Platz nicht reicht. <strong>Aus dieser Liste entfernen</strong>, ebenfalls unter <strong>Mehr</strong>, nimmt eine Kopie von der Startseite, und was sie enthält, bleibt auf ihrer Festplatte. Ist eine Kopie nicht verbunden, zeigen die Alben, was zuletzt auf ihr gesehen wurde, mit dem Datum, und für sie lässt sich nichts auswählen.</p>
+<p>Noch nicht übernommen: der Inhalt des Papierkorbs, die Dateien, die andere Software neben die Fotos schreibt, und bearbeitete Kopien.</p>
+<h2 id="die-fotos-einer-reise-nach-hause-holen">Die Fotos einer Reise nach Hause holen</h2>
+<p>Auf Reisen können Sie in einer Sammlung des Laptops arbeiten und deren Fotos danach in die Sammlung holen, die Sie zu Hause benutzen. Die beiden sind getrennt, keine Kopien voneinander.</p>
+<ol>
+<li value="1">Verbinden Sie die Sammlung zu Hause. Ist sie nicht die Import-Sammlung, drücken Sie auf ihrer Karte <strong>Hierher importieren</strong>.</li>
+<li value="2">Öffnen Sie auf der Karte der Laptop-Sammlung <strong>Mehr</strong>, dann <strong>Fotos dieser Sammlung in die Import-Sammlung holen…</strong>.</li>
+<li value="3">Kreuzen Sie die Alben an, die geholt werden sollen. Jedes sagt, wie viele seiner Fotos neu sind.</li>
+<li value="4">Verfolgen Sie den Fortschritt unter <strong>Aufgaben</strong>. Es lässt sich anhalten; wiederholen Sie dasselbe, um den Rest zu holen.</li>
+<li value="5">Am Ende wählen Sie, ob die Fotos auf dem Laptop bleiben oder in seinen Papierkorb kommen.</li>
+</ol>
+<p>Was geholt wird, und wie:</p>
+<ul>
+<li>Ein Foto wird an seinem Inhalt erkannt. Eines, das die Sammlung zu Hause schon hat, auch in einem anderen Album oder unter anderem Namen, wird nicht noch einmal kopiert. Eines in ihrem Papierkorb wird ausgelassen.</li>
+<li>Jede Datei wird zurückgelesen und verglichen. Eine auf dem Laptop beschädigte Datei wird nicht kopiert, und das <strong>Protokoll</strong> nennt sie.</li>
+<li>Haben beide Sammlungen ein Album gleichen Namens mit anderen Fotos, fragt ein Fenster: das des Laptops <strong>Umbenennen</strong> oder beide <strong>Zusammenführen</strong>. Das Zusammenführen kopiert die Fotos des Laptops in das Album zu Hause. Danach wählen Sie, was auf dem Laptop geschieht: nichts ändern, seine Fotos in seinen Papierkorb verschieben oder die fehlenden Fotos dorthin kopieren.</li>
+<li>Ein anderes Foto mit gleichem Namen bekommt eine Nummer, samt seiner Raw-Datei.</li>
+<li>Was über ein Foto gesagt wird und was berechnet wurde, kommt mit. Sagen beide Sammlungen dieselbe Art von Angabe, bleibt die spätere.</li>
+<li>Die Bearbeitungen von darktable und die exportierten Kopien kommen mit. Unterscheiden sie sich, bleiben die der Sammlung zu Hause, wie sie sind.</li>
+<li>Auf dem Laptop ändert sich während des Kopierens nichts. Nur Fotos, die mit allem, was dazugehört, in der Sammlung zu Hause sind, können in den Papierkorb des Laptops kommen, aus dem sie zurückgeholt werden können.</li>
+</ul>
+<h3 id="den-laptop-für-die-nächste-reise-leeren">Den Laptop für die nächste Reise leeren</h3>
+<p>Sind die Fotos in der Sammlung zu Hause und im Papierkorb des Laptops, lässt sich der Laptop in einem Zug leeren. Die Sammlung zu Hause muss verbunden und die Import-Sammlung sein: Dort werden die Fotos zuerst geprüft.</p>
+<ul>
+<li>Öffnen Sie auf der Karte der Laptop-Sammlung <strong>Mehr</strong>, dann <strong>Diese Sammlung für die nächste Reise leeren…</strong>. Ein Fenster sagt, wie viele Fotos gelöscht würden und wie viel Platz das schafft, und fragt zuerst.</li>
+<li>Gelöscht werden nur Fotos im Papierkorb, und erst nachdem jede Datei ihrer Kopie in der Sammlung zu Hause gelesen und als gleich befunden wurde. Ein Foto, dessen Kopie fehlt oder beschädigt ist, bleibt, ebenso eines, das seitdem auf dem Laptop geändert wurde. Das <strong>Protokoll</strong> nennt sie.</li>
+<li>Fotos, die Sie auf der Reise weggeworfen haben, kamen nie in die Sammlung zu Hause. Ein Kästchen, zunächst nicht angekreuzt, löscht auch sie.</li>
+<li>Ein Album ohne Fotos kommt in den Papierkorb der Sammlung.</li>
+<li>Der Laptop merkt sich die so gelöschten Fotos. Sind sie bei der nächsten Reise noch auf der Karte, zeigt die Importseite sie als schon importiert.</li>
+</ul>
+<p>Die Karte der Laptop-Sammlung sagt, wie viele ihrer Fotos nicht in der Import-Sammlung sind.</p>
+<h2 id="konten">Konten</h2>
+<p>Ein Konto ist ein Ort online, den <em>rangée</em> erreichen kann. Sie fügen Ihre Konten in den Einstellungen unter <strong>Konten</strong> hinzu. Am Anfang ist die Liste leer: Um Ihre Fotos zu importieren, zu sortieren und zu beschreiben, braucht <em>rangée</em> keines.</p>
+<p>Welche Alben gesichert werden, wählen Sie bei jedem Album. Was die Fotos begleitet, die Sie teilen, stellen Sie unter <strong>Teilen</strong> ein.</p>
+<ul>
+<li><strong>Ihr S3</strong>: Ihr eigener Speicher, den Sie bei OVH oder anderswo mieten oder selbst betreiben. Für die Sicherung und für Alben, die als Webseite geteilt werden.</li>
+<li><strong>SFTP</strong>: Dateien auf einem Server, unterwegs verschlüsselt, über SSH. Ebenfalls für beides.</li>
+<li><strong>FTPS</strong>: Dateien auf einem Server, über FTP mit Verschlüsselung. Ebenfalls für beides.</li>
+<li><strong>FTP</strong>: Dateien auf einem Server, ohne Verschlüsselung. Ebenfalls für beides.</li>
+<li><strong>Immich</strong>: Ihr eigener Fotoserver. Zum Teilen.</li>
+<li><strong>Pixelfed</strong>: ein soziales Netzwerk für Fotos. Zum Teilen.</li>
+<li><strong>Wikimedia Commons</strong>: freie Fotos, für Wikipedia. Zum Teilen, noch nicht fertig.</li>
+<li><strong>OVH API</strong>: der Schlüssel, der liest, was Ihre Speicher bei OVH wirklich kosten. Weder für die Sicherung noch zum Teilen. Siehe <a href="#was-es-wirklich-kostet">Was es wirklich kostet</a>.</li>
+</ul>
+<p>Sie können von jeder Art mehrere Konten haben, und ein Konto kann sowohl für die Sicherung als auch für die geteilten Alben dienen.</p>
+<h3 id="ein-konto-hinzufügen">Ein Konto hinzufügen</h3>
+<p>Drücken Sie <strong>Konto hinzufügen</strong>, wählen Sie die Art, und füllen Sie dann aus, was sie braucht. <em>rangée</em> probiert das Konto aus, bevor es hinzugefügt wird, und sagt, warum, wenn es nicht funktioniert. Sie können Ihre Eingaben korrigieren oder <strong>Trotzdem behalten</strong> drücken, um sie später zu korrigieren. Jeder Art können Sie einen Namen Ihrer Wahl geben. <strong>Testen</strong> probiert das Konto jederzeit so aus, wie es eingegeben ist, und speichert nichts. Bei einem Server mit Webadresse sendet es auch eine winzige Seite, sieht sie an wie jeder andere und nimmt sie wieder weg.</p>
+<ul>
+<li><strong>Ihr S3</strong>: der Endpoint, also die Adresse, die das Unternehmen für den Speicher angibt; der Name des Containers, den andere Bucket nennen; und die beiden Schlüssel. Für OVH sagt das Fenster Schritt für Schritt, was dort zu tun ist.</li>
+<li><strong>SFTP</strong>: der Server, der Benutzer und ein Passwort oder ein SSH-Schlüssel. Wählen Sie für einen Schlüssel die Datei des privaten, deren Name nicht auf <code>.pub</code> endet. <em>rangée</em> merkt sich, wo die Datei liegt, und kopiert sie nie. Der Server zeigt zuerst seinen eigenen Schlüssel, und kein Passwort wird gesendet, bevor Sie ihn akzeptieren.</li>
+<li><strong>FTPS</strong> und <strong>FTP</strong>: der Server, der Benutzer und das Passwort. Der Anbieter, bei dem Ihre Website liegt, gibt Ihnen diese drei, oft unter „FTP-Zugang“. <strong>Bei FTP können andere unterwegs Ihr Passwort und Ihre Dateien lesen.</strong> Nehmen Sie lieber SFTP oder FTPS, wenn der Server eines davon anbietet.</li>
+<li><strong>Der Port</strong>, für SFTP, FTPS und FTP: Lassen Sie ihn leer für den üblichen, 22 für SFTP, 21 für FTPS und FTP. Geben Sie einen anderen ein, wenn der Anbieter ihn nennt. Ein Server, der FTPS nur auf Port 990 annimmt, funktioniert nicht mit <em>rangée</em>.</li>
+<li><strong>Die Webadresse und die beiden Ordner</strong>, für SFTP, FTPS und FTP: Ein Server hat oft eine Adresse, um Dateien zu senden, und eine andere, um sie im Browser zu sehen. Geben Sie beide ein, jede mit ihrem Ordner. Die beiden Ordner sind derselbe Ort: Oft sieht man den Ordner <code>www/photos</code> von <code>ftp.example.org</code> unter <code>https://www.example.org/photos</code>. Nur als Webseite geteilte Alben brauchen sie: Eine Sicherung kommt ohne sie aus.</li>
+<li><strong>Immich</strong>: siehe <a href="#einrichten">Einrichten</a>.</li>
+<li><strong>Pixelfed</strong>: siehe <a href="#ihr-konto-verbinden">Ihr Konto verbinden</a>.</li>
+</ul>
+<p>Passwörter und Schlüssel liegen im Schlüsselbund des Rechners, nie in der Sammlung.</p>
+<h3 id="ein-konto-ändern-oder-entfernen">Ein Konto ändern oder entfernen</h3>
+<p>Die Liste sagt zu jedem Konto, wofür es verwendet wird, mit einem Link dorthin. <strong>Bearbeiten</strong> ändert seine Adresse, seine Schlüssel oder sein Passwort. <strong>Entfernen</strong> sagt Ihnen zuerst, wofür das Konto verwendet wird, und fragt nach. Was es online enthält, bleibt dort.</p>
+<h3 id="ihre-konten-auf-einen-anderen-rechner-mitnehmen">Ihre Konten auf einen anderen Rechner mitnehmen</h3>
+<p>Sie auf einem neuen Laptop von Hand hinzuzufügen dauert lange. Unter <strong>Einstellungen</strong>, <strong>Konten</strong>:</p>
+<ul>
+<li><strong>Konten exportieren…</strong> macht eine Datei mit allen: ihren Schlüsseln, ihren Passwörtern und Ihren Sicherungen mit deren Passphrasen. Sie wählen ein Master-Passwort, das die Datei verschlüsselt.</li>
+<li><strong>Konten importieren…</strong> fragt auf dem anderen Rechner nach dieser Datei und ihrem Passwort. Die Konten, die dort noch fehlen, werden hinzugefügt.</li>
+<li><strong>Wenn ein Konto auf beiden Seiten ist, aber anders</strong>, sagt <em>rangée</em>, was anders ist, und fragt, welches bleiben soll: das auf Ihrem Rechner oder das in der Datei.</li>
+</ul>
+<p>Wenn Sie das Master-Passwort vergessen, kann niemand die Datei öffnen. Wer beides hat, kann Ihre Konten benutzen: Bewahren Sie sie getrennt auf und löschen Sie die Datei nach dem Import. Die Dateien Ihrer SSH-Schlüssel sind nicht darin: Kopieren Sie sie selbst. Wikimedia Commons verlangt vielleicht, dass Sie sich neu verbinden.</p>
+<h2 id="online-sichern">Online sichern</h2>
+<p><em>rangée</em> kann eine Kopie der Alben, die Sie wählen, und dessen, was Sie über ihre Fotos sagen, an Ihren eigenen S3-Speicher senden, oder über SFTP, FTPS oder FTP an Ihren Server. Alles wird auf Ihrem Rechner verschlüsselt, bevor es ihn verlässt. Die Firma, die es aufbewahrt, sieht weder Ihre Fotos noch deren Namen; sie sieht, wie viele Dateien es sind, wie groß sie sind und wann sie ankommen.</p>
+<p>Sichern und Wiederherstellen wurden beide bei OVH erprobt, auf dem S3-Speicher des Autors, mit einem einzigen Album von 20 Fotos, aber noch nicht mit einer großen Sammlung. Die Sicherung über SFTP, FTPS und FTP wurde noch nicht mit einem echten Hosting-Anbieter erprobt. Verlassen Sie sich bis dahin nicht auf sie als einzige Kopie.</p>
+<h3 id="die-sicherung-einrichten">Die Sicherung einrichten</h3>
+<p><a href="#ein-konto-hinzufügen">Fügen Sie das Konto</a> in den Einstellungen unter Konten hinzu, wenn es dort fehlt. Drücken Sie dann daneben auf <strong>Bearbeiten</strong> und auf <strong>Auf diesem Konto sichern…</strong>. Ein Fenster fragt:</p>
+<ol>
+<li value="1">Bei einem Server: in welchen Ordner die Sicherung kommt. Am besten in einen, den keine Website zeigt. <em>rangée</em> legt ihn an, wenn es ihn nicht gibt.</li>
+<li value="2">Die Passphrase mit 12 Zeichen oder mehr, zweimal eingegeben. Oder drücken Sie <strong>Erzeugen</strong>: <em>rangée</em> zieht sechs englische Wörter zufällig und zeigt sie. Enthält das Konto schon eine Sicherung dieser Fotos, geben Sie deren Passphrase ein.</li>
+</ol>
+<p>Drücken Sie <strong>Diese Sicherung hinzufügen</strong>. Das Fenster des Kontos öffnet sich wieder, mit seiner Sicherung: Wählen Sie von dort aus, <a href="#die-alben-auswählen">welche Alben</a> dorthin gehen. Noch wird kein Foto gesendet: Drücken Sie dafür <strong>Jetzt sichern</strong>.</p>
+<p>Ein Container oder ein Ordner eines Servers enthält die Sicherung aller Ihrer Sammlungen, mit einer einzigen Passphrase. Was zwei Sammlungen beide enthalten, wird nur einmal gesendet.</p>
+<p>Schreiben Sie die Passphrase auf Papier und bewahren Sie sie getrennt vom Rechner auf. Niemand kann die Sicherung ohne sie öffnen, auch Sie nicht, und nichts kann sie ersetzen.</p>
+<p><strong>Kopieren</strong> und <strong>Als Text speichern…</strong> bringen die Passphrase anderswohin: in einen Passwortmanager, zum Drucker, auf einen USB-Stick. Sie stehen bei ihr in diesem Fenster und in dem des Kontos, solange der Schlüsselbund sie aufbewahrt. Jeder kann die Textdatei lesen: Lassen Sie sie nicht auf dem Rechner.</p>
+<p>Die Passphrase liegt im Schlüsselbund des Rechners, nie in der Sammlung. <strong>Vergessen</strong> nimmt sie heraus. Die Sicherung bleibt online, aber <em>rangée</em> kann sie erst wieder nutzen, wenn Sie die Passphrase neu eingeben.</p>
+<p>Ein Server prüft nicht, was er empfängt. Deshalb liest <em>rangée</em> jede Datei zurück, nachdem es sie über SFTP, FTPS oder FTP gesendet hat: Das dauert länger als bei Ihrem S3-Speicher.</p>
+<h3 id="mehrere-sicherungen">Mehrere Sicherungen</h3>
+<p>Jede Online-Sicherung hat ihre Karte auf der Startseite, neben denen Ihrer Kopien: Sie nennt die Art des Speichers, wie viele Alben sie enthält und wie es um sie steht.</p>
+<p><strong>Jetzt alles sichern</strong>, unter <strong>Mehr</strong> auf der Karte der ersten Sammlung, führt alle aus: zuerst die Kopien, die verbunden sind, dann die Online-Sicherungen, eine nach der anderen. Ein günstiger Speicher kann alles enthalten und ein schnellerer nur einige Alben: Jeder hat eine eigene Passphrase und eigene Alben.</p>
+<p><strong>Einstellungen</strong>, unter <strong>Mehr</strong> auf der Karte, öffnet das Fenster des Kontos, in dem sich alles ändern lässt: die Passphrase, ob standardmäßig alle Alben dorthin gehen und, bei Ihrem S3, die Art des Speichers und sein Preis. <strong>Entfernen</strong> am Ende dieses Fensters beendet diese Sicherung und vergisst ihre Passphrase. Was sie enthält, bleibt online, und ihr Konto bleibt unter Konten. In der 3-2-1-Regel zählen die Fotos, die an jede Online-Sicherung gesendet wurden.</p>
+<h3 id="die-alben-auswählen">Die Alben auswählen</h3>
+<p><strong>Ein Album wird ganz oder gar nicht gesichert.</strong> Alle seine Fotos und Videos gehen mit, samt dem, was Sie dazu sagen. Nur einen Teil der Fotos eines Albums zu sichern ist nicht möglich: Um einige auszunehmen, verschieben Sie sie in ein anderes Album.</p>
+<p>Jedes Album hat für jeden Speicher einen Status. Einer, den ein anderer Container füllt, wird bei den Alben nicht gezeigt: Er enthält, was der andere ihm schickt.</p>
+<ul>
+<li><strong>Standard</strong>: Es richtet sich nach dem Speicher. <strong>Standardmäßig alle Alben sichern</strong>, im Fenster ihres Kontos, ist ja oder nein und gilt auch für die Alben, die Sie später anlegen. Am Anfang ist es nein.</li>
+<li><strong>Sichern</strong>: Es geht dorthin, was auch immer der Standard ist.</li>
+<li><strong>Nicht sichern</strong>: Es geht nicht dorthin, was auch immer der Standard ist.</li>
+</ul>
+<p>Der Status wird an drei Stellen gesetzt: auf der Seite der Alben, die ein Klick auf <strong>Alben</strong> in der linken Leiste öffnet und die zu jedem Album sagt, wie es um seine Sicherung steht; im Menü des Albums, unter <strong>Online-Sicherung</strong>; und in der rechten Leiste, wenn das Album offen und kein Foto ausgewählt ist.</p>
+<p>Werden Fotos in ein neues Album importiert, fragt die Import-Seite dasselbe unter dem Namen des Albums, für jede Kopie und jeden Speicher.</p>
+<p><strong>Dieses Album jetzt sichern</strong>, im selben Menü, sendet dieses Album ohne die anderen. Sollte es dort nicht gesichert werden, wird sein Status <strong>Sichern</strong>.</p>
+<p>Ein Album, das Sie nicht mehr sichern, wird nicht mehr gesendet. Was davon gesendet wurde, bleibt online und wird mit dem Rest wiederhergestellt. Wird eine Sicherung mitten in einem Album angehalten, sendet die nächste, was davon fehlt.</p>
+<h3 id="die-speicherart">Die Speicherart</h3>
+<p>Die Seite einer Sicherung auf Ihrem S3 bietet drei an, für die ab dann gesendeten Fotos. <strong>Standard</strong> hat keine Bedingungen. <strong>Infrequent Access</strong> und <strong>Active Archive</strong> sind für das gedacht, was selten gelesen wird: OVH berechnet das Zurückholen der Fotos und mindestens 30 oder 90 Tage. Nicht jede Region hat sie. Vergleichen Sie zuerst die Preise. Die langsamste Art, Cold Archive, wird nicht angeboten: Ihre Fotos muss man anfordern und dann abwarten.</p>
+<h3 id="die-fotos-senden">Die Fotos senden</h3>
+<p>Drücken Sie <strong>Jetzt sichern</strong>, auf der Startseite oder in den Einstellungen. Gesendet wird nur, was die Sicherung noch nicht enthält. Die Aufgaben zeigen, wie viele Dateien und welche Menge gesendet sind, und die verbleibende Zeit. Sie können jederzeit anhalten: Die nächste Sicherung macht dort weiter. Eine Datei, die nicht gesendet werden konnte, steht im Protokoll und wird beim nächsten Mal gesendet.</p>
+<p>Die Startseite hat für jeden Speicher eine Karte <strong>Online-Sicherung</strong>. Sie sagt, wie viele Fotos noch zu senden sind, wann zuletzt gesichert wurde und was der Speicher im Monat kostet. <em>rangée</em> sichert nie von selbst: Drücken Sie die Schaltfläche nach jedem Import. Die Karte zeigt vier der Fotos, die der Speicher enthält, aus den kleinen Bildern, die auf Ihrem Rechner aufbewahrt werden.</p>
+<p>Eine Sicherung sendet die Alben aller offenen Sammlungen, eine Sammlung nach der anderen. Eine Sammlung, die nicht verbunden ist, wird am Ende genannt: Deren Alben bleiben online, wie sie zuletzt gesendet wurden. Sind mehrere Sammlungen offen, ist das Datum auf der Karte das der Sammlung, deren Sicherung am längsten her ist.</p>
+<p>Haben Sie ein Album auf einer Kopie einer Sammlung geändert und von dort aus gesichert, bittet <em>rangée</em> Sie, die beiden zuerst zu synchronisieren. Sonst würden die älteren Titel und Herzen dieser Sammlung online die neueren ersetzen.</p>
+<p>Ein Symbol zeigt, wie es um jede Sicherung steht: gesichert, wartet auf die nächste Sicherung, wird gesendet, unterbrochen, fehlgeschlagen, nicht gesichert, oder nicht mehr gesichert, aber noch online. Der Mauszeiger darüber sagt, was davon.</p>
+<h3 id="die-sicherung-durchsehen">Die Sicherung durchsehen</h3>
+<p>Um ein Foto wiederzufinden, müssen Sie kein Album wiederherstellen. Drücken Sie im Menü <strong>Mehr</strong> der Karte der Sicherung auf <strong>Durchsuchen…</strong>. Ein Fenster zeigt die Alben, die online sind, mit ihren kleinen Bildern und Texten.</p>
+<ul>
+<li><strong>Welche Sicherung</strong> geht zu einem früheren Tag zurück, um ein seitdem gelöschtes Foto oder Album zu finden.</li>
+<li>Ein Doppelklick öffnet ein Foto in voller Größe. Links und Rechts gehen zum vorigen und zum nächsten, Escape geht zurück zur Liste.</li>
+<li>Um Fotos zurückzubekommen, haken Sie sie an und drücken Sie <strong>Zurückholen</strong>. Sie werden in ihr Album kopiert, in die Sammlung, aus der sie kommen, wenn sie offen ist, sonst in die Import-Sammlung. Ihre Rohdateien, Ihre Texte und Ihre Herzen kommen mit, und jede Datei wird geprüft. Ein verschwundenes Album wird neu angelegt.</li>
+</ul>
+<p>Ein Foto, das noch in der Sammlung ist, wird nicht zweimal kopiert, und eines im Papierkorb seines Albums kommt von dort zurück. Hat ein anderes Foto des Albums denselben Namen, wird nichts ersetzt, und das <strong>Protokoll</strong> sagt es. Eine Datei, die in der Sammlung liegt, aber beschädigt ist, wird nicht repariert: Stellen Sie dafür ihr Album in einem leeren Ordner wieder her.</p>
+<p>Die kleinen Bilder und die Texte bleiben auf Ihrem Rechner, damit sich ein Album beim nächsten Mal sofort öffnet, auch ohne Netz. <strong>Kleine Bilder löschen</strong> entfernt sie. Fotos, die Sie in voller Größe angesehen haben, werden beim Schließen des Fensters gelöscht. Die Sicherung selbst ändert sich nie.</p>
+<p>Bei OVH kostet es mit <strong>Infrequent Access</strong> und <strong>Active Archive</strong> etwas, ein Foto zu öffnen oder zurückzuholen. Das Ansehen der Alben und der kleinen Bilder kostet nichts. Dieses Fenster wurde nur mit einem Testspeicher erprobt, noch nicht bei OVH.</p>
+<h3 id="die-fotos-wiederherstellen">Die Fotos wiederherstellen</h3>
+<p>Drücken Sie <strong>Wiederherstellen…</strong> auf der Karte der Sicherung, auf der Startseite. Ein Fenster fragt:</p>
+<ul>
+<li><strong>Welche Sammlung</strong>, wenn der Speicher die Sicherung mehrerer enthält: Eine Wiederherstellung bringt die Alben von einer zurück. Für eine andere stellen Sie noch einmal wieder her, in einem anderen Ordner.</li>
+<li><strong>Welche Sicherung</strong>: die letzte oder eine frühere, nach Datum.</li>
+<li><strong>Welche Alben</strong>: alle oder die, die Sie ankreuzen. Bei jedem stehen die Anzahl der Fotos und die Größe.</li>
+<li><strong>Wohin</strong>: in einen leeren Ordner oder auf eine leere Festplatte.</li>
+</ul>
+<p>Das Fenster sagt, wie viel wiederherzustellen ist und wie viel Platz frei ist. Reicht der Platz nicht, beginnt nichts. Die Fotos werden einzeln heruntergeladen, entschlüsselt und mit ihrer Prüfsumme verglichen. In Ihren Sammlungen und online ändert sich nichts.</p>
+<p>Die Aufgaben zeigen den Fortschritt, und Sie können anhalten. Um fortzufahren, stellen Sie dieselben Alben erneut in denselben Ordner wieder her: Was schon da ist, wird nicht zweimal heruntergeladen. Am Ende sagt <em>rangée</em>, wie viele Fotos zurück sind, und nennt jede Datei, die nicht zurückkam, mit dem Grund.</p>
+<p>Der Ordner ist dann eine Sammlung von <em>rangée</em> wie jede andere: Drücken Sie <strong>Diese Sammlung öffnen</strong>, um ihre Alben zu sehen. Haben Sie nur einige Alben wiederhergestellt, ist es eine Kopie, die nur diese enthält. Sie lässt sich wie jede andere synchronisieren und online sichern.</p>
+<p>Die Firma kann das Zurückholen der Fotos berechnen, vor allem bei den Speicherarten für selten Gelesenes.</p>
+<h3 id="wie-ihr-s3-speicher-funktioniert-und-was-berechnet-wird">Wie Ihr S3-Speicher funktioniert, und was berechnet wird</h3>
+<img src="s3.svg" alt="Wie Ihr S3-Speicher funktioniert, und was berechnet wird" width="1000" height="480">
+<p>S3 ist eine Art, Dateien auf den Rechnern einer Firma aufzubewahren und zu bezahlen, was man nutzt. Amazon war damit zuerst da; viele andere Firmen bieten heute Speicher an, der genauso funktioniert, darunter OVH. Ihre Dateien liegen in einem <strong>Container</strong>, auch „Bucket“ genannt. Eine Größe ist nicht zu wählen: Er wächst mit dem, was Sie hineinlegen. Zwei Schlüssel öffnen ihn, und sein Endpoint sagt, wo er liegt.</p>
+<p>Es gibt keinen einzelnen Preis. Die Rechnung zählt mehreres zusammen, und jede Firma hat ihre eigenen Preise:</p>
+<ul>
+<li><strong>Speicher</strong>: was Sie aufbewahren, so lange Sie es aufbewahren. Der Preis gilt für 1 GB im Monat: 100 GB für einen halben Monat kosten so viel wie 50 GB für einen ganzen. Ist <strong>Versioning</strong> eingeschaltet, zählen auch die alten Versionen, die ein Container behält.</li>
+<li><strong>Hochladen</strong>, auch „Ingress“ oder eingehender Datenverkehr: was Sie senden. Die meisten Firmen berechnen es nicht.</li>
+<li><strong>Herunterladen</strong>, auch „Egress“ oder ausgehender Datenverkehr: alles, was den Container in Richtung Internet verlässt. Das ist, was Sie lesen, wenn Sie eine Sicherung durchsuchen oder wiederherstellen, und auch jedes Foto, das sich jemand in einem als Webseite geteilten Album ansieht. Manche Firmen berechnen jedes GB, und das kann mehr kosten, als dieses GB einen Monat lang aufzubewahren. Es ist die übliche Überraschung auf einer Rechnung.</li>
+<li><strong>Anfragen</strong>: Jede Datei, die gesendet, gelesen oder aufgelistet wird, ist eine Anfrage. Manche Firmen berechnen sie, je tausend.</li>
+<li><strong>Kalter Speicher</strong>: Die Arten für das, was selten gelesen wird, kosten beim Aufbewahren weniger. Aber jedes zurückgelesene GB hat einen Preis, zusätzlich zum Herunterladen, und eine früh gelöschte Datei wird berechnet, als wäre sie eine bestimmte Zahl von Tagen geblieben.</li>
+</ul>
+<p>Bei OVH wird mit der Art <strong>Standard</strong> nur der Speicher bezahlt: Hochladen, Herunterladen und Anfragen sind kostenlos. <strong>Infrequent Access</strong> und <strong>Active Archive</strong> fügen den Preis für das Zurücklesen hinzu, und mindestens 30 oder 90 Tage. So stand es im Dezember 2026 auf <a href="https://www.ovhcloud.com/en-ie/public-cloud/object-storage/classes/">der Seite von OVH</a>. Amazon zum Beispiel berechnet auch <a href="https://aws.amazon.com/s3/pricing/">das Herunterladen und die Anfragen</a>. Sehen Sie sich die Preise Ihrer Firma an, bevor Sie wählen.</p>
+<p>Ein Beispiel mit erfundenen Preisen: Bei 0,01 € für 1 GB im Monat kostet eine Sicherung von 500 GB jeden Monat 5 €. Kostet das Herunterladen 0,05 € für 1 GB, so kostet es einmal 25 €, sie ganz wiederherzustellen. Wo das Herunterladen kostenlos ist, kostet es nichts zusätzlich.</p>
+<h3 id="was-es-kostet">Was es kostet</h3>
+<p><em>rangée</em> schätzt, was jeder Speicher im Monat kostet: für jedes Album auf der Seite der Alben und in der rechten Seitenleiste, und für jeden Speicher auf der Startseite. Bei einem Album, das nicht zu einem Speicher geht, sagt die Seite, was es dort kosten würde.</p>
+<p>Die Schätzung zählt alles, was nach der vollständigen Sicherung dort sein soll. Für OVH nimmt <em>rangée</em> dessen öffentliche Preise vom Dezember 2026, ohne Steuern. Für ein anderes Unternehmen geben Sie im Fenster ihres Kontos den Preis für 1 GiB im Monat ein; was Sie dort eingeben, ersetzt auch den Preis von OVH. Für einen Server über SFTP, FTPS oder FTP wird nichts geschätzt.</p>
+<p>Das Zurückholen von Fotos, die älteren Versionen, die ein Container behält, und die Mindestdauer, die OVH berechnet, sind nicht mitgezählt. Es gilt die Rechnung des Unternehmens.</p>
+<h3 id="was-es-wirklich-kostet">Was es wirklich kostet</h3>
+<p>Die Schätzung ist nur eine Berechnung. Liegen Ihre Speicher bei OVH, kann <em>rangée</em> auch lesen, was OVH wirklich dafür berechnet. Ein anderes Unternehmen kennt es noch nicht.</p>
+<p>Die Schlüssel eines Speichers können nicht lesen, was er kostet: OVH verlangt einen anderen Schlüssel. Wenn Sie Ihren S3-Speicher bei OVH hinzufügen, bietet <em>rangée</em> an, auch diesen Schlüssel hinzuzufügen. Sie können es auch später tun:</p>
+<ol>
+<li value="1">Drücken Sie unter <strong>Einstellungen</strong>, <strong>Konten</strong> auf <strong>Konto hinzufügen</strong> und wählen Sie <strong>OVH API</strong>.</li>
+<li value="2">Drücken Sie auf <strong>Seite von OVH öffnen</strong> und melden Sie sich dort mit dem Konto an, das Ihre Container enthält.</li>
+<li value="3">Geben Sie dem Schlüssel einen Namen und wählen Sie, wie lange er gilt. Lassen Sie die zwei Zeilen, die mit GET beginnen, wie sie sind: Mit ihnen kann der Schlüssel nur Ihre Projekte und deren Nutzung lesen. Er kann nichts bestellen, ändern oder löschen.</li>
+<li value="4">Wenn sich die Internetadresse Ihres Zuhauses nie ändert, können Sie nur diese Adresse erlauben. Der Schlüssel nützt dann anderswo niemandem, aber auch <em>rangée</em> kann die Kosten auf einer Reise nicht lesen.</li>
+<li value="5">Drücken Sie bei OVH auf <strong>Create keys</strong> und kopieren Sie die drei Codes nach <em>rangée</em>. OVH zeigt sie nur einmal. Sie liegen im Schlüsselbund Ihres Rechners.</li>
+</ol>
+<p>Eine Kachel der Startseite zeigt dann die Summe dieses Monats bis jetzt und die des Vormonats. Drücken Sie darauf, um jeden Container Monat für Monat zu sehen. Gezählt werden nur die Container, die <em>rangée</em> verwendet, nicht die anderen, die Sie dort vielleicht haben.</p>
+<p><em>rangée</em> fragt OVH einmal am Tag. <strong>Kosten lesen</strong>, in diesem Fenster, fragt sofort noch einmal.</p>
+<p>Die Beträge sind die, die OVH zählt. Sie können von Ihrer Rechnung abweichen, zum Beispiel durch die Steuer.</p>
+<h3 id="ein-container-den-ovh-in-eine-andere-region-kopiert">Ein Container, den OVH in eine andere Region kopiert</h3>
+<p>OVH kann einen Container von selbst in eine andere Region kopieren, was dort Replikation heißt. Sie schalten sie bei OVH ein. Drücken Sie im Fenster des Kontos <strong>Duplizieren</strong>, und geben Sie Endpoint und Name des anderen Containers ein. Er wird zu einem weiteren Konto. Alles andere wird übernommen; die Schlüssel müssen den anderen Container lesen können.</p>
+<p>Das Duplikat ist ein Speicher wie die anderen, aber <strong>OVH füllt ihn aus einem anderen Container</strong> ist eingeschaltet: <em>rangée</em> sendet nichts dorthin. Nach jeder Sicherung sieht <em>rangée</em> nach, welche Fotos dort angekommen sind, und danach eine Stunde lang alle fünf Minuten, bis alle da sind. <strong>Prüfen</strong> sieht sofort nach. Ein Foto zählt dort, als weitere Kopie in der 3-2-1-Regel, sobald alle seine Dateien angekommen sind. Beide Container hängen weiterhin an Ihrem einen Konto bei OVH.</p>
+<p>Geht der erste Container verloren, öffnen Sie das Fenster des Kontos des Duplikats und schalten Sie <strong>OVH füllt ihn aus einem anderen Container</strong> aus: Die Sicherungen gehen dort weiter. Der erste wird dafür nicht gebraucht.</p>
+<p>OVH kopiert nicht von selbst, was vor dem Einschalten der Replikation gesendet wurde: Lassen Sie dort die vorhandenen Objekte replizieren. Wenn Sie die Passphrase des ersten Containers ändern, geben Sie die neue auch im Duplikat ein.</p>
+<h3 id="die-passphrase-ändern">Die Passphrase ändern</h3>
+<p>Geben Sie eine andere Passphrase ein oder erzeugen Sie eine, und drücken Sie <strong>Passphrase ändern</strong>. Die Fotos werden nicht noch einmal gesendet. Ein Container, der Versionen behält, hat noch seinen früheren Schlüssel, den die frühere Passphrase öffnet: Hat jemand diese Passphrase gesehen, beginnen Sie in einem neuen Container von vorn.</p>
+<h2 id="importieren">Importieren</h2>
+<h3 id="von-einer-karte-oder-aus-einem-ordner">Von einer Karte oder aus einem Ordner</h3>
+<p>Eine Quelle ist ein Datenträger mit einem Ordner <code>DCIM</code> oder ein beliebiger Ordner, den Sie wählen, samt Unterordnern. Jede Datei wird kopiert, aus der Sammlung zurückgelesen und anhand der SHA-256-Prüfsumme verglichen, bevor sie als importiert zählt. Ein Import hält an, sobald die Festplatte eine Datei ablehnt oder wenn drei Kopien in Folge von ihrer Quelle abweichen.</p>
+<img src="import.svg" alt="Was ein Import mit einer Datei macht" width="860" height="330">
+<h3 id="von-einem-telefon-oder-einer-kamera-per-usb">Von einem Telefon oder einer Kamera per USB</h3>
+<p>Das Gerät erscheint auf der Startseite und unter den Quellen der Seite Importieren. Ein Telefon muss entsperrt sein, und als USB-Verwendung muss „Bilder übertragen“ (PTP) gewählt sein. Seine Bildordner werden aufgeführt, jeder mit einem Feld: Der Kameraordner eines Telefons ist von Anfang an angehakt. Was von einem Gerät geholt wurde, wird in der Import-Sammlung vermerkt, sodass beim nächsten Mal nur das Neue gezeigt wird. Dateien werden nach den Regeln einer Speicherkarte kopiert, überprüft und gelöscht.</p>
+<p>Noch nicht: Filme von einem Gerät zeigen vor dem Import keine Vorschau, und ein angehaltener Import von einem Gerät beginnt nicht von selbst wieder.</p>
+<h3 id="wählen-was-importiert-wird">Wählen, was importiert wird</h3>
+<ul>
+<li>Die Quelle wird mit <strong>einer Zeile pro Ereignis</strong> gezeigt, mit einigen ihrer Fotos. Ein Ereignis ist, was an einem Ort ohne eine Pause von mehr als einem Tag aufgenommen wurde: Eine Nacht, die über Mitternacht hinausgeht, bleibt auf einer Zeile. Fotos, die nicht sagen, wo sie aufgenommen wurden, werden nach sechs Stunden ohne Foto getrennt. Die Liste kann nach Datum, dann Ort, oder nach Ort, dann Datum geordnet werden.</li>
+<li>Die Kästchen <strong>JPEG/HEIF</strong>, <strong>Raw</strong> und <strong>Videos</strong> legen fest, welche Dateien importiert werden; <em>rangée</em> merkt sie sich. Ein Foto, das nur ein JPEG hat, wird ausgelassen, wenn JPEG/HEIF nicht angekreuzt ist, und die Seite sagt, wie viele es sind. Was ausgelassen wird, bleibt auf der Karte und wird nie gelöscht. Sie können es später importieren: Eine Raw-Datei kommt dann zu ihrem Foto.</li>
+<li>Haken Sie die Zeilen an, die importiert werden sollen, indem Sie darauf klicken oder darüber ziehen.</li>
+<li>Geben Sie einen <strong>Albumnamen</strong> ein und klicken Sie dann auf die Zeilen, die hineingehören. Zeilen mit demselben Namen teilen sich das Album; Zeilen ohne Album werden nach Tag abgelegt.</li>
+<li>Unter dem Albumnamen nehmen drei freiwillige Felder einen <strong>Titel, eine Bildunterschrift und Stichwörter</strong> auf. Sie werden auf jedes Foto geschrieben, das in dieses Album importiert wird. Fotos, die bereits in der Sammlung sind, bleiben, wie sie sind.</li>
+<li><strong>Bereits importierte</strong> Zeilen sagen das, und auch wann. Eine Datei, deren Inhalt bereits in der Sammlung ist, wird nicht noch einmal kopiert; dieselbe Karte zweimal zu importieren schadet also nicht. Ein Foto im Papierkorb eines Albums zählt als importiert, bis dieser Papierkorb geleert wird.</li>
+<li>Hat eine andere Ihrer Sammlungen die Fotos, sagt die Zeile es und ist am Anfang nicht angehakt, auch wenn diese Sammlung nicht verbunden ist. Haken Sie sie an, um sie auch in dieser Sammlung zu haben.</li>
+</ul>
+<h3 id="nach-dem-import">Nach dem Import</h3>
+<p>Vier Felder oben auf der Seite Importieren sagen, was aus den Fotos berechnet wird, sobald sie importiert sind: <strong>Qualität und ähnliche Fotos</strong>, <strong>Fotos beschreiben</strong>, <strong>Personen finden</strong>, <strong>Text lesen</strong>. Das Beschreiben braucht das erste. Ihr Anfangszustand wird in den Einstellungen festgelegt. Nichts wird berechnet, wenn kein Feld angehakt ist; ältere Alben werden über ihr Menü verarbeitet. Siehe <a href="#was-rangée-aus-fotos-berechnet">Was <em>rangée</em> aus Fotos berechnet</a>.</p>
+<h3 id="kopieren-oder-verschieben">Kopieren oder verschieben</h3>
+<p>Wählen Sie oben auf der Import-Seite <strong>Kopieren</strong> oder <strong>Verschieben</strong>:</p>
+<ul>
+<li><strong>Kopieren</strong>: Die Fotos bleiben auch dort, wo sie sind. Das ist die Wahl zu Beginn; für eine Karte, ein Handy oder eine Kamera lässt sie sich in den Einstellungen ändern.</li>
+<li><strong>Verschieben</strong> von derselben Festplatte: Die Fotos wechseln den Ordner, und nichts wird neu geschrieben. Das geht schneller und braucht keinen zusätzlichen Platz. Jede Datei wird einmal gelesen, für ihre Prüfsumme.</li>
+<li><strong>Verschieben</strong> von anderswo: Jedes Foto wird kopiert. Sobald alle kopiert und überprüft sind, werden sie an ihrem alten Platz gelöscht. Nach einem angehaltenen oder abgebrochenen Import wird nichts gelöscht, ebenso keine Datei, die sich seitdem geändert hat, und keine, die einen anderen Namen bekam, weil ihrer vergeben war.</li>
+</ul>
+<p><strong>Verschieben</strong> wird bei einer schreibgeschützten Quelle nicht angeboten. Leer gewordene Ordner bleiben, wo sie sind. Fällt beim Verschieben der Strom aus, findet <em>rangée</em> die Fotos beim nächsten Öffnen der Sammlung wieder und legt die zurück, die noch in keinem Album sind.</p>
+<p>XMP-Dateien, etwa die von darktable, gehen mit ihrem Foto. Ist das Foto schon in der Sammlung, bleibt seine XMP-Datei, wo sie war.</p>
+<h3 id="fotos-die-sie-schon-in-ordnern-haben">Fotos, die Sie schon in Ordnern haben</h3>
+<p><em>rangée</em> arbeitet nicht in einem Ordner, der schon Fotos enthält: Eine neue Sammlung beginnt leer. So bringen Sie alte Ordner in Ordnung:</p>
+<ol>
+<li value="1">Drücken Sie <strong>Neue Sammlung beginnen…</strong> und wählen Sie einen leeren Ordner, wenn Sie möchten auf derselben Festplatte.</li>
+<li value="2">Drücken Sie auf der Import-Seite <strong>Ordner wählen…</strong> und wählen Sie den alten.</li>
+<li value="3">Wählen Sie <strong>Verschieben</strong> und benennen Sie die Alben wie bei jedem Import.</li>
+</ol>
+<h2 id="aufgaben-und-beenden-während-sie-laufen">Aufgaben, und Beenden, während sie laufen</h2>
+<p>Der Bereich Aufgaben unten im Fenster zeigt jeden Vorgang mit seinem Fortschritt, der vergangenen Zeit, der verbleibenden Zeit und dem voraussichtlichen Ende. Eine Aufgabe kann angehalten werden; was sie getan hat, bleibt getan. Das Protokoll daneben führt Datei für Datei auf, was geschehen ist. Während eine Aufgabe läuft, zeigt ein Kreis um das Symbol der Schaltfläche <strong>Aufgaben</strong>, wie weit sie ist.</p>
+<p>Alben, die auf Verarbeitung warten, bilden im selben Bereich eine Warteschlange, eine Zeile pro Album. Pfeile rücken ein Album nach vorn oder nach hinten, eine Schaltfläche pausiert es, und eine weitere hält an, was für es noch zu tun bleibt. Die Warteschlange liegt in der Sammlung.</p>
+<img src="queue.svg" alt="Die Warteschlange der zu verarbeitenden Alben" width="860" height="400">
+<p>Wenn Sie beenden, während ein Vorgang läuft, fragt <em>rangée</em> zuerst:</p>
+<ul>
+<li><strong>Nicht beenden.</strong></li>
+<li><strong>Beenden und Aufgaben anhalten</strong>: Beim nächsten Mal geht nichts weiter, und die Warteschlange der Alben wird geleert.</li>
+<li><strong>Beenden und beim nächsten Start fortsetzen</strong>: Ein Import, eine Überprüfung und die wartenden Alben machen dort weiter, wo sie angehalten haben, sobald ihre Sammlung das nächste Mal geöffnet wird.</li>
+</ul>
+<h2 id="mitteilungen">Mitteilungen</h2>
+<p>Die Glocke, oben rechts im Fenster direkt links vom Menü, bewahrt auf, was Sie wissen sollten. Ein Punkt an ihr sagt, dass es eine ungelesene Mitteilung gibt. Ein Klick darauf, oder Strg+M, öffnet die Liste, nach Art geordnet:</p>
+<ul>
+<li><strong>Probleme</strong>: Eine Aufgabe ist gescheitert, oder Dateien sind anzusehen. Das wird auch bei einer kurzen Aufgabe mitgeteilt.</li>
+<li><strong>Von <em>rangée</em></strong>: eine neue Version oder eine wichtige Mitteilung, geschrieben auf der Website von <em>rangée</em>. Sie werden einmal am Tag gelesen. Über Sie und Ihre Fotos wird nichts gesendet; die Website sieht Ihre Internetadresse, wie bei jeder Seite. Ein Schalter unter <strong>Einstellungen</strong>, <strong>Allgemein</strong>, stellt das ab.</li>
+<li><strong>Überfällige Kopien und Sicherungen</strong>: Fotos warten seit mehr als einem Monat darauf, auf eine Ihrer Kopien oder in eine Ihrer Online-Sicherungen zu kommen.</li>
+<li><strong>Fast volle Festplatten</strong>: Auf der Festplatte der Import-Sammlung oder auf einer angeschlossenen Kopie sind weniger als 5 % frei.</li>
+<li><strong>Noch geteilte Alben</strong>: Ein Album wurde vor mehr als 6 Monaten als Webseite geteilt oder zuletzt aktualisiert, und wer den Link hat, sieht es noch. Ein Klick öffnet die Liste, in der Sie das Teilen beenden können.</li>
+<li><strong>Erledigte Aufgaben</strong>: Fotos, die Sie teilen, sind angekommen, oder eine andere Aufgabe, die Sie gestartet haben, hat mehr als eine Minute gedauert und ist fertig.</li>
+<li><strong>Foto-Wettbewerb</strong>: die Themen, die Wikimedia Commons, die Fotosammlung der Wikipedia, jeden Monat vorschlägt. Alle können mitmachen, mit Fotos, die dort noch nicht sind. Eine Mitteilung im Monat; ein Klick öffnet die Seite des Wettbewerbs in Ihrem Browser. Ein Schalter unter <strong>Einstellungen</strong>, <strong>Allgemein</strong>, stellt sie ab.</li>
+<li><strong>Rückblicke</strong>: Ihre Rückblicke des Tages. Eine Mitteilung pro Tag, die die vom Vortag ersetzt.</li>
+</ul>
+<p>Ein Klick auf ein Problem öffnet das Protokoll; ein Klick auf eine andere Mitteilung öffnet die Seite, um die es geht. Eine Mitteilung gilt als neu, bis Sie sie öffnen oder als gelesen markieren; dann erscheint sie in Grau, und ihr erster Knopf markiert sie wieder als ungelesen. Die beiden Knöpfe neben einer Mitteilung markieren sie als gelesen und löschen sie; <strong>Alle als gelesen markieren</strong> und <strong>Alle löschen</strong> tun das für die ganze Liste. Eine Benachrichtigung auf dem Desktop hat dieselben beiden Knöpfe. Mitteilungen bleiben, bis Sie sie löschen, auch wenn <em>rangée</em> inzwischen geschlossen war. Sie liegen auf Ihrem Rechner, nicht in Ihren Sammlungen. Eine Aufgabe, die Sie selbst anhalten, ergibt keine Mitteilung.</p>
+<h3 id="erinnerungen">Erinnerungen</h3>
+<p>Der Monat beginnt mit der letzten Sicherung oder Synchronisierung, oder am letzten Tag, an dem nichts wartete: Ein heute importiertes Foto ist heute nie überfällig. Auch an eine Kopie, die nicht angeschlossen ist, wird erinnert. Ein Speicher, den ein anderer Container füllt, ergibt keine Erinnerung: Für Sie gibt es dort nichts zu tun.</p>
+<p>Eine Erinnerung verschwindet von selbst, sobald die Sicherung oder die Synchronisierung erledigt ist oder die Festplatte wieder Platz hat. Entfernen Sie sie vorher, kommt sie nach einem Monat wieder. Die Erinnerung an ein als Webseite geteiltes Album verschwindet, sobald Sie das Album aktualisieren oder nicht mehr teilen. Vorher entfernt, kommt sie nach 6 Monaten wieder.</p>
+<h3 id="auf-dem-desktop">Auf dem Desktop</h3>
+<p>Während Sie ein anderes Programm benutzen, erscheinen Probleme und erledigte Aufgaben auch als Benachrichtigung des Desktops. Ein Klick darauf holt <em>rangée</em> zurück und öffnet, worum es geht. <em>rangée</em> muss geöffnet sein: Geschlossen teilt es nichts mit.</p>
+<p>In den Einstellungen, unter <strong>Allgemein</strong>, wählen Sie, welche Mitteilungen Sie wollen, ob der Desktop sie auch zeigt, und wann eine Kopie oder eine Sicherung überfällig ist: nach 1, 3 oder 6 Monaten.</p>
+<h2 id="rückblicke">Rückblicke</h2>
+<p>Jeden Tag holt <em>rangée</em> einige Ihrer alten Fotos zurück, bis zu vier Rückblicke. Sie erscheinen als Karten auf der Startseite und als Zeilen unter <strong>Rückblicke</strong> in der linken Seitenleiste. Ein Klick spielt die Fotos eines Rückblicks, höchstens fünfzehn, als gleitendes Mosaik ab (siehe <a href="#diaschau">Diaschau</a>). Esc zeigt danach seine Seite, die wie jede andere ist: Sie können die Fotos bewerten, teilen oder im Vollbild ansehen. In den Einstellungen unter <strong>Rückblicke</strong> können Sie eine andere Diaschau wählen, oder nur die Seite.</p>
+<p>Keine KI wählt sie aus. <em>rangée</em> richtet sich nach dem, was es schon weiß: Datum, Orte, Personen, Alben, Ihre Herzen, dann seine eigene Bewertung. Mit etwas Zufall ist jeder Tag anders, aber die Auswahl bleibt den ganzen Tag gleich.</p>
+<p>Nur die besten Fotos kommen zurück: solche mit vier oder fünf Herzen, oder solche, denen <em>rangée</em> vier oder fünf Funken gegeben hat, wenn Sie kein Herz vergeben haben. Bei drei Herzen braucht ein Foto auch vier Funken, wenn es analysiert wurde. Wurde ein Album nicht analysiert, kennt <em>rangée</em> seine besten Fotos nicht und wählt zufällig: Analysieren Sie es für bessere Rückblicke.</p>
+<h3 id="was-zurückkommt">Was zurückkommt</h3>
+<ul>
+<li><strong>Am selben Tag</strong>: Fotos, die um dasselbe Datum entstanden sind, vor einem Jahr oder früher. Drei Fotos genügen; alle anderen Rückblicke brauchen ein Album, einen Ort oder eine Zeit mit acht.</li>
+<li><strong>Personen im Lauf der Jahre</strong>: jemand, den Sie benannt haben, in mindestens zwei verschiedenen Jahren.</li>
+<li><strong>Menschen, die oft zusammen sind</strong>: mindestens zwei Personen, die Sie benannt haben, an mindestens drei verschiedenen Tagen auf denselben Fotos. Wer über die meisten Jahre zusammen ist, kommt zuerst.</li>
+<li><strong>Reisen und Alben</strong>: ein Album oder einige Tage in einer Stadt, mindestens sechs Monate alt.</li>
+<li><strong>Jahre und Jahreszeiten</strong>: ein Jahr oder eine Jahreszeit, die vorbei ist. Das endende Jahr zählt ab dem 26. Dezember.</li>
+</ul>
+<p>Ein gezeigter Rückblick ruht drei Monate, solange es andere gibt. Gibt es nichts zu zeigen, gibt es keine Karte. Videos, Fotos ohne Aufnahmedatum und für den Papierkorb markierte Fotos kommen nie zurück. Ein Rückblick enthält nie zwei Fotos, die fast dasselbe zeigen, und nie zwei, die innerhalb einer Minute entstanden sind: Lieber ist er kurz. Bleiben weniger als drei Fotos, gibt es keinen Rückblick.</p>
+<h3 id="einen-rückblick-oder-eine-person-ausblenden">Einen Rückblick oder eine Person ausblenden</h3>
+<p>Manche Fotos lässt man besser ruhen. Die Schaltfläche mit den drei Punkten auf einer Karte bietet <strong>Diesen Rückblick nicht mehr zeigen</strong> an, und bei jemandem, diese Person nicht mehr zu zeigen. Die Fotos einer ausgeblendeten Person kommen in keinem Rückblick zurück, bleiben aber in ihren Alben. Die Einstellungen führen unter <strong>Rückblicke</strong> auf, was Sie ausgeblendet haben; <strong>Wieder zeigen</strong> holt es zurück. Dort wählen Sie auch, welche Arten Sie wollen, oder schalten alle Rückblicke aus.</p>
+<p>Was gezeigt wurde und was Sie ausgeblendet haben, liegt auf Ihrem Rechner, nicht in Ihren Sammlungen.</p>
+<h3 id="die-kleine-zeile-unter-dem-titel">Die kleine Zeile unter dem Titel</h3>
+<p>Sie nennt die Daten oder die Anzahl der Fotos. Wenn Sie möchten, kann ein Modell sie schreiben und sagen, was die Fotos zeigen: Schalten Sie in den Einstellungen unter <strong>Rückblicke</strong> <strong>Die kleine Zeile vom LLM schreiben lassen</strong> ein. Das ist anfangs ausgeschaltet und braucht Ollama. Das Modell für Beiträge schreibt die Zeile anhand der Bildunterschriften, nie anhand der Fotos. Ein Rückblick mit weniger als drei verschiedenen Bildunterschriften behält seine einfache Zeile. Zeigen Sie mit der Maus auf eine Karte, um zu sehen, welches Modell die Zeile geschrieben hat. Wie alles, was ein Modell schreibt, kann sie falsch sein.</p>
+<h2 id="fotos-durchsehen">Fotos durchsehen</h2>
+<h3 id="die-linke-seitenleiste">Die linke Seitenleiste</h3>
+<p>Sie führt die Sammlung nach Alben, Datum, Rückblicken, Orten, Personen, Stichwörtern und Kameras auf. Ein Klick auf <strong>Alben</strong> öffnet die Seite der Alben, einer auf <strong>Datum</strong> die Zeitleiste, einer auf <strong>Rückblicke</strong> die Karten des Tages, einer auf <strong>Orte</strong> die Karte und einer auf <strong>Stichwörter</strong> die Stichwortwolke.</p>
+<p><strong>Alben</strong> zeigt die Alben nach Jahr, das neueste zuerst. Dieses ist anfangs offen, die anderen sind zugeklappt: Der Pfeil öffnet sie. Ein Klick auf ein Jahr zeigt alle seine Fotos. Ein Album über mehrere Jahre steht über den Jahren. Fotos ohne Album stehen am Ende ihres Jahres, nach Tag. Ein Album mit mehreren Ordnern ist ein Baum: das Album, dann seine Jahre, Monate und Tage.</p>
+<p>Der kleine Knopf rechts von <strong>Alben</strong> sortiert sie: nach Datum, nach Name, nach Anzahl der Fotos oder nach dem Durchschnitt der Herzen, die Sie vergeben haben, auf- oder absteigend. Außer beim Datum verschwinden die Jahre: Die Alben bilden eine einzige Liste, und die Fotos ohne Album stehen zusammen an ihrem Ende, unter <strong>Kein Album</strong>. Großbuchstaben und Akzente zählen bei einem Namen nicht. Ein Album, in dem kein Foto Herzen hat, kommt zuletzt; lassen Sie den Zeiger auf einem Album, um seinen Durchschnitt zu lesen. Die automatische Bewertung wird nicht angeboten: Sie vergleicht die Fotos eines Albums miteinander, sodass jedes Album etwa denselben Durchschnitt hat.</p>
+<p><strong>Datum</strong> zeigt die Jahre, ihre Monate, dann die Tage jedes Monats. Der Knopf rechts davon stellt die ältesten oder die neuesten an den Anfang.</p>
+<h3 id="das-adressfeld">Das Adressfeld</h3>
+<p>Oben im Fenster. Geben Sie einen Teil eines Albumnamens, ein Datum wie <code>2026-08</code>, eine Suche oder einen Befehl wie <code>import</code> ein und drücken Sie dann die Eingabetaste. Zurück und Vor arbeiten wie in einem Webbrowser, und für jede Seite lässt sich ein Lesezeichen setzen. <strong>Startseite</strong> und <strong>Verlauf</strong> stehen links davon, nach Zurück und Vor. Rechts davon stehen <strong>Lesezeichen</strong>, <strong>Importieren</strong>, <strong>Einstellungen</strong>, die Glocke und das Menü. Was geplant und noch nicht gebaut ist, steht grau an seinem künftigen Platz.</p>
+<p><strong>Dokumentation</strong>, im Menü und auf der Startseite, öffnet diesen Text in einem eigenen Fenster, das über dem von <em>rangée</em> bleibt. Links steht das Inhaltsverzeichnis. Die Liste oben ändert die Sprache: <strong>Automatisch</strong> ist die von <em>rangée</em>.</p>
+<p>Das Feld oben links, oder Strg+F, durchsucht den Text. Es findet die Texte, die alle eingegebenen Wörter enthalten; der Anfang eines Wortes genügt, Akzente und Großschreibung spielen keine Rolle. Eingabe geht zum nächsten, Umschalt+Eingabe zum vorigen. Das Inhaltsverzeichnis behält nur die Teile, in denen etwas gefunden wurde.</p>
+<h3 id="die-zeitleiste">Die Zeitleiste</h3>
+<p>Alle Fotos der Sammlung auf einer Seite, die ältesten zuerst oder die neuesten: Der Knopf rechts von <strong>Datum</strong> wählt es. Das erste Foto jedes Tages trägt sein Datum. Vorschaubilder werden erst gelesen, wenn die Seite bei ihnen ankommt; eine Sammlung mit Zehntausenden von Fotos öffnet sich deshalb so schnell wie eine kleine.</p>
+<h3 id="das-lineal">Das Lineal</h3>
+<p>In der Zeitleiste und auf der Seite eines Jahres, eines Monats oder eines Tages zeigt ein Lineal zwischen den Fotos und der Bildlaufleiste die Zeit vom ersten Foto der Seite bis zum letzten.</p>
+<ul>
+<li>Datum und Uhrzeit des ersten und des letzten Fotos stehen immer an den beiden Enden. Das älteste ist oben, wenn die ältesten Fotos zuerst kommen.</li>
+<li>Eine Marke zeigt das Datum der Fotos, die Sie gerade ansehen, und wandert beim Blättern mit. Um sie herum ist die Zeit gedehnt, damit man Tage und Stunden lesen kann. Überall sonst ist sie gleichmäßig: Ein Jahr braucht so viel Platz wie ein anderes, mit Fotos oder ohne.</li>
+<li>Die grauen Balken sagen, wann Sie fotografiert haben: ein Balken pro Tag, länger bei mehr Fotos. Kein Balken: kein Foto an diesem Tag. Auf einer Seite mit wenigen Tagen gibt es einen Balken pro Stunde.</li>
+<li>Klicken Sie auf ein Datum oder ziehen Sie am Lineal entlang, um dorthin zu gelangen.</li>
+</ul>
+<h3 id="die-seite-der-alben">Die Seite der Alben</h3>
+<p>Eine Tabelle aller Alben: ihr Datum, ihre Fotos, ihre Größe, wie viele Fotos analysiert und wie viele für den Papierkorb markiert sind. Für jede Kopie sagt eine Spalte, ob das Album dort ist; für jeden Speicher sagt eine Spalte, wie es um seine Sicherung steht und was sie kostet. Beide lassen Sie wählen, ob das Album dorthin geht. Ein Klick auf ein Album öffnet es; ein Klick auf den Titel einer der ersten Spalten sortiert die Tabelle. Die Spalte <strong>3-2-1-Regel</strong> sagt, ob jedes Album ihr folgt.</p>
+<h3 id="die-fotoliste">Die Fotoliste</h3>
+<ul>
+<li>Die Fotos werden als Raster von Bildern gezeigt; ein Schieberegler unten rechts legt ihre Größe fest. Ganz rechts steht in jeder Zeile ein einziges Foto.</li>
+<li>Links und Rechts machen die Fotos kleiner oder größer. Oben und Unten gehen eine Zeile hinauf oder hinunter. Bild auf und Bild ab gehen zum vorigen oder nächsten Foto, eines nach dem anderen.</li>
+<li>Darüber ändert die erste Zeile, was zu sehen ist: Fotos, Videos oder beides, ähnliche Fotos zusammen oder getrennt, mit oder ohne Qualität. Jede Wahl ist ein Kästchen zum Ankreuzen; Fotos und Videos lassen sich nicht beide ausblenden. Die zweite wirkt auf die ausgewählten Fotos: Bewertung, Farbmarkierung, <strong>Vergleichen</strong>, <strong>Analysieren</strong>, <strong>Teilen</strong>, <strong>Kopieren</strong>, <strong>Verschieben</strong>, <strong>Öffnen mit</strong> und der Papierkorb. Ein Rechtsklick auf ein Foto bietet dasselbe an.</li>
+<li>Zeigen Sie auf ein Foto, um seine Größe, sein Datum, sein Album und den Zeitpunkt der letzten Überprüfung zu erfahren.</li>
+<li>Der Haken unten rechts an einem Foto wählt es zusätzlich zu den bereits ausgewählten aus. Sind mehrere ausgewählt, fügt ein Klick auf ein weiteres es hinzu, und ein Klick auf ein ausgewähltes nimmt es heraus. Umschalt und ein Klick wählen alle Fotos vom zuletzt ausgewählten bis zu diesem aus. Esc hebt die ganze Auswahl auf.</li>
+<li>Ein Doppelklick öffnet das Foto: in <em>rangée</em> oder in dem Programm, das in den Einstellungen gewählt ist.</li>
+</ul>
+<h3 id="eine-seite-filtern">Eine Seite filtern</h3>
+<p><strong>Filtern</strong>, in der ersten Zeile über den Fotos, zeigt nur bestimmte Fotos der Seite: nach Ihrer Bewertung (so viele Herzen oder mehr, oder keine), nach der automatischen Bewertung (so viele Funken), nach Farbmarkierung, Kamera, Objektiv, Stichwort und Person. Angeboten wird, was die Fotos der Seite haben.</p>
+<ul>
+<li>Ein Foto muss jeder Art von Angabe entsprechen. Von mehreren Markierungen, Kameras, Objektiven, Stichwörtern oder Personen genügt eines.</li>
+<li>Die Stichwörter bilden einen Baum, wie in der linken Seitenleiste. Ein Pfeil öffnet einen Zweig oder eine Gruppe; das Kästchen wählt alle Stichwörter darunter und zeigt einen Strich, wenn nur einige gewählt sind.</li>
+<li>Sind es mehr als zehn, stehen die Personen in Gruppen von höchstens zehn, in alphabetischer Reihenfolge. Eine Gruppe trägt die ersten Buchstaben ihrer ersten und ihrer letzten Person, etwa <strong>BEN…CHL</strong>. Sie lässt sich öffnen und ankreuzen wie eine Gruppe von Stichwörtern.</li>
+<li>Der Titel sagt, wie viele Fotos gezeigt werden, etwa „12 von 340 Fotos“. <strong>Filter aufheben</strong> zeigt wieder alle; der Wechsel zu einer anderen Seite ebenso.</li>
+<li>Ein Foto, das Sie bei aktivem Filter bewerten oder markieren, bleibt da, bis Sie den Filter oder die Seite wechseln.</li>
+<li>Was auf die ganze Seite wirkt, wie <strong>Analysieren</strong> ohne Auswahl oder der Papierkorb, wirkt nur auf die gezeigten Fotos.</li>
+</ul>
+<h3 id="ein-einzelnes-foto">Ein einzelnes Foto</h3>
+<p>Der Betrachter zeigt das Foto so groß wie das Fenster. Die Pfeile führen zum vorherigen und zum nächsten Foto; Strg und das Mausrad, oder zwei Finger auf einem Touchpad, vergrößern es. Ein Video öffnet sich genauso, mit einer Wiedergabetaste und einer Zeitleiste: Die Leertaste startet oder pausiert es.</p>
+<p>Die Bildschirm-Schaltfläche oder F11 zeigt das Foto allein auf dem ganzen Bildschirm; aus der Liste öffnet F11 so das ausgewählte Foto, ebenso das Bildschirmsymbol oben rechts auf dem Foto unter dem Mauszeiger. Die Pfeile und die Tasten 0 bis 5 funktionieren dort; sobald Sie eine dieser Tasten drücken, sind die Herzen und die Funken zu sehen, bis Sie das Vollbild verlassen. F11 oder Escape führt zum Fenster zurück.</p>
+<h3 id="diaschau">Diaschau</h3>
+<p><strong>Diaschau</strong>, in der unteren Leiste neben dem Regler für die Größe der Bilder, spielt die Fotos der Seite auf dem ganzen Bildschirm ab. Sind mehrere ausgewählt, werden nur diese gezeigt; ist eines ausgewählt, beginnt sie damit. Videos werden ausgelassen. Nach dem letzten Foto beginnt sie von vorn, und der Bildschirm schaltet sich nicht ab.</p>
+<p>Der kleine Pfeil neben dem Knopf bietet drei Arten an; <em>rangée</em> merkt sich die zuletzt benutzte:</p>
+<ul>
+<li><strong>Fotos</strong>: Jedes Foto wird ganz gezeigt und bewegt sich nicht.</li>
+<li><strong>Bewegte Fotos</strong>: Jedes Foto füllt den Bildschirm und kommt näher, entfernt sich oder gleitet, auf die Gesichter zu, wenn <em>rangée</em> welche gefunden hat. Seine Ränder können den Bildschirm verlassen.</li>
+<li><strong>Gleitendes Mosaik</strong>: Verschieden große Fotos füllen ein Raster aus drei mal drei Feldern. Andere gleiten an ihren Platz, meist eines nach dem anderen, mal hier, mal dort. Bei weniger als zehn Fotos ist das Raster kleiner, damit keines zweimal zu sehen ist. Die Ränder eines Fotos können beschnitten sein; Gesichter bleiben sichtbar, wenn <em>rangée</em> sie gefunden hat.</li>
+</ul>
+<p>Der Titel der Seite oder des Rückblicks steht über dem ersten Foto, bei allen drei Arten. Darunter steht, wann die Fotos aufgenommen wurden, oder wie viele es sind, wenn der Titel ein Datum ist.</p>
+<p>Unten rechts steht der Name des Ortes, an dem ein Foto aufgenommen wurde, wenn das Foto seine Position enthält. Das Mosaik zeigt ihn nicht: Es hat mehrere Fotos zugleich.</p>
+<p>Die Leertaste hält an. Die Pfeile links und rechts gehen zum vorigen und nächsten Foto oder lassen ein Foto des Mosaiks kommen oder gehen. 1, 2 und 3 wechseln die Art, und Esc führt zurück zur Seite. Eine Bewegung der Maus zeigt eine Leiste mit denselben Möglichkeiten.</p>
+<p>Wie lange jedes Foto bleibt, von 1 bis 12 Sekunden, wird in den Einstellungen unter <strong>Allgemein</strong> gewählt. Anfangs sind es 3 Sekunden. Das Mosaik wechselt entsprechend schneller oder langsamer.</p>
+<h4 id="musik">Musik</h4>
+<p>Diaschauen spielen Musik in zufälliger Reihenfolge, sobald Sie sie heruntergeladen haben: Unter <strong>Allgemein</strong> in den Einstellungen zeigt <strong>Musik herunterladen</strong> die Stücke, jedes mit Urheber und Lizenz, und wartet, bis Sie diese annehmen. Im Moment gibt es zwei gemeinfreie Klavierstücke: Weitere kommen später.</p>
+<p>Von wem ein Stück ist, steht kurz da, wenn es beginnt. Es steht wieder da, wenn Sie die Maus bewegen. Klicken Sie auf den Titel, den Urheber oder die Lizenz, um die Seite dazu zu öffnen: Die Diaschau hält dann an. Der Lautsprecher in der Leiste oder M schaltet die Musik aus und ein; hält die Diaschau an, hält auch sie an. Die ganze Liste mit ihren Links steht in <strong>Info zu rangée</strong> unter <strong>Rechtshinweis</strong>. Für wieder stumme Diaschauen drücken Sie <strong>Musik löschen</strong> in dem Fenster, in dem Sie sie heruntergeladen haben.</p>
+<h3 id="mosaik">Mosaik</h3>
+<p><strong>Mosaik</strong>, neben <strong>Diaschau</strong>, vereint mehrere Fotos in einem Bild, um es zu drucken, zu verschicken oder zu behalten. Sind zwei oder mehr Fotos ausgewählt, nimmt es diese; sonst die 30 besten der Seite, nach Ihren Herzen, dann nach der automatischen Bewertung, und nur eines von denen, die sich ähneln. Sie können weniger verlangen oder mehr, bis zu 200; sind mehr ausgewählt, nimmt es die 200 besten davon. Es geht auch mit einem Rückblick. Videos und Fotos, die für den Papierkorb markiert sind, werden ausgelassen.</p>
+<p>Alle Felder des Rasters sind gleich groß. Ein Foto nimmt eines ein, oder zwei neben- oder übereinander. Es wird beschnitten, um sie zu füllen, aber nie durch die Augen oder den Mund einer Person: Ein Foto, das sich nicht so weit beschneiden lässt, behält an zwei Seiten einen leeren Streifen. Mit <strong>Alle KI ausschalten</strong> weiß <em>rangée</em> nicht, wo die Gesichter sind, und zeigt jedes Foto ganz.</p>
+<p>Der Titel steht in einer Leiste unter den Fotos, in einem Feld zwischen ihnen oder nirgends. Sie können ihn ändern, ebenso die Bildunterschrift darunter. Sie nennt die Daten; mit <strong>LLM für alles einschalten</strong> schlägt ein Modell eine andere vor, wenn genug Fotos eine eigene Bildunterschrift haben. Es sieht kein Foto, und was Sie schreiben, bleibt.</p>
+<p><strong>Hintergrund</strong> ist schwarz oder weiß, zwischen den Fotos und um sie herum. Weiß passt zu einem Bild zum Drucken und braucht weniger Tinte.</p>
+<p><strong>Andere Anordnung</strong> verteilt dieselben Fotos anders. Danach:</p>
+<ul>
+<li><strong>In einem Album speichern…</strong>: Das Mosaik wird ein Foto des Albums, das Sie wählen; es wird also mit ihm angezeigt, geteilt, kopiert und gesichert. Es bekommt das Datum seines neuesten Fotos. <em>rangée</em> setzt nie eines seiner Mosaike in ein anderes, auch nicht in einen Rückblick.</li>
+<li><strong>Kopieren</strong>: um es in eine Nachricht oder ein Dokument einzufügen.</li>
+<li><strong>Exportieren…</strong>: eine JPEG-Datei im Ordner Ihrer Wahl.</li>
+</ul>
+<p>Ihre Fotos werden nicht verändert.</p>
+<h3 id="die-rechte-seitenleiste">Die rechte Seitenleiste</h3>
+<p>Strg+I zeigt, was über die ausgewählten Fotos bekannt ist: Name, Formate, Größe, Datumsangaben, Album, Position mit einer kleinen Karte und dem Namen des Ortes, was die Kamera geschrieben hat (Kamera, Objektiv, Belichtung), was <em>rangée</em> berechnet hat, und die Felder, die Sie ausfüllen können.</p>
+<p>Ist kein Foto ausgewählt, sagt die Seitenleiste etwas über die ganze Seite: wie viele Fotos, wann sie aufgenommen wurden, ihre Größe, wie viele Sie und <em>rangée</em> bewertet haben, ihre Alben, ihre Kameras und die darauf benannten Personen. Mit einem Filter gilt das für die gezeigten Fotos. Eine Karte zeigt, wo sie aufgenommen wurden. Am Ende zeigen sehr kleine Bilder die besten Fotos zuerst: nach Ihrer Bewertung, dann nach der von <em>rangée</em>. Fotos, die einem besseren ähneln, kommen zuletzt. Ein Klick auf eines führt zu diesem Foto.</p>
+<p>Bei einem Album sagt die Seitenleiste auch für jede Kopie, ob das Album dort ist, und für jeden Speicher, wie es um seine Sicherung steht und was sie kostet. Beide lassen Sie wählen, ob das Album dorthin geht.</p>
+<p>Die Seitenleiste hat neun Abschnitte: Anmerkungen, Qualität, Personen, Text im Foto, Geteilt und beschrieben, Datei, Kamera, Weitere EXIF-Felder und Ort. Ein Klick auf einen Titel klappt seinen Abschnitt ein oder auf, und jeder bleibt so, wie Sie ihn gelassen haben. Ein Abschnitt, der nichts zu sagen hat, wird nicht angezeigt. Ohne ausgewähltes Foto sind die Abschnitte Details, Orte, Teilen, Kopien und Sicherungen, Wikimedia Commons und Beste Fotos.</p>
+<h3 id="anamorphotische-objektive">Anamorphotische Objektive</h3>
+<p>Ein solches Objektiv staucht das Bild in seiner Länge. Unter <strong>Analyse</strong> haben die Einstellungen eine Tabelle dieser Objektive mit ihrem Verhältnis; <em>rangée</em> zeigt ihre Fotos dann, wie sie sein sollen, auch die kleinen Bilder. Mit 1,6 wird aus 7728×5152 7728×3220. <strong>Objektiv hinzufügen…</strong> bietet die übrigen Objektive der importierten Fotos an, und der Papierkorb nimmt ein Objektiv aus der Tabelle. Ein Objektiv, dessen Name „anamorphic“ und eine Zahl nennt, wird von selbst hinzugefügt.</p>
+<p>Die Dateien werden nie verändert. Die Verhältnisse werden in der Sammlung aufbewahrt, in <code>.rangee/LENSES</code>. Immich erhält eine korrigierte Kopie, ein JPEG, das Datum, Kamera und Position behält; Rohdateien werden unverändert gesendet. Andere Programme zeigen das Bild weiterhin gestaucht. Ein Bild, das schon mehr als doppelt so lang wie breit ist, gilt als anderswo korrigiert.</p>
+<h3 id="fotos-mit-falsch-angegebenem-objektiv">Fotos mit falsch angegebenem Objektiv</h3>
+<p>Ein Objektiv ohne Kontakte sagt der Kamera nichts: Sie schreibt das zuletzt in ihrem Menü gewählte Objektiv, das nicht das benutzte sein muss. <em>rangée</em> betrachtet die Fotos ohne Blendenangabe, und nur diese. Wenn ihre Gesichter analysiert werden, beurteilt es sie zusammen mit den Fotos, die zur gleichen Zeit entstanden:</p>
+<ul>
+<li>gestauchte oder nicht gestauchte Gesichter unterscheiden ein anamorphotisches Objektiv von den anderen;</li>
+<li>ein Gesicht, das das Bild füllt, stammt kaum von einem starken Weitwinkel;</li>
+<li>Fotos im Abstand weniger Sekunden haben dasselbe Objektiv.</li>
+</ul>
+<p>Das Foto selbst fragt dann <strong>Falsches Objektiv?</strong> und nennt das angegebene Objektiv. Darunter behält <strong>Ignorieren</strong> dieses Objektiv und beendet den Zweifel, die nächste Taste nimmt das wahrscheinliche an. <strong>Anderes</strong> listet Ihre übrigen Objektive ohne Kontakte auf, dann <strong>Kein Objektiv</strong>, für ein Foto, das keines nennen soll, und <strong>Ein neues hinzufügen…</strong>. Ein hinzugefügtes Objektiv kann sofort für die anderen Fotos gewählt werden. Eine Antwort kann auch die zur gleichen Zeit entstandenen Fotos klären.</p>
+<p>Das rechte Feld sagt auch <strong>Wahrscheinlich falsches Objektiv</strong> und warum, und bietet dieselbe Auswahl, für ein Foto oder alle ausgewählten. Bei einem Foto ohne Zweifel bietet <strong>Objektiv wählen</strong> alle an, auch das von der Kamera angegebene. Der Filter zeigt mit <strong>Wahrscheinlich falsches Objektiv</strong> nur die zweifelhaften Fotos.</p>
+<p>Die Fotodateien werden nicht verändert. Das gewählte Objektiv wird in die XMP-Datei geschrieben (<code>exifEX:LensModel</code> und <code>exif:FocalLength</code>) und überall verwendet: Listen, Suche, Filter und Verhältnis eines anamorphotischen Objektivs. Über Fotos ohne Gesicht und ohne Nachbarn zum Vergleich wird nichts gesagt, und <em>rangée</em> kann sich irren: Nichts ändert sich, bevor Sie zustimmen.</p>
+<h3 id="ein-foto-kopieren">Ein Foto kopieren</h3>
+<p><strong>Kopieren</strong>, über den Fotos oder im Menü eines Fotos, bietet zwei Kopien an:</p>
+<ul>
+<li><strong>Bild in die Zwischenablage</strong> macht aus dem Foto ein JPEG, welches Format es auch hat, zum Einfügen in eine Nachricht oder ein Dokument. Unter <strong>Allgemein</strong> sagen die Einstellungen, wie: seine maximale Größe (anfangs 2048 Pixel; die Auswahl ist die der geteilten Fotos), seine Qualität (85 %) und welche Metadaten es mitnimmt: alle, alle außer dem Ort oder keine, was die übliche Wahl ist. Sie sagen auch, wie groß ein solches Bild wird, anhand einiger Fotos der Sammlung.</li>
+<li><strong>Dateien in die Zwischenablage</strong> kopiert die Originaldateien der ausgewählten Fotos unverändert, zum Einfügen in eine Dateiverwaltung.</li>
+</ul>
+<h2 id="fotos-sortieren">Fotos sortieren</h2>
+<h3 id="herzen-und-farbmarkierungen">Herzen und Farbmarkierungen</h3>
+<p>Klicken Sie auf eines der fünf Herzen eines Fotos, um ihm so viele Herzen zu geben, ohne es vorher auszuwählen; ein Klick auf dasselbe nimmt die Herzen weg. Die Zeile über den Fotos und die rechte Seitenleiste tun dies, auch mit den Farbmarkierungen, für alle ausgewählten Fotos. Die Tasten 0 bis 5 geben den ausgewählten Fotos so viele Herzen. F1 bis F5 geben eine Farbmarkierung (Rot, Gelb, Grün, Blau, Violett); dieselbe Taste nimmt sie wieder weg. Beides geht in der Liste, im Betrachter und beim Vergleichen.</p>
+<h3 id="titel-bildunterschrift-und-stichwörter">Titel, Bildunterschrift und Stichwörter</h3>
+<p>Die rechte Seitenleiste hat für jedes ein Feld. Es wird gespeichert, wenn Sie die Eingabetaste drücken oder das Feld verlassen, für ein Foto oder für mehrere zugleich. Stichwörter werden mit Kommas dazwischen eingegeben. Die linke Seitenleiste führt jedes verwendete Stichwort auf. <em>rangée</em> kennt etwa 11.000 gängige Wörter: Es zeigt sie in Ihrer Sprache und schreibt sie in den Dateien auf Englisch, damit eine Sache nur ein Wort hat, gleich wer es geschrieben hat. „Gürtel“ wird als „belt“ geschrieben. Ein Wort, das es nicht kennt, etwa ein Name, wird so geschrieben, wie Sie es eingegeben haben.</p>
+<h3 id="stichwörter-als-baum">Stichwörter als Baum</h3>
+<p>Stichwörter werden in zehn Zweige einsortiert: Personen, Aktivität und Ereignis, Ort und Umgebung, Natur, Gegenstand, Gebäude und Kunst, Marke und Text, Aussehen, Stimmung und Nicht einsortiert. Alle außer dem letzten haben Gruppen, ein Stichwort steht also auf der dritten Ebene: Gegenstand, dann Möbel, dann <code>Stuhl</code>. Ein Klick auf einen Zweig oder eine Gruppe zeigt die Fotos; der Pfeil klappt sie auf.</p>
+<p>Ein Klick auf <strong>Stichwörter</strong> in der linken Seitenleiste zeigt sie alle in einer Wolke, in alphabetischer Reihenfolge. Je mehr Fotos ein Stichwort hat, desto größer ist es, und seine Farbe ist die seines Zweigs. Auch Zweige und Gruppen stehen darin: Zweige in sehr fetter Schrift, Gruppen in fetter, Stichwörter in dünner. Ein Klick auf ein Wort zeigt seine Fotos, und die linke Seitenleiste öffnet sich an der Stelle dieses Worts im Baum.</p>
+<ul>
+<li><em>rangée</em> kennt den Platz der 11.000 Wörter, die es vergeben kann, und sortiert sie von selbst ein, ohne Modell. Die anderen Stichwörter, etwa Namen, die Sie eingeben, sortiert das Modell ein, das Texte schreibt, allein anhand der Wörter; ohne Modell bleiben sie unter Nicht einsortiert.</li>
+<li>Um ein Stichwort zu verschieben, ziehen Sie es auf einen Zweig oder eine Gruppe, oder klicken Sie es rechts an und wählen Sie <strong>Verschieben nach…</strong>, wo Sie auch eine Gruppe anlegen können. Das Modell verschiebt es nie wieder.</li>
+<li>Der Baum wird einmal in der Sammlung aufbewahrt, in <code>.rangee/KEYWORDS</code>. Die XMP-Dateien enthalten wie bisher die einfachen Stichwörter und daneben die einsortierten mit ihren übergeordneten (<code>Object|Furniture|chair</code>), für Programme, die einen Baum zeigen. Die Namen der Zweige stehen dort immer auf Englisch.</li>
+</ul>
+<h3 id="nebeneinander-vergleichen">Nebeneinander vergleichen</h3>
+<p>Sind 2 bis 16 Fotos ausgewählt, zeigt die Taste C oder die Schaltfläche Vergleichen sie zusammen.</p>
+<ul>
+<li>Das Mausrad, die Tasten <code>+</code> und <code>-</code> oder die Schaltflächen darüber vergrößern und verkleinern; <code>*</code> zeigt wieder ganze Fotos. Ziehen verschiebt.</li>
+<li>Ist <strong>Gemeinsam vergrößern und verschieben</strong> eingeschaltet, folgen alle Fotos dem, das Sie bearbeiten. Schalten Sie es aus, um eines allein zu bewegen.</li>
+<li>Ein Klick wählt ein Foto, erkennbar an seinem Rahmen: Herzen, Markierungen und Entf wirken auf dieses Foto.</li>
+<li>Die Bildschirm-Schaltfläche oben rechts auf dem Foto unter dem Mauszeiger zeigt dieses Foto allein auf dem ganzen Bildschirm. Die Pfeile gehen dort durch die verglichenen Fotos; F11 oder Esc führt zum Vergleich zurück.</li>
+<li>Esc führt zurück zur Liste.</li>
+</ul>
+<h3 id="wegwerfen-in-zwei-schritten">Wegwerfen, in zwei Schritten</h3>
+<p><strong>Warum erst markieren?</strong> Um ein großes Shooting schnell zu sortieren. Bei Hunderten von Fotos markieren Sie die, die Sie nicht wollen, ohne bei jedem anzuhalten, um sicher zu sein. Dann überlegen Sie noch einmal: Die markierten Fotos sind noch da, neben den anderen, und eine Taste nimmt die Markierung zurück. Sie verschieben sie alle auf einmal in den Papierkorb, wenn Sie sicher sind.</p>
+<ol>
+<li value="1">Entf oder die Rücktaste <strong>markiert</strong> die ausgewählten Fotos: ein gestrichelter roter Rahmen und ein Papierkorbsymbol. Dieselbe Taste nimmt die Markierung wieder weg. Die Schaltfläche <strong>Für den Papierkorb markieren</strong> tut dies auch und heißt bei schon markierten Fotos <strong>Markierung aufheben</strong>. Sie bleiben ausgegraut an ihrem Platz.</li>
+<li value="2"><strong>In den Papierkorb verschieben</strong> verschiebt alle markierten Fotos, jedes mit allen seinen Dateien, in den Papierkorb ihres Albums. <strong>Alle Markierungen aufheben</strong> nimmt stattdessen jede Markierung weg.</li>
+</ol>
+<p><strong>Papierkorb dieses Albums…</strong>, über den Fotos eines Albums, führt auf, was sein Papierkorb enthält, stellt Fotos so wieder her, wie sie waren, und leert ihn. Den Papierkorb zu leeren ist der einzige Weg, auf dem <em>rangée</em> ein Foto aus der Sammlung löscht.</p>
+<p>Die drei Schaltflächen haben drei Symbole: ein geschlossener Papierkorb markiert, ein Pfeil in einen Papierkorb verschiebt, und ein Pfeil aus einem Papierkorb öffnet den Papierkorb.</p>
+<h3 id="alben">Alben</h3>
+<p>Ein Rechtsklick in der Albumliste legt ein neues Album an, benennt eines um oder löscht eines nach Rückfrage. Was Kopieren und Löschen tun, steht weiter unten. Fotos, die aus der Liste auf ein Album gezogen werden, wandern mit allen ihren Dateien dorthin; Bilddateien, die von anderswo auf ein Album gezogen werden, werden in das Album importiert.</p>
+<p><strong>Verschieben</strong>, über den Fotos oder in ihrem Menü, fragt, in welches Album die ausgewählten Fotos kommen: Tippen Sie einen Teil seines Namens oder den Namen eines neuen Albums. <strong>Kein Album</strong> legt sie zurück in die Ordner nach Tag. Ein Foto ist nur in einem Album, es verlässt also das bisherige. Was Sie und <em>rangée</em> darüber wissen, geht mit. Ein Foto bleibt, wo es ist, wenn das Album schon eines mit diesem Namen enthält.</p>
+<p><strong>Rückgängig</strong>, unten im Fenster, legt die Fotos zurück, auch gezogene. Es bleibt da, bis <em>rangée</em> etwas anderes zu sagen hat. Ein für sie angelegtes, nun leeres Album kommt in den Papierkorb der Sammlung.</p>
+<h3 id="alben-und-die-anderen-sammlungen">Alben und die anderen Sammlungen</h3>
+<p><em>rangée</em> merkt sich die Alben jeder Sammlung, die es geöffnet hat, mit je vier kleinen Bildern. Alben, die keine offene Sammlung enthält, sind grau, in der linken Seitenleiste und auf der Seite der Alben. Das Auge neben <strong>Alben</strong> zeigt oder verbirgt sie.</p>
+<p>Ein Klick auf ein graues Album öffnet eine Seite darüber: seine Bilder, die Sammlungen und die Online-Sicherungen, die es enthalten, und ob es der 3-2-1-Regel folgt. Ist eine dieser Sammlungen verbunden, zeigt <strong>Diese Sammlung und das Album öffnen</strong> es an; Ihre neuen Fotos kommen weiter in die Import-Sammlung. Die rechte Seitenleiste sagt für die Alben der offenen Sammlungen, wie es um die 3-2-1-Regel steht.</p>
+<p>Im Menü eines Albums, mit einem Rechtsklick:</p>
+<ul>
+<li><strong>In eine andere Sammlung kopieren</strong> kopiert es auf eine verbundene Kopie der Sammlung. Bei einem grauen Album holt <strong>In diese Sammlung kopieren</strong> es hierher.</li>
+<li><strong>Dieses Album löschen…</strong> fragt, wo. <strong>Nur aus dieser Sammlung löschen</strong> liest jedes Foto in einer anderen verbundenen Sammlung, die das Album enthält, noch einmal und löscht es dann hier endgültig. Ein Foto, das dort fehlt oder beschädigt ist, bleibt hier. <strong>Überall löschen</strong> legt das Album in den Papierkorb dieser Sammlung und der verbundenen Kopien. Es kann dann nur noch von Hand zurückgeholt werden. Nicht angeschlossene Kopien folgen bei ihrer nächsten Synchronisierung, und Online-Sicherungen behalten es.</li>
+<li><strong>Nicht verbundene Sammlungen mit diesem Album vergessen…</strong> lässt <em>rangée</em> diese Kopien nicht mehr zählen. Bei einem grauen Album nimmt <strong>Dieses Album vergessen…</strong> es aus der Liste. Es wird kein Foto gelöscht, und das Vergessene kommt zurück, wenn die Sammlung wieder verbunden wird.</li>
+</ul>
+<p>Ein Album kopieren oder nur aus dieser Sammlung löschen synchronisiert die beiden Sammlungen ganz, nicht nur dieses Album. <strong>Nur aus dieser Sammlung löschen</strong> ist grau in einer Sammlung, die alle Alben behält, und wenn keine andere Sammlung mit diesem Album verbunden ist.</p>
+<h2 id="was-rangée-aus-fotos-berechnet">Was <em>rangée</em> aus Fotos berechnet</h2>
+<p>Für ein Album können vier Vorgänge laufen. Jeder wird auf der Seite Importieren verlangt oder später über das Menü eines Albums.</p>
+<h3 id="qualität-und-ähnliche-fotos">Qualität und ähnliche Fotos</h3>
+<p>Das hilft beim Sortieren, wenn es viele Fotos sind. Nach einer Serienaufnahme oder einem Tag mit Hunderten von Fotos sehen zehn Bilder oft gleich aus. Um das scharfe zu finden, auf dem niemand blinzelt, müsste man sie einzeln öffnen. <em>rangée</em> sieht sie sich vorher alle an: Es gruppiert die ähnlichen, stellt das beste an den Anfang und zeigt, welche unscharf oder zu dunkel sind oder geschlossene Augen zeigen. Es ist nur eine Hilfe. Es wirft nichts weg: Sie wählen, und ein unscharfes Foto ist vielleicht gerade das, das Sie lieben.</p>
+<p>Jedes Foto wird an einem verkleinerten Bild gemessen: wie scharf es ist, wie viel davon zu hell oder zu dunkel ist und, wenn ein Gesicht gefunden wird, wie scharf seine Augen sind und wie breit sein Lächeln ist. Die Fotos eines Albums werden dann miteinander verglichen und erhalten 1 bis 5 Funken, das beste immer 5.</p>
+<ul>
+<li>Die Funken werden als Reihe von fünf gezeichnet, erst gefüllte, dann leere. Die Herzen, die Sie vergeben, sind eine Reihe von fünf darüber. Sie sind leer, wenn Sie keine vergeben haben.</li>
+<li>Fotos eines Albums, die höchstens eine Minute nacheinander entstanden sind und deren Bilder bis auf eine kleine Verschiebung übereinstimmen, bilden eine Gruppe <strong>ähnlicher Fotos</strong>, und jedes zeigt, wie viele es sind (<code>≈ 7</code>).</li>
+<li><strong>Gruppe</strong>, über den Fotos, stellt die Fotos einer Gruppe nebeneinander, jedes in einem Rahmen derselben Farbe. Das erste sagt, wie viele es sind. Das beste kommt zuerst. Kein anderes Foto steht in ihrer Zeile. Nichts ist verborgen: Sie sehen alle und wählen selbst. Ein Klick auf das Schild wählt die ganze Gruppe aus, C vergleicht sie dann. Ohne Häkchen bleibt jedes Foto an seiner Zeit.</li>
+<li>Die Einstellungen haben einen Schieberegler dafür, wie ähnlich sich Fotos sein müssen.</li>
+</ul>
+<p>Was gemessen wurde, ist an zwei Stellen zu sehen:</p>
+<ul>
+<li>Der Abschnitt <strong>Qualität</strong> der rechten Seitenleiste hat ein Netzdiagramm und elf Balken, dann ein Histogramm der Farben. Drei der Balken betreffen das Gesicht, wenn es eines gibt: wie scharf die Augen sind, wie offen sie sind, und das Lächeln. In einer Gruppe zählen die am weitesten geschlossenen Augen: Eine Person, die nach unten schaut, genügt.</li>
+<li><strong>Qualität</strong>, über den Fotos, legt dasselbe über jedes Foto der Liste, mit seinen Farben darunter. Jeder Klick, oder Q, wechselt von nichts zum Netz, dann zu den Balken, dann wieder zu nichts; das Kästchen zeigt, was gilt. Bei einem einzeln geöffneten Foto, auch im Vollbild, steht es unten links.</li>
+</ul>
+<p>Jeder Balken vergleicht das Foto nur mit seinem Album. Das schlechteste des Albums hat einen winzigen roten Balken, das beste einen vollen grünen. Dazwischen wird der Balken länger und geht von Rot über Gelb zu Grün. Ein Balken ist keine Note: In einem Album voller scharfer Fotos hat das am wenigsten scharfe trotzdem einen roten.</p>
+<p>Mit dem Netz oder den Balken zeigen kleine Quadrate auf dem Foto, was gemessen wurde: eines um jedes Auge und eines um den Mund des Hauptgesichts. Ihre Farbe ist die des Balkens: Rot für die am weitesten geschlossenen Augen oder das kleinste Lächeln des Albums, dann Gelb, und Grün für die besten. Auf einem Gruppenfoto haben die Augen jedes Gesichts, das deutlich genug ist, ihre Quadrate. Für Fotos, die analysiert wurden, bevor <em>rangée</em> Quadrate zeichnete, wählen Sie einmal <strong>Analysieren</strong>, dann <strong>Was fehlt</strong>.</p>
+<p>Zwei weitere Balken stammen vom Foto in voller Größe und von der Kamera. <strong>Wenig Korn</strong> betrachtet die glatten Stellen des Bildes. Er sagt nichts, wenn die Kamera Korn hinzufügen sollte, wie bei einem Film. <strong>Gerade</strong> sagt, um wie viel Grad die Kamera geneigt war. Nur manche Kameras schreiben das, etwa die Fujifilm X-T6. Es wird nur gezeigt und zählt nie für die Funken.</p>
+<p>Die Prozentzahl auf dem Foto, auch in der rechten Seitenleiste, ist seine <strong>durchschnittliche Bewertung</strong>: alle Messungen zusammen, wobei die Schärfe des Motivs und die Augen am meisten zählen. Die Funken werden daraus vergeben.</p>
+<p>Ein Foto mit ähnlichen Fotos zeigt auch seinen Rang unter ihnen: <code>#2/5 · 73 %</code> ist das zweitbeste von fünf. Der Prozentwert sagt, wie gut es nur neben diesen fünf ist, alle Messungen zusammengenommen.</p>
+<h3 id="personen-finden">Personen finden</h3>
+<p>In jedem Foto wird nach Gesichtern gesucht; sie werden aufbewahrt, um sie nach Person zu gruppieren. Siehe <a href="#personen">Personen</a>.</p>
+<h3 id="text-lesen">Text lesen</h3>
+<p><em>rangée</em> liest, was auf Ihren Fotos geschrieben steht: Schilder, Speisekarten, Plakate, Fahrkarten. Danach finden Sie ein Foto über ein Wort, das Sie darauf gesehen haben. Siehe <a href="#suchen">Suchen</a>.</p>
+<ul>
+<li>Die rechte Seitenleiste zeigt unter <strong>Text im Foto</strong>, was gelesen wurde, mit einer Schaltfläche zum Kopieren.</li>
+<li>Dieser Text wird getrennt aufbewahrt. Er kommt nie in Ihre Titel, Bildunterschriften oder Stichwörter und auch nicht in die XMP-Dateien.</li>
+<li><em>rangée</em> liest Sprachen in lateinischer Schrift, Chinesisch und Japanisch. Andere Schriften, etwa Koreanisch, Arabisch oder Russisch, liest es nicht.</li>
+<li>Es macht Fehler: ein falscher Buchstabe, ein zerteiltes Wort, übersehener kleiner oder unscharfer Text. Die Suche lässt einige falsche Buchstaben zu.</li>
+<li>Das dauert etwa 2 Sekunden pro Foto. Deshalb ist das Feld auf der Seite Importieren am Anfang nicht angehakt. Videos werden nicht gelesen.</li>
+<li>Auch was auf dem Foto eines Passes oder eines Briefs steht, wird auffindbar. Es bleibt in Ihren Sammlungen und in Ihren Kopien.</li>
+<li>Gelesen wird von einem kleinen Modell in <em>rangée</em>, PP-OCRv5, nicht von einem LLM. In unseren Tests schrieben die LLM manchmal Wörter, die nicht auf dem Foto standen.</li>
+</ul>
+<h3 id="fotos-beschreiben">Fotos beschreiben</h3>
+<p>Ein Modell, das Bilder sieht, schreibt für jedes Foto einen Titel (wenige Wörter), eine Bildunterschrift (einen sachlichen Satz) und bis zu zwölf Stichwörter. <em>rangée</em> enthält kein solches Modell: Es fragt <a href="https://ollama.com">Ollama</a>, ein eigenes Programm, das Modelle auf Ihrem Rechner ausführt. Die Einstellungen führen die Modelle auf, die Ollama bereithält und die ein Bild ansehen können. <a href="ai.html#ollama-installieren">So wird es installiert</a>.</p>
+<ul>
+<li>Nur ein leerer Titel, eine leere Bildunterschrift und leere Stichwörter werden gefüllt: Was Sie eingegeben haben, wird nie ersetzt. Fotos, die beschrieben wurden, bevor <em>rangée</em> Titel schrieb, erhalten einen, wenn Sie <strong>Analysieren › Was fehlt</strong> wählen.</li>
+<li>Fotos, die fast dasselbe Bild zeigen, erhalten eine gemeinsame Beschreibung, die für das schärfste geschrieben wird. Das ist strenger als bei ähnlichen Fotos.</li>
+<li>Das Modell darf nur Wörter der Liste von Open Images verwenden: Aus „belts“ wird „belt“, und ein Wort, das nicht in der Liste steht, entfällt. Ein Wort ohne Übersetzung wird auf Englisch gezeigt.</li>
+<li>Die rechte Seitenleiste nennt das Modell, das einen Text geschrieben hat. Ein Text, den Sie geändert haben, ist von da an Ihrer.</li>
+</ul>
+<h3 id="wählen-was-ki-tut">Wählen, was KI tut</h3>
+<p>KI tut in <em>rangée</em> vier Dinge. Sie wählen, welche sie tun darf.</p>
+<ul>
+<li><strong>Gesichter erkennen</strong>: Sie findet die Gesichter in Ihren Fotos, fasst die Fotos derselben Person zusammen und erkennt Lächeln und offene Augen. Das ist Teil von <em>rangée</em>: Es ist nichts zu installieren.</li>
+<li><strong>Lesen</strong>: Sie liest, was auf Ihren Fotos geschrieben steht, etwa auf einem Schild oder einer Speisekarte, damit Sie die Fotos darüber wiederfinden. Auch das ist Teil von <em>rangée</em>.</li>
+<li><strong>Verstehen</strong>: Sie sieht ein Foto an und findet seine Stichwörter, ordnet die Stichwörter, die Sie eingegeben haben, versteht die Sätze, die Sie in die Adressleiste eingeben, hilft Ihnen, Skripte zu schreiben, und beantwortet die Fragen Ihrer Skripte.</li>
+<li><strong>Texte schreiben</strong>: Sie schreibt Bildunterschriften, Titel und den Text Ihrer Beiträge, übersetzt sie, und kann eine Zeile zu Ihren Rückblicken schreiben. Eine KI, die versteht und schreibt, heißt LLM. Sie läuft in Ollama, einem eigenen Programm, das Sie installieren.</li>
+</ul>
+<p>Die Einstellungen bieten unter KI vier Möglichkeiten:</p>
+<ul>
+<li><strong>Alle KI ausschalten</strong>: KI erkennt keine Gesichter, liest keinen Text auf Fotos und schreibt nichts. Sie schreiben Bildunterschriften, Stichwörter und Beiträge selbst.</li>
+<li><strong>LLM ausschalten</strong>: KI erkennt Gesichter und liest den Text auf Fotos, schreibt aber nichts. Sie schreiben Bildunterschriften, Stichwörter und Beiträge selbst. Ollama wird nicht verwendet.</li>
+<li><strong>LLM einschalten, aber nicht zum Schreiben von Texten</strong>: KI erkennt Gesichter und liest den Text auf Fotos. Das LLM findet und ordnet Stichwörter, versteht, was Sie in die Adressleiste eingeben, und hilft bei Skripten. Sie schreiben Bildunterschriften, Titel und Beiträge selbst. Ollama muss installiert sein.</li>
+<li><strong>LLM für alles einschalten</strong>: Dasselbe, und das LLM schreibt auch Texte: Bildunterschriften, Titel, Beiträge und die Zeilen der Rückblicke. Ollama muss installiert sein.</li>
+</ul>
+<img src="ai.svg" alt="Was KI in rangée tut, je nach Ihrer Wahl" width="1000" height="976">
+<p>Schärfe, Licht, die automatische Bewertung und ähnliche Fotos funktionieren in allen vier Fällen: Sie werden berechnet, ohne KI. KI auszuschalten löscht nichts: Namen, Bildunterschriften und Stichwörter bleiben.</p>
+<p>Was die ausgeschaltete KI braucht, wird ebenfalls ausgeschaltet. Ein kleiner Text darunter sagt, warum, mit einem Link zu dieser Wahl. Schalten Sie die KI wieder ein, ist alles wieder so, wie Sie es eingestellt hatten, und die wartenden Alben gehen weiter.</p>
+<p>In allen vier Fällen läuft die KI nur auf Ihrem Rechner. Kein Foto und kein Text wird an eine KI im Internet gesendet. Nur Sie können das ändern, indem Sie unter Ollama die Adresse eines anderen Rechners eingeben. Die einzige andere Ausnahme ist <a href="#einen-ki-assistenten-hereinlassen">ein eigener KI-Assistent</a>, wenn Sie ihn Ihre Fotos ansehen lassen.</p>
+<p><a href="ai.html">KI-Werkzeuge für <em>rangée</em></a> erklärt, wie man Ollama installiert, welche Modelle zur Wahl stehen, welche Sprachen sie schreiben und was die Temperatur ist.</p>
+<h3 id="verlangen-wiederholen-entfernen">Verlangen, wiederholen, entfernen</h3>
+<ul>
+<li><strong>Analysieren</strong>, dann <strong>Was fehlt</strong>, über den Fotos, oder die Taste A startet die vier Vorgänge für die ausgewählten Fotos, oder für alle angezeigten, wenn keines ausgewählt ist. Nur was fehlt, wird berechnet.</li>
+<li>Ein noch nicht analysiertes Foto zeigt fünf graue Funken: Ein Klick darauf analysiert dieses Foto. Sobald seine Qualität bekannt ist, nehmen sie die Akzentfarbe an, und einer bis fünf sind gefüllt.</li>
+<li>Ein ganzes Album wartet in der Warteschlange des Bereichs Aufgaben; einige wenige Fotos werden sofort verarbeitet.</li>
+<li><strong>Analysieren</strong> steht auch im Menü eines Albums und eines Fotos. <strong>Alles noch einmal</strong> und <strong>Ergebnisse löschen</strong> fragen, welcher der vier Vorgänge gemeint ist. <strong>Alles noch einmal</strong> nimmt alle angezeigten Fotos, wenn keines ausgewählt ist; <strong>Ergebnisse löschen</strong> betrifft nur ausgewählte Fotos.</li>
+<li><strong>Alle vier</strong>, unter <strong>Alles noch einmal</strong>, wiederholt die vier Vorgänge auf einmal. Die, die eine ausgeschaltete KI brauchen, werden ausgelassen.</li>
+<li><strong>Ergebnisse löschen</strong> nimmt weg, was <em>rangée</em> berechnet hat, und behält, was Sie gesagt haben: Ihre Herzen, die Texte, die Sie eingegeben haben, die Gesichter, die Sie benannt haben.</li>
+<li>Die rechte Seitenleiste hat eine Zeile für jeden Vorgang: sein Ergebnis, „Nicht analysiert“, „Wartet auf Analyse“, „Pausiert“ oder „Wird analysiert“ mit dem voraussichtlichen Ende. Ein Rechtsklick auf eine wartende Zeile bietet <strong>Dieses Album zuerst analysieren</strong> an.</li>
+</ul>
+<h2 id="personen">Personen</h2>
+<p>Die linke Seitenleiste hat einen Abschnitt Personen: die Personen, die Sie benannt haben, dann die Gruppen von Gesichtern, die nach einer einzigen Person aussehen und die noch niemand benannt hat, dann die Gesichter, die keinem anderen gleichen, dann die, die Sie beiseitegelegt haben.</p>
+<p>Eine Zeile öffnet eine Seite mit den Gesichtern:</p>
+<ul>
+<li><strong>Namen speichern</strong> gibt den eingegebenen Namen den ausgewählten Gesichtern, oder allen Gesichtern der Seite, wenn keines ausgewählt ist. Wenn Sie den Namen einer anderen Person eingeben, wird aus beiden eine.</li>
+<li>Gesichter, die jemandem ähneln, den Sie benannt haben, werden auf der Seite dieser Person mit einem „?“ gezeigt. Nichts wird ohne Sie benannt: <strong>Ja, das ist sie</strong> benennt sie, <strong>Nein, das ist sie nicht</strong> weist sie endgültig zurück.</li>
+<li><strong>Beiseitelegen</strong> ist für das, was kein Gesicht ist, oder für Personen, die Sie nicht benennen möchten; <strong>Zurückholen</strong> macht es rückgängig.</li>
+<li><strong>Fotos</strong> zeigt die Fotos der Person.</li>
+<li>Ein Rechtsklick auf ein Gesicht bietet dasselbe an, dazu <strong>Foto anzeigen</strong> und <strong>Foto für den Papierkorb markieren</strong>.</li>
+<li>Ein Rechtsklick auf eine Zeile des Abschnitts Personen bietet <strong>Umbenennen…</strong>, <strong>Zusammenführen mit…</strong> und das Übrige für alle ihre Gesichter an.</li>
+</ul>
+<p>Der Abschnitt Personen der rechten Seitenleiste kann es auch, für das ausgewählte Foto: Geben Sie neben jedem gefundenen Gesicht den Namen ein und drücken Sie die Eingabetaste. Bereits verwendete Namen werden beim Tippen angeboten; ein leerer Name nimmt ihn weg. Glaubt <em>rangée</em>, das Gesicht zu kennen, fragt es nach.</p>
+<p>Was Sie sagen, wird sofort verwendet:</p>
+<ul>
+<li>Jedes benannte oder bestätigte Gesicht hilft <em>rangée</em>, diese Person zu kennen. Ab fünf Gesichtern muss ein weiteres ihnen so ähnlich sein, wie sie es untereinander sind.</li>
+<li>Ein abgelehntes Gesicht hält auch die Gesichter fern, die ihm mehr ähneln als dieser Person.</li>
+</ul>
+<p>Grenzen: Zwei Personen, die sich ähneln, können in einer Gruppe landen; ein Gesicht, das weit entfernt, verdeckt oder von hinten zu sehen ist, wird nicht gefunden; ein Foto, das in ein anderes Album verschoben wird, wird dort neu durchgesehen, und die Namen seiner Gesichter gehen verloren.</p>
+<h2 id="orte-und-die-karte">Orte und die Karte</h2>
+<ul>
+<li>Wenn ein Foto angibt, wo es aufgenommen wurde, legt <em>rangée</em> es unter seinem Land und seiner Stadt ab. Es findet sie selbst unter den 160.000 mitgelieferten Orten: Nichts wird gesendet, und keine Verbindung ist nötig.</li>
+<li>Auch eine einfache Karte wird mit <em>rangée</em> geliefert: Länder, größere Städte, große Straßen und Flüsse, in Ihrer Sprache. Niemand erfährt, welche Orte Sie ansehen.</li>
+<li>Für mehr Orte und Straßen drücken Sie in den Einstellungen unter <strong>Orte</strong> auf <strong>Detaillierte Karte herunterladen</strong>. Sie ist etwa 65 MB groß und funktioniert dann auch ohne Internet. Viele Kameras schreiben nicht auf, wo ein Foto aufgenommen wurde: Gilt das für Ihre, brauchen Sie die Karte nicht. <strong>Detaillierte Karte löschen</strong> bringt Sie zur einfachen zurück.</li>
+<li>Um die Straßen zu sehen und den Stadtteil oder das Dorf zu nennen, schalten Sie in den Einstellungen <strong>Karte und Ortsnamen aus dem Internet verwenden</strong> ein. Die Karte kommt dann von OpenStreetMap, und ein Ortsnamendienst nennt die Orte. Orte, die schon einen Namen haben, behalten ihn.</li>
+<li>Die <strong>Karte</strong> zeigt die Fotos dort, wo sie aufgenommen wurden. Fotos, die nah beieinanderliegen, teilen sich einen Kreis, der sagt, wie viele es sind; ein Klick öffnet den Ort.</li>
+<li>Ein Foto <strong>ohne Position</strong> übernimmt beim Import die Position des zeitlich nächsten Fotos (in der Voreinstellung höchstens eine Stunde entfernt) und wird als Foto mit übernommener Position gekennzeichnet. Warum: Viele Kameras bekommen ihre Position über Bluetooth von Ihrem Telefon. Diese Verbindung bricht manchmal eine Weile ab: Einige Fotos haben dann keine Position, obwohl die Fotos kurz davor und kurz danach die richtige haben. Die Übernahme schließt diese Lücken.</li>
+<li>Fotos, die bereits in der Sammlung sind und eine Position übernehmen könnten, stehen unter <strong>Übernahme möglich</strong>: Nehmen Sie für alle oder einzeln an, lehnen Sie ab, oder legen Sie die Position fest, indem Sie Koordinaten oder einen Ortsnamen eingeben.</li>
+<li>Positionen werden in rangées eigene Dateien geschrieben, nie in die Fotos.</li>
+</ul>
+<h2 id="kameras">Kameras</h2>
+<p>Beim Import behält <em>rangée</em>, was jedes Foto über die Kamera, das Objektiv, die Brennweite, die Blende, die Belichtungszeit, den ISO-Wert und den Blitz sagt. Die linke Seitenleiste hat einen Abschnitt Kameras: jede Kamera mit ihren Fotos; so lassen sich die Fotos eines Telefons von denen einer Kamera unterscheiden. Unter jeder Kamera stehen ihre Objektive. Alben, die importiert wurden, bevor das aufbewahrt wurde, werden einmal gelesen, wenn ihre Sammlung geöffnet wird.</p>
+<h2 id="suchen">Suchen</h2>
+<p>Tippen Sie in das Adressfeld. Mehrere Begriffe engen das Ergebnis ein: Ein Foto muss auf alle passen.</p>
+<ul>
+<li><code>hearts:4</code> (genau 4), <code>hearts:4+</code> (4 oder mehr), <code>hearts:0</code> (keine).</li>
+<li><code>label:red</code>, oder <code>yellow</code>, <code>green</code>, <code>blue</code>, <code>purple</code>, <code>none</code>.</li>
+<li><code>person:Lou</code>, oder <code>person:"Sarah B."</code>.</li>
+<li><code>camera:x-t4</code>, <code>camera:none</code>, <code>lens:23mm</code>, <code>lens:none</code>.</li>
+<li><code>iso:400</code>, <code>iso:3200+</code>, <code>iso:100-400</code>.</li>
+<li><code>focal:23-35</code>, <code>aperture:2.8</code>, <code>exposure:1/250</code>, <code>flash:yes</code>.</li>
+<li><code>date:2024</code>, <code>date:2024-07</code>, <code>date:2024-07-14</code>, oder von einem zum anderen: <code>date:2023-2024</code>, <code>date:2024-06..2024-08</code>.</li>
+<li><code>place:Paris</code>: das Land, die Stadt oder das Viertel, oder ein Teil des Namens.</li>
+<li><code>text:miyako</code>: nur, was auf dem Foto selbst geschrieben steht. Großbuchstaben und Akzente zählen nicht. In einem Wort ab 6 Buchstaben darf ein Buchstabe falsch gelesen sein, ab 9 Buchstaben zwei. Anführungszeichen halten mehrere Wörter zusammen: <code>text:"mon cher Watson"</code>.</li>
+<li><code>kind:video</code> nur für Videos, <code>kind:photo</code> für alles andere.</li>
+<li>Einfache Wörter finden die Fotos, die das Wort als Stichwort haben oder in ihrem Titel, ihrer Bildunterschrift, im Namen einer gezeigten Person oder im Text auf dem Foto enthalten. Anführungszeichen halten mehrere Wörter zusammen. Ein Stichwort wird in Ihrer Sprache und auf Englisch gefunden.</li>
+</ul>
+<p>Großbuchstaben und Akzente zählen nicht: <code>heloise</code> findet die Fotos von Héloïse und <code>muller</code> die von Müller. Sind eine Zoe und eine Zoé benannt, unterscheidet <code>person:</code> die beiden.</p>
+<p>Eine Suche ist eine Seite wie jede andere: Für sie lässt sich ein Lesezeichen setzen.</p>
+<h3 id="einen-satz-eingeben">Einen Satz eingeben</h3>
+<p>Ist das LLM eingeschaltet, liest die Adressleiste auch Sätze: vier Wörter oder mehr, oder eine Frage, die mit einem Fragezeichen endet. <strong>Die KI fragen</strong> steht dann oben in der Liste, und die Eingabetaste wählt es. Ein Schalter in den Einstellungen, unter KI, schaltet das aus.</p>
+<p>„Fotos von Amélie in Paris im Jahr 2024“ wird zur Suche <code>person:Amélie date:2024 place:Paris</code>. Die Adressleiste zeigt sie: Sie sehen, was verstanden wurde, und können es korrigieren. Wörter, die kein Foto hat, werden weggelassen, und die untere Leiste nennt sie.</p>
+<p>„Wie erstelle ich eine Sicherung?“ bekommt eine kurze Antwort, nach dieser Dokumentation geschrieben, mit einem Knopf, der die richtige Seite von <em>rangée</em> öffnet, und einem zweiten, der die Dokumentation dort öffnet. Das Modell macht Fehler: Lesen Sie im Zweifel die Dokumentation.</p>
+<p>Den Satz liest das Modell für Beiträge. Es läuft auf Ihrem Rechner, wie alle KI von <em>rangée</em>.</p>
+<h2 id="andere-software">Andere Software</h2>
+<h3 id="ein-foto-anderswo-öffnen">Ein Foto anderswo öffnen</h3>
+<p>In den Einstellungen wählen Sie, was ein Doppelklick tut und welches installierte Programm eine Rohdatei entwickelt, ein Foto bearbeitet oder es anzeigt.</p>
+<h3 id="xmp-dateien">XMP-Dateien</h3>
+<p>Was Sie über ein Foto sagen (Herzen, Farbmarkierung, Titel, Bildunterschrift, Stichwörter, Namen von Personen), liegt in einer Standard-XMP-Datei daneben, die andere Software liest. Wenn ein anderes Programm für ein Foto seine eigene XMP-Datei führt, zeigt die rechte Seitenleiste, was darin steht, und eine Einstellung entscheidet, was <em>rangée</em> damit tut: ergänzen, was dem Foto fehlt, die neueste Datei gewinnen lassen oder nur anzeigen. <em>rangée</em> schreibt nie in die Datei des anderen Programms.</p>
+<h3 id="bearbeitete-kopien">Bearbeitete Kopien</h3>
+<p>Eine Kopie, die ein anderes Programm exportiert hat, wird mit ihrem Foto gruppiert, wenn sie in <code>exported/</code> oder <code>darktable_exported/</code> im Ordner des Fotos liegt und den Namen des Fotos trägt. Der Betrachter zeigt zuerst die bearbeitete Kopie; die Taste E führt zur nächsten Version, das Foto der Kamera ist die letzte.</p>
+<h3 id="mit-darktable-rendern">Mit darktable rendern</h3>
+<p>Wenn darktable Bearbeitungen für ein Foto führt und keine Kopie exportiert wurde, hat der Betrachter eine Schaltfläche, die darktable um ein JPEG in voller Größe mit diesen Bearbeitungen bittet. Ihr darktable, seine Einstellungen und seine Dateien bleiben unberührt.</p>
+<h2 id="skripte">Skripte</h2>
+<p>Ein Skript ist ein kleines Programm, das Sie in der Sprache Lua schreiben, um mit vielen Fotos dasselbe zu tun. Es kann ihre Herzen, ihre Markierung, ihren Titel, ihre Bildunterschrift, ihre Stichwörter und ihr Album ändern und sie für den Papierkorb markieren. Es löscht nie ein Foto und ändert nie die Datei eines Fotos.</p>
+<img src="scripts.svg" alt="Was ein Skript in rangée kann, und wie" width="1000" height="560">
+<h3 id="ein-skript-benutzen">Ein Skript benutzen</h3>
+<p><strong>Einstellungen</strong>, <strong>Skripte</strong> führt Ihre Skripte auf. Drei Beispiele sind für den Anfang da. <strong>Neues Skript</strong> legt eines an, und <strong>Bearbeiten</strong> öffnet es: siehe <a href="#der-skripteditor">Der Skripteditor</a>.</p>
+<ul>
+<li>Schalten Sie ein Skript ein, wählen Sie dann Fotos aus, klicken Sie mit der rechten Maustaste und wählen Sie es unter <strong>Skripte</strong>.</li>
+<li><strong>Taste</strong> gibt ihm eine Taste: F7, F9 oder F12, allein oder mit Umschalt oder Strg.</li>
+<li><strong>Nach jedem Import</strong> startet es für die Fotos, die gerade importiert wurden.</li>
+</ul>
+<p><em>rangée</em> zeigt Ihnen zuerst die Liste dessen, was sich ändern würde. Nichts wird geschrieben, bevor Sie <strong>Fotos ändern</strong> wählen. Der Knopf <strong>rückgängig machen</strong> in der unteren Leiste nimmt alles zurück, bis Sie etwas anderes ändern.</p>
+<p>Ein Skript, das zu lange dauert, kann unter Aufgaben angehalten werden. Seine Fehler stehen im Protokoll und in der Glocke.</p>
+<h3 id="ein-skript-schreiben">Ein Skript schreiben</h3>
+<p>Ein Skript wird für jedes Foto einmal ausgeführt. Das Foto heißt <code>image</code>:</p>
+<pre tabindex="0"><code><span class="word">if</span> image.rating == 5 <span class="word">then</span>
+    image.green = <span class="value">true</span>
+    image:attach_tag(<span class="text">"best"</span>)
+<span class="word">end</span></code></pre>
+<p>Die Namen sind die von darktable, überall wo darktable dasselbe hat. Ein für darktable geschriebenes Skript läuft hier nicht unverändert.</p>
+<p>Die <a href="lua-reference.html">Lua-Referenz</a> erklärt jedes Wort, das ein Skript verwenden kann, mit einem Beispiel. In der Anwendung steht sie neben diesem Handbuch, oben im Fenster.</p>
+<ul>
+<li>Zum Lesen und Schreiben: <code>image.rating</code>, <code>image.title</code>, <code>image.description</code> (die Bildunterschrift) und die Markierungen <code>image.red</code>, <code>image.yellow</code>, <code>image.green</code>, <code>image.blue</code>, <code>image.purple</code>.</li>
+<li>Nur zum Lesen: <code>image.filename</code>, <code>image.album</code>, <code>image.people</code>, <code>image.country</code>, <code>image.city</code>, <code>image.latitude</code>, <code>image.longitude</code>, <code>image.exif_datetime_taken</code>, <code>image.exif_model</code>, <code>image.exif_lens</code>, <code>image.marked</code>.</li>
+<li>Stichwörter: <code>image:attach_tag("…")</code>, <code>image:detach_tag("…")</code>, <code>image:has_tag("…")</code>, <code>image:get_tags()</code>.</li>
+<li>Album und Papierkorb: <code>image:move_to("…")</code>, <code>image:mark()</code>, <code>image:unmark()</code>.</li>
+<li>Eine Frage an das LLM: <code>image:ask("…", {"…", "…"})</code>.</li>
+<li><code>print("…")</code> schreibt eine Zeile ins Protokoll.</li>
+</ul>
+<h3 id="der-skripteditor">Der Skripteditor</h3>
+<p><strong>Neues Skript</strong> und <strong>Bearbeiten</strong> öffnen das Skript in einem eigenen Fenster.</p>
+<ul>
+<li>Auf einer Seite steht als Baum alles, was ein Skript verwenden kann: das Foto, seine Stichwörter, sein Album und die Sprache Lua. Ein Klick auf ein Wort erklärt es, mit einem Beispiel. Ein Doppelklick schreibt es in das Skript.</li>
+<li><strong>Ausprobieren</strong> listet auf, was das Skript an den in <em>rangée</em> ausgewählten Fotos ändern würde. Nichts wird geschrieben, und kein anderes Programm wird gestartet. Ein Fehler wird mit seiner Zeile gezeigt.</li>
+<li><strong>Speichern</strong> bewahrt das Skript auf. Es ändert kein Foto.</li>
+<li><strong>Rückgängig</strong>, <strong>Wiederholen</strong> und eine Suche gibt es auch. <strong>In einem anderen Editor öffnen</strong> öffnet das Skript im Texteditor Ihres Rechners.</li>
+</ul>
+<p>Ein LLM kann helfen, wenn Sie <a href="#wählen-was-ki-tut">es eingeschaltet haben</a>:</p>
+<ul>
+<li><strong>Fragen</strong>: Sagen Sie mit eigenen Worten, was das Skript tun soll oder was daran zu ändern ist.</li>
+<li><strong>Korrigieren</strong>: Es behebt den Fehler des letzten Versuchs.</li>
+<li><strong>Erklären</strong>: Es sagt in einfachen Worten, was das Skript tut.</li>
+</ul>
+<p>Sie sehen, was es am Skript ändern würde, und drücken dann <strong>Annehmen</strong> oder <strong>Ablehnen</strong>. Es startet und speichert nie ein Skript, und es sieht nie Ihre Fotos. Es macht Fehler: Probieren Sie das Skript aus, nachdem Sie angenommen haben. Ein größeres Modell schreibt oft bessere Skripte: Wählen Sie es unter <strong>Einstellungen</strong>, <strong>KI</strong>, <strong>Modell für Skripte</strong>.</p>
+<h3 id="das-llm-zu-einem-foto-befragen">Das LLM zu einem Foto befragen</h3>
+<p>Ein Skript kann eine Frage zu einem Foto stellen und die Antwort verwenden:</p>
+<pre tabindex="0"><code><span class="word">if</span> image:ask(<span class="text">"Is there a dog?"</span>, {<span class="text">"yes"</span>, <span class="text">"no"</span>}) == <span class="text">"yes"</span> <span class="word">then</span>
+    image:attach_tag(<span class="text">"dog"</span>)
+<span class="word">end</span>
+image.description = image:ask(<span class="text">"Describe this photo in one sentence."</span>) <span class="word">or</span> image.description</code></pre>
+<ul>
+<li><strong>Mit einer Liste von Antworten</strong> ist die Antwort immer eine aus der Liste. Geben Sie Antworten vor, von denen nur eine wahr sein kann: Bei einem Haus auf einem Feld sind „Gebäude“ und „Landschaft“ beide wahr.</li>
+<li><strong>Ohne Liste</strong> ist die Antwort ein Text, in der Sprache der Frage.</li>
+<li><strong>Bei einem Video</strong> ist die Antwort <code>nil</code>, das heißt nichts: Es gibt kein Bild zu zeigen. Im Beispiel behält <code>or image.description</code> dann die Bildunterschrift, wie sie ist.</li>
+</ul>
+<p>Das LLM muss <a href="#wählen-was-ki-tut">eingeschaltet</a> sein. Mit <strong>LLM einschalten, aber nicht zum Schreiben von Texten</strong> werden nur die Fragen mit einer Liste beantwortet.</p>
+<p>Es antwortet das Modell, das Fotos ansieht. Es erhält eine kleine Kopie des Fotos. Jede Frage dauert einige Sekunden: bei 1.000 Fotos eine halbe Stunde oder mehr. Sie können das Skript jederzeit im Bereich „Aufgaben“ anhalten. Wenn Ollama nicht mehr antwortet, hält das Skript an, und nichts wird geschrieben.</p>
+<p>Ein LLM macht Fehler: Lesen Sie die Liste der Änderungen, bevor Sie zustimmen.</p>
+<h3 id="andere-programme-starten">Andere Programme starten</h3>
+<p>Ein Skript kann darum bitten, ein anderes Programm zu starten, sobald Sie für dieses Skript <strong>Andere Programme starten lassen</strong> eingeschaltet haben:</p>
+<pre tabindex="0"><code>image:run(<span class="text">"cp"</span>, image.copy, <span class="text">"/home/me/website/"</span> .. image.filename)</code></pre>
+<p>Das Programm bekommt eine Kopie des Fotos, nie das Foto selbst, und die Kopie wird danach gelöscht. <em>rangée</em> kann weder verhindern noch rückgängig machen, was ein Programm anderswo auf dem Rechner tut: Erlauben Sie es nur einem Skript, dem Sie vertrauen. Im Flatpak findet ein Skript nur die Programme, die darin enthalten sind.</p>
+<h3 id="von-einem-terminal-aus">Von einem Terminal aus</h3>
+<p>Ein Skript kann auch ohne das Fenster gestartet werden:</p>
+<pre tabindex="0"><code>rangee --run green-label --on "date:2026 hearts:5"</code></pre>
+<p>Ein Skript wird mit seiner Datei oder mit seinem Namen angegeben. Nach <code>--on</code> kommt eine Suche, wie unter <a href="#suchen">Suchen</a>. <code>--library FOLDER</code> nimmt eine andere Sammlung als die Import-Sammlung. Die Änderungen werden aufgelistet, und Sie werden gefragt, bevor etwas geschieht. <em>rangée</em> muss geschlossen sein, und diese Änderungen lassen sich in <em>rangée</em> nicht rückgängig machen.</p>
+<h2 id="einen-ki-assistenten-hereinlassen">Einen KI-Assistenten hereinlassen</h2>
+<p>Ein KI-Assistent ist ein eigenes Programm, mit dem Sie sprechen. Er kann in <em>rangée</em> schauen, um Ihnen zu antworten: „Zeig mir meine besten Fotos vom letzten Sommer“. Er muss MCP können, die gemeinsame Sprache zwischen Assistenten und anderen Programmen.</p>
+<p><strong>MCP ist standardmäßig ausgeschaltet.</strong> Sie müssen es zuerst einschalten, unter <strong>Einstellungen</strong>, <strong>KI</strong>: Bis dahin sieht kein Assistent etwas.</p>
+<p><a href="ai.html#mcp-einrichten">KI-Werkzeuge für <em>rangée</em></a> erklärt, wie Sie MCP einschalten, was der Assistent sehen und ändern darf, was Sie ihn fragen können und wie Sie einen verwenden, der auf Ihrem Rechner bleibt.</p>
+<h2 id="auf-immich-teilen">Auf Immich teilen</h2>
+<p><em>rangée</em> kann Fotos an einen eigenen <a href="https://immich.app/">Immich</a>-Server senden. Nichts wird gesendet, solange Sie nicht auf Teilen klicken und bestätigen.</p>
+<p>Teilen ist vom Speichern getrennt. Ein Ort, an dem Fotos geteilt werden, hält Kopien zum Zeigen: Er ist weder eine Ihrer Sammlungen noch eine Sicherung, und <em>rangée</em> holt Ihre Fotos nie von dort zurück.</p>
+<h3 id="einrichten">Einrichten</h3>
+<p>Drücken Sie in den Einstellungen unter Konten auf <strong>Konto hinzufügen</strong> und wählen Sie Immich. Geben Sie die Adresse des Servers und einen Schlüssel an, den Sie in Immich in Ihren Kontoeinstellungen erstellt haben. Geben Sie dem Schlüssel diese Berechtigungen und keine anderen:</p>
+<ul>
+<li><code>asset.upload</code>: fragt den Server, welche Dateien er bereits hat, und sendet die anderen.</li>
+<li><code>album.read</code>: findet das Album, das Sie genannt haben.</li>
+<li><code>album.create</code>: legt dieses Album an, wenn keines diesen Namen trägt.</li>
+<li><code>albumAsset.create</code>: legt die gesendeten Fotos in das Album.</li>
+<li><code>stack.create</code>: stapelt die Rohdatei unter ihrem Bild.</li>
+<li><code>asset.read</code>, <code>asset.view</code>, <code>asset.statistics</code>: freiwillig, damit die Startseite die neuesten Fotos des Servers zeigen und sie zählen kann.</li>
+</ul>
+<p><em>rangée</em> fragt den Server, ob er den Schlüssel annimmt, und legt ihn dann im Schlüsselbund des Rechners ab, nie in der Sammlung der Fotos.</p>
+<p>Sie können mehrere Konten hinzufügen, auf mehreren Servern oder auf demselben. Zwei Konten auf demselben Server brauchen verschiedene Namen, und <em>rangée</em> kann nicht unterscheiden, welches von beiden ein Foto bekommen hat. Die Startseite hat für jedes Konto eine Karte. Was beim Teilen vorgeschlagen wird, stellen Sie unter Teilen ein, bei <strong>Immich</strong>.</p>
+<h3 id="fotos-teilen">Fotos teilen</h3>
+<p>Wählen Sie Fotos aus, drücken Sie <strong>Teilen</strong> und wählen Sie das Konto unter Immich. Oder tun Sie dasselbe über <strong>Teilen</strong> im Menü eines Albums. Ist kein Foto ausgewählt, nimmt das Teilen auf Immich alle angezeigten Fotos. Das Fenster listet die Alben von Immich auf, das zuletzt angelegte zuerst: Wählen Sie eines, geben Sie den Namen eines neuen ein, oder „Kein Album“ nur für die Zeitleiste. Es fragt auch, ob die Rohdateien mitgesendet werden sollen: Die Einstellungen sagen unter Teilen, ob dieses Feld von Anfang an angehakt ist. Mit jeder Datei geht mit, was Sie über das Foto gesagt haben: die Bildunterschrift, die Herzen, die Stichwörter und die Namen der Personen.</p>
+<p>Fotos, die für den Papierkorb markiert sind oder darin liegen, werden nie geteilt.</p>
+<p>Eine Datei, die der Server bereits hat, wird nicht erneut gesendet. Mit einem Wasserzeichen sendet jedes Teilen neue Kopien. Haben Sie ein Foto seit dem Teilen bearbeitet, wird die neue Fassung auf die alte gestapelt, und auf dem Server wird nichts gelöscht. Ein geteiltes Foto trägt ein „↑“, und die rechte Seitenleiste verweist auf das Foto auf dem Server. Jeder Link bleibt erhalten. Ein Foto, das an mehreren Orten oder mehrmals am selben geteilt wurde, zeigt sie alle in der rechten Seitenleiste, den neuesten zuerst.</p>
+<p>Grenzen: Videos werden nicht gesendet; Bildunterschrift, Herzen, Stichwörter und Namen, die Sie ändern, nachdem ein Foto gesendet wurde, werden nicht erneut gesendet; ein Foto, das auf einer Seite entfernt wird, wird auf der anderen nicht entfernt.</p>
+<h2 id="auf-pixelfed-teilen">Auf Pixelfed teilen</h2>
+<p><em>rangée</em> kann einige Fotos in einem Beitrag auf <a href="https://pixelfed.org/">Pixelfed</a> teilen, wo man den Fotos anderer folgt. Kein Foto und kein Text wird gesendet, solange Sie nicht auf Teilen drücken und bestätigen. Nur der Name des Ortes geht hinaus, wenn das Fenster sich öffnet, um ihn auf Ihrem Server zu suchen.</p>
+<h3 id="ihr-konto-verbinden">Ihr Konto verbinden</h3>
+<p>Drücken Sie in den Einstellungen unter Konten auf <strong>Konto hinzufügen</strong> und wählen Sie Pixelfed. Geben Sie die Adresse Ihres Pixelfed-Servers ein, zum Beispiel <code>https://pixelfed.social</code>, und drücken Sie <strong>Verbinden</strong>. Ihr Browser öffnet diesen Server. Stimmen Sie dort zu: <em>rangée</em> verbindet sich dann von selbst. <em>rangée</em> sieht nie Ihr Passwort. Der Schlüssel, den der Server gibt, bleibt im Schlüsselbund des Computers. <strong>Entfernen</strong>, unter Konten, nimmt ihn heraus.</p>
+<p>Sie können mehrere Konten hinzufügen. Melden Sie sich für ein zweites auf demselben Server zuerst in Ihrem Browser vom ersten ab: Sonst gibt der Server wieder dasselbe Konto, und <em>rangée</em> sagt es.</p>
+<h3 id="fotos-in-einem-beitrag-teilen">Fotos in einem Beitrag teilen</h3>
+<p>Wählen Sie Fotos aus, drücken Sie dann <strong>Teilen</strong> und wählen Sie das Konto unter Pixelfed. Ein Fenster fragt nach:</p>
+<ul>
+<li>Dem Text. Ein Modell schreibt einen kurzen aus den Beschreibungen der Fotos und dem Namen ihres Albums. Ohne Modell sind es ihre Titel und Beschreibungen. Ihre Schlagwörter folgen als Hashtags: Entfernen Sie das Häkchen bei denen, die Sie nicht möchten.</li>
+<li>Einer Beschreibung jedes Fotos für blinde Menschen. Sie beginnt mit der Bildbeschreibung. Die Pfeile ändern die Reihenfolge der Fotos.</li>
+<li>Womit jedes Foto aufgenommen wurde: Kamera, Objektiv, Brennweite, Blende, Zeit, ISO, Belichtung, Blitz und die Software der Bearbeitung. Es wird aus der Datei ausgefüllt. Ändern oder leeren Sie, was Sie wollen, oder entfernen Sie das Häkchen bei <strong>Kamera und Einstellungen angeben</strong>.</li>
+<li>Der Ort. Sagen die Fotos, wo sie aufgenommen wurden, und kennt <em>rangée</em> den Namen des Ortes, wird er auf Ihrem Server gesucht und ausgefüllt. Wählen Sie <strong>Kein Ort</strong>, um nichts zu sagen.</li>
+<li>Wer den Beitrag sehen kann: alle, alle mit dem Link, oder nur Ihre Follower. Ein Beitrag für alle mit dem Link ist nicht privat: Er ist ohne Konto zu sehen.</li>
+<li>Ob der Beitrag nur auf Ihrem Server bleibt, seine Sprache, wer ihn zitieren kann, ob er heikel ist, und ob Kommentare erlaubt oder geschützt sind. Geschützte Kommentare werden erst gezeigt, wenn Sie sie zulassen.</li>
+</ul>
+<p>Das Modell schreibt den Text, wenn das Fenster sich öffnet. Der <strong>Pfeil im Uhrzeigersinn</strong> lässt es einen anderen schreiben, so oft Sie wollen. Der <strong>Pfeil gegen den Uhrzeigersinn</strong> kehrt zum vorigen Text zurück, ohne Grenze. Danach geht der Pfeil im Uhrzeigersinn zuerst durch die schon geschriebenen Texte und verlangt erst nach dem letzten einen neuen. Das <strong>Quadrat</strong> beendet das Warten und lässt die Texte, wie sie sind. Lesen und korrigieren Sie, was ein Modell geschrieben hat, bevor Sie teilen.</p>
+<p>In den Einstellungen unter Teilen gibt es die <strong>Sprache Ihrer Beiträge</strong>. Ist es nicht die Ihrer Beschreibungen, übersetzt das Modell auch die Beschreibungen. Wählen Sie im Fenster eine andere Sprache, und die Texte werden darin neu geschrieben. Antwortet das Modell nicht, bleiben die Texte, wie sie sind, und das Fenster sagt, warum. Ihre Fotos behalten ihre Beschreibungen.</p>
+<p>Der Server erhält eine JPEG-Kopie jedes Fotos, verkleinert, wenn sie ihm zu groß ist. Die Kopie selbst sagt weder wo, wann, wer noch welche Kamera: Nur was Sie im Fenster sehen, wird gesendet, und Ihr Name, wenn Sie es verlangen. Einem älteren Server fehlen einige dieser Möglichkeiten: Sie sind grau. Ihre Dateien werden nicht geändert.</p>
+<p>Jeder Server sagt, wie viele Fotos und Zeichen er pro Beitrag annimmt: Das Fenster sagt es Ihnen, bevor etwas gesendet wird. Ein Beitrag entsteht mit allen Fotos oder gar nicht.</p>
+<p>Ein geteiltes Foto trägt ein „↑“, und das rechte Feld führt zum Beitrag. Jeder Link bleibt erhalten. Ein Foto, das an mehreren Orten oder mehrmals am selben geteilt wurde, zeigt sie alle in der rechten Seitenleiste, den neuesten zuerst.</p>
+<p>Grenzen: Videos werden nicht gesendet; <em>rangée</em> ändert oder löscht keinen Beitrag. Dies wurde bisher auf einem einzigen echten Pixelfed-Server ausprobiert.</p>
+<h2 id="ein-album-als-webseite-teilen">Ein Album als Webseite teilen</h2>
+<p><em>rangée</em> kann aus einem Album, oder aus Fotos Ihrer Wahl, eine Webseite machen und gibt Ihnen einen Link zum Verschicken. Wer ihn öffnet, sieht die Fotos in einem Browser, ohne Konto und ohne App.</p>
+<ul>
+<li><strong>Wer den Link hat, sieht die Fotos.</strong> Es gibt kein Passwort. Der Link lässt sich nicht erraten, außer wenn Sie seine zufälligen Buchstaben weglassen. Aber wer ihn hat, kann ihn weitergeben und die Fotos speichern.</li>
+<li><strong>Diese Fotos sind nicht verschlüsselt</strong>, anders als die Sicherung: Die Firma, bei der sie liegen, könnte sie ansehen.</li>
+<li><strong>Der Link gilt, bis Sie das Teilen beenden.</strong> Dann werden die Kopien gelöscht, die <em>rangée</em> online gestellt hat, nicht die, die andere gespeichert haben.</li>
+</ul>
+<h3 id="wählen-wohin-geteilte-alben-gehen">Wählen, wohin geteilte Alben gehen</h3>
+<p>Im Voraus ist nichts zu wählen. <strong>Teilen</strong> listet alle Orte auf, an denen Sie teilen können, unter Webseite, Immich, Pixelfed und Wikimedia Commons: Sie wählen jedes Mal einen. Jedes Ihrer Konten, S3, SFTP, FTPS oder FTP, kann geteilte Alben aufnehmen, auch das Ihrer Sicherung. Sie fügen sie unter Konten hinzu.</p>
+<ul>
+<li><strong>Ihr S3</strong>: Die Links beginnen mit der Adresse, die das Unternehmen gibt. Am besten ist ein Container nur für geteilte Alben, mit ausgeschaltetem Versioning: Was Sie nicht mehr teilen, wird dann wirklich gelöscht. Eine Sicherung braucht eingeschaltetes Versioning: Im selben Container ist nicht mehr zu sehen, was Sie nicht mehr teilen, aber es wird aufbewahrt, und Sie bezahlen weiter dafür. Lassen Sie bei OVH den Benutzer Ihrer Schlüssel den Container verwalten: Sonst kann niemand die Fotos öffnen. Der Name des Containers steht in den Links: Wählen Sie einen, der nichts Privates verrät.</li>
+<li><strong>SFTP, FTPS und FTP</strong>: Die Links beginnen mit der Webadresse des Kontos. Um sie zu ändern, bearbeiten Sie das Konto.</li>
+</ul>
+<p>Um ein Konto auf einem Server zu testen, bearbeiten Sie es und drücken Sie <strong>Testen</strong>: <em>rangée</em> sendet eine winzige Seite, sieht sie an wie jeder andere und nimmt sie wieder weg. Ein Server sagt nicht, was Ihr Vertrag erlaubt: Geben Sie es unter <strong>Platz, den Ihr Vertrag erlaubt</strong> ein, zum Beispiel 100 MB. <em>rangée</em> zieht ab, was es selbst dorthin gelegt hat, sagt, was frei ist, und warnt vor einer Sicherung oder einem geteilten Album, das nicht passen würde. Die anderen Dateien Ihrer Website zählt es nicht.</p>
+<h3 id="ein-album-oder-einige-fotos-teilen">Ein Album oder einige Fotos teilen</h3>
+<p>Öffnen Sie im Menü eines Albums <strong>Teilen</strong> und wählen Sie das Konto unter Webseite. Oder wählen Sie Fotos aus und tun Sie dasselbe mit der Schaltfläche <strong>Teilen</strong>: Ist kein Foto ausgewählt, werden alle angezeigten Fotos genommen. Ein Fenster fragt nach:</p>
+<ul>
+<li>Dem Titel der Seite und einer Zeile Text, wenn Sie möchten.</li>
+<li>Der Adresse der Seite: den Wörtern, aus denen der Link besteht. <strong>Zufällige Buchstaben anhängen</strong> setzt zehn Buchstaben dahinter und ist anfangs angekreuzt. Ohne diese Buchstaben kann jeder den Link erraten und die Fotos sehen.</li>
+<li>Dem, was die Seite zeigt: die Daten, die Titel und Bildunterschriften und die Orte. Alles ist anfangs angekreuzt. Orte können zeigen, wo Sie wohnen: Nehmen Sie das Häkchen weg, wenn Ihnen das lieber ist.</li>
+<li><strong>Eine Karte hinzufügen</strong>: Besucher sehen auf einen Blick, wo Sie waren. Sie kommt nach den Fotos, mit einer Stecknadel für jeden Ort und den Namen der Orte darunter. Das ist anfangs nicht angekreuzt. Ist das Kästchen grau, sagt kein Foto, wo es aufgenommen wurde, oder kein Ort ist in der Nähe. Das Fenster zeigt die Karte, bevor Sie sie teilen.</li>
+<li>Schaltflächen zum Herunterladen eines Fotos, oder aller in einer ZIP-Datei. Diese Datei macht der Browser der Person: Sie braucht keinen Platz auf der Website. Das ist anfangs nicht angekreuzt.</li>
+<li>Der Lizenz, dem Text, dem Wasserzeichen, der maximalen Größe und der JPEG-Qualität: siehe <a href="#lizenz-text-und-wasserzeichen-auf-geteilten-fotos">Lizenz, Text und Wasserzeichen auf geteilten Fotos</a>. Die Lizenz steht auch unten auf der Seite.</li>
+</ul>
+<p>Das Fenster sagt, wie groß die Kopien sind und, wenn Sie eingegeben haben, was Ihr Vertrag erlaubt, wie viel Platz frei ist, bevor Sie <strong>Teilen</strong> drücken. <em>rangée</em> sendet sie dann und zeigt den Link, mit einer Schaltfläche zum Kopieren und einer zum Öffnen. Nur JPEG-Kopien werden gesendet. Die Dateien sagen weder wo noch wann sie aufgenommen wurden, noch mit welcher Kamera: Nur die Seite sagt es, wenn Sie es möchten.</p>
+<p>Auf der Seite lässt sich ein Foto groß öffnen und eine Diaschau abspielen. Titel, Bildunterschrift, Datum und Ort eines Fotos sind zuerst verborgen: Die Schaltfläche <strong>i</strong> über dem großen Foto zeigt sie, beim Überfahren oder per Klick. Die Seite erscheint in der Sprache der Person, die sie ansieht, wenn es eine der sechs von <em>rangée</em> ist, sonst auf Englisch. Sie lädt nichts von anderen Websites und zählt ihre Besuche nicht. Sie bittet Suchmaschinen, sie nicht aufzuführen. Ganz unten führt ein Link zur Website von <em>rangée</em>.</p>
+<p>Die Seite sagt nie die genaue Stelle eines Fotos: nur den Namen des Ortes, oder des Landes, wenn kein Ort in der Nähe ist. Die Stecknadeln der Karte sitzen in der Mitte der Orte. <em>rangée</em> zeichnet die Karte selbst, als Bild, das neben den Fotos liegt: Nichts kommt von einer anderen Website. Ein Klick auf die Karte oder auf den Namen eines Ortes öffnet OpenStreetMap. In den Einstellungen, unter <strong>Orte</strong>, können Sie eine detaillierte Karte herunterladen: Das Bild zeigt dann mehr Straßen und Orte.</p>
+<p>Grenzen: Videos und Raw-Dateien werden nicht gesendet. Fotos, die für den Papierkorb markiert oder darin sind, werden nie geteilt.</p>
+<h3 id="ein-album-aktualisieren-und-das-teilen-beenden">Ein Album aktualisieren, und das Teilen beenden</h3>
+<p>Ihre geteilten Alben finden Sie an drei Stellen:</p>
+<ul>
+<li>Auf der Startseite hat jedes Konto, das geteilte Alben enthält, eine Karte mit vier seiner Fotos. Ein Klick darauf listet alle dort geteilten Alben auf, egal welche Sammlung ihre Fotos enthält.</li>
+<li>Die rechte Seitenleiste eines Albums sagt, wo es geteilt ist, auch wenn seine Sammlung nicht verbunden ist.</li>
+<li>Die Einstellungen führen unter Teilen, bei <strong>Webseite</strong>, die Alben auf, die aus den offenen Sammlungen geteilt sind.</li>
+</ul>
+<p>Ein anderer Rechner kennt diese Alben, sobald er eine Sammlung gelesen hat, in der sie vermerkt sind. Es gibt drei Schaltflächen:</p>
+<ul>
+<li><strong>Bearbeiten…</strong> ändert den Titel, den Text, die Adresse und was die Seite zeigt, oder nimmt Fotos heraus. Die Sammlung der Fotos ist dafür nicht nötig. Nach einer Änderung der Adresse zeigt der alte Link nichts mehr, außer wenn Sie <strong>Den alten Link zum neuen weiterleiten</strong> ankreuzen.</li>
+<li><strong>Aktualisieren…</strong> sendet, was sich seitdem geändert hat, etwa neue Fotos, und lässt Sie die Lizenz, den Text, das Wasserzeichen und die Größe ändern. Die Sammlung der Fotos ist dafür nötig. Der Link bleibt derselbe. Nichts wird von selbst aktualisiert.</li>
+<li><strong>Nicht mehr teilen…</strong> löscht die Seite und die Kopien online. Der Link zeigt dann nichts mehr.</li>
+</ul>
+<p>Für alle drei muss <em>rangée</em> das Konto erreichen, in dem das Album liegt. Haben Sie Ihre Schlüssel oder Ihr Passwort verloren, löschen Sie die Fotos dort selbst, auf der Website der Firma.</p>
+<h2 id="lizenz-text-und-wasserzeichen-auf-geteilten-fotos">Lizenz, Text und Wasserzeichen auf geteilten Fotos</h2>
+<p>Die Fotos, die Sie auf Immich, auf Pixelfed oder als Webseite teilen, können sagen, wer sie aufgenommen hat, was andere damit tun dürfen und wo jede Kopie geteilt wurde. In den Einstellungen, unter Teilen, gibt es diese Möglichkeiten für jeden Ort. Die Lizenz, der Text und das Wasserzeichen sind anfangs ausgeschaltet. Die Fotos behalten ihre volle Größe, außer in den als Webseite geteilten Alben: 2048 Pixel. Das Fenster zum Teilen beginnt damit, lässt Sie sie für dieses Mal ändern und zeigt das Foto, wie es geteilt wird. Die Fotos Ihrer Sammlung werden nie gekennzeichnet.</p>
+<ul>
+<li><strong>Lizenz</strong>: alle Rechte vorbehalten, CC0 oder eine der sechs Lizenzen von Creative Commons, mit dem Namen des Autors. Sie steht in den gesendeten JPEG-Dateien und auf Pixelfed auch am Ende des Textes. Websites entfernen oft, was in Dateien steht. Für schon geteilte Kopien können Sie eine Lizenz nicht zurücknehmen.</li>
+<li><strong>Text auf dem Foto</strong>: was Sie eingeben, etwa „Für Anna“, „Entwurf“ oder Ihr Name. Lassen Sie das Feld leer, um nichts zu schreiben. Alle zusammen geteilten Fotos erhalten denselben Text.</li>
+<li><strong>Position, Schriftart, Größe, Farbe und Deckkraft</strong> des Textes. Es gibt sechs Positionen, oben oder unten. Die Schriftart ist eine von Ihrem Rechner. Die Größe ist die Breite des Textes in Prozent der Breite des Fotos. Die Farbe ist anfangs automatisch: hell auf einem dunklen Foto, dunkel auf einem hellen. Das Foto im Fenster zum Teilen zeigt jede Änderung.</li>
+<li><strong>Unsichtbares Wasserzeichen</strong>: Niemand sieht es, und es sagt, wo eine Kopie geteilt wurde. In den meisten Kopien ist es noch da, auch wenn sie verkleinert, beschnitten oder ein Bildschirmfoto sind. Jedes Foto erhält bei jedem Teilen ein neues.</li>
+<li><strong>Maximale Größe</strong>: die Höchstzahl der Pixel an der längeren Seite. Wählen Sie aus der Liste oder <strong>Anderes</strong>, um Ihre Zahl einzugeben. Ein kleineres Foto wird nie vergrößert.</li>
+<li><strong>JPEG-Qualität</strong>, in Prozent: Eine niedrigere braucht weniger Platz und zeigt mehr Fehler. Anfangs ist sie 95 auf Immich, 90 auf Pixelfed und 88 für eine Webseite. Auf Immich zählt sie nur, wenn Kopien an Stelle Ihrer Dateien gesendet werden. Nach einer Änderung sendet die nächste Aktualisierung eines geteilten Albums alle seine Fotos noch einmal.</li>
+</ul>
+<p>Der Name, der zur Lizenz gehört, ist der, den Ihre Kamera oder eine andere Anwendung in jedes Foto geschrieben hat. Enthält ein Foto keinen, erhält es den Namen aus den Einstellungen oder aus dem Fenster zum Teilen. Haben zusammen geteilte Fotos mehrere Urheber, nennt die Webseite oder der Text des Beitrags sie alle. Auf Wikimedia Commons geben Sie den Autor selbst ein.</p>
+<p>Mit einem Text, einem Wasserzeichen oder einer kleineren Größe erhält Immich JPEG-Kopien statt Ihrer Dateien, ohne die Raw-Dateien. Mit einem Wasserzeichen wird ein erneut geteiltes Foto erneut gesendet, als neue Kopie. In einem als Webseite geteilten Album behält jedes Foto sein Wasserzeichen.</p>
+<h3 id="wasserzeichen-prüfen">Wasserzeichen prüfen</h3>
+<p>Sie finden eines Ihrer Fotos auf einer Website und fragen sich, woher es genommen wurde. Klicken Sie auf <strong>Teilen</strong>, dann auf <strong>Wasserzeichen prüfen…</strong>.</p>
+<p>Geben Sie <em>rangée</em> das Bild oder ein Bildschirmfoto davon:</p>
+<ul>
+<li>Legen Sie es im Fenster ab;</li>
+<li>oder kopieren Sie es anderswo und klicken Sie auf <strong>Einfügen</strong>;</li>
+<li>oder speichern Sie es und klicken Sie auf <strong>Bild wählen…</strong>.</li>
+</ul>
+<p><em>rangée</em> zeigt, welches Foto es ist, wo Sie diese Kopie geteilt haben und wann. Alles geschieht auf Ihrem Rechner.</p>
+<p>Grenzen: Nur die Fotos, die aus den offenen Sammlungen geteilt wurden, werden durchsucht. Auch eine Kopie ohne Wasserzeichen wird erkannt, aber <em>rangée</em> kann dann nur alle Orte nennen, an denen Sie das Foto geteilt haben. Ein sehr kleines Stück eines Fotos oder eine stark veränderte Kopie wird vielleicht nicht erkannt.</p>
+<h2 id="überprüfen-und-der-zustand-der-festplatten">Überprüfen, und der Zustand der Festplatten</h2>
+<h3 id="überprüfen">Überprüfen</h3>
+<p><strong>Sammlungen überprüfen</strong> auf der Startseite liest jede Datei erneut und vergleicht sie mit der beim Import aufgezeichneten Prüfsumme. Wählen Sie alle offenen Sammlungen, eine davon oder ein Album. Beschädigte, fehlende und unbekannte Dateien werden im Protokoll aufgeführt. Eine ganze Sammlung dauert Stunden; eine Prüfung kann angehalten und fortgesetzt werden.</p>
+<h3 id="zustand-ihrer-festplatte">Zustand Ihrer Festplatte</h3>
+<p>Wenn eine Sammlung geöffnet wird und danach jede Stunde liest <em>rangée</em>, was ihre Festplatte über sich selbst sagt, und zeigt es auf der Karte der Sammlung. Es warnt, wenn die Festplatte einen drohenden Ausfall meldet, wenn sie mehr beschädigte Bereiche hat als zuvor oder wenn ihr letzter Selbsttest einen Fehler gefunden hat, und noch einmal vor einem Import in diese Sammlung.</p>
+<h3 id="zustandsberichte">Zustandsberichte</h3>
+<p><strong>Zustandsberichte…</strong>, unter <strong>Mehr</strong> auf der Karte einer Sammlung, öffnet ihre Berichte und erstellt einen neuen. Bei einer Sammlung ist es der vollständige Bericht der Festplatte (das System fragt nach dem Administratorpasswort). Eine Speicherkarte liefert keine Zustandsdaten; sie wird deshalb gelesen: alle ihre Dateien oder die ganze Karte. Der Bericht sagt, was nicht gelesen werden konnte, und nennt die Lesegeschwindigkeit. Auf die Karte wird nichts geschrieben.</p>
+<h3 id="geschwindigkeitstest">Geschwindigkeitstest</h3>
+<p><strong>Geschwindigkeitstest</strong>, unter <strong>Mehr</strong> auf der Karte einer Sammlung oder einer Speicherkarte, misst, wie schnell sie ist. Jedes Ergebnis bleibt bei den Gesundheitsberichten und sagt, wie lange 64 GB Fotos dauern würden. Hat sich die Geschwindigkeit seit dem ersten Test halbiert, sagt es der Bericht: Die Festplatte oder die Karte ist vielleicht abgenutzt.</p>
+<ul>
+<li><strong>Eine Sammlung</strong>: <em>rangée</em> schreibt eine temporäre Datei von höchstens 1 GB, liest sie zurück und löscht sie, in höchstens 30 Sekunden. Ihre Fotos werden nicht angerührt. Es braucht 5 GB freien Platz. Bei einem NAS zählt auch das Netzwerk.</li>
+<li><strong>Eine Speicherkarte</strong>: <em>rangée</em> liest nur Fotos, höchstens 15 Sekunden lang. Auch das Lesegerät zählt: Vergleichen Sie Tests mit demselben.</li>
+<li><strong>Auf eine Speicherkarte schreiben</strong>: <strong>Auch Schreiben testen…</strong>, in den Gesundheitsberichten der Karte, fragt zuerst, schreibt dann eine temporäre Datei und löscht sie. Tun Sie es nicht, wenn Sie Fotos versehentlich gelöscht haben und sie noch zu retten hoffen. Die Schaltfläche ist grau, wenn die Karte gesperrt oder zu voll ist.</li>
+</ul>
+<p>Manche Karten haben keine Nummer, an der man sie erkennt. Ihre Berichte liegen zusammen mit denen anderer solcher Karten gleicher Größe.</p>
+<h2 id="wie-fotos-in-der-sammlung-abgelegt-werden">Wie Fotos in der Sammlung abgelegt werden</h2>
+<img src="drive.svg" alt="Wie eine Sammlung aufgebaut ist" width="860" height="400">
+<p>Fotos werden nach ihrem Aufnahmedatum abgelegt:</p>
+<ul>
+<li>Kein Album: <code>2026/2026-06/2026-06-22/</code></li>
+<li>Album, an einem Tag aufgenommen: <code>2026/2026-06 Concert Paris/</code></li>
+<li>Album über mehrere Tage eines Monats: <code>2026/2026-06 Concert Paris/2026-06-22/</code></li>
+<li>Album über mehrere Monate eines Jahres: <code>2026/Concert Paris/2026-06/2026-06-22/</code></li>
+<li>Album über mehrere Jahre: <code>Concert Paris/2026/2026-06/2026-06-22/</code></li>
+</ul>
+<p>Ein Name ist ein Album in allen Ihren Sammlungen. Ein Album, das einen Tag, einen Monat oder ein Jahr hinzubekommt, wechselt von selbst den Ordner. Die Dateinamen der Kamera bleiben erhalten.</p>
+<p>In jedem Ordner kommen Rohdateien in einen Unterordner <code>raw/</code>, damit der Ordner selbst die JPEGs zeigt, wenn man ihn ohne <em>rangée</em> durchsieht:</p>
+<pre tabindex="0"><code>2026/2026-06 Concert Paris/
+    DSCF1234.JPG
+    DSCF1234.xmp
+    raw/
+        DSCF1234.RAF
+    .rangee/
+        SHA256SUMS</code></pre>
+<h3 id="ohne-rangée">Ohne <em>rangée</em></h3>
+<p>Jeder Fotoordner enthält einen versteckten Ordner <code>.rangee</code> mit seiner eigenen Datenbank und einer Datei <code>SHA256SUMS</code>. Ein Ordner lässt sich ohne weiteres Werkzeug prüfen:</p>
+<pre tabindex="0"><code>cd "2026/2026-06 Concert Paris/.rangee"
+sha256sum -c SHA256SUMS</code></pre>
+<p>Jeder Ordner lässt sich mit gängigen Werkzeugen lesen. Alle Befehle unten werden im Fotoordner ausgeführt; keiner schreibt etwas.</p>
+<p>Die Dateien mit Größe, Prüfsumme und Importzeitpunkt auflisten. Die Datenbank ist eine SQLite-Datei:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT name, size, sha256, imported_at FROM files ORDER BY name"</code></pre>
+<p>Die Fotos nach Aufnahmezeit auflisten, mit dem Ort:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT stem, taken_at, latitude, longitude FROM photos ORDER BY taken_at"</code></pre>
+<p>Herzen, Farbmarkierung, Titel und Bildunterschrift der Fotos mit vier oder mehr Herzen, dann die Stichwörter jedes Fotos:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT p.stem, a.stars, a.label, a.title, a.caption FROM annotations a JOIN photos p ON p.id = a.photo_id WHERE a.stars &gt;= 4"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, group_concat(k.word, ', ') FROM keywords k JOIN photos p ON p.id = k.photo_id GROUP BY p.stem"</code></pre>
+<p>Kamera, Objektiv und Einstellungen jedes Fotos:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT p.stem, h.camera, h.lens, h.focal_length, h.aperture, h.exposure_time, h.iso FROM how_taken h JOIN photos p ON p.id = h.photo_id"</code></pre>
+<p>Wer auf jedem Foto ist und was ein Modell darüber geschrieben hat:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT DISTINCT p.stem, f.person FROM faces f JOIN photos p ON p.id = f.photo_id WHERE f.person &lt;&gt; ''"
+sqlite3 -readonly .rangee/folder.db "SELECT p.stem, d.title, d.caption, d.keywords FROM described d JOIN photos p ON p.id = d.photo_id"</code></pre>
+<p>Schärfe und ausgebrannte oder zugelaufene Bereiche, das unschärfste zuerst:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT p.stem, m.sharpness, m.blown, m.crushed FROM measures m JOIN photos p ON p.id = m.photo_id ORDER BY m.sharpness"</code></pre>
+<p>Wo jedes Foto geteilt wurde:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT p.stem, s.service, s.at, s.link FROM published s JOIN photos p ON p.id = s.photo_id"</code></pre>
+<p>Was im Papierkorb des Ordners liegt und seit wann. Die Dateien selbst liegen in <code>.rangee/trash/</code>:</p>
+<pre tabindex="0"><code>sqlite3 -readonly .rangee/folder.db "SELECT name, trashed_at FROM trashed ORDER BY name"
+ls .rangee/trash</code></pre>
+<p>Die Vorschau jedes Fotos als JPEG-Dateien nach <code>/tmp/small</code> schreiben:</p>
+<pre tabindex="0"><code>mkdir -p /tmp/small
+sqlite3 -readonly .rangee/thumbs.db "SELECT writefile('/tmp/small/' || stem || '.jpg', jpeg) FROM thumbs"</code></pre>
+<p>Was über ein Foto gesagt wird, steht auch in seiner XMP-Datei, die jede Software anzeigt, die XMP liest. Mit ExifTool:</p>
+<pre tabindex="0"><code>exiftool -Rating -Label -Title -Description -Subject -PersonInImage *.xmp</code></pre>
+<p>Was die Fotos selbst sagen, für einen ganzen Ordner:</p>
+<pre tabindex="0"><code>exiftool -T -FileName -Model -LensModel -DateTimeOriginal .</code></pre>
+<p>Ändern Sie <code>folder.db</code> nicht von Hand, während <em>rangée</em> läuft. <em>rangée</em> hält dort fest, was es weiß; die Fotos und die XMP-Dateien hängen nie davon ab.</p>
+<p>Der Ordner <code>.rangee</code> an der Wurzel der Sammlung enthält einen Index aller Ordner. Er ist nur eine Kopie: <em>rangée</em> erstellt ihn aus den Ordnern neu, wenn sie voneinander abweichen.</p>
+<h2 id="privatsphäre-und-das-netzwerk">Privatsphäre und das Netzwerk</h2>
+<p><em>rangée</em> arbeitet ohne Netzwerk, mit diesen Ausnahmen:</p>
+<ul>
+<li><strong>Karte und Ortsnamen aus dem Internet</strong>, nur wenn Sie sie einschalten. Die Positionen der Fotos werden dann, auf etwa einen Kilometer gerundet, an einen Ortsnamendienst gesendet (in der Voreinstellung OpenStreetMap Nominatim), der mit dem Namen jedes Ortes antwortet. Jeder Ort wird einmal abgefragt. Die Bilder der Karte werden vom Kachelserver von OpenStreetMap heruntergeladen, der so erfährt, welche Gebiete angesehen werden.</li>
+<li><strong>Was Sie selbst herunterladen</strong>, wenn Sie auf die Schaltfläche klicken: die detaillierte Karte und die Musik von der Website von <em>rangée</em>; Ollama und seine Modelle von Ollama. Beide sehen Ihre Internetadresse. Über Ihre Fotos wird nichts gesendet.</li>
+<li><strong>Die Mitteilungen von <em>rangée</em>.</strong> Einmal am Tag wird eine Datei auf der Website von <em>rangée</em> gelesen, die Ihre Internetadresse sieht. Es wird nichts gesendet. Ein Schalter in den Einstellungen stellt das ab.</li>
+<li><strong>Der Foto-Wettbewerb.</strong> Einmal am Tag wird eine Seite auf Wikimedia Commons gelesen, das Ihre Internetadresse sieht. Es wird nichts gesendet. Ein Schalter in den Einstellungen stellt das ab.</li>
+<li><strong>Teilen</strong>, wenn Sie es verlangen.</li>
+<li><strong>Die Sicherung</strong>, wenn Sie sie verlangen: Alles wird vor dem Senden verschlüsselt.</li>
+<li><strong>Die Kosten bei OVH</strong>, nur wenn Sie dafür ein Konto hinzugefügt haben: Einmal am Tag fragt <em>rangée</em> OVH, was Ihre Speicher kosten. Über Ihre Fotos wird nichts gesendet.</li>
+<li><strong>Beschreiben</strong>, nur wenn Sie als Adresse von Ollama einen anderen Rechner eintragen: Die Fotos werden dann verkleinert dorthin gesendet.</li>
+<li><strong>Ein KI-Assistent</strong>, nur wenn Sie einen hereinlassen: Was er sieht, geht dorthin, wo er läuft, oft auf die Rechner einer Firma. Siehe <a href="#einen-ki-assistenten-hereinlassen">Einen KI-Assistenten hereinlassen</a>.</li>
+</ul>
+<p>Gesichter werden von Modellen gefunden und Text wird von Modellen gelesen, die in <em>rangée</em> eingebaut sind: Nichts wird irgendwohin gesendet, und nichts wird heruntergeladen. Kein Foto wird je gesendet, um einen Ort zu benennen oder eine Karte zu zeichnen.</p>
+<h2 id="einstellungen">Einstellungen</h2>
+<ul>
+<li><strong>Allgemein</strong>: heller oder dunkler Stil; die Akzentfarbe, die des Systems oder eine von neun; ob Schaltflächen ein Symbol, Text oder beides zeigen (die der oberen Leiste sind immer Symbole, die der unteren und die Links der Startseite zeigen immer beides); die Sprache (Englisch, Französisch, Deutsch, Spanisch, Italienisch, Niederländisch), die ab dem nächsten Start gilt; was mit dem geschieht, was andere Software geschrieben hat; was ein Doppelklick tut und welche Programme Fotos öffnen; wie lange jedes Foto einer Diaschau bleibt, und die Musik zum Herunterladen; wie ein kopiertes Bild gemacht wird; welche offenen Sammlungen alle Alben behalten; welche Mitteilungen die Glocke gibt, auch die der Website von <em>rangée</em> und den Foto-Wettbewerb, und ob der Desktop sie auch zeigt; und eine Schaltfläche, die den Index der offenen Sammlungen neu aufbaut.</li>
+<li><strong>Importieren</strong>: ob ein Import damit beginnt, die Dateien der Quelle zu behalten oder zu löschen; Töne, wenn ein Import fertig ist oder eine Aufgabe auf ein Problem stößt.</li>
+<li><strong>Konten</strong>: die Orte online, die <em>rangée</em> erreichen kann: Ihr S3, SFTP, FTPS, FTP, Immich, Pixelfed und Wikimedia Commons, mit ihren Adressen, Schlüsseln und Passwörtern, wofür jedes verwendet wird und, für die Sicherung, ihre Passphrase, ob standardmäßig alle Alben dorthin gehen und, bei Ihrem S3, die Art des Speichers und sein Preis; und eine Datei, um sie alle auf einen anderen Rechner mitzunehmen.</li>
+<li><strong>Teilen</strong>: zuerst Ihr Name; dann auf derselben Seite alles, was für <strong>Webseite</strong>, <strong>Immich</strong>, <strong>Pixelfed</strong> und <strong>Wikimedia Commons</strong> eingestellt wird: die Lizenz, der Text, das Wasserzeichen, die maximale Größe und die JPEG-Qualität der geteilten Fotos. Webseite hat auch die Liste der geteilten Alben.</li>
+<li><strong>Orte</strong>: die detaillierte Karte zum Herunterladen; ob die Karte und die Ortsnamen aus dem Internet kommen, anfangs ausgeschaltet; dann der Ortsnamendienst, mit einer Schaltfläche, die den üblichen wieder einträgt; ob Fotos ohne Position eine übernehmen, und innerhalb von wie vielen Minuten.</li>
+<li><strong>Analyse</strong>: welche Felder auf der Seite Importieren von Anfang an angehakt sind; wie ähnlich sich Fotos sein müssen, um zusammenzugehören; die Tabelle der anamorphotischen Objektive.</li>
+<li><strong>Rückblicke</strong>: ob alte Fotos zurückkommen, welche Arten, wie sich ein Rückblick öffnet, und ob die Glocke sie meldet; ob ein Modell ihre kleine Zeile schreibt; was Sie ausgeblendet haben.</li>
+<li><strong>Skripte</strong>: Ihre Skripte und ihr Editor; für jedes, ob es nach jedem Import läuft, seine Taste und ob es andere Programme starten darf.</li>
+<li><strong>KI</strong>: was KI darf; die Adresse von Ollama, seine drei Modelle, die Sprache der Bildunterschriften, die Temperatur, und was ein KI-Assistent sehen und vorschlagen darf.</li>
+</ul>
+<h3 id="ganz-von-vorn-anfangen">Ganz von vorn anfangen</h3>
+<p><strong>Einstellungen zurücksetzen…</strong>, unten in <strong>Allgemein</strong>, <strong>löscht niemals Ihre Fotos</strong>. Ihre Sammlungen mit ihren Alben, Herzen, Stichwörtern und Namen werden nicht angerührt, ebenso wenig Ihre Online-Sicherung und was Sie geteilt haben.</p>
+<p>Gelöscht wird, was <em>rangée</em> auf Ihrem Rechner aufbewahrt: Ihre Einstellungen, Ihre Mitteilungen, die Liste Ihrer Sammlungen, Ihre Sicherungen mit ihren Passphrasen und Ihre Konten mit ihren Schlüsseln und Passwörtern.</p>
+<p><strong>Exportieren Sie zuerst Ihre Konten</strong>, mit <strong>Konten exportieren…</strong>: Das Fenster, das nachfragt, hat eine Schaltfläche dafür. Die Datei enthält Ihre Konten und die Passphrasen Ihrer Sicherungen, und Sie können sie danach importieren. Ohne ihre Passphrase kann niemand Ihre Online-Sicherung wieder öffnen.</p>
+<p><em>rangée</em> fragt zweimal, und beim zweiten Mal tippen Sie <code>RESET</code>. Es schließt sich danach und öffnet sich wieder wie am ersten Tag.</p>
+<h2 id="tastatur">Tastatur</h2>
+<ul>
+<li>Strg+L: Adressfeld.</li>
+<li>Alt+Links, Alt+Rechts: zurück und vor.</li>
+<li>Strg+I: die rechte Seitenleiste.</li>
+<li>Strg+M: die Mitteilungen.</li>
+<li>F11: das Foto auf dem ganzen Bildschirm, und zurück.</li>
+<li>Umschalt+F11: die Fotos der Seite abspielen. Danach Leertaste: anhalten oder weiter. Links, Rechts: voriges, nächstes Foto. 1, 2, 3: Fotos, bewegte Fotos, Mosaik. M: die Musik, aus oder an. Esc: zurück zur Seite.</li>
+<li>Strg+Umschalt+M: die Fotos der Seite in einem Mosaik vereinen.</li>
+<li>0 bis 5: Herzen. F1 bis F5: Farbmarkierung.</li>
+<li>Entf oder Rücktaste: für den Papierkorb markieren oder die Markierung aufheben.</li>
+<li>P: Fotos oder nicht. V: Videos oder nicht. G: ähnliche Fotos zusammen oder getrennt. Q: Qualität als Netz, als Balken oder nicht. F: der Filter. Umschalt+F: ihn löschen.</li>
+<li>C: vergleichen. A: analysieren. E: nächste Version eines bearbeiteten Fotos.</li>
+<li>Strg+D: die Rohdatei des ausgewählten Fotos entwickeln.</li>
+<li>F7, F9, F12: die Skripte, denen Sie diese Tasten gegeben haben.</li>
+<li>Zwischen den Fotos: Links, Rechts: kleiner, größer. Oben, Unten: eine Zeile hinauf, hinunter. Bild auf, Bild ab: voriges, nächstes Foto.</li>
+<li>Ein Foto geöffnet: Links, Rechts: vorheriges und nächstes Foto.</li>
+<li>Esc: zurück zur Liste oder Auswahl aufheben.</li>
+<li>Beim Vergleichen: <code>+</code>, <code>-</code> und <code>*</code>.</li>
+</ul>
+<h2 id="was-wo-funktioniert">Was wo funktioniert</h2>
+<p><em>rangée</em> läuft heute nur unter Linux. Was es kann, hängt davon ab, wie es installiert ist.</p>
+<ul>
+<li><strong>Aus dem Quellcode gebaut oder aus dem <code>.deb</code> installiert</strong>: alles, was hier beschrieben ist, sofern das System hat, worauf sich jede Funktion stützt: libgphoto2 für Telefone und Kameras, einen Schlüsselbunddienst für das Teilen, <code>smartmontools</code> und <code>pkexec</code> für vollständige Zustandsberichte, darktable für das Rendern, GStreamer-Plugins für Videos.</li>
+<li><strong>Flatpak</strong>: Es startet und öffnet eine Sammlung. Es kann nicht von einem Telefon oder einer Kamera importieren, keine vollständigen Zustandsberichte erstellen, keine ganze Speicherkarte lesen, die Programme des Rechners nicht auflisten und nicht mit darktable rendern. Der Rest wurde auf diesem Weg noch nicht ausprobiert.</li>
+<li><strong>macOS und Windows</strong>: noch keine Version. Eine Portierung ist geplant.</li>
+</ul>
+<h2 id="noch-nicht-vorhanden">Noch nicht vorhanden</h2>
+<img src="copies.svg" alt="Ihre Sammlungen, ihre Kopien und wo Fotos geteilt werden" width="860" height="330">
+<p>Das ist geplant und noch nicht gebaut:</p>
+<ul>
+<li>Teilen auf Wikimedia Commons.</li>
+</ul>
+<h2 id="ihre-rückmeldung">Ihre Rückmeldung</h2>
+<p>Ihre Rückmeldung zählt: Open Source lebt von dem, was die Menschen sagen, die es nutzen. Dieses Projekt entsteht aber unentgeltlich, und niemand finanziert es. Bitte denken Sie daran, wenn Sie schreiben.</p>
+<p><a href="https://github.com/benjaminbellamy/rangee/issues/new">Ihre Nachricht auf GitHub schreiben</a></p>
+<ul>
+<li>Alle Ideen sind willkommen: Keine ist schlecht.</li>
+<li>Schreiben Sie gern einen Pull Request.</li>
+<li>Aggressive Nachrichten werden ohne jede Warnung gelöscht.</li>
+<li>Von einer KI erzeugte Nachrichten über ein Sicherheitsproblem werden ignoriert, es sei denn, sie enthalten eine vollständige, von einem Menschen geprüfte Lösung.</li>
+</ul>
+<h2 id="namen-und-marken">Namen und Marken</h2>
+<p><em>rangée</em> ist ein unabhängiges Projekt. Es steht in keiner Verbindung mit den Firmen, Projekten und Marken, die in seiner Dokumentation genannt werden. Keine von ihnen hat es gemacht, bezahlt es, billigt es oder steht dafür ein. Ihre Namen und Marken gehören ihren Inhabern und werden nur genannt, um zu sagen, womit <em>rangée</em> zusammenarbeitet, was es verwendet oder worauf es ausprobiert wurde:</p>
+<ul>
+<li><strong>Onlinedienste</strong>: <a href="https://www.ovhcloud.com">OVHcloud</a>, <a href="https://aws.amazon.com/s3/">Amazon S3</a>, <a href="https://immich.app">Immich</a>, <a href="https://pixelfed.org">Pixelfed</a>, <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, <a href="https://www.wikidata.org">Wikidata</a>, <a href="https://www.wikipedia.org">Wikipedia</a>, <a href="https://wikiportraits.org">WikiPortraits</a>, <a href="https://www.openstreetmap.org">OpenStreetMap</a>, <a href="https://nominatim.org">Nominatim</a>, <a href="https://protomaps.com">Protomaps</a>, <a href="https://www.geonames.org">GeoNames</a>, <a href="https://home.unicode.org">Unicode</a>, <a href="https://github.com">GitHub</a>, <a href="https://creativecommons.org">Creative Commons</a>.</li>
+<li><strong>KI</strong>: <a href="https://ollama.com">Ollama</a>, <a href="https://opencode.ai">OpenCode</a>, <a href="https://modelcontextprotocol.io">Model Context Protocol</a>, <a href="https://qwen.ai">Qwen</a>, <a href="https://deepmind.google/models/gemma/">Gemma</a>, <a href="https://mistral.ai">Mistral AI</a>, <a href="https://prismml.com">Prism ML</a>, <a href="https://mimo.xiaomi.com">Xiaomi MiMo</a>, <a href="https://www.liquid.ai">Liquid AI</a>, <a href="https://github.com/PaddlePaddle/PaddleOCR">PaddleOCR</a>, <a href="https://opencv.org">OpenCV</a>, <a href="https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker">MediaPipe</a>, <a href="https://storage.googleapis.com/openimages/web/index.html">Open Images</a>, <a href="https://about.google">Google</a>.</li>
+<li><strong>Software</strong>: <a href="https://www.darktable.org">darktable</a>, <a href="https://www.gimp.org">GIMP</a>, <a href="https://exiftool.org">ExifTool</a>, <a href="https://www.lua.org">Lua</a>, <a href="https://www.sqlite.org">SQLite</a>, <a href="https://www.gnome.org">GNOME</a>, <a href="https://www.gtk.org">GTK</a>, <a href="https://gstreamer.freedesktop.org">GStreamer</a>, <a href="https://flatpak.org">Flatpak</a>, <a href="https://flathub.org">Flathub</a>.</li>
+<li><strong>Rechner und Kameras</strong>: <a href="https://www.kernel.org">Linux</a>, <a href="https://ubuntu.com">Ubuntu</a>, <a href="https://www.debian.org">Debian</a>, <a href="https://www.microsoft.com/windows">Windows</a>, <a href="https://www.apple.com/macos">macOS</a>, <a href="https://www.nvidia.com">NVIDIA</a>, <a href="https://www.amd.com">AMD</a>, <a href="https://www.fujifilm.com">Fujifilm</a>, <a href="https://www.bluetooth.com">Bluetooth</a>.</li>
+</ul>
+<p><em>rangée</em> nutzt auch Ressourcen, die andere geschaffen haben. Danke an sie alle:</p>
+<ul>
+<li><strong>Schriftart</strong>: <a href="https://github.com/JulietaUla/Montserrat">Montserrat</a>, für die Titel der Diaschauen, die Mosaike und die Stichwortwolke (<a href="https://openfontlicense.org">SIL Open Font License 1.1</a>).</li>
+<li><strong>Stichwörter</strong>: die Wörter von <a href="https://storage.googleapis.com/openimages/web/index.html">Open Images</a> von Google (Apache 2.0 und <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) und ihre Übersetzungen aus <a href="https://www.wikidata.org">Wikidata</a> (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>).</li>
+<li><strong>Modelle, die Gesichter finden</strong>: <a href="https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker">MediaPipe</a> von Google und SFace von <a href="https://opencv.org">OpenCV</a> (Apache 2.0).</li>
+<li><strong>Modelle, die Text lesen</strong>: PP-OCRv5 von <a href="https://github.com/PaddlePaddle/PaddleOCR">PaddleOCR</a> (Apache 2.0).</li>
+<li><strong>Karten und Ortsnamen</strong>: © die Mitwirkenden von <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (<a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>), als Kacheln von <a href="https://protomaps.com">Protomaps</a>. Die Liste der Orte stammt von <a href="https://www.geonames.org">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), einige Ländernamen aus dem <a href="https://cldr.unicode.org">Unicode CLDR</a>.</li>
+<li><strong>Wörter der Passphrasen</strong>: die englische Liste von <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki">BIP 39</a>.</li>
+</ul>
+</article></main>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strumenti di IA · rangée</title>
+<link rel="icon" href="../../rangee.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="../en/ai.html">
+<link rel="alternate" hreflang="fr" href="../fr/ai.html">
+<link rel="alternate" hreflang="de" href="../de/ai.html">
+<link rel="alternate" hreflang="es" href="../es/ai.html">
+<link rel="alternate" hreflang="it" href="../it/ai.html">
+<link rel="alternate" hreflang="nl" href="../nl/ai.html">
+<link rel="stylesheet" href="../documentation.css">
+<script src="../documentation.js" defer></script>
+</head>
+<body>
+<header>
+<div>
+<button id="open-index" type="button" title="Indice" aria-label="Indice"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+<div class="field" role="search"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 6.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zM10 10l4 4"/></svg><input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Cerca nella documentazione" aria-label="Cerca nella documentazione" title="Trova i testi che contengono tutte queste parole (Ctrl+F). Invio va al successivo, Maiusc+Invio al precedente"></div>
+<button id="before" type="button" disabled title="Il precedente (Maiusc+Invio)" aria-label="Il precedente (Maiusc+Invio)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 11l6-6 6 6"/></svg></button>
+<button id="next" type="button" disabled title="Il successivo (Invio)" aria-label="Il successivo (Invio)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6"/></svg></button>
+<span id="told" role="status" data-none="Non trovata"></span>
+</div>
+<nav aria-label="Documentazione">
+<a href="./" title="Quando vuoi sapere come fare qualcosa in rangée">Manuale</a>
+<a href="lua-reference.html" title="Quando scrivi uno script: ogni parola che può usare, con un esempio">Riferimento Lua</a>
+<a href="ai.html" title="Quando vuoi installare Ollama e i suoi modelli, o far entrare un assistente IA" aria-current="page">Strumenti di IA</a>
+</nav>
+<div class="end" title="Per quando preferisci leggere la documentazione in un&#x27;altra lingua">
+<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.250 0.500h1.500V2H9.500v1.500H8C7.600 4.900 6.900 6.100 6 7.100L7.200 8 6.500 9.400 4.950 8.200C3.900 9.100 2.700 9.800 1.300 10.300L0.700 8.900C1.900 8.500 2.950 7.900 3.850 7.200 3.100 6.300 2.500 5.300 2.100 4.200H3.700C4 4.900 4.400 5.500 4.900 6.100 5.600 5.300 6.100 4.500 6.400 3.500H0.500V2H4.250z"/><path fill-rule="evenodd" d="M10.300 6.500h1.400L15.500 15.500H13.850L12.950 13.300H9.050L8.150 15.500H6.500zM11 8.600L9.650 11.850h2.700z"/></svg>
+<select id="language" aria-label="Per quando preferisci leggere la documentazione in un&#x27;altra lingua">
+<option value="../en/ai.html" lang="en">English</option>
+<option value="../fr/ai.html" lang="fr">Français</option>
+<option value="../de/ai.html" lang="de">Deutsch</option>
+<option value="../es/ai.html" lang="es">Español</option>
+<option value="../it/ai.html" lang="it" selected>Italiano</option>
+<option value="../nl/ai.html" lang="nl">Nederlands</option>
+</select>
+<a href="../../" title="rangée"><img src="../../rangee.svg" alt="rangée" width="28" height="28" style="margin:0"></a>
+</div>
+</header>
+<nav id="index" aria-label="Indice">
+<a href="#strumenti-di-ia-per-rangée" class="level1">Strumenti di IA per <em>rangée</em></a>
+<a href="#che-cosa-serve" class="level2">Che cosa serve</a>
+<a href="#installare-ollama" class="level2">Installare Ollama</a>
+<a href="#scegliere-un-modello" class="level2">Scegliere un modello</a>
+<a href="#otto-modelli-provati" class="level3">Otto modelli provati</a>
+<a href="#installare-un-modello" class="level3">Installare un modello</a>
+<a href="#le-lingue-che-scrive" class="level3">Le lingue che scrive</a>
+<a href="#la-temperatura" class="level3">La temperatura</a>
+<a href="#ollama-su-un-altro-computer" class="level3">Ollama su un altro computer</a>
+<a href="#configurare-mcp" class="level2">Configurare MCP</a>
+<a href="#consentirgli-di-guardare" class="level3">Consentirgli di guardare</a>
+<a href="#consentirgli-di-proporre-modifiche" class="level3">Consentirgli di proporre modifiche</a>
+<a href="#che-cosa-chiedergli" class="level3">Che cosa chiedergli</a>
+<a href="#se-non-funziona" class="level3">Se non funziona</a>
+<a href="#opencode-con-ollama" class="level2">OpenCode con Ollama</a>
+<a href="#installare-opencode" class="level3">Installare OpenCode</a>
+<a href="#configurare-opencode" class="level3">Configurare OpenCode</a>
+</nav>
+<div id="divider" role="separator" aria-orientation="vertical" aria-controls="index" aria-valuenow="25" tabindex="0"></div>
+<main tabindex="-1"><article>
+<h1 id="strumenti-di-ia-per-rangée">Strumenti di IA per <em>rangée</em></h1>
+<p><em>rangée</em> può lavorare con programmi di IA fatti da altri. Questo documento spiega come installarli e configurarli. Che cosa ne fa <em>rangée</em> è spiegato nel <a href="index.html#scegliere-che-cosa-fa-lia">manuale</a>.</p>
+<img src="../bowerbird.svg" alt="La mascotte di rangée" width="150" height="115">
+<h2 id="che-cosa-serve">Che cosa serve</h2>
+<ul>
+<li><strong>Per riconoscere i volti e leggere il testo sulle foto</strong>: nulla. Fa parte di <em>rangée</em>.</li>
+<li><strong>Per le parole chiave, le didascalie, i post, le frasi nella barra dell'indirizzo e l'aiuto con gli script</strong>: <a href="#installare-ollama">Ollama</a> e <a href="#scegliere-un-modello">un modello</a>.</li>
+<li><strong>Per parlare delle proprie foto con un assistente IA</strong>: un assistente che conosce <a href="#configurare-mcp">MCP</a>. Può essere <a href="#opencode-con-ollama">OpenCode con Ollama</a>: così tutto resta sul proprio computer.</li>
+</ul>
+<p>Nulla di tutto questo è necessario per importare, ordinare, condividere e salvare le foto. I comandi qui sotto sono per Linux. Vanno scritti in un terminale. Vengono dalla documentazione di <a href="https://docs.ollama.com/linux">Ollama</a> e di <a href="https://opencode.ai/docs/">OpenCode</a>, al 1° gennaio 2027: se uno non funziona più, guardare lì.</p>
+<h2 id="installare-ollama">Installare Ollama</h2>
+<p><a href="https://ollama.com">Ollama</a> esegue modelli sul proprio computer. È gratuito e non richiede un account.</p>
+<p>Il modo più semplice è <strong>Primi passi</strong> in <em>rangée</em>, dal menu in alto a destra: il pulsante scarica il programma di installazione ufficiale e lo avvia, e il sistema chiede la password. Se il computer ha una scheda grafica NVIDIA senza driver, viene installato anche il driver.</p>
+<p>La versione Flatpak, e <em>rangée</em> su un Mac, non possono installarlo. In quei casi, o se si preferisce un terminale, seguire quanto scritto qui sotto.</p>
+<p>Questa riga scarica il suo programma di installazione e lo avvia:</p>
+<pre tabindex="0"><code>curl -fsSL https://ollama.com/install.sh | sh</code></pre>
+<p>Poi controllare che ci sia. Questo deve mostrare la sua versione:</p>
+<pre tabindex="0"><code>ollama -v</code></pre>
+<p>Se dice che non riesce a connettersi a Ollama, avviarlo:</p>
+<pre tabindex="0"><code>sudo systemctl start ollama</code></pre>
+<ul>
+<li><strong>Per aggiornarlo</strong>, scrivere di nuovo la prima riga.</li>
+<li><strong>Per rimuoverlo</strong>, seguire <a href="https://docs.ollama.com/linux#uninstall">la sua documentazione</a>.</li>
+</ul>
+<h2 id="scegliere-un-modello">Scegliere un modello</h2>
+<p>Si possono scegliere tre modelli di Ollama: uno guarda le foto, uno scrive i testi e uno serve per gli script. All'inizio i primi due sono <a href="https://huggingface.co/Qwen/Qwen3.5-4B"><code>qwen3.5:4b</code></a>, e gli script usano quello che scrive i testi finché non se ne sceglie un altro. Quando uno non è installato, le impostazioni mostrano il comando da scrivere.</p>
+<p><strong>Primi passi</strong> mostra otto modelli che abbiamo misurato, ciascuno con un pulsante per scaricarlo. Premere “Usa questo modello” perché uno faccia tutti e tre i lavori. Nelle impostazioni, sotto IA, se ne possono scegliere altri.</p>
+<p>Che cosa ogni lavoro chiede a un modello, e i modelli tra cui scegliere:</p>
+<img src="models.svg" alt="Quale modello di Ollama per quale lavoro" width="1000" height="562">
+<p>Il modello che ha fatto meno errori viene per primo. Più o meno a parità, viene prima il più veloce.</p>
+<p>Le capacità sono quelle mostrate dalla pagina di un modello su <a href="https://ollama.com/search">Ollama</a>: «vision», «tools». Per guardare le foto, le impostazioni propongono solo modelli che hanno la visione.</p>
+<ul>
+<li><strong>Un solo modello per tutto:</strong> <code>qwen3.5:4b</code>. Ha fatto più o meno bene quanto <a href="https://huggingface.co/Qwen/Qwen3.5-9B"><code>qwen3.5:9b</code></a>, che è più grande, ma più in fretta e con meno memoria.</li>
+<li><strong>La memoria:</strong> per essere veloce, un modello deve stare sulla scheda grafica. La prima tabella qui sotto dice quanta ne serve a ognuno, dalle foto a un assistente.</li>
+</ul>
+<h3 id="otto-modelli-provati">Otto modelli provati</h3>
+<p>Il 1º gennaio 2027 otto modelli hanno fatto tutto il lavoro che <em>rangée</em> può chiedere loro, su un portatile. <strong>Non è un confronto completo:</strong> serve solo a dare un'idea. Escono nuovi modelli molto spesso, quindi è probabilmente già superato.</p>
+<img src="abilities.svg" alt="Che cosa sanno fare i modelli: autore, dimensione, memoria, capacità, lingue e licenza" width="996" height="386">
+<img src="results.svg" alt="I risultati dei modelli: velocità, energia, errori e memoria, il migliore di ogni riga in verde" width="996" height="448">
+<ul>
+<li><strong>Meno errori con le foto:</strong> <code>qwen3.5:9b</code>, <a href="https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct"><code>qwen3-vl:4b-instruct</code></a> e <code>qwen3.5:4b</code>. Il secondo trova più cose, ma spesso risponde in modo diverso se glielo si chiede di nuovo.</li>
+<li><strong>Il più veloce:</strong> <a href="https://huggingface.co/LiquidAI/LFM3-VL-2B"><code>lfm3-vl:2b</code></a>, solo per l'inglese. Scrive male le altre lingue, e fallisce con la barra degli indirizzi e gli script.</li>
+<li><strong>Le traduzioni migliori:</strong> <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512"><code>ministral-3:8b</code></a>, poi <a href="https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf"><code>gemma4:e4b-it-qat</code></a>. Entrambi fanno più errori con le foto.</li>
+<li><strong>Molto compresso:</strong> <a href="https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf"><code>bonsai-2:9b</code></a> ha bisogno di poca memoria e riesce bene con gli script, ma non con le traduzioni.</li>
+<li><strong>L'assistente:</strong> <a href="https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B"><code>mimo-v2.6:9b</code></a> ha dato più risposte giuste, ma è il più lento.</li>
+<li><strong>Il computer:</strong> un portatile con un processore AMD Ryzen AI 7 350, 32 GB di memoria e una scheda grafica piccola, una NVIDIA GeForce RTX 5050 da 8 GB. L'energia è solo quella della scheda grafica. I modelli troppo grandi per una scheda così non sono stati provati.</li>
+<li><strong>La modalità energetica:</strong> era «bilanciata». In modalità «prestazioni» le stesse risposte arrivano circa due volte più in fretta, con il 6-22 % di energia in più.</li>
+<li><strong>La memoria del computer:</strong> oltre alla scheda grafica, Ollama ne ha occupati fino a 10 GB dopo molte domande.</li>
+</ul>
+<p><a href="https://github.com/benjaminbellamy/rangee/blob/main/docs/benchmark.md">Tutti i risultati, gli errori e come è stato misurato, in inglese</a></p>
+<h3 id="installare-un-modello">Installare un modello</h3>
+<p>Questo scarica <code>qwen3.5:4b</code>, proposto finché non se ne sceglie un altro:</p>
+<pre tabindex="0"><code>ollama pull qwen3.5:4b</code></pre>
+<p>Poi, in <strong>Impostazioni</strong>, <strong>IA</strong>, premere il pulsante accanto all'indirizzo di Ollama: l'elenco dei modelli viene riletto. Scegliere lì il proprio.</p>
+<p>Queste due mostrano i modelli presenti, e ne rimuovono uno:</p>
+<pre tabindex="0"><code>ollama ls
+ollama rm qwen3.5:4b</code></pre>
+<p><strong>È lento?</strong> Scrivere questo mentre il modello lavora:</p>
+<pre tabindex="0"><code>ollama ps</code></pre>
+<p>«100% GPU» significa che il modello è tutto sulla scheda grafica: non può andare più veloce. Altrimenti è troppo grande per lei: sceglierne uno più piccolo.</p>
+<h3 id="le-lingue-che-scrive">Le lingue che scrive</h3>
+<p>Le didascalie possono essere in 15 lingue: inglese, francese, tedesco, spagnolo, italiano, olandese, catalano, cinese, indonesiano, giapponese, portoghese, russo, svedese, thailandese e vietnamita. Due modelli sono stati provati in 36 lingue, e queste sono quelle che scrivono abbastanza bene. Fanno comunque errori: rileggere ciò che scrivono. I post possono essere nelle stesse lingue. Gli hashtag sono tradotti solo nelle prime sei, e sono in inglese nelle altre.</p>
+<h3 id="la-temperatura">La temperatura</h3>
+<p>La <strong>temperatura</strong> dice con quanta libertà il modello sceglie le parole quando si chiede un altro testo. Più bassa: testi prudenti e semplici, che si somigliano ogni volta; a 0, sempre lo stesso. Più alta: testi più vari e sorprendenti, ma con più errori e più cose non vere. 1 è un buon inizio.</p>
+<h3 id="ollama-su-un-altro-computer">Ollama su un altro computer</h3>
+<p>Se un altro dei propri computer è più veloce, installarvi Ollama e scriverne l'indirizzo in <strong>Impostazioni</strong>, <strong>IA</strong>. Piccole copie delle foto vengono allora inviate a quel computer. All'inizio Ollama risponde solo al computer su cui funziona: <a href="https://docs.ollama.com/faq">la sua documentazione</a> spiega come aprirlo alla propria rete.</p>
+<h2 id="configurare-mcp">Configurare MCP</h2>
+<p>Un assistente IA è un programma proprio, con cui si parla. Può guardare in <em>rangée</em> per rispondere: «mostrami le mie foto migliori dell'estate scorsa». Deve conoscere MCP, il linguaggio comune tra gli assistenti e gli altri programmi.</p>
+<p><strong>MCP è disattivato per impostazione predefinita.</strong> Bisogna prima attivarlo, in <strong>Impostazioni</strong>, <strong>IA</strong>: fino ad allora nessun assistente vede nulla.</p>
+<img src="mcp.svg" alt="Come il proprio assistente IA lavora con rangée, tramite MCP" width="1000" height="514">
+<p><strong>Pensare a dove vanno le foto.</strong> Molti assistenti funzionano sui computer di un'azienda, non sul proprio. Ciò che <em>rangée</em> mostra loro viene allora inviato lì. Per questo si sceglie che cosa vedono.</p>
+<h3 id="consentirgli-di-guardare">Consentirgli di guardare</h3>
+<ol>
+<li value="1">In <strong>Impostazioni</strong>, <strong>IA</strong>, attivare <strong>Consenti a un assistente IA di guardare le tue foto (MCP)</strong>.</li>
+<li value="2">Scegliere che cos'altro può vedere. Queste quattro cose sono disattivate all'inizio: chi c'è nelle foto, dove sono state scattate, il testo letto e le foto stesse, in piccole copie.</li>
+<li value="3">Premere <strong>Copia</strong> accanto alle righe mostrate lì e incollarle nelle impostazioni dell'assistente, dove elenca i suoi server MCP. La sua documentazione dice dove si trova.</li>
+<li value="4">Riavviare l'assistente.</li>
+</ol>
+<p>Le righe sono come queste. Copiare quelle del proprio <em>rangée</em>: il percorso del programma può essere diverso.</p>
+<pre tabindex="0"><code>{
+  "mcpServers": {
+    "rangee": {
+      "command": "/usr/bin/rangee",
+      "args": ["--mcp"]
+    }
+  }
+}</code></pre>
+<p>L'assistente deve essere un programma sul proprio computer, capace di avviare server MCP. Una pagina web da sola non può raggiungere <em>rangée</em>.</p>
+<p>L'assistente avvia poi <em>rangée</em> da solo, senza finestra. Nulla è in ascolto sulla rete. Guarda la raccolta di importazione, che deve essere connessa.</p>
+<p>Vede sempre album, date, cuori, etichette, titoli, didascalie, parole chiave, fotocamere e obiettivi. Se in un titolo c'è un nome o un luogo, vede anche quello.</p>
+<h3 id="consentirgli-di-proporre-modifiche">Consentirgli di proporre modifiche</h3>
+<p>Anche l'interruttore <strong>Consentigli di proporre modifiche</strong> è disattivato all'inizio. L'assistente può allora proporre cuori, etichette, titoli, didascalie, parole chiave, un altro album o un contrassegno per il cestino.</p>
+<ul>
+<li><em>rangée</em> deve essere aperto. Mostra ogni volta l'elenco delle modifiche, da accettare o no. Prima non viene scritto nulla.</li>
+<li><strong>Annulla</strong> le toglie, come per uno script.</li>
+<li>Non elimina mai una foto e non ne sposta mai una nel cestino: lo fa solo l'utente.</li>
+</ul>
+<h3 id="che-cosa-chiedergli">Che cosa chiedergli</h3>
+<p>Si parla come al solito. Per esempio:</p>
+<ul>
+<li>«Quali album ho dell'anno scorso?»</li>
+<li>«Trova le mie foto con cinque cuori scattate a luglio».</li>
+<li>«Quali foto ho scattato con il mio obiettivo da 23 mm?»</li>
+<li>«Dove ho scattato foto in Italia?» Deve poter vedere i luoghi.</li>
+<li>«Dai un titolo a ogni foto di questo album». Deve poter proporre modifiche, e lo fa meglio se vede le foto stesse.</li>
+</ul>
+<h3 id="se-non-funziona">Se non funziona</h3>
+<ul>
+<li><strong>Non conosce <em>rangée</em>.</strong> Controllare le righe e riavviare l'assistente.</li>
+<li><strong>Dice di non avere il permesso.</strong> Attivare ciò che gli manca in <strong>Impostazioni</strong>, <strong>IA</strong>.</li>
+<li><strong>Dice che la raccolta non è connessa.</strong> Collegare la raccolta di importazione.</li>
+<li><strong>Non può proporre modifiche.</strong> Aprire <em>rangée</em>: è lì che si accetta.</li>
+</ul>
+<p><strong>Disattiva tutta l'IA</strong> chiude la porta anche all'assistente.</p>
+<h2 id="opencode-con-ollama">OpenCode con Ollama</h2>
+<p><a href="https://opencode.ai">OpenCode</a> è un assistente gratuito che funziona in un terminale e conosce MCP. Con un modello di <a href="https://ollama.com">Ollama</a> sul proprio computer, nulla che riguardi le foto ne esce. Ollama da solo non basta: non conosce MCP.</p>
+<h3 id="installare-opencode">Installare OpenCode</h3>
+<p>Questa riga scarica il suo programma di installazione e lo avvia:</p>
+<pre tabindex="0"><code>curl -fsSL https://opencode.ai/v2/install | bash</code></pre>
+<p>Aprire un nuovo terminale e controllare che ci sia. Questo deve mostrare la sua versione:</p>
+<pre tabindex="0"><code>opencode --version</code></pre>
+<p>L'esempio qui sotto è stato provato con la versione 1.14. La versione 2, quella che si installa ora, legge gli stessi file secondo la sua documentazione. Qui non è stata provata.</p>
+<ul>
+<li><strong>Per rimuoverlo</strong>, scrivere <code>opencode uninstall</code>.</li>
+</ul>
+<h3 id="configurare-opencode">Configurare OpenCode</h3>
+<p>Prima <a href="#installare-ollama">installare Ollama</a> e <a href="#configurare-mcp">attivare MCP</a> in <em>rangée</em>. Poi creare una cartella vuota, per esempio <strong>photo-chat</strong>, con due file dentro.</p>
+<p>Il primo file si chiama <strong>Modelfile</strong>. OpenCode ha bisogno di un modello che ricordi molto in una volta, e Ollama spesso gli dà troppo poco spazio:</p>
+<pre tabindex="0"><code>FROM qwen3.5:9b
+PARAMETER num_ctx 32000</code></pre>
+<p>Il secondo file si chiama <strong>opencode.json</strong>. Sostituire il percorso di <em>rangée</em> con quello che mostra in <strong>Impostazioni</strong>, <strong>IA</strong>. La riga che inizia con "permission" impedisce a OpenCode di avviare programmi e di modificare file:</p>
+<pre tabindex="0"><code>{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "ollama/photos",
+  "enabled_providers": ["ollama"],
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama",
+      "options": { "baseURL": "http://localhost:11434/v1" },
+      "models": {
+        "photos": {
+          "limit": { "context": 32000, "output": 8000 },
+          "options": { "reasoningEffort": "none" }
+        }
+      }
+    }
+  },
+  "agent": { "title": { "disable": true } },
+  "permission": { "bash": "deny", "edit": "deny", "webfetch": "deny" },
+  "mcp": {
+    "rangee": {
+      "type": "local",
+      "command": ["/usr/bin/rangee", "--mcp"]
+    }
+  }
+}</code></pre>
+<p>La riga con "reasoningEffort" e quella che inizia con "agent" evitano che il modello pensi per minuti prima di rispondere.</p>
+<p>Aprire un terminale in quella cartella e scrivere questo una sola volta. Scarica il modello, diversi gigabyte, e crea il proprio, chiamato photos:</p>
+<pre tabindex="0"><code>ollama pull qwen3.5:9b
+ollama create photos -f Modelfile</code></pre>
+<p>Poi, ogni volta, con la raccolta di importazione connessa:</p>
+<pre tabindex="0"><code>opencode mcp list
+opencode</code></pre>
+<p>La prima riga deve dire che rangee è connesso («connected»). La seconda apre OpenCode: fare lì la domanda. <em>rangée</em> stesso deve essere aperto solo per le modifiche che si lasciano proporre all'assistente.</p>
+<ul>
+<li><strong>È molto lento.</strong> Forse il modello è troppo grande per la scheda grafica. Nel primo file, scrivere qwen3.5:4b al posto di qwen3.5:9b, poi scrivere di nuovo la riga con "create". Questo modello più piccolo è più veloce, ma sbaglia di più: controllare le sue risposte.</li>
+<li><strong>Risponde senza guardare le foto.</strong> Nominare <em>rangée</em> nella domanda: «Con <em>rangée</em>, quali album ho dell'anno scorso?»</li>
+</ul>
+</article></main>
+</body>
+</html>

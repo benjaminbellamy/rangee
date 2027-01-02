@@ -78,6 +78,7 @@ pub enum Place {
     Memory(Subject),
     Import,
     Verify,
+    GettingStarted,
     Settings,
     Help,
     /// A sentence typed in the location field, for a model to read. Like the
@@ -304,6 +305,7 @@ impl Place {
             ],
             Place::Import => vec![tr("Import")],
             Place::Verify => vec![tr("Verify")],
+            Place::GettingStarted => vec![tr("Getting started")],
             Place::Settings => vec![tr("Settings")],
             Place::Help => vec![tr("Documentation")],
             Place::Asked(sentence) => vec![sentence.clone()],
@@ -359,6 +361,7 @@ impl Place {
             Place::Memory(subject) => format!("memory\t{}", subject.to_line()),
             Place::Import => "import".to_string(),
             Place::Verify => "verify".to_string(),
+            Place::GettingStarted => "start".to_string(),
             Place::Settings => "settings".to_string(),
             Place::Help => "help".to_string(),
         }
@@ -417,6 +420,7 @@ impl Place {
             "home" => Place::Home,
             "import" => Place::Import,
             "verify" => Place::Verify,
+            "start" => Place::GettingStarted,
             "settings" => Place::Settings,
             "help" => Place::Help,
             "unnamed" => Place::UnnamedPlaces,
@@ -634,6 +638,7 @@ mod tests {
             Place::Keywords,
             Place::Import,
             Place::Verify,
+            Place::GettingStarted,
             Place::Settings,
             Place::Help,
         ] {

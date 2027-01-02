@@ -112,6 +112,7 @@ const STORAGE_LIBRARY: &str = "library";
 const NEWS_ADDRESS: &str = "news-address";
 const MUSIC_ADDRESS: &str = "music-address";
 const MAP_ADDRESS: &str = "map-address";
+const GETTING_STARTED: &str = "getting-started-shown";
 const BILLING_KEY_SAVED: &str = "billing-key-saved";
 const CHALLENGE_ADDRESS: &str = "challenge-address";
 const ON_DESKTOP: &str = "tell-on-desktop";
@@ -1537,6 +1538,14 @@ impl Settings {
         self.save()
     }
 
+    /// Has one model do everything.
+    pub fn set_all_models(&self, model: &str) -> Result<(), glib::Error> {
+        for key in [DESCRIBE_MODEL, POST_MODEL, SCRIPT_MODEL] {
+            self.file.set_string(GROUP, key, model);
+        }
+        self.save()
+    }
+
     /// The code of the language a post is in, and the English name of the
     /// one to translate the captions to, if they are in another.
     pub fn language_of_post(&self) -> (&'static str, Option<&'static str>) {
@@ -2125,6 +2134,19 @@ impl Settings {
         chosen.map_or(crate::music::ADDRESS.to_string(), |address| address.into())
     }
 
+    /// Whether the user never saw “Getting started” and has no library yet:
+    /// those who used rangée before know their way.
+    pub fn is_new_here(&self) -> bool {
+        !self.file.boolean(GROUP, GETTING_STARTED).unwrap_or(false)
+            && self.open_drives().is_empty()
+            && self.recent_drives().is_empty()
+    }
+
+    pub fn set_getting_started_shown(&self) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, GETTING_STARTED, true);
+        self.save()
+    }
+
     /// Where the detailed map is told of.
     pub fn map_address(&self) -> String {
         let chosen = self.file.string(GROUP, MAP_ADDRESS);
@@ -2511,6 +2533,17 @@ pub mod tests {
                 ..Account::default()
             })
             .unwrap()
+    }
+
+    #[test]
+    fn only_who_never_had_a_library_is_shown_how_to_begin_and_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let new = settings_with("", dir.path());
+        assert!(new.is_new_here());
+        new.set_getting_started_shown().unwrap();
+        assert!(!new.is_new_here());
+        let known = settings_with(&format!("[{GROUP}]\nrecent-drives=/photos\n"), dir.path());
+        assert!(!known.is_new_here());
     }
 
     #[test]

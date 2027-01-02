@@ -8,6 +8,7 @@ Ihre eigene Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie lä
 
 - [Wofür *rangée* da ist](#wofür-rangée-da-ist)
 - [Hier verwendete Begriffe](#hier-verwendete-begriffe)
+- [Erste Schritte](#erste-schritte)
 - [Ein typischer Arbeitsablauf](#ein-typischer-arbeitsablauf)
 - [Ihre Sammlungen](#ihre-sammlungen)
 - [Kopien einer Sammlung](#kopien-einer-sammlung)
@@ -189,6 +190,37 @@ kein Album mit dem Namen eines anderen an, auch wenn dessen Sammlung nicht
 verbunden ist: Es sagt, welche Sammlung es hat. Haben zwei Sammlungen, die sich
 nie begegnet sind, je ein Album dieses Namens mit anderen Fotos, bittet eine
 Nachricht Sie, eines umzubenennen.
+
+## Erste Schritte
+
+Beim ersten Öffnen zeigt *rangée* **Erste Schritte**: neun Schritte, die Ihnen
+den Anfang erleichtern. Sie können jeden überspringen, jederzeit gehen und sie
+über das Menü oben rechts oder die Startseite wieder öffnen.
+
+Die Schritte der Reihe nach:
+
+1. **Willkommen**: was *rangée* macht.
+2. **Ollama**: Es wird nur gebraucht, damit Titel, Bildunterschriften,
+   Stichwörter, Beiträge und Skripte für Sie geschrieben werden. Der Schritt
+   sagt, ob es da ist, und kann es installieren. Siehe [Ollama
+   installieren](ai.md#ollama-installieren).
+3. **Ein Modell**: acht zur Auswahl, mit ihrer Größe und dem, was jedes gut
+   kann. Eines genügt.
+4. **Die detaillierte Karte**: Eine einfache Karte ist schon da. Die
+   detaillierte nützt nur, wenn Ihre Fotos ihre Position enthalten. Siehe [Orte
+   und die Karte](#orte-und-die-karte).
+5. **Musik** für die Diaschauen.
+6. **Ihre Sammlung**: Beginnen Sie eine und importieren Sie dann Ihre ersten
+   Fotos.
+7. **Was *rangée* danach von selbst macht**: Qualität, ähnliche Fotos,
+   Gesichter.
+8. **Kopien und Sicherung**, damit nie ein Foto verloren geht.
+9. **Teilen**, wenn Sie möchten.
+
+Nichts wird heruntergeladen, bevor Sie auf eine Schaltfläche klicken. Ein
+Download läuft weiter, während Sie die nächsten Schritte lesen: Er steht im
+Bereich Aufgaben, wo Sie ihn anhalten können. Nur die Installation von Ollama
+lässt sich nicht anhalten.
 
 ## Ein typischer Arbeitsablauf
 
@@ -2807,6 +2839,10 @@ sie voneinander abweichen.
   mit dem Namen jedes Ortes antwortet. Jeder Ort wird einmal abgefragt. Die
   Bilder der Karte werden vom Kachelserver von OpenStreetMap heruntergeladen,
   der so erfährt, welche Gebiete angesehen werden.
+- **Was Sie selbst herunterladen**, wenn Sie auf die Schaltfläche klicken: die
+  detaillierte Karte und die Musik von der Website von *rangée*; Ollama und
+  seine Modelle von Ollama. Beide sehen Ihre Internetadresse. Über Ihre Fotos
+  wird nichts gesendet.
 - **Die Mitteilungen von *rangée*.** Einmal am Tag wird eine Datei auf der
   Website von *rangée* gelesen, die Ihre Internetadresse sieht. Es wird nichts
   gesendet. Ein Schalter in den Einstellungen stellt das ab.

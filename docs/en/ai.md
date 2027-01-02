@@ -32,8 +32,18 @@ works, look there.
 
 ## Installing Ollama
 
-[Ollama](https://ollama.com) runs models on your computer. It is free, and
-needs no account. This line downloads its installer and runs it:
+[Ollama](https://ollama.com) runs models on your computer. It is free, and needs
+no account.
+
+The easy way is **Getting started** in *rangée*, from the menu at the top right:
+its button downloads the official installer and runs it, and your system asks
+for your password. If your computer has an NVIDIA graphics card without its
+driver, the installer adds the driver too.
+
+The Flatpak version, and *rangée* on a Mac, cannot install it for you. There, or
+if you prefer a terminal, follow what is below.
+
+This line downloads its installer and runs it:
 
 ```
 curl -fsSL https://ollama.com/install.sh | sh
@@ -62,6 +72,10 @@ texts and one for scripts. The first two are
 [`qwen3.5:4b`](https://huggingface.co/Qwen/Qwen3.5-4B) at first, and scripts use
 the one that writes texts until you choose another. When one is not installed,
 the settings show the command to type.
+
+**Getting started** lists eight models that we measured, each with a button to
+download it. Press “Use this model” to have one do all three. In the settings,
+under AI, you can choose others.
 
 What each work asks of a model, and the models to choose from:
 

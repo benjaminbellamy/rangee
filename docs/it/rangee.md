@@ -8,6 +8,7 @@ Il tuo programma di foto per importare, ordinare, condividere e salvare. Funzion
 
 - [A che cosa serve *rangée*](#a-che-cosa-serve-rangée)
 - [Le parole usate qui](#le-parole-usate-qui)
+- [Primi passi](#primi-passi)
 - [Un flusso di lavoro tipico](#un-flusso-di-lavoro-tipico)
 - [Le proprie raccolte](#le-proprie-raccolte)
 - [Copie di una raccolta](#copie-di-una-raccolta)
@@ -182,6 +183,33 @@ nome di un altro, anche se la sua raccolta non è connessa: dice quale raccolta
 lo contiene. Quando due raccolte che non si erano mai incontrate hanno ciascuna
 un album con lo stesso nome e altre foto, un messaggio chiede di rinominarne
 uno.
+
+## Primi passi
+
+Alla prima apertura, *rangée* mostra **Primi passi**: nove passi che aiutano a
+cominciare. Si può saltarne qualcuno, uscire in qualsiasi momento e riaprirli
+dal menu in alto a destra o dalla pagina iniziale.
+
+I passi, in ordine:
+
+1. **Benvenuto**: che cosa fa *rangée*.
+2. **Ollama**: serve solo per far scrivere titoli, didascalie, parole chiave,
+   post e script. Il passo dice se c'è, e può installarlo. Vedere [Installare
+   Ollama](ai.md#installare-ollama).
+3. **Un modello**: otto tra cui scegliere, con le dimensioni e ciò che ciascuno
+   fa bene. Ne basta uno.
+4. **La mappa dettagliata**: una mappa semplice c'è già. Quella dettagliata
+   serve solo se le foto contengono la loro posizione. Vedere [I luoghi e la
+   mappa](#i-luoghi-e-la-mappa).
+5. **La musica** per le presentazioni.
+6. **La propria raccolta**: iniziarne una, poi importare le prime foto.
+7. **Ciò che *rangée* fa poi da solo**: qualità, foto simili, volti.
+8. **Copie e backup**, per non perdere mai una foto.
+9. **La condivisione**, se si vuole.
+
+Non viene scaricato nulla finché non si preme un pulsante. Un download continua
+mentre si leggono i passi successivi: è mostrato nel pannello Attività, dove si
+può fermare. Solo l'installazione di Ollama non si può fermare.
 
 ## Un flusso di lavoro tipico
 
@@ -2703,6 +2731,9 @@ cartelle quando differiscono.
   che risponde con il nome di ciascun luogo. Ogni luogo viene richiesto una sola
   volta. Le immagini della mappa vengono scaricate dal server di tasselli di
   OpenStreetMap, che viene così a sapere quali zone vengono guardate.
+- **Ciò che si scarica da sé**, premendo il pulsante: la mappa dettagliata e la
+  musica, dal sito di *rangée*; Ollama e i suoi modelli, da Ollama. Ciascuno
+  vede l'indirizzo internet. Non viene inviato nulla sulle foto.
 - **I messaggi di *rangée*.** Una volta al giorno viene letto un file sul sito
   di *rangée*, che vede l'indirizzo internet. Non viene inviato nulla. Un
   interruttore nelle impostazioni li disattiva.

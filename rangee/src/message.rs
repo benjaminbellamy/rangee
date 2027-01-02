@@ -1038,6 +1038,25 @@ pub enum Message {
     DownloadMusic(Vec<Piece>),
     /// That is over, whatever came of it.
     MusicDownloaded,
+    /// Goes that many steps further in “Getting started”, or back.
+    MoveGettingStarted(i32),
+    LookAtOllama,
+    /// What was seen of Ollama at `address`.
+    OllamaSeen {
+        address: String,
+        seen: crate::ollama_steps::Seen,
+    },
+    InstallOllama,
+    StartOllama,
+    /// That is over, whatever came of it.
+    OllamaReadied,
+    /// Downloads this model, or uses it when it is there.
+    ModelPressed(String),
+    /// Its download is over; `whole` when the model is there.
+    ModelDownloaded {
+        model: String,
+        whole: bool,
+    },
     /// Downloads the detailed map, in place of the rough one.
     DownloadDetailedMap,
     /// That is over, whatever came of it.

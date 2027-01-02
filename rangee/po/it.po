@@ -2183,6 +2183,177 @@ msgstr "Queste foto non sono nelle raccolte aperte. Collega la raccolta indicata
 msgid "See the libraries, the backups and the shared pages where you can find this album"
 msgstr "Vedi le raccolte, i backup e le pagine condivise dove si trova questo album"
 
+msgid "Welcome to rangée"
+msgstr "Ti diamo il benvenuto in rangée"
+
+msgid "rangée imports your photos, sorts them, shares them and backs them up."
+msgstr "rangée importa le tue foto, le ordina, le condivide e ne fa il backup."
+
+msgid "All of it runs on your computer. There is no account to create, and no server to install. Nothing leaves your computer unless you ask for it."
+msgstr "Tutto funziona sul tuo computer. Non c'è nessun account da creare e nessun server da installare. Nulla esce dal tuo computer se non lo chiedi."
+
+msgid "The next steps help you begin. You can skip any of them, and come back later: “Getting started” is in the main menu and on the home page."
+msgstr "I prossimi passi ti aiutano a iniziare. Puoi saltarli tutti e tornare più tardi: «Primi passi» è nel menu principale e nella pagina iniziale."
+
+msgid "Ollama, to write for you"
+msgstr "Ollama, per scrivere al posto tuo"
+
+msgid "rangée can write titles, captions, keywords and posts. For this it asks an LLM, a program that reads and writes, run by Ollama. Both are free and work on your computer: your photos are not sent anywhere."
+msgstr "rangée può scrivere titoli, didascalie, parole chiave e post. Per farlo interroga un LLM, un programma che legge e scrive, fatto funzionare da Ollama. Entrambi sono gratuiti e lavorano sul tuo computer: le tue foto non vengono inviate da nessuna parte."
+
+msgid "You can do without: importing, sorting, finding faces, backing up and sharing all work without an LLM."
+msgstr "Puoi farne a meno: importare, ordinare, trovare i volti, fare backup e condividere funzionano senza LLM."
+
+msgid "Choose a model"
+msgstr "Scegli un modello"
+
+msgid "A model is what Ollama runs. One is enough, and you can change your mind later. The more mistakes a model makes, the more you have to correct."
+msgstr "Un modello è ciò che Ollama fa funzionare. Ne basta uno, e puoi cambiare idea più tardi. Più errori fa un modello, più devi correggere."
+
+msgid "A more detailed map"
+msgstr "Una mappa più dettagliata"
+
+msgid "rangée shows on a map where your photos were taken. A rough map is already there. A detailed one, with more towns and roads, is a download of about 65 MB."
+msgstr "rangée mostra su una mappa dove sono state scattate le tue foto. Una mappa semplice c'è già. Una dettagliata, con più località e strade, si può scaricare: circa 65 MB."
+
+msgid "Many cameras do not write where a photo was taken. If yours does not, skip this step."
+msgstr "Molte fotocamere non scrivono dove è stata scattata una foto. Se è il caso della tua, salta questo passo."
+
+msgid "Choose the music…"
+msgstr "Scegli la musica…"
+
+msgid "A slideshow is livelier with music. Nothing is downloaded before you accept the licences"
+msgstr "Una presentazione è più viva con la musica. Non viene scaricato nulla prima che tu accetti le licenze"
+
+msgid "Music for your slideshows"
+msgstr "Musica per le tue presentazioni"
+
+msgid "rangée turns your photos into slideshows. They can play music, which you download once."
+msgstr "rangée trasforma le tue foto in presentazioni. Possono avere della musica, che si scarica una volta sola."
+
+msgid "Without it, slideshows are silent, and work just as well."
+msgstr "Senza, le presentazioni sono silenziose e funzionano altrettanto bene."
+
+msgid "Start a new library…"
+msgstr "Inizia una nuova raccolta…"
+
+msgid "To begin: choose an empty folder, on the disk where you want your photos"
+msgstr "Per iniziare: scegli una cartella vuota, sul disco dove vuoi le tue foto"
+
+msgid "Open a library…"
+msgstr "Apri una raccolta…"
+
+msgid "If you already have a library of rangée, on a disk or made on another computer"
+msgstr "Se hai già una raccolta di rangée, su un disco o fatta su un altro computer"
+
+msgid "Import photos"
+msgstr "Importa foto"
+
+msgid "To fill your library: from a card, a phone, a camera or a folder"
+msgstr "Per riempire la tua raccolta: da una scheda, un telefono, una fotocamera o una cartella"
+
+msgid "Your library"
+msgstr "La tua raccolta"
+
+msgid "A library is a folder that holds your photos. They stay ordinary files: any other program can open them."
+msgstr "Una raccolta è una cartella che contiene le tue foto. Restano file normali: qualsiasi altro programma può aprirle."
+
+msgid "First, start a library in an empty folder. Then import your photos into it. rangée reads each copied file again, to be sure that it is whole."
+msgstr "Prima, inizia una raccolta in una cartella vuota. Poi importa le tue foto. rangée rilegge ogni file copiato, per essere sicuro che sia intero."
+
+msgid "Then let rangée work"
+msgstr "Poi lascia lavorare rangée"
+
+msgid "After an import, rangée looks at your photos by itself:"
+msgstr "Dopo un'importazione, rangée guarda le tue foto da solo:"
+
+msgid "• it measures their quality, and groups those that look alike"
+msgstr "• ne misura la qualità e raggruppa quelle che si somigliano"
+
+msgid "• it finds the faces: you only have to name them"
+msgstr "• trova i volti: devi solo dare loro un nome"
+
+msgid "It can also read the text in your photos, and write titles, captions and keywords. This takes longer: tick it on the Import page if you want it."
+msgstr "Può anche leggere il testo nelle tue foto e scrivere titoli, didascalie e parole chiave. Richiede più tempo: spuntalo nella pagina Importa se lo vuoi."
+
+msgid "Meanwhile, you can look at your photos, sort them and share them. The Tasks, at the bottom left, tell what is going on."
+msgstr "Nel frattempo puoi guardare le tue foto, ordinarle e condividerle. Le Attività, in basso a sinistra, dicono che cosa è in corso."
+
+msgid "Make a synced copy…"
+msgstr "Fai una copia sincronizzata…"
+
+msgid "If your disk breaks, this copy takes its place at once"
+msgstr "Se il tuo disco si guasta, questa copia prende subito il suo posto"
+
+msgid "Add an online backup…"
+msgstr "Aggiungi un backup online…"
+
+msgid "If your home is flooded or burgled, your photos are still somewhere else"
+msgstr "In caso di allagamento o furto in casa, le tue foto sono ancora altrove"
+
+msgid "Never lose a photo"
+msgstr "Non perdere nessuna foto"
+
+msgid "Disks break, and computers get stolen. The 3-2-1 rule protects you: 3 copies of your photos, on 2 different disks, with 1 of them away from home."
+msgstr "I dischi si guastano e i computer vengono rubati. La regola 3-2-1 ti protegge: 3 copie delle tue foto, su 2 dischi diversi, di cui 1 fuori casa."
+
+msgid "• your library is the first copy"
+msgstr "• la tua raccolta è la prima copia"
+
+msgid "• a synced copy, on another disk or a NAS, is the second"
+msgstr "• una copia sincronizzata, su un altro disco o un NAS, è la seconda"
+
+msgid "• an online backup, on your S3 or FTP storage, is the third. It is encrypted: nobody else can see your photos"
+msgstr "• un backup online, sul tuo spazio S3 o FTP, è la terza. È cifrato: nessun altro può vedere le tue foto"
+
+msgid "The home page tells how many of your albums follow the rule."
+msgstr "La pagina iniziale dice quanti dei tuoi album seguono la regola."
+
+msgid "Add an account…"
+msgstr "Aggiungi un account…"
+
+msgid "To share where you already are: rangée then sends the photos you choose, and only those"
+msgstr "Per condividere dove sei già: rangée invia allora le foto che scegli, e solo quelle"
+
+msgid "Share, if you want"
+msgstr "Condividi, se vuoi"
+
+msgid "Nothing is ever shared unless you ask. When you want to, select photos and press “Share”:"
+msgstr "Nulla viene mai condiviso se non lo chiedi. Quando vuoi, seleziona delle foto e premi «Condividi»:"
+
+msgid "• on Immich or Pixelfed"
+msgstr "• su Immich o Pixelfed"
+
+msgid "• as a web page on your own S3 or FTP storage, for anyone with the link"
+msgstr "• come pagina web sul tuo spazio S3 o FTP, per chiunque abbia il link"
+
+msgid "That is all. Enjoy your photos!"
+msgstr "È tutto. Goditi le tue foto!"
+
+msgid "Previous step"
+msgstr "Passo precedente"
+
+msgid "To read a step again, or to change your mind"
+msgstr "Per rileggere un passo, o cambiare idea"
+
+msgid "Next step"
+msgstr "Passo successivo"
+
+msgid "Go on, whether you did this step or not. What is downloading goes on too"
+msgstr "Andare avanti, che tu abbia fatto questo passo o no. Anche i download continuano"
+
+msgid "Go to the home page"
+msgstr "Vai alla pagina iniziale"
+
+msgid "Your libraries, copies and backups are there"
+msgstr "Le tue raccolte, copie e backup sono lì"
+
+msgid "Step {} of {}"
+msgstr "Passo {} di {}"
+
+msgid "Your library is there: photos go to “{}”. You can import them now."
+msgstr "La tua raccolta è pronta: le foto vanno in «{}». Ora puoi importarle."
+
 msgid "Full report"
 msgstr "Rapporto completo"
 
@@ -2744,6 +2915,123 @@ msgstr "Download interrotto. I brani arrivati interi restano."
 msgid "The music did not come whole:"
 msgstr "La musica non è arrivata intera:"
 
+msgid "Few mistakes, and good at everything"
+msgstr "Pochi errori, e bravo in tutto"
+
+msgid "The fewest mistakes on photos, but larger"
+msgstr "Meno errori di tutti sulle foto, ma più grande"
+
+msgid "Finds the most things in photos"
+msgstr "Trova più cose di tutti nelle foto"
+
+msgid "Good at scripts, bad at translations"
+msgstr "Bravo con gli script, scarso nelle traduzioni"
+
+msgid "The smallest and the fastest. For English only"
+msgstr "Il più piccolo e il più veloce. Solo per l'inglese"
+
+msgid "Good at answering questions. Slow, with more mistakes on photos"
+msgstr "Bravo a rispondere alle domande. Lento, con più errori sulle foto"
+
+msgid "Writes well in all languages. More mistakes on photos"
+msgstr "Scrive bene in tutte le lingue. Più errori sulle foto"
+
+msgid "The best translations. Slow, with more mistakes on photos"
+msgstr "Le traduzioni migliori. Lento, con più errori sulle foto"
+
+msgid "Ollama is installed."
+msgstr "Ollama è installato."
+
+msgid "Ollama was not installed:"
+msgstr "Ollama non è stato installato:"
+
+msgid "Ollama is started."
+msgstr "Ollama è avviato."
+
+msgid "Ollama was not started:"
+msgstr "Ollama non è stato avviato:"
+
+msgid "{} is there."
+msgstr "{} è pronto."
+
+msgid "Download stopped. The next one goes on from there."
+msgstr "Download interrotto. Il prossimo riprenderà da lì."
+
+msgid "{} did not come:"
+msgstr "{} non è arrivato:"
+
+msgid "Install Ollama"
+msgstr "Installa Ollama"
+
+msgid "If you want titles, captions and keywords written for you"
+msgstr "Se vuoi che titoli, didascalie e parole chiave siano scritti per te"
+
+msgid "Ollama is a download of about 2 GB. The button downloads its official installer and runs it: your system asks for your password. If your computer has an NVIDIA graphics card without its driver, the installer adds the driver too."
+msgstr "Ollama è un download di circa 2 GB. Il pulsante scarica il programma di installazione ufficiale e lo avvia: il sistema ti chiede la password. Se il tuo computer ha una scheda grafica NVIDIA senza driver, viene installato anche il driver."
+
+msgid "Start Ollama"
+msgstr "Avvia Ollama"
+
+msgid "It is on your computer, but it does not run: rangée cannot ask it anything"
+msgstr "È sul tuo computer, ma non è in funzione: rangée non può chiedergli nulla"
+
+msgid "Look again"
+msgstr "Guarda di nuovo"
+
+msgid "If you have just installed or started Ollama yourself"
+msgstr "Se hai appena installato o avviato Ollama da te"
+
+msgid "To paste it in a terminal without a mistake"
+msgstr "Per incollarlo in un terminale senza errori"
+
+msgid "To install Ollama, type this in a terminal:"
+msgstr "Per installare Ollama, scrivi questo in un terminale:"
+
+msgid "Measured on a laptop with a small graphics card, of 8 GB. This is only to give an idea: other models of Ollama can be chosen in the settings, under AI."
+msgstr "Misurato su un portatile con una piccola scheda grafica, da 8 GB. Serve solo a dare un'idea: altri modelli di Ollama si possono scegliere nelle impostazioni, sotto IA."
+
+msgid "Looking for Ollama…"
+msgstr "Ricerca di Ollama…"
+
+msgid "Ollama is there, and it runs (version {}). You have nothing to do."
+msgstr "Ollama c'è, ed è in funzione (versione {}). Non devi fare nulla."
+
+msgid "Ollama is installed, but it does not run."
+msgstr "Ollama è installato, ma non è in funzione."
+
+msgid "Ollama is not installed."
+msgstr "Ollama non è installato."
+
+msgid "Ollama does not answer."
+msgstr "Ollama non risponde."
+
+msgid "Ollama comes first: see the step before."
+msgstr "Prima serve Ollama: vedi il passo precedente."
+
+msgid "rangée uses {}."
+msgstr "rangée usa {}."
+
+msgid "rangée uses none of them yet."
+msgstr "rangée non ne usa ancora nessuno."
+
+msgid "Use this model"
+msgstr "Usa questo modello"
+
+msgid "To have it write your titles, captions, keywords and posts from now on"
+msgstr "Perché scriva da ora in poi i tuoi titoli, didascalie, parole chiave e post"
+
+msgid "Ollama keeps it on your computer: it then works without the internet"
+msgstr "Ollama lo conserva sul tuo computer: poi funziona senza internet"
+
+msgid "Recommended"
+msgstr "Consigliato"
+
+msgid "{} to download, {} on the graphics card, {} min for 100 photos"
+msgstr "{} da scaricare, {} sulla scheda grafica, {} min per 100 foto"
+
+msgid "In use"
+msgstr "In uso"
+
 msgid "This storage is not ready."
 msgstr "Questo spazio non è pronto."
 
@@ -3169,6 +3457,9 @@ msgstr "Ricerca"
 
 msgid "Verify"
 msgstr "Verifica"
+
+msgid "Getting started"
+msgstr "Primi passi"
 
 msgid "Not named"
 msgstr "Senza nome"
@@ -5045,9 +5336,6 @@ msgstr "Lasciate nell'album, perché il cestino contiene già una foto con lo st
 msgid "Left in the trash, the album holding a photo of that name again:"
 msgstr "Lasciate nel cestino, perché l'album contiene di nuovo una foto con lo stesso nome:"
 
-msgid "Make a synced copy…"
-msgstr "Fai una copia sincronizzata…"
-
 msgid "Back up this album now"
 msgstr "Fai ora il backup di questo album"
 
@@ -5684,9 +5972,6 @@ msgstr "Cercare un album o una data, o digitare un comando"
 msgid "Type part of an album name or a date to go there, or a command, then press Enter"
 msgstr "Digitare parte di un nome di album o una data per andarci, o un comando, quindi premere Invio"
 
-msgid "Import photos"
-msgstr "Importa foto"
-
 msgid "Bookmark this place"
 msgstr "Aggiunge questo posto ai segnalibri"
 
@@ -5705,8 +5990,8 @@ msgstr "Informazioni su rangée"
 msgid "Quit"
 msgstr "Esci"
 
-msgid "Documentation, version and licence, quit"
-msgstr "Documentazione, versione e licenza, esci"
+msgid "Getting started, documentation, version and licence, quit"
+msgstr "Primi passi, documentazione, versione e licenza, esci"
 
 msgid "Full screen"
 msgstr "Schermo intero"
@@ -5935,9 +6220,6 @@ msgstr "Ogni foto resta"
 
 msgid "Download music"
 msgstr "Scarica musica"
-
-msgid "A slideshow is livelier with music. Nothing is downloaded before you accept the licences"
-msgstr "Una presentazione è più viva con la musica. Non viene scaricato nulla prima che tu accetti le licenze"
 
 msgid "Music"
 msgstr "Musica"
@@ -6662,9 +6944,6 @@ msgstr "Impossibile salvare le impostazioni"
 msgid "{} will not be shown again. Settings, Memories brings it back."
 msgstr "{} non apparirà più nei ricordi. Per ripristinare: Impostazioni, Ricordi."
 
-msgid "Open a library…"
-msgstr "Apri una raccolta…"
-
 msgid "Choose an empty folder for the new library"
 msgstr "Scegli una cartella vuota per la nuova raccolta"
 
@@ -6814,6 +7093,15 @@ msgstr "La musica è in fase di download: vedi le Attività"
 
 msgid "Downloading the music of the slideshows"
 msgstr "Download della musica delle presentazioni"
+
+msgid "Installing Ollama"
+msgstr "Installazione di Ollama"
+
+msgid "Starting Ollama"
+msgstr "Avvio di Ollama"
+
+msgid "Downloading {}"
+msgstr "Download di {}"
 
 msgid "Downloading the detailed map"
 msgstr "Download della mappa dettagliata"
@@ -7511,14 +7799,14 @@ msgstr "Copia le foto da una scheda, un telefono, una fotocamera o una cartella 
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of one of your libraries"
 msgstr "Scegli una cartella vuota, su un altro disco o su un NAS, che diventa una seconda copia di una delle tue raccolte"
 
-msgid "Start a new library…"
-msgstr "Inizia una nuova raccolta…"
-
 msgid "When your disk is full: your new photos go to another library, and the albums of the first stay where they are"
 msgstr "Quando il tuo disco è pieno: le tue foto nuove vanno in un'altra raccolta, e gli album della prima restano dove sono"
 
 msgid "From time to time: a disk can damage a photo without a word, and you want to know while a good copy is left"
 msgstr "Ogni tanto: un disco può danneggiare una foto senza avvisare, ed è meglio saperlo finché ne resta una copia buona"
+
+msgid "New to rangée, or something not set up yet? The steps are explained one by one"
+msgstr "Non conosci ancora rangée, o manca qualche impostazione? I passi sono spiegati uno per uno"
 
 msgid "Import here"
 msgstr "Importa qui"

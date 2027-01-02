@@ -58,6 +58,7 @@ pub mod moving;
 pub mod music;
 pub mod names;
 pub mod news;
+pub mod ollama;
 pub mod other_library;
 pub mod people;
 pub mod photo_challenge;

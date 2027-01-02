@@ -34,9 +34,18 @@ meer, kijk dan daar.
 
 ## Ollama installeren
 
-[Ollama](https://ollama.com) voert modellen uit op uw computer. Het is gratis
-en vraagt geen account. Deze regel downloadt het installatieprogramma en start
-het:
+[Ollama](https://ollama.com) voert modellen uit op uw computer. Het is gratis en
+vraagt geen account.
+
+Het makkelijkst gaat het met **Eerste stappen** in *rangée*, in het menu
+rechtsboven: de knop downloadt het officiële installatieprogramma en start het,
+en uw systeem vraagt om uw wachtwoord. Heeft uw computer een grafische kaart van
+NVIDIA zonder stuurprogramma, dan wordt dat ook geïnstalleerd.
+
+De Flatpak-versie, en *rangée* op een Mac, kunnen het niet voor u installeren.
+Volg daar, of als u liever een terminal gebruikt, wat hieronder staat.
+
+Deze regel downloadt het installatieprogramma en start het:
 
 ```
 curl -fsSL https://ollama.com/install.sh | sh
@@ -65,6 +74,10 @@ dat teksten schrijft en een voor scripts. De eerste twee zijn in het begin
 [`qwen3.5:4b`](https://huggingface.co/Qwen/Qwen3.5-4B), en scripts gebruiken het
 model dat teksten schrijft tot u een ander kiest. Is er een niet geïnstalleerd,
 dan tonen de instellingen de opdracht daarvoor.
+
+**Eerste stappen** toont acht modellen die wij hebben gemeten, elk met een knop
+om het te downloaden. Druk op “Dit model gebruiken” om er één alle drie het werk
+te laten doen. In de instellingen, onder AI, kunt u andere kiezen.
 
 Wat elk werk van een model vraagt, en de modellen waaruit u kunt kiezen:
 

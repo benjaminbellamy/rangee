@@ -147,6 +147,9 @@ pub enum Error {
     #[error("the detailed map: {0}")]
     Map(String),
 
+    #[error("Ollama: {0}")]
+    Ollama(String),
+
     #[error("the music: {0}")]
     Music(String),
 

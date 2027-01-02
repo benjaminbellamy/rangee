@@ -8,6 +8,7 @@ Your own photo software to import, sort, share, back up. Running on your compute
 
 - [What *rangée* is for](#what-rangée-is-for)
 - [Words used here](#words-used-here)
+- [Getting started](#getting-started)
 - [A typical workflow](#a-typical-workflow)
 - [Your libraries](#your-libraries)
 - [Copies of a library](#copies-of-a-library)
@@ -173,6 +174,33 @@ One name is one album over all your libraries. *rangée* refuses to make an
 album with the name of another one, even when its library is not connected: it
 tells which library has it. When two libraries that never met each have an
 album of one name, with other photos, a message asks you to rename one of them.
+
+## Getting started
+
+The first time it opens, *rangée* shows **Getting started**: nine steps that
+help you begin. You can skip any of them, leave at any moment, and open it again
+from the menu at the top right or from the home page.
+
+The steps, in order:
+
+1. **Welcome**: what *rangée* does.
+2. **Ollama**: it is needed only for titles, captions, keywords, posts and
+   scripts written for you. The step says whether it is there, and can install
+   it. See [Installing Ollama](ai.md#installing-ollama).
+3. **A model**: eight to choose from, with their size and what each is good at.
+   One is enough.
+4. **The detailed map**: a rough map is already there. The detailed one is of
+   use only if your photos hold their position. See [Places and the
+   map](#places-and-the-map).
+5. **Music** for the slideshows.
+6. **Your library**: start one, then import your first photos.
+7. **What *rangée* then does by itself**: quality, look-alikes, faces.
+8. **Copies and backup**, so that no photo is ever lost.
+9. **Sharing**, if you want to.
+
+Nothing is downloaded until you press a button. A download goes on while you
+read the next steps: it is shown in the Tasks panel, where you can stop it. Only
+the installation of Ollama cannot be stopped.
 
 ## A typical workflow
 
@@ -2556,6 +2584,9 @@ It is only a copy: *rangée* rebuilds it from the folders when they differ.
   (OpenStreetMap Nominatim by default), which answers with the name of each
   place. Each place is asked once. The pictures of the map are downloaded from
   the OpenStreetMap tile server, which thus learns which areas are looked at.
+- **What you download yourself**, when you press its button: the detailed map
+  and the music, from the website of *rangée*; Ollama and its models, from
+  Ollama. Each sees your internet address. Nothing is sent about your photos.
 - **The messages of *rangée*.** Once a day, a file is read on the website of
   *rangée*, which sees your internet address. Nothing is sent. A switch in the
   settings stops it.

@@ -2177,6 +2177,177 @@ msgstr ""
 msgid "See the libraries, the backups and the shared pages where you can find this album"
 msgstr ""
 
+msgid "Welcome to rangée"
+msgstr ""
+
+msgid "rangée imports your photos, sorts them, shares them and backs them up."
+msgstr ""
+
+msgid "All of it runs on your computer. There is no account to create, and no server to install. Nothing leaves your computer unless you ask for it."
+msgstr ""
+
+msgid "The next steps help you begin. You can skip any of them, and come back later: “Getting started” is in the main menu and on the home page."
+msgstr ""
+
+msgid "Ollama, to write for you"
+msgstr ""
+
+msgid "rangée can write titles, captions, keywords and posts. For this it asks an LLM, a program that reads and writes, run by Ollama. Both are free and work on your computer: your photos are not sent anywhere."
+msgstr ""
+
+msgid "You can do without: importing, sorting, finding faces, backing up and sharing all work without an LLM."
+msgstr ""
+
+msgid "Choose a model"
+msgstr ""
+
+msgid "A model is what Ollama runs. One is enough, and you can change your mind later. The more mistakes a model makes, the more you have to correct."
+msgstr ""
+
+msgid "A more detailed map"
+msgstr ""
+
+msgid "rangée shows on a map where your photos were taken. A rough map is already there. A detailed one, with more towns and roads, is a download of about 65 MB."
+msgstr ""
+
+msgid "Many cameras do not write where a photo was taken. If yours does not, skip this step."
+msgstr ""
+
+msgid "Choose the music…"
+msgstr ""
+
+msgid "A slideshow is livelier with music. Nothing is downloaded before you accept the licences"
+msgstr ""
+
+msgid "Music for your slideshows"
+msgstr ""
+
+msgid "rangée turns your photos into slideshows. They can play music, which you download once."
+msgstr ""
+
+msgid "Without it, slideshows are silent, and work just as well."
+msgstr ""
+
+msgid "Start a new library…"
+msgstr ""
+
+msgid "To begin: choose an empty folder, on the disk where you want your photos"
+msgstr ""
+
+msgid "Open a library…"
+msgstr ""
+
+msgid "If you already have a library of rangée, on a disk or made on another computer"
+msgstr ""
+
+msgid "Import photos"
+msgstr ""
+
+msgid "To fill your library: from a card, a phone, a camera or a folder"
+msgstr ""
+
+msgid "Your library"
+msgstr ""
+
+msgid "A library is a folder that holds your photos. They stay ordinary files: any other program can open them."
+msgstr ""
+
+msgid "First, start a library in an empty folder. Then import your photos into it. rangée reads each copied file again, to be sure that it is whole."
+msgstr ""
+
+msgid "Then let rangée work"
+msgstr ""
+
+msgid "After an import, rangée looks at your photos by itself:"
+msgstr ""
+
+msgid "• it measures their quality, and groups those that look alike"
+msgstr ""
+
+msgid "• it finds the faces: you only have to name them"
+msgstr ""
+
+msgid "It can also read the text in your photos, and write titles, captions and keywords. This takes longer: tick it on the Import page if you want it."
+msgstr ""
+
+msgid "Meanwhile, you can look at your photos, sort them and share them. The Tasks, at the bottom left, tell what is going on."
+msgstr ""
+
+msgid "Make a synced copy…"
+msgstr ""
+
+msgid "If your disk breaks, this copy takes its place at once"
+msgstr ""
+
+msgid "Add an online backup…"
+msgstr ""
+
+msgid "If your home is flooded or burgled, your photos are still somewhere else"
+msgstr ""
+
+msgid "Never lose a photo"
+msgstr ""
+
+msgid "Disks break, and computers get stolen. The 3-2-1 rule protects you: 3 copies of your photos, on 2 different disks, with 1 of them away from home."
+msgstr ""
+
+msgid "• your library is the first copy"
+msgstr ""
+
+msgid "• a synced copy, on another disk or a NAS, is the second"
+msgstr ""
+
+msgid "• an online backup, on your S3 or FTP storage, is the third. It is encrypted: nobody else can see your photos"
+msgstr ""
+
+msgid "The home page tells how many of your albums follow the rule."
+msgstr ""
+
+msgid "Add an account…"
+msgstr ""
+
+msgid "To share where you already are: rangée then sends the photos you choose, and only those"
+msgstr ""
+
+msgid "Share, if you want"
+msgstr ""
+
+msgid "Nothing is ever shared unless you ask. When you want to, select photos and press “Share”:"
+msgstr ""
+
+msgid "• on Immich or Pixelfed"
+msgstr ""
+
+msgid "• as a web page on your own S3 or FTP storage, for anyone with the link"
+msgstr ""
+
+msgid "That is all. Enjoy your photos!"
+msgstr ""
+
+msgid "Previous step"
+msgstr ""
+
+msgid "To read a step again, or to change your mind"
+msgstr ""
+
+msgid "Next step"
+msgstr ""
+
+msgid "Go on, whether you did this step or not. What is downloading goes on too"
+msgstr ""
+
+msgid "Go to the home page"
+msgstr ""
+
+msgid "Your libraries, copies and backups are there"
+msgstr ""
+
+msgid "Step {} of {}"
+msgstr ""
+
+msgid "Your library is there: photos go to “{}”. You can import them now."
+msgstr ""
+
 msgid "Full report"
 msgstr ""
 
@@ -2738,6 +2909,123 @@ msgstr ""
 msgid "The music did not come whole:"
 msgstr ""
 
+msgid "Few mistakes, and good at everything"
+msgstr ""
+
+msgid "The fewest mistakes on photos, but larger"
+msgstr ""
+
+msgid "Finds the most things in photos"
+msgstr ""
+
+msgid "Good at scripts, bad at translations"
+msgstr ""
+
+msgid "The smallest and the fastest. For English only"
+msgstr ""
+
+msgid "Good at answering questions. Slow, with more mistakes on photos"
+msgstr ""
+
+msgid "Writes well in all languages. More mistakes on photos"
+msgstr ""
+
+msgid "The best translations. Slow, with more mistakes on photos"
+msgstr ""
+
+msgid "Ollama is installed."
+msgstr ""
+
+msgid "Ollama was not installed:"
+msgstr ""
+
+msgid "Ollama is started."
+msgstr ""
+
+msgid "Ollama was not started:"
+msgstr ""
+
+msgid "{} is there."
+msgstr ""
+
+msgid "Download stopped. The next one goes on from there."
+msgstr ""
+
+msgid "{} did not come:"
+msgstr ""
+
+msgid "Install Ollama"
+msgstr ""
+
+msgid "If you want titles, captions and keywords written for you"
+msgstr ""
+
+msgid "Ollama is a download of about 2 GB. The button downloads its official installer and runs it: your system asks for your password. If your computer has an NVIDIA graphics card without its driver, the installer adds the driver too."
+msgstr ""
+
+msgid "Start Ollama"
+msgstr ""
+
+msgid "It is on your computer, but it does not run: rangée cannot ask it anything"
+msgstr ""
+
+msgid "Look again"
+msgstr ""
+
+msgid "If you have just installed or started Ollama yourself"
+msgstr ""
+
+msgid "To paste it in a terminal without a mistake"
+msgstr ""
+
+msgid "To install Ollama, type this in a terminal:"
+msgstr ""
+
+msgid "Measured on a laptop with a small graphics card, of 8 GB. This is only to give an idea: other models of Ollama can be chosen in the settings, under AI."
+msgstr ""
+
+msgid "Looking for Ollama…"
+msgstr ""
+
+msgid "Ollama is there, and it runs (version {}). You have nothing to do."
+msgstr ""
+
+msgid "Ollama is installed, but it does not run."
+msgstr ""
+
+msgid "Ollama is not installed."
+msgstr ""
+
+msgid "Ollama does not answer."
+msgstr ""
+
+msgid "Ollama comes first: see the step before."
+msgstr ""
+
+msgid "rangée uses {}."
+msgstr ""
+
+msgid "rangée uses none of them yet."
+msgstr ""
+
+msgid "Use this model"
+msgstr ""
+
+msgid "To have it write your titles, captions, keywords and posts from now on"
+msgstr ""
+
+msgid "Ollama keeps it on your computer: it then works without the internet"
+msgstr ""
+
+msgid "Recommended"
+msgstr ""
+
+msgid "{} to download, {} on the graphics card, {} min for 100 photos"
+msgstr ""
+
+msgid "In use"
+msgstr ""
+
 msgid "This storage is not ready."
 msgstr ""
 
@@ -3162,6 +3450,9 @@ msgid "Search"
 msgstr ""
 
 msgid "Verify"
+msgstr ""
+
+msgid "Getting started"
 msgstr ""
 
 msgid "Not named"
@@ -5039,9 +5330,6 @@ msgstr ""
 msgid "Left in the trash, the album holding a photo of that name again:"
 msgstr ""
 
-msgid "Make a synced copy…"
-msgstr ""
-
 msgid "Back up this album now"
 msgstr ""
 
@@ -5678,9 +5966,6 @@ msgstr ""
 msgid "Type part of an album name or a date to go there, or a command, then press Enter"
 msgstr ""
 
-msgid "Import photos"
-msgstr ""
-
 msgid "Bookmark this place"
 msgstr ""
 
@@ -5699,7 +5984,7 @@ msgstr ""
 msgid "Quit"
 msgstr ""
 
-msgid "Documentation, version and licence, quit"
+msgid "Getting started, documentation, version and licence, quit"
 msgstr ""
 
 msgid "Full screen"
@@ -5928,9 +6213,6 @@ msgid "Each photo stays for"
 msgstr ""
 
 msgid "Download music"
-msgstr ""
-
-msgid "A slideshow is livelier with music. Nothing is downloaded before you accept the licences"
 msgstr ""
 
 msgid "Music"
@@ -6656,9 +6938,6 @@ msgstr ""
 msgid "{} will not be shown again. Settings, Memories brings it back."
 msgstr ""
 
-msgid "Open a library…"
-msgstr ""
-
 msgid "Choose an empty folder for the new library"
 msgstr ""
 
@@ -6807,6 +7086,15 @@ msgid "The music is being downloaded: see the Tasks"
 msgstr ""
 
 msgid "Downloading the music of the slideshows"
+msgstr ""
+
+msgid "Installing Ollama"
+msgstr ""
+
+msgid "Starting Ollama"
+msgstr ""
+
+msgid "Downloading {}"
 msgstr ""
 
 msgid "Downloading the detailed map"
@@ -7505,13 +7793,13 @@ msgstr ""
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of one of your libraries"
 msgstr ""
 
-msgid "Start a new library…"
-msgstr ""
-
 msgid "When your disk is full: your new photos go to another library, and the albums of the first stay where they are"
 msgstr ""
 
 msgid "From time to time: a disk can damage a photo without a word, and you want to know while a good copy is left"
+msgstr ""
+
+msgid "New to rangée, or something not set up yet? The steps are explained one by one"
 msgstr ""
 
 msgid "Import here"

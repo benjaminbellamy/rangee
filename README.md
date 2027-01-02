@@ -238,6 +238,9 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Marks videos, plays them, and finds or hides them.
 - Lets you rate photos with one click, from one to five hearts, and give
   them colour labels, titles, captions and keywords.
+- Helps you begin: **Getting started** opens the first time, and whenever you
+  want. It can install Ollama, download a model, a detailed map and music, then
+  shows how to create a library, import, back up and share.
 - Analyses photos, all on your computer: gives its own rating, in sparkles
   beside yours, groups those that look alike, finds faces, reads the text on
   photos, and writes titles, captions and keywords with the help of Ollama.
@@ -394,8 +397,6 @@ What is planned and not built yet, roughly in this order:
   categories, licence. A subject that Wikidata lacks is created there.
 - **Music for the slideshows**, under Creative Commons licences.
 - **macOS and Windows** versions.
-- **Help with Ollama**: install it from *rangée* and fetch a model that can
-  look at pictures.
 - **The features YOU need**: this is free software, so [tell
   us](https://github.com/benjaminbellamy/rangee/issues/new), or write them.
 
@@ -460,9 +461,10 @@ For some features only:
   [Pixelfed](https://pixelfed.org) account, to share photos.
 - An S3-compatible storage of yours, or your server by SFTP, FTPS or FTP, to
   back up online and to share albums as a web page.
-- The network, only for what is online: backup, sharing, messages and, if you
-  turn them on, the online map and place names. The documentation lists all
-  that goes over the network.
+- `pkexec`, only to install Ollama from *rangée*.
+- The network, only for what is online: backup, sharing, messages, what you
+  choose to download and, if you turn them on, the online map and place names.
+  The documentation lists all that goes over the network.
 
 Rust packages, fetched by Cargo:
 
@@ -493,8 +495,9 @@ extensions for the Flatpak.
 *rangée* comes without a model. You need one, and which one is up to you: choose
 it in the settings, among those you have installed.
 [`qwen3.5:4b`](https://huggingface.co/Qwen/Qwen3.5-4B), a download of 3.3 GB, is
-only what we suggest to begin with. [AI tools for *rangée*](docs/en/ai.md) tells
-how to install Ollama, what each work asks of a model, and which ones were
+only what we suggest to begin with. **Getting started**, in *rangée*, can install
+Ollama and download the model you pick. [AI tools for *rangée*](docs/en/ai.md)
+tells how to do it by hand, what each work asks of a model, and which ones were
 tried.
 
 Eight of them did all the work *rangée* can ask of an LLM, on a laptop with an

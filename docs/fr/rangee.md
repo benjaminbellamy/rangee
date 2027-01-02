@@ -8,6 +8,7 @@ Votre propre logiciel photo pour importer, trier, partager, sauvegarder. Il tour
 
 - [À quoi sert *rangée*](#à-quoi-sert-rangée)
 - [Les mots employés ici](#les-mots-employés-ici)
+- [Premiers pas](#premiers-pas)
 - [Un déroulement type](#un-déroulement-type)
 - [Vos photothèques](#vos-photothèques)
 - [Copies d’une photothèque](#copies-dune-photothèque)
@@ -188,6 +189,35 @@ de créer un album qui porte le nom d’un autre, même si sa photothèque n’e
 connectée : il dit quelle photothèque le contient. Quand deux photothèques qui
 ne se sont jamais rencontrées ont chacune un album du même nom, avec d’autres
 photos, un message vous demande d’en renommer un.
+
+## Premiers pas
+
+À sa première ouverture, *rangée* montre **Premiers pas** : neuf étapes qui vous
+aident à commencer. Vous pouvez en sauter, partir à tout moment, et les rouvrir
+depuis le menu en haut à droite ou depuis la page d’accueil.
+
+Les étapes, dans l’ordre :
+
+1. **Bienvenue** : ce que fait *rangée*.
+2. **Ollama** : il ne sert qu’à écrire à votre place des titres, des légendes,
+   des mots-clés, des publications et des scripts. L’étape dit s’il est là, et
+   peut l’installer. Voir [Installer Ollama](ai.md#installer-ollama).
+3. **Un modèle** : huit au choix, avec leur taille et ce que chacun fait bien.
+   Un seul suffit.
+4. **La carte détaillée** : une carte simple est déjà là. La détaillée ne sert
+   que si vos photos contiennent leur position. Voir [Les lieux et la
+   carte](#les-lieux-et-la-carte).
+5. **La musique** des diaporamas.
+6. **Votre photothèque** : commencez-en une, puis importez vos premières photos.
+7. **Ce que *rangée* fait ensuite de lui-même** : qualité, photos semblables,
+   visages.
+8. **Copies et sauvegarde**, pour ne jamais perdre une photo.
+9. **Le partage**, si vous le voulez.
+
+Rien n’est téléchargé tant que vous n’appuyez pas sur un bouton. Un
+téléchargement continue pendant que vous lisez les étapes suivantes : il est
+montré dans le panneau Tâches, où vous pouvez l’arrêter. Seule l’installation
+d’Ollama ne peut pas être arrêtée.
 
 ## Un déroulement type
 
@@ -2801,6 +2831,10 @@ dossiers quand ils diffèrent.
   par le nom de chaque lieu. Chaque lieu n’est demandé qu’une fois. Les images
   de la carte sont téléchargées depuis le serveur de tuiles d’OpenStreetMap, qui
   apprend ainsi quelles zones sont regardées.
+- **Ce que vous téléchargez vous-même**, en appuyant sur son bouton : la carte
+  détaillée et la musique, depuis le site de *rangée* ; Ollama et ses modèles,
+  depuis Ollama. Chacun voit votre adresse internet. Rien n’est envoyé sur vos
+  photos.
 - **Les messages de *rangée*.** Une fois par jour, un fichier est lu sur le
   site de *rangée*, qui voit votre adresse internet. Rien n’est envoyé. Un
   interrupteur dans les paramètres arrête cela.

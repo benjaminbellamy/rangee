@@ -35,8 +35,18 @@ marche plus, regardez là-bas.
 ## Installer Ollama
 
 [Ollama](https://ollama.com) fait tourner des modèles sur votre ordinateur. Il
-est gratuit et ne demande aucun compte. Cette ligne télécharge son programme
-d’installation et le lance :
+est gratuit et ne demande aucun compte.
+
+Le plus simple est **Premiers pas** dans *rangée*, depuis le menu en haut à
+droite : son bouton télécharge l’installateur officiel et le lance, et votre
+système demande votre mot de passe. Si votre ordinateur a une carte graphique
+NVIDIA sans son pilote, l’installateur ajoute aussi le pilote.
+
+La version Flatpak, et *rangée* sur un Mac, ne peuvent pas l’installer pour
+vous. Dans ce cas, ou si vous préférez un terminal, suivez ce qui est
+ci-dessous.
+
+Cette ligne télécharge son programme d’installation et le lance :
 
 ```
 curl -fsSL https://ollama.com/install.sh | sh
@@ -66,6 +76,10 @@ Trois modèles d’Ollama peuvent être choisis : l’un regarde les photos, un
 et les scripts utilisent celui qui écrit les textes tant que vous n’en
 choisissez pas un autre. Quand l’un n’est pas installé, les paramètres montrent
 la commande à taper.
+
+**Premiers pas** montre huit modèles que nous avons mesurés, chacun avec un
+bouton pour le télécharger. Appuyez sur « Utiliser ce modèle » pour que l’un
+fasse les trois. Dans les paramètres, sous IA, vous pouvez en choisir d’autres.
 
 Ce que chaque travail demande à un modèle, et les modèles parmi lesquels
 choisir :

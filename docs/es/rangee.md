@@ -8,6 +8,7 @@ Tu propio programa de fotos para importar, clasificar, compartir y respaldar. Fu
 
 - [Para qué sirve *rangée*](#para-qué-sirve-rangée)
 - [Palabras que se usan aquí](#palabras-que-se-usan-aquí)
+- [Primeros pasos](#primeros-pasos)
 - [Un flujo de trabajo típico](#un-flujo-de-trabajo-típico)
 - [Tus fototecas](#tus-fototecas)
 - [Copias de una fototeca](#copias-de-una-fototeca)
@@ -179,6 +180,35 @@ con el nombre de otro, aunque su fototeca no esté conectada: dice qué fototeca
 lo tiene. Cuando dos fototecas que nunca se habían encontrado tienen cada una
 un álbum con el mismo nombre y otras fotos, un mensaje te pide cambiar el
 nombre de uno.
+
+## Primeros pasos
+
+La primera vez que se abre, *rangée* muestra **Primeros pasos**: nueve pasos que
+te ayudan a empezar. Puedes saltarte cualquiera, salir en cualquier momento y
+volver a abrirlos desde el menú de arriba a la derecha o desde la página de
+inicio.
+
+Los pasos, en orden:
+
+1. **Bienvenida**: qué hace *rangée*.
+2. **Ollama**: solo hace falta para que se escriban por ti títulos, pies de
+   foto, palabras clave, publicaciones y scripts. El paso dice si está, y puede
+   instalarlo. Consulta [Instalar Ollama](ai.md#instalar-ollama).
+3. **Un modelo**: ocho para elegir, con su tamaño y lo que cada uno hace bien.
+   Basta con uno.
+4. **El mapa detallado**: ya hay un mapa sencillo. El detallado solo sirve si
+   tus fotos contienen su posición. Consulta [Los lugares y el
+   mapa](#los-lugares-y-el-mapa).
+5. **Música** para los pases de diapositivas.
+6. **Tu fototeca**: empieza una y luego importa tus primeras fotos.
+7. **Lo que *rangée* hace después por sí solo**: calidad, fotos parecidas,
+   caras.
+8. **Copias y copia de seguridad**, para no perder nunca una foto.
+9. **Compartir**, si quieres.
+
+No se descarga nada hasta que pulsas un botón. Una descarga sigue mientras lees
+los pasos siguientes: se ve en el panel Tareas, donde puedes detenerla. Solo la
+instalación de Ollama no se puede detener.
 
 ## Un flujo de trabajo típico
 
@@ -2710,6 +2740,9 @@ cuando difieren.
   defecto), que responde con el nombre de cada lugar. Cada lugar se consulta una
   sola vez. Las imágenes del mapa se descargan del servidor de teselas de
   OpenStreetMap, que así sabe qué zonas se miran.
+- **Lo que descargas tú**, al pulsar su botón: el mapa detallado y la música,
+  del sitio web de *rangée*; Ollama y sus modelos, de Ollama. Cada uno ve tu
+  dirección de internet. No se envía nada sobre tus fotos.
 - **Los mensajes de *rangée*.** Una vez al día se lee un archivo en el sitio
   web de *rangée*, que ve tu dirección de internet. No se envía nada. Un
   interruptor en la configuración lo desactiva.

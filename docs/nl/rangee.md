@@ -8,6 +8,7 @@ Uw eigen fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draa
 
 - [Waarvoor *rangée* dient](#waarvoor-rangée-dient)
 - [Gebruikte woorden](#gebruikte-woorden)
+- [Eerste stappen](#eerste-stappen)
 - [Een typische werkwijze](#een-typische-werkwijze)
 - [Uw fotoverzamelingen](#uw-fotoverzamelingen)
 - [Kopieën van een verzameling](#kopieën-van-een-verzameling)
@@ -182,6 +183,34 @@ naam van een ander, ook niet als de verzameling daarvan niet verbonden is: het
 zegt welke verzameling het heeft. Hebben twee verzamelingen die elkaar nooit
 hebben ontmoet elk een album met dezelfde naam en andere foto’s, dan vraagt een
 bericht u er een te hernoemen.
+
+## Eerste stappen
+
+De eerste keer dat het opent, toont *rangée* **Eerste stappen**: negen stappen
+die u op weg helpen. U kunt elke stap overslaan, op elk moment weggaan en ze
+opnieuw openen via het menu rechtsboven of via de startpagina.
+
+De stappen, op volgorde:
+
+1. **Welkom**: wat *rangée* doet.
+2. **Ollama**: alleen nodig om titels, bijschriften, trefwoorden, berichten en
+   scripts voor u te laten schrijven. De stap zegt of het er is, en kan het
+   installeren. Zie [Ollama installeren](ai.md#ollama-installeren).
+3. **Een model**: acht om uit te kiezen, met hun grootte en waar elk goed in is.
+   Eén is genoeg.
+4. **De gedetailleerde kaart**: een eenvoudige kaart is er al. De gedetailleerde
+   heeft alleen zin als uw foto’s hun positie bevatten. Zie [Plaatsen en de
+   landkaart](#plaatsen-en-de-landkaart).
+5. **Muziek** voor de diavoorstellingen.
+6. **Uw verzameling**: begin er een, en importeer dan uw eerste foto’s.
+7. **Wat *rangée* daarna vanzelf doet**: kwaliteit, gelijkende foto’s,
+   gezichten.
+8. **Kopieën en back-up**, zodat er nooit een foto verloren gaat.
+9. **Delen**, als u dat wilt.
+
+Er wordt niets gedownload voordat u op een knop drukt. Een download gaat door
+terwijl u de volgende stappen leest: hij staat in het paneel Taken, waar u hem
+kunt stoppen. Alleen de installatie van Ollama kan niet worden gestopt.
 
 ## Een typische werkwijze
 
@@ -2753,6 +2782,9 @@ wanneer ze afwijken.
   met de naam van elke plaats. Elke plaats wordt één keer opgevraagd. De
   afbeeldingen van de landkaart worden gedownload van de tegelserver van
   OpenStreetMap, die zo te weten komt welke gebieden worden bekeken.
+- **Wat u zelf downloadt**, als u op de knop ervan drukt: de gedetailleerde
+  kaart en de muziek, van de website van *rangée*; Ollama en de modellen, van
+  Ollama. Beide zien uw internetadres. Over uw foto’s wordt niets verstuurd.
 - **De berichten van *rangée*.** Eén keer per dag wordt een bestand gelezen op
   de website van *rangée*, die uw internetadres ziet. Er wordt niets
   verzonden. Een schakelaar in de instellingen zet dit uit.

@@ -2183,6 +2183,177 @@ msgstr "Deze foto’s staan niet in de open verzamelingen. Verbind de hier genoe
 msgid "See the libraries, the backups and the shared pages where you can find this album"
 msgstr "De verzamelingen, back-ups en gedeelde pagina’s zien waar u dit album vindt"
 
+msgid "Welcome to rangée"
+msgstr "Welkom bij rangée"
+
+msgid "rangée imports your photos, sorts them, shares them and backs them up."
+msgstr "rangée importeert uw foto’s, sorteert ze, deelt ze en maakt er back-ups van."
+
+msgid "All of it runs on your computer. There is no account to create, and no server to install. Nothing leaves your computer unless you ask for it."
+msgstr "Alles draait op uw computer. U hoeft geen account aan te maken en geen server te installeren. Niets verlaat uw computer als u er niet om vraagt."
+
+msgid "The next steps help you begin. You can skip any of them, and come back later: “Getting started” is in the main menu and on the home page."
+msgstr "De volgende stappen helpen u op weg. U kunt elke stap overslaan en later terugkomen: “Eerste stappen” staat in het hoofdmenu en op de startpagina."
+
+msgid "Ollama, to write for you"
+msgstr "Ollama, om voor u te schrijven"
+
+msgid "rangée can write titles, captions, keywords and posts. For this it asks an LLM, a program that reads and writes, run by Ollama. Both are free and work on your computer: your photos are not sent anywhere."
+msgstr "rangée kan titels, bijschriften, trefwoorden en berichten schrijven. Daarvoor vraagt het een LLM, een programma dat leest en schrijft en door Ollama wordt uitgevoerd. Beide zijn gratis en werken op uw computer: uw foto’s worden nergens heen gestuurd."
+
+msgid "You can do without: importing, sorting, finding faces, backing up and sharing all work without an LLM."
+msgstr "U kunt zonder: importeren, sorteren, gezichten vinden, back-ups maken en delen werken allemaal zonder LLM."
+
+msgid "Choose a model"
+msgstr "Kies een model"
+
+msgid "A model is what Ollama runs. One is enough, and you can change your mind later. The more mistakes a model makes, the more you have to correct."
+msgstr "Een model is wat Ollama uitvoert. Eén is genoeg, en u kunt later van gedachten veranderen. Hoe meer fouten een model maakt, hoe meer u moet verbeteren."
+
+msgid "A more detailed map"
+msgstr "Een gedetailleerdere kaart"
+
+msgid "rangée shows on a map where your photos were taken. A rough map is already there. A detailed one, with more towns and roads, is a download of about 65 MB."
+msgstr "rangée toont op een kaart waar uw foto’s zijn gemaakt. Een eenvoudige kaart is er al. Een gedetailleerde, met meer plaatsen en wegen, kunt u downloaden: ongeveer 65 MB."
+
+msgid "Many cameras do not write where a photo was taken. If yours does not, skip this step."
+msgstr "Veel camera’s schrijven niet op waar een foto is gemaakt. Geldt dat voor de uwe, sla deze stap dan over."
+
+msgid "Choose the music…"
+msgstr "Muziek kiezen…"
+
+msgid "A slideshow is livelier with music. Nothing is downloaded before you accept the licences"
+msgstr "Een diavoorstelling is levendiger met muziek. Er wordt niets gedownload voordat u de licenties accepteert"
+
+msgid "Music for your slideshows"
+msgstr "Muziek voor uw diavoorstellingen"
+
+msgid "rangée turns your photos into slideshows. They can play music, which you download once."
+msgstr "rangée maakt van uw foto’s diavoorstellingen. Die kunnen muziek afspelen, die u één keer downloadt."
+
+msgid "Without it, slideshows are silent, and work just as well."
+msgstr "Zonder muziek zijn de diavoorstellingen stil, en ze werken net zo goed."
+
+msgid "Start a new library…"
+msgstr "Een nieuwe verzameling beginnen…"
+
+msgid "To begin: choose an empty folder, on the disk where you want your photos"
+msgstr "Om te beginnen: kies een lege map op de schijf waar u uw foto’s wilt hebben"
+
+msgid "Open a library…"
+msgstr "Een verzameling openen…"
+
+msgid "If you already have a library of rangée, on a disk or made on another computer"
+msgstr "Als u al een verzameling van rangée hebt, op een schijf of gemaakt op een andere computer"
+
+msgid "Import photos"
+msgstr "Foto’s importeren"
+
+msgid "To fill your library: from a card, a phone, a camera or a folder"
+msgstr "Om uw verzameling te vullen: van een kaart, een telefoon, een camera of een map"
+
+msgid "Your library"
+msgstr "Uw verzameling"
+
+msgid "A library is a folder that holds your photos. They stay ordinary files: any other program can open them."
+msgstr "Een verzameling is een map met uw foto’s. Het blijven gewone bestanden: elk ander programma kan ze openen."
+
+msgid "First, start a library in an empty folder. Then import your photos into it. rangée reads each copied file again, to be sure that it is whole."
+msgstr "Begin eerst een verzameling in een lege map. Importeer daarna uw foto’s erin. rangée leest elk gekopieerd bestand opnieuw, om zeker te zijn dat het heel is."
+
+msgid "Then let rangée work"
+msgstr "Laat rangée dan werken"
+
+msgid "After an import, rangée looks at your photos by itself:"
+msgstr "Na het importeren bekijkt rangée uw foto’s vanzelf:"
+
+msgid "• it measures their quality, and groups those that look alike"
+msgstr "• het meet hun kwaliteit en groepeert foto’s die op elkaar lijken"
+
+msgid "• it finds the faces: you only have to name them"
+msgstr "• het vindt de gezichten: u hoeft ze alleen nog een naam te geven"
+
+msgid "It can also read the text in your photos, and write titles, captions and keywords. This takes longer: tick it on the Import page if you want it."
+msgstr "Het kan ook de tekst in uw foto’s lezen en titels, bijschriften en trefwoorden schrijven. Dat duurt langer: vink het aan op de pagina Importeren als u het wilt."
+
+msgid "Meanwhile, you can look at your photos, sort them and share them. The Tasks, at the bottom left, tell what is going on."
+msgstr "Ondertussen kunt u uw foto’s bekijken, sorteren en delen. De Taken, linksonder, vertellen wat er bezig is."
+
+msgid "Make a synced copy…"
+msgstr "Gesynchroniseerde kopie maken…"
+
+msgid "If your disk breaks, this copy takes its place at once"
+msgstr "Als uw schijf kapotgaat, neemt deze kopie meteen haar plaats in"
+
+msgid "Add an online backup…"
+msgstr "Een online back-up toevoegen…"
+
+msgid "If your home is flooded or burgled, your photos are still somewhere else"
+msgstr "Bij een overstroming of inbraak bij u thuis staan uw foto’s nog ergens anders"
+
+msgid "Never lose a photo"
+msgstr "Verlies geen enkele foto"
+
+msgid "Disks break, and computers get stolen. The 3-2-1 rule protects you: 3 copies of your photos, on 2 different disks, with 1 of them away from home."
+msgstr "Schijven gaan kapot en computers worden gestolen. De 3-2-1-regel beschermt u: 3 kopieën van uw foto’s, op 2 verschillende schijven, waarvan 1 buitenshuis."
+
+msgid "• your library is the first copy"
+msgstr "• uw verzameling is de eerste kopie"
+
+msgid "• a synced copy, on another disk or a NAS, is the second"
+msgstr "• een gesynchroniseerde kopie, op een andere schijf of een NAS, is de tweede"
+
+msgid "• an online backup, on your S3 or FTP storage, is the third. It is encrypted: nobody else can see your photos"
+msgstr "• een online back-up, op uw S3- of FTP-opslag, is de derde. Die is versleuteld: niemand anders kan uw foto’s zien"
+
+msgid "The home page tells how many of your albums follow the rule."
+msgstr "De startpagina vertelt hoeveel van uw albums de regel volgen."
+
+msgid "Add an account…"
+msgstr "Een account toevoegen…"
+
+msgid "To share where you already are: rangée then sends the photos you choose, and only those"
+msgstr "Om te delen waar u al bent: rangée verstuurt dan de foto’s die u kiest, en alleen die"
+
+msgid "Share, if you want"
+msgstr "Delen, als u wilt"
+
+msgid "Nothing is ever shared unless you ask. When you want to, select photos and press “Share”:"
+msgstr "Er wordt nooit iets gedeeld als u er niet om vraagt. Wilt u delen, selecteer dan foto’s en druk op “Delen”:"
+
+msgid "• on Immich or Pixelfed"
+msgstr "• op Immich of Pixelfed"
+
+msgid "• as a web page on your own S3 or FTP storage, for anyone with the link"
+msgstr "• als webpagina op uw eigen S3- of FTP-opslag, voor iedereen met de link"
+
+msgid "That is all. Enjoy your photos!"
+msgstr "Dat is alles. Veel plezier met uw foto’s!"
+
+msgid "Previous step"
+msgstr "Vorige stap"
+
+msgid "To read a step again, or to change your mind"
+msgstr "Om een stap opnieuw te lezen, of van gedachten te veranderen"
+
+msgid "Next step"
+msgstr "Volgende stap"
+
+msgid "Go on, whether you did this step or not. What is downloading goes on too"
+msgstr "Doorgaan, of u deze stap nu hebt gedaan of niet. Wat wordt gedownload, gaat ook door"
+
+msgid "Go to the home page"
+msgstr "Naar de startpagina"
+
+msgid "Your libraries, copies and backups are there"
+msgstr "Uw verzamelingen, kopieën en back-ups staan daar"
+
+msgid "Step {} of {}"
+msgstr "Stap {} van {}"
+
+msgid "Your library is there: photos go to “{}”. You can import them now."
+msgstr "Uw verzameling is er: foto’s gaan naar “{}”. U kunt ze nu importeren."
+
 msgid "Full report"
 msgstr "Volledig rapport"
 
@@ -2744,6 +2915,123 @@ msgstr "Downloaden gestopt. De stukken die heel zijn aangekomen blijven bewaard.
 msgid "The music did not come whole:"
 msgstr "De muziek is niet volledig aangekomen:"
 
+msgid "Few mistakes, and good at everything"
+msgstr "Weinig fouten, en goed in alles"
+
+msgid "The fewest mistakes on photos, but larger"
+msgstr "De minste fouten bij foto’s, maar groter"
+
+msgid "Finds the most things in photos"
+msgstr "Vindt het meest op foto’s"
+
+msgid "Good at scripts, bad at translations"
+msgstr "Goed in scripts, slecht in vertalingen"
+
+msgid "The smallest and the fastest. For English only"
+msgstr "Het kleinste en het snelste. Alleen voor Engels"
+
+msgid "Good at answering questions. Slow, with more mistakes on photos"
+msgstr "Goed in vragen beantwoorden. Langzaam, met meer fouten bij foto’s"
+
+msgid "Writes well in all languages. More mistakes on photos"
+msgstr "Schrijft goed in alle talen. Meer fouten bij foto’s"
+
+msgid "The best translations. Slow, with more mistakes on photos"
+msgstr "De beste vertalingen. Langzaam, met meer fouten bij foto’s"
+
+msgid "Ollama is installed."
+msgstr "Ollama is geïnstalleerd."
+
+msgid "Ollama was not installed:"
+msgstr "Ollama is niet geïnstalleerd:"
+
+msgid "Ollama is started."
+msgstr "Ollama is gestart."
+
+msgid "Ollama was not started:"
+msgstr "Ollama is niet gestart:"
+
+msgid "{} is there."
+msgstr "{} is er."
+
+msgid "Download stopped. The next one goes on from there."
+msgstr "Downloaden gestopt. De volgende keer gaat het daar verder."
+
+msgid "{} did not come:"
+msgstr "{} is niet aangekomen:"
+
+msgid "Install Ollama"
+msgstr "Ollama installeren"
+
+msgid "If you want titles, captions and keywords written for you"
+msgstr "Als u titels, bijschriften en trefwoorden voor u wilt laten schrijven"
+
+msgid "Ollama is a download of about 2 GB. The button downloads its official installer and runs it: your system asks for your password. If your computer has an NVIDIA graphics card without its driver, the installer adds the driver too."
+msgstr "Ollama is een download van ongeveer 2 GB. De knop downloadt het officiële installatieprogramma en start het: uw systeem vraagt om uw wachtwoord. Heeft uw computer een grafische kaart van NVIDIA zonder stuurprogramma, dan wordt dat ook geïnstalleerd."
+
+msgid "Start Ollama"
+msgstr "Ollama starten"
+
+msgid "It is on your computer, but it does not run: rangée cannot ask it anything"
+msgstr "Het staat op uw computer, maar het draait niet: rangée kan het niets vragen"
+
+msgid "Look again"
+msgstr "Opnieuw kijken"
+
+msgid "If you have just installed or started Ollama yourself"
+msgstr "Als u Ollama zojuist zelf hebt geïnstalleerd of gestart"
+
+msgid "To paste it in a terminal without a mistake"
+msgstr "Om het zonder fouten in een terminal te plakken"
+
+msgid "To install Ollama, type this in a terminal:"
+msgstr "Om Ollama te installeren, typt u dit in een terminal:"
+
+msgid "Measured on a laptop with a small graphics card, of 8 GB. This is only to give an idea: other models of Ollama can be chosen in the settings, under AI."
+msgstr "Gemeten op een laptop met een kleine grafische kaart, van 8 GB. Dit is alleen om een idee te geven: andere modellen van Ollama kiest u in de instellingen, onder AI."
+
+msgid "Looking for Ollama…"
+msgstr "Ollama wordt gezocht…"
+
+msgid "Ollama is there, and it runs (version {}). You have nothing to do."
+msgstr "Ollama is er, en het draait (versie {}). U hoeft niets te doen."
+
+msgid "Ollama is installed, but it does not run."
+msgstr "Ollama is geïnstalleerd, maar het draait niet."
+
+msgid "Ollama is not installed."
+msgstr "Ollama is niet geïnstalleerd."
+
+msgid "Ollama does not answer."
+msgstr "Ollama antwoordt niet."
+
+msgid "Ollama comes first: see the step before."
+msgstr "Eerst is Ollama nodig: zie de vorige stap."
+
+msgid "rangée uses {}."
+msgstr "rangée gebruikt {}."
+
+msgid "rangée uses none of them yet."
+msgstr "rangée gebruikt er nog geen."
+
+msgid "Use this model"
+msgstr "Dit model gebruiken"
+
+msgid "To have it write your titles, captions, keywords and posts from now on"
+msgstr "Om het voortaan uw titels, bijschriften, trefwoorden en berichten te laten schrijven"
+
+msgid "Ollama keeps it on your computer: it then works without the internet"
+msgstr "Ollama bewaart het op uw computer: daarna werkt het zonder internet"
+
+msgid "Recommended"
+msgstr "Aanbevolen"
+
+msgid "{} to download, {} on the graphics card, {} min for 100 photos"
+msgstr "{} te downloaden, {} op de grafische kaart, {} min voor 100 foto’s"
+
+msgid "In use"
+msgstr "In gebruik"
+
 msgid "This storage is not ready."
 msgstr "Deze opslag is niet klaar."
 
@@ -3169,6 +3457,9 @@ msgstr "Zoeken"
 
 msgid "Verify"
 msgstr "Verifiëren"
+
+msgid "Getting started"
+msgstr "Eerste stappen"
 
 msgid "Not named"
 msgstr "Zonder naam"
@@ -5045,9 +5336,6 @@ msgstr "In het album gelaten, omdat de prullenbak al een foto met die naam bevat
 msgid "Left in the trash, the album holding a photo of that name again:"
 msgstr "In de prullenbak gelaten, omdat het album weer een foto met die naam bevat:"
 
-msgid "Make a synced copy…"
-msgstr "Gesynchroniseerde kopie maken…"
-
 msgid "Back up this album now"
 msgstr "Nu een back-up van dit album maken"
 
@@ -5684,9 +5972,6 @@ msgstr "Zoek een album of een datum, of typ een opdracht"
 msgid "Type part of an album name or a date to go there, or a command, then press Enter"
 msgstr "Typ een deel van een albumnaam of een datum om erheen te gaan, of een opdracht, en druk op Enter"
 
-msgid "Import photos"
-msgstr "Foto’s importeren"
-
 msgid "Bookmark this place"
 msgstr "Bladwijzer voor deze plaats maken"
 
@@ -5705,8 +5990,8 @@ msgstr "Over rangée"
 msgid "Quit"
 msgstr "Afsluiten"
 
-msgid "Documentation, version and licence, quit"
-msgstr "Documentatie, versie en licentie, afsluiten"
+msgid "Getting started, documentation, version and licence, quit"
+msgstr "Eerste stappen, documentatie, versie en licentie, afsluiten"
 
 msgid "Full screen"
 msgstr "Volledig scherm"
@@ -5935,9 +6220,6 @@ msgstr "Elke foto blijft"
 
 msgid "Download music"
 msgstr "Muziek downloaden"
-
-msgid "A slideshow is livelier with music. Nothing is downloaded before you accept the licences"
-msgstr "Een diavoorstelling is levendiger met muziek. Er wordt niets gedownload voordat u de licenties accepteert"
 
 msgid "Music"
 msgstr "Muziek"
@@ -6662,9 +6944,6 @@ msgstr "Kon de instellingen niet opslaan"
 msgid "{} will not be shown again. Settings, Memories brings it back."
 msgstr "{} verschijnt niet meer in de terugblikken. Terughalen: Instellingen, Terugblikken."
 
-msgid "Open a library…"
-msgstr "Een verzameling openen…"
-
 msgid "Choose an empty folder for the new library"
 msgstr "Kies een lege map voor de nieuwe verzameling"
 
@@ -6814,6 +7093,15 @@ msgstr "De muziek wordt gedownload: zie de Taken"
 
 msgid "Downloading the music of the slideshows"
 msgstr "De muziek van de diavoorstellingen downloaden"
+
+msgid "Installing Ollama"
+msgstr "Ollama installeren"
+
+msgid "Starting Ollama"
+msgstr "Ollama starten"
+
+msgid "Downloading {}"
+msgstr "Downloaden van {}"
 
 msgid "Downloading the detailed map"
 msgstr "Downloaden van de gedetailleerde kaart"
@@ -7511,14 +7799,14 @@ msgstr "Foto’s van een kaart, een telefoon, een camera of een map naar de impo
 msgid "Choose an empty folder, on another disk or a NAS, that becomes a second copy of one of your libraries"
 msgstr "Kies een lege map, op een andere schijf of een NAS, die een tweede kopie van een van uw verzamelingen wordt"
 
-msgid "Start a new library…"
-msgstr "Een nieuwe verzameling beginnen…"
-
 msgid "When your disk is full: your new photos go to another library, and the albums of the first stay where they are"
 msgstr "Als uw schijf vol is: uw nieuwe foto’s gaan naar een andere verzameling, en de albums van de eerste blijven waar ze zijn"
 
 msgid "From time to time: a disk can damage a photo without a word, and you want to know while a good copy is left"
 msgstr "Af en toe: een schijf kan een foto ongemerkt beschadigen, en dat wilt u weten zolang er nog een goede kopie is"
+
+msgid "New to rangée, or something not set up yet? The steps are explained one by one"
+msgstr "Nieuw bij rangée, of is iets nog niet ingesteld? De stappen worden één voor één uitgelegd"
 
 msgid "Import here"
 msgstr "Hierheen importeren"

@@ -34,7 +34,17 @@ funciona, mira allí.
 ## Instalar Ollama
 
 [Ollama](https://ollama.com) ejecuta modelos en tu equipo. Es gratuito y no
-necesita cuenta. Esta línea descarga su instalador y lo ejecuta:
+necesita cuenta.
+
+Lo más fácil es **Primeros pasos** en *rangée*, en el menú de arriba a la
+derecha: su botón descarga el instalador oficial y lo ejecuta, y el sistema te
+pide la contraseña. Si tu ordenador tiene una tarjeta gráfica NVIDIA sin su
+controlador, el instalador añade también el controlador.
+
+La versión Flatpak, y *rangée* en un Mac, no pueden instalarlo por ti. En ese
+caso, o si prefieres un terminal, sigue lo que hay a continuación.
+
+Esta línea descarga su instalador y lo ejecuta:
 
 ```
 curl -fsSL https://ollama.com/install.sh | sh
@@ -63,6 +73,10 @@ textos y otro es para los scripts. Al principio, los dos primeros son
 [`qwen3.5:4b`](https://huggingface.co/Qwen/Qwen3.5-4B), y los scripts usan el
 que escribe los textos hasta que elijas otro. Cuando uno no está instalado, la
 configuración muestra el comando que hay que escribir.
+
+**Primeros pasos** muestra ocho modelos que hemos medido, cada uno con un botón
+para descargarlo. Pulsa “Usar este modelo” para que uno haga los tres trabajos.
+En la configuración, en IA, puedes elegir otros.
 
 Lo que cada trabajo pide a un modelo, y los modelos entre los que elegir:
 

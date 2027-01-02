@@ -35,8 +35,18 @@ mehr, sehen Sie dort nach.
 ## Ollama installieren
 
 [Ollama](https://ollama.com) führt Modelle auf Ihrem Rechner aus. Es ist
-kostenlos und braucht kein Konto. Diese Zeile lädt sein Installationsprogramm
-herunter und startet es:
+kostenlos und braucht kein Konto.
+
+Am einfachsten geht es mit **Erste Schritte** in *rangée*, im Menü oben rechts:
+Die Schaltfläche lädt das offizielle Installationsprogramm herunter und startet
+es, und Ihr System fragt nach Ihrem Passwort. Hat Ihr Rechner eine
+NVIDIA-Grafikkarte ohne Treiber, wird auch der Treiber installiert.
+
+Die Flatpak-Version und *rangée* auf einem Mac können es nicht für Sie
+installieren. Dort, oder wenn Sie ein Terminal vorziehen, folgen Sie dem, was
+hier steht.
+
+Diese Zeile lädt sein Installationsprogramm herunter und startet es:
 
 ```
 curl -fsSL https://ollama.com/install.sh | sh
@@ -65,6 +75,11 @@ schreibt die Texte, und eines ist für Skripte da. Für die ersten beiden ist es
 anfangs [`qwen3.5:4b`](https://huggingface.co/Qwen/Qwen3.5-4B), und Skripte
 verwenden das, das die Texte schreibt, bis Sie ein anderes wählen. Ist eines
 nicht installiert, zeigen die Einstellungen den Befehl dafür.
+
+**Erste Schritte** zeigt acht Modelle, die wir gemessen haben, jedes mit einer
+Schaltfläche zum Herunterladen. Klicken Sie auf „Dieses Modell verwenden“, damit
+eines alle drei Aufgaben übernimmt. In den Einstellungen unter KI können Sie
+andere wählen.
 
 Was jede Arbeit von einem Modell verlangt, und welche Modelle zur Wahl stehen:
 

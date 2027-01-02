@@ -82,6 +82,7 @@ use crate::empty_window;
 use crate::face_fields::FaceFields;
 use crate::filter_panel::{Branching, FilterPanel, Offered};
 use crate::found_elsewhere::FoundList;
+use crate::getting_started::GettingStarted;
 use crate::heading::Title;
 use crate::health_window::{Tested, lasted, to_the_minute};
 use crate::hold_window;
@@ -135,6 +136,7 @@ use crate::slideshow::{self, Slideshow};
 use crate::tasks::{self, SaidToCopy};
 use crate::{
     accounts_file, accounts_file_window, backup_window, costs_window, detailed_map, music_window,
+    ollama_steps,
 };
 use rangee_core::album_memory::AlbumAway;
 use rangee_core::memories::{Memory, Subject};
@@ -4029,6 +4031,7 @@ pub struct Ui {
     film: gtk::Video,
     import: ImportPage,
     verify: VerifyPage,
+    getting_started: GettingStarted,
     /// `None` when the map could not be built.
     map: Option<MapPage>,
 
@@ -8780,7 +8783,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         || Message::Go(Place::Settings),
     ));
 
-    let menu_entries: [MenuEntry; 3] = [
+    let menu_entries: [MenuEntry; 4] = [
+        (tr("Getting started"), "start", || {
+            Message::Go(Place::GettingStarted)
+        }),
         (tr("Documentation"), "help", || Message::Go(Place::Help)),
         (tr("About rangée"), "about", || Message::About),
         (tr("Quit"), "quit", || Message::Quit),
@@ -8797,7 +8803,9 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     window.insert_action_group("menu", Some(&menu_actions));
     let menu_button = gtk::MenuButton::new();
     menu_button.set_icon_name("open-menu-symbolic");
-    menu_button.set_tooltip_text(Some(&tr("Documentation, version and licence, quit")));
+    menu_button.set_tooltip_text(Some(&tr(
+        "Getting started, documentation, version and licence, quit",
+    )));
     menu_button.add_css_class("flat");
     menu_button.set_menu_model(Some(&menu));
     // F10 opens it, as in other applications.
@@ -9800,6 +9808,8 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     stack.add_named(&import.page, Some("import"));
     let verify = build_verify_page(&sender);
     stack.add_named(&scrolled(&verify.page), Some("verify"));
+    let getting_started = GettingStarted::new(&sender);
+    stack.add_named(&getting_started.root, Some("getting started"));
     let map = MapPage::new(&sender, settings.online_places());
     if let Some(map) = &map {
         stack.add_named(map.widget(), Some("map"));
@@ -11961,6 +11971,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         film,
         import,
         verify,
+        getting_started,
         map,
         drawer,
         drawer_stack,
@@ -12042,6 +12053,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     match start {
         Some(Place::Help) => post(&ui.sender, Message::Go(Place::Help)),
         Some(place) => ui.state.borrow_mut().history.visit(place),
+        None if ui.settings.is_new_here() => {
+            let mut state = ui.state.borrow_mut();
+            state.history.visit(Place::GettingStarted);
+            if let Err(error) = ui.settings.set_getting_started_shown() {
+                post(&ui.sender, Message::Log(error.to_string()));
+            }
+        }
         None => {}
     }
     ui.arrange_ai();
@@ -14289,6 +14307,61 @@ impl Ui {
                 music_window::spawn_download(sender, task, address, pieces, cancel);
             }
             Message::MusicDownloaded => self.downloading_music.set(false),
+            Message::MoveGettingStarted(way) => self.getting_started.move_by(way),
+            Message::LookAtOllama => {
+                ollama_steps::spawn_look(self.sender.clone(), self.settings.describe_address());
+            }
+            Message::OllamaSeen { address, seen } => {
+                // The answer of an address since replaced is of no use.
+                if address == self.settings.describe_address() {
+                    self.getting_started.llm.set_seen(seen);
+                    self.show_llm();
+                }
+            }
+            Message::InstallOllama => {
+                self.getting_started.llm.set_readying(true);
+                self.show_llm();
+                // What the administrator runs cannot be stopped from here.
+                let (task, _) = self.add_task(&tr("Installing Ollama"), false);
+                let address = self.settings.describe_address();
+                ollama_steps::spawn_install(self.sender.clone(), task, address);
+            }
+            Message::StartOllama => {
+                self.getting_started.llm.set_readying(true);
+                self.show_llm();
+                let (task, _) = self.add_task(&tr("Starting Ollama"), false);
+                let address = self.settings.describe_address();
+                ollama_steps::spawn_start(self.sender.clone(), task, address);
+            }
+            Message::OllamaReadied => {
+                self.getting_started.llm.set_readying(false);
+                self.show_llm();
+                self.handle(Message::LookAtOllama);
+                self.handle(Message::ListDescribeModels);
+            }
+            Message::ModelPressed(model) => {
+                let llm = &self.getting_started.llm;
+                if llm.holds(&model) {
+                    self.use_model(&model);
+                } else if llm.set_downloading(&model, true) {
+                    let title = tr("Downloading {}").replacen("{}", &model, 1);
+                    let (task, cancel) = self.add_task(&title, true);
+                    let address = self.settings.describe_address();
+                    ollama_steps::spawn_pull(self.sender.clone(), task, address, model, cancel);
+                    self.show_llm();
+                }
+            }
+            Message::ModelDownloaded { model, whole } => {
+                let llm = &self.getting_started.llm;
+                llm.set_downloading(&model, false);
+                // A model that works is only replaced when the user says so.
+                if whole && !llm.holds(&self.settings.describe_model()) {
+                    self.use_model(&model);
+                }
+                self.show_llm();
+                self.handle(Message::LookAtOllama);
+                self.handle(Message::ListDescribeModels);
+            }
             Message::DownloadDetailedMap => {
                 self.set_downloading_map(true);
                 let (task, cancel) = self.add_task(&tr("Downloading the detailed map"), true);
@@ -14306,6 +14379,7 @@ impl Ui {
                     Err(error) => format!("{} {error}", tr("The detailed map was not deleted:")),
                 });
                 self.detailed_map.show();
+                self.getting_started.map.show();
                 self.draw_maps_again();
             }
             Message::ShowCosts => {
@@ -16985,8 +17059,25 @@ impl Ui {
         self.log_line(text);
     }
 
+    /// Shows in “Getting started” what is known of Ollama and its models.
+    fn show_llm(&self) {
+        let used = self.settings.describe_model();
+        self.getting_started.llm.show(&used);
+    }
+
+    /// Has this model do all that is asked of an LLM.
+    fn use_model(&self, model: &str) {
+        match self.settings.set_all_models(model) {
+            Ok(()) => self.say(&tr("rangée uses {}.").replacen("{}", model, 1)),
+            Err(error) => self.say(&format!("{}: {error}", tr("Could not save the settings"))),
+        }
+        self.show_llm();
+        post(&self.sender, Message::ListDescribeModels);
+    }
+
     fn set_downloading_map(&self, downloading: bool) {
         self.detailed_map.set_downloading(downloading);
+        self.getting_started.map.set_downloading(downloading);
     }
 
     /// Draws the maps from where they now come.
@@ -22535,7 +22626,12 @@ impl Ui {
         self.found_list.clear();
         let needs_drive = !matches!(
             place,
-            Place::Home | Place::Settings | Place::Import | Place::Away { .. } | Place::Shared(_)
+            Place::Home
+                | Place::GettingStarted
+                | Place::Settings
+                | Place::Import
+                | Place::Away { .. }
+                | Place::Shared(_)
         );
         let page = if needs_drive && self.library_root().is_none() {
             self.fill_home();
@@ -22867,6 +22963,14 @@ impl Ui {
                 Place::Verify => {
                     self.fill_verify();
                     "verify"
+                }
+                Place::GettingStarted => {
+                    let library = self.library_root().map(|root| folder_name(&root));
+                    self.getting_started.show_library(library.as_deref());
+                    self.getting_started.map.show();
+                    self.show_llm();
+                    post(&self.sender, Message::LookAtOllama);
+                    "getting started"
                 }
                 Place::Settings => {
                     self.fill_lenses();
@@ -23294,6 +23398,14 @@ impl Ui {
                     "From time to time: a disk can damage a photo without a word, and you want to know while a good copy is left",
                 ),
                 || Message::Go(Place::Verify),
+            ),
+            (
+                "rangee-tip-symbolic",
+                tr("Getting started"),
+                tr(
+                    "New to rangée, or something not set up yet? The steps are explained one by one",
+                ),
+                || Message::Go(Place::GettingStarted),
             ),
         ] {
             let (button, _) = button_in_full(&self.sender, icon, &label, &tooltip, message);
@@ -26105,6 +26217,7 @@ impl Ui {
             (tr("Albums"), Place::Albums),
             (tr("Memories"), Place::Memories),
             (tr("Keywords"), Place::Keywords),
+            (tr("Getting started"), Place::GettingStarted),
             (tr("Settings"), Place::Settings),
             (tr("Documentation"), Place::Help),
             (tr("Home"), Place::Home),

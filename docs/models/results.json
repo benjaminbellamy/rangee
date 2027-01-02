@@ -129,6 +129,85 @@
    "wh_per_1000_photos": 41.4,
    "watts": 80,
    "hottest_c": 74
+  },
+  "power_saver_mode": {
+   "seconds_per_photo": 7.13,
+   "wh_per_1000_photos": 56.3,
+   "watts": 28,
+   "hottest_c": 52
+  },
+  "picture_sizes": {
+   "512": {
+    "seconds_per_photo": 3.05,
+    "wh_per_1000_photos": 29.7,
+    "watts": 35,
+    "hottest_c": 61,
+    "found_of_152": 138,
+    "captions_wrong_english_of_40": 0
+   },
+   "768": {
+    "seconds_per_photo": 3.22,
+    "wh_per_1000_photos": 30.8,
+    "watts": 34,
+    "hottest_c": 60,
+    "found_of_152": 138,
+    "captions_wrong_english_of_40": 0
+   },
+   "1024": {
+    "seconds_per_photo": 3.49,
+    "wh_per_1000_photos": 34.0,
+    "watts": 35,
+    "hottest_c": 57,
+    "found_of_152": 135,
+    "captions_wrong_english_of_40": 0
+   },
+   "1536": {
+    "seconds_per_photo": 4.45,
+    "wh_per_1000_photos": 43.2,
+    "watts": 35,
+    "hottest_c": 60,
+    "found_of_152": 137,
+    "captions_wrong_english_of_40": 0
+   }
+  },
+  "without_graphics_card": {
+   "seconds_per_photo": 14.0,
+   "tokens_per_second": 18.9,
+   "photos": 6
+  },
+  "ten_minutes": {
+   "balanced": {
+    "tokens_per_second_by_minute": [
+     42.8,
+     43.7,
+     45.0,
+     45.1,
+     45.1,
+     45.0,
+     44.3,
+     44.7,
+     44.7,
+     44.9
+    ],
+    "watts": 37,
+    "hottest_c": 61
+   },
+   "performance": {
+    "tokens_per_second_by_minute": [
+     82.8,
+     82.5,
+     82.5,
+     82.5,
+     82.4,
+     82.4,
+     82.4,
+     82.5,
+     82.5,
+     82.4
+    ],
+    "watts": 81,
+    "hottest_c": 75
+   }
   }
  },
  {
@@ -260,6 +339,17 @@
    "wh_per_1000_photos": 49.6,
    "watts": 82,
    "hottest_c": 75
+  },
+  "power_saver_mode": {
+   "seconds_per_photo": 9.07,
+   "wh_per_1000_photos": 72.1,
+   "watts": 29,
+   "hottest_c": 52
+  },
+  "without_graphics_card": {
+   "seconds_per_photo": 20.8,
+   "tokens_per_second": 10.8,
+   "photos": 6
   }
  },
  {
@@ -384,7 +474,46 @@
    "wh": 6.4
   },
   "watts": 35,
-  "hottest_c": 61
+  "hottest_c": 61,
+  "picture_sizes": {
+   "512": {
+    "seconds_per_photo": 3.82,
+    "wh_per_1000_photos": 37.3,
+    "watts": 35,
+    "hottest_c": 60,
+    "found_of_152": 145,
+    "captions_wrong_english_of_40": 1
+   },
+   "768": {
+    "seconds_per_photo": 3.8,
+    "wh_per_1000_photos": 36.9,
+    "watts": 35,
+    "hottest_c": 60,
+    "found_of_152": 145,
+    "captions_wrong_english_of_40": 0
+   },
+   "1024": {
+    "seconds_per_photo": 3.79,
+    "wh_per_1000_photos": 37.3,
+    "watts": 35,
+    "hottest_c": 61,
+    "found_of_152": 146,
+    "captions_wrong_english_of_40": 1
+   },
+   "1536": {
+    "seconds_per_photo": 4.45,
+    "wh_per_1000_photos": 43.1,
+    "watts": 35,
+    "hottest_c": 61,
+    "found_of_152": 145,
+    "captions_wrong_english_of_40": 0
+   }
+  },
+  "without_graphics_card": {
+   "seconds_per_photo": 24.3,
+   "tokens_per_second": 18.1,
+   "photos": 6
+  }
  },
  {
   "name": "bonsai-2:9b",
@@ -509,7 +638,12 @@
    "wh": 6.2
   },
   "watts": 35,
-  "hottest_c": 57
+  "hottest_c": 57,
+  "without_graphics_card": {
+   "seconds_per_photo": 38.1,
+   "tokens_per_second": 17.2,
+   "photos": 6
+  }
  },
  {
   "name": "gemma4:e4b-it-qat",
@@ -632,7 +766,12 @@
    "wh": 4.7
   },
   "watts": 35,
-  "hottest_c": 56
+  "hottest_c": 56,
+  "without_graphics_card": {
+   "seconds_per_photo": 8.8,
+   "tokens_per_second": 17.4,
+   "photos": 6
+  }
  },
  {
   "name": "ministral-3:8b",
@@ -757,7 +896,12 @@
    "wh": 11.7
   },
   "watts": 36,
-  "hottest_c": 58
+  "hottest_c": 58,
+  "without_graphics_card": {
+   "seconds_per_photo": 34.5,
+   "tokens_per_second": 10.3,
+   "photos": 6
+  }
  },
  {
   "name": "mimo-v2.6:9b",
@@ -882,7 +1026,12 @@
    "wh": 12.9
   },
   "watts": 36,
-  "hottest_c": 57
+  "hottest_c": 57,
+  "without_graphics_card": {
+   "seconds_per_photo": 26.5,
+   "tokens_per_second": 10.7,
+   "photos": 6
+  }
  },
  {
   "name": "lfm3-vl:2b",
@@ -1000,6 +1149,11 @@
    "wh": 2.5
   },
   "watts": 35,
-  "hottest_c": 60
+  "hottest_c": 60,
+  "without_graphics_card": {
+   "seconds_per_photo": 5.7,
+   "tokens_per_second": 42.8,
+   "photos": 6
+  }
  }
 ]

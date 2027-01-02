@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="334" viewBox="0 0 860 334" font-family="sans-serif">
+<title>The size of the picture that the model is given</title>
+<style>
+@media (prefers-color-scheme: dark) {
+[fill="#1f2328"]{fill:#e8eaed}[stroke="#1f2328"]{stroke:#e8eaed}
+[fill="#57606a"]{fill:#a9b1ba}[stroke="#57606a"]{stroke:#a9b1ba}
+[fill="#d0d7de"]{fill:#3d444d}[stroke="#d0d7de"]{stroke:#3d444d}
+[fill="#257de0"]{fill:#338ced}[stroke="#257de0"]{stroke:#338ced}
+[fill="#f47230"]{fill:#e76624}[stroke="#f47230"]{stroke:#e76624}
+[fill="#00b894"]{fill:#00a888}[stroke="#00b894"]{stroke:#00a888}
+[fill="#7764d8"]{fill:#b0a4f5}[stroke="#7764d8"]{stroke:#b0a4f5}
+[fill="#c4123a"]{fill:#ff7a90}[stroke="#c4123a"]{stroke:#ff7a90}
+[fill="#c9efd2"]{fill:#1c4b2b}[stroke="#c9efd2"]{stroke:#1c4b2b}
+[fill="#fdeeb5"]{fill:#57480c}[stroke="#fdeeb5"]{stroke:#57480c}
+[fill="#fbd0cd"]{fill:#642826}[stroke="#fbd0cd"]{stroke:#642826}
+}
+</style>
+<text x="0" y="22" font-size="18" text-anchor="start" fill="#1f2328" font-weight="bold">The size of the picture that the model is given</text>
+<text x="0" y="58" font-size="14" text-anchor="start" fill="#1f2328" font-weight="bold">qwen3.5:4b: seconds per photo</text>
+<text x="0" y="75" font-size="12" text-anchor="start" fill="#57606a">less is better</text>
+<text x="82" y="100" font-size="12" text-anchor="end" fill="#1f2328">512 pixels</text>
+<path d="M90 86h136.506a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-136.506z" fill="#257de0"/>
+<text x="238.506" y="100" font-size="13" text-anchor="start" fill="#1f2328">3.0 s</text>
+<text x="82" y="123" font-size="12" text-anchor="end" fill="#1f2328">768 pixels</text>
+<path d="M90 109h144.337a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-144.337z" fill="#257de0"/>
+<text x="246.337" y="123" font-size="13" text-anchor="start" fill="#1f2328">3.2 s</text>
+<text x="82" y="146" font-size="12" text-anchor="end" fill="#1f2328">1024 pixels</text>
+<path d="M90 132h156.775a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-156.775z" fill="#257de0"/>
+<text x="258.775" y="146" font-size="13" text-anchor="start" fill="#1f2328">3.5 s</text>
+<text x="82" y="169" font-size="12" text-anchor="end" fill="#1f2328">1536 pixels</text>
+<path d="M90 155h201a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-201z" fill="#257de0"/>
+<text x="303" y="169" font-size="13" text-anchor="start" fill="#1f2328">4.5 s</text>
+<line x1="90" y1="84" x2="90" y2="178" stroke="#57606a" stroke-width="1"/>
+<text x="445" y="58" font-size="14" text-anchor="start" fill="#1f2328" font-weight="bold">qwen3-vl:4b-instruct: seconds per photo</text>
+<text x="445" y="75" font-size="12" text-anchor="start" fill="#57606a">less is better</text>
+<text x="527" y="100" font-size="12" text-anchor="end" fill="#1f2328">512 pixels</text>
+<path d="M535 86h171.978a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-171.978z" fill="#257de0"/>
+<text x="718.978" y="100" font-size="13" text-anchor="start" fill="#1f2328">3.8 s</text>
+<text x="527" y="123" font-size="12" text-anchor="end" fill="#1f2328">768 pixels</text>
+<path d="M535 109h171.056a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-171.056z" fill="#257de0"/>
+<text x="718.056" y="123" font-size="13" text-anchor="start" fill="#1f2328">3.8 s</text>
+<text x="527" y="146" font-size="12" text-anchor="end" fill="#1f2328">1024 pixels</text>
+<path d="M535 132h170.596a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-170.596z" fill="#257de0"/>
+<text x="717.596" y="146" font-size="13" text-anchor="start" fill="#1f2328">3.8 s</text>
+<text x="527" y="169" font-size="12" text-anchor="end" fill="#1f2328">1536 pixels</text>
+<path d="M535 155h201a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-201z" fill="#257de0"/>
+<text x="748" y="169" font-size="13" text-anchor="start" fill="#1f2328">4.5 s</text>
+<line x1="535" y1="84" x2="535" y2="178" stroke="#57606a" stroke-width="1"/>
+<text x="0" y="213" font-size="14" text-anchor="start" fill="#1f2328" font-weight="bold">qwen3.5:4b: expected things found</text>
+<text x="0" y="230" font-size="12" text-anchor="start" fill="#57606a">more is better</text>
+<text x="82" y="255" font-size="12" text-anchor="end" fill="#1f2328">512 pixels</text>
+<path d="M90 241h201a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-201z" fill="#257de0"/>
+<text x="303" y="255" font-size="13" text-anchor="start" fill="#1f2328">91 %</text>
+<text x="82" y="278" font-size="12" text-anchor="end" fill="#1f2328">768 pixels</text>
+<path d="M90 264h201a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-201z" fill="#257de0"/>
+<text x="303" y="278" font-size="13" text-anchor="start" fill="#1f2328">91 %</text>
+<text x="82" y="301" font-size="12" text-anchor="end" fill="#1f2328">1024 pixels</text>
+<path d="M90 287h196.543a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-196.543z" fill="#257de0"/>
+<text x="298.543" y="301" font-size="13" text-anchor="start" fill="#1f2328">89 %</text>
+<text x="82" y="324" font-size="12" text-anchor="end" fill="#1f2328">1536 pixels</text>
+<path d="M90 310h199.514a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-199.514z" fill="#257de0"/>
+<text x="301.514" y="324" font-size="13" text-anchor="start" fill="#1f2328">90 %</text>
+<line x1="90" y1="239" x2="90" y2="333" stroke="#57606a" stroke-width="1"/>
+<text x="445" y="213" font-size="14" text-anchor="start" fill="#1f2328" font-weight="bold">qwen3-vl:4b-instruct: expected things found</text>
+<text x="445" y="230" font-size="12" text-anchor="start" fill="#57606a">more is better</text>
+<text x="527" y="255" font-size="12" text-anchor="end" fill="#1f2328">512 pixels</text>
+<path d="M535 241h199.596a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-199.596z" fill="#257de0"/>
+<text x="746.596" y="255" font-size="13" text-anchor="start" fill="#1f2328">95 %</text>
+<text x="527" y="278" font-size="12" text-anchor="end" fill="#1f2328">768 pixels</text>
+<path d="M535 264h199.596a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-199.596z" fill="#257de0"/>
+<text x="746.596" y="278" font-size="13" text-anchor="start" fill="#1f2328">95 %</text>
+<text x="527" y="301" font-size="12" text-anchor="end" fill="#1f2328">1024 pixels</text>
+<path d="M535 287h201a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-201z" fill="#257de0"/>
+<text x="748" y="301" font-size="13" text-anchor="start" fill="#1f2328">96 %</text>
+<text x="527" y="324" font-size="12" text-anchor="end" fill="#1f2328">1536 pixels</text>
+<path d="M535 310h199.596a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-199.596z" fill="#257de0"/>
+<text x="746.596" y="324" font-size="13" text-anchor="start" fill="#1f2328">95 %</text>
+<line x1="535" y1="239" x2="535" y2="333" stroke="#57606a" stroke-width="1"/>
+</svg>

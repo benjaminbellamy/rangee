@@ -1,7 +1,7 @@
 # 🧪 Benchmark: which Ollama models for *rangée*
 
 Eight models of Ollama did all the work *rangée* can ask of an LLM, on
-2027-01-01, on a laptop.
+2027-01-01 and 2027-01-02, on a laptop.
 
 > **This is not a comprehensive benchmark.** It is only there to give an idea.
 > New models are published very often: it is probably already outdated.
@@ -17,7 +17,9 @@ Eight models of Ollama did all the work *rangée* can ask of an LLM, on
 - [Speed](#speed)
 - [Memory](#memory)
 - [Energy](#energy)
-- [Balanced or performance mode](#balanced-or-performance-mode)
+- [Power modes](#power-modes)
+- [Without a graphics card](#without-a-graphics-card)
+- [The size of the picture](#the-size-of-the-picture)
 - [All the analyses of 1,000 photos](#all-the-analyses-of-1000-photos)
 - [How it was measured](#how-it-was-measured)
 - [Limits](#limits)
@@ -41,6 +43,8 @@ the first for scripts and the assistant, and needs less than 4 GB.
   compressed one. It is good at scripts, and bad at translations.
 - **The assistant:** `mimo-v2.6:9b` gave one right answer more than the next
   ones, but it is the slowest, and it invents places on the pages for Commons.
+- **Without a graphics card:** `gemma4:e4b-it-qat`, 9 seconds per photo, or
+  `lfm3-vl:2b` in English, 6 seconds. `qwen3.5:4b` takes 14.
 
 ## What the models can do
 
@@ -323,30 +327,100 @@ Other measures:
 Every model draws the same power, about 35 W. What changes the energy is how long
 the work takes.
 
-## Balanced or performance mode
+## Power modes
 
 The laptop was in its “balanced” mode. Two models then described the same 40
-photos in “performance” mode.
+photos in “performance” and in “power saver” mode.
 
-![Bars in the two modes, for two models: seconds per photo, energy for 1,000 photos, power and temperature of the card](models/power-modes.svg)
+![Bars in the three modes, for two models: seconds per photo, energy for 1,000 photos, power and temperature of the card](models/power-modes.svg)
 
 <details>
 <summary>The same numbers as text</summary>
 
-| | `qwen3.5:4b`, balanced | `qwen3.5:4b`, performance | `qwen3.5:9b`, balanced | `qwen3.5:9b`, performance |
-|---|---|---|---|---|
-| Seconds per photo | 3.5 | **1.9** | 4.7 | **2.2** |
-| Wh for 1,000 photos, graphics card only | **34** | 41 | **47** | 50 |
-| Power of the card | 35 W | 80 W | 36 W | 82 W |
-| Hottest the card got | 57 °C | 74 °C | 62 °C | 75 °C |
-| Same answers as in the other mode | 40 of 40 | 40 of 40 | 40 of 40 | 40 of 40 |
+| | `qwen3.5:4b`, power saver | `qwen3.5:4b`, balanced | `qwen3.5:4b`, performance | `qwen3.5:9b`, power saver | `qwen3.5:9b`, balanced | `qwen3.5:9b`, performance |
+|---|---|---|---|---|---|---|
+| Seconds per photo | 7.1 | 3.5 | **1.9** | 9.1 | 4.7 | **2.2** |
+| Wh for 1,000 photos, graphics card only | 56 | **34** | 41 | 72 | **47** | 50 |
+| Power of the card | 28 W | 35 W | 80 W | 29 W | 36 W | 82 W |
+| Hottest the card got | 52 °C | 57 °C | 74 °C | 52 °C | 62 °C | 75 °C |
+| Same answers as in “balanced” | 40 of 40 | | 40 of 40 | 40 of 40 | | 40 of 40 |
 
 </details>
 
 - **The answers are the same**, word for word.
+- **“Balanced” uses the least energy**, and is enough when *rangée* works while
+  you do something else.
 - **“Performance” is about twice as fast**, for 6 to 22 % more energy, and a
   hotter card.
-- **“Balanced” is enough** when *rangée* works while you do something else.
+- **“Power saver” saves nothing here:** the card draws a little less, but works
+  twice as long. In all, the card uses 54 to 66 % more energy.
+
+### Ten minutes without a pause
+
+`qwen3.5:4b` then described photos for ten minutes, to see if the heat slows it
+down. It does not:
+
+| | Balanced | Performance |
+|---|---|---|
+| Tokens per second, first minute | 43 | 83 |
+| Tokens per second, tenth minute | 45 | 82 |
+| Power of the card | 37 W | 81 W |
+| Hottest the card got | 61 °C | 75 °C |
+
+*rangée* keeps a model loaded for half an hour after the last question. That
+costs nothing that could be measured: the card at rest drew 3 to 4 W with a model
+loaded, and as much without.
+
+## Without a graphics card
+
+The same questions, with the processor of the laptop alone, for six photos.
+
+![Bars for each model: seconds per photo with the graphics card, and without it](models/without-card.svg)
+
+<details>
+<summary>The same numbers as text</summary>
+
+| | `qwen3.5:4b` | `qwen3.5:9b` | `qwen3-vl:4b-instruct` | `bonsai-2:9b` | `gemma4:e4b-it-qat` | `ministral-3:8b` | `mimo-v2.6:9b` | `lfm3-vl:2b` |
+|---|---|---|---|---|---|---|---|---|
+| Seconds per photo, with the card | 3.5 | 4.7 | 3.8 | 3.1 | 2.4 | 6.5 | 6.7 | **1.2** |
+| Seconds per photo, without it | 14.0 | 20.8 | 24.3 | 38.1 | 8.8 | 34.5 | 26.5 | **5.7** |
+| Hours for 1,000 photos, without it | 3.9 | 5.8 | 6.8 | 10.6 | 2.4 | 9.6 | 7.4 | **1.6** |
+| Tokens per second, without it | 19 | 11 | 18 | 17 | 17 | 10 | 11 | **43** |
+
+</details>
+
+- **It works, but 4 to 12 times slower.** A thousand photos are the work of a
+  night, or of an evening with the two fastest models.
+- **For most models, most of that time goes into looking at the picture**, not
+  into writing.
+  `bonsai-2:9b`, among the fast ones with the card, becomes the slowest.
+
+## The size of the picture
+
+*rangée* gives the model a small copy of each photo, 1024 pixels wide or high.
+Two models got other sizes too, for the same 40 photos, in English.
+
+![Bars for two models and four sizes of picture: seconds per photo, and expected things found](models/picture-sizes.svg)
+
+<details>
+<summary>The same numbers as text</summary>
+
+| | 512 pixels | 768 pixels | 1024 pixels | 1536 pixels |
+|---|---|---|---|---|
+| `qwen3.5:4b`: seconds per photo | **3.0** | 3.2 | 3.5 | 4.5 |
+| – expected things found, of 152 | **138** | **138** | 135 | 137 |
+| – captions with a mistake, of 40 | **0** | **0** | **0** | **0** |
+| `qwen3-vl:4b-instruct`: seconds per photo | **3.8** | **3.8** | **3.8** | 4.5 |
+| – expected things found, of 152 | 145 | 145 | **146** | 145 |
+| – captions with a mistake, of 40 | 1 | **0** | 1 | **0** |
+
+</details>
+
+- **A larger picture is not described better**, only more slowly.
+- **A smaller one is hardly faster with a graphics card.** For
+  `qwen3-vl:4b-instruct` it changes nothing: a small picture is enlarged before
+  the model looks at it.
+- **Small details were not tested.** That is why *rangée* stays at 1024 pixels.
 
 ## All the analyses of 1,000 photos
 
@@ -387,6 +461,8 @@ photos in “performance” mode.
 - **Assistant:** ten questions on a made-up library of 20 photos, over MCP.
 - **Energy:** that of the graphics card, read while the model works. The
   processor is not counted.
+- **Without a graphics card:** Ollama was told to put nothing on the card. The
+  first photo, which waits for the model to load, is not counted.
 - **Memory:** what Ollama says a model needs, what the graphics card has in use,
   and what the programs of Ollama hold.
 
@@ -397,7 +473,8 @@ photos in “performance” mode.
   language.
 - It is one laptop, one version of Ollama, and one version of each model, as
   compressed by Ollama. Others give other numbers.
-- Runs of hundreds of photos were not tried.
+- The longest run took ten minutes. Runs of hours were not tried.
+- Six photos give the time without a graphics card, not the quality.
 
 ## The free photos
 

@@ -304,26 +304,27 @@ for x, what, slices, unit in [
         turned += value
 picture.save("analyses-pies")
 
-picture = Picture("Balanced or performance: the same photos, the same answers")
-picture.legend(0, 52, [("balanced", BLUE), ("performance", ORANGE)])
-BOTH = [model for model in MODELS if "performance_mode" in model]
+MODES = [("power saver", "power_saver_mode", GREEN), ("balanced", None, BLUE), ("performance", "performance_mode", ORANGE)]
+picture = Picture("Three power modes: the same photos, the same answers")
+picture.legend(0, 52, [(said, color) for said, _, color in MODES])
+TRIED = [model for model in MODELS if "performance_mode" in model]
 for at, (what, name, unit, digits) in enumerate([
     ("Seconds per photo", "seconds_per_photo", " s", 1),
-    ("Energy for 1,000 photos", "wh_per_1000_photos", " Wh", 0),
+    ("Energy for 1,000 photos, graphics card only", "wh_per_1000_photos", " Wh", 0),
     ("Power of the graphics card", "watts", " W", 0),
     ("Hottest the card got", "hottest_c", " °C", 0),
 ]):
-    x, y = at % 2 * (WIDE / 2 + 15), 88 + at // 2 * 155
-    values = [(model["name"], mode[name], color) for model in BOTH for mode, color in ((model, BLUE), (model["performance_mode"], ORANGE))]
+    x, y = at % 2 * (WIDE / 2 + 15), 88 + at // 2 * 200
+    values = [(model["name"], (model[mode] if mode else model)[name], color) for model in TRIED for _, mode, color in MODES]
     picture.text(x, y, what, bold=True)
     for row, (model, value, color) in enumerate(values):
-        down = y + 14 + row * 23 + row // 2 * 10
-        if row % 2 == 0:
-            picture.text(x + 92, down + 26, model, size=13, anchor="end")
+        down = y + 14 + row * 23 + row // 3 * 10
+        if row % 3 == 1:
+            picture.text(x + 92, down + 15, model, size=13, anchor="end")
         wide = value / max(value for _, value, _ in values) * 255
         picture.bar(x + 100, down, wide, 21, color)
         picture.text(x + 108 + wide, down + 15, f"{value:.{digits}f}{unit}", size=13)
-    picture.line(x + 100, y + 12, x + 100, y + 120, SOFT)
+    picture.line(x + 100, y + 12, x + 100, y + 166, SOFT)
 picture.save("power-modes")
 
 picture = Picture("Memory needed on the graphics card")
@@ -346,3 +347,20 @@ graphs("laptop-memory", "Memory of the laptop that Ollama takes", [
     ("Just loaded", "less is better", [model["laptop_memory_loaded_gb"] for model in MODELS], " GB", 1),
     ("At most, after many questions", "less is better", [model["laptop_memory_most_gb"] for model in MODELS], " GB", 1),
 ])
+graphs("without-card", "With and without the graphics card", [
+    ("Seconds per photo, with the card", "less is better", [model["seconds_per_photo"] for model in MODELS], " s", 1),
+    ("Seconds per photo, without it", "less is better", [model["without_graphics_card"]["seconds_per_photo"] for model in MODELS], " s", 1),
+])
+
+SIZES = [model for model in MODELS if "picture_sizes" in model]
+picture = Picture("The size of the picture that the model is given")
+for at, (model, (what, better, name, unit, digits, out_of)) in enumerate(
+    (model, chart) for chart in [
+        ("seconds per photo", "less is better", "seconds_per_photo", " s", 1, 1),
+        ("expected things found", "more is better", "found_of_152", " %", 0, 1.52),
+    ] for model in SIZES
+):
+    sizes = model["picture_sizes"]
+    bars(picture, at % 2 * (WIDE / 2 + 15), 58 + at // 2 * 155, f"{model['name']}: {what}", better,
+         [size[name] / out_of for size in sizes.values()], unit, digits, [f"{edge} pixels" for edge in sizes], left=90)
+picture.save("picture-sizes")

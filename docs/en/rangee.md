@@ -393,11 +393,12 @@ What a sync does:
 A copy can hold only some albums, for a smaller disk or a NAS. **An album is
 copied whole or not at all**, never only some of its photos.
 
-No library is above the others: each keeps all the albums, or only some. **Keep
-all the albums in your open libraries**, in the settings, under General, has a
-switch for each open library. On for one that is to have everything: each sync
-brings it the albums it lacks. It is on at first. Turned off, the library keeps
-the albums it holds, and gets only those you choose.
+No library is above the others: each holds all the albums, or only some. In the
+settings, under General, **Each sync also brings the missing albums into** has a
+switch for each open library. Turn it on for the library that is to hold
+everything, such as the one on your big disk: each sync copies into it the
+albums that only its copies hold. It is on at first. Turned off, the library
+keeps the albums it holds, and gets only those you choose.
 
 Each album has a status for each copy, as it has for each online backup:
 

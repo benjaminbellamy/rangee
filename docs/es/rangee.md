@@ -415,13 +415,13 @@ Una copia puede contener solo algunos álbumes, para un disco más pequeño o
 un NAS. **Un álbum se copia entero o no se copia**, nunca solo algunas de
 sus fotos.
 
-Ninguna fototeca está por encima de las demás: cada una guarda todos los
-álbumes, o solo algunos. **Conservar todos los álbumes en tus fototecas
-abiertas**, en la configuración, en General, tiene un interruptor para cada
-fototeca abierta. Actívalo para una que deba tenerlo todo: cada sincronización
-le trae los álbumes que le faltan. Al principio está activado. Si lo
-desactivas, la fototeca conserva los álbumes que contiene y solo recibe los que
-elijas.
+Ninguna fototeca está por encima de las demás: cada una contiene todos los
+álbumes, o solo algunos. En la configuración, en General, **Cada sincronización
+también trae los álbumes que faltan a** tiene un interruptor para cada fototeca
+abierta. Actívalo para la que deba contenerlo todo, como la de tu disco grande:
+cada sincronización copia en ella los álbumes que solo están en sus copias. Al
+principio está activado. Si lo desactivas, la fototeca conserva los álbumes que
+contiene y solo recibe los que elijas.
 
 Cada álbum tiene un estado para cada copia, como para cada copia de
 seguridad en línea:

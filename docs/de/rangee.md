@@ -433,12 +433,13 @@ Eine Kopie kann auch nur einige Alben enthalten, für eine kleinere Sammlung
 oder ein NAS. **Ein Album wird ganz oder gar nicht kopiert**, nie nur einige
 seiner Fotos.
 
-Keine Sammlung steht über den anderen: Jede behält alle Alben oder nur einige.
-**Alle Alben in Ihren offenen Sammlungen behalten**, in den Einstellungen unter
-Allgemein, hat einen Schalter für jede offene Sammlung. Schalten Sie ihn für
-eine ein, die alles haben soll: Jede Synchronisierung bringt ihr die Alben, die
-ihr fehlen. Am Anfang ist er eingeschaltet. Ausgeschaltet behält die Sammlung
-die Alben, die sie enthält, und bekommt nur die, die Sie auswählen.
+Keine Sammlung steht über den anderen: Jede enthält alle Alben oder nur einige.
+In den Einstellungen unter Allgemein hat **Jede Synchronisierung bringt fehlende
+Alben auch in** einen Schalter für jede offene Sammlung. Schalten Sie ihn für
+die Sammlung ein, die alles enthalten soll, etwa die auf Ihrer großen
+Festplatte: Jede Synchronisierung kopiert die Alben in sie, die nur ihre Kopien
+enthalten. Am Anfang ist er eingeschaltet. Ausgeschaltet behält die Sammlung die
+Alben, die sie enthält, und bekommt nur die, die Sie auswählen.
 
 Jedes Album hat für jede Kopie einen Status, wie für jede Online-Sicherung:
 

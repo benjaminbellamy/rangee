@@ -434,13 +434,14 @@ Une copie peut ne contenir que certains albums, pour un disque plus petit ou
 un NAS. **Un album est copié en entier ou pas du tout**, jamais seulement
 quelques-unes de ses photos.
 
-Aucune photothèque n’est au-dessus des autres : chacune garde tous les albums,
-ou seulement certains. **Garder tous les albums dans vos photothèques
-ouvertes**, dans les paramètres, sous Général, a un interrupteur pour chaque
-photothèque ouverte. Activez celui d’une photothèque qui doit tout avoir :
-chaque synchronisation lui apporte les albums qui lui manquent. C’est activé au
-départ. Une fois désactivé, la photothèque garde les albums qu’elle contient,
-et ne reçoit que ceux que vous choisissez.
+Aucune photothèque n’est au-dessus des autres : chacune contient tous les
+albums, ou seulement certains. Dans les paramètres, sous Général, **Chaque
+synchronisation apporte aussi les albums manquants à** a un interrupteur pour
+chaque photothèque ouverte. Activez celui de la photothèque qui doit tout
+contenir, comme celle de votre grand disque : chaque synchronisation y copie les
+albums que seules ses copies contiennent. C’est activé au départ. Une fois
+désactivé, la photothèque garde les albums qu’elle contient, et ne reçoit que
+ceux que vous choisissez.
 
 Chaque album a un état pour chaque copie, comme pour chaque sauvegarde en
 ligne :

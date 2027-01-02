@@ -151,6 +151,9 @@ pub fn export(parent: &impl IsA<gtk::Window>, sender: &Sender<Message>, settings
         "document-save-symbolic",
         &tr("Save the file…"),
     );
+    sheet.button.set_tooltip_text(Some(&tr(
+        "Choose where the file goes, for example a USB stick for your new laptop",
+    )));
     let text = settings.accounts_as_text();
     let storages = settings.storages();
     let sheet = Rc::new(sheet);
@@ -266,6 +269,9 @@ fn ask_password(
         "document-open-symbolic",
         &tr("Open the file"),
     );
+    sheet.button.set_tooltip_text(Some(&tr(
+        "See which accounts it holds. Nothing is imported yet",
+    )));
     let button = sheet.button.clone();
     password.connect_activate(move |_| button.emit_clicked());
     let opened = Rc::new(RefCell::new(None));
@@ -386,8 +392,13 @@ impl Sheet {
         scroll.set_min_content_height(height.min(TALLEST));
         if new.is_empty() && asked.is_empty() {
             dress_in_full(&self.button, "window-close-symbolic", &tr("Close"));
+            self.button
+                .set_tooltip_text(Some(&tr("You already have all these accounts")));
         } else {
             dress_in_full(&self.button, "document-open-symbolic", &tr("Import"));
+            self.button.set_tooltip_text(Some(&tr(
+                "Add these accounts to yours. Those you already have stay, unless you choose the other one above",
+            )));
         }
         Choices { wanted: new, asked }
     }

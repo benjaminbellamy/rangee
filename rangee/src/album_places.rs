@@ -100,7 +100,7 @@ impl Reach {
     fn kept_on(&self, album: &str) -> Result<PathBuf, String> {
         if self.whole {
             return Err(tr(
-                "This library only: not possible, because this library keeps all the albums. You can change that in the settings, under General.",
+                "This library only: not possible, because each sync brings the missing albums into this library. You can change that in the settings, under General.",
             ));
         }
         let holders = self.elsewhere.get(album).map(Vec::as_slice);

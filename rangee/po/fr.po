@@ -593,6 +593,9 @@ msgstr "Une faute de frappe fermerait le fichier pour toujours"
 msgid "Save the file…"
 msgstr "Enregistrer le fichier…"
 
+msgid "Choose where the file goes, for example a USB stick for your new laptop"
+msgstr "Choisissez où va le fichier, par exemple une clé USB pour votre nouvel ordinateur portable"
+
 msgid "Your accounts are saved in {}"
 msgstr "Vos comptes sont enregistrés dans {}"
 
@@ -607,6 +610,9 @@ msgstr "Celui que vous avez choisi en exportant les comptes"
 
 msgid "Open the file"
 msgstr "Ouvrir le fichier"
+
+msgid "See which accounts it holds. Nothing is imported yet"
+msgstr "Voyez quels comptes il contient. Rien n’est encore importé"
 
 msgid "Already on your computer, the same"
 msgstr "Déjà sur votre ordinateur, les mêmes"
@@ -629,8 +635,14 @@ msgstr "Celui du fichier"
 msgid "When the other computer has the latest key or password. It takes the place of the one here"
 msgstr "Quand l’autre ordinateur a la clé ou le mot de passe le plus récent. Il prend la place de celui d’ici"
 
+msgid "You already have all these accounts"
+msgstr "Vous avez déjà tous ces comptes"
+
 msgid "Import"
 msgstr "Importer"
+
+msgid "Add these accounts to yours. Those you already have stay, unless you choose the other one above"
+msgstr "Ajoute ces comptes aux vôtres. Ceux que vous avez déjà restent, sauf si vous choisissez l’autre ci-dessus"
 
 msgid "Address of the page"
 msgstr "Adresse de la page"
@@ -716,8 +728,8 @@ msgstr "Vous avez verrouillé la photothèque « {} » pour la protéger : ri
 msgid "The libraries “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
 msgstr "Les photothèques « {first} » et « {second} » ont chacune un album de ce nom, avec d’autres photos. Renommez l’un des deux, pour savoir lequel est lequel."
 
-msgid "This library only: not possible, because this library keeps all the albums. You can change that in the settings, under General."
-msgstr "Dans cette photothèque seulement : impossible, car cette photothèque garde tous les albums. Vous pouvez changer cela dans les paramètres, sous Général."
+msgid "This library only: not possible, because each sync brings the missing albums into this library. You can change that in the settings, under General."
+msgstr "Dans cette photothèque seulement : impossible, car chaque synchronisation apporte les albums manquants à cette photothèque. Vous pouvez changer cela dans les paramètres, sous Général."
 
 msgid "This library only: not possible now. First connect another library that holds this album."
 msgstr "Cette photothèque seulement : impossible pour le moment. Connectez d’abord une autre photothèque qui contient cet album."
@@ -1679,6 +1691,9 @@ msgstr "Libre sur son disque :"
 msgid "There is not enough room: say “Do not copy” of some albums, or make room on the disk."
 msgstr "Il n’y a pas assez de place : dites « Ne pas copier » pour certains albums, ou faites de la place sur le disque."
 
+msgid "On for the library that is to hold all your photos, such as the one on your big disk: when you press Sync, the albums that only its copies hold are copied into it. Off for a small one, such as the one on your laptop, so that they do not fill it"
+msgstr "Activé pour la photothèque qui doit contenir toutes vos photos, comme celle de votre grand disque : quand vous appuyez sur Synchronisation, les albums que seules ses copies contiennent y sont copiés. Désactivé pour une petite, comme celle de votre ordinateur portable, pour qu’ils ne la remplissent pas"
+
 msgid "On so that no new album is ever forgotten. Off if this disk is too small for all of them: you then choose album by album"
 msgstr "Oui pour ne jamais oublier un nouvel album. Non si ce disque est trop petit pour tous : vous choisissez alors album par album"
 
@@ -1688,8 +1703,8 @@ msgstr "Voir les albums"
 msgid "For the albums that are not to follow the choice above, such as one too heavy for this copy"
 msgstr "Pour les albums qui ne doivent pas suivre le choix ci-dessus, par exemple un album trop lourd pour cette copie"
 
-msgid "On for a library that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as that of a laptop: it keeps the albums it holds and those you choose"
-msgstr "Oui pour une photothèque qui doit tout contenir : chaque synchronisation lui apporte les albums qui lui manquent. Non pour une petite, comme celle d’un portable : elle garde les albums qu’elle a et ceux que vous choisissez"
+msgid "This library has no copy yet: there is nowhere to bring missing albums from"
+msgstr "Cette photothèque n’a pas encore de copie : il n’y a nulle part où prendre des albums manquants"
 
 msgid "No photo of this library was shared yet."
 msgstr "Aucune photo de cette photothèque n’a encore été partagée."
@@ -5243,6 +5258,36 @@ msgstr "Arrêté, car les LLM ne peuvent pas écrire de textes."
 msgid "Change it in the AI settings"
 msgstr "Changer cela dans les paramètres de l’IA"
 
+msgid "Saves you deleting the photos yourself. On the same disk it is also faster, and takes no more room. From elsewhere, each file is deleted only once all are copied and verified"
+msgstr "Vous évite de supprimer les photos vous-même. Sur le même disque, c’est aussi plus rapide, et cela ne prend pas plus de place. Depuis un autre endroit, chaque fichier n’est supprimé qu’une fois tous copiés et vérifiés"
+
+msgid "To change how rangée looks, which software opens your photos, or what it reminds you of"
+msgstr "Pour changer l’apparence de rangée, les logiciels qui ouvrent vos photos, ou ce qu’il vous rappelle"
+
+msgid "To find your usual choices ready each time you import"
+msgstr "Pour trouver vos choix habituels déjà faits à chaque import"
+
+msgid "To connect rangée to the places online where you share or back up your photos"
+msgstr "Pour relier rangée aux endroits en ligne où vous partagez ou sauvegardez vos photos"
+
+msgid "To choose once what goes with every photo you share: your name, a licence, a text, a size"
+msgstr "Pour choisir une fois pour toutes ce qui accompagne chaque photo partagée : votre nom, une licence, un texte, une taille"
+
+msgid "To see the streets on the map, or to give a place to the photos that have none"
+msgstr "Pour voir les rues sur la carte, ou donner un lieu aux photos qui n’en ont pas"
+
+msgid "To save time at import, or when too many or too few photos are grouped as look-alikes"
+msgstr "Pour gagner du temps à l’import, ou quand trop ou trop peu de photos sont groupées comme semblables"
+
+msgid "To choose which memories come back to you, or to have none"
+msgstr "Pour choisir quels souvenirs vous reviennent, ou ne pas en avoir"
+
+msgid "To have rangée do by itself what you do often by hand"
+msgstr "Pour que rangée fasse tout seul ce que vous faites souvent à la main"
+
+msgid "To choose what AI may do for you, or to disable it"
+msgstr "Pour choisir ce que l’IA peut faire pour vous, ou la désactiver"
+
 msgid "Licence proposed for your photos"
 msgstr "Licence proposée pour vos photos"
 
@@ -5783,8 +5828,8 @@ msgstr "La langue s’applique au prochain démarrage de rangée."
 msgid "Libraries"
 msgstr "Photothèques"
 
-msgid "Keep all the albums in your open libraries"
-msgstr "Garder tous les albums dans vos photothèques ouvertes"
+msgid "Each sync also brings the missing albums into:"
+msgstr "Chaque synchronisation apporte aussi les albums manquants à :"
 
 msgid "Other software"
 msgstr "Autres logiciels"
@@ -7687,9 +7732,6 @@ msgstr "Branchez une carte, un téléphone ou un disque, ou choisissez un dossie
 
 msgid "Not possible: these files are write-protected. On a card, check the lock switch"
 msgstr "Impossible : ces fichiers sont protégés en écriture. Sur une carte, vérifiez le verrou"
-
-msgid "Saves you deleting the photos yourself. On the same disk it is also faster, and takes no more room. From elsewhere, each file is deleted only once all are copied and verified"
-msgstr "Vous évite de supprimer les photos vous-même. Sur le même disque, c’est aussi plus rapide, et cela ne prend pas plus de place. Depuis un autre endroit, chaque fichier n’est supprimé qu’une fois tous copiés et vérifiés"
 
 msgid "Reading its picture folders: about half a minute for a phone that holds thousands of photos…"
 msgstr "Lecture de ses dossiers d’images : environ une demi-minute pour un téléphone qui contient des milliers de photos…"

@@ -415,12 +415,13 @@ Una copia può contenere solo alcuni album, per un disco più piccolo o un
 NAS. **Un album viene copiato intero o per niente**, mai solo alcune delle
 sue foto.
 
-Nessuna raccolta è al di sopra delle altre: ognuna conserva tutti gli album, o
-solo alcuni. **Conserva tutti gli album nelle raccolte aperte**, nelle
-impostazioni, sotto Generale, ha un interruttore per ogni raccolta aperta.
-Attivalo per una che deve avere tutto: ogni sincronizzazione le porta gli album
-che le mancano. All'inizio è attivo. Se lo disattivi, la raccolta conserva gli
-album che contiene e riceve solo quelli che scegli.
+Nessuna raccolta è al di sopra delle altre: ognuna contiene tutti gli album, o
+solo alcuni. Nelle impostazioni, sotto Generale, **Ogni sincronizzazione porta
+gli album mancanti anche in** ha un interruttore per ogni raccolta aperta.
+Attivalo per quella che deve contenere tutto, come quella sul disco grande: ogni
+sincronizzazione vi copia gli album che si trovano solo nelle sue copie.
+All'inizio è attivo. Se lo disattivi, la raccolta conserva gli album che
+contiene e riceve solo quelli che scegli.
 
 Ogni album ha uno stato per ogni copia, come per ogni backup online:
 

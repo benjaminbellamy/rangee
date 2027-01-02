@@ -4700,6 +4700,38 @@ pub fn tell_why(name: &impl IsA<gtk::Widget>, control: &impl IsA<gtk::Widget>) {
         .build();
 }
 
+fn why_move() -> String {
+    tr(
+        "Saves you deleting the photos yourself. On the same disk it is also faster, and takes no more room. From elsewhere, each file is deleted only once all are copied and verified",
+    )
+}
+
+/// When to open a tab of the settings.
+fn tab_told(name: &str) -> Option<String> {
+    Some(match name {
+        "general" => tr(
+            "To change how rangée looks, which software opens your photos, or what it reminds you of",
+        ),
+        "import" => tr("To find your usual choices ready each time you import"),
+        "accounts" => {
+            tr("To connect rangée to the places online where you share or back up your photos")
+        }
+        "sharing" => tr(
+            "To choose once what goes with every photo you share: your name, a licence, a text, a size",
+        ),
+        "places" => {
+            tr("To see the streets on the map, or to give a place to the photos that have none")
+        }
+        "analysis" => tr(
+            "To save time at import, or when too many or too few photos are grouped as look-alikes",
+        ),
+        "memories" => tr("To choose which memories come back to you, or to have none"),
+        "scripts" => tr("To have rangée do by itself what you do often by hand"),
+        "ai" => tr("To choose what AI may do for you, or to disable it"),
+        _ => return None,
+    })
+}
+
 /// Adds a line to the settings: what is set, then its control, that tells
 /// why it is there.
 fn setting_line(
@@ -9853,7 +9885,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let copies_setup = copies_setup::Setup::new(&sender, copies.clone());
     setting_line(
         &table,
-        &left_label(&tr("Keep all the albums in your open libraries"), None),
+        &left_label(&tr("Each sync also brings the missing albums into:"), None),
         &copies_setup.keep_all,
     );
 
@@ -11325,6 +11357,13 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
         });
     }
     post(&sender, Message::ListDescribeModels);
+    // The switcher makes its buttons again at each new tab: told once all are
+    // there, in the same order.
+    let buttons = std::iter::successors(tab_bar.first_child(), |button| button.next_sibling());
+    let pages = tabs.pages();
+    for (button, page) in buttons.zip(pages.iter::<gtk::StackPage>().flatten()) {
+        button.set_tooltip_text(page.name().and_then(|name| tab_told(&name)).as_deref());
+    }
     let settings_scroller = scrolled(&settings_page);
     stack.add_named(&settings_scroller, Some("settings"));
 
@@ -12130,8 +12169,9 @@ fn build_import_page(
         let name = left_label(&text, Some("heading"));
         name.set_wrap(false);
         choices.attach(&name, 0, line, 1, 1);
+        name
     };
-    name(tr("From"), 0);
+    let from = name(tr("From"), 0);
     let sources = gtk::DropDown::from_strings(&[]);
     sources.set_tooltip_text(Some(&tr(
         "For when several cards, phones or cameras are connected: choose the one to import from",
@@ -12139,6 +12179,7 @@ fn build_import_page(
     let selected = sender.clone();
     sources.connect_selected_notify(move |_| post(&selected, Message::SourceSelected));
     choices.attach(&sources, 1, 0, 1, 1);
+    tell_why(&from, &sources);
     let choose = text_button(sender, tr("Choose a folder…"), || Message::ChooseSource);
     choose.set_tooltip_text(Some(&tr(
         "Import from a folder of your computer or of another disk",
@@ -12152,6 +12193,7 @@ fn build_import_page(
     copies.set_active(true);
     let moves = gtk::CheckButton::with_label(&tr("Move"));
     moves.set_group(Some(&copies));
+    moves.set_tooltip_text(Some(&why_move()));
     let chosen = sender.clone();
     moves.connect_toggled(move |_| post(&chosen, Message::MovingChosen));
     let ways = gtk::Box::new(gtk::Orientation::Horizontal, 16);
@@ -12160,7 +12202,7 @@ fn build_import_page(
     ways.append(&moves);
     choices.attach(&ways, 2, 0, 2, 1);
 
-    name(tr("What to import"), 1);
+    let what = name(tr("What to import"), 1);
     let order =
         gtk::DropDown::from_strings(&[&tr("By date, then place"), &tr("By place, then date")]);
     order.set_selected(u32::from(by_place));
@@ -12177,6 +12219,7 @@ fn build_import_page(
         );
     });
     choices.attach(&order, 1, 1, 1, 1);
+    tell_why(&what, &order);
     let kinds = gtk::Box::new(gtk::Orientation::Horizontal, 16);
     let boxes = [
         (
@@ -12223,7 +12266,7 @@ fn build_import_page(
     kinds.append(&left_by_kind);
     choices.attach(&kinds, 2, 1, 2, 1);
 
-    name(tr("Album"), 2);
+    let album = name(tr("Album"), 2);
     let brush_name = gtk::Entry::new();
     brush_name.set_placeholder_text(Some(&tr("Album name")));
     brush_name.set_tooltip_text(Some(&tr("An album keeps the photos of an event together, so that you find, share and back them up as a whole. Without one, they are filed by day")));
@@ -12231,6 +12274,7 @@ fn build_import_page(
     let typed = sender.clone();
     brush_name.connect_changed(move |_| post(&typed, Message::AlbumNameTyped));
     choices.attach(&brush_name, 1, 2, 1, 1);
+    tell_why(&album, &brush_name);
     let brush_hint = left_label(&brush_hint_for(""), Some("dim-label"));
     brush_hint.set_hexpand(true);
     choices.attach(&brush_hint, 2, 2, 1, 1);
@@ -26529,9 +26573,7 @@ impl Ui {
             true => tr(
                 "Not possible: these files are write-protected. On a card, check the lock switch",
             ),
-            false => tr(
-                "Saves you deleting the photos yourself. On the same disk it is also faster, and takes no more room. From elsewhere, each file is deleted only once all are copied and verified",
-            ),
+            false => why_move(),
         }));
     }
 

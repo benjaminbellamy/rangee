@@ -427,13 +427,13 @@ Een kopie kan ook maar enkele albums bevatten, voor een kleinere schijf of
 een NAS. **Een album wordt helemaal of helemaal niet gekopieerd**, nooit
 slechts enkele van zijn foto’s.
 
-Geen enkele verzameling staat boven de andere: elke verzameling bewaart alle
-albums, of maar enkele. **Alle albums in uw open verzamelingen bewaren**, in de
-instellingen, onder Algemeen, heeft een schakelaar voor elke open verzameling.
-Zet hem aan voor een verzameling die alles moet hebben: elke synchronisatie
-brengt haar de albums die ze mist. In het begin staat hij aan. Zet u hem uit,
-dan houdt de verzameling de albums die erin staan, en krijgt ze alleen de
-albums die u kiest.
+Geen enkele verzameling staat boven de andere: elke verzameling bevat alle
+albums, of maar enkele. In de instellingen, onder Algemeen, heeft **Elke
+synchronisatie brengt de ontbrekende albums ook naar** een schakelaar voor elke
+open verzameling. Zet hem aan voor de verzameling die alles moet bevatten, zoals
+die op uw grote schijf: elke synchronisatie kopieert de albums erin die alleen
+in haar kopieën staan. In het begin staat hij aan. Zet u hem uit, dan houdt de
+verzameling de albums die erin staan, en krijgt ze alleen de albums die u kiest.
 
 Elk album heeft een status voor elke kopie, net als voor elke online
 back-up:

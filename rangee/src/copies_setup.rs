@@ -55,6 +55,12 @@ fn room_told(seen: &Seen) -> String {
     lines.join("\n")
 }
 
+fn keep_all_told() -> String {
+    tr(
+        "On for the library that is to hold all your photos, such as the one on your big disk: when you press Sync, the albums that only its copies hold are copied into it. Off for a small one, such as the one on your laptop, so that they do not fill it",
+    )
+}
+
 pub struct Setup {
     /// All that is set of a copy, shown in its window.
     pub panel: gtk::Box,
@@ -111,10 +117,13 @@ impl Setup {
         let chosen = note();
         chosen.set_visible(true);
 
+        let keep_all = gtk::Box::new(gtk::Orientation::Vertical, 6);
+        keep_all.set_tooltip_text(Some(&keep_all_told()));
+
         let edited: Rc<RefCell<Option<PathBuf>>> = Rc::default();
         let setup = Setup {
             panel: gtk::Box::new(gtk::Orientation::Vertical, 6),
-            keep_all: gtk::Box::new(gtk::Orientation::Vertical, 6),
+            keep_all,
             sender: sender.clone(),
             stands,
             folder,
@@ -178,10 +187,14 @@ impl Setup {
             switch.set_valign(gtk::Align::Center);
             switch.set_active(*whole);
             // Without a copy, there is nothing to bring it albums from.
-            switch.set_sensitive(copies.iter().any(|copy| copy.of == *drive));
-            switch.set_tooltip_text(Some(&tr(
-                "On for a library that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as that of a laptop: it keeps the albums it holds and those you choose",
-            )));
+            let has_copy = copies.iter().any(|copy| copy.of == *drive);
+            switch.set_sensitive(has_copy);
+            let why = match has_copy {
+                true => keep_all_told(),
+                false => tr(
+                    "This library has no copy yet: there is nowhere to bring missing albums from",
+                ),
+            };
             let (asked, drive) = (self.sender.clone(), drive.clone());
             switch.connect_active_notify(move |switch| {
                 let all = switch.is_active();
@@ -191,6 +204,7 @@ impl Setup {
             let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
             line.append(&name);
             line.append(&switch);
+            line.set_tooltip_text(Some(&why));
             self.keep_all.append(&line);
         }
     }

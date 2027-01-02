@@ -587,6 +587,9 @@ msgstr ""
 msgid "Save the file…"
 msgstr ""
 
+msgid "Choose where the file goes, for example a USB stick for your new laptop"
+msgstr ""
+
 msgid "Your accounts are saved in {}"
 msgstr ""
 
@@ -600,6 +603,9 @@ msgid "The one you chose when you exported the accounts"
 msgstr ""
 
 msgid "Open the file"
+msgstr ""
+
+msgid "See which accounts it holds. Nothing is imported yet"
 msgstr ""
 
 msgid "Already on your computer, the same"
@@ -623,7 +629,13 @@ msgstr ""
 msgid "When the other computer has the latest key or password. It takes the place of the one here"
 msgstr ""
 
+msgid "You already have all these accounts"
+msgstr ""
+
 msgid "Import"
+msgstr ""
+
+msgid "Add these accounts to yours. Those you already have stay, unless you choose the other one above"
 msgstr ""
 
 msgid "Address of the page"
@@ -710,7 +722,7 @@ msgstr ""
 msgid "The libraries “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
 msgstr ""
 
-msgid "This library only: not possible, because this library keeps all the albums. You can change that in the settings, under General."
+msgid "This library only: not possible, because each sync brings the missing albums into this library. You can change that in the settings, under General."
 msgstr ""
 
 msgid "This library only: not possible now. First connect another library that holds this album."
@@ -1673,6 +1685,9 @@ msgstr ""
 msgid "There is not enough room: say “Do not copy” of some albums, or make room on the disk."
 msgstr ""
 
+msgid "On for the library that is to hold all your photos, such as the one on your big disk: when you press Sync, the albums that only its copies hold are copied into it. Off for a small one, such as the one on your laptop, so that they do not fill it"
+msgstr ""
+
 msgid "On so that no new album is ever forgotten. Off if this disk is too small for all of them: you then choose album by album"
 msgstr ""
 
@@ -1682,7 +1697,7 @@ msgstr ""
 msgid "For the albums that are not to follow the choice above, such as one too heavy for this copy"
 msgstr ""
 
-msgid "On for a library that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as that of a laptop: it keeps the albums it holds and those you choose"
+msgid "This library has no copy yet: there is nowhere to bring missing albums from"
 msgstr ""
 
 msgid "No photo of this library was shared yet."
@@ -5237,6 +5252,36 @@ msgstr ""
 msgid "Change it in the AI settings"
 msgstr ""
 
+msgid "Saves you deleting the photos yourself. On the same disk it is also faster, and takes no more room. From elsewhere, each file is deleted only once all are copied and verified"
+msgstr ""
+
+msgid "To change how rangée looks, which software opens your photos, or what it reminds you of"
+msgstr ""
+
+msgid "To find your usual choices ready each time you import"
+msgstr ""
+
+msgid "To connect rangée to the places online where you share or back up your photos"
+msgstr ""
+
+msgid "To choose once what goes with every photo you share: your name, a licence, a text, a size"
+msgstr ""
+
+msgid "To see the streets on the map, or to give a place to the photos that have none"
+msgstr ""
+
+msgid "To save time at import, or when too many or too few photos are grouped as look-alikes"
+msgstr ""
+
+msgid "To choose which memories come back to you, or to have none"
+msgstr ""
+
+msgid "To have rangée do by itself what you do often by hand"
+msgstr ""
+
+msgid "To choose what AI may do for you, or to disable it"
+msgstr ""
+
 msgid "Licence proposed for your photos"
 msgstr ""
 
@@ -5777,7 +5822,7 @@ msgstr ""
 msgid "Libraries"
 msgstr ""
 
-msgid "Keep all the albums in your open libraries"
+msgid "Each sync also brings the missing albums into:"
 msgstr ""
 
 msgid "Other software"
@@ -7680,9 +7725,6 @@ msgid "Plug in a card, a phone or a disk, or choose a folder."
 msgstr ""
 
 msgid "Not possible: these files are write-protected. On a card, check the lock switch"
-msgstr ""
-
-msgid "Saves you deleting the photos yourself. On the same disk it is also faster, and takes no more room. From elsewhere, each file is deleted only once all are copied and verified"
 msgstr ""
 
 msgid "Reading its picture folders: about half a minute for a phone that holds thousands of photos…"

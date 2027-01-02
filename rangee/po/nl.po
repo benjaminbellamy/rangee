@@ -593,6 +593,9 @@ msgstr "Een typefout zou het bestand voorgoed afsluiten"
 msgid "Save the file…"
 msgstr "Het bestand opslaan…"
 
+msgid "Choose where the file goes, for example a USB stick for your new laptop"
+msgstr "Kies waar het bestand komt, bijvoorbeeld op een USB-stick voor uw nieuwe laptop"
+
 msgid "Your accounts are saved in {}"
 msgstr "Uw accounts zijn opgeslagen in {}"
 
@@ -607,6 +610,9 @@ msgstr "Het wachtwoord dat u koos bij het exporteren van de accounts"
 
 msgid "Open the file"
 msgstr "Het bestand openen"
+
+msgid "See which accounts it holds. Nothing is imported yet"
+msgstr "Bekijk welke accounts erin staan. Er wordt nog niets geïmporteerd"
 
 msgid "Already on your computer, the same"
 msgstr "Al op uw computer, hetzelfde"
@@ -629,8 +635,14 @@ msgstr "Die in het bestand"
 msgid "When the other computer has the latest key or password. It takes the place of the one here"
 msgstr "Als de andere computer de nieuwste sleutel of het nieuwste wachtwoord heeft. Het vervangt dat van hier"
 
+msgid "You already have all these accounts"
+msgstr "U hebt al deze accounts al"
+
 msgid "Import"
 msgstr "Importeren"
+
+msgid "Add these accounts to yours. Those you already have stay, unless you choose the other one above"
+msgstr "Voegt deze accounts toe aan de uwe. De accounts die u al hebt blijven, tenzij u hierboven het andere kiest"
 
 msgid "Address of the page"
 msgstr "Adres van de pagina"
@@ -716,8 +728,8 @@ msgstr "U hebt de verzameling “{}” vergrendeld om haar te beschermen: er kan
 msgid "The libraries “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
 msgstr "De fotoverzamelingen “{first}” en “{second}” hebben elk een album met deze naam, met andere foto’s. Hernoem een van de twee, zodat u weet welk album welk is."
 
-msgid "This library only: not possible, because this library keeps all the albums. You can change that in the settings, under General."
-msgstr "Alleen in deze verzameling: niet mogelijk, want deze verzameling bewaart alle albums. U kunt dat wijzigen in de instellingen, onder Algemeen."
+msgid "This library only: not possible, because each sync brings the missing albums into this library. You can change that in the settings, under General."
+msgstr "Alleen in deze verzameling: niet mogelijk, want elke synchronisatie brengt de ontbrekende albums naar deze verzameling. U kunt dat wijzigen in de instellingen, onder Algemeen."
 
 msgid "This library only: not possible now. First connect another library that holds this album."
 msgstr "Alleen deze verzameling: nu niet mogelijk. Verbind eerst een andere verzameling waarin dit album staat."
@@ -1679,6 +1691,9 @@ msgstr "Vrij op haar schijf:"
 msgid "There is not enough room: say “Do not copy” of some albums, or make room on the disk."
 msgstr "Er is niet genoeg ruimte: kies “Niet kopiëren” voor enkele albums, of maak ruimte op de schijf."
 
+msgid "On for the library that is to hold all your photos, such as the one on your big disk: when you press Sync, the albums that only its copies hold are copied into it. Off for a small one, such as the one on your laptop, so that they do not fill it"
+msgstr "Aan voor de verzameling die al uw foto’s moet bevatten, zoals die op uw grote schijf: als u op Synchronisatie drukt, worden de albums die alleen in haar kopieën staan erin gekopieerd. Uit voor een kleine, zoals die op uw laptop, zodat die niet vol raakt"
+
 msgid "On so that no new album is ever forgotten. Off if this disk is too small for all of them: you then choose album by album"
 msgstr "Aan zodat geen nieuw album wordt vergeten. Uit als deze schijf te klein is voor alles: u kiest dan album per album"
 
@@ -1688,8 +1703,8 @@ msgstr "Albums bekijken"
 msgid "For the albums that are not to follow the choice above, such as one too heavy for this copy"
 msgstr "Voor de albums die de keuze hierboven niet moeten volgen, zoals een dat te zwaar is voor deze kopie"
 
-msgid "On for a library that is to hold everything: every sync brings it the albums it lacks. Off for a small one, such as that of a laptop: it keeps the albums it holds and those you choose"
-msgstr "Aan voor een verzameling die alles moet bevatten: elke synchronisatie brengt de albums die ontbreken. Uit voor een kleine, zoals die van een laptop: die houdt de albums die ze heeft en die u kiest"
+msgid "This library has no copy yet: there is nowhere to bring missing albums from"
+msgstr "Deze verzameling heeft nog geen kopie: ontbrekende albums kunnen nergens vandaan komen"
 
 msgid "No photo of this library was shared yet."
 msgstr "Er is nog geen foto uit deze verzameling gedeeld."
@@ -5243,6 +5258,36 @@ msgstr "Uit, omdat het LLM geen teksten mag schrijven."
 msgid "Change it in the AI settings"
 msgstr "Wijzigen in de AI-instellingen"
 
+msgid "Saves you deleting the photos yourself. On the same disk it is also faster, and takes no more room. From elsewhere, each file is deleted only once all are copied and verified"
+msgstr "U hoeft de foto’s niet zelf te verwijderen. Op dezelfde harde schijf gaat het ook sneller en kost het geen extra ruimte. Van elders wordt elk bestand pas verwijderd als alles gekopieerd en geverifieerd is"
+
+msgid "To change how rangée looks, which software opens your photos, or what it reminds you of"
+msgstr "Om te wijzigen hoe rangée eruitziet, welke software uw foto’s opent of waaraan het u herinnert"
+
+msgid "To find your usual choices ready each time you import"
+msgstr "Om uw gebruikelijke keuzes bij elke import al klaar te hebben"
+
+msgid "To connect rangée to the places online where you share or back up your photos"
+msgstr "Om rangée te verbinden met de plekken online waar u uw foto’s deelt of een back-up ervan bewaart"
+
+msgid "To choose once what goes with every photo you share: your name, a licence, a text, a size"
+msgstr "Om één keer te kiezen wat met elke gedeelde foto meegaat: uw naam, een licentie, een tekst, een grootte"
+
+msgid "To see the streets on the map, or to give a place to the photos that have none"
+msgstr "Om de straten op de kaart te zien, of een plaats te geven aan foto’s die er geen hebben"
+
+msgid "To save time at import, or when too many or too few photos are grouped as look-alikes"
+msgstr "Om tijd te besparen bij het importeren, of als te veel of te weinig foto’s als gelijkend worden gegroepeerd"
+
+msgid "To choose which memories come back to you, or to have none"
+msgstr "Om te kiezen welke herinneringen terugkomen, of er geen te hebben"
+
+msgid "To have rangée do by itself what you do often by hand"
+msgstr "Om rangée zelf te laten doen wat u vaak met de hand doet"
+
+msgid "To choose what AI may do for you, or to disable it"
+msgstr "Om te kiezen wat AI voor u mag doen, of haar uit te schakelen"
+
 msgid "Licence proposed for your photos"
 msgstr "Voorgestelde licentie voor uw foto’s"
 
@@ -5783,8 +5828,8 @@ msgstr "De taal wordt toegepast wanneer rangée opnieuw wordt gestart."
 msgid "Libraries"
 msgstr "Verzamelingen"
 
-msgid "Keep all the albums in your open libraries"
-msgstr "Alle albums in uw open verzamelingen bewaren"
+msgid "Each sync also brings the missing albums into:"
+msgstr "Elke synchronisatie brengt de ontbrekende albums ook naar:"
 
 msgid "Other software"
 msgstr "Andere software"
@@ -7687,9 +7732,6 @@ msgstr "Sluit een kaart, een telefoon of een schijf aan, of kies een map."
 
 msgid "Not possible: these files are write-protected. On a card, check the lock switch"
 msgstr "Niet mogelijk: deze bestanden zijn tegen schrijven beveiligd. Controleer bij een kaart het schuifje"
-
-msgid "Saves you deleting the photos yourself. On the same disk it is also faster, and takes no more room. From elsewhere, each file is deleted only once all are copied and verified"
-msgstr "U hoeft de foto’s niet zelf te verwijderen. Op dezelfde harde schijf gaat het ook sneller en kost het geen extra ruimte. Van elders wordt elk bestand pas verwijderd als alles gekopieerd en geverifieerd is"
 
 msgid "Reading its picture folders: about half a minute for a phone that holds thousands of photos…"
 msgstr "De afbeeldingsmappen lezen: ongeveer een halve minuut voor een telefoon met duizenden foto’s…"

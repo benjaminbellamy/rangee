@@ -7400,8 +7400,8 @@ msgstr "Software libre: Licencia Pública General de GNU, versión 3 o posterior
 msgid "Source code"
 msgstr "Código fuente"
 
-msgid "One photo software to import, sort, share, back up. Running on your laptop only."
-msgstr "Un solo programa de fotos para importar, clasificar, compartir y respaldar. Funciona solo en tu ordenador."
+msgid "Your own photo software to import, sort, share, back up. Running on your computer only."
+msgstr "Tu propio programa de fotos para importar, clasificar, compartir y respaldar. Funciona solo en tu ordenador."
 
 msgid "Choose the folder or the disk where rangée keeps the photos"
 msgstr "Elegir la carpeta o el disco donde rangée guarda las fotos"

@@ -95,5 +95,5 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <defs><marker id="tip308280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#308280"/></marker></defs>
   <line x1="685" y1="260" x2="685" y2="344" stroke="#308280" stroke-width="1.5" marker-end="url(#tip308280)"/>
   <text font-weight="bold" font-size="26" x="865" y="300" text-anchor="middle" fill="#4b8501">3-2-1</text>
-  <text x="500" y="620" text-anchor="middle" fill="#57606a" font-size="12">One photo software to import, sort, share, back up. Running on your laptop only.</text>
+  <text x="500" y="620" text-anchor="middle" fill="#57606a" font-size="12">Your own photo software to import, sort, share, back up. Running on your computer only.</text>
 </svg>

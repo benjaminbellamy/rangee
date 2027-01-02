@@ -7400,8 +7400,8 @@ msgstr "Vrije software: GNU General Public License, versie 3 of later"
 msgid "Source code"
 msgstr "Broncode"
 
-msgid "One photo software to import, sort, share, back up. Running on your laptop only."
-msgstr "Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait alleen op uw computer."
+msgid "Your own photo software to import, sort, share, back up. Running on your computer only."
+msgstr "Uw eigen fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait alleen op uw computer."
 
 msgid "Choose the folder or the disk where rangée keeps the photos"
 msgstr "De map of de schijf kiezen waar rangée de foto’s bewaart"

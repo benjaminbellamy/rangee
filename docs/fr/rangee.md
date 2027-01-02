@@ -1,6 +1,6 @@
 # *rangée*
 
-Un seul logiciel photo pour importer, trier, partager, sauvegarder. Il tourne sur votre ordinateur seulement.
+Votre propre logiciel photo pour importer, trier, partager, sauvegarder. Il tourne sur votre ordinateur seulement.
 
 ![La mascotte de rangée](../../bowerbird.svg)
 

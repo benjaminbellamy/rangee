@@ -1,6 +1,6 @@
 # *rangée*
 
-Un solo programma di foto per importare, ordinare, condividere e salvare. Funziona solo sul tuo computer.
+Il tuo programma di foto per importare, ordinare, condividere e salvare. Funziona solo sul tuo computer.
 
 ![La mascotte di rangée](../../bowerbird.svg)
 

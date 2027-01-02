@@ -1,6 +1,6 @@
 # *rangée*
 
-Eén fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait alleen op uw computer.
+Uw eigen fotoprogramma om te importeren, sorteren, delen en back-uppen. Het draait alleen op uw computer.
 
 ![De mascotte van rangée](../../bowerbird.svg)
 

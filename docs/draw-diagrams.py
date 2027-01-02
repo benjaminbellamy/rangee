@@ -171,7 +171,7 @@ group(670, 380, 300, TEAL, "Software it works with", [(["darktable, GIMP", "deve
 link(685, 260, 685, 344, TEAL)
 d.text(865, 300, ["3-2-1"], color=GREEN)
 d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" font-size="26" ')
-d.text(500, 620, ["One photo software to import, sort, share, back up. Running on your laptop only."], small=True, color=LINE)
+d.text(500, 620, ["Your own photo software to import, sort, share, back up. Running on your computer only."], small=True, color=LINE)
 d.save("overview")
 
 # 7. What a script can do, and how

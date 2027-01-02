@@ -1,6 +1,6 @@
 # *rangée*
 
-One photo software to import, sort, share, back up. Running on your laptop only.
+Your own photo software to import, sort, share, back up. Running on your computer only.
 
 ![The mascot of rangée](../../bowerbird.svg)
 

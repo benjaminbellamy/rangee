@@ -1,6 +1,6 @@
 # *rangée*
 
-Un solo programa de fotos para importar, clasificar, compartir y respaldar. Funciona solo en tu ordenador.
+Tu propio programa de fotos para importar, clasificar, compartir y respaldar. Funciona solo en tu ordenador.
 
 ![La mascota de rangée](../../bowerbird.svg)
 

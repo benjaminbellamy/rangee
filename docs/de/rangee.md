@@ -1,6 +1,6 @@
 # *rangée*
 
-Eine einzige Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie läuft nur auf Ihrem Rechner.
+Ihre eigene Fotosoftware zum Importieren, Sortieren, Teilen und Sichern. Sie läuft nur auf Ihrem Rechner.
 
 ![Das Maskottchen von rangée](../../bowerbird.svg)
 

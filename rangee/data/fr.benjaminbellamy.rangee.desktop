@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=rangée
-Comment=Import, sort, share and back up your photos, on your laptop only
+Comment=Import, sort, share and back up your photos, on your computer only
 Exec=rangee
 Icon=fr.benjaminbellamy.rangee
 Terminal=false

@@ -23111,7 +23111,7 @@ impl Ui {
         words.set_hexpand(true);
         words.append(&name);
         words.append(&left_label(
-            &tr("One photo software to import, sort, share, back up. Running on your laptop only."),
+            &tr("Your own photo software to import, sort, share, back up. Running on your computer only."),
             Some("dim-label"),
         ));
         words.append(&open_source);

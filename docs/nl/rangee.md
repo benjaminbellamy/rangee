@@ -244,8 +244,8 @@ bronnen, en de plaats om te delen zodra er een is ingesteld.
   openen in plaats van haar origineel.
 - **Een verzameling die niet verbonden is**: haar albums blijven in de lijst,
   in grijs. Een zoekopdracht zegt in welke verzameling ze staan.
-- **Een vergrendelde verzameling**: u bekijkt en deelt haar albums en maakt er
-  een back-up van, maar er verandert niets in. Zie [Een verzameling
+- **Een verzameling die de gebruiker heeft vergrendeld**: u bekijkt en deelt haar
+  albums en maakt er een back-up van, maar er verandert niets in. Zie [Een verzameling
   vergrendelen](#een-verzameling-vergrendelen).
 
 Een online back-up is geen verzameling: hij wordt nooit geopend. U kunt er
@@ -281,10 +281,12 @@ verlaten.
 
 ### Een verzameling vergrendelen
 
-Een vergrendelde verzameling wordt alleen bekeken: geen vergissing kan haar
-wijzigen. Vergrendel een oude verzameling die vol is, of een verzameling die u
-uitleent. Zet daarvoor een vinkje bij **Vergrendeld** in het menu **Meer** van
-haar kaart, op de startpagina; haal het weg om haar te ontgrendelen.
+U kunt een verzameling vergrendelen om haar te beschermen: ze wordt dan alleen
+bekeken, en geen vergissing kan haar wijzigen. *rangée* vergrendelt er nooit een
+uit zichzelf. Vergrendel een oude verzameling die vol is, of een verzameling die
+u uitleent: zet een vinkje bij **Deze verzameling vergrendelen** in het menu
+**Meer** van haar kaart, op de startpagina; haal het weg om haar te
+ontgrendelen. Zolang staat op de kaart **Vergrendeld door gebruiker**.
 
 - Niets kan worden toegevoegd, verplaatst, hernoemd, gemarkeerd, in de
   prullenbak gelegd of verwijderd. Hartjes, bijschriften, trefwoorden, personen

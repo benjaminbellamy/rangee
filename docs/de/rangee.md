@@ -252,8 +252,8 @@ angeschlossenen Quellen und den Ort zum Teilen, sobald einer eingerichtet ist.
   anstelle ihres Originals öffnen.
 - **Eine nicht verbundene Sammlung**: Deren Alben bleiben in der Liste, in
   Grau. Eine Suche sagt, welche Sammlung sie hat.
-- **Eine gesperrte Sammlung**: Sie sehen, teilen und sichern ihre Alben, aber
-  nichts darin ändert sich. Siehe [Eine Sammlung
+- **Eine vom Benutzer gesperrte Sammlung**: Sie sehen, teilen und sichern ihre
+  Alben, aber nichts darin ändert sich. Siehe [Eine Sammlung
   sperren](#eine-sammlung-sperren).
 
 Eine Online-Sicherung ist keine Sammlung: Sie wird nie geöffnet, nur
@@ -288,10 +288,12 @@ Albums, das sie verlassen.
 
 ### Eine Sammlung sperren
 
-Eine gesperrte Sammlung wird nur angesehen: Kein Versehen kann sie ändern.
-Sperren Sie eine alte Sammlung, die voll ist, oder eine, die Sie verleihen.
-Setzen Sie dazu im Menü **Mehr** ihrer Karte auf der Startseite das Häkchen bei
-**Gesperrt**; entfernen Sie es, um die Sammlung zu entsperren.
+Sie können eine Sammlung sperren, um sie zu schützen: Dann wird sie nur
+angesehen, und kein Versehen kann sie ändern. *rangée* sperrt nie von selbst
+eine Sammlung. Sperren Sie eine alte Sammlung, die voll ist, oder eine, die Sie
+verleihen: Setzen Sie im Menü **Mehr** ihrer Karte auf der Startseite das
+Häkchen bei **Diese Sammlung sperren**; entfernen Sie es, um sie zu entsperren.
+Solange steht auf der Karte **Vom Benutzer gesperrt**.
 
 - Nichts kann hinzugefügt, verschoben, umbenannt, markiert, in den Papierkorb
   gelegt oder gelöscht werden. Herzen, Bildunterschriften, Stichwörter,

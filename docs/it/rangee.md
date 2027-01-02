@@ -243,8 +243,9 @@ collegate e il luogo di condivisione, una volta impostato.
   posto del suo originale.
 - **Una raccolta non connessa**: i suoi album restano nell'elenco, in grigio.
   Una ricerca dice quale raccolta li contiene.
-- **Una raccolta bloccata**: se ne vedono, condividono e copiano online gli
-  album, ma nulla vi cambia. Vedi [Bloccare una raccolta](#bloccare-una-raccolta).
+- **Una raccolta bloccata dall'utente**: se ne vedono, condividono e copiano
+  online gli album, ma nulla vi cambia. Vedi [Bloccare una
+  raccolta](#bloccare-una-raccolta).
 
 Un backup online non è una raccolta: non si apre mai, si può solo
 [sfogliare](#sfogliare-il-backup) e [ripristinare](#ripristinare-le-foto), per
@@ -278,10 +279,12 @@ controllate. Le prime vanno poi nel cestino dell'album che lasciano.
 
 ### Bloccare una raccolta
 
-Una raccolta bloccata si guarda soltanto: nessun errore può modificarla.
-Conviene bloccare una vecchia raccolta piena, o una che si presta. Per farlo,
-spuntare **Bloccata** nel menu **Altro** della sua scheda, nella pagina
-iniziale; togliere la spunta per sbloccarla.
+Si può bloccare una raccolta per proteggerla: allora si guarda soltanto, e
+nessun errore può modificarla. *rangée* non ne blocca mai una da solo. Conviene
+bloccare una vecchia raccolta piena, o una che si presta: spuntare **Blocca
+questa raccolta** nel menu **Altro** della sua scheda, nella pagina iniziale;
+togliere la spunta per sbloccarla. Nel frattempo la scheda dice **Bloccata
+dall'utente**.
 
 - Nulla può essere aggiunto, spostato, rinominato, segnato, messo nel cestino o
   eliminato. Cuori, didascalie, parole chiave, persone e luoghi restano come

@@ -23282,7 +23282,7 @@ impl Ui {
                 icon: drive_icon(kind),
                 title: drive_title(kind),
                 status: match locked {
-                    true => format!("{status} — {}", tr("Locked")),
+                    true => format!("{status} — {}", tr("Locked by user")),
                     false => status,
                 },
                 hint: (!connected).then(|| away_hint(kind)),
@@ -23700,7 +23700,7 @@ impl Ui {
         for (name, label, ticked, message) in [
             (
                 "locked",
-                tr("Locked"),
+                tr("Lock this library"),
                 offered.locked,
                 Message::LockDrive as fn(PathBuf) -> Message,
             ),

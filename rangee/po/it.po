@@ -707,8 +707,8 @@ msgstr "Queste foto sono in un'altra raccolta di rangée e mancherebbero ai suoi
 msgid "“{album}” is already the name of another album, in the library “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
 msgstr "«{album}» è già il nome di un altro album, nella raccolta «{drive}». Due album non possono avere lo stesso nome: scegline un altro, oppure rinomina prima l'altro album."
 
-msgid "The library “{}” is locked: nothing in it can be changed. To unlock it, untick “Locked” in the More menu of its card, on the home page."
-msgstr "La raccolta «{}» è bloccata: non si può modificare nulla. Per sbloccarla, togli la spunta a «Bloccata» nel menu Altro della sua scheda, nella pagina iniziale."
+msgid "The library “{}” was locked by its user, to protect it: nothing in it can be changed. To unlock it, untick “Lock this library” in the More menu of its card, on the home page."
+msgstr "La raccolta «{}» è stata bloccata dall'utente, per proteggerla: non si può modificare nulla. Per sbloccarla, togli la spunta a «Blocca questa raccolta» nel menu Altro della sua scheda, nella pagina iniziale."
 
 msgid "The libraries “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
 msgstr "Le raccolte «{first}» e «{second}» hanno ciascuna un album con questo nome, con altre foto. Rinomina uno dei due, per sapere qual è quale."
@@ -7454,8 +7454,8 @@ msgstr "Rimuovi da questo elenco"
 msgid "Synced copy of “{}”"
 msgstr "Copia sincronizzata di «{}»"
 
-msgid "Locked"
-msgstr "Bloccata"
+msgid "Locked by user"
+msgstr "Bloccata dall'utente"
 
 msgid "Connected, no rangée photos here"
 msgstr "Connesso, nessuna foto di rangée"
@@ -7501,6 +7501,9 @@ msgstr "Spiega come funziona rangée"
 
 msgid "Choose how rangée looks and behaves"
 msgstr "Sceglie l'aspetto e il comportamento di rangée"
+
+msgid "Lock this library"
+msgstr "Blocca questa raccolta"
 
 msgid "Kept somewhere else"
 msgstr "Conservata altrove"

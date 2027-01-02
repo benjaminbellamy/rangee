@@ -707,8 +707,8 @@ msgstr "Diese Fotos liegen in einer anderen Fotosammlung von rangée und würden
 msgid "“{album}” is already the name of another album, in the library “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
 msgstr "„{album}“ heißt schon ein anderes Album, in der Sammlung „{drive}“. Zwei Alben können nicht denselben Namen haben: Wählen Sie einen anderen, oder benennen Sie zuerst das andere Album um."
 
-msgid "The library “{}” is locked: nothing in it can be changed. To unlock it, untick “Locked” in the More menu of its card, on the home page."
-msgstr "Die Sammlung „{}“ ist gesperrt: Nichts darin kann geändert werden. Um sie zu entsperren, entfernen Sie im Menü „Mehr“ ihrer Karte auf der Startseite das Häkchen bei „Gesperrt“."
+msgid "The library “{}” was locked by its user, to protect it: nothing in it can be changed. To unlock it, untick “Lock this library” in the More menu of its card, on the home page."
+msgstr "Die Sammlung „{}“ wurde vom Benutzer gesperrt, um sie zu schützen: Nichts darin kann geändert werden. Um sie zu entsperren, entfernen Sie im Menü „Mehr“ ihrer Karte auf der Startseite das Häkchen bei „Diese Sammlung sperren“."
 
 msgid "The libraries “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
 msgstr "Die Sammlungen „{first}“ und „{second}“ haben jeweils ein Album dieses Namens, mit anderen Fotos. Benennen Sie eines der beiden um, damit Sie wissen, welches welches ist."
@@ -7454,8 +7454,8 @@ msgstr "Aus dieser Liste entfernen"
 msgid "Synced copy of “{}”"
 msgstr "Synchronisierte Kopie von „{}“"
 
-msgid "Locked"
-msgstr "Gesperrt"
+msgid "Locked by user"
+msgstr "Vom Benutzer gesperrt"
 
 msgid "Connected, no rangée photos here"
 msgstr "Verbunden, keine Fotos von rangée"
@@ -7501,6 +7501,9 @@ msgstr "Lesen, wie rangée funktioniert"
 
 msgid "Choose how rangée looks and behaves"
 msgstr "Wählen, wie rangée aussieht und sich verhält"
+
+msgid "Lock this library"
+msgstr "Diese Sammlung sperren"
 
 msgid "Kept somewhere else"
 msgstr "An einem anderen Ort"

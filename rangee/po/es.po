@@ -707,8 +707,8 @@ msgstr "Estas fotos están en otra fototeca de rangée, y faltarían en sus álb
 msgid "“{album}” is already the name of another album, in the library “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
 msgstr "«{album}» ya es el nombre de otro álbum, en la fototeca «{drive}». Dos álbumes no pueden tener el mismo nombre: elige otro, o cambia antes el nombre del otro álbum."
 
-msgid "The library “{}” is locked: nothing in it can be changed. To unlock it, untick “Locked” in the More menu of its card, on the home page."
-msgstr "La fototeca «{}» está bloqueada: no se puede cambiar nada en ella. Para desbloquearla, desmarca «Bloqueada» en el menú Más de su ficha, en la página de inicio."
+msgid "The library “{}” was locked by its user, to protect it: nothing in it can be changed. To unlock it, untick “Lock this library” in the More menu of its card, on the home page."
+msgstr "El usuario bloqueó la fototeca «{}» para protegerla: no se puede cambiar nada en ella. Para desbloquearla, desmarca «Bloquear esta fototeca» en el menú Más de su ficha, en la página de inicio."
 
 msgid "The libraries “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
 msgstr "Las fototecas «{first}» y «{second}» tienen cada una un álbum con este nombre, con otras fotos. Cambia el nombre de uno de los dos, para saber cuál es cuál."
@@ -7454,8 +7454,8 @@ msgstr "Quitar de esta lista"
 msgid "Synced copy of “{}”"
 msgstr "Copia sincronizada de «{}»"
 
-msgid "Locked"
-msgstr "Bloqueada"
+msgid "Locked by user"
+msgstr "Bloqueada por el usuario"
 
 msgid "Connected, no rangée photos here"
 msgstr "Conectado, sin fotos de rangée"
@@ -7501,6 +7501,9 @@ msgstr "Leer cómo funciona rangée"
 
 msgid "Choose how rangée looks and behaves"
 msgstr "Elegir el aspecto y el comportamiento de rangée"
+
+msgid "Lock this library"
+msgstr "Bloquear esta fototeca"
 
 msgid "Kept somewhere else"
 msgstr "Se guarda en otro lugar"

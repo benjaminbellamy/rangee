@@ -240,8 +240,8 @@ conectados, y el lugar donde se comparte una vez configurado.
   de su original.
 - **Una fototeca no conectada**: sus álbumes siguen en la lista, en gris. Una
   búsqueda dice qué fototeca los tiene.
-- **Una fototeca bloqueada**: ves, compartes y copias en línea sus álbumes,
-  pero nada cambia en ella. Consulta [Bloquear una
+- **Una fototeca bloqueada por el usuario**: ves, compartes y copias en línea
+  sus álbumes, pero nada cambia en ella. Consulta [Bloquear una
   fototeca](#bloquear-una-fototeca).
 
 Una copia de seguridad en línea no es una fototeca: nunca se abre, solo se
@@ -276,10 +276,11 @@ Las primeras van después a la papelera del álbum que dejan.
 
 ### Bloquear una fototeca
 
-Una fototeca bloqueada solo se mira: ningún error puede cambiarla. Bloquea una
-fototeca antigua que está llena, o una que prestas. Para ello, marca
-**Bloqueada** en el menú **Más** de su ficha, en la página de inicio;
-desmárcala para desbloquearla.
+Puedes bloquear una fototeca para protegerla: entonces solo se mira, y ningún
+error puede cambiarla. *rangée* nunca bloquea una por su cuenta. Bloquea una
+fototeca antigua que está llena, o una que prestas: marca **Bloquear esta
+fototeca** en el menú **Más** de su ficha, en la página de inicio; desmárcalo
+para desbloquearla. Mientras tanto, la ficha dice **Bloqueada por el usuario**.
 
 - No se puede añadir, mover, renombrar, marcar, enviar a la papelera ni borrar
   nada. Los corazones, los pies de foto, las palabras clave, las personas y los

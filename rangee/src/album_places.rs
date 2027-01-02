@@ -78,7 +78,7 @@ pub fn refusal(error: &rangee_core::Error) -> String {
 
 /// Why nothing was changed on a locked drive, and how to unlock it.
 pub fn locked_told(drive: &Path) -> String {
-    tr("The library “{}” is locked: nothing in it can be changed. To unlock it, untick “Locked” in the More menu of its card, on the home page.")
+    tr("The library “{}” was locked by its user, to protect it: nothing in it can be changed. To unlock it, untick “Lock this library” in the More menu of its card, on the home page.")
         .replace("{}", &folder_name(drive))
 }
 

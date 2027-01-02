@@ -707,8 +707,8 @@ msgstr "Deze foto’s staan in een andere fotoverzameling van rangée en zouden 
 msgid "“{album}” is already the name of another album, in the library “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
 msgstr "“{album}” is al de naam van een ander album, in de fotoverzameling “{drive}”. Twee albums kunnen niet dezelfde naam hebben: kies een andere, of hernoem eerst het andere album."
 
-msgid "The library “{}” is locked: nothing in it can be changed. To unlock it, untick “Locked” in the More menu of its card, on the home page."
-msgstr "De fotoverzameling “{}” is vergrendeld: er kan niets in worden gewijzigd. Om haar te ontgrendelen, haalt u het vinkje weg bij “Vergrendeld” in het menu Meer van haar kaart, op de startpagina."
+msgid "The library “{}” was locked by its user, to protect it: nothing in it can be changed. To unlock it, untick “Lock this library” in the More menu of its card, on the home page."
+msgstr "De fotoverzameling “{}” is door de gebruiker vergrendeld, om haar te beschermen: er kan niets in worden gewijzigd. Om haar te ontgrendelen, haalt u het vinkje weg bij “Deze verzameling vergrendelen” in het menu Meer van haar kaart, op de startpagina."
 
 msgid "The libraries “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
 msgstr "De fotoverzamelingen “{first}” en “{second}” hebben elk een album met deze naam, met andere foto’s. Hernoem een van de twee, zodat u weet welk album welk is."
@@ -7454,8 +7454,8 @@ msgstr "Uit deze lijst verwijderen"
 msgid "Synced copy of “{}”"
 msgstr "Gesynchroniseerde kopie van “{}”"
 
-msgid "Locked"
-msgstr "Vergrendeld"
+msgid "Locked by user"
+msgstr "Vergrendeld door gebruiker"
 
 msgid "Connected, no rangée photos here"
 msgstr "Verbonden, geen foto’s van rangée"
@@ -7501,6 +7501,9 @@ msgstr "Lezen hoe rangée werkt"
 
 msgid "Choose how rangée looks and behaves"
 msgstr "Kiezen hoe rangée eruitziet en zich gedraagt"
+
+msgid "Lock this library"
+msgstr "Deze verzameling vergrendelen"
 
 msgid "Kept somewhere else"
 msgstr "Op een andere plaats bewaard"

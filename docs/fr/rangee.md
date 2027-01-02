@@ -250,8 +250,8 @@ branchées, et le lieu de partage une fois qu’il est réglé.
   l’ouvrir à la place de son original.
 - **Une photothèque non connectée** : ses albums restent dans la liste, en
   gris. Une recherche dit quelle photothèque les contient.
-- **Une photothèque verrouillée** : vous voyez, partagez et sauvegardez ses
-  albums, mais rien n’y change. Voir [Verrouiller une
+- **Une photothèque verrouillée volontairement** : vous voyez, partagez et
+  sauvegardez ses albums, mais rien n’y change. Voir [Verrouiller une
   photothèque](#verrouiller-une-photothèque).
 
 Une sauvegarde en ligne n’est pas une photothèque : on ne l’ouvre jamais, on
@@ -288,10 +288,12 @@ qu’elles quittent.
 
 ### Verrouiller une photothèque
 
-Une photothèque verrouillée se regarde seulement : aucune erreur ne peut la
-modifier. Verrouillez une ancienne photothèque qui est pleine, ou une que vous
-prêtez. Pour cela, cochez **Verrouillée** dans le menu **Plus** de sa carte, sur
-la page d’accueil ; décochez-le pour la déverrouiller.
+Vous pouvez verrouiller une photothèque pour la protéger : elle se regarde alors
+seulement, et aucune erreur ne peut la modifier. *rangée* n’en verrouille jamais
+une de lui-même. Verrouillez une ancienne photothèque qui est pleine, ou une que
+vous prêtez : cochez **Verrouiller cette photothèque** dans le menu **Plus** de
+sa carte, sur la page d’accueil ; décochez-le pour la déverrouiller. Entre-temps,
+la carte dit **Verrouillée volontairement**.
 
 - Rien ne peut être ajouté, déplacé, renommé, marqué, mis à la corbeille ni
   supprimé. Les cœurs, les légendes, les mots-clés, les personnes et les lieux

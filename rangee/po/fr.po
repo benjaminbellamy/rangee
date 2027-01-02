@@ -707,8 +707,8 @@ msgstr "Ces photos sont dans une autre photothèque de rangée, et manqueraient 
 msgid "“{album}” is already the name of another album, in the library “{drive}”. Two albums cannot have the same name: choose another one, or rename the other album first."
 msgstr "« {album} » est déjà le nom d’un autre album, dans la photothèque « {drive} ». Deux albums ne peuvent pas avoir le même nom : choisissez-en un autre, ou renommez d’abord l’autre album."
 
-msgid "The library “{}” is locked: nothing in it can be changed. To unlock it, untick “Locked” in the More menu of its card, on the home page."
-msgstr "La photothèque « {} » est verrouillée : rien ne peut y être modifié. Pour la déverrouiller, décochez « Verrouillée » dans le menu Plus de sa carte, sur la page d’accueil."
+msgid "The library “{}” was locked by its user, to protect it: nothing in it can be changed. To unlock it, untick “Lock this library” in the More menu of its card, on the home page."
+msgstr "La photothèque « {} » a été verrouillée volontairement, pour la protéger : rien ne peut y être modifié. Pour la déverrouiller, décochez « Verrouiller cette photothèque » dans le menu Plus de sa carte, sur la page d’accueil."
 
 msgid "The libraries “{first}” and “{second}” each have an album of this name, with other photos. Rename one of the two, so that you know which is which."
 msgstr "Les photothèques « {first} » et « {second} » ont chacune un album de ce nom, avec d’autres photos. Renommez l’un des deux, pour savoir lequel est lequel."
@@ -7454,8 +7454,8 @@ msgstr "Retirer de cette liste"
 msgid "Synced copy of “{}”"
 msgstr "Copie synchronisée de « {} »"
 
-msgid "Locked"
-msgstr "Verrouillée"
+msgid "Locked by user"
+msgstr "Verrouillée volontairement"
 
 msgid "Connected, no rangée photos here"
 msgstr "Connecté, sans photos de rangée"
@@ -7501,6 +7501,9 @@ msgstr "Lire comment rangée fonctionne"
 
 msgid "Choose how rangée looks and behaves"
 msgstr "Choisir l’apparence et le comportement de rangée"
+
+msgid "Lock this library"
+msgstr "Verrouiller cette photothèque"
 
 msgid "Kept somewhere else"
 msgstr "Gardée ailleurs"

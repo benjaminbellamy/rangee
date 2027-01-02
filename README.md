@@ -66,7 +66,7 @@ at once.**
 | **Import library**, only one | Yes | Yes |
 | **Open library**, as many as you want | No | Yes |
 | **Synced copy** of a library | No: Sync fills it | Once you open it in place of its original |
-| **Locked** library | No | You see and share them, nothing changes |
+| Library **locked by its user** | No | You see and share them, nothing changes |
 | Library **not connected** | No | No, but a search tells what it holds |
 | **Online backup** | No: Back up now fills it | No: you browse it, or restore it |
 

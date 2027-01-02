@@ -231,7 +231,7 @@ the sharing place once one is set.
   original.
 - **A library that is not connected**: its albums stay in the list, in grey. A
   search tells which library has them.
-- **A locked library**: you see, share and back up its albums, but nothing in
+- **A library locked by its user**: you see, share and back up its albums, but nothing in
   it changes. See [Locking a library](#locking-a-library).
 
 An online backup is not a library: it is never opened, only
@@ -265,9 +265,11 @@ ones then go to the trash of the album they leave.
 
 ### Locking a library
 
-A locked library is only looked at: no mistake can change it. Lock an old
-library that is full, or one you lend. To lock it, tick **Locked** in the
-**More** menu of its card, on the home page; untick it to unlock it.
+You can lock a library to protect it: it is then only looked at, and no mistake
+can change it. *rangée* never locks one by itself. Lock an old library that is
+full, or one you lend: tick **Lock this library** in the **More** menu of its
+card, on the home page; untick it to unlock it. The card says **Locked by user**
+meanwhile.
 
 - Nothing can be added, moved, renamed, marked, moved to the trash or deleted.
   Hearts, captions, keywords, people and places stay as they are. *rangée* says

@@ -60,11 +60,11 @@ sudo systemctl start ollama
 
 ## Een model kiezen
 
-Er kunnen drie modellen van Ollama worden gekozen: een dat foto’s bekijkt,
-een dat teksten schrijft en een voor scripts. De eerste twee zijn in het
-begin `qwen3.5:4b`, en scripts gebruiken het model dat teksten schrijft tot
-u een ander kiest. Is er een niet geïnstalleerd, dan tonen de instellingen
-de opdracht daarvoor.
+Er kunnen drie modellen van Ollama worden gekozen: een dat foto’s bekijkt, een
+dat teksten schrijft en een voor scripts. De eerste twee zijn in het begin
+[`qwen3.5:4b`](https://huggingface.co/Qwen/Qwen3.5-4B), en scripts gebruiken het
+model dat teksten schrijft tot u een ander kiest. Is er een niet geïnstalleerd,
+dan tonen de instellingen de opdracht daarvoor.
 
 Wat elk werk van een model vraagt, en de modellen waaruit u kunt kiezen:
 
@@ -77,8 +77,9 @@ De vermogens zijn die welke de pagina van een model bij
 [Ollama](https://ollama.com/search) toont: “vision”, “tools”. Voor het bekijken
 van foto’s bieden de instellingen alleen modellen aan die kunnen zien.
 
-- **Eén model voor alles:** `qwen3.5:4b`. Het deed het ongeveer even goed als het
-  grotere `qwen3.5:9b`, maar sneller en met minder geheugen.
+- **Eén model voor alles:** `qwen3.5:4b`. Het deed het ongeveer even goed als
+  het grotere [`qwen3.5:9b`](https://huggingface.co/Qwen/Qwen3.5-9B), maar
+  sneller en met minder geheugen.
 - **Het geheugen:** om snel te zijn moet een model op de grafische kaart passen.
   De eerste tabel hieronder zegt hoeveel elk nodig heeft, van foto’s tot een
   assistent.
@@ -94,17 +95,24 @@ verouderd.
 
 ![De resultaten van de modellen: snelheid, energie, fouten en geheugen, het beste van elke rij in groen](results.svg)
 
-- **De minste fouten bij foto’s:** `qwen3.5:9b`, `qwen3-vl:4b-instruct` en
+- **De minste fouten bij foto’s:** `qwen3.5:9b`,
+  [`qwen3-vl:4b-instruct`](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct) en
   `qwen3.5:4b`. Het tweede vindt de meeste dingen, maar zegt vaak iets anders
   als u het opnieuw vraagt.
-- **Het snelste:** `lfm3-vl:2b`, alleen voor Engels. Het schrijft de andere talen
-  slecht, en faalt bij de adresbalk en bij scripts.
-- **De beste vertalingen:** `ministral-3:8b`, dan `gemma4:e4b-it-qat`. Beide maken
-  meer fouten bij foto’s.
-- **Sterk gecomprimeerd:** `bonsai-2:9b` heeft weinig geheugen nodig en is goed in
-  scripts, maar niet in vertalingen.
-- **De assistent:** `mimo-v2.6:9b` gaf de meeste goede antwoorden, maar is het
-  langzaamste.
+- **Het snelste:** [`lfm3-vl:2b`](https://huggingface.co/LiquidAI/LFM3-VL-2B),
+  alleen voor Engels. Het schrijft de andere talen slecht, en faalt bij de
+  adresbalk en bij scripts.
+- **De beste vertalingen:**
+  [`ministral-3:8b`](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512),
+  dan
+  [`gemma4:e4b-it-qat`](https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf).
+  Beide maken meer fouten bij foto’s.
+- **Sterk gecomprimeerd:**
+  [`bonsai-2:9b`](https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf)
+  heeft weinig geheugen nodig en is goed in scripts, maar niet in vertalingen.
+- **De assistent:**
+  [`mimo-v2.6:9b`](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B)
+  gaf de meeste goede antwoorden, maar is het langzaamste.
 - **De computer:** een laptop met een processor AMD Ryzen AI 7 350, 32 GB geheugen
   en een kleine grafische kaart, een NVIDIA GeForce RTX 5050 met 8 GB. De
   energie is alleen die van de grafische kaart. Modellen die te groot zijn voor

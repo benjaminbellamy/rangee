@@ -61,10 +61,10 @@ sudo systemctl start ollama
 ## Scegliere un modello
 
 Si possono scegliere tre modelli di Ollama: uno guarda le foto, uno scrive i
-testi e uno serve per gli script. All'inizio i primi due sono `qwen3.5:4b`,
-e gli script usano quello che scrive i testi finché non se ne sceglie un
-altro. Quando uno non è installato, le impostazioni mostrano il comando da
-scrivere.
+testi e uno serve per gli script. All'inizio i primi due sono
+[`qwen3.5:4b`](https://huggingface.co/Qwen/Qwen3.5-4B), e gli script usano
+quello che scrive i testi finché non se ne sceglie un altro. Quando uno non è
+installato, le impostazioni mostrano il comando da scrivere.
 
 Che cosa ogni lavoro chiede a un modello, e i modelli tra cui scegliere:
 
@@ -78,7 +78,8 @@ Le capacità sono quelle mostrate dalla pagina di un modello su
 le impostazioni propongono solo modelli che hanno la visione.
 
 - **Un solo modello per tutto:** `qwen3.5:4b`. Ha fatto più o meno bene quanto
-  `qwen3.5:9b`, che è più grande, ma più in fretta e con meno memoria.
+  [`qwen3.5:9b`](https://huggingface.co/Qwen/Qwen3.5-9B), che è più grande, ma
+  più in fretta e con meno memoria.
 - **La memoria:** per essere veloce, un modello deve stare sulla scheda grafica.
   La prima tabella qui sotto dice quanta ne serve a ognuno, dalle foto a un
   assistente.
@@ -94,17 +95,25 @@ superato.
 
 ![I risultati dei modelli: velocità, energia, errori e memoria, il migliore di ogni riga in verde](results.svg)
 
-- **Meno errori con le foto:** `qwen3.5:9b`, `qwen3-vl:4b-instruct` e
+- **Meno errori con le foto:** `qwen3.5:9b`,
+  [`qwen3-vl:4b-instruct`](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct) e
   `qwen3.5:4b`. Il secondo trova più cose, ma spesso risponde in modo diverso se
   glielo si chiede di nuovo.
-- **Il più veloce:** `lfm3-vl:2b`, solo per l'inglese. Scrive male le altre
-  lingue, e fallisce con la barra degli indirizzi e gli script.
-- **Le traduzioni migliori:** `ministral-3:8b`, poi `gemma4:e4b-it-qat`. Entrambi
-  fanno più errori con le foto.
-- **Molto compresso:** `bonsai-2:9b` ha bisogno di poca memoria e riesce bene con
-  gli script, ma non con le traduzioni.
-- **L'assistente:** `mimo-v2.6:9b` ha dato più risposte giuste, ma è il più
-  lento.
+- **Il più veloce:** [`lfm3-vl:2b`](https://huggingface.co/LiquidAI/LFM3-VL-2B),
+  solo per l'inglese. Scrive male le altre lingue, e fallisce con la barra degli
+  indirizzi e gli script.
+- **Le traduzioni migliori:**
+  [`ministral-3:8b`](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512),
+  poi
+  [`gemma4:e4b-it-qat`](https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf).
+  Entrambi fanno più errori con le foto.
+- **Molto compresso:**
+  [`bonsai-2:9b`](https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf) ha
+  bisogno di poca memoria e riesce bene con gli script, ma non con le
+  traduzioni.
+- **L'assistente:**
+  [`mimo-v2.6:9b`](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B)
+  ha dato più risposte giuste, ma è il più lento.
 - **Il computer:** un portatile con un processore AMD Ryzen AI 7 350, 32 GB di
   memoria e una scheda grafica piccola, una NVIDIA GeForce RTX 5050 da 8 GB.
   L'energia è solo quella della scheda grafica. I modelli troppo grandi per una

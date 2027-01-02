@@ -60,11 +60,12 @@ sudo systemctl start ollama
 
 ## Choisir un modèle
 
-Trois modèles d’Ollama peuvent être choisis : l’un regarde les photos, un
-autre écrit les textes, et le dernier sert aux scripts. Au départ, c’est
-`qwen3.5:4b` pour les deux premiers, et les scripts utilisent celui qui écrit
-les textes tant que vous n’en choisissez pas un autre. Quand l’un n’est pas
-installé, les paramètres montrent la commande à taper.
+Trois modèles d’Ollama peuvent être choisis : l’un regarde les photos, un autre
+écrit les textes, et le dernier sert aux scripts. Au départ, c’est
+[`qwen3.5:4b`](https://huggingface.co/Qwen/Qwen3.5-4B) pour les deux premiers,
+et les scripts utilisent celui qui écrit les textes tant que vous n’en
+choisissez pas un autre. Quand l’un n’est pas installé, les paramètres montrent
+la commande à taper.
 
 Ce que chaque travail demande à un modèle, et les modèles parmi lesquels
 choisir :
@@ -79,7 +80,8 @@ Les capacités sont celles que montre la page d’un modèle sur
 photos, les paramètres ne proposent que des modèles qui ont la vision.
 
 - **Un seul modèle pour tout :** `qwen3.5:4b`. Il a fait à peu près aussi bien
-  que `qwen3.5:9b`, plus grand, mais plus vite et avec moins de mémoire.
+  que [`qwen3.5:9b`](https://huggingface.co/Qwen/Qwen3.5-9B), plus grand, mais
+  plus vite et avec moins de mémoire.
 - **La mémoire :** pour être rapide, un modèle doit tenir sur la carte
   graphique. Le premier tableau ci-dessous dit combien il en faut à chacun, des
   photos à un assistant.
@@ -95,17 +97,25 @@ souvent, il est donc sans doute déjà dépassé.
 
 ![Les résultats des modèles : vitesse, énergie, erreurs et mémoire, le meilleur de chaque ligne en vert](results.svg)
 
-- **Le moins d’erreurs sur les photos :** `qwen3.5:9b`, `qwen3-vl:4b-instruct`
-  et `qwen3.5:4b`. Le deuxième trouve le plus de choses, mais répond souvent
+- **Le moins d’erreurs sur les photos :** `qwen3.5:9b`,
+  [`qwen3-vl:4b-instruct`](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct) et
+  `qwen3.5:4b`. Le deuxième trouve le plus de choses, mais répond souvent
   autrement quand on lui redemande.
-- **Le plus rapide :** `lfm3-vl:2b`, pour l’anglais seulement. Il écrit mal les
-  autres langues, et échoue avec la barre d’adresse et les scripts.
-- **Les meilleures traductions :** `ministral-3:8b`, puis `gemma4:e4b-it-qat`.
+- **Le plus rapide :**
+  [`lfm3-vl:2b`](https://huggingface.co/LiquidAI/LFM3-VL-2B), pour l’anglais
+  seulement. Il écrit mal les autres langues, et échoue avec la barre d’adresse
+  et les scripts.
+- **Les meilleures traductions :**
+  [`ministral-3:8b`](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512),
+  puis
+  [`gemma4:e4b-it-qat`](https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf).
   Les deux font plus d’erreurs sur les photos.
-- **Très compressé :** `bonsai-2:9b` demande peu de mémoire et réussit bien les
-  scripts, mais pas les traductions.
-- **L’assistant :** `mimo-v2.6:9b` a donné le plus de réponses justes, mais
-  c’est le plus lent.
+- **Très compressé :**
+  [`bonsai-2:9b`](https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf)
+  demande peu de mémoire et réussit bien les scripts, mais pas les traductions.
+- **L’assistant :**
+  [`mimo-v2.6:9b`](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B)
+  a donné le plus de réponses justes, mais c’est le plus lent.
 - **L’ordinateur :** un portable avec un processeur AMD Ryzen AI 7 350, 32 Go de
   mémoire et une petite carte graphique, une NVIDIA GeForce RTX 5050 de 8 Go.
   L’énergie est celle de la carte graphique seule. Les modèles trop gros pour une

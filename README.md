@@ -450,10 +450,11 @@ extensions for the Flatpak.
 ### Ollama and its models
 
 *rangée* comes without a model. You need one, and which one is up to you: choose
-it in the settings, among those you have installed. `qwen3.5:4b`, a download of
-3.3 GB, is only what we suggest to begin with. [AI tools for
-*rangée*](docs/en/ai.md) tells how to install Ollama, what each work asks of a
-model, and which ones were tried.
+it in the settings, among those you have installed.
+[`qwen3.5:4b`](https://huggingface.co/Qwen/Qwen3.5-4B), a download of 3.3 GB, is
+only what we suggest to begin with. [AI tools for *rangée*](docs/en/ai.md) tells
+how to install Ollama, what each work asks of a model, and which ones were
+tried.
 
 Eight of them did all the work *rangée* can ask of an LLM, on a laptop with an
 AMD Ryzen AI 7 350 processor, 32 GB of memory and a small graphics card, an

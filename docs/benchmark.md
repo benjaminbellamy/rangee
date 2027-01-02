@@ -27,24 +27,33 @@ Eight models of Ollama did all the work *rangée* can ask of an LLM, on
 
 ## In short
 
-**On a small graphics card, with 8 GB, `qwen3.5:4b` for everything is a good
-start**,
-and *rangée* proposes it until you choose another. It made few mistakes on
-photos, is among the first for scripts and the assistant, and needs less than
+**On a small graphics card, with 8 GB,
+[`qwen3.5:4b`](https://huggingface.co/Qwen/Qwen3.5-4B) for everything is a good
+start**, and *rangée* proposes it until you choose another. It made few mistakes
+on photos, is among the first for scripts and the assistant, and needs less than
 4 GB.
 
-- **Fewest mistakes on photos:** `qwen3.5:9b`, `qwen3-vl:4b-instruct` and
+- **Fewest mistakes on photos:**
+  [`qwen3.5:9b`](https://huggingface.co/Qwen/Qwen3.5-9B),
+  [`qwen3-vl:4b-instruct`](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct) and
   `qwen3.5:4b`, with 1 to 3 wrong captions out of 80. `qwen3-vl:4b-instruct`
   finds the most things, but often says something else when asked again.
-- **The fastest:** `lfm3-vl:2b`, three times faster than `qwen3.5:4b`, for a
-  third of the energy. Take it for English only: most of its captions in other
-  languages are badly written, and it fails at the address bar and at scripts.
-- **The best translations:** `ministral-3:8b`, then `gemma4:e4b-it-qat`. Both
-  make more mistakes on photos, and `ministral-3:8b` is slow.
-- **The least memory for a model of that size:** `bonsai-2:9b`, a strongly
-  compressed one. It is good at scripts, and bad at translations.
-- **The assistant:** `mimo-v2.6:9b` gave one right answer more than the next
-  ones, but it is the slowest, and it invents places on the pages for Commons.
+- **The fastest:** [`lfm3-vl:2b`](https://huggingface.co/LiquidAI/LFM3-VL-2B),
+  three times faster than `qwen3.5:4b`, for a third of the energy. Take it for
+  English only: most of its captions in other languages are badly written, and
+  it fails at the address bar and at scripts.
+- **The best translations:**
+  [`ministral-3:8b`](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512),
+  then
+  [`gemma4:e4b-it-qat`](https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf).
+  Both make more mistakes on photos, and `ministral-3:8b` is slow.
+- **The least memory for a model of that size:**
+  [`bonsai-2:9b`](https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf), a
+  strongly compressed one. It is good at scripts, and bad at translations.
+- **The assistant:**
+  [`mimo-v2.6:9b`](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B)
+  gave one right answer more than the next ones, but it is the slowest, and it
+  invents places on the pages for Commons.
 - **Without a graphics card:** `gemma4:e4b-it-qat`, 9 seconds per photo, or
   `lfm3-vl:2b` in English, 6 seconds. `qwen3.5:4b` takes 14.
 

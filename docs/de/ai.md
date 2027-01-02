@@ -61,10 +61,10 @@ sudo systemctl start ollama
 ## Ein Modell wählen
 
 Drei Modelle von Ollama lassen sich wählen: eines sieht die Fotos an, eines
-schreibt die Texte, und eines ist für Skripte da. Für die ersten beiden ist
-es anfangs `qwen3.5:4b`, und Skripte verwenden das, das die Texte schreibt,
-bis Sie ein anderes wählen. Ist eines nicht installiert, zeigen die
-Einstellungen den Befehl dafür.
+schreibt die Texte, und eines ist für Skripte da. Für die ersten beiden ist es
+anfangs [`qwen3.5:4b`](https://huggingface.co/Qwen/Qwen3.5-4B), und Skripte
+verwenden das, das die Texte schreibt, bis Sie ein anderes wählen. Ist eines
+nicht installiert, zeigen die Einstellungen den Befehl dafür.
 
 Was jede Arbeit von einem Modell verlangt, und welche Modelle zur Wahl stehen:
 
@@ -78,7 +78,8 @@ Die Fähigkeiten sind die, die die Seite eines Modells bei
 Fotos bieten die Einstellungen nur Modelle an, die sehen können.
 
 - **Ein Modell für alles:** `qwen3.5:4b`. Es war ungefähr so gut wie das größere
-  `qwen3.5:9b`, aber schneller und mit weniger Speicher.
+  [`qwen3.5:9b`](https://huggingface.co/Qwen/Qwen3.5-9B), aber schneller und mit
+  weniger Speicher.
 - **Der Speicher:** Um schnell zu sein, muss ein Modell auf die Grafikkarte
   passen. Die erste Tabelle unten zeigt, wie viel jedes braucht, von Fotos bis
   zu einem Assistenten.
@@ -94,17 +95,25 @@ oft, er ist also wahrscheinlich schon überholt.
 
 ![Die Ergebnisse der Modelle: Geschwindigkeit, Energie, Fehler und Speicher, das beste jeder Zeile in Grün](results.svg)
 
-- **Die wenigsten Fehler bei Fotos:** `qwen3.5:9b`, `qwen3-vl:4b-instruct` und
-  `qwen3.5:4b`. Das zweite findet die meisten Dinge, sagt aber oft etwas anderes,
-  wenn man noch einmal fragt.
-- **Das schnellste:** `lfm3-vl:2b`, nur für Englisch. Es schreibt die anderen
-  Sprachen schlecht und scheitert an der Adressleiste und an Skripten.
-- **Die besten Übersetzungen:** `ministral-3:8b`, dann `gemma4:e4b-it-qat`. Beide
-  machen mehr Fehler bei Fotos.
-- **Stark komprimiert:** `bonsai-2:9b` braucht wenig Speicher und ist gut bei
-  Skripten, aber nicht bei Übersetzungen.
-- **Der Assistent:** `mimo-v2.6:9b` gab die meisten richtigen Antworten, ist aber
-  das langsamste.
+- **Die wenigsten Fehler bei Fotos:** `qwen3.5:9b`,
+  [`qwen3-vl:4b-instruct`](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct) und
+  `qwen3.5:4b`. Das zweite findet die meisten Dinge, sagt aber oft etwas
+  anderes, wenn man noch einmal fragt.
+- **Das schnellste:**
+  [`lfm3-vl:2b`](https://huggingface.co/LiquidAI/LFM3-VL-2B), nur für Englisch.
+  Es schreibt die anderen Sprachen schlecht und scheitert an der Adressleiste
+  und an Skripten.
+- **Die besten Übersetzungen:**
+  [`ministral-3:8b`](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512),
+  dann
+  [`gemma4:e4b-it-qat`](https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf).
+  Beide machen mehr Fehler bei Fotos.
+- **Stark komprimiert:**
+  [`bonsai-2:9b`](https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf)
+  braucht wenig Speicher und ist gut bei Skripten, aber nicht bei Übersetzungen.
+- **Der Assistent:**
+  [`mimo-v2.6:9b`](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B)
+  gab die meisten richtigen Antworten, ist aber das langsamste.
 - **Der Rechner:** ein Laptop mit einem Prozessor AMD Ryzen AI 7 350, 32 GB
   Speicher und einer kleinen Grafikkarte, einer NVIDIA GeForce RTX 5050 mit
   8 GB. Die Energie ist nur die der Grafikkarte. Modelle, die für eine solche

@@ -1,0 +1,74 @@
+name: Windows app
+
+on:
+  push:
+    branches: [windows]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-app-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUST: 1.98.1
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  app:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Keep the ends of lines
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - name: Install the libraries
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          path-type: inherit
+          pacboy: >-
+            adwaita-icon-theme:p clang:p cmake:p gcc:p gettext-tools:p
+            gst-libav:p gst-plugins-bad:p gst-plugins-base:p
+            gst-plugins-good:p gstreamer:p gtk4:p gtksourceview5:p
+            libadwaita:p libheif:p librsvg:p libshumate:p nasm:p pkgconf:p
+            python:p sqlite3:p
+      - name: Install Rust
+        run: |
+          rustup toolchain install "$RUST-x86_64-pc-windows-gnu" --profile minimal
+          rustup default "$RUST-x86_64-pc-windows-gnu"
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target/release
+          key: windows-app-${{ env.RUST }}-${{ hashFiles('Cargo.lock') }}
+      - name: Build the app
+        run: sh packaging/build-windows.sh
+      - uses: actions/cache/save@v6
+        if: always()
+        with:
+          path: |
+            ~/.cargo/registry
+            target/release
+          key: windows-app-${{ env.RUST }}-${{ hashFiles('Cargo.lock') }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rangee-windows
+          path: target/windows-app
+          if-no-files-found: error
+      # As on the computer of a user: none of the tools above is found.
+      - name: Open it
+        shell: pwsh
+        run: packaging/windows/try.ps1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: what-it-shows
+          path: target/shown

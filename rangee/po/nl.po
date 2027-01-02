@@ -4982,6 +4982,9 @@ msgstr "De foto’s ervan naar de importverzameling brengen"
 msgid "Empty this library for the next trip"
 msgstr "Deze verzameling leegmaken voor de volgende reis"
 
+msgid "Not possible on macOS yet"
+msgstr "Nog niet mogelijk op macOS"
+
 msgid "this folder is not on a disk of your computer"
 msgstr "deze map staat niet op een schijf van uw computer"
 

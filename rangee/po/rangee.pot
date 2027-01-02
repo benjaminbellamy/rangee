@@ -4976,6 +4976,9 @@ msgstr ""
 msgid "Empty this library for the next trip"
 msgstr ""
 
+msgid "Not possible on macOS yet"
+msgstr ""
+
 msgid "this folder is not on a disk of your computer"
 msgstr ""
 

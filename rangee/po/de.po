@@ -4982,6 +4982,9 @@ msgstr "Fotos dieser Sammlung in die Import-Sammlung holen"
 msgid "Empty this library for the next trip"
 msgstr "Diese Sammlung für die nächste Reise leeren"
 
+msgid "Not possible on macOS yet"
+msgstr "Unter macOS noch nicht möglich"
+
 msgid "this folder is not on a disk of your computer"
 msgstr "dieser Ordner liegt nicht auf einem Datenträger Ihres Rechners"
 

@@ -1,66 +1,32 @@
 //! The keys of the accounts photos are published to, kept in the keyring
 //! of the system: the one of the session outside a sandbox, a file of
-//! rangée's own that the system unlocks inside one. Never on the drive of
-//! the photos. Every call waits for the keyring, which may ask the user to
+//! rangée's own that the system unlocks inside one; on macOS, its keychain.
+//! Never on the drive of the photos. Every call waits for the keyring, which may ask the user to
 //! unlock it: none is to be made from the thread of the window.
 
-use std::future::Future;
-
-use gtk::glib;
+#[cfg(target_os = "linux")]
+#[path = "keyring/linux.rs"]
+mod system;
+#[cfg(target_os = "macos")]
+#[path = "keyring/macos.rs"]
+mod system;
 
 const APPLICATION: &str = "fr.benjaminbellamy.rangee";
 
-fn attributes(service: &str) -> [(&'static str, &str); 2] {
-    [("application", APPLICATION), ("service", service)]
-}
-
-fn waited<T>(doing: impl Future<Output = oo7::Result<T>>) -> Result<T, String> {
-    glib::MainContext::new()
-        .block_on(doing)
-        .map_err(|error| error.to_string())
-}
-
 /// The key kept for a service, if any.
 pub fn key_of(service: &str) -> Result<Option<String>, String> {
-    waited(async {
-        let keyring = oo7::Keyring::new().await?;
-        keyring.unlock().await?;
-        let items = keyring.search_items(&attributes(service)).await?;
-        match items.first() {
-            Some(item) => {
-                let secret = item.secret().await?;
-                Ok(Some(
-                    String::from_utf8_lossy(secret.as_bytes()).into_owned(),
-                ))
-            }
-            None => Ok(None),
-        }
-    })
+    system::key_of(service)
 }
 
 /// Keeps the key of a service in place of the one kept before; an empty
 /// key only forgets that one.
 pub fn keep_key(service: &str, key: &str) -> Result<(), String> {
-    waited(async {
-        let keyring = oo7::Keyring::new().await?;
-        keyring.unlock().await?;
-        if key.is_empty() {
-            return keyring.delete(&attributes(service)).await;
-        }
-        let label = format!("rangée — {service}");
-        keyring
-            .create_item(&label, &attributes(service), key, true)
-            .await
-    })
+    system::keep_key(service, key)
 }
 
 /// Forgets every key rangée ever kept.
 pub fn forget_all() -> Result<(), String> {
-    waited(async {
-        let keyring = oo7::Keyring::new().await?;
-        keyring.unlock().await?;
-        keyring.delete(&[("application", APPLICATION)]).await
-    })
+    system::forget_all()
 }
 
 #[cfg(test)]

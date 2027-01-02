@@ -17,7 +17,6 @@ rangee-core = { version = "0.1.0", path = "../rangee-core" }
 pango = { version = "0.22.9", features = ["v1_56"] }
 shumate = { version = "0.8.1", package = "libshumate" }
 serde_json = "1.0.157"
-oo7 = { version = "0.7.3", default-features = false, features = ["async-std", "native_crypto"] }
 sourceview5 = { version = "0.11.3", features = ["v5_18"] }
 
 [build-dependencies]
@@ -25,3 +24,9 @@ glib-build-tools = "0.22.8"
 
 [dev-dependencies]
 tempfile = "3.27.0"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+oo7 = { version = "0.7.3", default-features = false, features = ["async-std", "native_crypto"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "3.7.0"

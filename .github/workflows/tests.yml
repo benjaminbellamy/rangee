@@ -53,14 +53,17 @@ jobs:
       - name: Run the tests
         run: cargo test --locked --no-fail-fast
 
-  # Only the part without windows so far.
   macos:
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - name: Install the libraries
-        run: brew install libgphoto2 libheif pkgconf sqlite
+        run: |
+          brew install adwaita-icon-theme gettext gstreamer gtk4 gtksourceview5 \
+            libadwaita libgphoto2 libheif libshumate pkgconf sqlite
+          echo "GETTEXT_DIR=$(brew --prefix gettext)" >> "$GITHUB_ENV"
+          echo "PKG_CONFIG_PATH=$(brew --prefix sqlite)/lib/pkgconfig" >> "$GITHUB_ENV"
       - name: Install Rust
         run: |
           rustup toolchain install "$RUST" --profile minimal --component clippy
@@ -72,10 +75,10 @@ jobs:
             target
           key: macos-${{ env.RUST }}-${{ hashFiles('Cargo.lock') }}
       - name: Look for mistakes
-        run: |
-          export PKG_CONFIG_PATH="$(brew --prefix sqlite)/lib/pkgconfig"
-          cargo clippy --locked -p rangee-core --all-targets -- -D warnings
+        run: cargo clippy --locked --all-targets -- -D warnings
       - name: Run the tests
+        run: cargo test --locked --no-fail-fast
+      - name: Try the keychain and the sounds of the system
         run: |
-          export PKG_CONFIG_PATH="$(brew --prefix sqlite)/lib/pkgconfig"
-          cargo test --locked -p rangee-core --no-fail-fast
+          cargo test --locked -p rangee -- --ignored a_key_is_kept_replaced_and_forgotten
+          ls /System/Library/Sounds/Glass.aiff /System/Library/Sounds/Basso.aiff

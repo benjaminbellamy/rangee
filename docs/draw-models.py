@@ -258,23 +258,63 @@ graphs("whole-test", "The whole test, each model alone", [
     ("Watt-hours, graphics card only", "less is better", [model["whole_test"]["wh"] for model in MODELS], " Wh", 1),
 ])
 
-# The closer to the corner at the bottom left, the better.
+# The closer to the corner at the bottom left, the better: the ground says
+# so, from red to green, and an arrow points there.
 picture = Picture("Fast, or right? Time and mistakes on photos")
-LEFT, TOP, LONG, TALL = 60, 66, 760, 330
-picture.text(LEFT - 40, TOP - 8, "Wrong captions, of 80", size=12, color=SOFT)
+LEFT, TOP, LONG, TALL = 90, 46, 760, 380
+# The ground is as light on a dark page: what is written on it stays dark.
+ON_GROUND = "#1d2125"
+
+
+def spot(seconds, wrong):
+    return LEFT + seconds / 8 * LONG, TOP + TALL - wrong / 16 * TALL
+
+
+def arrow(start, end, color, wide):
+    """A line with a head, which ends at `end`."""
+    (x1, y1), (x2, y2) = start, end
+    long = math.dist(start, end)
+    dx, dy, head = (x2 - x1) / long, (y2 - y1) / long, 3.2 * wide
+    neck = x2 - dx * head, y2 - dy * head
+    picture.line(x1, y1, *neck, color, wide)
+    sides = [(neck[0] - side * dy * head * 0.6, neck[1] + side * dx * head * 0.6) for side in (1, -1)]
+    corners = " ".join(f"{x:.1f},{y:.1f}" for x, y in [end, *sides])
+    picture.parts.append(f'<polygon points="{corners}" fill="{color}"/>')
+
+
+picture.parts.append(
+    '<defs><linearGradient id="better" x1="0" y1="1" x2="1" y2="0">'
+    + "".join(f'<stop offset="{at}" stop-color="{color}"/>' for at, color in ((0, "#7fd7a7"), (0.5, "#ffe99d"), (1, "#f09898")))
+    + "</linearGradient></defs>"
+)
+picture.rect(LEFT, TOP, LONG, TALL, "url(#better)", 8)
 for value in range(0, 17, 4):
-    y = TOP + TALL - value / 16 * TALL
-    picture.line(LEFT, y, LEFT + LONG, y, SOFT if value == 0 else GRID)
-    picture.text(LEFT - 10, y + 5, f"{value}", size=12, anchor="end", color=SOFT)
+    picture.text(LEFT - 10, spot(0, value)[1] + 5, f"{value}", size=13, anchor="end", color=SOFT)
 for value in range(0, 9):
-    picture.text(LEFT + value / 8 * LONG, TOP + TALL + 20, f"{value}", size=12, anchor="middle", color=SOFT)
-picture.text(LEFT + LONG / 2, TOP + TALL + 42, "Seconds per photo", size=12, anchor="middle", color=SOFT)
+    picture.text(spot(value, 0)[0], TOP + TALL + 20, f"{value}", size=13, anchor="middle", color=SOFT)
+
+middle = TOP + TALL / 2
+picture.parts.append(f'<g transform="rotate(-90 34 {middle:g})">')
+picture.text(34, middle, "Wrong captions, of 80: fewer is better", anchor="middle", bold=True)
+picture.parts.append("</g>")
+arrow((56, TOP + 10), (56, TOP + TALL - 10), GREEN, 4)
+picture.text(LEFT + LONG / 2, TOP + TALL + 66, "Seconds per photo: less is better", anchor="middle", bold=True)
+arrow((LEFT + LONG - 10, TOP + TALL + 40), (LEFT + 10, TOP + TALL + 40), GREEN, 4)
+
+start, end = spot(7.3, 10.6), spot(5.1, 5.2)
+arrow(start, end, ON_GROUND, 12)
+tilt = math.degrees(math.atan2(start[1] - end[1], start[0] - end[0]))
+x, y = (start[0] + end[0]) / 2, (start[1] + end[1]) / 2
+picture.parts.append(f'<g transform="rotate({tilt:.1f} {x:.1f} {y:.1f})">')
+picture.text(x + 8, y - 16, "BETTER", size=24, bold=True, anchor="middle", color=ON_GROUND)
+picture.parts.append("</g>")
+
 for model in MODELS:
-    x, y = LEFT + model["seconds_per_photo"] / 8 * LONG, TOP + TALL - captions(model) / 16 * TALL
-    picture.parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{BLUE}"/>')
+    x, y = spot(model["seconds_per_photo"], captions(model))
+    picture.parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="{ON_GROUND}"/>')
     # Its name would touch the next one on the right.
     left = model["name"] == "qwen3-vl:4b-instruct"
-    picture.text(x + (-11 if left else 11), y + 4, model["name"], size=13, anchor="end" if left else "start")
+    picture.text(x + (-12 if left else 12), y + 5, model["name"], size=14, bold=True, anchor="end" if left else "start", color=ON_GROUND)
 picture.save("speed-mistakes")
 
 picture = Picture("The 80 captions of each model")

@@ -99,7 +99,7 @@ makers.
 
 ![Bars for each model: minutes and watt-hours for 1,000 photos, expected things found, captions with a mistake](models/photos.svg)
 
-![The time per photo against the wrong captions of each model: the three Qwen ones make the fewest mistakes, lfm3-vl:2b is the fastest](models/speed-mistakes.svg)
+![The time per photo against the wrong captions of each model, the better the closer to the corner at the bottom left: the three Qwen ones make the fewest mistakes, lfm3-vl:2b is the fastest](models/speed-mistakes.svg)
 
 ![A pie for each model: captions that are right, badly written, or with a mistake](models/captions-pies.svg)
 

@@ -1467,6 +1467,10 @@ Der Titel der Seite oder des Rückblicks steht über dem ersten Foto, bei
 allen drei Arten. Darunter steht, wann die Fotos aufgenommen wurden, oder
 wie viele es sind, wenn der Titel ein Datum ist.
 
+Unten rechts steht der Name des Ortes, an dem ein Foto aufgenommen wurde, wenn
+das Foto seine Position enthält. Das Mosaik zeigt ihn nicht: Es hat mehrere
+Fotos zugleich.
+
 Die Leertaste hält an. Die Pfeile links und rechts gehen zum vorigen und
 nächsten Foto oder lassen ein Foto des Mosaiks kommen oder gehen. 1, 2 und 3
 wechseln die Art, und Esc führt zurück zur Seite. Eine Bewegung der Maus

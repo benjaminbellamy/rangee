@@ -28442,6 +28442,8 @@ impl Ui {
         };
         let mut place = 0;
         let mut photos = Vec::with_capacity(rows.len());
+        // Many photos are of the same place.
+        let mut places: HashMap<PlaceKey, Option<String>> = HashMap::new();
         for row in &rows {
             let photo = &row.borrow::<ListedPhoto>().photo;
             if is_video(photo) {
@@ -28451,7 +28453,12 @@ impl Ui {
                 place = photos.len();
             }
             let exported = self.first_export(photo);
+            let taken_at = photo.position.map(PlaceKey::of).and_then(|at| {
+                let name = || self.names_of_places(std::slice::from_ref(row)).pop();
+                places.entry(at).or_insert_with(name).clone()
+            });
             photos.push(slideshow::Photo {
+                taken_at,
                 path: file_shown(photo, exported.as_deref()),
                 // An exported copy may show a part of the photo only: its
                 // faces are not where they were found.

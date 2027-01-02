@@ -1464,6 +1464,10 @@ Le titre de la page ou du souvenir s’affiche sur la première photo, dans les
 trois modes. Dessous, on lit quand les photos ont été prises, ou combien il
 y en a quand le titre est une date.
 
+Le nom du lieu où une photo a été prise s’affiche en bas à droite, quand la
+photo contient sa position. La mosaïque ne le montre pas : elle a plusieurs
+photos à la fois.
+
 Espace met en pause. Les flèches gauche et droite vont à la photo précédente
 et suivante, ou font venir ou partir une photo de la mosaïque. 1, 2 et 3
 changent de mode, et Échap revient à la page. Bouger la souris montre une

@@ -1417,6 +1417,10 @@ El título de la página o del recuerdo aparece sobre la primera foto, en los
 tres modos. Debajo se lee cuándo se hicieron las fotos, o cuántas hay cuando
 el título es una fecha.
 
+El nombre del lugar donde se hizo una foto aparece abajo a la derecha, cuando la
+foto contiene su posición. El mosaico no lo muestra: tiene varias fotos a la
+vez.
+
 Espacio pone en pausa. Las flechas izquierda y derecha van a la foto
 anterior y a la siguiente, o hacen llegar o salir una foto del mosaico. 1, 2
 y 3 cambian de modo, y Escape vuelve a la página. Al mover el ratón aparece

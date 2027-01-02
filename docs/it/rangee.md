@@ -1408,6 +1408,10 @@ Il titolo della pagina o del ricordo appare sulla prima foto, in tutti e tre
 i modi. Sotto si legge quando sono state scattate le foto, o quante sono
 quando il titolo è una data.
 
+Il nome del luogo in cui è stata scattata una foto appare in basso a destra,
+quando la foto contiene la sua posizione. Il mosaico non lo mostra: ha più foto
+insieme.
+
 Spazio mette in pausa. Le frecce sinistra e destra vanno alla foto
 precedente e successiva, o fanno arrivare o uscire una foto del mosaico. 1,
 2 e 3 cambiano modo, ed Esc torna alla pagina. Muovendo il mouse appare una

@@ -1437,6 +1437,10 @@ De titel van de pagina of van de terugblik staat over de eerste foto, op
 alle drie de manieren. Daaronder staat wanneer de foto’s zijn gemaakt, of
 hoeveel het er zijn als de titel een datum is.
 
+De naam van de plaats waar een foto is gemaakt, staat rechtsonder als de foto
+haar positie bevat. Het mozaïek toont hem niet: dat heeft meerdere foto’s
+tegelijk.
+
 Spatie pauzeert. De pijlen links en rechts gaan naar de vorige en volgende
 foto, of laten een foto van het mozaïek komen of gaan. 1, 2 en 3 kiezen een
 andere manier, en Escape keert terug naar de pagina. Als u de muis beweegt,

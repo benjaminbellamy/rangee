@@ -34,7 +34,7 @@ pub const STYLE: &str = "
 window.slideshow { background-color: black; }
 window.slideshow button label { font-weight: normal; }
 splitbutton.slideshow label { font-weight: normal; }
-window.slideshow .credit {
+window.slideshow .credit, window.slideshow .place {
   padding: 12px 18px; border-radius: 12px; font-size: 120%;
   color: white; background-color: rgba(0, 0, 0, 0.45);
 }
@@ -105,6 +105,8 @@ pub struct Photo {
     pub album: PathBuf,
     /// Its name in the album, when its faces are to be looked up there.
     pub stem: Option<String>,
+    /// The name of the place it was taken at, when it is known.
+    pub taken_at: Option<String>,
 }
 
 /// A photo that was read, and where its faces are.
@@ -216,6 +218,11 @@ pub struct Slideshow {
     /// Tells what is heard, for a while.
     credit: gtk::Revealer,
     crediting: RefCell<Option<glib::SourceId>>,
+    /// Tells where the photo was taken. Not in the mosaic: of several
+    /// photos, nobody could say which one is meant.
+    place_name: gtk::Label,
+    /// The names of the places, in the order of the photos.
+    taken_at: Vec<Option<String>>,
     /// `None` once the window is closed: this ends the reading.
     ahead: RefCell<Option<ReadAhead<Read>>>,
 }
@@ -320,6 +327,15 @@ impl Slideshow {
         // Above the bar, which may be as wide as a small screen.
         credit.set_margin_bottom(96);
         overlay.add_overlay(&credit);
+        let place_name = gtk::Label::new(None);
+        place_name.add_css_class("place");
+        place_name.set_can_target(false);
+        place_name.set_visible(false);
+        place_name.set_halign(gtk::Align::End);
+        place_name.set_valign(gtk::Align::End);
+        place_name.set_margin_end(24);
+        place_name.set_margin_bottom(96);
+        overlay.add_overlay(&place_name);
         overlay.add_overlay(&bar);
         window.set_child(Some(&overlay));
 
@@ -341,6 +357,7 @@ impl Slideshow {
         });
         let (sent, read) = async_channel::unbounded();
         let paths = photos.iter().map(|photo| photo.path.clone()).collect();
+        let taken_at = photos.iter().map(|photo| photo.taken_at.clone()).collect();
         let kept_by: HashMap<PathBuf, (PathBuf, String)> = photos
             .into_iter()
             .filter_map(|photo| Some((photo.path, (photo.album, photo.stem?))))
@@ -383,6 +400,8 @@ impl Slideshow {
             player: RefCell::new(None),
             credit,
             crediting: RefCell::new(None),
+            place_name,
+            taken_at,
             ahead: RefCell::new(Some(ahead)),
         });
         show.connect(&before, &after, &close);
@@ -566,6 +585,9 @@ impl Slideshow {
         self.seen.replace(Some(photo));
         self.told
             .set_reveal_child(self.place.get() == self.titled.get());
+        let taken_at = self.taken_at[self.place.get()].as_deref();
+        self.place_name.set_text(taken_at.unwrap_or_default());
+        self.place_name.set_visible(taken_at.is_some());
         self.stack.set_transition_duration(taking);
         self.stack.set_visible_child(frame);
         self.left.set(self.stays);
@@ -612,6 +634,7 @@ impl Slideshow {
         self.waiting.set(false);
         self.seen.replace(None);
         self.told.set_reveal_child(false);
+        self.place_name.set_visible(false);
         if let Some(ahead) = self.ahead.borrow().as_ref() {
             ahead.forget();
         }

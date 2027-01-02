@@ -370,6 +370,9 @@ What is planned and not built yet, roughly in this order:
   categories, licence. A subject that Wikidata lacks is created there.
 - **Music for the slideshows**, under Creative Commons licences.
 - **macOS and Windows** versions.
+- **A map without the internet**: a rough map of the world and the names of
+  towns come with *rangée*. The detailed map is still used when there is a
+  connection.
 - **Help with Ollama**: install it from *rangée* and fetch a model that can
   look at pictures.
 - **The features YOU need**: this is free software, so [tell

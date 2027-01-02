@@ -304,9 +304,12 @@ impl Sound {
         }
     }
 
-    /// The sound of the system's sound theme that says it.
+    /// The sound of the system that says it.
     pub fn file(self) -> &'static str {
+        let macos = cfg!(target_os = "macos");
         match self {
+            Sound::ImportDone if macos => "/System/Library/Sounds/Glass.aiff",
+            Sound::Error if macos => "/System/Library/Sounds/Basso.aiff",
             Sound::ImportDone => "/usr/share/sounds/freedesktop/stereo/complete.oga",
             Sound::Error => "/usr/share/sounds/freedesktop/stereo/dialog-error.oga",
         }

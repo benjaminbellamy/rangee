@@ -832,7 +832,7 @@ fn drive_kind(root: &Path) -> DiskKind {
     if let Ok(disk) = rangee_core::disk::disk_of(root) {
         return disk.kind;
     }
-    if ["/run/media", "/media"]
+    if ["/run/media", "/media", "/Volumes"]
         .iter()
         .any(|of| root.starts_with(of))
     {
@@ -12865,10 +12865,9 @@ impl Ui {
                 }
             }
             Message::ShowDriveHealth(root) => {
-                // Nothing can be run as administrator from inside a Flatpak.
                 let mut runs: Vec<crate::health_window::Run> = Vec::new();
                 // A network folder has no drive to report on.
-                if !crate::health::sandboxed() && !is_remote(&root) {
+                if crate::health::can_ask_administrator() && !is_remote(&root) {
                     let of = root.clone();
                     runs.push((
                         tr("New report"),
@@ -12927,7 +12926,7 @@ impl Ui {
                     ),
                     Some(Box::new(move || Message::CheckCardFiles(of.clone()))),
                 )];
-                if !crate::health::sandboxed() {
+                if crate::health::can_ask_administrator() {
                     let of = card.clone();
                     runs.push((
                         tr("Check the whole card"),

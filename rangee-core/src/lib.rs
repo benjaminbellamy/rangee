@@ -81,6 +81,7 @@ pub mod synced;
 pub mod taken;
 pub mod tally;
 pub mod thumbs;
+pub mod towns;
 pub mod traced;
 pub mod verify;
 pub mod web_space;

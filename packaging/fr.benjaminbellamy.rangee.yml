@@ -11,7 +11,7 @@ sdk-extensions:
 command: rangee
 finish-args:
   - --share=ipc
-  # Asking the place-name service on the Import page.
+  # Online backup and sharing, messages, and the online map if turned on.
   - --share=network
   - --socket=wayland
   - --socket=fallback-x11

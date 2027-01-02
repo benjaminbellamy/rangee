@@ -76,7 +76,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="500.0" y="364" text-anchor="middle" fill="#7764d8">Servicios que consulta</text>
   <rect x="350" y="380" width="300" height="60" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
   <text x="500.0" y="406" text-anchor="middle" fill="#1f2328" font-weight="bold">OpenStreetMap</text>
-  <text x="500.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">mapa y nombres de lugares</text>
+  <text x="500.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">solo si lo activas</text>
   <rect x="350" y="455" width="300" height="60" rx="10" fill="#7764d8" fill-opacity="0.12" stroke="#7764d8" stroke-width="1.5"/>
   <text x="500.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Ollama</text>
   <text x="500.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">en tu equipo: pies de foto</text>

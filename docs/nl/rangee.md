@@ -92,9 +92,9 @@ Het berust op een paar keuzes:
   natuur: *rangée* importeert, controleert, bladert, zoekt, sorteert, vindt
   gezichten, schrijft bijschriften en kopieert naar een andere schijf, zonder
   enige verbinding. Alleen de online back-up en online delen hebben er
-  natuurlijk een nodig. Zonder verbinding wordt de kaart niet getekend, krijgen
-  nieuwe plaatsen geen naam en wacht het nieuws van *rangée*. Een LLM wordt één
-  keer gedownload en werkt daarna offline.
+  natuurlijk een nodig. Zelfs de wereldkaart en de plaatsnamen worden met
+  *rangée* meegeleverd. Een LLM wordt één keer gedownload en werkt daarna
+  offline.
 - **Niets verlaat de computer tenzij u erom vraagt.** Gezichten, kwaliteit
   en beschrijvingen worden op uw computer berekend. De uitzonderingen staan
   onder [Privacy en het netwerk](#privacy-en-het-netwerk).
@@ -1963,9 +1963,15 @@ gaan verloren.
 
 ## Plaatsen en de landkaart
 
-- Als een foto vermeldt waar ze is gemaakt, vraagt *rangée* een
-  plaatsnamendienst om de naam van de plaats, en bergt het de foto op onder
-  land, stad en wijk.
+- Als een foto vermeldt waar ze is gemaakt, bergt *rangée* haar op onder haar
+  land en haar plaats. Het vindt die zelf, tussen de 160.000 plaatsen die worden
+  meegeleverd: er wordt niets verstuurd en er is geen verbinding nodig.
+- Ook de landkaart wordt met *rangée* meegeleverd: landen, steden, grote wegen
+  en rivieren, in uw taal. Niemand komt te weten welke plaatsen u bekijkt.
+- Om de straten te zien en de wijk of het dorp te noemen, zet u **De online
+  kaart en plaatsnamen gebruiken** aan in de instellingen. De landkaart komt dan
+  van OpenStreetMap, en een plaatsnamendienst geeft de namen. Plaatsen die al
+  een naam hebben, houden die.
 - De **Landkaart** toont de foto’s waar ze zijn gemaakt. Foto’s die dicht
   bij elkaar liggen delen een cirkel die zegt met hoeveel ze zijn; een klik
   opent de plaats.
@@ -2734,14 +2740,12 @@ wanneer ze afwijken.
 
 *rangée* werkt zonder netwerk, met deze uitzonderingen:
 
-- **Plaatsnamen.** De posities van foto’s, afgerond op ongeveer een
-  kilometer, worden naar een plaatsnamendienst gestuurd (standaard
-  OpenStreetMap Nominatim), die antwoordt met de naam van elke plaats. Elke
-  plaats wordt één keer opgevraagd. Laat het adres in de instellingen leeg
-  om niets te versturen.
-- **De landkaart.** De afbeeldingen van de landkaart worden gedownload van
-  de tegelserver van OpenStreetMap, die zo te weten komt welke gebieden
-  worden bekeken.
+- **De online kaart en plaatsnamen**, alleen als u ze aanzet. De posities van
+  foto’s, afgerond op ongeveer een kilometer, worden dan naar een
+  plaatsnamendienst gestuurd (standaard OpenStreetMap Nominatim), die antwoordt
+  met de naam van elke plaats. Elke plaats wordt één keer opgevraagd. De
+  afbeeldingen van de landkaart worden gedownload van de tegelserver van
+  OpenStreetMap, die zo te weten komt welke gebieden worden bekeken.
 - **De berichten van *rangée*.** Eén keer per dag wordt een bestand gelezen op
   de website van *rangée*, die uw internetadres ziet. Er wordt niets
   verzonden. Een schakelaar in de instellingen zet dit uit.
@@ -2791,9 +2795,9 @@ tekenen.
   Commons**: de licentie, de tekst, het watermerk, de maximale grootte en de
   JPEG-kwaliteit van de gedeelde foto’s. Webpagina heeft ook de lijst van de
   gedeelde albums.
-- **Plaatsen**: de plaatsnamendienst, met een knop die de gebruikelijke
-  terugzet; of foto’s zonder positie er een lenen, en binnen hoeveel
-  minuten.
+- **Plaatsen**: of de landkaart en de plaatsnamen van het internet komen, in het
+  begin uit; daarna de plaatsnamendienst, met een knop die de gebruikelijke
+  terugzet; of foto’s zonder positie er een lenen, en binnen hoeveel minuten.
 - **Analyse**: welke vakjes bij het begin zijn aangevinkt op de pagina
   Importeren; hoe sterk foto’s op elkaar moeten lijken om bij elkaar te
   horen; de tabel met anamorfe objectieven.
@@ -2896,13 +2900,13 @@ waarmee *rangée* werkt, wat het gebruikt of waarop het is geprobeerd:
 - **Onlinediensten**: [OVHcloud](https://www.ovhcloud.com), [Amazon
   S3](https://aws.amazon.com/s3/), [Immich](https://immich.app),
   [Pixelfed](https://pixelfed.org), [Wikimedia
-  Commons](https://commons.wikimedia.org),
-  [Wikidata](https://www.wikidata.org),
+  Commons](https://commons.wikimedia.org), [Wikidata](https://www.wikidata.org),
   [Wikipedia](https://www.wikipedia.org),
   [WikiPortraits](https://wikiportraits.org),
   [OpenStreetMap](https://www.openstreetmap.org),
-  [Nominatim](https://nominatim.org), [GitHub](https://github.com), [Creative
-  Commons](https://creativecommons.org).
+  [Nominatim](https://nominatim.org), [Protomaps](https://protomaps.com),
+  [GeoNames](https://www.geonames.org), [Unicode](https://home.unicode.org),
+  [GitHub](https://github.com), [Creative Commons](https://creativecommons.org).
 - **AI**: [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
@@ -2944,6 +2948,10 @@ waarmee *rangée* werkt, wat het gebruikt of waarop het is geprobeerd:
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache 2.0).
 - **Kaarten en plaatsnamen**: © de bijdragers van
   [OpenStreetMap](https://www.openstreetmap.org/copyright)
-  ([ODbL](https://opendatacommons.org/licenses/odbl/)).
+  ([ODbL](https://opendatacommons.org/licenses/odbl/)), als tegels van
+  [Protomaps](https://protomaps.com). De lijst van plaatsen is die van
+  [GeoNames](https://www.geonames.org) ([CC BY
+  4.0](https://creativecommons.org/licenses/by/4.0/)), en enkele namen van
+  landen zijn die van de [Unicode CLDR](https://cldr.unicode.org).
 - **Woorden van de wachtwoordzinnen**: de Engelse lijst van [BIP
   39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).

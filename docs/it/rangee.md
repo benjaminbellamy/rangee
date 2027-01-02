@@ -91,9 +91,9 @@ Si basa su poche scelte:
 - **Funziona senza internet.** In treno, in aereo o in mezzo al nulla, *rangée*
   importa, verifica, sfoglia, cerca, ordina, trova i volti, scrive le didascalie
   e copia su un altro disco, senza nessuna connessione. Ne hanno bisogno solo il
-  backup online e la condivisione online, naturalmente. Senza, la mappa non
-  viene disegnata, i nuovi luoghi restano senza nome e le novità di *rangée*
-  aspettano. Un LLM si scarica una volta, poi funziona offline.
+  backup online e la condivisione online, naturalmente. Anche la mappa del mondo
+  e i nomi delle località sono forniti con *rangée*. Un LLM si scarica una
+  volta, poi funziona offline.
 - **Nulla esce dal computer se non su richiesta.** Volti, qualità e
   descrizioni vengono calcolati sul proprio computer. Le eccezioni sono
   indicate in [La riservatezza e la rete](#la-riservatezza-e-la-rete).
@@ -1918,9 +1918,15 @@ volti vanno persi.
 
 ## I luoghi e la mappa
 
-- Quando una foto dice dove è stata scattata, *rangée* chiede a un servizio
-  di nomi dei luoghi il nome del posto, e archivia la foto sotto paese,
-  città e quartiere.
+- Quando una foto dice dove è stata scattata, *rangée* la archivia sotto il suo
+  paese e la sua città. Li trova da solo, tra le 160.000 località fornite con il
+  programma: non viene inviato nulla e non serve alcuna connessione.
+- Anche la mappa è fornita con *rangée*: paesi, città, strade principali e
+  fiumi, nella propria lingua. Nessuno viene a sapere quali luoghi si guardano.
+- Per vedere le strade e dare il nome del quartiere o del paese, attivare
+  **Usare la mappa e i nomi dei luoghi online** nelle impostazioni. La mappa
+  viene allora da OpenStreetMap, e un servizio di nomi dei luoghi dà i nomi. I
+  luoghi che hanno già un nome lo conservano.
 - La **Mappa** mostra le foto dove sono state scattate. Le foto vicine tra
   loro condividono un cerchio che dice quante sono; un clic apre il
   luogo.
@@ -2684,14 +2690,12 @@ cartelle quando differiscono.
 
 *rangée* funziona senza rete, con queste eccezioni:
 
-- **I nomi dei luoghi.** Le posizioni delle foto, arrotondate a circa un
-  chilometro, vengono inviate a un servizio di nomi dei luoghi
-  (OpenStreetMap Nominatim, se non lo si cambia), che risponde con il nome
-  di ciascun luogo. Ogni luogo viene richiesto una sola volta. Lasciare
-  vuoto l'indirizzo nelle impostazioni per non inviare nulla.
-- **La mappa.** Le immagini della mappa vengono scaricate dal server di
-  tasselli di OpenStreetMap, che viene così a sapere quali zone vengono
-  guardate.
+- **La mappa e i nomi dei luoghi online**, solo se li si attiva. Le posizioni
+  delle foto, arrotondate a circa un chilometro, vengono allora inviate a un
+  servizio di nomi dei luoghi (OpenStreetMap Nominatim, se non lo si cambia),
+  che risponde con il nome di ciascun luogo. Ogni luogo viene richiesto una sola
+  volta. Le immagini della mappa vengono scaricate dal server di tasselli di
+  OpenStreetMap, che viene così a sapere quali zone vengono guardate.
 - **I messaggi di *rangée*.** Una volta al giorno viene letto un file sul sito
   di *rangée*, che vede l'indirizzo internet. Non viene inviato nulla. Un
   interruttore nelle impostazioni li disattiva.
@@ -2741,9 +2745,10 @@ una mappa.
   Commons**: la licenza, il testo, la filigrana, la dimensione massima e la
   qualità del JPEG delle foto condivise. Pagina web ha anche l'elenco degli
   album condivisi.
-- **Luoghi**: il servizio di nomi dei luoghi, con un pulsante che
-  ripristina quello abituale; se le foto senza posizione ne prendono una
-  in prestito, ed entro quanti minuti.
+- **Luoghi**: se la mappa e i nomi dei luoghi vengono da internet, all'inizio
+  disattivato; poi il servizio di nomi dei luoghi, con un pulsante che
+  ripristina quello abituale; se le foto senza posizione ne prendono una in
+  prestito, ed entro quanti minuti.
 - **Analisi**: quali caselle sono inizialmente spuntate nella pagina
   Importa; quanto le foto devono somigliarsi per stare insieme; la tabella
   degli obiettivi anamorfici.
@@ -2843,13 +2848,13 @@ rispettivi proprietari, e sono citati solo per dire con che cosa funziona
 - **Servizi online**: [OVHcloud](https://www.ovhcloud.com), [Amazon
   S3](https://aws.amazon.com/s3/), [Immich](https://immich.app),
   [Pixelfed](https://pixelfed.org), [Wikimedia
-  Commons](https://commons.wikimedia.org),
-  [Wikidata](https://www.wikidata.org),
+  Commons](https://commons.wikimedia.org), [Wikidata](https://www.wikidata.org),
   [Wikipedia](https://www.wikipedia.org),
   [WikiPortraits](https://wikiportraits.org),
   [OpenStreetMap](https://www.openstreetmap.org),
-  [Nominatim](https://nominatim.org), [GitHub](https://github.com), [Creative
-  Commons](https://creativecommons.org).
+  [Nominatim](https://nominatim.org), [Protomaps](https://protomaps.com),
+  [GeoNames](https://www.geonames.org), [Unicode](https://home.unicode.org),
+  [GitHub](https://github.com), [Creative Commons](https://creativecommons.org).
 - **IA**: [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
@@ -2891,6 +2896,10 @@ rispettivi proprietari, e sono citati solo per dire con che cosa funziona
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache 2.0).
 - **Mappe e nomi dei luoghi**: © i collaboratori di
   [OpenStreetMap](https://www.openstreetmap.org/copyright)
-  ([ODbL](https://opendatacommons.org/licenses/odbl/)).
+  ([ODbL](https://opendatacommons.org/licenses/odbl/)), in tasselli di
+  [Protomaps](https://protomaps.com). L'elenco delle località è quello di
+  [GeoNames](https://www.geonames.org) ([CC BY
+  4.0](https://creativecommons.org/licenses/by/4.0/)), e alcuni nomi di paesi
+  sono quelli del [CLDR di Unicode](https://cldr.unicode.org).
 - **Parole delle passphrase**: l'elenco inglese di [BIP
   39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).

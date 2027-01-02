@@ -2438,7 +2438,7 @@ msgstr ""
 msgid "Documentation"
 msgstr ""
 
-msgid "The map is not available: no OpenStreetMap source."
+msgid "The map is not available: {}"
 msgstr ""
 
 msgid "Show the photos taken here"
@@ -6110,10 +6110,16 @@ msgstr ""
 msgid "Stop backing up to this account"
 msgstr ""
 
-msgid "Place names"
+msgid "Map and place names"
 msgstr ""
 
-msgid "Your photos only hold numbers for where they were taken: this service turns them into names, such as “Paris”. Leave it empty to send nothing"
+msgid "To see the streets, and to name the district or the village of each photo. OpenStreetMap then learns which areas you look at and, to within about a kilometre, where your photos were taken"
+msgstr ""
+
+msgid "Use the online map and place names"
+msgstr ""
+
+msgid "Your photos only hold numbers for where they were taken: this service turns them into names, such as “Paris”"
 msgstr ""
 
 msgid "Put back the address of the usual service, of OpenStreetMap"
@@ -6122,7 +6128,7 @@ msgstr ""
 msgid "Service asked for place names"
 msgstr ""
 
-msgid "rangée sends the positions of the photos of a source, and of those in the import library, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept in the import library. Leave this empty to send nothing. Names from the default service are"
+msgid "Off: rangée uses the map and the towns that come with it. Nothing is sent, and no connection is needed. On: the map comes from OpenStreetMap, and the positions of the photos, rounded to about a kilometre, are sent to this service, which answers with the name of each place. Places that already have a name keep it. The data is"
 msgstr ""
 
 msgid "Photos without a position"
@@ -6671,9 +6677,6 @@ msgstr ""
 msgid "Small pictures are no longer read: close rangée and open it again."
 msgstr ""
 
-msgid "Place names are turned off in the settings: type coordinates instead"
-msgstr ""
-
 msgid "no place found by that name"
 msgstr ""
 
@@ -6962,6 +6965,9 @@ msgstr ""
 msgid "Set the position"
 msgstr ""
 
+msgid "Type coordinates, such as 48.8822, 2.3372, or a town, such as Rome, or Rome, Italy."
+msgstr ""
+
 msgid "Type coordinates, such as 48.8822, 2.3372, or a place name, such as Pigalle, Paris."
 msgstr ""
 
@@ -7221,6 +7227,9 @@ msgid "Stop: what is left to do for this album is not done"
 msgstr ""
 
 msgid "Waiting"
+msgstr ""
+
+msgid "Place names"
 msgstr ""
 
 msgid "“{}” is no longer connected"

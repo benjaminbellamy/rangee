@@ -711,6 +711,7 @@ pub enum Message {
         name: String,
     },
     PlaceServiceChanged(String),
+    OnlinePlacesChosen(bool),
     /// A category of the left panel, or a line with lines under it, is to
     /// be folded or unfolded.
     ToggleFold(Fold),

@@ -165,7 +165,7 @@ link(700, 230, 757, 230, GREEN)
 # Sharing is its own area: a place photos are shared on keeps no library.
 group(30, 380, 300, YELLOW, "Where photos are shared", [(["Immich, Pixelfed", "the photos you chose"], False), (["Album as a web page", "your S3 or FTP storage"], False), (["Wikimedia Commons", "planned"], True)])
 link(315, 260, 315, 344, YELLOW)
-group(350, 380, 300, PURPLE, "Services it asks", [(["OpenStreetMap", "map and names of places"], False), (["Ollama", "on your computer: captions"], False)])
+group(350, 380, 300, PURPLE, "Services it asks", [(["OpenStreetMap", "only if you turn it on"], False), (["Ollama", "on your computer: captions"], False)])
 link(500, 260, 500, 344, PURPLE)
 group(670, 380, 300, TEAL, "Software it works with", [(["darktable, GIMP", "develop and edit"], False), (["Any XMP software", "reads your stars and keywords"], False), (["sha256sum, sqlite3, exiftool", "read a folder without rangée"], False)])
 link(685, 260, 685, 344, TEAL)

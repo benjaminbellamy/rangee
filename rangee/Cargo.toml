@@ -8,6 +8,7 @@ license.workspace = true
 async-channel = "2.5.0"
 chrono = "0.4.46"
 gettext-rs = { version = "0.9.0", features = ["gettext-system"] }
+flate2 = "1.1.11"
 gtk = { package = "gtk4", version = "0.11.5", features = ["v4_22"] }
 gst = { package = "gstreamer", version = "0.25.4" }
 gst_app = { package = "gstreamer-app", version = "0.25.2" }
@@ -15,7 +16,7 @@ adw = { package = "libadwaita", version = "0.9.2", features = ["v1_7"] }
 rangee-core = { version = "0.1.0", path = "../rangee-core" }
 # For the letters rangée carries: GTK does not turn on what adds a font file.
 pango = { version = "0.22.9", features = ["v1_56"] }
-shumate = { version = "0.8.1", package = "libshumate" }
+shumate = { version = "0.8.1", package = "libshumate", features = ["v1_2"] }
 serde_json = "1.0.157"
 sourceview5 = { version = "0.11.3", features = ["v5_18"] }
 

@@ -1,5 +1,6 @@
-//! Names of the places photos were taken at, asked from an OpenStreetMap
-//! Nominatim service. Answers are kept on the drive (see
+//! Names of the places photos were taken at: from the towns that come with
+//! rangée, or, if the user prefers, asked from an OpenStreetMap Nominatim
+//! service. Names are kept on the drive (see
 //! [`crate::library_db::Library::place_name`]): a place is asked about once.
 
 use std::sync::Mutex;
@@ -8,14 +9,21 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
-use crate::{Error, Result};
+use crate::{Error, Result, towns};
 
 /// The public service of the OpenStreetMap Foundation. Its usage policy
 /// asks that an application can be pointed elsewhere without an update, so
 /// this is only a default.
 pub const DEFAULT_SERVICE: &str = "https://nominatim.openstreetmap.org/reverse";
-/// To show wherever the names are shown, as the data's licence requires.
-pub const ATTRIBUTION: &str = "© OpenStreetMap contributors";
+
+/// Whom the names come from, to show wherever they are, as the licence of
+/// the data requires. An empty `service` is the towns of rangée.
+pub fn attribution(service: &str) -> &'static str {
+    match service.is_empty() {
+        true => "© OpenStreetMap contributors, GeoNames",
+        false => "© OpenStreetMap contributors",
+    }
+}
 
 /// The public service accepts one request per second at most.
 const PAUSE: Duration = Duration::from_millis(1100);
@@ -75,9 +83,11 @@ impl PlaceName {
     }
 }
 
-/// Asks a service for place names, never faster than it accepts.
+/// Names places and finds them: among the towns that come with rangée, or
+/// by a service, never asked faster than it accepts.
 pub struct Lookup {
     agent: ureq::Agent,
+    /// Empty: none is asked.
     service: String,
     language: String,
 }
@@ -89,7 +99,7 @@ static ASKED: Mutex<Option<Instant>> = Mutex::new(None);
 impl Lookup {
     /// `identity` names the application to the service, which refuses the
     /// stock names of HTTP libraries. Names come in `language` when the
-    /// service has them.
+    /// service has them. Without a `service`, nothing goes over the network.
     pub fn new(service: &str, identity: &str, language: &str) -> Lookup {
         let agent = ureq::Agent::config_builder()
             .user_agent(identity)
@@ -106,6 +116,9 @@ impl Lookup {
     /// The name of the place; an unknown one when the service knows none
     /// there. Only the rounded position is sent.
     pub fn name(&mut self, place: PlaceKey) -> Result<PlaceName> {
+        if self.service.is_empty() {
+            return Ok(towns::name(place.degrees(), &self.language));
+        }
         wait_for_a_turn();
         let (latitude, longitude) = place.degrees();
         let failed = |error: ureq::Error| Error::PlaceService(error.to_string());
@@ -129,6 +142,9 @@ impl Lookup {
     /// degrees; `None` when the service knows no such place. The name is
     /// sent as typed.
     pub fn find(&mut self, name: &str) -> Result<Option<(f64, f64)>> {
+        if self.service.is_empty() {
+            return Ok(towns::find(name));
+        }
         // The service is set by the address that names places; the one
         // that finds them is beside it.
         let Some(base) = self.service.strip_suffix("/reverse") else {
@@ -229,6 +245,16 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn without_a_service_the_towns_of_rangee_answer() {
+        let mut lookup = Lookup::new("", "test", "fr");
+        let geneva = lookup.find("Geneva").unwrap().expect("a town");
+        assert_eq!(
+            lookup.name(PlaceKey::of(geneva)).unwrap(),
+            name("Suisse", "Genève", "")
+        );
+    }
 
     fn name(country: &str, city: &str, district: &str) -> PlaceName {
         PlaceName {

@@ -155,9 +155,9 @@ you write.
   connection, nor on a company: on a train, on a plane or in the middle of
   nowhere, *rangée* imports, checks, browses, searches, sorts, finds faces,
   writes captions and copies to another disk, with no connection at all. Only
-  online backup and online sharing need one, of course. Without one, the map is
-  not drawn, new places get no name and the news of *rangée* waits. An LLM is
-  downloaded once, then works offline.
+  online backup and online sharing need one, of course. Even the map of the
+  world and the names of towns come with *rangée*. An LLM is downloaded once,
+  then works offline.
 - **Why every copy is read back and compared.** A bad copy or a dying disk
   loses photos without a word. A card is erased only of what is proven
   copied, and a file that changes years later is found.
@@ -370,9 +370,6 @@ What is planned and not built yet, roughly in this order:
   categories, licence. A subject that Wikidata lacks is created there.
 - **Music for the slideshows**, under Creative Commons licences.
 - **macOS and Windows** versions.
-- **A map without the internet**: a rough map of the world and the names of
-  towns come with *rangée*. The detailed map is still used when there is a
-  connection.
 - **Help with Ollama**: install it from *rangée* and fetch a model that can
   look at pictures.
 - **The features YOU need**: this is free software, so [tell
@@ -439,16 +436,17 @@ For some features only:
   [Pixelfed](https://pixelfed.org) account, to share photos.
 - An S3-compatible storage of yours, or your server by SFTP, FTPS or FTP, to
   back up online and to share albums as a web page.
-- The network, for the map (OpenStreetMap tiles) and the names of places
-  (Nominatim). The documentation lists all that goes over the network.
+- The network, only for what is online: backup, sharing, messages and, if you
+  turn them on, the online map and place names. The documentation lists all
+  that goes over the network.
 
 Rust packages, fetched by Cargo:
 
 - `rangee`: `gtk4`, `libadwaita`, `libshumate`, `gstreamer`,
-  `gstreamer-app`, `async-channel`, `chrono`, `gettext-rs`, `oo7`,
-  `serde_json`, `sourceview5`, and `glib-build-tools` to build.
+  `gstreamer-app`, `async-channel`, `chrono`, `flate2`, `gettext-rs`,
+  `oo7`, `serde_json`, `sourceview5`, and `glib-build-tools` to build.
 - `rangee-core`: `age`, `base64`, `chrono`, `fast_image_resize`,
-  `getrandom`, `gphoto2`, `hmac`, `jpeg-decoder`, `jpeg-encoder`,
+  `flate2`, `getrandom`, `gphoto2`, `hmac`, `jpeg-decoder`, `jpeg-encoder`,
   `kamadak-exif`, `libc`, `libheif-rs`, `mlua` (it brings Lua 5.4),
   `roxmltree`, `rusqlite`, `russh`, `russh-sftp`, `serde_json`, `sha1`,
   `sha2`, `suppaftp`, `thiserror`, `tokio`, `tract-onnx`, `tract-tflite`,
@@ -457,7 +455,9 @@ Rust packages, fetched by Cargo:
 
 `Cargo.toml` and `Cargo.lock` give their versions. The three models that find
 faces and the three that read text, in `rangee-core/models`, are compiled
-into the program.
+into the program. So are the map of the world, `rangee/data/world.map`, and the
+towns, in `rangee-core/places`; `packaging/world-map.py` and
+`packaging/towns.py` make them.
 
 To make the packages: `python3`, `dpkg-deb` and `dpkg-shlibdeps` for the
 `.deb`; `flatpak-builder`, the GNOME 50 SDK and its Rust and LLVM 21
@@ -611,13 +611,13 @@ what it was tried on:
 - **Online services**: [OVHcloud](https://www.ovhcloud.com), [Amazon
   S3](https://aws.amazon.com/s3/), [Immich](https://immich.app),
   [Pixelfed](https://pixelfed.org), [Wikimedia
-  Commons](https://commons.wikimedia.org),
-  [Wikidata](https://www.wikidata.org),
+  Commons](https://commons.wikimedia.org), [Wikidata](https://www.wikidata.org),
   [Wikipedia](https://www.wikipedia.org),
   [WikiPortraits](https://wikiportraits.org),
   [OpenStreetMap](https://www.openstreetmap.org),
-  [Nominatim](https://nominatim.org), [GitHub](https://github.com), [Creative
-  Commons](https://creativecommons.org).
+  [Nominatim](https://nominatim.org), [Protomaps](https://protomaps.com),
+  [GeoNames](https://www.geonames.org), [Unicode](https://home.unicode.org),
+  [GitHub](https://github.com), [Creative Commons](https://creativecommons.org).
 - **AI**: [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
@@ -659,6 +659,10 @@ what it was tried on:
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache 2.0).
 - **Maps and names of places**: © the contributors of
   [OpenStreetMap](https://www.openstreetmap.org/copyright)
-  ([ODbL](https://opendatacommons.org/licenses/odbl/)).
+  ([ODbL](https://opendatacommons.org/licenses/odbl/)), as tiles by
+  [Protomaps](https://protomaps.com). The list of towns is that of
+  [GeoNames](https://www.geonames.org) ([CC BY
+  4.0](https://creativecommons.org/licenses/by/4.0/)), and some names of
+  countries are those of the [Unicode CLDR](https://cldr.unicode.org).
 - **Words of the passphrases**: the English list of [BIP
   39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).

@@ -2444,8 +2444,8 @@ msgstr "El siguiente (Intro)"
 msgid "Documentation"
 msgstr "Documentación"
 
-msgid "The map is not available: no OpenStreetMap source."
-msgstr "El mapa no está disponible: no hay ninguna fuente de OpenStreetMap."
+msgid "The map is not available: {}"
+msgstr "El mapa no está disponible: {}"
 
 msgid "Show the photos taken here"
 msgstr "Mostrar las fotos tomadas aquí"
@@ -6116,11 +6116,17 @@ msgstr "Para OVH, rangée usa sus precios públicos de diciembre de 2026, sin im
 msgid "Stop backing up to this account"
 msgstr "Dejar de hacer copias en esta cuenta"
 
-msgid "Place names"
-msgstr "Nombres de lugares"
+msgid "Map and place names"
+msgstr "Mapa y nombres de lugares"
 
-msgid "Your photos only hold numbers for where they were taken: this service turns them into names, such as “Paris”. Leave it empty to send nothing"
-msgstr "Tus fotos solo guardan números para decir dónde se hicieron: este servicio los convierte en nombres, como «París». Déjalo vacío para no enviar nada"
+msgid "To see the streets, and to name the district or the village of each photo. OpenStreetMap then learns which areas you look at and, to within about a kilometre, where your photos were taken"
+msgstr "Para ver las calles y dar el nombre del barrio o del pueblo de cada foto. OpenStreetMap sabe entonces qué zonas miras y, con un margen de un kilómetro aproximadamente, dónde se hicieron tus fotos"
+
+msgid "Use the online map and place names"
+msgstr "Usar el mapa y los nombres de lugares en línea"
+
+msgid "Your photos only hold numbers for where they were taken: this service turns them into names, such as “Paris”"
+msgstr "Tus fotos solo llevan números para decir dónde se hicieron: este servicio los convierte en nombres, como «París»"
 
 msgid "Put back the address of the usual service, of OpenStreetMap"
 msgstr "Volver a poner la dirección del servicio habitual, el de OpenStreetMap"
@@ -6128,8 +6134,8 @@ msgstr "Volver a poner la dirección del servicio habitual, el de OpenStreetMap"
 msgid "Service asked for place names"
 msgstr "Servicio consultado para los nombres de lugares"
 
-msgid "rangée sends the positions of the photos of a source, and of those in the import library, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept in the import library. Leave this empty to send nothing. Names from the default service are"
-msgstr "rangée envía a este servicio las posiciones de las fotos de un origen, y de las que están en la fototeca de importación, redondeadas a un kilómetro aproximadamente, y este responde con el nombre de cada lugar. Cada lugar se consulta una sola vez: la respuesta se guarda en la fototeca de importación. Deja este campo vacío para no enviar nada. Los nombres del servicio predeterminado son"
+msgid "Off: rangée uses the map and the towns that come with it. Nothing is sent, and no connection is needed. On: the map comes from OpenStreetMap, and the positions of the photos, rounded to about a kilometre, are sent to this service, which answers with the name of each place. Places that already have a name keep it. The data is"
+msgstr "Desactivado: rangée usa el mapa y las poblaciones que trae consigo. No se envía nada y no hace falta conexión. Activado: el mapa viene de OpenStreetMap, y las posiciones de las fotos, redondeadas a un kilómetro aproximadamente, se envían a este servicio, que responde con el nombre de cada lugar. Los lugares que ya tienen nombre lo conservan. Los datos son"
 
 msgid "Photos without a position"
 msgstr "Fotos sin posición"
@@ -6677,9 +6683,6 @@ msgstr "Sin vista previa"
 msgid "Small pictures are no longer read: close rangée and open it again."
 msgstr "Las miniaturas ya no se leen: cierra rangée y ábrelo de nuevo."
 
-msgid "Place names are turned off in the settings: type coordinates instead"
-msgstr "Los nombres de lugares están desactivados en la configuración: escribe coordenadas en su lugar"
-
 msgid "no place found by that name"
 msgstr "no se ha encontrado ningún lugar con ese nombre"
 
@@ -6968,6 +6971,9 @@ msgstr "Ninguna fototeca"
 msgid "Set the position"
 msgstr "Fijar la posición"
 
+msgid "Type coordinates, such as 48.8822, 2.3372, or a town, such as Rome, or Rome, Italy."
+msgstr "Escribe unas coordenadas, como 48.8822, 2.3372, o una población, como Roma, o Roma, Italia."
+
 msgid "Type coordinates, such as 48.8822, 2.3372, or a place name, such as Pigalle, Paris."
 msgstr "Escribe unas coordenadas, como 48.8822, 2.3372, o un nombre de lugar, como Pigalle, París."
 
@@ -7228,6 +7234,9 @@ msgstr "Detener: lo que queda por hacer en este álbum no se hace"
 
 msgid "Waiting"
 msgstr "En espera"
+
+msgid "Place names"
+msgstr "Nombres de lugares"
 
 msgid "“{}” is no longer connected"
 msgstr "«{}» ya no está conectada"

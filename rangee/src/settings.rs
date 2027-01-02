@@ -43,6 +43,7 @@ const LANGUAGE: &str = "language";
 const MANUAL_LANGUAGE: &str = "manual-language";
 const DEFAULT_ACTION: &str = "default-action";
 const PLACE_SERVICE: &str = "place-service";
+const ONLINE_PLACES: &str = "online-places";
 const IMPORT_BY_PLACE: &str = "import-by-place";
 const IMPORT_PICTURES: &str = "import-pictures";
 const IMPORT_RAWS: &str = "import-raws";
@@ -1013,8 +1014,30 @@ impl Settings {
         self.save()
     }
 
-    /// The address of the service asked for place names. Empty: none is
-    /// asked. Absent until the user changes it: the public OpenStreetMap one.
+    /// Whether the map and the names of places come from the internet,
+    /// rather than from what rangée carries.
+    pub fn online_places(&self) -> bool {
+        // Absent until the user chooses: off, so that nobody learns where
+        // the photos were taken.
+        self.file.boolean(GROUP, ONLINE_PLACES).unwrap_or(false)
+    }
+
+    pub fn set_online_places(&self, online: bool) -> Result<(), glib::Error> {
+        self.file.set_boolean(GROUP, ONLINE_PLACES, online);
+        self.save()
+    }
+
+    /// The service to ask for place names now; empty: none, the towns of
+    /// rangée name them.
+    pub fn asked_place_service(&self) -> String {
+        match self.online_places() {
+            true => self.place_service(),
+            false => String::new(),
+        }
+    }
+
+    /// The address of the service asked for place names, when online.
+    /// Absent until the user changes it: the public OpenStreetMap one.
     pub fn place_service(&self) -> String {
         self.file
             .string(GROUP, PLACE_SERVICE)

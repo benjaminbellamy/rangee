@@ -92,6 +92,7 @@ mod tasks;
 mod translations;
 mod trash_window;
 mod window;
+mod world_map;
 mod zoom;
 
 use std::path::PathBuf;

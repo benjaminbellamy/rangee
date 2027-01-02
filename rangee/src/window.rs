@@ -45,7 +45,7 @@ use rangee_core::metadata::{Details, Thumbnail};
 use rangee_core::names::validate_album_name;
 use rangee_core::news::{Kind as NewsKind, News};
 use rangee_core::photo_challenge::{self, Challenge};
-use rangee_core::places::{ATTRIBUTION, PlaceKey, PlaceName, parse_position};
+use rangee_core::places::{PlaceKey, PlaceName, attribution, parse_position};
 use rangee_core::publish::{Files, Published, SharedTogether, shared_together};
 use rangee_core::queue::{self, Job, Queue};
 use rangee_core::scan::{DCIM, Kind, SourceFile, Takes};
@@ -9695,7 +9695,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     }
     // Where the selected photos were taken: put in its section of the
     // lines each time they are filled, and scrolled with them.
-    let info_map = crate::map::SmallMap::new(&sender);
+    let info_map = crate::map::SmallMap::new(&sender, settings.online_places());
     let info_scroller = scrolled(&info_lines);
     info_scroller.set_hexpand(false);
     info_scroller.set_width_request(crate::settings::NARROWEST_INFO);
@@ -9765,7 +9765,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     stack.add_named(&import.page, Some("import"));
     let verify = build_verify_page(&sender);
     stack.add_named(&scrolled(&verify.page), Some("verify"));
-    let map = MapPage::new(&sender);
+    let map = MapPage::new(&sender, settings.online_places());
     if let Some(map) = &map {
         stack.add_named(map.widget(), Some("map"));
     }
@@ -10654,11 +10654,27 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     );
 
     let table = tab("places", tr("Places"));
-    table.heading(&tr("Place names"));
+    table.heading(&tr("Map and place names"));
+    let online_places = gtk::Switch::new();
+    online_places.set_tooltip_text(Some(&tr(
+        "To see the streets, and to name the district or the village of each photo. OpenStreetMap then learns which areas you look at and, to within about a kilometre, where your photos were taken",
+    )));
+    online_places.set_halign(gtk::Align::Start);
+    online_places.set_valign(gtk::Align::Center);
+    online_places.set_active(settings.online_places());
+    let chosen = sender.clone();
+    online_places.connect_active_notify(move |switch| {
+        post(&chosen, Message::OnlinePlacesChosen(switch.is_active()));
+    });
+    setting_line(
+        &table,
+        &left_label(&tr("Use the online map and place names"), None),
+        &online_places,
+    );
     let place_service = gtk::Entry::new();
     place_service.set_text(&settings.place_service());
     place_service.set_tooltip_text(Some(&tr(
-        "Your photos only hold numbers for where they were taken: this service turns them into names, such as “Paris”. Leave it empty to send nothing",
+        "Your photos only hold numbers for where they were taken: this service turns them into names, such as “Paris”",
     )));
     place_service.set_width_chars(44);
     let changed = sender.clone();
@@ -10677,6 +10693,10 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     let service_line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     service_line.append(&place_service);
     service_line.append(&usual_service);
+    online_places
+        .bind_property("active", &service_line, "sensitive")
+        .sync_create()
+        .build();
     setting_line(
         &table,
         &left_label(&tr("Service asked for place names"), None),
@@ -10685,10 +10705,11 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&format!(
-            "{} {ATTRIBUTION}.",
+            "{} {}.",
             tr(
-                "rangée sends the positions of the photos of a source, and of those in the import library, rounded to about a kilometre, to this service, which answers with the name of each place. Each place is asked once: the answer is kept in the import library. Leave this empty to send nothing. Names from the default service are",
+                "Off: rangée uses the map and the towns that come with it. Nothing is sent, and no connection is needed. On: the map comes from OpenStreetMap, and the positions of the photos, rounded to about a kilometre, are sent to this service, which answers with the name of each place. Places that already have a name keep it. The data is",
             ),
+            attribution(""),
         )),
     );
     table.heading(&tr("Photos without a position"));
@@ -12830,6 +12851,17 @@ impl Ui {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
                 }
             }
+            Message::OnlinePlacesChosen(online) => {
+                if let Err(error) = self.settings.set_online_places(online) {
+                    self.say(&format!("{}: {error}", tr("Could not save the settings")));
+                }
+                if let Some(map) = &self.map {
+                    map.use_online(online);
+                }
+                if let Some(map) = &self.info_map {
+                    map.use_online(online);
+                }
+            }
             Message::ToldChosen(kind, told) => {
                 if let Err(error) = self.settings.set_tells(kind, told) {
                     self.say(&format!("{}: {error}", tr("Could not save the settings")));
@@ -13489,22 +13521,14 @@ impl Ui {
                 if let Some(position) = parse_position(&text) {
                     self.decide(&[(album, stem, PositionChoice::ByHand(position))]);
                 } else {
-                    let service = self.settings.place_service();
-                    if service.is_empty() {
-                        self.say(&tr(
-                            "Place names are turned off in the settings: type coordinates instead",
-                        ));
-                    } else {
-                        let language = self.place_language();
-                        tasks::spawn_find_place(
-                            self.sender.clone(),
-                            service,
-                            language,
-                            album,
-                            stem,
-                            text,
-                        );
-                    }
+                    tasks::spawn_find_place(
+                        self.sender.clone(),
+                        self.settings.asked_place_service(),
+                        self.place_language(),
+                        album,
+                        stem,
+                        text,
+                    );
                 }
             }
             Message::PlaceFound {
@@ -17479,14 +17503,24 @@ impl Ui {
             let listed = row.borrow::<ListedPhoto>();
             (listed.photo.album.clone(), listed.photo.stem.clone())
         };
+        let service = self.settings.asked_place_service();
         let dialog = adw::AlertDialog::new(
             Some(&format!("{} — {stem}", tr("Set the position"))),
             Some(&format!(
-                "{}\n\n{} {ATTRIBUTION}",
-                tr(
-                    "Type coordinates, such as 48.8822, 2.3372, or a place name, such as Pigalle, Paris."
-                ),
-                tr("A place name is sent to the place-name service to find where it is.")
+                "{} {}",
+                match service.is_empty() {
+                    true => tr(
+                        "Type coordinates, such as 48.8822, 2.3372, or a town, such as Rome, or Rome, Italy.",
+                    ),
+                    false => format!(
+                        "{}\n\n{}",
+                        tr(
+                            "Type coordinates, such as 48.8822, 2.3372, or a place name, such as Pigalle, Paris."
+                        ),
+                        tr("A place name is sent to the place-name service to find where it is.")
+                    ),
+                },
+                attribution(&service)
             )),
         );
         let entry = gtk::Entry::new();
@@ -20273,17 +20307,16 @@ impl Ui {
     }
 
     /// Starts naming the places of the drive's photos that were never asked
-    /// about, if there are any and the service is set.
+    /// about, if there are any.
     fn name_places(&self) {
-        let service = self.settings.place_service();
+        let service = self.settings.asked_place_service();
         let language = self.place_language();
         let root = {
             let state = self.state.borrow();
             let Some(library) = &state.library else {
                 return;
             };
-            if service.is_empty()
-                || state.naming_places
+            if state.naming_places
                 || state.naming_gave_up
                 || self
                     .checked(library.importing().places_to_name(&language))
@@ -20294,7 +20327,7 @@ impl Ui {
             library.importing().root().to_path_buf()
         };
         self.state.borrow_mut().naming_places = true;
-        let title = format!("{} — {ATTRIBUTION}", tr("Place names"));
+        let title = format!("{} — {}", tr("Place names"), attribution(&service));
         let (task, cancel) = self.add_task(&title, false);
         self.by_itself(task);
         tasks::spawn_name_places(self.sender.clone(), task, root, service, language, cancel);
@@ -27241,13 +27274,11 @@ impl Ui {
             }
         });
         table.add_controller(paint);
-        let service = self.settings.place_service();
-        let naming = (!places.is_empty() && !service.is_empty())
-            .then(|| self.library_root())
-            .flatten();
+        let service = self.settings.asked_place_service();
+        let naming = (!places.is_empty()).then(|| self.library_root()).flatten();
         if naming.is_some() {
             let attribution = left_label(
-                &format!("{} {ATTRIBUTION}", tr("Place names")),
+                &format!("{} {}", tr("Place names"), attribution(&service)),
                 Some("dim-label"),
             );
             attribution.set_xalign(1.0);

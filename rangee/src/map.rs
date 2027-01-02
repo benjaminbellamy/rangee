@@ -2,23 +2,26 @@
 //! Photos close to each other on the screen share one circle that tells how
 //! many they are; a photo alone is shown in its circle.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Duration;
 
 use async_channel::Sender;
 use gettextrs::gettext as tr;
-use gtk::gdk;
+use gtk::{gdk, glib};
 use rangee_core::library_db::MapPhoto;
 use rangee_core::places::PlaceName;
 use shumate::prelude::*;
 
+use crate::keywords;
 use crate::message::{Message, post};
 use crate::place::Place;
 use crate::tasks;
+use crate::world_map;
 
 /// Photos closer than this on the screen, in pixels, share a circle.
 const CELL: f64 = 96.0;
@@ -31,6 +34,11 @@ const FRAME_MARGIN: f64 = 80.0;
 const ZOOM_IN: f64 = 2.0;
 /// Closer than the tiles of OpenStreetMap go is of no use.
 const MAX_ZOOM: f64 = 18.0;
+/// Without a move for that long, the map is still.
+const STILL_AFTER: Duration = Duration::from_millis(100);
+/// Closer than this, the map of rangée has little left to show around a
+/// photo. The user can still go closer, to part photos.
+const OFFLINE_ZOOM: f64 = 8.0;
 
 /// A position on the flat map the tiles draw: both from 0 to 1, from the
 /// west to the east and from the north to the south.
@@ -167,27 +175,82 @@ pub fn frame(positions: &[(f64, f64)], width: f64, height: f64) -> Option<((f64,
     Some((round(((west + east) / 2.0, (north + south) / 2.0)), zoom))
 }
 
-/// A map of OpenStreetMap with a layer for markers; `None` when it cannot
+/// The map of the world with a layer for markers; `None` when it cannot
 /// be built, which is said in the Log.
-fn osm_map(
+fn map_with_markers(
     sender: &Sender<Message>,
+    online: &Rc<Cell<bool>>,
 ) -> Option<(shumate::SimpleMap, shumate::Viewport, shumate::MarkerLayer)> {
-    // The tile server asks each program to say who it is.
-    shumate::functions::set_user_agent(Some(&format!("Rangee/{}", env!("CARGO_PKG_VERSION"))));
     let map = shumate::SimpleMap::new();
-    let source =
-        shumate::MapSourceRegistry::with_defaults().by_id(shumate::MAP_SOURCE_OSM_MAPNIK.as_str());
-    let (Some(source), Some(viewport)) = (source, map.viewport()) else {
-        post(
-            sender,
-            Message::Log(tr("The map is not available: no OpenStreetMap source.")),
-        );
+    let viewport = map.viewport()?;
+    let themes = adw::StyleManager::default();
+    if !draw_world(&map, online.get(), sender) {
         return None;
-    };
-    map.set_map_source(Some(&source));
+    }
+    let (weak, told, online) = (map.downgrade(), sender.clone(), online.clone());
+    themes.connect_dark_notify(move |_| {
+        if let Some(map) = weak.upgrade() {
+            draw_world(&map, online.get(), &told);
+        }
+    });
+    draw_once_still(&viewport);
     let layer = shumate::MarkerLayer::new(&viewport);
     map.add_overlay_layer(&layer);
     Some((map, viewport, layer))
+}
+
+/// Has the map drawn again once it no longer moves. After a jump, the map
+/// library waits for the next frame to draw the closer tiles; when two frames
+/// fall at the same time, it forgets to, and the map stays blurred.
+fn draw_once_still(viewport: &shumate::Viewport) {
+    let waiting: Rc<RefCell<Option<glib::SourceId>>> = Rc::default();
+    for moved in ["latitude", "longitude", "zoom-level"] {
+        let waiting = waiting.clone();
+        viewport.connect_notify_local(Some(moved), move |viewport, _| {
+            if let Some(earlier) = waiting.take() {
+                earlier.remove();
+            }
+            let (viewport, done) = (viewport.downgrade(), waiting.clone());
+            let wait = glib::timeout_add_local_once(STILL_AFTER, move || {
+                done.take();
+                if let Some(viewport) = viewport.upgrade() {
+                    // Any property does: the map only looks again.
+                    viewport.notify("min-zoom-level");
+                }
+            });
+            waiting.replace(Some(wait));
+        });
+    }
+}
+
+/// Puts the world behind the markers: the map of rangée, or that of
+/// OpenStreetMap when the user wants it `online`. Whether it could, as the
+/// Log says otherwise.
+fn draw_world(map: &shumate::SimpleMap, online: bool, sender: &Sender<Message>) -> bool {
+    let dark = adw::StyleManager::default().is_dark();
+    let source = match online {
+        true => Ok(openstreetmap()),
+        false => world_map::source(keywords::language(), dark).map(Cast::upcast),
+    };
+    match source {
+        Ok(source) => map.set_map_source(Some(&source)),
+        Err(error) => {
+            let failed = tr("The map is not available: {}");
+            let failed = failed.replacen("{}", error.message(), 1);
+            post(sender, Message::Log(failed));
+            return false;
+        }
+    }
+    true
+}
+
+/// The map of OpenStreetMap, asked from its server as it is looked at.
+fn openstreetmap() -> shumate::MapSource {
+    // The tile server asks each program to say who it is.
+    shumate::functions::set_user_agent(Some(&format!("Rangee/{}", env!("CARGO_PKG_VERSION"))));
+    shumate::MapSourceRegistry::with_defaults()
+        .by_id(shumate::MAP_SOURCE_OSM_MAPNIK.as_str())
+        .expect("the map library knows OpenStreetMap")
 }
 
 /// How close the small map gets to a photo alone: its neighbourhood.
@@ -197,23 +260,34 @@ const SMALL_MAP_HEIGHT: i32 = 220;
 /// The small map of the panel about the selected photos: a pin where each
 /// was taken.
 pub struct SmallMap {
+    sender: Sender<Message>,
+    online: Rc<Cell<bool>>,
     map: shumate::SimpleMap,
     viewport: shumate::Viewport,
     layer: shumate::MarkerLayer,
 }
 
 impl SmallMap {
-    pub fn new(sender: &Sender<Message>) -> Option<SmallMap> {
-        let (map, viewport, layer) = osm_map(sender)?;
+    pub fn new(sender: &Sender<Message>, online: bool) -> Option<SmallMap> {
+        let online = Rc::new(Cell::new(online));
+        let (map, viewport, layer) = map_with_markers(sender, &online)?;
         map.set_size_request(-1, SMALL_MAP_HEIGHT);
         // No room for them in so small a map.
         map.set_show_zoom_buttons(false);
         map.set_visible(false);
         Some(SmallMap {
+            sender: sender.clone(),
+            online,
             map,
             viewport,
             layer,
         })
+    }
+
+    /// Draws the map of OpenStreetMap from now on, or that of rangée.
+    pub fn use_online(&self, online: bool) {
+        self.online.set(online);
+        draw_world(&self.map, online, &self.sender);
     }
 
     pub fn widget(&self) -> &shumate::SimpleMap {
@@ -243,7 +317,11 @@ impl SmallMap {
             marker.set_location(*latitude, *longitude);
             self.layer.add_marker(&marker);
         }
-        self.viewport.set_zoom_level(zoom.min(SMALL_MAP_ZOOM));
+        let closest = match self.online.get() {
+            true => SMALL_MAP_ZOOM,
+            false => OFFLINE_ZOOM,
+        };
+        self.viewport.set_zoom_level(zoom.min(closest));
         if let Some(map) = self.map.map() {
             map.center_on(latitude, longitude);
         }
@@ -264,6 +342,7 @@ struct Shown {
 
 struct Inner {
     sender: Sender<Message>,
+    online: Rc<Cell<bool>>,
     map: shumate::SimpleMap,
     viewport: shumate::Viewport,
     layer: shumate::MarkerLayer,
@@ -279,10 +358,12 @@ pub struct MapPage {
 
 impl MapPage {
     /// `None` when the map cannot be built, which is said in the Log.
-    pub fn new(sender: &Sender<Message>) -> Option<MapPage> {
-        let (map, viewport, layer) = osm_map(sender)?;
+    pub fn new(sender: &Sender<Message>, online: bool) -> Option<MapPage> {
+        let online = Rc::new(Cell::new(online));
+        let (map, viewport, layer) = map_with_markers(sender, &online)?;
         let inner = Rc::new(Inner {
             sender: sender.clone(),
+            online,
             map,
             viewport,
             layer,
@@ -302,6 +383,12 @@ impl MapPage {
             }
         });
         Some(MapPage { inner })
+    }
+
+    /// Draws the map of OpenStreetMap from now on, or that of rangée.
+    pub fn use_online(&self, online: bool) {
+        self.inner.online.set(online);
+        draw_world(&self.inner.map, online, &self.inner.sender);
     }
 
     pub fn widget(&self) -> &shumate::SimpleMap {
@@ -334,7 +421,11 @@ impl MapPage {
                 size(inner.map.height(), 800.0),
             ) && let Some(map) = inner.map.map()
             {
-                inner.viewport.set_zoom_level(zoom);
+                let closest = match inner.online.get() {
+                    true => MAX_ZOOM,
+                    false => OFFLINE_ZOOM,
+                };
+                inner.viewport.set_zoom_level(zoom.min(closest));
                 map.center_on(latitude, longitude);
             }
         }

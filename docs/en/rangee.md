@@ -88,9 +88,9 @@ It rests on a few choices:
 - **It works without the internet.** On a train, on a plane or in the middle of
   nowhere, *rangée* imports, checks, browses, searches, sorts, finds faces,
   writes captions and copies to another disk, with no connection at all. Only
-  online backup and online sharing need one, of course. Without one, the map is
-  not drawn, new places get no name and the news of *rangée* waits. An LLM is
-  downloaded once, then works offline.
+  online backup and online sharing need one, of course. Even the map of the
+  world and the names of towns come with *rangée*. An LLM is downloaded once,
+  then works offline.
 - **Nothing leaves the computer unless you ask.** Faces, quality and
   descriptions are worked out on your computer. The exceptions are named
   under [Privacy and the network](#privacy-and-the-network).
@@ -1807,9 +1807,15 @@ album is looked at again there, and the names of its faces are lost.
 
 ## Places and the map
 
-- When a photo says where it was taken, *rangée* asks a place-name service
-  for the name of the place, and files the photo under country, city and
-  district.
+- When a photo says where it was taken, *rangée* files it under its country and
+  its town. It finds them by itself, among the 160,000 towns that come with it:
+  nothing is sent, and no connection is needed.
+- The map comes with *rangée* too: countries, towns, main roads and rivers, in
+  your language. Nobody learns which places you look at.
+- To see the streets, and to name the district or the village, turn on **Use the
+  online map and place names** in the settings. The map then comes from
+  OpenStreetMap, and a place-name service names the places. Places that already
+  have a name keep it.
 - The **Map** shows the photos where they were taken. Photos close to each
   other share a circle that tells how many they are; a click opens the
   place.
@@ -2540,12 +2546,11 @@ It is only a copy: *rangée* rebuilds it from the folders when they differ.
 
 *rangée* works without a network, with these exceptions:
 
-- **Place names.** The positions of photos, rounded to about a kilometre,
-  are sent to a place-name service (OpenStreetMap Nominatim by default),
-  which answers with the name of each place. Each place is asked once.
-  Leave the address empty in the settings to send nothing.
-- **The map.** The pictures of the map are downloaded from the
-  OpenStreetMap tile server, which thus learns which areas are looked at.
+- **The online map and place names**, only if you turn them on. The positions of
+  photos, rounded to about a kilometre, are then sent to a place-name service
+  (OpenStreetMap Nominatim by default), which answers with the name of each
+  place. Each place is asked once. The pictures of the map are downloaded from
+  the OpenStreetMap tile server, which thus learns which areas are looked at.
 - **The messages of *rangée*.** Once a day, a file is read on the website of
   *rangée*, which sees your internet address. Nothing is sent. A switch in the
   settings stops it.
@@ -2591,9 +2596,10 @@ place or draw a map.
   **Web page**, **Immich**, **Pixelfed** and **Wikimedia Commons**: the
   licence, the text, the watermark, the largest size and the JPEG quality of
   the shared photos. Web page also has the list of the shared albums.
-- **Places**: the place-name service, with a button that puts back the
-  usual one; whether photos without a position borrow one, and within how
-  many minutes.
+- **Places**: whether the map and the names of places come from the internet,
+  off at first; then the place-name service, with a button that puts back the
+  usual one; whether photos without a position borrow one, and within how many
+  minutes.
 - **Analysis**: which boxes start ticked on the Import page; how alike
   photos must be to go together; the table of anamorphic lenses.
 - **Memories**: whether old photos come back, which kinds, how a memory
@@ -2690,13 +2696,13 @@ what it was tried on:
 - **Online services**: [OVHcloud](https://www.ovhcloud.com), [Amazon
   S3](https://aws.amazon.com/s3/), [Immich](https://immich.app),
   [Pixelfed](https://pixelfed.org), [Wikimedia
-  Commons](https://commons.wikimedia.org),
-  [Wikidata](https://www.wikidata.org),
+  Commons](https://commons.wikimedia.org), [Wikidata](https://www.wikidata.org),
   [Wikipedia](https://www.wikipedia.org),
   [WikiPortraits](https://wikiportraits.org),
   [OpenStreetMap](https://www.openstreetmap.org),
-  [Nominatim](https://nominatim.org), [GitHub](https://github.com), [Creative
-  Commons](https://creativecommons.org).
+  [Nominatim](https://nominatim.org), [Protomaps](https://protomaps.com),
+  [GeoNames](https://www.geonames.org), [Unicode](https://home.unicode.org),
+  [GitHub](https://github.com), [Creative Commons](https://creativecommons.org).
 - **AI**: [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
@@ -2738,6 +2744,10 @@ what it was tried on:
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache 2.0).
 - **Maps and names of places**: © the contributors of
   [OpenStreetMap](https://www.openstreetmap.org/copyright)
-  ([ODbL](https://opendatacommons.org/licenses/odbl/)).
+  ([ODbL](https://opendatacommons.org/licenses/odbl/)), as tiles by
+  [Protomaps](https://protomaps.com). The list of towns is that of
+  [GeoNames](https://www.geonames.org) ([CC BY
+  4.0](https://creativecommons.org/licenses/by/4.0/)), and some names of
+  countries are those of the [Unicode CLDR](https://cldr.unicode.org).
 - **Words of the passphrases**: the English list of [BIP
   39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).

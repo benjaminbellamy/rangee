@@ -91,9 +91,8 @@ Se apoya en unas pocas decisiones:
   *rangée* importa, comprueba, explora, busca, clasifica, encuentra las caras,
   escribe los pies de foto y copia en otro disco, sin ninguna conexión. Solo la
   copia de seguridad en línea y compartir en línea necesitan una, por supuesto.
-  Sin ella, el mapa no se dibuja, los lugares nuevos no tienen nombre y las
-  novedades de *rangée* esperan. Un LLM se descarga una vez y luego funciona sin
-  conexión.
+  Hasta el mapa del mundo y los nombres de las poblaciones vienen con *rangée*.
+  Un LLM se descarga una vez y luego funciona sin conexión.
 - **Nada sale del equipo si no lo pides.** Las caras, la calidad y las
   descripciones se calculan en tu equipo. Las excepciones se indican en [La
   privacidad y la red](#la-privacidad-y-la-red).
@@ -1929,9 +1928,15 @@ pierden.
 
 ## Los lugares y el mapa
 
-- Cuando una foto dice dónde se tomó, *rangée* pide a un servicio de nombres
-  de lugares el nombre del lugar, y clasifica la foto por país, ciudad y
-  barrio.
+- Cuando una foto dice dónde se tomó, *rangée* la clasifica por su país y su
+  población. Las encuentra por sí mismo, entre las 160 000 poblaciones que trae
+  consigo: no se envía nada y no hace falta conexión.
+- El mapa también viene con *rangée*: países, ciudades, carreteras principales y
+  ríos, en tu idioma. Nadie sabe qué lugares miras.
+- Para ver las calles y dar el nombre del barrio o del pueblo, activa **Usar el
+  mapa y los nombres de lugares en línea** en la configuración. El mapa viene
+  entonces de OpenStreetMap, y un servicio de nombres de lugares da los nombres.
+  Los lugares que ya tienen nombre lo conservan.
 - El **Mapa** muestra las fotos donde se tomaron. Las fotos cercanas entre
   sí comparten un círculo que indica cuántas son; un clic abre el lugar.
 - Una foto **sin posición** toma, al importarse, la posición de la foto
@@ -2694,13 +2699,12 @@ cuando difieren.
 
 *rangée* funciona sin red, con estas excepciones:
 
-- **Nombres de lugares.** Las posiciones de las fotos, redondeadas a un
-  kilómetro aproximadamente, se envían a un servicio de nombres de lugares
-  (OpenStreetMap Nominatim por defecto), que responde con el nombre de
-  cada lugar. Cada lugar se consulta una sola vez. Deja la dirección vacía
-  en la configuración para no enviar nada.
-- **El mapa.** Las imágenes del mapa se descargan del servidor de teselas
-  de OpenStreetMap, que así sabe qué zonas se miran.
+- **El mapa y los nombres de lugares en línea**, solo si los activas. Las
+  posiciones de las fotos, redondeadas a un kilómetro aproximadamente, se envían
+  entonces a un servicio de nombres de lugares (OpenStreetMap Nominatim por
+  defecto), que responde con el nombre de cada lugar. Cada lugar se consulta una
+  sola vez. Las imágenes del mapa se descargan del servidor de teselas de
+  OpenStreetMap, que así sabe qué zonas se miran.
 - **Los mensajes de *rangée*.** Una vez al día se lee un archivo en el sitio
   web de *rangée*, que ve tu dirección de internet. No se envía nada. Un
   interruptor en la configuración lo desactiva.
@@ -2749,9 +2753,10 @@ envía ninguna foto para dar nombre a un lugar o dibujar un mapa.
   la licencia, el texto, la marca de agua, el tamaño máximo y la calidad del
   JPEG de las fotos compartidas. Página web tiene además la lista de los
   álbumes compartidos.
-- **Lugares**: el servicio de nombres de lugares, con un botón que vuelve
-  a poner el habitual; si las fotos sin posición toman una prestada, y
-  dentro de cuántos minutos.
+- **Lugares**: si el mapa y los nombres de lugares vienen de internet,
+  desactivado al principio; luego el servicio de nombres de lugares, con un
+  botón que vuelve a poner el habitual; si las fotos sin posición toman una
+  prestada, y dentro de cuántos minutos.
 - **Análisis**: qué casillas aparecen marcadas de entrada en la página
   Importar; cuánto deben parecerse las fotos para ir juntas; la tabla de
   objetivos anamórficos.
@@ -2854,13 +2859,13 @@ funciona *rangée*, qué utiliza o en qué se ha probado:
 - **Servicios en línea**: [OVHcloud](https://www.ovhcloud.com), [Amazon
   S3](https://aws.amazon.com/s3/), [Immich](https://immich.app),
   [Pixelfed](https://pixelfed.org), [Wikimedia
-  Commons](https://commons.wikimedia.org),
-  [Wikidata](https://www.wikidata.org),
+  Commons](https://commons.wikimedia.org), [Wikidata](https://www.wikidata.org),
   [Wikipedia](https://www.wikipedia.org),
   [WikiPortraits](https://wikiportraits.org),
   [OpenStreetMap](https://www.openstreetmap.org),
-  [Nominatim](https://nominatim.org), [GitHub](https://github.com), [Creative
-  Commons](https://creativecommons.org).
+  [Nominatim](https://nominatim.org), [Protomaps](https://protomaps.com),
+  [GeoNames](https://www.geonames.org), [Unicode](https://home.unicode.org),
+  [GitHub](https://github.com), [Creative Commons](https://creativecommons.org).
 - **IA**: [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
@@ -2902,6 +2907,10 @@ funciona *rangée*, qué utiliza o en qué se ha probado:
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache 2.0).
 - **Mapas y nombres de lugares**: © los colaboradores de
   [OpenStreetMap](https://www.openstreetmap.org/copyright)
-  ([ODbL](https://opendatacommons.org/licenses/odbl/)).
+  ([ODbL](https://opendatacommons.org/licenses/odbl/)), en teselas de
+  [Protomaps](https://protomaps.com). La lista de poblaciones es la de
+  [GeoNames](https://www.geonames.org) ([CC BY
+  4.0](https://creativecommons.org/licenses/by/4.0/)), y algunos nombres de
+  países son los del [CLDR de Unicode](https://cldr.unicode.org).
 - **Palabras de las frases de contraseña**: la lista inglesa de [BIP
   39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).

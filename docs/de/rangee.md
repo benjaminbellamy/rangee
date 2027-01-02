@@ -93,9 +93,8 @@ Es beruht auf einigen Grundsätzen:
   *rangée* importiert, prüft, durchsucht, sortiert, findet Gesichter, schreibt
   Bildunterschriften und kopiert auf eine andere Festplatte, ganz ohne
   Verbindung. Nur die Online-Sicherung und das Teilen im Internet brauchen
-  natürlich eine. Ohne sie wird die Karte nicht gezeichnet, neue Orte bekommen
-  keinen Namen, und die Neuigkeiten von *rangée* warten. Ein LLM wird einmal
-  heruntergeladen und arbeitet dann offline.
+  natürlich eine. Selbst die Weltkarte und die Ortsnamen werden mit *rangée*
+  geliefert. Ein LLM wird einmal heruntergeladen und arbeitet dann offline.
 - **Nichts verlässt den Rechner, wenn Sie es nicht verlangen.** Gesichter,
   Qualität und Beschreibungen werden auf Ihrem Rechner berechnet. Die
   Ausnahmen stehen unter [Privatsphäre und das
@@ -1999,9 +1998,15 @@ wird dort neu durchgesehen, und die Namen seiner Gesichter gehen verloren.
 
 ## Orte und die Karte
 
-- Wenn ein Foto angibt, wo es aufgenommen wurde, fragt *rangée* einen
-  Ortsnamendienst nach dem Namen des Ortes und legt das Foto unter Land,
-  Stadt und Stadtteil ab.
+- Wenn ein Foto angibt, wo es aufgenommen wurde, legt *rangée* es unter seinem
+  Land und seiner Stadt ab. Es findet sie selbst unter den 160.000
+  mitgelieferten Orten: Nichts wird gesendet, und keine Verbindung ist nötig.
+- Auch die Karte wird mit *rangée* geliefert: Länder, Städte, große Straßen und
+  Flüsse, in Ihrer Sprache. Niemand erfährt, welche Orte Sie ansehen.
+- Um die Straßen zu sehen und den Stadtteil oder das Dorf zu nennen, schalten
+  Sie in den Einstellungen **Karte und Ortsnamen aus dem Internet verwenden**
+  ein. Die Karte kommt dann von OpenStreetMap, und ein Ortsnamendienst nennt die
+  Orte. Orte, die schon einen Namen haben, behalten ihn.
 - Die **Karte** zeigt die Fotos dort, wo sie aufgenommen wurden. Fotos,
   die nah beieinanderliegen, teilen sich einen Kreis, der sagt, wie viele
   es sind; ein Klick öffnet den Ort.
@@ -2789,14 +2794,12 @@ sie voneinander abweichen.
 
 *rangée* arbeitet ohne Netzwerk, mit diesen Ausnahmen:
 
-- **Ortsnamen.** Die Positionen der Fotos werden, auf etwa einen Kilometer
-  gerundet, an einen Ortsnamendienst gesendet (in der Voreinstellung
-  OpenStreetMap Nominatim), der mit dem Namen jedes Ortes antwortet. Jeder
-  Ort wird einmal abgefragt. Lassen Sie die Adresse in den Einstellungen
-  leer, um nichts zu senden.
-- **Die Karte.** Die Bilder der Karte werden vom Kachelserver von
-  OpenStreetMap heruntergeladen, der so erfährt, welche Gebiete angesehen
-  werden.
+- **Karte und Ortsnamen aus dem Internet**, nur wenn Sie sie einschalten. Die
+  Positionen der Fotos werden dann, auf etwa einen Kilometer gerundet, an einen
+  Ortsnamendienst gesendet (in der Voreinstellung OpenStreetMap Nominatim), der
+  mit dem Namen jedes Ortes antwortet. Jeder Ort wird einmal abgefragt. Die
+  Bilder der Karte werden vom Kachelserver von OpenStreetMap heruntergeladen,
+  der so erfährt, welche Gebiete angesehen werden.
 - **Die Mitteilungen von *rangée*.** Einmal am Tag wird eine Datei auf der
   Website von *rangée* gelesen, die Ihre Internetadresse sieht. Es wird nichts
   gesendet. Ein Schalter in den Einstellungen stellt das ab.
@@ -2846,9 +2849,10 @@ oder eine Karte zu zeichnen.
   wird: die Lizenz, der Text, das Wasserzeichen, die maximale Größe und die
   JPEG-Qualität der geteilten Fotos. Webseite hat auch die Liste der geteilten
   Alben.
-- **Orte**: der Ortsnamendienst, mit einer Schaltfläche, die den üblichen
-  wieder einträgt; ob Fotos ohne Position eine übernehmen, und innerhalb
-  von wie vielen Minuten.
+- **Orte**: ob die Karte und die Ortsnamen aus dem Internet kommen, anfangs
+  ausgeschaltet; dann der Ortsnamendienst, mit einer Schaltfläche, die den
+  üblichen wieder einträgt; ob Fotos ohne Position eine übernehmen, und
+  innerhalb von wie vielen Minuten.
 - **Analyse**: welche Felder auf der Seite Importieren von Anfang an
   angehakt sind; wie ähnlich sich Fotos sein müssen, um zusammenzugehören;
   die Tabelle der anamorphotischen Objektive.
@@ -2955,13 +2959,13 @@ ausprobiert wurde:
 - **Onlinedienste**: [OVHcloud](https://www.ovhcloud.com), [Amazon
   S3](https://aws.amazon.com/s3/), [Immich](https://immich.app),
   [Pixelfed](https://pixelfed.org), [Wikimedia
-  Commons](https://commons.wikimedia.org),
-  [Wikidata](https://www.wikidata.org),
+  Commons](https://commons.wikimedia.org), [Wikidata](https://www.wikidata.org),
   [Wikipedia](https://www.wikipedia.org),
   [WikiPortraits](https://wikiportraits.org),
   [OpenStreetMap](https://www.openstreetmap.org),
-  [Nominatim](https://nominatim.org), [GitHub](https://github.com), [Creative
-  Commons](https://creativecommons.org).
+  [Nominatim](https://nominatim.org), [Protomaps](https://protomaps.com),
+  [GeoNames](https://www.geonames.org), [Unicode](https://home.unicode.org),
+  [GitHub](https://github.com), [Creative Commons](https://creativecommons.org).
 - **KI**: [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
@@ -3003,6 +3007,10 @@ ausprobiert wurde:
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache 2.0).
 - **Karten und Ortsnamen**: © die Mitwirkenden von
   [OpenStreetMap](https://www.openstreetmap.org/copyright)
-  ([ODbL](https://opendatacommons.org/licenses/odbl/)).
+  ([ODbL](https://opendatacommons.org/licenses/odbl/)), als Kacheln von
+  [Protomaps](https://protomaps.com). Die Liste der Orte stammt von
+  [GeoNames](https://www.geonames.org) ([CC BY
+  4.0](https://creativecommons.org/licenses/by/4.0/)), einige Ländernamen aus
+  dem [Unicode CLDR](https://cldr.unicode.org).
 - **Wörter der Passphrasen**: die englische Liste von [BIP
   39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).

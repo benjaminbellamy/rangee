@@ -95,9 +95,8 @@ Il repose sur quelques choix :
   nulle part, *rangée* importe, vérifie, parcourt, cherche, trie, trouve les
   visages, écrit les légendes et copie sur un autre disque, sans aucune
   connexion. Seuls la sauvegarde en ligne et le partage en ligne en demandent
-  une, bien sûr. Sans elle, la carte n’est pas dessinée, les nouveaux lieux
-  n’ont pas de nom et les nouvelles de *rangée* attendent. Un LLM se télécharge
-  une fois, puis marche hors ligne.
+  une, bien sûr. Même la carte du monde et les noms des villes sont fournis avec
+  *rangée*. Un LLM se télécharge une fois, puis marche hors ligne.
 - **Rien ne quitte l’ordinateur sans que vous le demandiez.** Les visages,
   la qualité et les descriptions sont calculés sur votre ordinateur. Les
   exceptions sont nommées dans [La vie privée et le
@@ -1996,8 +1995,15 @@ visages sont perdus.
 
 ## Les lieux et la carte
 
-- Quand une photo dit où elle a été prise, *rangée* demande le nom du lieu à un
-  service de noms de lieux, et range la photo par pays, ville et quartier.
+- Quand une photo dit où elle a été prise, *rangée* la range sous son pays et sa
+  ville. Il les trouve tout seul, parmi les 160 000 villes fournies avec lui :
+  rien n’est envoyé, et aucune connexion n’est nécessaire.
+- La carte aussi est fournie avec *rangée* : pays, villes, grandes routes et
+  rivières, dans votre langue. Personne n’apprend quels lieux vous regardez.
+- Pour voir les rues, et nommer le quartier ou le village, activez **Utiliser la
+  carte et les noms de lieux en ligne** dans les paramètres. La carte vient
+  alors d’OpenStreetMap, et un service de noms de lieux nomme les lieux. Les
+  lieux qui ont déjà un nom le gardent.
 - La **Carte** montre les photos là où elles ont été prises. Les photos
   proches les unes des autres partagent un cercle qui indique combien elles
   sont ; un clic ouvre le lieu.
@@ -2782,13 +2788,12 @@ dossiers quand ils diffèrent.
 
 *rangée* fonctionne sans réseau, à ces exceptions près :
 
-- **Les noms de lieux.** Les positions des photos, arrondies à un kilomètre
-  environ, sont envoyées à un service de noms de lieux (OpenStreetMap
-  Nominatim par défaut), qui répond par le nom de chaque lieu. Chaque lieu
-  n’est demandé qu’une fois. Laissez l’adresse vide dans les paramètres pour
-  ne rien envoyer.
-- **La carte.** Les images de la carte sont téléchargées depuis le serveur de
-  tuiles d’OpenStreetMap, qui apprend ainsi quelles zones sont regardées.
+- **La carte et les noms de lieux en ligne**, seulement si vous les activez. Les
+  positions des photos, arrondies à un kilomètre environ, sont alors envoyées à
+  un service de noms de lieux (OpenStreetMap Nominatim par défaut), qui répond
+  par le nom de chaque lieu. Chaque lieu n’est demandé qu’une fois. Les images
+  de la carte sont téléchargées depuis le serveur de tuiles d’OpenStreetMap, qui
+  apprend ainsi quelles zones sont regardées.
 - **Les messages de *rangée*.** Une fois par jour, un fichier est lu sur le
   site de *rangée*, qui voit votre adresse internet. Rien n’est envoyé. Un
   interrupteur dans les paramètres arrête cela.
@@ -2837,9 +2842,10 @@ n’est jamais envoyée pour nommer un lieu ou dessiner une carte.
   règle pour **Page web**, **Immich**, **Pixelfed** et **Wikimedia Commons** :
   la licence, le texte, le filigrane, la taille maximale et la qualité du JPEG
   des photos partagées. Page web a aussi la liste des albums partagés.
-- **Lieux** : le service de noms de lieux, avec un bouton qui remet le service
-  habituel ; si les photos sans position en empruntent une, et dans quelle
-  limite de minutes.
+- **Lieux** : si la carte et les noms de lieux viennent d’internet, ce qui est
+  désactivé au départ ; puis le service de noms de lieux, avec un bouton qui
+  remet le service habituel ; si les photos sans position en empruntent une, et
+  dans quelle limite de minutes.
 - **Analyse** : quelles cases sont cochées au départ sur la page Importer ;
   à quel point les photos doivent se ressembler pour aller ensemble ; le
   tableau des objectifs anamorphiques.
@@ -2943,13 +2949,13 @@ appartiennent à leurs propriétaires, et ne sont cités que pour dire avec quoi
 - **Services en ligne** : [OVHcloud](https://www.ovhcloud.com), [Amazon
   S3](https://aws.amazon.com/s3/), [Immich](https://immich.app),
   [Pixelfed](https://pixelfed.org), [Wikimedia
-  Commons](https://commons.wikimedia.org),
-  [Wikidata](https://www.wikidata.org),
+  Commons](https://commons.wikimedia.org), [Wikidata](https://www.wikidata.org),
   [Wikipedia](https://www.wikipedia.org),
   [WikiPortraits](https://wikiportraits.org),
   [OpenStreetMap](https://www.openstreetmap.org),
-  [Nominatim](https://nominatim.org), [GitHub](https://github.com), [Creative
-  Commons](https://creativecommons.org).
+  [Nominatim](https://nominatim.org), [Protomaps](https://protomaps.com),
+  [GeoNames](https://www.geonames.org), [Unicode](https://home.unicode.org),
+  [GitHub](https://github.com), [Creative Commons](https://creativecommons.org).
 - **IA** : [Ollama](https://ollama.com), [OpenCode](https://opencode.ai),
   [Model Context Protocol](https://modelcontextprotocol.io),
   [Qwen](https://qwen.ai),
@@ -2990,8 +2996,12 @@ auteurs :
   de Google, et SFace, d’[OpenCV](https://opencv.org) (Apache 2.0).
 - **Modèles qui lisent le texte** : PP-OCRv5, de
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache 2.0).
-- **Cartes et noms de lieux** : © les contributeurs
+- **Cartes et noms de lieux** : © les contributeurs
   d’[OpenStreetMap](https://www.openstreetmap.org/copyright)
-  ([ODbL](https://opendatacommons.org/licenses/odbl/)).
+  ([ODbL](https://opendatacommons.org/licenses/odbl/)), en tuiles de
+  [Protomaps](https://protomaps.com). La liste des villes est celle de
+  [GeoNames](https://www.geonames.org) ([CC BY
+  4.0](https://creativecommons.org/licenses/by/4.0/)), et quelques noms de pays
+  sont ceux du [CLDR d’Unicode](https://cldr.unicode.org).
 - **Mots des phrases secrètes** : la liste anglaise de [BIP
   39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).

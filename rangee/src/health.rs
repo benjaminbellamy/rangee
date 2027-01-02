@@ -29,11 +29,12 @@ fn device_of(mounts: &str, root: &Path) -> Option<String> {
             // That list writes a space in a name as `\040`.
             let point = fields.next()?.replace("\\040", " ");
             root.starts_with(&point)
-                .then_some((point.len(), device.strip_prefix("/dev/")?.to_string()))
+                .then(|| (point.len(), device.to_string()))
         })
-        // The mount that holds a folder is the deepest one above it.
+        // The mount that holds a folder is the deepest one above it, be it
+        // on a device or not.
         .max_by_key(|(length, _)| *length)
-        .map(|(_, device)| device)
+        .and_then(|(_, device)| Some(device.strip_prefix("/dev/")?.to_string()))
         // The disk service names other devices (encrypted, grouped) in its
         // own way, and they are not drives with a health of their own.
         .filter(|device| device.chars().all(|c| c.is_ascii_alphanumeric()))
@@ -457,6 +458,9 @@ mod tests {
         // A network folder, and the encrypted disk of the computer.
         assert_eq!(device("/mnt/nas/photos"), None);
         assert_eq!(device("/home/me/Pictures"), None);
+        // Nor when the disk above it is a plain one.
+        let mounts = "/dev/sda2 / ext4 rw 0 0\nnas:/photos /mnt/nas nfs rw 0 0\n";
+        assert_eq!(device_of(mounts, Path::new("/mnt/nas/photos")), None);
     }
 
     #[test]

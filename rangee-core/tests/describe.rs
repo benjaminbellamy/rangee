@@ -2,7 +2,7 @@
 #[allow(dead_code)]
 mod common;
 
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -26,6 +26,28 @@ use serde_json::{Value, json};
 /// sent to it.
 type Asked = Arc<Mutex<Vec<(String, Value)>>>;
 
+/// What is asked, and what comes with it. All of it is read: Windows throws
+/// an answer away with a question that was not.
+fn question(reader: &mut impl BufRead) -> (String, Vec<u8>) {
+    let mut first = String::new();
+    reader.read_line(&mut first).unwrap();
+    let path = first.split(' ').nth(1).unwrap_or_default().to_string();
+    let mut length = 0;
+    loop {
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        if let Some(value) = line.to_lowercase().strip_prefix("content-length:") {
+            length = value.trim().parse().unwrap();
+        }
+        if line.trim().is_empty() {
+            break;
+        }
+    }
+    let mut body = vec![0; length];
+    reader.read_exact(&mut body).unwrap();
+    (path, body)
+}
+
 /// Something that answers like Ollama on this computer, until the test
 /// ends: it holds a model that sees and one that does not, and says of
 /// every picture what `says` holds. Returns its address.
@@ -37,22 +59,7 @@ fn stand_in(says: &str) -> (String, Asked) {
     std::thread::spawn(move || {
         for stream in listener.incoming() {
             let mut reader = BufReader::new(stream.unwrap());
-            let mut first = String::new();
-            reader.read_line(&mut first).unwrap();
-            let path = first.split(' ').nth(1).unwrap_or_default().to_string();
-            let mut length = 0;
-            loop {
-                let mut line = String::new();
-                reader.read_line(&mut line).unwrap();
-                if let Some(value) = line.to_lowercase().strip_prefix("content-length:") {
-                    length = value.trim().parse().unwrap();
-                }
-                if line.trim().is_empty() {
-                    break;
-                }
-            }
-            let mut body = vec![0; length];
-            reader.read_exact(&mut body).unwrap();
+            let (path, body) = question(&mut reader);
             let sent: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
             let answer = match path.as_str() {
                 "/api/tags" => json!({ "models": [{ "name": "seer:1" }, { "name": "talker:1" }] }),
@@ -766,10 +773,7 @@ fn a_model_that_is_not_there_is_told_by_its_name() {
     std::thread::spawn(move || {
         let mut stream = listener.accept().unwrap().0;
         let mut asked = BufReader::new(stream.try_clone().unwrap());
-        let mut line = String::new();
-        while asked.read_line(&mut line).unwrap() > 2 {
-            line.clear();
-        }
+        question(&mut asked);
         let head = "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
         stream.write_all(head.as_bytes()).unwrap();
     });

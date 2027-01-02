@@ -234,7 +234,7 @@ d’Ollama ne peut pas être arrêtée.
 5. Ouvrez l’album. Les photos semblables sont ensemble dans un cadre :
    cliquez sur son étiquette pour les sélectionner, comparez-les côte à
    côte, et marquez les mauvaises pour la corbeille.
-6. Donnez des étoiles, des étiquettes de couleur, un titre, une légende et des
+6. Donnez des cœurs, des étiquettes de couleur, un titre, une légende et des
    mots-clés. Nommez les personnes.
 7. Développez les fichiers bruts dans darktable ou un autre programme ; *rangée*
    affiche la copie retouchée.
@@ -449,7 +449,7 @@ Ce que fait une synchronisation :
   fichier est relu et comparé à sa somme de contrôle.
 - Une photo jetée sur une copie va dans la corbeille de l’autre, d’où elle
   peut être reprise.
-- Ce qui est dit d’une photo passe à l’autre copie : étoiles, étiquette,
+- Ce qui est dit d’une photo passe à l’autre copie : cœurs, étiquette,
   textes et mots-clés ; sa marque ; sa position ; les noms des visages. Quand
   les deux copies ont changé la même sorte de chose, la plus récente reste ;
   deux sortes différentes sont gardées toutes les deux.
@@ -1434,7 +1434,7 @@ pause.
 Le bouton d’écran, ou F11, montre la photo seule sur tout l’écran ; depuis
 la liste, F11 ouvre ainsi la photo sélectionnée, de même que l’icône d’écran
 en haut à droite de la photo sous le pointeur. Les flèches et les touches
-d’étoiles y fonctionnent ; dès que vous appuyez sur une touche d’étoiles,
+0 à 5 y fonctionnent ; dès que vous appuyez sur l’une de ces touches,
 les cœurs et les étincelles s’affichent jusqu’à ce que vous quittiez le
 plein écran. F11 ou Échap revient à la fenêtre.
 
@@ -1627,13 +1627,13 @@ copies :
 
 ## Trier les photos
 
-### Étoiles et étiquettes de couleur
+### Cœurs et étiquettes de couleur
 
-Cliquez sur l’un des cinq cœurs d’une photo pour lui donner autant
-d’étoiles, sans la sélectionner d’abord ; un clic sur le même les enlève. La
+Cliquez sur l’un des cinq cœurs d’une photo pour lui en donner autant,
+sans la sélectionner d’abord ; un clic sur le même les enlève. La
 ligne au-dessus des photos et le panneau de droite le font, ainsi que les
 étiquettes, pour toutes les photos sélectionnées. Les touches 0 à 5 donnent
-ce nombre d’étoiles aux photos sélectionnées. F1 à F5 donnent une étiquette
+ce nombre de cœurs aux photos sélectionnées. F1 à F5 donnent une étiquette
 de couleur (rouge, jaune, vert, bleu, violet) ; la même touche l’enlève. Les
 deux fonctionnent dans la liste, dans la visionneuse et pendant une
 comparaison.
@@ -1688,7 +1688,7 @@ ensemble.
 - Quand **Agrandir et déplacer ensemble** est activé, toutes les photos
   suivent celle sur laquelle vous agissez. Désactivez-le pour en manier une
   seule.
-- Un clic choisit une photo, signalée par son cadre : les étoiles, les
+- Un clic choisit une photo, signalée par son cadre : les cœurs, les
   étiquettes et Suppr agissent sur elle.
 - Le bouton d’écran en haut à droite de la photo sous le pointeur montre
   cette photo seule sur tout l’écran. Les flèches y parcourent les photos
@@ -1797,12 +1797,12 @@ peut-être celle que vous aimez.
 Chaque photo est mesurée sur une image réduite : sa netteté, la part de
 l’image qui est trop claire ou trop sombre, et, quand un visage est trouvé, la
 netteté de ses yeux et la largeur de son sourire. Les photos d’un album sont
-ensuite comparées entre elles et reçoivent de 1 à 5 étoiles, la meilleure
+ensuite comparées entre elles et reçoivent de 1 à 5 étincelles, la meilleure
 toujours 5.
 
-- Ces étoiles sont dessinées par une rangée de cinq étincelles, pleines puis
-  creuses. Les étoiles que vous donnez sont une rangée de cinq cœurs,
-  au-dessus. Ils sont creux si vous n’en avez donné aucune.
+- Les étincelles sont dessinées par une rangée de cinq, pleines puis creuses.
+  Les cœurs que vous donnez sont une rangée de cinq, au-dessus. Ils sont creux
+  si vous n’en avez donné aucun.
 - Les photos d’un même album prises à moins d’une minute l’une de l’autre,
   et dont les images concordent à un petit déplacement près, forment un
   groupe de **photos semblables**, et chacune indique combien elles sont (`≈
@@ -1847,7 +1847,7 @@ Deux autres barres viennent de la photo en taille réelle et de l’appareil.
 quand l’appareil devait ajouter du grain, comme sur une pellicule.
 **Droite** dit de combien de degrés l’appareil penchait. Seuls certains
 appareils l’écrivent, comme le Fujifilm X-T6. Elle est seulement montrée, et
-ne compte jamais dans les étoiles.
+ne compte jamais dans les étincelles.
 
 Le pourcentage sur la photo, aussi dans le panneau de droite, est sa **note
 moyenne** : toutes ses mesures prises ensemble, la netteté du sujet et les
@@ -1981,7 +1981,7 @@ température.
 - **Les quatre**, sous **Tout refaire**, refait les quatre travaux d’un coup.
   Ceux qui demandent une IA que vous avez désactivée sont laissés de côté.
 - **Effacer les résultats** enlève ce que *rangée* a calculé et garde ce que
-  vous avez dit : vos étoiles, les textes que vous avez tapés, les visages
+  vous avez dit : vos cœurs, les textes que vous avez tapés, les visages
   que vous avez nommés.
 - Le panneau de droite a une ligne pour chaque travail : son résultat,
   « Non analysé », « En attente d’analyse », « En pause », ou « En cours
@@ -2077,7 +2077,7 @@ photothèque.
 Tapez dans le champ d’emplacement. Plusieurs termes resserrent le résultat :
 une photo doit correspondre à tous.
 
-- `stars:4` (exactement 4), `stars:4+` (4 ou plus), `stars:0` (aucune).
+- `hearts:4` (exactement 4), `hearts:4+` (4 ou plus), `hearts:0` (aucun).
 - `label:red`, ou `yellow`, `green`, `blue`, `purple`, `none`.
 - `person:Lou`, ou `person:"Sarah B."`.
 - `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
@@ -2133,7 +2133,7 @@ installé développe un fichier brut, retouche une photo, ou l’affiche.
 
 ### Fichiers XMP
 
-Ce que vous dites d’une photo (étoiles, étiquette de couleur, titre, légende,
+Ce que vous dites d’une photo (cœurs, étiquette de couleur, titre, légende,
 mots-clés, noms des personnes) est conservé dans un fichier XMP standard à
 côté d’elle, que d’autres logiciels lisent. Quand un autre programme tient son
 propre fichier XMP pour une photo, le panneau de droite montre ce qu’il dit,
@@ -2299,7 +2299,7 @@ confiance. Dans le Flatpak, un script ne trouve que les programmes qui sont
 Un script peut aussi être lancé sans la fenêtre :
 
 ```
-rangee --run green-label --on "date:2026 stars:5"
+rangee --run green-label --on "date:2026 hearts:5"
 ```
 
 On désigne un script par son fichier ou par son nom. Après `--on` vient une
@@ -2367,7 +2367,7 @@ choisissez-en un, tapez le nom d’un nouveau, ou « Aucun album » pour la
 chronologie seule. Elle demande aussi s’il faut envoyer les fichiers bruts :
 les paramètres, sous Partage, disent si cette case est cochée au départ. Avec
 chaque fichier part ce que vous avez dit de la photo : la légende, les
-étoiles, les mots-clés et les noms des personnes.
+cœurs, les mots-clés et les noms des personnes.
 
 Les photos marquées pour la corbeille, ou qui y sont, ne sont jamais
 partagées.
@@ -2380,7 +2380,7 @@ panneau de droite donne un lien vers elle sur le serveur. Chaque lien est
 gardé. Une photo partagée à plusieurs endroits, ou plusieurs fois au même, les
 montre tous dans le panneau de droite, le plus récent en premier.
 
-Limites : les vidéos ne sont pas envoyées ; la légende, les étoiles, les
+Limites : les vidéos ne sont pas envoyées ; la légende, les cœurs, les
 mots-clés et les noms que vous changez après l’envoi d’une photo ne sont pas
 envoyés à nouveau ; une photo retirée d’un côté n’est pas retirée de
 l’autre.
@@ -2771,7 +2771,7 @@ Lister les photos par date de prise de vue, avec le lieu :
 sqlite3 -readonly .rangee/folder.db "SELECT stem, taken_at, latitude, longitude FROM photos ORDER BY taken_at"
 ```
 
-Étoiles, étiquette de couleur, titre et légende des photos de quatre étoiles
+Cœurs, étiquette de couleur, titre et légende des photos de quatre cœurs
 ou plus, puis les mots-clés de chaque photo :
 
 ```
@@ -2948,7 +2948,7 @@ Il se ferme ensuite, puis s’ouvre à nouveau comme au premier jour.
   photos en mouvement, mosaïque. M : la musique, ou non. Échap : retour à la
   page.
 - Ctrl+Maj+M : réunir les photos de la page en une mosaïque.
-- 0 à 5 : étoiles. F1 à F5 : étiquette de couleur.
+- 0 à 5 : cœurs. F1 à F5 : étiquette de couleur.
 - Suppr ou Retour arrière : marquer pour la corbeille, ou retirer la marque.
 - P : photos ou non. V : vidéos ou non. G : photos semblables ensemble ou
   séparées. Q : qualité en toile, en barres, ou non. F : le filtre. Maj+F :

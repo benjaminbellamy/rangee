@@ -147,7 +147,7 @@ pub fn spawn_sync(
                     &sender,
                     Message::Log(format!(
                         "{photos} {}",
-                        tr("photos took stars, labels, texts or keywords from other software")
+                        tr("photos took hearts, labels, texts or keywords from other software")
                     )),
                 );
             }

@@ -63,7 +63,7 @@ class D:
 
 # 1. Typical workflow
 d = D(860, 300, "A typical workflow")
-steps = [["Import", "from a card,", "a folder or a phone"], ["Analyse", "quality, look-alikes,", "people, captions"], ["Sort", "fold, compare,", "throw away"], ["Annotate", "stars, labels,", "texts, names"]]
+steps = [["Import", "from a card,", "a folder or a phone"], ["Analyse", "quality, look-alikes,", "people, captions"], ["Sort", "fold, compare,", "throw away"], ["Annotate", "hearts, labels,", "texts, names"]]
 for i, s in enumerate(steps):
     d.box(30 + i * 210, 40, 170, 80, s)
     if i: d.arrow(30 + i * 210 - 40, 80, 30 + i * 210 - 3, 80)
@@ -119,7 +119,7 @@ d.box(290, 70, 200, 110, [], strong=True)
 d.text(390, 96, ["Queue"], bold_first=True)
 d.text(390, 120, ["one line per album,", "kept in the library,", "reordered or paused"], small=True)
 d.arrow(255, 85, 287, 105); d.arrow(255, 165, 287, 145)
-jobs = [["1. Quality and look-alikes", "stars, groups"], ["2. Find people", "faces, grouped by person"], ["3. Read text", "signs, menus, posters"], ["4. Describe photos", "caption and keywords, by Ollama"]]
+jobs = [["1. Quality and look-alikes", "sparkles, groups"], ["2. Find people", "faces, grouped by person"], ["3. Read text", "signs, menus, posters"], ["4. Describe photos", "caption and keywords, by Ollama"]]
 for i, j in enumerate(jobs):
     d.box(580, 20 + i * 82, 250, 65, j)
     d.arrow(490, 125, 577, 52 + i * 82)
@@ -167,7 +167,7 @@ group(30, 380, 300, YELLOW, "Where photos are shared", [(["Immich, Pixelfed", "t
 link(315, 260, 315, 344, YELLOW)
 group(350, 380, 300, PURPLE, "Services it asks", [(["OpenStreetMap", "only if you turn it on"], False), (["Ollama", "on your computer: captions"], False)])
 link(500, 260, 500, 344, PURPLE)
-group(670, 380, 300, TEAL, "Software it works with", [(["darktable, GIMP", "develop and edit"], False), (["Any XMP software", "reads your stars and keywords"], False), (["sha256sum, sqlite3, exiftool", "read a folder without rangée"], False)])
+group(670, 380, 300, TEAL, "Software it works with", [(["darktable, GIMP", "develop and edit"], False), (["Any XMP software", "reads your hearts and keywords"], False), (["sha256sum, sqlite3, exiftool", "read a folder without rangée"], False)])
 link(685, 260, 685, 344, TEAL)
 d.text(865, 300, ["3-2-1"], color=GREEN)
 d.b[-1] = d.b[-1].replace("<text ", '<text font-weight="bold" font-size="26" ')

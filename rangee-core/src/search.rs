@@ -1,4 +1,4 @@
-//! What is typed to find photos by what is said of them: stars, colour
+//! What is typed to find photos by what is said of them: hearts, colour
 //! label, people, words of their keywords, title or caption, when, where and
 //! with what they were taken, and whether they are photos or videos.
 
@@ -10,9 +10,9 @@ use crate::{Error, Result, keyword_list};
 /// One thing a photo must match.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Term {
-    /// `stars:4`: exactly that many stars.
+    /// `hearts:4`: exactly that many hearts.
     Stars(u8),
-    /// `stars:4+`: that many stars or more.
+    /// `hearts:4+`: that many hearts or more.
     StarsAtLeast(u8),
     /// `label:red`, or `label:none` for no label.
     Label(Option<Label>),
@@ -234,7 +234,8 @@ fn term(word: &str) -> Result<Term> {
         return Ok(Term::Word(word.to_string()));
     };
     match key.to_ascii_lowercase().as_str() {
-        "stars" => {
+        // The word of the first versions is still in scripts and bookmarks.
+        "hearts" | "stars" => {
             let (number, or_more) = match value.strip_suffix('+') {
                 Some(number) => (number, true),
                 None => (value, false),
@@ -243,7 +244,7 @@ fn term(word: &str) -> Result<Term> {
                 .parse::<u8>()
                 .ok()
                 .filter(|stars| *stars <= MOST_STARS)
-                .ok_or_else(|| bad(word, "stars go from 0 to 5, as in stars:4 or stars:4+"))?;
+                .ok_or_else(|| bad(word, "hearts go from 0 to 5, as in hearts:4 or hearts:4+"))?;
             Ok(if or_more {
                 Term::StarsAtLeast(stars)
             } else {
@@ -308,9 +309,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn stars_labels_and_words_are_told_apart() {
+    fn hearts_labels_and_words_are_told_apart() {
         assert_eq!(
-            Search::parse("stars:4+ Label:RED Paris stars:0 label:none")
+            Search::parse("hearts:4+ Label:RED Paris stars:0 label:none")
                 .unwrap()
                 .terms,
             [
@@ -417,6 +418,7 @@ mod tests {
     #[test]
     fn what_cannot_be_looked_for_is_refused_with_its_reason() {
         for text in [
+            "hearts:9",
             "stars:9",
             "stars:",
             "stars:four",

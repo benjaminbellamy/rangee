@@ -4673,8 +4673,8 @@ msgstr "Opgeslagen in {}. Laat dit niet op uw computer staan."
 msgid "The file of a speed test cut short could not be deleted"
 msgstr "Het bestand van een onderbroken snelheidstest kon niet worden verwijderd"
 
-msgid "photos took stars, labels, texts or keywords from other software"
-msgstr "foto’s hebben sterren, labels, teksten of trefwoorden uit andere software overgenomen"
+msgid "photos took hearts, labels, texts or keywords from other software"
+msgstr "foto’s hebben hartjes, labels, teksten of trefwoorden uit andere software overgenomen"
 
 msgid "XMP file that cannot be read:"
 msgstr "XMP-bestand dat niet kan worden gelezen:"
@@ -5867,9 +5867,6 @@ msgstr "E voor de volgende versie"
 msgid "Written by"
 msgstr "Geschreven door"
 
-msgid "Stars"
-msgstr "Sterren"
-
 msgid "Rights"
 msgstr "Rechten"
 
@@ -6173,8 +6170,8 @@ msgstr "Alleen tonen, niets kopiëren"
 msgid "If you also sort photos in darktable or in other software, the two can disagree about a photo. This says which one wins"
 msgstr "Als u foto’s ook in darktable of andere software ordent, kunnen de twee elkaar tegenspreken. Dit zegt welke wint"
 
-msgid "Stars, labels, texts and keywords set in darktable or other software"
-msgstr "Sterren, labels, teksten en trefwoorden die in darktable of andere software zijn ingesteld"
+msgid "Hearts, labels, texts and keywords set in darktable or other software"
+msgstr "Hartjes, labels, teksten en trefwoorden die in darktable of andere software zijn ingesteld"
 
 msgid "Applies each time a library is opened, to the XMP files that are new or changed since."
 msgstr "Geldt telkens wanneer een verzameling wordt geopend, voor de XMP-bestanden die sindsdien nieuw of gewijzigd zijn."
@@ -6380,8 +6377,8 @@ msgstr "Nu gedeelde albums, uit de open verzamelingen"
 msgid "On if you also want your raw files on Immich, to download or edit them from there. Off if you only look at photos there: raw files are heavy"
 msgstr "Aan als u ook uw raw-bestanden op Immich wilt, om ze daar te downloaden of te bewerken. Uit als u daar alleen foto’s bekijkt: raw-bestanden zijn zwaar"
 
-msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again."
-msgstr "De knop Delen boven de foto’s stuurt de geselecteerde foto’s naar uw Immich-server, met hun bijschrift, sterren, trefwoorden en de namen van de personen die erop staan; een foto die de server al heeft, wordt niet opnieuw verzonden."
+msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, hearts, keywords and the names of the people on them; a photo the server holds already is not sent again."
+msgstr "De knop Delen boven de foto’s stuurt de geselecteerde foto’s naar uw Immich-server, met hun bijschrift, hartjes, trefwoorden en de namen van de personen die erop staan; een foto die de server al heeft, wordt niet opnieuw verzonden."
 
 msgid "Select a few photos, press Share and choose your Pixelfed account: they go in one post, with a text."
 msgstr "Selecteer een paar foto’s, druk op Delen en kies uw Pixelfed-account: ze gaan in één bericht, met een tekst."
@@ -6545,8 +6542,8 @@ msgstr "gebruikelijk"
 msgid "How alike two photos must be to go together: to the left the same picture nearly, to the right the same scene loosely"
 msgstr "Hoe sterk twee foto’s op elkaar moeten lijken om bij elkaar te horen: links bijna hetzelfde beeld, rechts ruwweg dezelfde scène"
 
-msgid "Photos are compared within their album. A photo of a group shows how many they are; the button above the photos shows only the best of each group, the one with the most stars, or failing that the sharpest."
-msgstr "Foto’s worden binnen hun album vergeleken. Een foto van een groep toont met hoeveel ze zijn; de knop boven de foto’s toont alleen de beste van elke groep, die met de meeste sterren, of anders de scherpste."
+msgid "Photos are compared within their album. A photo of a group shows how many they are; the button above the photos shows only the best of each group, the one with the most sparkles, or failing that the sharpest."
+msgstr "Foto’s worden binnen hun album vergeleken. Een foto van een groep toont met hoeveel ze zijn; de knop boven de foto’s toont alleen de beste van elke groep, die met de meeste fonkelingen, of anders de scherpste."
 
 msgid "Anamorphic lenses"
 msgstr "Anamorfe objectieven"
@@ -6806,8 +6803,8 @@ msgstr "Tonen of verbergen wat rangée tijdens het werk heeft genoteerd"
 msgid "Put the photos back as they were"
 msgstr "De foto’s weer maken zoals ze waren"
 
-msgid "To find the best photos quickly: once imported, they get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
-msgstr "Om snel de beste foto’s te vinden: na het importeren krijgen ze sterren naar scherpte en belichting, en gelijkende gaan bij elkaar. “Foto’s beschrijven” heeft dit vakje nodig: het blijft aangevinkt zolang het andere dat is."
+msgid "To find the best photos quickly: once imported, they get sparkles by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
+msgstr "Om snel de beste foto’s te vinden: na het importeren krijgen ze fonkelingen naar scherpte en belichting, en gelijkende gaan bij elkaar. “Foto’s beschrijven” heeft dit vakje nodig: het blijft aangevinkt zolang het andere dat is."
 
 msgid "To find all the photos of somebody later: once imported, faces are looked for, and you name them"
 msgstr "Om later alle foto’s van iemand te vinden: na het importeren worden gezichten gezocht, en u geeft ze een naam"
@@ -7685,8 +7682,8 @@ msgstr "Vink het aan als dit album voor Wikimedia Commons is: de titel, de tekst
 msgid "Copy the text written on the photo"
 msgstr "De tekst op de foto kopiëren"
 
-msgid "Found: its eyes and its smile count in the stars"
-msgstr "Gevonden: de ogen en de glimlach tellen mee in de sterren"
+msgid "Found: its eyes and its smile count in the sparkles"
+msgstr "Gevonden: de ogen en de glimlach tellen mee in de fonkelingen"
 
 msgid "None found"
 msgstr "Geen gevonden"

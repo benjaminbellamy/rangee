@@ -4673,8 +4673,8 @@ msgstr "Salvata in {}. Non lasciarla sul tuo computer."
 msgid "The file of a speed test cut short could not be deleted"
 msgstr "Non è stato possibile eliminare il file di un test di velocità interrotto"
 
-msgid "photos took stars, labels, texts or keywords from other software"
-msgstr "foto hanno ricevuto stelle, etichette, testi o parole chiave da altri programmi"
+msgid "photos took hearts, labels, texts or keywords from other software"
+msgstr "foto hanno ricevuto cuori, etichette, testi o parole chiave da altri programmi"
 
 msgid "XMP file that cannot be read:"
 msgstr "File XMP illeggibile:"
@@ -5867,9 +5867,6 @@ msgstr "E per la versione successiva"
 msgid "Written by"
 msgstr "Scritto da"
 
-msgid "Stars"
-msgstr "Stelle"
-
 msgid "Rights"
 msgstr "Diritti"
 
@@ -6173,8 +6170,8 @@ msgstr "Mostrare soltanto, non copiare nulla"
 msgid "If you also sort photos in darktable or in other software, the two can disagree about a photo. This says which one wins"
 msgstr "Se ordini le foto anche in darktable o in altri programmi, i due possono non essere d'accordo. Questo dice chi vince"
 
-msgid "Stars, labels, texts and keywords set in darktable or other software"
-msgstr "Stelle, etichette, testi e parole chiave impostati in darktable o in altri programmi"
+msgid "Hearts, labels, texts and keywords set in darktable or other software"
+msgstr "Cuori, etichette, testi e parole chiave impostati in darktable o in altri programmi"
 
 msgid "Applies each time a library is opened, to the XMP files that are new or changed since."
 msgstr "Si applica a ogni apertura di una raccolta, ai file XMP nuovi o modificati nel frattempo."
@@ -6380,8 +6377,8 @@ msgstr "Album condivisi ora, dalle raccolte aperte"
 msgid "On if you also want your raw files on Immich, to download or edit them from there. Off if you only look at photos there: raw files are heavy"
 msgstr "Sì se vuoi anche i tuoi file raw su Immich, per scaricarli o modificarli da lì. No se lì guardi soltanto le foto: i file raw sono pesanti"
 
-msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again."
-msgstr "Il pulsante Condividi sopra le foto invia le foto selezionate al tuo server Immich, con didascalia, stelle, parole chiave e i nomi delle persone che vi compaiono; una foto che il server possiede già non viene inviata di nuovo."
+msgid "The Share button above the photos sends the selected photos to your Immich server, with their caption, hearts, keywords and the names of the people on them; a photo the server holds already is not sent again."
+msgstr "Il pulsante Condividi sopra le foto invia le foto selezionate al tuo server Immich, con didascalia, cuori, parole chiave e i nomi delle persone che vi compaiono; una foto che il server possiede già non viene inviata di nuovo."
 
 msgid "Select a few photos, press Share and choose your Pixelfed account: they go in one post, with a text."
 msgstr "Seleziona alcune foto, premi Condividi e scegli il tuo account Pixelfed: vanno in un solo post, con un testo."
@@ -6545,8 +6542,8 @@ msgstr "abituale"
 msgid "How alike two photos must be to go together: to the left the same picture nearly, to the right the same scene loosely"
 msgstr "Quanto due foto devono somigliarsi per stare insieme: a sinistra quasi la stessa immagine, a destra più o meno la stessa scena"
 
-msgid "Photos are compared within their album. A photo of a group shows how many they are; the button above the photos shows only the best of each group, the one with the most stars, or failing that the sharpest."
-msgstr "Le foto vengono confrontate all'interno del loro album. Una foto di un gruppo indica quante sono; il pulsante sopra le foto mostra solo la migliore di ogni gruppo, quella con più stelle o, in mancanza, la più nitida."
+msgid "Photos are compared within their album. A photo of a group shows how many they are; the button above the photos shows only the best of each group, the one with the most sparkles, or failing that the sharpest."
+msgstr "Le foto vengono confrontate all'interno del loro album. Una foto di un gruppo indica quante sono; il pulsante sopra le foto mostra solo la migliore di ogni gruppo, quella con più scintille o, in mancanza, la più nitida."
 
 msgid "Anamorphic lenses"
 msgstr "Obiettivi anamorfici"
@@ -6806,8 +6803,8 @@ msgstr "Mostra o nasconde ciò che rangée ha annotato durante il lavoro"
 msgid "Put the photos back as they were"
 msgstr "Rimetti le foto com'erano"
 
-msgid "To find the best photos quickly: once imported, they get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
-msgstr "Per trovare in fretta le foto migliori: una volta importate, ricevono stelle secondo nitidezza ed esposizione, e quelle simili vanno insieme. «Descrivere le foto» ha bisogno di questa casella: resta spuntata finché lo è l'altra."
+msgid "To find the best photos quickly: once imported, they get sparkles by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked."
+msgstr "Per trovare in fretta le foto migliori: una volta importate, ricevono scintille secondo nitidezza ed esposizione, e quelle simili vanno insieme. «Descrivere le foto» ha bisogno di questa casella: resta spuntata finché lo è l'altra."
 
 msgid "To find all the photos of somebody later: once imported, faces are looked for, and you name them"
 msgstr "Per trovare più tardi tutte le foto di qualcuno: una volta importate, si cercano i volti, e tu dai loro un nome"
@@ -7685,8 +7682,8 @@ msgstr "Spunta se questo album è per Wikimedia Commons: il titolo, i testi, le 
 msgid "Copy the text written on the photo"
 msgstr "Copia il testo scritto sulla foto"
 
-msgid "Found: its eyes and its smile count in the stars"
-msgstr "Trovato: i suoi occhi e il suo sorriso contano nelle stelle"
+msgid "Found: its eyes and its smile count in the sparkles"
+msgstr "Trovato: i suoi occhi e il suo sorriso contano nelle scintille"
 
 msgid "None found"
 msgstr "Nessuno trovato"

@@ -238,7 +238,7 @@ lässt sich nicht anhalten.
 5. Öffnen Sie das Album. Ähnliche Fotos stehen zusammen in einem Rahmen:
    Klicken Sie auf sein Schild, um sie auszuwählen, vergleichen Sie sie
    nebeneinander und markieren Sie die schlechten für den Papierkorb.
-6. Vergeben Sie Sterne, Farbmarkierungen, einen Titel, eine
+6. Vergeben Sie Herzen, Farbmarkierungen, einen Titel, eine
    Bildunterschrift und Stichwörter. Benennen Sie die Personen.
 7. Entwickeln Sie die Rohdateien in darktable oder einem anderen Programm;
    *rangée* zeigt die bearbeitete Kopie.
@@ -450,7 +450,7 @@ Was eine Synchronisierung tut:
   wird zurückgelesen und mit ihrer Prüfsumme verglichen.
 - Ein Foto, das auf einer Kopie weggeworfen wurde, kommt in den Papierkorb
   der anderen, aus dem es zurückgeholt werden kann.
-- Was über ein Foto gesagt wird, geht zur anderen Kopie: Sterne,
+- Was über ein Foto gesagt wird, geht zur anderen Kopie: Herzen,
   Markierung, Texte und Stichwörter; sein Merkzeichen; seine Position; die
   Namen der Gesichter. Haben beide Kopien dieselbe Art von Angabe geändert,
   bleibt die spätere; zwei verschiedene Arten bleiben beide erhalten.
@@ -1437,7 +1437,7 @@ pausiert es.
 Die Bildschirm-Schaltfläche oder F11 zeigt das Foto allein auf dem ganzen
 Bildschirm; aus der Liste öffnet F11 so das ausgewählte Foto, ebenso das
 Bildschirmsymbol oben rechts auf dem Foto unter dem Mauszeiger. Die Pfeile
-und die Sternetasten funktionieren dort; sobald Sie eine Sternetaste
+und die Tasten 0 bis 5 funktionieren dort; sobald Sie eine dieser Tasten
 drücken, sind die Herzen und die Funken zu sehen, bis Sie das Vollbild
 verlassen. F11 oder Escape führt zum Fenster zurück.
 
@@ -1628,13 +1628,13 @@ an:
 
 ## Fotos sortieren
 
-### Sterne und Farbmarkierungen
+### Herzen und Farbmarkierungen
 
-Klicken Sie auf eines der fünf Herzen eines Fotos, um ihm so viele Sterne zu
-geben, ohne es vorher auszuwählen; ein Klick auf dasselbe nimmt die Sterne
+Klicken Sie auf eines der fünf Herzen eines Fotos, um ihm so viele Herzen zu
+geben, ohne es vorher auszuwählen; ein Klick auf dasselbe nimmt die Herzen
 weg. Die Zeile über den Fotos und die rechte Seitenleiste tun dies, auch mit
 den Farbmarkierungen, für alle ausgewählten Fotos. Die Tasten 0 bis 5 geben
-den ausgewählten Fotos so viele Sterne. F1 bis F5 geben eine Farbmarkierung
+den ausgewählten Fotos so viele Herzen. F1 bis F5 geben eine Farbmarkierung
 (Rot, Gelb, Grün, Blau, Violett); dieselbe Taste nimmt sie wieder weg.
 Beides geht in der Liste, im Betrachter und beim Vergleichen.
 
@@ -1691,7 +1691,7 @@ Vergleichen sie zusammen.
 - Ist **Gemeinsam vergrößern und verschieben** eingeschaltet, folgen alle
   Fotos dem, das Sie bearbeiten. Schalten Sie es aus, um eines allein zu
   bewegen.
-- Ein Klick wählt ein Foto, erkennbar an seinem Rahmen: Sterne,
+- Ein Klick wählt ein Foto, erkennbar an seinem Rahmen: Herzen,
   Markierungen und Entf wirken auf dieses Foto.
 - Die Bildschirm-Schaltfläche oben rechts auf dem Foto unter dem Mauszeiger
   zeigt dieses Foto allein auf dem ganzen Bildschirm. Die Pfeile gehen dort
@@ -1799,11 +1799,11 @@ Jedes Foto wird an einem verkleinerten Bild gemessen: wie scharf es ist,
 wie viel davon zu hell oder zu dunkel ist und, wenn ein Gesicht gefunden
 wird, wie scharf seine Augen sind und wie breit sein Lächeln ist. Die
 Fotos eines Albums werden dann miteinander verglichen und erhalten 1 bis 5
-Sterne, das beste immer 5.
+Funken, das beste immer 5.
 
-- Diese Sterne werden als Reihe von fünf Funken gezeichnet, erst gefüllte,
-  dann leere. Die Sterne, die Sie vergeben, sind eine Reihe von fünf Herzen
-  darüber. Sie sind leer, wenn Sie keine vergeben haben.
+- Die Funken werden als Reihe von fünf gezeichnet, erst gefüllte, dann
+  leere. Die Herzen, die Sie vergeben, sind eine Reihe von fünf darüber. Sie
+  sind leer, wenn Sie keine vergeben haben.
 - Fotos eines Albums, die höchstens eine Minute nacheinander entstanden sind
   und deren Bilder bis auf eine kleine Verschiebung übereinstimmen, bilden
   eine Gruppe **ähnlicher Fotos**, und jedes zeigt, wie viele es sind (`≈
@@ -1847,7 +1847,7 @@ Zwei weitere Balken stammen vom Foto in voller Größe und von der Kamera.
 **Wenig Korn** betrachtet die glatten Stellen des Bildes. Er sagt nichts,
 wenn die Kamera Korn hinzufügen sollte, wie bei einem Film. **Gerade** sagt,
 um wie viel Grad die Kamera geneigt war. Nur manche Kameras schreiben das,
-etwa die Fujifilm X-T6. Es wird nur gezeigt und zählt nie für die Sterne.
+etwa die Fujifilm X-T6. Es wird nur gezeigt und zählt nie für die Funken.
 
 Die Prozentzahl auf dem Foto, auch in der rechten Seitenleiste, ist seine
 **durchschnittliche Bewertung**: alle Messungen zusammen, wobei die Schärfe
@@ -1984,7 +1984,7 @@ ist.
 - **Alle vier**, unter **Alles noch einmal**, wiederholt die vier Vorgänge auf
   einmal. Die, die eine ausgeschaltete KI brauchen, werden ausgelassen.
 - **Ergebnisse löschen** nimmt weg, was *rangée* berechnet hat, und behält,
-  was Sie gesagt haben: Ihre Sterne, die Texte, die Sie eingegeben haben,
+  was Sie gesagt haben: Ihre Herzen, die Texte, die Sie eingegeben haben,
   die Gesichter, die Sie benannt haben.
 - Die rechte Seitenleiste hat eine Zeile für jeden Vorgang: sein Ergebnis,
   „Nicht analysiert“, „Wartet auf Analyse“, „Pausiert“ oder „Wird
@@ -2084,7 +2084,7 @@ geöffnet wird.
 Tippen Sie in das Adressfeld. Mehrere Begriffe engen das Ergebnis ein: Ein
 Foto muss auf alle passen.
 
-- `stars:4` (genau 4), `stars:4+` (4 oder mehr), `stars:0` (keine).
+- `hearts:4` (genau 4), `hearts:4+` (4 oder mehr), `hearts:0` (keine).
 - `label:red`, oder `yellow`, `green`, `blue`, `purple`, `none`.
 - `person:Lou`, oder `person:"Sarah B."`.
 - `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
@@ -2142,7 +2142,7 @@ es anzeigt.
 
 ### XMP-Dateien
 
-Was Sie über ein Foto sagen (Sterne, Farbmarkierung, Titel,
+Was Sie über ein Foto sagen (Herzen, Farbmarkierung, Titel,
 Bildunterschrift, Stichwörter, Namen von Personen), liegt in einer
 Standard-XMP-Datei daneben, die andere Software liest. Wenn ein anderes
 Programm für ein Foto seine eigene XMP-Datei führt, zeigt die rechte
@@ -2310,7 +2310,7 @@ Programme, die darin enthalten sind.
 Ein Skript kann auch ohne das Fenster gestartet werden:
 
 ```
-rangee --run green-label --on "date:2026 stars:5"
+rangee --run green-label --on "date:2026 hearts:5"
 ```
 
 Ein Skript wird mit seiner Datei oder mit seinem Namen angegeben. Nach `--on`
@@ -2378,7 +2378,7 @@ Sie eines, geben Sie den Namen eines neuen ein, oder „Kein Album“ nur für d
 Zeitleiste. Es fragt auch, ob die Rohdateien mitgesendet werden sollen: Die
 Einstellungen sagen unter Teilen, ob dieses Feld von Anfang an angehakt ist.
 Mit jeder Datei geht mit, was Sie über das Foto gesagt haben: die
-Bildunterschrift, die Sterne, die Stichwörter und die Namen der Personen.
+Bildunterschrift, die Herzen, die Stichwörter und die Namen der Personen.
 
 Fotos, die für den Papierkorb markiert sind oder darin liegen, werden nie
 geteilt.
@@ -2391,7 +2391,7 @@ Seitenleiste verweist auf das Foto auf dem Server. Jeder Link bleibt erhalten.
 Ein Foto, das an mehreren Orten oder mehrmals am selben geteilt wurde, zeigt
 sie alle in der rechten Seitenleiste, den neuesten zuerst.
 
-Grenzen: Videos werden nicht gesendet; Bildunterschrift, Sterne, Stichwörter
+Grenzen: Videos werden nicht gesendet; Bildunterschrift, Herzen, Stichwörter
 und Namen, die Sie ändern, nachdem ein Foto gesendet wurde, werden nicht
 erneut gesendet; ein Foto, das auf einer Seite entfernt wird, wird auf der
 anderen nicht entfernt.
@@ -2780,8 +2780,8 @@ Die Fotos nach Aufnahmezeit auflisten, mit dem Ort:
 sqlite3 -readonly .rangee/folder.db "SELECT stem, taken_at, latitude, longitude FROM photos ORDER BY taken_at"
 ```
 
-Sterne, Farbmarkierung, Titel und Bildunterschrift der Fotos mit vier oder
-mehr Sternen, dann die Stichwörter jedes Fotos:
+Herzen, Farbmarkierung, Titel und Bildunterschrift der Fotos mit vier oder
+mehr Herzen, dann die Stichwörter jedes Fotos:
 
 ```
 sqlite3 -readonly .rangee/folder.db "SELECT p.stem, a.stars, a.label, a.title, a.caption FROM annotations a JOIN photos p ON p.id = a.photo_id WHERE a.stars >= 4"
@@ -2959,7 +2959,7 @@ sich danach und öffnet sich wieder wie am ersten Tag.
   weiter. Links, Rechts: voriges, nächstes Foto. 1, 2, 3: Fotos, bewegte Fotos,
   Mosaik. M: die Musik, aus oder an. Esc: zurück zur Seite.
 - Strg+Umschalt+M: die Fotos der Seite in einem Mosaik vereinen.
-- 0 bis 5: Sterne. F1 bis F5: Farbmarkierung.
+- 0 bis 5: Herzen. F1 bis F5: Farbmarkierung.
 - Entf oder Rücktaste: für den Papierkorb markieren oder die Markierung
   aufheben.
 - P: Fotos oder nicht. V: Videos oder nicht. G: ähnliche Fotos zusammen oder

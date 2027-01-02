@@ -217,7 +217,7 @@ the installation of Ollama cannot be stopped.
 5. Open the album. The look-alikes stand together in a frame: click its mark
    to select them, compare them side by side, and mark the bad ones for the
    trash.
-6. Give stars, colour labels, a title, a caption and keywords. Name the
+6. Give hearts, colour labels, a title, a caption and keywords. Name the
    people.
 7. Develop the raw files in darktable or another program; *rangée* shows the
    edited copy.
@@ -408,7 +408,7 @@ What a sync does:
   back and compared with its checksum.
 - A photo thrown away on one copy goes to the trash of the other, from
   where it can be taken back.
-- What is said of a photo goes to the other copy: stars, label, texts and
+- What is said of a photo goes to the other copy: hearts, label, texts and
   keywords; its mark; its position; the names of faces. When both copies
   changed the same kind of thing, the later one stays; two different kinds
   are both kept.
@@ -1298,8 +1298,8 @@ bar: Space plays or pauses.
 
 The screen button, or F11, shows the photo alone on the whole screen; from
 the list, F11 opens the selected photo that way, and so does the screen icon
-at the top right of the photo under the pointer. The arrows and the star
-keys work there; once you press a star key, the hearts and the sparkles show
+at the top right of the photo under the pointer. The arrows and the keys
+0 to 5 work there; once you press one of these, the hearts and the sparkles show
 until you leave the whole screen. F11 or Escape comes back to the window.
 
 ### Slideshow
@@ -1476,12 +1476,12 @@ wrong: nothing changes until you accept.
 
 ## Sorting photos
 
-### Stars and colour labels
+### Hearts and colour labels
 
-Click one of the five hearts on a photo to give it that many stars, without
-selecting it first; a click on the same one takes the stars away. The line
+Click one of the five hearts on a photo to give it that many, without
+selecting it first; a click on the same one takes them away. The line
 above the photos and the right panel do it, and the labels, for all the
-selected photos. Keys 0 to 5 give the selected photos that many stars. F1 to
+selected photos. Keys 0 to 5 give the selected photos that many hearts. F1 to
 F5 give a colour label (red, yellow, green, blue, purple); the same key
 takes it away. Both work in the list, in the viewer and when comparing.
 
@@ -1531,7 +1531,7 @@ together.
   `*` shows whole photos again. Dragging moves.
 - With **Enlarge and move together** on, all photos follow the one you act
   on. Switch it off to handle one alone.
-- A click chooses a photo, shown by its frame: stars, labels and Delete
+- A click chooses a photo, shown by its frame: hearts, labels and Delete
   act on it.
 - The screen button at the top right of the photo under the pointer shows
   that photo alone on the whole screen. There the arrows go through the
@@ -1627,11 +1627,10 @@ throws nothing away: you choose, and a blurred photo may be the one you love.
 Each photo is measured on a reduced picture: how sharp it is, how much of
 it is too bright or too dark, and, when a face is found, how sharp its
 eyes are and how wide its smile. The photos of an album are then compared
-with one another and given 1 to 5 stars, the best always 5.
+with one another and given 1 to 5 sparkles, the best always 5.
 
-- These stars are drawn as a row of five sparkles, full then hollow. The
-  stars you give are a row of five hearts above them. They are hollow when
-  you gave none.
+- The sparkles are drawn as a row of five, full then hollow. The hearts you
+  give are a row of five above them. They are hollow when you gave none.
 - Photos of one album taken within a minute of each other, whose pictures
   match but for a small move, form a group of **look-alikes**, and each
   shows how many they are (`≈ 7`).
@@ -1671,7 +1670,7 @@ Two more bars are told by the photo at its full size and by the camera.
 **Little grain** looks at the smooth parts of the picture. It says nothing
 when the camera was asked to add grain, as on film. **Straight** says by how
 many degrees the camera leaned. Only some cameras write it, such as the
-Fujifilm X-T6. It is only shown, and never counts in the stars.
+Fujifilm X-T6. It is only shown, and never counts in the sparkles.
 
 The percentage over the photo, also in the right panel, is its **average
 score**: all its measures taken together, the sharpness of the subject and
@@ -1795,7 +1794,7 @@ choose from, which languages they write, and what the temperature is.
 - **All four**, under **All again**, does the four jobs again in one go. Those
   that need an AI you turned off are left out.
 - **Erase the results** takes away what *rangée* worked out and keeps what
-  you said: your stars, the texts you typed, the faces you named.
+  you said: your hearts, the texts you typed, the faces you named.
 - The right panel has a line for each job: its result, "Not analysed",
   "Waiting to be analysed", "Paused", or "Being analysed" with the time it
   should end. A right click on a waiting line offers **Analyse this album
@@ -1883,7 +1882,7 @@ opened.
 Type in the location field. Several terms narrow the result: a photo must
 match them all.
 
-- `stars:4` (exactly 4), `stars:4+` (4 or more), `stars:0` (none).
+- `hearts:4` (exactly 4), `hearts:4+` (4 or more), `hearts:0` (none).
 - `label:red`, or `yellow`, `green`, `blue`, `purple`, `none`.
 - `person:Lou`, or `person:"Sarah B."`.
 - `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
@@ -1937,7 +1936,7 @@ develops a raw file, edits a photo, or views it.
 
 ### XMP files
 
-What you say of a photo (stars, colour label, title, caption, keywords,
+What you say of a photo (hearts, colour label, title, caption, keywords,
 names of people) is kept in a standard XMP file beside it, which other
 software reads. When another program keeps its own XMP file for a photo,
 the right panel shows what it says, and a setting decides what *rangée* does
@@ -2093,7 +2092,7 @@ Flatpak, a script finds only the programs that are inside it.
 A script can also be run without the window:
 
 ```
-rangee --run green-label --on "date:2026 stars:5"
+rangee --run green-label --on "date:2026 hearts:5"
 ```
 
 A script is named by its file or by its name. After `--on` comes a search, as
@@ -2155,7 +2154,7 @@ Immich takes all the photos shown. The window lists the albums of Immich, the
 last made first: choose one, type the name of a new one, or "No album" for
 the timeline only. It also asks whether to send the raw files too: the
 settings, under Sharing, say whether that box starts ticked. With each file
-goes what you said of the photo: the caption, the stars, the keywords and the
+goes what you said of the photo: the caption, the hearts, the keywords and the
 names of the people.
 
 Photos marked for the trash, or in it, are never shared.
@@ -2167,7 +2166,7 @@ photo carries a "↑", and the right panel links to it on the server. Every link
 is kept. A photo shared in several places, or several times in the same one,
 shows them all in the right panel, the latest first.
 
-Limits: videos are not sent; a caption, stars, keywords or names you change
+Limits: videos are not sent; a caption, hearts, keywords or names you change
 after a photo was sent are not sent again; a photo removed on one side is
 not removed on the other.
 
@@ -2524,7 +2523,7 @@ List the photos by the time they were taken, with where:
 sqlite3 -readonly .rangee/folder.db "SELECT stem, taken_at, latitude, longitude FROM photos ORDER BY taken_at"
 ```
 
-Stars, colour label, title and caption of the photos with four stars or
+Hearts, colour label, title and caption of the photos with four hearts or
 more, then the keywords of each photo:
 
 ```
@@ -2693,7 +2692,7 @@ opens again as on the first day.
   Right: previous, next photo. 1, 2, 3: photos, moving photos, mosaic. M: the
   music, off or on. Escape: back to the page.
 - Ctrl+Shift+M: put the photos of the page together in a mosaic.
-- 0 to 5: stars. F1 to F5: colour label.
+- 0 to 5: hearts. F1 to F5: colour label.
 - Delete or Backspace: mark for the trash, or unmark.
 - P: photos or not. V: videos or not. G: look-alikes together or apart. Q:
   quality as a web, as bars, or not. F: the filter. Shift+F: clear it.

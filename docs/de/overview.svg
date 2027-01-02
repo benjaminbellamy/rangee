@@ -88,7 +88,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <text x="820.0" y="424" text-anchor="middle" fill="#1f2328" font-size="12">entwickeln und bearbeiten</text>
   <rect x="670" y="455" width="300" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
   <text x="820.0" y="481" text-anchor="middle" fill="#1f2328" font-weight="bold">Jede XMP-Software</text>
-  <text x="820.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">liest Sterne und Stichwörter</text>
+  <text x="820.0" y="499" text-anchor="middle" fill="#1f2328" font-size="12">liest Herzen und Stichwörter</text>
   <rect x="670" y="530" width="300" height="60" rx="10" fill="#308280" fill-opacity="0.12" stroke="#308280" stroke-width="1.5"/>
   <text x="820.0" y="556" text-anchor="middle" fill="#1f2328" font-weight="bold">sha256sum, sqlite3, exiftool</text>
   <text x="820.0" y="574" text-anchor="middle" fill="#1f2328" font-size="12">einen Ordner ohne rangée lesen</text>

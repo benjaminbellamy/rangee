@@ -40,7 +40,7 @@ rect[fill="#ffffff"] { fill: #1f2125; }
   <line x1="255" y1="165" x2="287" y2="145" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
   <rect x="580" y="20" width="250" height="65" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="705.0" y="48.5" text-anchor="middle" fill="#1f2328" font-weight="bold">1. Qualität und ähnliche Fotos</text>
-  <text x="705.0" y="66.5" text-anchor="middle" fill="#1f2328" font-size="12">Sterne, Gruppen</text>
+  <text x="705.0" y="66.5" text-anchor="middle" fill="#1f2328" font-size="12">Funken, Gruppen</text>
   <line x1="490" y1="125" x2="577" y2="52" stroke="#57606a" stroke-width="1.5" marker-end="url(#tip)"/>
   <rect x="580" y="102" width="250" height="65" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.2"/>
   <text x="705.0" y="130.5" text-anchor="middle" fill="#1f2328" font-weight="bold">2. Personen finden</text>

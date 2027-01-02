@@ -225,7 +225,7 @@ instalación de Ollama no se puede detener.
 5. Abre el álbum. Las fotos parecidas están juntas en un marco: haz clic en
    su etiqueta para seleccionarlas, compáralas una al lado de otra, y marca
    las malas para la papelera.
-6. Pon estrellas, etiquetas de color, un título, un pie de foto y palabras
+6. Pon corazones, etiquetas de color, un título, un pie de foto y palabras
    clave. Nombra a las personas.
 7. Revela los archivos RAW en darktable o en otro programa; *rangée* muestra
    la copia editada.
@@ -431,7 +431,7 @@ Lo que hace una sincronización:
   vuelve a leer y se compara con su suma de comprobación.
 - Una foto tirada en una copia va a la papelera de la otra, de donde se
   puede recuperar.
-- Lo que se dice de una foto pasa a la otra copia: estrellas, etiqueta,
+- Lo que se dice de una foto pasa a la otra copia: corazones, etiqueta,
   textos y palabras clave; su marca; su posición; los nombres de las caras.
   Cuando las dos copias cambiaron el mismo tipo de cosa, queda la más
   reciente; dos tipos distintos se conservan ambos.
@@ -1387,7 +1387,7 @@ una barra de tiempo: Espacio lo reproduce o lo pone en pausa.
 El botón de pantalla, o F11, muestra la foto sola en toda la pantalla; desde
 la lista, F11 abre así la foto seleccionada, igual que el icono de pantalla
 arriba a la derecha de la foto que está bajo el puntero. Las flechas y las
-teclas de estrellas funcionan ahí; en cuanto pulsas una tecla de estrellas,
+teclas 0 a 5 funcionan ahí; en cuanto pulsas una de esas teclas,
 los corazones y los destellos se muestran hasta que sales de la pantalla
 completa. F11 o Escape vuelve a la ventana.
 
@@ -1573,13 +1573,13 @@ copias:
 
 ## Clasificar las fotos
 
-### Estrellas y etiquetas de color
+### Corazones y etiquetas de color
 
 Haz clic en uno de los cinco corazones de una foto para darle ese número de
-estrellas, sin seleccionarla antes; un clic en el mismo las quita. La línea
+corazones, sin seleccionarla antes; un clic en el mismo los quita. La línea
 encima de las fotos y el panel derecho lo hacen, también con las etiquetas,
 para todas las fotos seleccionadas. Las teclas 0 a 5 dan ese número de
-estrellas a las fotos seleccionadas. F1 a F5 ponen una etiqueta de color
+corazones a las fotos seleccionadas. F1 a F5 ponen una etiqueta de color
 (rojo, amarillo, verde, azul, morado); la misma tecla la quita. Ambas cosas
 funcionan en la lista, en el visor y al comparar.
 
@@ -1632,7 +1632,7 @@ muestra juntas.
   reducen; `*` vuelve a mostrar las fotos enteras. Arrastrar las mueve.
 - Con **Ampliar y mover a la vez** activado, todas las fotos siguen a
   aquella sobre la que actúas. Desactívalo para manejar una sola.
-- Un clic elige una foto, que se distingue por su marco: las estrellas,
+- Un clic elige una foto, que se distingue por su marco: los corazones,
   las etiquetas y Supr actúan sobre ella.
 - El botón de pantalla arriba a la derecha de la foto que está bajo el
   puntero muestra esa foto sola en toda la pantalla. Ahí las flechas
@@ -1736,12 +1736,12 @@ ser la que más te gusta.
 Cada foto se mide sobre una imagen reducida: su nitidez, qué parte de ella
 es demasiado clara o demasiado oscura y, cuando se encuentra una cara, la
 nitidez de sus ojos y la amplitud de su sonrisa. Después, las fotos de un
-álbum se comparan entre sí y reciben de 1 a 5 estrellas; la mejor siempre
+álbum se comparan entre sí y reciben de 1 a 5 destellos; la mejor siempre
 recibe 5.
 
-- Estas estrellas se dibujan como una fila de cinco destellos, primero
-  llenos y luego huecos. Las estrellas que pones tú son una fila de cinco
-  corazones, encima. Están huecos si no has puesto ninguna.
+- Los destellos se dibujan como una fila de cinco, primero llenos y luego
+  huecos. Los corazones que pones tú son una fila de cinco, encima. Están
+  huecos si no has puesto ninguno.
 - Las fotos de un mismo álbum hechas con menos de un minuto entre una y
   otra, y cuyas imágenes coinciden salvo un pequeño desplazamiento, forman
   un grupo de **fotos parecidas**, y cada una indica cuántas son (`≈ 7`).
@@ -1783,7 +1783,7 @@ Otras dos barras salen de la foto a tamaño real y de la cámara. **Poco
 grano** mira las partes lisas de la imagen. No dice nada cuando la cámara
 debía añadir grano, como en una película. **Recta** dice cuántos grados se
 inclinaba la cámara. Solo algunas cámaras lo escriben, como la Fujifilm
-X-T6. Solo se muestra, y nunca cuenta en las estrellas.
+X-T6. Solo se muestra, y nunca cuenta en los destellos.
 
 El porcentaje sobre la foto, también en el panel derecho, es su **puntuación
 media**: todas sus medidas juntas, y lo que más cuenta es la nitidez del
@@ -1914,7 +1914,7 @@ qué modelos elegir, qué idiomas escriben y qué es la temperatura.
 - **Los cuatro**, en **Todo de nuevo**, repite los cuatro trabajos de una vez.
   Los que necesitan una IA que has desactivado se dejan de lado.
 - **Borrar los resultados** quita lo que *rangée* ha calculado y conserva lo
-  que has dicho tú: tus estrellas, los textos que has escrito, las caras
+  que has dicho tú: tus corazones, los textos que has escrito, las caras
   que has nombrado.
 - El panel derecho tiene una línea para cada trabajo: su resultado, «Sin
   analizar», «En espera de análisis», «En pausa», o «Analizándose» con la
@@ -2008,7 +2008,7 @@ vez, al abrir su fototeca.
 Escribe en el campo de ubicación. Varios términos acotan el resultado: una
 foto debe cumplirlos todos.
 
-- `stars:4` (exactamente 4), `stars:4+` (4 o más), `stars:0` (ninguna).
+- `hearts:4` (exactamente 4), `hearts:4+` (4 o más), `hearts:0` (ninguno).
 - `label:red`, o `yellow`, `green`, `blue`, `purple`, `none`.
 - `person:Lou`, o `person:"Sarah B."`.
 - `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
@@ -2064,7 +2064,7 @@ revela un archivo RAW, edita una foto o la muestra.
 
 ### Archivos XMP
 
-Lo que dices de una foto (estrellas, etiqueta de color, título, pie de
+Lo que dices de una foto (corazones, etiqueta de color, título, pie de
 foto, palabras clave, nombres de personas) se guarda en un archivo XMP
 estándar junto a ella, que otros programas leen. Cuando otro programa
 tiene su propio archivo XMP para una foto, el panel derecho muestra lo que
@@ -2221,7 +2221,7 @@ Flatpak, un script solo encuentra los programas que están dentro.
 Un script también se puede ejecutar sin la ventana:
 
 ```
-rangee --run green-label --on "date:2026 stars:5"
+rangee --run green-label --on "date:2026 hearts:5"
 ```
 
 Un script se indica por su archivo o por su nombre. Después de `--on` va una
@@ -2286,7 +2286,7 @@ lista los álbumes de Immich, el último creado primero: elige uno, escribe el
 nombre de uno nuevo, o «Ningún álbum» para que vayan solo a la cronología.
 También pregunta si hay que enviar los archivos RAW: la configuración, en
 Compartir, dice si esa casilla aparece marcada de entrada. Con cada archivo
-va lo que has dicho de la foto: el pie de foto, las estrellas, las palabras
+va lo que has dicho de la foto: el pie de foto, los corazones, las palabras
 clave y los nombres de las personas.
 
 Las fotos marcadas para la papelera, o que están en ella, nunca se
@@ -2300,7 +2300,7 @@ derecho enlaza con ella en el servidor. Se guardan todos los enlaces. Una foto
 compartida en varios sitios, o varias veces en el mismo, los muestra todos en
 el panel derecho, el más reciente primero.
 
-Límites: los vídeos no se envían; el pie de foto, las estrellas, las
+Límites: los vídeos no se envían; el pie de foto, los corazones, las
 palabras clave y los nombres que cambias después de enviar una foto no se
 envían de nuevo; una foto quitada en un lado no se quita en el otro.
 
@@ -2681,8 +2681,8 @@ Listar las fotos por la hora en que se tomaron, con el lugar:
 sqlite3 -readonly .rangee/folder.db "SELECT stem, taken_at, latitude, longitude FROM photos ORDER BY taken_at"
 ```
 
-Estrellas, etiqueta de color, título y pie de foto de las fotos con cuatro
-estrellas o más, y luego las palabras clave de cada foto:
+Corazones, etiqueta de color, título y pie de foto de las fotos con cuatro
+corazones o más, y luego las palabras clave de cada foto:
 
 ```
 sqlite3 -readonly .rangee/folder.db "SELECT p.stem, a.stars, a.label, a.title, a.caption FROM annotations a JOIN photos p ON p.id = a.photo_id WHERE a.stars >= 4"
@@ -2856,7 +2856,7 @@ se cierra, y vuelve a abrirse como el primer día.
   continuar. Izquierda, Derecha: foto anterior, siguiente. 1, 2, 3: fotos, fotos
   en movimiento, mosaico. M: la música, o no. Escape: volver a la página.
 - Ctrl+Mayús+M: reunir las fotos de la página en un mosaico.
-- 0 a 5: estrellas. F1 a F5: etiqueta de color.
+- 0 a 5: corazones. F1 a F5: etiqueta de color.
 - Supr o Retroceso: marcar para la papelera, o quitar la marca.
 - P: fotos o no. V: vídeos o no. G: fotos parecidas juntas o separadas. Q:
   calidad en telaraña, en barras o no. F: el filtro. Mayús+F: quitarlo.

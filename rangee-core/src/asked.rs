@@ -15,7 +15,7 @@ use crate::{Error, Result};
 /// From how many words on a text is a sentence rather than words to look for.
 const SENTENCE: usize = 4;
 /// The stars a photo has at least when the best are asked for.
-const BEST: &str = "stars:4+";
+const BEST: &str = "hearts:4+";
 /// The room for a question with parts of the manual in it, in tokens, and how
 /// much of each part goes there, in characters.
 const MANUAL_ROOM: u32 = 6144;
@@ -38,7 +38,7 @@ For photos, take only what the sentence itself says; a list stays empty when it 
 "best_only": whether they ask for the best ones, or their favourites."#;
 
 /// Whether a text typed in the address bar is for a model to read. One with a
-/// term of a search, such as `stars:4`, is a search however long.
+/// term of a search, such as `hearts:4`, is a search however long.
 pub fn is_sentence(text: &str) -> bool {
     let text = text.trim();
     let words = text.split_whitespace().count();

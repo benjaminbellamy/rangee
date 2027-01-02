@@ -119,7 +119,7 @@ const USAGE: &str = "Usage: rangee [--card FOLDER]... [--library FOLDER]... [--g
   --run NAME         run a script, without a window: what it would change is
                      listed, then done if you agree
   --on SEARCH        the photos to run it on, written as in the location field,
-                     such as \"place:Paris stars:4+\"
+                     such as \"place:Paris hearts:4+\"
   --mcp              answer an AI assistant, which starts rangée this way by
                      itself, if you let it in the settings";
 

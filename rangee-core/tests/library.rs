@@ -4652,7 +4652,7 @@ fn a_sentence_becomes_a_search_of_what_the_drive_has() {
     assert_eq!(
         search_for(&library, &wanted, "fr").unwrap(),
         (
-            "date:2026 Paris ceinture kind:video stars:4+".to_string(),
+            "date:2026 Paris ceinture kind:video hearts:4+".to_string(),
             words(&["Nobody", "Atlantis"])
         )
     );

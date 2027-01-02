@@ -226,7 +226,7 @@ può fermare. Solo l'installazione di Ollama non si può fermare.
 5. Aprire l'album. Le foto simili stanno insieme in una cornice: fare clic
    sulla sua etichetta per selezionarle, confrontarle fianco a fianco e
    contrassegnare quelle brutte per il cestino.
-6. Dare stelle, etichette colore, un titolo, una didascalia e parole
+6. Dare cuori, etichette colore, un titolo, una didascalia e parole
    chiave. Dare un nome alle persone.
 7. Sviluppare i file raw in darktable o in un altro programma; *rangée*
    mostra la copia modificata.
@@ -428,7 +428,7 @@ Che cosa fa una sincronizzazione:
   confrontato con il suo checksum.
 - Una foto buttata su una copia va nel cestino dell'altra, da dove si può
   riprendere.
-- Ciò che si dice di una foto passa all'altra copia: stelle, etichetta,
+- Ciò che si dice di una foto passa all'altra copia: cuori, etichetta,
   testi e parole chiave; il suo segno; la sua posizione; i nomi dei volti.
   Quando le due copie hanno cambiato lo stesso tipo di cosa, resta la più
   recente; due tipi diversi sono conservati entrambi.
@@ -1379,7 +1379,7 @@ la riproduzione o la mette in pausa.
 Il pulsante dello schermo, o F11, mostra la foto da sola a tutto schermo;
 dall'elenco, F11 apre così la foto selezionata, come fa l'icona dello
 schermo in alto a destra sulla foto sotto il puntatore. Le frecce e i tasti
-delle stelle vi funzionano; appena si preme un tasto delle stelle, i cuori e
+da 0 a 5 vi funzionano; appena si preme uno di questi tasti, i cuori e
 le scintille restano visibili fino all'uscita dallo schermo intero. F11 o
 Esc riporta alla finestra.
 
@@ -1564,13 +1564,13 @@ può sbagliare: nulla cambia finché non accetti.
 
 ## Fare la cernita delle foto
 
-### Stelle ed etichette colore
+### Cuori ed etichette colore
 
-Un clic su uno dei cinque cuori di una foto le dà altrettante stelle, senza
-selezionarla prima; un clic sullo stesso le toglie. La riga sopra le foto e
+Un clic su uno dei cinque cuori di una foto gliene dà altrettanti, senza
+selezionarla prima; un clic sullo stesso li toglie. La riga sopra le foto e
 il pannello destro lo fanno, anche con le etichette, per tutte le foto
-selezionate. I tasti da 0 a 5 danno alle foto selezionate altrettante
-stelle. I tasti da F1 a F5 danno un'etichetta colore (rosso, giallo, verde,
+selezionate. I tasti da 0 a 5 danno alle foto selezionate altrettanti
+cuori. I tasti da F1 a F5 danno un'etichetta colore (rosso, giallo, verde,
 blu, viola); lo stesso tasto la toglie. Entrambi funzionano nell'elenco, nel
 visualizzatore e durante il confronto.
 
@@ -1622,7 +1622,7 @@ mostra insieme.
   sposta.
 - Con **Ingrandisci e sposta insieme** attivo, tutte le foto seguono
   quella su cui si agisce. Disattivarlo per manovrarne una da sola.
-- Un clic sceglie una foto, indicata dalla sua cornice: stelle, etichette
+- Un clic sceglie una foto, indicata dalla sua cornice: cuori, etichette
   e Canc agiscono su di essa.
 - Il pulsante dello schermo in alto a destra sulla foto sotto il puntatore
   mostra quella foto da sola a tutto schermo. Lì le frecce scorrono le foto
@@ -1726,12 +1726,12 @@ all'utente, e una foto sfocata può essere proprio quella più cara.
 Ogni foto viene misurata su un'immagine ridotta: quanto è nitida, quanta
 parte è troppo chiara o troppo scura e, quando viene trovato un volto,
 quanto sono nitidi i suoi occhi e quanto è ampio il suo sorriso. Le foto
-di un album vengono poi confrontate tra loro e ricevono da 1 a 5 stelle,
+di un album vengono poi confrontate tra loro e ricevono da 1 a 5 scintille,
 la migliore sempre 5.
 
-- Queste stelle sono disegnate come una fila di cinque scintille, piene poi
-  vuote. Le stelle date dall'utente sono una fila di cinque cuori, al di
-  sopra. Sono vuoti se non ne è stata data nessuna.
+- Le scintille sono disegnate come una fila di cinque, piene poi vuote. I
+  cuori dati dall'utente sono una fila di cinque, al di sopra. Sono vuoti se
+  non ne è stato dato nessuno.
 - Le foto di uno stesso album scattate a meno di un minuto l'una dall'altra,
   e le cui immagini coincidono salvo un piccolo spostamento, formano un
   gruppo di **foto simili**, e ciascuna indica quante sono (`≈ 7`).
@@ -1774,7 +1774,7 @@ Altre due barre vengono dalla foto a grandezza reale e dalla fotocamera.
 fotocamera doveva aggiungere grana, come su pellicola. **Dritta** dice di
 quanti gradi era inclinata la fotocamera. Solo alcune fotocamere lo
 scrivono, come la Fujifilm X-T6. È solo mostrata, e non conta mai nelle
-stelle.
+scintille.
 
 La percentuale sulla foto, anche nel pannello destro, è il suo **punteggio
 medio**: tutte le sue misure insieme, e contano di più la nitidezza del
@@ -1903,7 +1903,7 @@ modelli scegliere, quali lingue scrivono e che cos'è la temperatura.
 - **Tutti e quattro**, sotto **Tutto di nuovo**, rifà i quattro lavori in una
   volta. Quelli che richiedono un'IA disattivata vengono tralasciati.
 - **Cancella i risultati** toglie ciò che *rangée* ha calcolato e conserva
-  ciò che ha detto l'utente: le sue stelle, i testi digitati, i volti a cui
+  ciò che ha detto l'utente: i suoi cuori, i testi digitati, i volti a cui
   ha dato un nome.
 - Il pannello destro ha una riga per ogni lavoro: il suo risultato, «Non
   analizzato», «In attesa di analisi», «In pausa», o «In corso di analisi»
@@ -2000,7 +2000,7 @@ conservati vengono letti una volta, all'apertura della loro raccolta.
 Digitare nel campo dell'indirizzo. Più termini restringono il risultato:
 una foto deve corrispondere a tutti.
 
-- `stars:4` (esattamente 4), `stars:4+` (4 o più), `stars:0` (nessuna).
+- `hearts:4` (esattamente 4), `hearts:4+` (4 o più), `hearts:0` (nessuno).
 - `label:red`, oppure `yellow`, `green`, `blue`, `purple`, `none`.
 - `person:Lou`, oppure `person:"Sarah B."`.
 - `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
@@ -2054,7 +2054,7 @@ installato sviluppa un file raw, modifica una foto o la visualizza.
 
 ### File XMP
 
-Ciò che si dice di una foto (stelle, etichetta colore, titolo, didascalia,
+Ciò che si dice di una foto (cuori, etichetta colore, titolo, didascalia,
 parole chiave, nomi delle persone) è conservato in un file XMP standard
 accanto a essa, che altri programmi leggono. Quando un altro programma
 tiene un proprio file XMP per una foto, il pannello destro mostra ciò che
@@ -2213,7 +2213,7 @@ interno.
 Uno script può essere eseguito anche senza la finestra:
 
 ```
-rangee --run green-label --on "date:2026 stars:5"
+rangee --run green-label --on "date:2026 hearts:5"
 ```
 
 Uno script si indica con il suo file o con il suo nome. Dopo `--on` viene una
@@ -2280,7 +2280,7 @@ finestra elenca gli album di Immich, l'ultimo creato per primo: sceglierne
 uno, scrivere il nome di uno nuovo, o «Nessun album» per la sola cronologia.
 Chiede anche se inviare i file raw: le impostazioni, in Condivisione, dicono
 se quella casella è inizialmente spuntata. Con ogni file va ciò che è stato
-detto della foto: la didascalia, le stelle, le parole chiave e i nomi delle
+detto della foto: la didascalia, i cuori, le parole chiave e i nomi delle
 persone.
 
 Le foto contrassegnate per il cestino, o già nel cestino, non vengono mai
@@ -2294,7 +2294,7 @@ pannello destro ha un collegamento alla foto sul server. Ogni collegamento
 viene conservato. Una foto condivisa in più posti, o più volte nello stesso, li
 mostra tutti nel pannello destro, il più recente per primo.
 
-Limiti: i video non vengono inviati; la didascalia, le stelle, le parole
+Limiti: i video non vengono inviati; la didascalia, i cuori, le parole
 chiave e i nomi cambiati dopo l'invio di una foto non vengono inviati di
 nuovo; una foto rimossa da una parte non viene rimossa dall'altra.
 
@@ -2671,7 +2671,7 @@ Elencare le foto per ora di scatto, con il luogo:
 sqlite3 -readonly .rangee/folder.db "SELECT stem, taken_at, latitude, longitude FROM photos ORDER BY taken_at"
 ```
 
-Stelle, etichetta colore, titolo e didascalia delle foto con quattro stelle
+Cuori, etichetta colore, titolo e didascalia delle foto con quattro cuori
 o più, poi le parole chiave di ogni foto:
 
 ```
@@ -2846,7 +2846,7 @@ Poi si chiude, e si riapre come il primo giorno.
   continua. Sinistra, Destra: foto precedente, successiva. 1, 2, 3: foto, foto
   in movimento, mosaico. M: la musica, o no. Esc: ritorno alla pagina.
 - Ctrl+Maiusc+M: riunire le foto della pagina in un mosaico.
-- Da 0 a 5: stelle. Da F1 a F5: etichetta colore.
+- Da 0 a 5: cuori. Da F1 a F5: etichetta colore.
 - Canc o Backspace: contrassegna per il cestino, o toglie il contrassegno.
 - P: foto o no. V: video o no. G: foto simili insieme o separate. Q: qualità
   a ragnatela, a barre o no. F: il filtro. Maiusc+F: toglierlo.

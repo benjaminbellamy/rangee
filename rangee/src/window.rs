@@ -7442,10 +7442,10 @@ fn other_sidecar_lines(found: &rangee_core::xmp::OtherSidecar) -> Vec<(String, S
     [
         (tr("Written by"), found.software.clone()),
         (
-            tr("Stars"),
+            tr("Hearts"),
             match said.stars {
                 0 => String::new(),
-                stars => "★".repeat(stars.into()),
+                stars => "♥".repeat(stars.into()),
             },
         ),
         (
@@ -9925,7 +9925,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_line(
         &table,
         &left_label(
-            &tr("Stars, labels, texts and keywords set in darktable or other software"),
+            &tr("Hearts, labels, texts and keywords set in darktable or other software"),
             None,
         ),
         &rules,
@@ -10413,7 +10413,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "The Share button above the photos sends the selected photos to your Immich server, with their caption, stars, keywords and the names of the people on them; a photo the server holds already is not sent again.",
+            "The Share button above the photos sends the selected photos to your Immich server, with their caption, hearts, keywords and the names of the people on them; a photo the server holds already is not sent again.",
         )),
     );
     let pixelfed_section = table.section(&tr("Pixelfed"));
@@ -10898,7 +10898,7 @@ pub fn build(app: &adw::Application, options: Options) -> Result<(), glib::Error
     setting_span(
         &table,
         &setting_note(&tr(
-            "Photos are compared within their album. A photo of a group shows how many they are; the button above the photos shows only the best of each group, the one with the most stars, or failing that the sharpest.",
+            "Photos are compared within their album. A photo of a group shows how many they are; the button above the photos shows only the best of each group, the one with the most sparkles, or failing that the sharpest.",
         )),
     );
     table.heading(&tr("Anamorphic lenses"));
@@ -12152,7 +12152,7 @@ fn build_import_page(
         );
     }
     after[0].set_tooltip_text(Some(&tr(
-        "To find the best photos quickly: once imported, they get stars by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked.",
+        "To find the best photos quickly: once imported, they get sparkles by sharpness and exposure, and look-alikes go together. “Describe photos” needs this box: it stays ticked while that one is ticked.",
     )));
     after[1].set_tooltip_text(Some(&tr(
         "To find all the photos of somebody later: once imported, faces are looked for, and you name them",
@@ -21807,7 +21807,7 @@ impl Ui {
         let face = shared_text(photos.iter().map(|(album, stem)| {
             let key = (album.clone(), stem.to_lowercase());
             if self.with_face.borrow().contains(&key) {
-                tr("Found: its eyes and its smile count in the stars")
+                tr("Found: its eyes and its smile count in the sparkles")
             } else if self.own_stars_of(&key) > 0 {
                 tr("None found")
             } else {
@@ -29940,7 +29940,7 @@ mod tests {
             other_sidecar_lines(&found),
             [
                 ("Written by".to_string(), "darktable".to_string()),
-                ("Stars".to_string(), "★★★".to_string()),
+                ("Hearts".to_string(), "♥♥♥".to_string()),
                 ("Keywords".to_string(), "places|Paris, Portrait".to_string()),
                 ("Edit steps".to_string(), "exposure, filmicrgb".to_string()),
             ]
@@ -30750,23 +30750,23 @@ mod tests {
     #[test]
     fn what_is_typed_is_offered_as_a_search_of_the_photos() {
         assert_eq!(search_line(""), None);
-        // Stars or a label: a search and nothing else, offered first.
-        let (line, first) = search_line("stars:4+ Paris").unwrap();
+        // Hearts or a label: a search and nothing else, offered first.
+        let (line, first) = search_line("hearts:4+ Paris").unwrap();
         assert!(first);
         assert_eq!(
             line.place,
-            Some(Place::Search("stars:4+ Paris".to_string()))
+            Some(Place::Search("hearts:4+ Paris".to_string()))
         );
         // Plain words may name an album or a place: those come first.
         let (line, first) = search_line("Paris").unwrap();
         assert!(!first);
         assert_eq!(line.place, Some(Place::Search("Paris".to_string())));
         // What cannot be searched says why and leads nowhere.
-        let (line, first) = search_line("stars:9").unwrap();
+        let (line, first) = search_line("hearts:9").unwrap();
         assert!(first);
         assert_eq!(line.place, None);
         assert!(
-            line.label.contains("stars go from 0 to 5"),
+            line.label.contains("hearts go from 0 to 5"),
             "{}",
             line.label
         );

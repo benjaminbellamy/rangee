@@ -196,5 +196,5 @@ what would change, and changes nothing. To run a script, select photos,
 right-click, and choose it under **Scripts**.
 
 ```
-rangee --run green-label --on "stars:5"
+rangee --run green-label --on "hearts:5"
 ```

@@ -50,8 +50,8 @@ Keywords are in English. A photo is named by its folder and its name, as in \
 that they can allow it in the settings of rangée, under AI.";
 
 const QUERY: &str = "Words and filters set apart by spaces, all of which must match; quotes keep \
-several words together. A word is a keyword, or part of a title or a caption. Filters: stars:4 \
-or stars:4+ (hearts given by the user, or failing that the automatic rating), label:red \
+several words together. A word is a keyword, or part of a title or a caption. Filters: hearts:4 \
+or hearts:4+ (hearts given by the user, or failing that the automatic rating), label:red \
 (red, yellow, green, blue, purple or none), date:2024, date:2024-07, date:2024-07-14 or \
 date:2024-06..2024-08, camera:x-t4, lens:23mm, iso:100-400, focal:35, aperture:2.8, \
 exposure:1/250, flash:yes, kind:photo or kind:video.";

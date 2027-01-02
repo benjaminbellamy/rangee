@@ -228,7 +228,7 @@ kunt stoppen. Alleen de installatie van Ollama kan niet worden gestopt.
 5. Open het album. Gelijkende foto’s staan samen in een kader: klik op het
    label ervan om ze te selecteren, vergelijk ze naast elkaar, en markeer de
    slechte voor de prullenbak.
-6. Geef sterren, kleurlabels, een titel, een bijschrift en trefwoorden.
+6. Geef hartjes, kleurlabels, een titel, een bijschrift en trefwoorden.
    Geef de personen een naam.
 7. Ontwikkel de raw-bestanden in darktable of een ander programma; *rangée*
    toont de bewerkte kopie.
@@ -441,7 +441,7 @@ Wat een synchronisatie doet:
   bestand wordt teruggelezen en met zijn controlesom vergeleken.
 - Een foto die op de ene kopie is weggegooid, gaat naar de prullenbak van
   de andere, waar ze kan worden teruggehaald.
-- Wat over een foto is gezegd gaat naar de andere kopie: sterren, label,
+- Wat over een foto is gezegd gaat naar de andere kopie: hartjes, label,
   teksten en trefwoorden; haar markering; haar positie; de namen van
   gezichten. Als beide kopieën hetzelfde soort ding hebben gewijzigd, blijft
   het latere; twee verschillende soorten blijven allebei.
@@ -1376,7 +1376,7 @@ op de titel van een van de eerste kolommen sorteert de tabel. De kolom
 ### Een pagina filteren
 
 **Filteren**, op de eerste regel boven de foto’s, toont alleen bepaalde
-foto’s van de pagina: op uw waardering (zoveel harten of meer, of geen), op
+foto’s van de pagina: op uw waardering (zoveel hartjes of meer, of geen), op
 de automatische waardering (zoveel fonkelingen), op kleurlabel, camera,
 objectief, trefwoord en persoon. Aangeboden wordt wat de foto’s van de
 pagina hebben.
@@ -1406,8 +1406,8 @@ afspeelknop en een tijdbalk: Spatie speelt af of pauzeert.
 
 De schermknop, of F11, toont alleen de foto op het hele scherm; vanuit de
 lijst opent F11 zo de geselecteerde foto, net als het schermpictogram
-rechtsboven op de foto onder de aanwijzer. De pijlen en de sterrentoetsen
-werken daar; zodra u op een sterrentoets drukt, blijven de harten en de
+rechtsboven op de foto onder de aanwijzer. De pijlen en de toetsen
+0 tot en met 5 werken daar; zodra u op een ervan drukt, blijven de hartjes en de
 fonkelingen zichtbaar tot u het volledige scherm verlaat. F11 of Escape gaat
 terug naar het venster.
 
@@ -1597,13 +1597,13 @@ kopieën:
 
 ## Foto’s sorteren
 
-### Sterren en kleurlabels
+### Hartjes en kleurlabels
 
-Klik op een van de vijf harten op een foto om die zoveel sterren te geven,
+Klik op een van de vijf hartjes op een foto om er zoveel te geven,
 zonder de foto eerst te selecteren; een klik op hetzelfde haalt ze weg. De
 regel boven de foto’s en het rechterpaneel doen dit, ook met de labels, voor
 alle geselecteerde foto’s. De toetsen 0 tot en met 5 geven de geselecteerde
-foto’s dat aantal sterren. F1 tot en met F5 geven een kleurlabel (rood,
+foto’s dat aantal hartjes. F1 tot en met F5 geven een kleurlabel (rood,
 geel, groen, blauw, paars); dezelfde toets haalt het weer weg. Beide werken
 in de lijst, in de weergave en bij het vergelijken.
 
@@ -1655,7 +1655,7 @@ Vergelijken ze samen.
   verkleinen; `*` toont weer hele foto’s. Slepen verplaatst.
 - Als **Samen vergroten en verplaatsen** aan staat, volgen alle foto’s de
   foto die u bedient. Zet het uit om er één apart te bedienen.
-- Een klik kiest een foto, wat aan het kader te zien is: sterren, labels
+- Een klik kiest een foto, wat aan het kader te zien is: hartjes, labels
   en Delete werken op die foto.
 - De schermknop rechtsboven op de foto onder de aanwijzer toont die foto
   alleen op het hele scherm. De pijlen gaan daar langs de vergeleken foto’s;
@@ -1763,12 +1763,12 @@ een onscherpe foto is misschien juist die waar u van houdt.
 Elke foto wordt gemeten op een verkleinde afbeelding: hoe scherp ze is,
 hoeveel ervan te licht of te donker is, en, als er een gezicht wordt
 gevonden, hoe scherp de ogen zijn en hoe breed de glimlach. De foto’s van
-een album worden daarna met elkaar vergeleken en krijgen 1 tot 5 sterren,
+een album worden daarna met elkaar vergeleken en krijgen 1 tot 5 fonkelingen,
 de beste altijd 5.
 
-- Deze sterren worden getekend als een rij van vijf fonkelingen, eerst
-  gevuld en dan hol. De sterren die u geeft zijn een rij van vijf harten
-  erboven. Ze zijn hol als u er geen hebt gegeven.
+- De fonkelingen worden getekend als een rij van vijf, eerst gevuld en dan
+  hol. De hartjes die u geeft zijn een rij van vijf erboven. Ze zijn hol als
+  u er geen hebt gegeven.
 - Foto’s van één album die binnen een minuut na elkaar zijn genomen en
   waarvan de afbeeldingen op een kleine verschuiving na overeenkomen, vormen
   een groep **gelijkende foto’s**, en elke foto toont met hoeveel ze zijn
@@ -1813,7 +1813,7 @@ Nog twee balken komen van de foto op ware grootte en van de camera. **Weinig
 korrel** kijkt naar de gladde delen van de afbeelding. Hij zegt niets als de
 camera korrel moest toevoegen, zoals op film. **Recht** zegt hoeveel graden
 de camera scheef hing. Alleen sommige camera’s schrijven dat, zoals de
-Fujifilm X-T6. Het wordt alleen getoond en telt nooit mee in de sterren.
+Fujifilm X-T6. Het wordt alleen getoond en telt nooit mee in de fonkelingen.
 
 Het percentage op de foto, ook in het rechterpaneel, is de **gemiddelde
 score**: alle metingen samen, waarbij de scherpte van het onderwerp en de
@@ -1946,7 +1946,7 @@ is.
 - **Alle vier**, onder **Alles opnieuw**, doet de vier taken in één keer
   opnieuw. Taken die een uitgeschakelde AI nodig hebben, worden overgeslagen.
 - **Resultaten wissen** haalt weg wat *rangée* heeft berekend en bewaart wat
-  u hebt gezegd: uw sterren, de teksten die u hebt getypt, de gezichten die
+  u hebt gezegd: uw hartjes, de teksten die u hebt getypt, de gezichten die
   u een naam hebt gegeven.
 - Het rechterpaneel heeft een regel voor elke taak: het resultaat, "Niet
   geanalyseerd", "Wacht op analyse", "Gepauzeerd", of "Wordt geanalyseerd"
@@ -2045,7 +2045,7 @@ geopend.
 Typ in het locatieveld. Meerdere termen beperken het resultaat: een foto
 moet aan alle termen voldoen.
 
-- `stars:4` (precies 4), `stars:4+` (4 of meer), `stars:0` (geen).
+- `hearts:4` (precies 4), `hearts:4+` (4 of meer), `hearts:0` (geen).
 - `label:red`, of `yellow`, `green`, `blue`, `purple`, `none`.
 - `person:Lou`, of `person:"Sarah B."`.
 - `camera:x-t4`, `camera:none`, `lens:23mm`, `lens:none`.
@@ -2100,7 +2100,7 @@ programma een raw-bestand ontwikkelt, een foto bewerkt of een foto toont.
 
 ### XMP-bestanden
 
-Wat u over een foto zegt (sterren, kleurlabel, titel, bijschrift,
+Wat u over een foto zegt (hartjes, kleurlabel, titel, bijschrift,
 trefwoorden, namen van personen) wordt bewaard in een standaard XMP-bestand
 ernaast, dat andere software kan lezen. Als een ander programma zijn eigen
 XMP-bestand voor een foto bijhoudt, toont het rechterpaneel wat daarin
@@ -2261,7 +2261,7 @@ die erin zitten.
 Een script kan ook zonder het venster worden gestart:
 
 ```
-rangee --run green-label --on "date:2026 stars:5"
+rangee --run green-label --on "date:2026 hearts:5"
 ```
 
 Een script wordt aangeduid met zijn bestand of zijn naam. Na `--on` komt een
@@ -2327,7 +2327,7 @@ Immich, het laatst gemaakte eerst: kies er een, typ de naam van een nieuw
 album, of "Geen album" voor alleen de tijdlijn. Het vraagt ook of de
 raw-bestanden moeten worden verzonden: de instellingen zeggen onder Delen of
 dat vakje bij het begin is aangevinkt. Met elk bestand gaat mee wat u over de
-foto hebt gezegd: het bijschrift, de sterren, de trefwoorden en de namen van
+foto hebt gezegd: het bijschrift, de hartjes, de trefwoorden en de namen van
 de personen.
 
 Foto’s die voor de prullenbak zijn gemarkeerd, of erin liggen, worden nooit
@@ -2341,7 +2341,7 @@ een link naar de foto op de server. Elke link blijft bewaard. Een foto die op
 meerdere plaatsen is gedeeld, of meerdere keren op dezelfde, toont ze allemaal
 in het rechterpaneel, de nieuwste eerst.
 
-Beperkingen: video’s worden niet verzonden; het bijschrift, de sterren, de
+Beperkingen: video’s worden niet verzonden; het bijschrift, de hartjes, de
 trefwoorden en de namen die u wijzigt nadat een foto is verzonden, worden
 niet opnieuw verzonden; een foto die aan de ene kant is verwijderd, wordt
 aan de andere kant niet verwijderd.
@@ -2723,7 +2723,7 @@ De foto’s tonen op het moment van opname, met de plaats:
 sqlite3 -readonly .rangee/folder.db "SELECT stem, taken_at, latitude, longitude FROM photos ORDER BY taken_at"
 ```
 
-Sterren, kleurlabel, titel en bijschrift van de foto’s met vier sterren of
+Hartjes, kleurlabel, titel en bijschrift van de foto’s met vier hartjes of
 meer, daarna de trefwoorden van elke foto:
 
 ```
@@ -2900,7 +2900,7 @@ het, en opent het weer zoals op de eerste dag.
   doorgaan. Links, Rechts: vorige, volgende foto. 1, 2, 3: foto’s, bewegende
   foto’s, mozaïek. M: de muziek, uit of aan. Escape: terug naar de pagina.
 - Ctrl+Shift+M: de foto’s van de pagina samenbrengen in een mozaïek.
-- 0 tot en met 5: sterren. F1 tot en met F5: kleurlabel.
+- 0 tot en met 5: hartjes. F1 tot en met F5: kleurlabel.
 - Delete of Backspace: markeren voor de prullenbak, of de markering
   opheffen.
 - P: foto’s of niet. V: video’s of niet. G: gelijkende foto’s samen of

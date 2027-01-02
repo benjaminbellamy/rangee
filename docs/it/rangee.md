@@ -1428,11 +1428,13 @@ Le presentazioni suonano musica, in ordine casuale, una volta scaricata: sotto
 con il suo autore e la sua licenza, e attende che si accettino. Per ora ci
 sono solo due brani silenziosi, per provare: la musica arriverà più avanti.
 
-L'autore di ogni brano appare per un momento quando comincia. L'altoparlante
-nella barra, o M, spegne e riaccende la musica; mettendo in pausa la
-presentazione si ferma anche lei. L'elenco completo, con i suoi link, è in
-**Informazioni su rangée**, sotto **Note legali**. Per tornare a presentazioni mute,
-premere **Elimina la musica** nella finestra da cui è stata scaricata.
+L'autore di ogni brano appare per un momento quando comincia. Riappare quando si
+muove il mouse. Fare clic sul titolo, sull'autore o sulla licenza per aprirne la
+pagina: la presentazione va allora in pausa. L'altoparlante nella barra, o M,
+spegne e riaccende la musica; mettendo in pausa la presentazione si ferma anche
+lei. L'elenco completo, con i suoi link, è in **Informazioni su rangée**, sotto
+**Note legali**. Per tornare a presentazioni mute, premere **Elimina la musica**
+nella finestra da cui è stata scaricata.
 
 ### Mosaico
 

@@ -1457,11 +1457,13 @@ gedownload: onder **Algemeen** in de instellingen toont **Muziek downloaden**
 de stukken, elk met de maker en de licentie, en wacht tot u die aanvaardt. Voorlopig
 zijn er alleen twee stille stukken, om het te proberen: de muziek komt later.
 
-Van wie een stuk is, staat er even bij als het begint. De luidspreker in de
-balk, of M, zet de muziek uit en aan; pauzeert u de diavoorstelling, dan
-pauzeert de muziek ook. De volledige lijst, met de links, staat in **Over
-rangée**, onder **Juridisch**. Voor weer stille diavoorstellingen drukt u op **De
-muziek verwijderen** in het venster waar u de muziek hebt gedownload.
+Van wie een stuk is, staat er even bij als het begint. Het staat er weer als u
+de muis beweegt. Klik op de titel, de maker of de licentie om de pagina ervan te
+openen: de diavoorstelling pauzeert dan. De luidspreker in de balk, of M, zet de
+muziek uit en aan; pauzeert u de diavoorstelling, dan pauzeert de muziek ook. De
+volledige lijst, met de links, staat in **Over rangée**, onder **Juridisch**.
+Voor weer stille diavoorstellingen drukt u op **De muziek verwijderen** in het
+venster waar u de muziek hebt gedownload.
 
 ### Mozaïek
 

@@ -38,6 +38,7 @@ window.slideshow .credit, window.slideshow .place {
   padding: 12px 18px; border-radius: 12px; font-size: 120%;
   color: white; background-color: rgba(0, 0, 0, 0.45);
 }
+window.slideshow .credit link { color: white; }
 ";
 
 /// How long a photo takes at most to give way to the next by itself, in
@@ -215,7 +216,7 @@ pub struct Slideshow {
     sound: gtk::Button,
     muted: Cell<bool>,
     player: RefCell<Option<Player>>,
-    /// Tells what is heard, for a while.
+    /// Tells what is heard: for a while, then as long as the bar is seen.
     credit: gtk::Revealer,
     crediting: RefCell<Option<glib::SourceId>>,
     /// Tells where the photo was taken. Not in the mosaic: of several
@@ -320,7 +321,6 @@ impl Slideshow {
         overlay.add_overlay(&told);
         let credit = gtk::Revealer::new();
         credit.set_transition_type(gtk::RevealerTransitionType::Crossfade);
-        credit.set_can_target(false);
         credit.set_halign(gtk::Align::Start);
         credit.set_valign(gtk::Align::End);
         credit.set_margin_start(24);
@@ -773,17 +773,25 @@ impl Slideshow {
 
     /// Tells for a while whose music it is, as its licence asks.
     fn give_credit(self: &Rc<Self>, piece: &Piece) {
-        let title = tr("Music: {title}").replace("{title}", &piece.title);
-        let terms = piece.terms.trim_start_matches("https://");
+        let title = linked(&piece.title, Some(&piece.page));
         let words = [
-            &title,
-            &piece.artist,
-            &format!("{} ({terms})", piece.licence),
+            glib::markup_escape_text(&tr("Music: {title}")).replace("{title}", &title),
+            linked(&piece.artist, piece.artist_page.as_deref()),
+            linked(&piece.licence, Some(&piece.terms)),
         ];
         let lines = gtk::Box::new(gtk::Orientation::Vertical, 2);
         lines.add_css_class("credit");
         for words in words {
-            let line = gtk::Label::new(Some(words));
+            let line = gtk::Label::new(None);
+            line.set_markup(&words);
+            let show = Rc::downgrade(self);
+            line.connect_activate_link(move |_, _| {
+                // The browser comes over the photos: they wait.
+                if let Some(show) = show.upgrade().filter(|show| !show.paused.get()) {
+                    show.pause();
+                }
+                glib::Propagation::Proceed
+            });
             line.set_xalign(0.0);
             line.set_wrap(true);
             line.set_max_width_chars(60);
@@ -795,7 +803,8 @@ impl Slideshow {
         let crediting = glib::timeout_add_local_once(CREDIT_STAYS, move || {
             if let Some(show) = show.upgrade() {
                 show.crediting.replace(None);
-                show.credit.set_reveal_child(false);
+                let bar_seen = show.bar.reveals_child();
+                show.credit.set_reveal_child(bar_seen);
             }
         });
         if let Some(before) = self.crediting.replace(Some(crediting)) {
@@ -806,12 +815,15 @@ impl Slideshow {
     /// Shows the bar and the pointer, for a while.
     fn show_bar(self: &Rc<Self>) {
         self.bar.set_reveal_child(true);
+        self.credit.set_reveal_child(true);
         self.window.set_cursor(None);
         let show = Rc::downgrade(self);
         let hiding = glib::timeout_add_local_once(BAR_STAYS, move || {
             if let Some(show) = show.upgrade() {
                 show.hiding.replace(None);
                 show.bar.set_reveal_child(false);
+                let begins = show.crediting.borrow().is_some();
+                show.credit.set_reveal_child(begins);
                 show.window.set_cursor_from_name(Some("none"));
             }
         });
@@ -819,6 +831,15 @@ impl Slideshow {
             before.remove();
         }
     }
+}
+
+/// These words as a link to a page, when there is one, for a label.
+fn linked(words: &str, page: Option<&str>) -> String {
+    let words = glib::markup_escape_text(words);
+    page.map_or(words.to_string(), |page| {
+        let page = glib::markup_escape_text(page);
+        format!("<a href=\"{page}\" title=\"{page}\">{words}</a>")
+    })
 }
 
 /// The button of the bottom bar: a click plays as the last time, the arrow
@@ -866,6 +887,15 @@ pub fn button(sender: &Sender<Message>, mode: Mode) -> (adw::SplitButton, gio::S
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_a_list_tells_is_shown_as_it_is_written_and_leads_to_its_page() {
+        assert_eq!(linked("Salt & <b>", None), "Salt &amp; &lt;b&gt;");
+        assert_eq!(
+            linked("Rain", Some("https://a.example/?a=1&b=\"")),
+            "<a href=\"https://a.example/?a=1&amp;b=&quot;\" title=\"https://a.example/?a=1&amp;b=&quot;\">Rain</a>"
+        );
+    }
 
     #[test]
     fn the_photos_go_round() {

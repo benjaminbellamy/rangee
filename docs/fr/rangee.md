@@ -1485,12 +1485,13 @@ de la musique** liste les morceaux, chacun avec son auteur et sa licence, et
 attend que vous les acceptiez. Pour l’instant, il n’y a que deux
 morceaux silencieux, pour essayer : la musique viendra plus tard.
 
-Le nom de l’auteur s’affiche un moment quand un morceau commence. Le
-haut-parleur de la barre, ou M, coupe et remet la musique ; mettre le diaporama
-en pause la met aussi en pause. La liste complète, avec ses liens, est dans **À
-propos de rangée**, sous **Mentions légales**. Pour retrouver des diaporamas
-muets, cliquez sur **Supprimer la musique** dans la fenêtre où vous l’avez
-téléchargée.
+Le nom de l’auteur s’affiche un moment quand un morceau commence. Il revient
+quand vous bougez la souris. Cliquez sur le titre, l’auteur ou la licence pour
+ouvrir sa page : le diaporama se met alors en pause. Le haut-parleur de la
+barre, ou M, coupe et remet la musique ; mettre le diaporama en pause la met
+aussi en pause. La liste complète, avec ses liens, est dans **À propos de
+rangée**, sous **Mentions légales**. Pour retrouver des diaporamas muets,
+cliquez sur **Supprimer la musique** dans la fenêtre où vous l’avez téléchargée.
 
 ### Mosaïque
 

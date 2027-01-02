@@ -1438,11 +1438,13 @@ las piezas, cada una con su autor y su licencia, y espera a que las aceptes.
 Por ahora solo hay dos piezas en silencio, para probar: la música llegará más
 adelante.
 
-El autor de cada pieza aparece un momento cuando empieza. El altavoz de la
-barra, o M, quita y pone la música; al poner el pase en pausa, también se
-pausa. La lista completa, con sus enlaces, está en **Acerca de rangée**, en
-**Legal**. Para volver a tener pases mudos, pulsa **Eliminar la música** en la
-ventana donde la descargaste.
+El autor de cada pieza aparece un momento cuando empieza. Vuelve a aparecer
+cuando mueves el ratón. Haz clic en el título, el autor o la licencia para abrir
+su página: el pase de diapositivas se pone entonces en pausa. El altavoz de la
+barra, o M, quita y pone la música; al poner el pase en pausa, también se pausa.
+La lista completa, con sus enlaces, está en **Acerca de rangée**, en **Legal**.
+Para volver a tener pases mudos, pulsa **Eliminar la música** en la ventana
+donde la descargaste.
 
 ### Mosaico
 

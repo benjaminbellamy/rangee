@@ -1347,11 +1347,12 @@ Slideshows play music, in random order, once you have downloaded it: under
 author and its licence, and waits for you to accept them. For now
 there are only two silent pieces, to try it: the music comes later.
 
-Whose piece it is shows for a moment when it starts. The speaker in the bar, or
-M, turns the music off and on; pausing the slideshow pauses it too. The full
-list, with its links, is in **About rangée**, under **Legal**. To have silent
-slideshows again, press **Delete the music** in the window where you downloaded
-it.
+Whose piece it is shows for a moment when it starts. It shows again when you
+move the mouse. Click the title, the author or the licence to open its page: the
+slideshow pauses meanwhile. The speaker in the bar, or M, turns the music off
+and on; pausing the slideshow pauses it too. The full list, with its links, is
+in **About rangée**, under **Legal**. To have silent slideshows again, press
+**Delete the music** in the window where you downloaded it.
 
 ### Mosaic
 

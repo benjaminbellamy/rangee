@@ -1488,11 +1488,13 @@ herunterladen** die Stücke, jedes mit Urheber und Lizenz, und wartet, bis Sie
 diese annehmen. Im Moment gibt es nur zwei stille Stücke zum
 Ausprobieren: Die Musik kommt später.
 
-Von wem ein Stück ist, steht kurz da, wenn es beginnt. Der Lautsprecher in der
+Von wem ein Stück ist, steht kurz da, wenn es beginnt. Es steht wieder da, wenn
+Sie die Maus bewegen. Klicken Sie auf den Titel, den Urheber oder die Lizenz, um
+die Seite dazu zu öffnen: Die Diaschau hält dann an. Der Lautsprecher in der
 Leiste oder M schaltet die Musik aus und ein; hält die Diaschau an, hält auch
 sie an. Die ganze Liste mit ihren Links steht in **Info zu rangée** unter
-**Rechtshinweis**. Für wieder stumme Diaschauen drücken Sie **Musik löschen** in dem
-Fenster, in dem Sie sie heruntergeladen haben.
+**Rechtshinweis**. Für wieder stumme Diaschauen drücken Sie **Musik löschen** in
+dem Fenster, in dem Sie sie heruntergeladen haben.
 
 ### Mosaik
 

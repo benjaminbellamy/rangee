@@ -279,6 +279,8 @@ It is at an early stage: version 0.1.0, developed and tested on Linux only.
 - Shares an album as a web page, which opens in any browser without an account,
   until you stop it. The photos go to your S3 storage, or to the server of your
   own website by SFTP, FTPS or FTP.
+- Adds a map to that page, if you tick it: a picture with a pin on each town you
+  went to. The page never tells the exact place of a photo.
 - Changes an album already shared as a web page, its title, its address or its
   photos, even while the library that holds them is away.
 - Writes a licence and the name of the author in the shared copies, if you ask

@@ -2663,6 +2663,21 @@ msgstr "Mostra le foto scattate qui"
 msgid "Look closer: these photos were taken at different places"
 msgstr "Guarda più da vicino: queste foto sono state scattate in luoghi diversi"
 
+msgid "Add a map"
+msgstr "Aggiungi una mappa"
+
+msgid "So that visitors see at a glance where you went. The pins are on the towns, never on the exact places"
+msgstr "Perché i visitatori vedano a colpo d'occhio dove eri. I segnaposto sono sulle città, mai sui luoghi esatti"
+
+msgid "None of these photos says where it was taken, or no town is near"
+msgstr "Nessuna di queste foto dice dove è stata scattata, o nessuna città è vicina"
+
+msgid "Drawing the map…"
+msgstr "Disegno della mappa…"
+
+msgid "The map could not be drawn"
+msgstr "Non è stato possibile disegnare la mappa"
+
 msgid "{1} and {2}"
 msgstr "{1} e {2}"
 

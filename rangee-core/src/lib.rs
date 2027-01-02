@@ -48,6 +48,7 @@ pub mod lens_ratio;
 pub mod library_db;
 pub mod link;
 pub mod link_change;
+mod link_map;
 mod link_page;
 pub mod lock;
 pub mod marks;

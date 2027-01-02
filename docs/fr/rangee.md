@@ -2522,6 +2522,11 @@ affichées sont prises. Une fenêtre demande :
 - Ce que montre la page : les dates, les titres et légendes, et les lieux.
   Tout est coché au départ. Les lieux peuvent montrer où vous habitez :
   décochez-les si vous préférez.
+- **Ajouter une carte**, pour que l’on voie d’un coup d’œil où vous étiez. Elle
+  vient après les photos, avec une épingle par ville, et le nom des villes
+  dessous. Ce n’est pas coché au départ. Si la case est grise, aucune photo ne
+  dit où elle a été prise, ou aucune ville n’est proche. La fenêtre montre la
+  carte avant que vous la partagiez.
 - Si la page a des boutons pour télécharger une photo, ou toutes dans un
   fichier ZIP. Ce fichier est fait par le navigateur de la personne : il ne
   prend pas de place sur le site. Ce n’est pas coché au départ.
@@ -2544,6 +2549,14 @@ page est dans la langue de la personne qui la regarde si c’est l’une des six
 de *rangée*, en anglais sinon. Elle ne charge rien d’autres sites et ne compte
 pas ses visites. Elle demande aux moteurs de recherche de ne pas la
 référencer. En bas, un lien mène au site de *rangée*.
+
+La page ne dit jamais le lieu exact d’une photo : seulement le nom de la ville,
+ou du pays si aucune ville n’est proche. Les épingles de la carte sont au
+centre des villes. *rangée* dessine la carte lui-même, comme une image gardée à
+côté des photos : rien ne vient d’un autre site. Un clic sur la carte, ou sur le
+nom d’une ville, ouvre OpenStreetMap. Dans les paramètres, sous **Lieux**, vous
+pouvez télécharger une carte détaillée : l’image montre alors plus de routes et
+de villes.
 
 Limites : les vidéos et les fichiers bruts ne sont pas envoyés. Les photos
 marquées pour la corbeille, ou dedans, ne sont jamais partagées.

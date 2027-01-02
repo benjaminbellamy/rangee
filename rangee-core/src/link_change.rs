@@ -10,8 +10,9 @@ use std::time::Duration;
 
 use crate::link::{
     ASK_AGAIN, Former, HTML, Host, PAGE, SharedAlbum, album_folder, empty, folder_name, held,
-    is_free_for_albums, is_ours, later_than, read, refused, remember,
+    is_free_for_albums, is_ours, later_than, put_map, read, refused, remember,
 };
+use crate::link_map::Map;
 use crate::link_page::{OnPage, page, way_to};
 use crate::{Error, Result};
 
@@ -129,6 +130,7 @@ pub fn edit(
     host: &dyn Host,
     wanted: &SharedAlbum,
     out: &[String],
+    map: Option<&Map>,
 ) -> Result<SharedAlbum> {
     let mut album = current(root, host, wanted)?;
     if album.on_page.is_empty() || !held(host, &album.id)?.contains(&album.key(PAGE)) {
@@ -144,6 +146,14 @@ pub fn edit(
         return Err(refused("no photo would be left: stop sharing it instead"));
     }
     (album.photos, album.on_page) = (stay.len(), stay);
+    if map.is_some_and(|map| !map.is_of(&album.on_page, &album.language)) {
+        return Err(refused("the map shows a town of a photo that is taken out"));
+    }
+    let map_before = album.map.take();
+    if let Some(map) = map {
+        album.map = Some(map.on_page.clone());
+        put_map(host, &album, map)?;
+    }
     let html = page(&album, &album.on_page);
     host.put(&album.key(PAGE), html.as_bytes(), HTML, ASK_AGAIN)?;
     let shown: BTreeSet<&String> = album.on_page.iter().map(|photo| &photo.name).collect();
@@ -153,6 +163,11 @@ pub fn edit(
             host.delete(&album.key(&photo.name))?;
             host.delete(&album.key(&photo.small))?;
         }
+    }
+    if let Some(before) = map_before
+        && album.map.as_ref().is_none_or(|map| map.name != before.name)
+    {
+        host.delete(&album.key(&before.name))?;
     }
     album
         .taken_out

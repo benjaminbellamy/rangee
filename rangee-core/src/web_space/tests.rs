@@ -22,7 +22,7 @@ use suppaftp::rustls::{ServerConfig, ServerConnection, StreamOwned};
 use super::*;
 use crate::import::import;
 use crate::library_db::{AlbumTarget, Library};
-use crate::link::{Chosen, SharedAlbum, read, share, stop};
+use crate::link::{Chosen, SharedAlbum, With, read, share, stop};
 use crate::link_change::{Address, edit, rename};
 use crate::scan::scan_card;
 
@@ -1022,7 +1022,7 @@ fn an_album_goes_to_a_web_space_and_leaves_it() {
             &space,
             &album,
             &chosen,
-            None,
+            With::default(),
             &AtomicBool::new(false),
             &mut |_| (),
         )
@@ -1051,7 +1051,7 @@ fn an_album_goes_to_a_web_space_and_leaves_it() {
             title: "Le lac".to_string(),
             ..moved
         };
-        let album = edit(root, &space, &titled, &[]).unwrap();
+        let album = edit(root, &space, &titled, &[], None).unwrap();
         let page = space.shown_at(&album.link).unwrap().unwrap();
         assert!(page.contains("Le lac"));
 

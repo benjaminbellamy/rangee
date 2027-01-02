@@ -57,7 +57,7 @@ use rangee_core::import::{
 use rangee_core::kept_albums::KeptAlbums;
 use rangee_core::keyword_tree;
 use rangee_core::library_db::{AlbumTarget, DiscrepancyKind, Library, PhotoRow};
-use rangee_core::link::{self, Host, SharedAlbum};
+use rangee_core::link::{self, Host, SharedAlbum, With};
 use rangee_core::link_change;
 use rangee_core::lock;
 use rangee_core::marks::Marks;
@@ -2668,7 +2668,10 @@ pub fn spawn_share_by_link(
                 host.as_ref(),
                 &album,
                 &wanted.photos,
-                to_share.marks.as_ref(),
+                With {
+                    marks: to_share.marks.as_ref(),
+                    map: to_share.map.as_ref(),
+                },
                 &cancel,
                 &mut |done| {
                     let fraction = (done as f64 / count as f64).min(1.0);
@@ -2828,12 +2831,14 @@ pub fn spawn_change_shared_album(sender: Sender<Message>, task: u64, edited: Edi
             wanted,
             out,
             address,
+            map,
         } = edited;
         let title = wanted.title.clone();
         let trouble = |error| shared_places::trouble(&error, &place.account);
         let changed = shared_host(&place).and_then(|host| {
             let host = host.as_ref();
-            let album = link_change::edit(&root, host, &wanted, &out).map_err(trouble)?;
+            let album =
+                link_change::edit(&root, host, &wanted, &out, map.as_ref()).map_err(trouble)?;
             let Some(address) = address else {
                 return Ok(());
             };

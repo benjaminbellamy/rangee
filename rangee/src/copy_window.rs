@@ -29,8 +29,8 @@ pub enum Copy {
     Picture(Arc<Pixels>),
 }
 
-/// The pixels of a picture another application gave.
-fn pixels_of(texture: &gdk::Texture) -> Pixels {
+/// The pixels of a picture.
+pub fn pixels_of(texture: &gdk::Texture) -> Pixels {
     let mut reader = gdk::TextureDownloader::new(texture);
     reader.set_format(gdk::MemoryFormat::R8g8b8);
     let (bytes, stride) = reader.download_bytes();

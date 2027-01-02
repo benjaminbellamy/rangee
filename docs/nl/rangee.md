@@ -2476,6 +2476,11 @@ geselecteerd, dan worden alle getoonde foto’s genomen. Een venster vraagt:
 - Wat de pagina toont: de datums, de titels en bijschriften, en de plaatsen.
   In het begin is alles aangevinkt. Plaatsen kunnen tonen waar u woont: haal
   het vinkje weg als u dat liever hebt.
+- **Een kaart toevoegen**, zodat men in één oogopslag ziet waar u was. Ze komt na
+  de foto’s, met een speld voor elke plaats, en de namen van de plaatsen eronder.
+  Dit is in het begin niet aangevinkt. Is het vakje grijs, dan zegt geen foto
+  waar ze is gemaakt, of is er geen plaats in de buurt. Het venster toont de
+  kaart voordat u haar deelt.
 - Of de pagina knoppen heeft om een foto te downloaden, of allemaal in een
   ZIP-bestand. Dat bestand maakt de browser van de bezoeker: het neemt geen
   ruimte in op de website. Dit is in het begin niet aangevinkt.
@@ -2498,6 +2503,14 @@ een klik. De pagina is in de taal van wie ze bekijkt als dat een van de zes
 van *rangée* is, anders in het Engels. Ze laadt niets van andere websites en
 telt haar bezoeken niet. Ze vraagt zoekmachines om haar niet op te nemen.
 Onderaan leidt een link naar de website van *rangée*.
+
+De pagina zegt nooit de exacte plek van een foto: alleen de naam van de plaats,
+of van het land als er geen plaats in de buurt is. De spelden van de kaart staan
+in het midden van de plaatsen. *rangée* tekent de kaart zelf, als een afbeelding
+die naast de foto’s staat: er komt niets van een andere website. Een klik op de
+kaart, of op de naam van een plaats, opent OpenStreetMap. In de instellingen,
+onder **Plaatsen**, kunt u een gedetailleerde kaart downloaden: de afbeelding
+toont dan meer wegen en plaatsen.
 
 Grenzen: video’s en raw-bestanden worden niet verstuurd. Foto’s die voor de
 prullenbak zijn gemarkeerd, of erin zitten, worden nooit gedeeld.

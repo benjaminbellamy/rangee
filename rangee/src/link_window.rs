@@ -11,10 +11,11 @@ use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::{gio, glib};
-use rangee_core::link::{Chosen, SharedAlbum, weight};
+use rangee_core::link::{Chosen, Map, SharedAlbum, towns_of, weight};
 
 use crate::accounts::{Allowance, goes_to};
 use crate::address::AddressFields;
+use crate::map_field::MapField;
 use crate::message::{Message, post};
 use crate::rights::{self, Asked};
 use crate::settings::SharedPlace;
@@ -53,6 +54,7 @@ pub struct ToShare {
     pub dates: bool,
     pub texts: bool,
     pub places: bool,
+    pub map: Option<Map>,
     pub rights: Option<rangee_core::rights::Rights>,
     pub asked: Asked,
     pub marks: Option<rangee_core::marks::Marks>,
@@ -147,6 +149,25 @@ impl Fits {
         let is_too_much = known.is_some_and(|(weighs, room)| weighs > room.left);
         self.too_much.set_visible(is_too_much);
     }
+}
+
+/// Has the map show the towns of these photos, once they are read.
+fn look_for_towns(map: &Rc<MapField>, wanted: &Wanted) {
+    let (root, photos) = (wanted.root.clone(), wanted.photos.clone());
+    let before = wanted.before.as_ref();
+    let taken_out = before.map_or_else(Vec::new, |album| album.taken_out.clone());
+    let map = Rc::downgrade(map);
+    glib::spawn_future_local(async move {
+        let language = crate::keywords::language();
+        let found =
+            gio::spawn_blocking(move || towns_of(&root, &photos, &taken_out, language)).await;
+        let Some(map) = map.upgrade() else { return };
+        match found {
+            Ok(Ok(towns)) => map.show(towns),
+            Ok(Err(error)) => map.refuse(&error.to_string()),
+            Err(_) => map.refuse(&tr("The photo could not be read")),
+        }
+    });
 }
 
 /// Asks how these photos are shared by a link, then has it done.
@@ -244,6 +265,9 @@ pub fn ask(
         .sync_create()
         .build();
     fields.append(&warning);
+    let map = MapField::new(sender, before.is_some_and(|album| album.map.is_some()));
+    fields.append(&map.tick);
+    look_for_towns(&map, &wanted);
     let download = tick(
         &tr("A download button"),
         said(|album| album.download, false),
@@ -279,6 +303,8 @@ pub fn ask(
         &tr("Written in the copies, and shown at the bottom of the page."),
         None,
     );
+    map.shown.set_margin_top(12);
+    rights.root.append(&map.shown);
     let weigh = {
         let root = wanted.root.clone();
         let photos: Arc<[Chosen]> = wanted.photos.as_slice().into();
@@ -300,7 +326,7 @@ pub fn ask(
         let (asking, told) = (dialog.downgrade(), Rc::downgrade(&rights));
         // The title holds this, which must not hold the title.
         let title = title.downgrade();
-        let address = address.clone();
+        let (address, map) = (address.clone(), map.clone());
         let weighed = Cell::new((rights.largest(), rights.quality()));
         Rc::new(move || {
             let (Some(dialog), Some(rights), Some(title)) =
@@ -315,7 +341,7 @@ pub fn ask(
             let wrong_address = address.show().filter(|_| !again);
             let why = match title.text().trim().is_empty() {
                 true => Some(tr("Type a title.")),
-                false => wrong_address.or_else(|| rights.why_not()),
+                false => (wrong_address.or_else(|| rights.why_not())).or_else(|| map.why_not()),
             };
             dialog.set_response_enabled("share", why.is_none());
             why_not.set_visible(why.is_some());
@@ -325,7 +351,13 @@ pub fn ask(
     look();
     let changed = look.clone();
     rights.connect_changed(move || changed());
-    // The address is held by what looks at it.
+    // The address and the map are held by what looks at them.
+    let changed = Rc::downgrade(&look);
+    map.connect_changed(move || {
+        if let Some(look) = changed.upgrade() {
+            look();
+        }
+    });
     let changed = Rc::downgrade(&look);
     address.connect_changed(move || {
         if let Some(look) = changed.upgrade() {
@@ -366,6 +398,10 @@ pub fn ask(
             Ok(marks) => marks,
             Err(error) => return post(&sender, Message::NotMarked(error)),
         };
+        let map = match map.map() {
+            Ok(map) => map,
+            Err(error) => return post(&sender, Message::NotMarked(error)),
+        };
         let Some(wanted) = wanted.take() else { return };
         post(
             &sender,
@@ -377,6 +413,7 @@ pub fn ask(
                 dates: dates.is_active(),
                 texts: texts.is_active(),
                 places: places.is_active(),
+                map,
                 rights: rights.rights(),
                 asked: rights.asked(),
                 marks,

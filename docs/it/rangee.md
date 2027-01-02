@@ -2428,6 +2428,11 @@ mostrate. Una finestra chiede:
 - Che cosa mostra la pagina: le date, i titoli e le didascalie, e i luoghi.
   All'inizio è tutto spuntato. I luoghi possono mostrare dove si abita:
   togliere la spunta se si preferisce.
+- **Aggiungi una mappa**, perché si veda a colpo d'occhio dove si è stati. Viene
+  dopo le foto, con un segnaposto per ogni città, e i nomi delle città sotto.
+  All'inizio non è spuntato. Se la casella è grigia, nessuna foto dice dove è
+  stata scattata, o nessuna città è vicina. La finestra mostra la mappa prima
+  della condivisione.
 - Se la pagina ha pulsanti per scaricare una foto, o tutte in un file ZIP.
   Quel file lo fa il browser di chi guarda: non occupa spazio sul sito.
   All'inizio non è spuntato.
@@ -2450,6 +2455,13 @@ del mouse o con un clic. La pagina è nella lingua di chi la guarda se è una
 delle sei di *rangée*, altrimenti in inglese. Non carica nulla da altri siti e
 non conta le visite. Chiede ai motori di ricerca di non elencarla. In fondo,
 un link porta al sito di *rangée*.
+
+La pagina non dice mai il luogo esatto di una foto: solo il nome della città, o
+del paese se nessuna città è vicina. I segnaposto della mappa sono al centro
+delle città. *rangée* disegna la mappa da sé, come un'immagine conservata accanto
+alle foto: nulla viene da un altro sito. Un clic sulla mappa, o sul nome di una
+città, apre OpenStreetMap. Nelle impostazioni, sotto **Luoghi**, si può scaricare
+una mappa dettagliata: l'immagine mostra allora più strade e città.
 
 Limiti: i video e i file raw non vengono inviati. Le foto contrassegnate per
 il cestino, o che vi si trovano, non vengono mai condivise.

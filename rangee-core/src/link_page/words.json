@@ -15,7 +15,9 @@
     "preparing": "Preparing…",
     "failed": "A photo could not be downloaded. Try again.",
     "cookies": "🍪 This website has no cookies.",
-    "made": "Made by rangée"
+    "made": "Made by rangée",
+    "world": "Open this map in OpenStreetMap",
+    "drawn": "© OpenStreetMap contributors"
   },
   "fr": {
     "photo": "photo",
@@ -33,7 +35,9 @@
     "preparing": "Préparation…",
     "failed": "Une photo n’a pas pu être téléchargée. Réessayez.",
     "cookies": "🍪 Ce site n’a pas de cookies.",
-    "made": "Page créée par rangée"
+    "made": "Page créée par rangée",
+    "world": "Ouvrir cette carte dans OpenStreetMap",
+    "drawn": "© les contributeurs d’OpenStreetMap"
   },
   "de": {
     "photo": "Foto",
@@ -51,7 +55,9 @@
     "preparing": "Wird vorbereitet …",
     "failed": "Ein Foto konnte nicht heruntergeladen werden. Versuchen Sie es erneut.",
     "cookies": "🍪 Diese Website hat keine Cookies.",
-    "made": "Erstellt mit rangée"
+    "made": "Erstellt mit rangée",
+    "world": "Diese Karte in OpenStreetMap öffnen",
+    "drawn": "© OpenStreetMap-Mitwirkende"
   },
   "es": {
     "photo": "foto",
@@ -69,7 +75,9 @@
     "preparing": "Preparando…",
     "failed": "No se ha podido descargar una foto. Inténtalo de nuevo.",
     "cookies": "🍪 Este sitio web no tiene cookies.",
-    "made": "Página creada con rangée"
+    "made": "Página creada con rangée",
+    "world": "Abrir este mapa en OpenStreetMap",
+    "drawn": "© colaboradores de OpenStreetMap"
   },
   "it": {
     "photo": "foto",
@@ -87,7 +95,9 @@
     "preparing": "Preparazione…",
     "failed": "Non è stato possibile scaricare una foto. Riprova.",
     "cookies": "🍪 Questo sito non ha cookie.",
-    "made": "Pagina creata con rangée"
+    "made": "Pagina creata con rangée",
+    "world": "Apri questa mappa in OpenStreetMap",
+    "drawn": "© contributori di OpenStreetMap"
   },
   "nl": {
     "photo": "foto",
@@ -105,6 +115,8 @@
     "preparing": "Voorbereiden…",
     "failed": "Een foto kon niet worden gedownload. Probeer het opnieuw.",
     "cookies": "🍪 Deze website heeft geen cookies.",
-    "made": "Gemaakt met rangée"
+    "made": "Gemaakt met rangée",
+    "world": "Deze kaart openen in OpenStreetMap",
+    "drawn": "© OpenStreetMap-bijdragers"
   }
 }

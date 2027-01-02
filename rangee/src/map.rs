@@ -27,7 +27,7 @@ use crate::world_map;
 /// Photos closer than this on the screen, in pixels, share a circle.
 const CELL: f64 = 96.0;
 /// Side of a map tile in pixels: at zoom level 0 the world is one tile.
-const TILE: f64 = 256.0;
+pub const TILE: f64 = 256.0;
 const PHOTO_CIRCLE: i32 = 64;
 /// Room left around the photos when the map is framed on them, in pixels.
 const FRAME_MARGIN: f64 = 80.0;
@@ -248,7 +248,7 @@ fn draw_world(map: &shumate::SimpleMap, online: bool, sender: &Sender<Message>) 
 }
 
 /// How close to look at a photo without the internet.
-fn offline_zoom() -> f64 {
+pub fn offline_zoom() -> f64 {
     match detailed_map::file().is_file() {
         true => DETAILED_ZOOM,
         false => OFFLINE_ZOOM,
@@ -256,7 +256,10 @@ fn offline_zoom() -> f64 {
 }
 
 /// The detailed map when it was downloaded, or the one of rangée.
-fn offline(dark: bool, sender: &Sender<Message>) -> Result<shumate::VectorRenderer, glib::Error> {
+pub fn offline(
+    dark: bool,
+    sender: &Sender<Message>,
+) -> Result<shumate::VectorRenderer, glib::Error> {
     let (language, file) = (keywords::language(), detailed_map::file());
     if file.is_file() {
         match world_map::source(language, dark, Some(&file)) {

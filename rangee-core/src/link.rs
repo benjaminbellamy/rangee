@@ -25,6 +25,7 @@ use crate::identity::Identity;
 use crate::image_copy::{TwoSizes, two_sizes_of};
 use crate::library_db::Library;
 use crate::link_change::settle;
+pub use crate::link_map::{Map, MapOnPage, Town, towns_of, towns_on};
 use crate::link_page::page;
 pub use crate::link_page::{OnPage, Said};
 use crate::marks::{Borne, Codes, Marks};
@@ -32,6 +33,7 @@ use crate::publish::{Files, NotPublished, Published, files_to_send};
 use crate::rights::{Licence, Rights, author_of};
 use crate::s3::{Bucket, Object};
 use crate::search::plain;
+use crate::towns;
 use crate::web_space::{PART, Refusal};
 use crate::{Error, Result, TIMESTAMP_FORMAT, now_utc};
 
@@ -161,6 +163,7 @@ pub struct SharedAlbum {
     pub dates: bool,
     pub texts: bool,
     pub places: bool,
+    pub map: Option<MapOnPage>,
     /// The language places are named in.
     pub language: String,
     /// When it was first shared, and when that last changed.
@@ -184,6 +187,14 @@ pub struct SharedAlbum {
 pub struct Chosen {
     pub folder: String,
     pub stem: String,
+}
+
+/// What is added to the photos of an album.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct With<'a> {
+    /// Drawn on each of them.
+    pub marks: Option<&'a Marks>,
+    pub map: Option<&'a Map>,
 }
 
 /// What became of an album to share.
@@ -261,6 +272,11 @@ pub(crate) fn is_ours(name: &str) -> bool {
     name == PAGE || photo(name) == Some(true)
 }
 
+/// What `OnPage::of` tells of a photo.
+pub(crate) fn of_photo(file: &FileRecord) -> String {
+    file.sha256[..32].to_string()
+}
+
 impl SharedAlbum {
     /// An album to be shared there, at an address nobody can guess.
     pub fn new(host: &dyn Host, title: &str) -> Result<SharedAlbum> {
@@ -288,6 +304,7 @@ impl SharedAlbum {
             dates: true,
             texts: true,
             places: true,
+            map: None,
             language: "en".to_string(),
             made: now.clone(),
             changed: now,
@@ -364,6 +381,7 @@ impl SharedAlbum {
             "dates": self.dates,
             "texts": self.texts,
             "places": self.places,
+            "map": self.map.as_ref().map(MapOnPage::written),
             "language": self.language,
             "made": self.made,
             "changed": self.changed,
@@ -408,6 +426,10 @@ impl SharedAlbum {
             dates: written["dates"].as_bool()?,
             texts: written["texts"].as_bool()?,
             places: written["places"].as_bool()?,
+            map: match &written["map"] {
+                Value::Null => None,
+                map => Some(MapOnPage::read(map)?),
+            },
             language: text("language")?,
             made: text("made")?,
             changed: text("changed")?,
@@ -683,7 +705,8 @@ impl Sending<'_> {
             let library = &self.library;
             let name = library.place_of(&chosen.folder, &chosen.stem, &self.album.language)?;
             let name = name.filter(|name| !name.is_unknown());
-            said.place = Some((position, name.map(|name| name.label()).unwrap_or_default()));
+            let name = name.unwrap_or_else(|| towns::name(position, &self.album.language));
+            said.place = Some((position, name.label()));
         }
         Ok(said)
     }
@@ -699,7 +722,7 @@ impl Sending<'_> {
         if photo[0].marked {
             return Ok(Err("it is marked for the trash".to_string()));
         }
-        let of = photo[0].sha256[..32].to_string();
+        let of = of_photo(&photo[0]);
         if self.album.taken_out.contains(&of) {
             return Ok(Err("it was taken out of the page".to_string()));
         }
@@ -820,7 +843,7 @@ pub fn share(
     host: &dyn Host,
     album: &SharedAlbum,
     photos: &[Chosen],
-    marks: Option<&Marks>,
+    With { marks, map }: With,
     cancel: &AtomicBool,
     on_photo: &mut dyn FnMut(usize),
 ) -> Result<Report> {
@@ -832,14 +855,20 @@ pub fn share(
     if known.as_ref().is_some_and(|known| known.id != album.id) {
         return Err(refused("this album has another address now"));
     }
+    // Wanted from the start: an album the line cuts goes on with its map.
+    let wanted = map.map(|map| map.on_page.clone());
     let album = &match &known {
         Some(known) => SharedAlbum {
             taken_out: known.taken_out.clone(),
             former: known.former.clone(),
             changed: known.changed.clone(),
+            map: wanted,
             ..album.clone()
         },
-        None => album.clone(),
+        None => SharedAlbum {
+            map: wanted,
+            ..album.clone()
+        },
     };
     let complete = known.as_ref().is_some_and(|known| known.complete);
     // A folder of that name could be anything on the website.
@@ -903,6 +932,22 @@ pub fn share(
     }
 
     sending.record()?;
+    let map = map.filter(|map| {
+        map.is_of(&sending.shown, &album.language) || {
+            sending.report.left_out.push(NotPublished {
+                name: "map".to_string(),
+                reason: "it shows a town of a photo that was left out".to_string(),
+            });
+            false
+        }
+    });
+    let album = &SharedAlbum {
+        map: map.map(|map| map.on_page.clone()),
+        ..album.clone()
+    };
+    if let Some(map) = map {
+        put_map(host, album, map)?;
+    }
     let page_key = album.key(PAGE);
     let html = page(album, &sending.shown);
     host.put(&page_key, html.as_bytes(), HTML, ASK_AGAIN)?;
@@ -914,6 +959,7 @@ pub fn share(
         .shown
         .iter()
         .flat_map(|photo| [album.key(&photo.name), album.key(&photo.small)])
+        .chain(album.map.as_ref().map(|map| album.key(&map.name)))
         .chain([page_key])
         .collect();
     for key in before.difference(&wanted) {
@@ -930,6 +976,11 @@ pub fn share(
     remember(root, &album)?;
     settle(root, host, album)?;
     Ok(sending.report)
+}
+
+pub(crate) fn put_map(host: &dyn Host, album: &SharedAlbum, map: &Map) -> Result<()> {
+    let key = album.key(&map.on_page.name);
+    host.put(&key, &map.jpeg, "image/jpeg", FOR_GOOD)
 }
 
 /// Takes away all rangée put in a folder: the page first, for the link to

@@ -53,6 +53,10 @@
   at("start-word").textContent = words.slideshow;
   at("cookies").textContent = words.cookies;
   at("made").textContent = words.made;
+  if (at("map")) {
+    at("world").title = words.world;
+    at("drawn").textContent = words.drawn;
+  }
   name("close", words.close, "Esc");
   name("previous", words.previous, "←");
   name("next", words.next, "→");

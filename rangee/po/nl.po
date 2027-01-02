@@ -2663,6 +2663,21 @@ msgstr "De foto’s tonen die hier zijn gemaakt"
 msgid "Look closer: these photos were taken at different places"
 msgstr "Kijk van dichterbij: deze foto’s zijn op verschillende plaatsen gemaakt"
 
+msgid "Add a map"
+msgstr "Een kaart toevoegen"
+
+msgid "So that visitors see at a glance where you went. The pins are on the towns, never on the exact places"
+msgstr "Zodat bezoekers in één oogopslag zien waar u was. De spelden staan op de plaatsen, nooit op de exacte plekken"
+
+msgid "None of these photos says where it was taken, or no town is near"
+msgstr "Geen van deze foto’s zegt waar ze is gemaakt, of er is geen plaats in de buurt"
+
+msgid "Drawing the map…"
+msgstr "De kaart wordt getekend…"
+
+msgid "The map could not be drawn"
+msgstr "De kaart kon niet worden getekend"
+
 msgid "{1} and {2}"
 msgstr "{1} en {2}"
 

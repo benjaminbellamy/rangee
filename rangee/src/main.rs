@@ -51,6 +51,7 @@ mod link_window;
 mod local_copies;
 mod manual;
 mod map;
+mod map_field;
 mod memories;
 mod merge_window;
 mod message;

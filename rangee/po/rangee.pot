@@ -2657,6 +2657,21 @@ msgstr ""
 msgid "Look closer: these photos were taken at different places"
 msgstr ""
 
+msgid "Add a map"
+msgstr ""
+
+msgid "So that visitors see at a glance where you went. The pins are on the towns, never on the exact places"
+msgstr ""
+
+msgid "None of these photos says where it was taken, or no town is near"
+msgstr ""
+
+msgid "Drawing the map…"
+msgstr ""
+
+msgid "The map could not be drawn"
+msgstr ""
+
 msgid "{1} and {2}"
 msgstr ""
 

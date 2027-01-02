@@ -2436,6 +2436,11 @@ foto seleccionada, se toman todas las fotos mostradas. Una ventana pregunta:
 - Lo que muestra la página: las fechas, los títulos y pies de foto, y los
   lugares. Todo está marcado al principio. Los lugares pueden mostrar dónde
   vives: quita la marca si lo prefieres.
+- **Añadir un mapa**, para que se vea de un vistazo adónde fuiste. Va después
+  de las fotos, con una chincheta por ciudad, y los nombres de las ciudades
+  debajo. No está marcado al principio. Si la casilla está gris, ninguna foto
+  dice dónde se hizo, o no hay ninguna ciudad cerca. La ventana muestra el mapa
+  antes de que lo compartas.
 - Si la página tiene botones para descargar una foto, o todas en un archivo
   ZIP. Ese archivo lo hace el navegador de quien la mira: no ocupa espacio en
   el sitio web. No está marcado al principio.
@@ -2458,6 +2463,14 @@ muestra, al pasar el ratón o con un clic. La página está en el idioma de
 quien la mira si es uno de los seis de *rangée*, y si no en inglés. No carga
 nada de otros sitios web y no cuenta sus visitas. Pide a los buscadores que
 no la incluyan. Al pie, un enlace lleva al sitio web de *rangée*.
+
+La página nunca dice el lugar exacto de una foto: solo el nombre de la ciudad, o
+del país si no hay ninguna ciudad cerca. Las chinchetas del mapa están en el
+centro de las ciudades. *rangée* dibuja el mapa por sí mismo, como una imagen
+guardada junto a las fotos: nada viene de otro sitio web. Un clic en el mapa, o
+en el nombre de una ciudad, abre OpenStreetMap. En la configuración, en
+**Lugares**, puedes descargar un mapa detallado: la imagen muestra entonces más
+carreteras y ciudades.
 
 Límites: los vídeos y los archivos raw no se envían. Las fotos marcadas para
 la papelera, o que están en ella, nunca se comparten.

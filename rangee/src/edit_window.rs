@@ -9,10 +9,11 @@ use adw::prelude::*;
 use async_channel::Sender;
 use gettextrs::{gettext as tr, ngettext};
 use gtk::{gdk, gio, glib};
-use rangee_core::link::{OnPage, SharedAlbum};
+use rangee_core::link::{Map, OnPage, SharedAlbum, towns_on};
 use rangee_core::link_change::{Address, small_picture};
 
 use crate::address::AddressFields;
+use crate::map_field::MapField;
 use crate::message::{Message, post};
 use crate::settings::SharedPlace;
 use crate::window::{left_label, setting_note, tell_why};
@@ -21,6 +22,8 @@ use crate::window::{left_label, setting_note, tell_why};
 const PICTURE: (i32, i32) = (132, 100);
 const PER_LINE: u32 = 3;
 const PHOTOS_HEIGHT: i32 = 430;
+/// The same with the map under them.
+const PHOTOS_OVER_MAP: i32 = 230;
 const COLUMN: i32 = 350;
 /// Left empty beside what scrolls: the scrollbar lies over it.
 const SCROLLBAR_ROOM: i32 = 16;
@@ -35,6 +38,8 @@ pub struct Edited {
     pub out: Vec<String>,
     /// Its new address, if it changes.
     pub address: Option<Address>,
+    /// The map it is to have, if any.
+    pub map: Option<Map>,
 }
 
 /// A small picture made from a JPEG, twice as large as shown for sharp
@@ -212,6 +217,8 @@ pub fn ask(
         .sync_create()
         .build();
     fields.append(&warning);
+    let map = MapField::new(sender, album.map.is_some());
+    fields.append(&map.tick);
     let download = tick(
         &tr("A download button"),
         album.download,
@@ -254,6 +261,12 @@ pub fn ask(
         .child(&grid)
         .build();
     photos.append(&scroller);
+    map.shown.connect_visible_notify(move |shown| {
+        scroller.set_max_content_height(match shown.get_visible() {
+            true => PHOTOS_OVER_MAP,
+            false => PHOTOS_HEIGHT,
+        });
+    });
     let trouble = left_label("", Some("error"));
     trouble.set_wrap(true);
     trouble.set_visible(false);
@@ -264,6 +277,9 @@ pub fn ask(
     photos.append(&setting_note(&tr(
         "To add photos, or to change the licence, the text, the watermark or the size, press Update… while you use the library of these photos.",
     )));
+
+    map.shown.set_margin_top(12);
+    photos.append(&map.shown);
 
     let columns = gtk::Box::new(gtk::Orientation::Horizontal, 24);
     columns.append(&fields);
@@ -282,12 +298,30 @@ pub fn ask(
     dialog.set_close_response("cancel");
 
     let outs = Rc::new(outs);
+    let show_towns = {
+        let (map, outs) = (map.clone(), outs.clone());
+        let (on_page, language) = (album.on_page.clone(), album.language.clone());
+        move || {
+            let is_out = |photo: &OnPage| {
+                outs.iter()
+                    .any(|(name, out)| out.is_active() && *name == photo.name)
+            };
+            let left: Vec<OnPage> = (on_page.iter())
+                .filter(|photo| !is_out(photo))
+                .cloned()
+                .collect();
+            map.show(towns_on(&left, &language));
+        }
+    };
+    show_towns();
+    let show_towns = Rc::new(show_towns);
     let follows = leads.clone();
     let edited = {
         let (title, text) = (title.clone(), text.clone());
         let (dates, texts) = (dates.clone(), texts.clone());
         let (places, download) = (places.clone(), download.clone());
         let (address, leads, outs) = (address.clone(), leads.clone(), outs.clone());
+        let map = map.clone();
         move || {
             let wanted = SharedAlbum {
                 title: title.text().trim().to_string(),
@@ -307,19 +341,23 @@ pub fn ask(
                 ..address.chosen()
             };
             let moves = !chosen.is_of(&album);
-            let changes = wanted != album || !out.is_empty() || moves;
+            let towns = album.map.as_ref().map(|map| &map.towns);
+            let is_redrawn = map.wanted().as_ref() != towns;
+            let changes = wanted != album || !out.is_empty() || moves || is_redrawn;
             changes.then(|| Edited {
                 root: root.clone(),
                 place: place.clone(),
                 wanted,
                 out,
                 address: moves.then_some(chosen),
+                map: None,
             })
         }
     };
     let look = {
         let (asking, title) = (dialog.downgrade(), title.downgrade());
         let (edited, address, count) = (edited.clone(), address.clone(), outs.len());
+        let map = map.clone();
         // The fields hold this, which must not hold the window.
         move || {
             let (Some(dialog), Some(title)) = (asking.upgrade(), title.upgrade()) else {
@@ -345,7 +383,7 @@ pub fn ask(
                     "No photo would be left: stop sharing the album instead.",
                 ))
             } else {
-                wrong_address
+                wrong_address.or_else(|| map.why_not())
             };
             dialog.set_response_enabled("save", why.is_none() && edited.is_some());
             why_not.set_visible(why.is_some());
@@ -374,20 +412,34 @@ pub fn ask(
         let changed = changed.clone();
         tick.connect_toggled(move |_| changed());
     }
+    map.connect_changed(changed.clone());
     for (_, out) in outs.iter() {
         let changed = changed.clone();
-        out.connect_toggled(move |_| changed());
+        // The buttons hold this, which must not hold them.
+        let show_towns = Rc::downgrade(&show_towns);
+        out.connect_toggled(move |_| {
+            if let Some(show_towns) = show_towns.upgrade() {
+                show_towns();
+            }
+            changed();
+        });
     }
     let sender = sender.clone();
-    let holds = RefCell::new(Some((look, edited)));
+    let holds = RefCell::new(Some((look, edited, show_towns)));
     dialog.connect_response(None, move |_, response| {
-        let Some((_, edited)) = holds.take() else {
+        let Some((_, edited, _)) = holds.take() else {
             return;
         };
         if response == "save"
             && let Some(edited) = edited()
         {
-            post(&sender, Message::SharedAlbumEdited(Box::new(edited)));
+            match map.map() {
+                Ok(map) => {
+                    let edited = Edited { map, ..edited };
+                    post(&sender, Message::SharedAlbumEdited(Box::new(edited)));
+                }
+                Err(error) => post(&sender, Message::NotMarked(error)),
+            }
         }
     });
     dialog.present(Some(parent));

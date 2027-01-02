@@ -90,6 +90,11 @@ figure img {
   background: var(--button);
 }
 figcaption { display: none; }
+#map { padding: 32px clamp(16px, 4vw, 48px) 0; color: var(--quiet); }
+#map img { display: block; width: 100%; max-width: 900px; height: auto; border-radius: 12px; }
+#map p { margin: 8px 0 0; }
+#map a { color: inherit; }
+#drawn { font-size: 14px; }
 footer { padding: 32px clamp(16px, 4vw, 48px); color: var(--quiet); }
 footer p { margin: 0; }
 footer a { color: inherit; }

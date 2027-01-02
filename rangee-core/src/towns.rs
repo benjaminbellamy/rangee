@@ -103,28 +103,36 @@ fn country(code: &str, language: &str) -> &'static str {
         .map_or("", |names| in_language(names, language))
 }
 
-/// The town and the country of a position; unknown far from any town.
-pub fn name((latitude, longitude): (f64, f64), language: &str) -> PlaceName {
+/// The towns around a position, with how far each is.
+fn around((latitude, longitude): (f64, f64)) -> impl Iterator<Item = (f64, &'static Town)> {
     let towns = towns();
     let edge = COUNTRY_KM / KM_PER_DEGREE;
     let from = towns.partition_point(|town| f64::from(town.latitude) < latitude - edge);
     let to = towns.partition_point(|town| f64::from(town.latitude) <= latitude + edge);
-    let near = || {
-        towns[from..to]
-            .iter()
-            .map(|town| (town.km_from((latitude, longitude)), town))
-    };
-    let found = near()
+    towns[from..to]
+        .iter()
+        .map(move |town| (town.km_from((latitude, longitude)), town))
+}
+
+/// The town a position is in or near, and where the middle of that town is.
+pub(crate) fn near(position: (f64, f64), language: &str) -> Option<(PlaceName, (f64, f64))> {
+    let (_, town) = around(position)
         .filter(|(km, _)| *km <= TOWN_KM)
-        .min_by(|(a, one), (b, other)| (a / one.reach()).total_cmp(&(b / other.reach())));
-    if let Some((_, town)) = found {
-        return PlaceName {
-            country: country(town.country, language).to_string(),
-            city: in_language(town.names, language).to_string(),
-            district: String::new(),
-        };
+        .min_by(|(a, one), (b, other)| (a / one.reach()).total_cmp(&(b / other.reach())))?;
+    let name = PlaceName {
+        country: country(town.country, language).to_string(),
+        city: in_language(town.names, language).to_string(),
+        district: String::new(),
+    };
+    Some((name, (town.latitude.into(), town.longitude.into())))
+}
+
+/// The town and the country of a position; unknown far from any town.
+pub fn name(position: (f64, f64), language: &str) -> PlaceName {
+    if let Some((name, _)) = near(position, language) {
+        return name;
     }
-    let nearest = near()
+    let nearest = around(position)
         .filter(|(km, _)| *km <= COUNTRY_KM)
         .min_by(|(a, _), (b, _)| a.total_cmp(b));
     PlaceName {

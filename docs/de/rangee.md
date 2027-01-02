@@ -2534,6 +2534,11 @@ Ein Fenster fragt nach:
 - Dem, was die Seite zeigt: die Daten, die Titel und Bildunterschriften und
   die Orte. Alles ist anfangs angekreuzt. Orte können zeigen, wo Sie wohnen:
   Nehmen Sie das Häkchen weg, wenn Ihnen das lieber ist.
+- **Eine Karte hinzufügen**: Besucher sehen auf einen Blick, wo Sie waren. Sie
+  kommt nach den Fotos, mit einer Stecknadel für jeden Ort und den Namen der
+  Orte darunter. Das ist anfangs nicht angekreuzt. Ist das Kästchen grau, sagt
+  kein Foto, wo es aufgenommen wurde, oder kein Ort ist in der Nähe. Das Fenster
+  zeigt die Karte, bevor Sie sie teilen.
 - Schaltflächen zum Herunterladen eines Fotos, oder aller in einer ZIP-Datei.
   Diese Datei macht der Browser der Person: Sie braucht keinen Platz auf der
   Website. Das ist anfangs nicht angekreuzt.
@@ -2556,6 +2561,14 @@ Klick. Die Seite erscheint in der Sprache der Person, die sie ansieht, wenn
 es eine der sechs von *rangée* ist, sonst auf Englisch. Sie lädt nichts von
 anderen Websites und zählt ihre Besuche nicht. Sie bittet Suchmaschinen, sie
 nicht aufzuführen. Ganz unten führt ein Link zur Website von *rangée*.
+
+Die Seite sagt nie die genaue Stelle eines Fotos: nur den Namen des Ortes, oder
+des Landes, wenn kein Ort in der Nähe ist. Die Stecknadeln der Karte sitzen in
+der Mitte der Orte. *rangée* zeichnet die Karte selbst, als Bild, das neben den
+Fotos liegt: Nichts kommt von einer anderen Website. Ein Klick auf die Karte
+oder auf den Namen eines Ortes öffnet OpenStreetMap. In den Einstellungen, unter
+**Orte**, können Sie eine detaillierte Karte herunterladen: Das Bild zeigt dann
+mehr Straßen und Orte.
 
 Grenzen: Videos und Raw-Dateien werden nicht gesendet. Fotos, die für den
 Papierkorb markiert oder darin sind, werden nie geteilt.

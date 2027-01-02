@@ -6,6 +6,7 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use sha2::{Digest, Sha256};
 
 use crate::link::SharedAlbum;
+use crate::link_map::MapOnPage;
 
 const LOOK: &str = include_str!("link_page/page.css");
 const DOES: &str = include_str!("link_page/page.js");
@@ -84,11 +85,9 @@ impl Said {
                 taken.replace('T', " ")
             );
         }
-        if let Some(((latitude, longitude), name)) = &self.place {
-            told += &match name.as_str() {
-                "" => format!("<span>{latitude:.5}, {longitude:.5}</span>"),
-                name => format!("<span>{}</span>", escaped(name)),
-            };
+        // Without a name, nothing: a position could be that of a home.
+        if let Some((_, name)) = self.place.as_ref().filter(|(_, name)| !name.is_empty()) {
+            told += &format!("<span>{}</span>", escaped(name));
         }
         told
     }
@@ -123,6 +122,28 @@ fn figure(album: &SharedAlbum, photo: &OnPage) -> String {
         "<figure><a href=\"{}\" data-size=\"{}x{}\"><img src=\"{}\" width=\"{}\" height=\"{}\" \
          alt=\"{alt}\" loading=\"lazy\"></a>{told}</figure>\n",
         photo.name, photo.size.0, photo.size.1, photo.small, photo.small_size.0, photo.small_size.1
+    )
+}
+
+/// The map under the photos, and its towns. A link to OpenStreetMap shows
+/// one pin at most: each town has its own.
+fn map(map: &MapOnPage) -> String {
+    let outside = "target=\"_blank\" rel=\"noopener noreferrer\"";
+    let towns = map.towns.iter().map(|town| {
+        let (link, name) = (escaped(&town.link()), escaped(&town.name));
+        format!("<a {outside} href=\"{link}\">{name}</a>")
+    });
+    let names = map.towns.iter().map(|town| escaped(&town.name));
+    format!(
+        "<section id=\"map\">\n<a id=\"world\" href=\"{}\" {outside}><img src=\"{}\" width=\"{}\" height=\"{}\" \
+         alt=\"{}\" loading=\"lazy\"></a>\n<p>{}</p>\n<p><a id=\"drawn\" \
+         href=\"https://www.openstreetmap.org/copyright\" {outside}>© OpenStreetMap contributors</a></p>\n</section>\n",
+        escaped(&map.link()),
+        map.name,
+        map.size.0,
+        map.size.1,
+        names.collect::<Vec<_>>().join(", "),
+        towns.collect::<Vec<_>>().join(" · "),
     )
 }
 
@@ -174,6 +195,7 @@ pub(crate) fn page(album: &SharedAlbum, photos: &[OnPage]) -> String {
         text => format!("<p>{}</p>\n", escaped(text)),
     };
     let shown: String = photos.iter().map(|photo| figure(album, photo)).collect();
+    let map = album.map.as_ref().map(map).unwrap_or_default();
     let rights = match &album.rights {
         Some(rights) => {
             let named = rights.naming(photos.iter().map(|photo| photo.author.as_deref()));
@@ -209,7 +231,7 @@ pub(crate) fn page(album: &SharedAlbum, photos: &[OnPage]) -> String {
          <title>{title}</title>\n<style>{LOOK}</style>\n</head>\n<body>\n\
          <header>\n<h1>{title}</h1>\n{text}<div class=\"about\"><span id=\"when\" hidden></span><span id=\"total\"></span>\
          <button id=\"start\" hidden>{}<span id=\"start-word\"></span></button>{all}</div>\n\
-         </header>\n<main>\n{shown}</main>\n<footer>\n{rights}\
+         </header>\n<main>\n{shown}</main>\n{map}<footer>\n{rights}\
          <p id=\"cookies\">🍪 This website has no cookies.</p>\n\
          <p><a id=\"made\" href=\"{WEBSITE}\">Made by rangée</a></p>\n</footer>\n{}<script>{does}</script>\n\
          </body>\n</html>\n",

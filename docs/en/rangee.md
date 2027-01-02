@@ -2296,6 +2296,10 @@ photo selected, all the photos shown are taken. A window asks:
 - What the page shows: the dates, the titles and captions, and the places.
   All are ticked at first. Places can show where you live: untick them if
   you prefer.
+- **Add a map**, for visitors to see at a glance where you went. It comes
+  after the photos, with one pin for each town, and the names of the towns
+  under it. It is not ticked at first. When it is grey, no photo says where it
+  was taken, or no town is near. The window shows the map before you share it.
 - Whether visitors get buttons to download a photo, or all of them in a ZIP
   file. That file is made by their browser: it takes no room on the website.
   It is not ticked at first.
@@ -2317,6 +2321,13 @@ is in their language when it is one of the six of *rangée*, in English
 otherwise. It loads nothing from other websites and does not count its
 visitors. It asks search engines not to list it. At its foot, a link leads to
 the website of *rangée*.
+
+The page never tells the exact place of a photo: only the name of the town, or
+of the country when no town is near. The pins of the map are in the middle of
+the towns. *rangée* draws the map itself, as a picture kept beside the photos:
+nothing comes from another website. A press on the map, or on the name of a
+town, opens OpenStreetMap. Under **Places** in the settings, you can download
+a detailed map: the picture then shows more roads and towns.
 
 Limits: videos and raw files are not sent. Photos marked for the trash, or
 in it, are never shared.

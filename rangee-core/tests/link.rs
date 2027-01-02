@@ -16,10 +16,11 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use common::{card, import_card, jpeg_at, picture, raf_holding, taken_by, target};
 use rangee_core::albums::Change;
 use rangee_core::folder_db::FolderDb;
+use rangee_core::heif::Pixels;
 use rangee_core::library_db::Library;
 use rangee_core::link::{
-    Chosen, NAME, Report, SharedAlbum, keep_on_computer, link_now, read, share, still_shown, stop,
-    weight,
+    Chosen, Map, NAME, Report, SharedAlbum, Town, With, keep_on_computer, link_now, read, share,
+    still_shown, stop, towns_of, towns_on, weight,
 };
 use rangee_core::link_change::{Address, edit, rename, small_picture};
 use rangee_core::marks::{Drawn, Marks, Placement, Text};
@@ -223,7 +224,7 @@ fn send(root: &Path, bucket: &Bucket, album: &SharedAlbum, numbers: &[u32]) -> R
         bucket,
         album,
         &chosen(numbers),
-        None,
+        With::default(),
         &never,
         &mut |_| {},
     )
@@ -341,18 +342,18 @@ fn the_page_says_when_and_where_photos_were_taken_only_if_asked() {
     let page = page_of(&album);
     assert!(page.contains("<strong>&lt;Paris&gt;</strong>"));
     assert!(page.contains("<time datetime=\"2026-08-12T20:22:40\">"));
-    // No name is known for the place yet.
-    assert!(page.contains("<span>48.85000, 2.35000</span>"));
+    // No name is kept for the place yet: that of the town, never where the
+    // photo was taken.
+    assert!(page.contains("<span>Paris</span>") && !page.contains("48.85"));
 
-    // The name of the place comes in place of the numbers once it is known.
     let place = library.places_to_name("en").unwrap()[0];
     let name = PlaceName {
         country: "France".to_string(),
-        city: "Paris".to_string(),
+        city: "Lutetia".to_string(),
         district: String::new(),
     };
     library.remember_place(place, "en", &name).unwrap();
-    assert!(page_of(&album).contains("<span>Paris</span>"));
+    assert!(page_of(&album).contains("<span>Lutetia</span>"));
 
     let silent = SharedAlbum {
         dates: false,
@@ -416,8 +417,11 @@ fn each_photo_is_signed_with_the_name_it_holds_and_the_page_names_all_authors() 
     };
     let never = AtomicBool::new(false);
     let photos = chosen(&[1, 2, 3]);
-    let marks = Some(&marks);
-    share(root, &bucket, &album, &photos, marks, &never, &mut |_| {}).unwrap();
+    let with = With {
+        marks: Some(&marks),
+        map: None,
+    };
+    share(root, &bucket, &album, &photos, with, &never, &mut |_| {}).unwrap();
 
     {
         let server = server.lock().unwrap();
@@ -443,7 +447,7 @@ fn each_photo_is_signed_with_the_name_it_holds_and_the_page_names_all_authors() 
     // The page forgets who took the photos that left it.
     let known = read(root).unwrap().remove(0);
     let last = known.on_page[2].name.clone();
-    edit(root, &bucket, &known, &[last]).unwrap();
+    edit(root, &bucket, &known, &[last], None).unwrap();
     let server = server.lock().unwrap();
     assert!(server.page(&album).0.contains("© Grace, CC BY 4.0"));
 }
@@ -563,7 +567,7 @@ fn an_album_taken_away_is_not_shared_again_nor_from_another_container() {
             bucket,
             album,
             &chosen(&[2]),
-            None,
+            With::default(),
             &never,
             &mut |_| {},
         )
@@ -601,7 +605,7 @@ fn an_album_stopped_on_the_way_leaves_nothing_or_what_was_there() {
             &bucket,
             album,
             &chosen(numbers),
-            None,
+            With::default(),
             &cancel,
             &mut on_photo,
         )
@@ -640,7 +644,10 @@ fn an_album_the_line_cut_is_remembered_and_goes_on_with_the_same_codes() {
             &bucket,
             &album,
             &chosen(&[1, 2]),
-            Some(&marks),
+            With {
+                marks: Some(&marks),
+                map: None,
+            },
             &never,
             &mut |_| {},
         )
@@ -685,7 +692,7 @@ fn a_storage_that_keeps_the_album_closed_is_told() {
         &bucket,
         &album,
         &chosen(&[1]),
-        None,
+        With::default(),
         &never,
         &mut |_| {},
     );
@@ -809,7 +816,14 @@ fn a_page_is_changed_without_the_drive_and_a_photo_taken_out_stays_out() {
         ..album.clone()
     };
 
-    let changed = edit(&kept, &bucket, &wanted, &[album.on_page[0].name.clone()]).unwrap();
+    let changed = edit(
+        &kept,
+        &bucket,
+        &wanted,
+        &[album.on_page[0].name.clone()],
+        None,
+    )
+    .unwrap();
 
     assert_eq!((changed.photos, changed.taken_out.len()), (1, 1));
     {
@@ -826,9 +840,9 @@ fn a_page_is_changed_without_the_drive_and_a_photo_taken_out_stays_out() {
         texts: true,
         ..changed.clone()
     };
-    edit(&kept, &bucket, &told, &[]).unwrap();
+    edit(&kept, &bucket, &told, &[], None).unwrap();
     let last = [changed.on_page[0].name.clone()];
-    assert!(edit(&kept, &bucket, &told, &last).is_err());
+    assert!(edit(&kept, &bucket, &told, &last, None).is_err());
 
     // The drive comes back, and learns of it: its photo is not sent again.
     keep_on_computer(library.root(), &dir.path().join("shares")).unwrap();
@@ -876,7 +890,7 @@ fn an_album_takes_another_address_and_the_old_one_shows_nothing() {
         &bucket,
         &album,
         &chosen(&[1]),
-        None,
+        With::default(),
         &never,
         &mut |_| {},
     );
@@ -1044,4 +1058,145 @@ fn what_was_shared_of_an_album_is_told_by_place() {
             link("i.example/1", 2),
         ]
     );
+}
+
+/// A library whose photos were taken there, and its album shared already.
+fn taken_at(dir: &Path, bucket: &Bucket, at: &[(f64, f64)]) -> (Library, SharedAlbum) {
+    let photos: Vec<(String, Vec<u8>)> = (at.iter().enumerate())
+        .map(|(number, (latitude, longitude))| {
+            let mut photo = picture(900, 600, [90, 90, number as u8 * 50], 1);
+            let said = jpeg_at(DATE, *latitude, *longitude, b"");
+            let length = usize::from(u16::from_be_bytes([said[4], said[5]])) + 2;
+            photo.splice(2..2, said[2..2 + length].iter().copied());
+            (format!("DSCF{:04}.JPG", number + 1), photo)
+        })
+        .collect();
+    let photos: Vec<(&str, Vec<u8>)> = (photos.iter())
+        .map(|(name, photo)| (name.as_str(), photo.clone()))
+        .collect();
+    let photos = card(&dir.join("card"), &photos);
+    let mut library = Library::open_or_create(&dir.join("drive")).unwrap();
+    import_card(&mut library, &photos, &target(2026, 8, "Shoot"));
+    (library, SharedAlbum::new(bucket, "Shoot").unwrap())
+}
+
+fn drawn(towns: Vec<Town>) -> Map {
+    let picture = Pixels {
+        width: 30,
+        height: 20,
+        rgb: vec![200; 30 * 20 * 3],
+    };
+    Map::of(&picture, towns, (47.123_456, 3.5), 6).unwrap()
+}
+
+fn send_with(library: &Library, bucket: &Bucket, album: &SharedAlbum, map: Option<&Map>) -> Report {
+    let never = AtomicBool::new(false);
+    let count = (library.root().join(ALBUM).read_dir().unwrap())
+        .filter(|file| file.as_ref().unwrap().path().extension().is_some())
+        .count() as u32;
+    let with = With { marks: None, map };
+    let photos = chosen(&(1..=count).collect::<Vec<_>>());
+    share(
+        library.root(),
+        bucket,
+        album,
+        &photos,
+        with,
+        &never,
+        &mut |_| {},
+    )
+    .unwrap()
+}
+
+#[test]
+fn a_map_shows_the_towns_and_never_where_a_photo_was_taken() {
+    let dir = tempfile::tempdir().unwrap();
+    let (bucket, server) = stand_in();
+    // Two in Paris, one in Lyon, one on the high seas.
+    let at = [
+        (48.8712, 2.3391),
+        (48.8423, 2.3217),
+        (45.7712, 4.8531),
+        (30.0, -40.0),
+    ];
+    let (library, album) = taken_at(dir.path(), &bucket, &at);
+    let towns = towns_of(library.root(), &chosen(&[1, 2, 3, 4]), &[], "fr").unwrap();
+    let names: Vec<&str> = towns.iter().map(|town| town.name.as_str()).collect();
+    assert_eq!(names, ["Paris", "Lyon"]);
+
+    let map = drawn(towns.clone());
+    let report = send_with(&library, &bucket, &album, Some(&map));
+    assert!(report.left_out.is_empty());
+
+    let known = read(library.root()).unwrap().remove(0);
+    let on_page = known.map.clone().unwrap();
+    assert_eq!(on_page.towns, towns);
+    assert_eq!(towns_on(&known.on_page, "fr"), towns);
+    {
+        let server = server.lock().unwrap();
+        let (page, _) = server.page(&album);
+        let picture = &server.objects[&format!("{}/{}", album.id, on_page.name)];
+        assert!(picture.open && picture.kind == "image/jpeg");
+        assert!(page.contains(&format!(
+            "<img src=\"{}\" width=\"30\" height=\"20\"",
+            on_page.name
+        )));
+        assert!(page.contains("https://www.openstreetmap.org/#map=6/47.1235/3.5000"));
+        assert!(page.contains("© OpenStreetMap contributors"));
+        for town in &towns {
+            let (latitude, longitude) = town.at;
+            let link = format!("?mlat={latitude:.4}&amp;mlon={longitude:.4}#map=");
+            assert!(page.contains(&link) && page.contains(&format!(">{}</a>", town.name)));
+        }
+        for exact in ["48.87", "2.33", "48.842", "2.32", "45.77", "4.853", "-40"] {
+            assert!(!page.contains(exact), "{exact}");
+        }
+    }
+
+    // Shared again without it, the map goes.
+    send_with(&library, &bucket, &known, None);
+    assert!(read(library.root()).unwrap()[0].map.is_none());
+    let server = server.lock().unwrap();
+    assert!(
+        !server
+            .objects
+            .contains_key(&format!("{}/{}", album.id, on_page.name))
+    );
+    assert!(!server.page(&album).0.contains("openstreetmap"));
+}
+
+#[test]
+fn a_map_is_added_to_a_page_and_follows_the_photos_taken_out() {
+    let dir = tempfile::tempdir().unwrap();
+    let (bucket, server) = stand_in();
+    let at = [(48.8712, 2.3391), (45.7712, 4.8531)];
+    let (library, album) = taken_at(dir.path(), &bucket, &at);
+    send_with(&library, &bucket, &album, None);
+    let root = library.root();
+    let known = read(root).unwrap().remove(0);
+    assert!(known.map.is_none());
+
+    let both = drawn(towns_on(&known.on_page, "en"));
+    let known = edit(root, &bucket, &known, &[], Some(&both)).unwrap();
+    let first = known.map.clone().unwrap();
+    assert!(server.lock().unwrap().page(&album).0.contains(&first.name));
+
+    // A map that still shows the town of a photo taken out is refused.
+    let out = [known.on_page[1].name.clone()];
+    assert!(edit(root, &bucket, &known, &out, Some(&both)).is_err());
+    let left = towns_on(&known.on_page[..1], "en");
+    let smaller = Pixels {
+        width: 20,
+        height: 20,
+        rgb: vec![100; 20 * 20 * 3],
+    };
+    let one = Map::of(&smaller, left, (48.8, 2.3), 8).unwrap();
+    let known = edit(root, &bucket, &known, &out, Some(&one)).unwrap();
+
+    let second = known.map.clone().unwrap();
+    assert_eq!(second.towns.len(), 1);
+    // The page, one photo in two sizes, and the map.
+    assert_eq!(keys(&server).len(), 4);
+    edit(root, &bucket, &known, &[], None).unwrap();
+    assert_eq!(keys(&server).len(), 3);
 }

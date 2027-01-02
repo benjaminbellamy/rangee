@@ -1827,6 +1827,20 @@ fn drives_to_open(
     left_open
 }
 
+/// A button that makes a report only the administrator can have: grey where
+/// rangée does not know how to ask for it.
+fn with_administrator(
+    label: String,
+    tells: String,
+    asks: impl Fn() -> Message + 'static,
+) -> crate::health_window::Run {
+    if crate::health::ASKS_ADMINISTRATOR {
+        (label, tells, Some(Box::new(asks)))
+    } else {
+        (label, tr("Not possible on macOS yet"), None)
+    }
+}
+
 /// Why there is no full health report, in words.
 pub fn no_report_text(reason: &crate::health::NoReport) -> String {
     use crate::health::NoReport;
@@ -12867,12 +12881,12 @@ impl Ui {
             Message::ShowDriveHealth(root) => {
                 let mut runs: Vec<crate::health_window::Run> = Vec::new();
                 // A network folder has no drive to report on.
-                if crate::health::can_ask_administrator() && !is_remote(&root) {
+                if !crate::health::sandboxed() && !is_remote(&root) {
                     let of = root.clone();
-                    runs.push((
+                    runs.push(with_administrator(
                         tr("New report"),
                         tr("Ask the disk for its full health report: the system asks for the administrator password"),
-                        Some(Box::new(move || Message::HealthReport(of.clone()))),
+                        move || Message::HealthReport(of.clone()),
                     ));
                 }
                 let of = root.clone();
@@ -12926,12 +12940,12 @@ impl Ui {
                     ),
                     Some(Box::new(move || Message::CheckCardFiles(of.clone()))),
                 )];
-                if crate::health::can_ask_administrator() {
+                if !crate::health::sandboxed() {
                     let of = card.clone();
-                    runs.push((
+                    runs.push(with_administrator(
                         tr("Check the whole card"),
                         tr("Read the whole card, its empty room included: the system asks for the administrator password. Nothing is written on the card."),
-                        Some(Box::new(move || Message::CheckWholeCard(of.clone()))),
+                        move || Message::CheckWholeCard(of.clone()),
                     ));
                 }
                 let of = card.clone();

@@ -4979,6 +4979,9 @@ msgstr "Rapporter ses photos dans la photothèque d’importation"
 msgid "Empty this library for the next trip"
 msgstr "Vider cette photothèque pour le prochain voyage"
 
+msgid "Not possible on macOS yet"
+msgstr "Pas encore possible sur macOS"
+
 msgid "this folder is not on a disk of your computer"
 msgstr "ce dossier n’est pas sur un disque de votre ordinateur"
 

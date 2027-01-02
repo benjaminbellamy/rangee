@@ -17,12 +17,9 @@ pub fn sandboxed() -> bool {
     Path::new("/.flatpak-info").exists()
 }
 
-/// Whether reports can be made that need the administrator: nothing can be
-/// run that way from inside a Flatpak, and rangée does not know how on macOS
-/// yet.
-pub fn can_ask_administrator() -> bool {
-    cfg!(target_os = "linux") && !sandboxed()
-}
+/// Whether rangée knows how to ask the system for the administrator
+/// password: not on macOS yet.
+pub const ASKS_ADMINISTRATOR: bool = cfg!(target_os = "linux");
 
 /// Why a full report could not be had.
 // On macOS no report is asked for yet.

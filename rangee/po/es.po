@@ -4979,6 +4979,9 @@ msgstr "Llevar sus fotos a la fototeca de importación"
 msgid "Empty this library for the next trip"
 msgstr "Vaciar esta fototeca para el próximo viaje"
 
+msgid "Not possible on macOS yet"
+msgstr "Todavía no es posible en macOS"
+
 msgid "this folder is not on a disk of your computer"
 msgstr "esta carpeta no está en un disco de tu equipo"
 

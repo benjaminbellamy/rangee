@@ -24,7 +24,7 @@ use crate::hash::to_hex;
 use crate::import::ensure_space;
 use crate::library_db::{AlbumTarget, KnownThere, Library, unix_seconds};
 use crate::lock;
-use crate::names::{EXPORT_DIRS, file_part, is_export_of};
+use crate::names::{EXPORT_DIRS, file_part, is_export_of, with_slashes};
 use crate::platform::available_space;
 use crate::sync::album_of;
 use crate::thumbs::ThumbStore;
@@ -692,10 +692,10 @@ fn lost_of(
             if !known.path.exists()
                 && let Some(file) = held.iter().find(|file| file.sha256 == record.sha256)
                 && let Ok(name) = known.path.strip_prefix(dir)
-                && let Some(name) = name.to_str()
+                && let Some(name) = with_slashes(name)
             {
                 let file = Listed {
-                    name: name.to_string(),
+                    name,
                     ..(*file).clone()
                 };
                 lost.push((dir.to_path_buf(), file));

@@ -63,6 +63,7 @@ use rangee_core::lock;
 use rangee_core::marks::Marks;
 use rangee_core::memories::Subject;
 use rangee_core::metadata::{Details, Thumbnail, read_thumbnail};
+use rangee_core::names::with_slashes;
 use rangee_core::other_library::{
     Brought, Fate, Stays, bring, count_brought, empty_brought, look_at, look_at_trashes, move_here,
     trash_brought,
@@ -5567,7 +5568,8 @@ fn photos_that_came(root: &Path, reports: &[rangee_core::import::ImportReport]) 
     let drive: Arc<Path> = root.into();
     for report in reports {
         let album = report.album_dir.strip_prefix(root);
-        let album = album.unwrap_or(&report.album_dir).to_string_lossy();
+        let album = with_slashes(album.unwrap_or(&report.album_dir))
+            .expect("an album is named by what the user typed");
         for file in &report.files {
             if let Outcome::Copied { destination, .. } = &file.outcome
                 && !is_xmp(&file.source.name)
@@ -6707,10 +6709,7 @@ pub fn spawn_import(
             .iter()
             .flatten()
             .filter_map(|report| report.album_dir.strip_prefix(&root).ok())
-            .map(|album| {
-                let parts: Vec<_> = album.iter().map(|part| part.to_string_lossy()).collect();
-                parts.join("/")
-            })
+            .filter_map(with_slashes)
             .collect();
         albums.dedup();
         // Before deleting: what follows an import, and the photos on the

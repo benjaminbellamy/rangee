@@ -73,7 +73,7 @@ pub fn in_raw_dir(name: &str) -> String {
 
 /// The way to a file from the folder it is told from, as it is recorded:
 /// with `/`, on every system. `None` for a name that is not Unicode.
-pub(crate) fn with_slashes(way: &Path) -> Option<String> {
+pub fn with_slashes(way: &Path) -> Option<String> {
     let parts: Option<Vec<&str>> = way.iter().map(|part| part.to_str()).collect();
     parts.map(|parts| parts.join("/"))
 }

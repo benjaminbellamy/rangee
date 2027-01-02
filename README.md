@@ -117,6 +117,30 @@ the assistant looks at.
 
 ![What AI does in rangée, depending on your choice](docs/en/ai.svg)
 
+### ⏱️ How long it takes
+
+About **10 minutes for 100 photos**, with all the analyses:
+
+| For 100 photos | Time | Where it runs |
+|---|---|---|
+| Quality, look-alikes and faces | 1 min | processor |
+| Reading the text in the photos | 2 min 30 s | processor |
+| Titles, captions and keywords, by an LLM | 6 min | graphics card |
+| **All of it** | **about 10 min** | |
+
+- **The computer:** a laptop with an AMD Ryzen AI 7 350 processor (8 cores),
+  32 GB of memory and a small graphics card, an NVIDIA GeForce RTX 5050 Laptop
+  with 8 GB, on Ubuntu 26.04, in “balanced” power mode.
+- **The LLM:** [`qwen3.5:4b`](https://huggingface.co/Qwen/Qwen3.5-4B), in
+  Ollama. In “performance” mode, it takes about 3 minutes instead of 6. Without
+  a graphics card, it takes about 23.
+- **You do not have to wait:** the photos can be looked at, sorted and shared
+  meanwhile.
+- Copying the photos from the card is not counted: it depends on the card.
+
+These times come from tests on 20 to 48 photos. [How it was
+measured](docs/benchmark.md#all-the-analyses-of-1000-photos)
+
 ## 🕊️ Your freedom
 
 *rangée* is free software, under the GNU GPL, version 3 or later. You have the

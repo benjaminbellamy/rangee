@@ -302,12 +302,14 @@ picture.text(LEFT + LONG / 2, TOP + TALL + 66, "Seconds per photo: less is bette
 arrow((LEFT + LONG - 10, TOP + TALL + 40), (LEFT + 10, TOP + TALL + 40), GREEN, 4)
 
 start, end = spot(7.3, 10.6), spot(5.1, 5.2)
+# Together, so that the head and the line do not show through each other.
+picture.parts.append('<g opacity="0.5">')
 arrow(start, end, ON_GROUND, 12)
 tilt = math.degrees(math.atan2(start[1] - end[1], start[0] - end[0]))
 x, y = (start[0] + end[0]) / 2, (start[1] + end[1]) / 2
 picture.parts.append(f'<g transform="rotate({tilt:.1f} {x:.1f} {y:.1f})">')
 picture.text(x + 8, y - 16, "BETTER", size=24, bold=True, anchor="middle", color=ON_GROUND)
-picture.parts.append("</g>")
+picture.parts.append("</g></g>")
 
 for model in MODELS:
     x, y = spot(model["seconds_per_photo"], captions(model))

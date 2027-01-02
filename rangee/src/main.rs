@@ -1,3 +1,6 @@
+// A program of the terminal would have one opened behind its window.
+#![cfg_attr(all(windows, not(test)), windows_subsystem = "windows")]
+
 mod about;
 mod accent;
 mod account_window;
@@ -239,7 +242,26 @@ fn set_film_decoder_aside() {
     }
 }
 
+/// Lets rangée write in the terminal it was started from, if any: Windows
+/// gives none to a program with a window. What was given by whoever started
+/// it, as an assistant does, is kept.
+#[cfg(windows)]
+fn join_terminal() {
+    use windows_sys::Win32::System::Console::{
+        ATTACH_PARENT_PROCESS, AttachConsole, GetStdHandle, STD_OUTPUT_HANDLE,
+    };
+    // SAFETY: neither takes anything to read nor to write. Started from
+    // elsewhere than a terminal, there is none to join.
+    unsafe {
+        if GetStdHandle(STD_OUTPUT_HANDLE).is_null() {
+            AttachConsole(ATTACH_PARENT_PROCESS);
+        }
+    }
+}
+
 fn main() -> glib::ExitCode {
+    #[cfg(windows)]
+    join_terminal();
     set_film_decoder_aside();
     let asked = match parse_arguments(std::env::args().skip(1)) {
         Ok(asked) => asked,

@@ -33,4 +33,4 @@ oo7 = { version = "0.7.3", default-features = false, features = ["async-std", "n
 security-framework = "3.7.0"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61.2", features = ["Win32_Security_Credentials"] }
+windows-sys = { version = "0.61.2", features = ["Win32_Security_Credentials", "Win32_System_Console"] }

@@ -6,7 +6,7 @@ use std::cell::RefCell;
 use std::fs;
 use std::io::{Read, Seek};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -23,6 +23,7 @@ use crate::albums::Change;
 use crate::describe::{Describer, LONGEST_QUESTION, picture_in};
 use crate::folder_db::FolderDb;
 use crate::library_db::{AlbumTarget, Library};
+use crate::platform::hidden;
 use crate::script_help::code_of;
 use crate::xmp::{Annotations, Label, MOST_STARS};
 use crate::{Error, Result};
@@ -773,7 +774,7 @@ fn run_one(
         .truncate(true)
         .open(folder.join(SAID))
         .map_err(told)?;
-    let mut running = Command::new(program)
+    let mut running = hidden(program)
         .args(&words[1..])
         .current_dir(folder)
         .stdin(Stdio::null())

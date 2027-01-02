@@ -2,6 +2,7 @@
 
 use std::io::{self, Read};
 use std::path::Path;
+use std::process::Command;
 
 #[cfg(target_os = "linux")]
 #[path = "platform/linux.rs"]
@@ -52,6 +53,19 @@ pub fn sync_file_system(path: &Path) -> io::Result<()> {
 /// says yes the system may still refuse, as between two network folders.
 pub fn on_same_file_system(a: &Path, b: &Path) -> io::Result<bool> {
     Ok(system::file_system_number(a)? == system::file_system_number(b)?)
+}
+
+/// A program to run without showing anything: Windows would open a terminal
+/// for each.
+pub fn hidden(program: &str) -> Command {
+    #[cfg_attr(not(windows), allow(unused_mut))]
+    let mut command = Command::new(program);
+    #[cfg(windows)]
+    std::os::windows::process::CommandExt::creation_flags(
+        &mut command,
+        windows_sys::Win32::System::Threading::CREATE_NO_WINDOW,
+    );
+    command
 }
 
 /// Bytes an unprivileged user can still write on the file system holding `path`.

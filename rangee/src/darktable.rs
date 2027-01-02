@@ -3,9 +3,9 @@
 //! inside one, no program of the computer can be run.
 
 use std::path::Path;
-use std::process::Command;
 
 use rangee_core::names::{file_part, split_extension};
+use rangee_core::platform::hidden;
 
 const FLATPAK_ID: &str = "org.darktable.Darktable";
 const PROGRAM: &str = "darktable-cli";
@@ -25,7 +25,7 @@ pub fn command() -> Option<Vec<String>> {
     if installed {
         return Some(vec![PROGRAM.to_string()]);
     }
-    let as_flatpak = Command::new("flatpak")
+    let as_flatpak = hidden("flatpak")
         .args(["info", FLATPAK_ID])
         .output()
         .is_ok_and(|output| output.status.success());
@@ -74,7 +74,7 @@ pub fn render(command: &[String], file: &Path, xmp: &Path, output: &Path) -> Res
     let folder = output.parent().ok_or("no folder to write to")?;
     std::fs::create_dir_all(folder).map_err(|error| format!("{}: {error}", folder.display()))?;
     let (program, first) = command.split_first().ok_or("no command")?;
-    let run = Command::new(program)
+    let run = hidden(program)
         .args(first)
         .args(arguments(file, xmp, output, &own_dir))
         .output()
